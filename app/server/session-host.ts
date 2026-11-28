@@ -288,6 +288,8 @@ export class SessionHost {
     await this.ready(now);
     this.watch(now);
     if (this.stored.state.session !== null) this.step({ type: "tick" }, now);
+    // An open session still reads the keys from its start: the end of the session expires them.
+    if (this.stored.state.session === null) this.expireKeys(now);
     await this.runChecks();
     await this.flush();
     await this.wake(Date.now());
@@ -308,6 +310,8 @@ export class SessionHost {
     if (next !== null) times.push(next, this.stored.checkpointAt + CHECKPOINT_MS);
     if (this.stored.checks.length > 0) times.push(now);
     if (this.retryAt !== null) times.push(this.retryAt);
+    const keys: number | null = this.stored.state.session === null ? this.keysExpireAt() : null;
+    if (keys !== null) times.push(keys);
     if (times.length > 0) await this.options.schedule(Math.max(now, Math.min(...times)));
   }
 
@@ -444,12 +448,7 @@ export class SessionHost {
     const sql: SqlStorage = this.options.sql;
     this.enqueue(closing, closing, closing.endedAt, true);
     sql.exec(SESSION_SQL.remember, closing.endedAt);
-    for (const platform of CHANNEL_PLATFORMS)
-      sql.exec(
-        "DELETE FROM page_people WHERE platform = ? AND last_at < ?",
-        platform,
-        now - PEOPLE_LOOKBACK_DAYS[platform] * DAY_MS,
-      );
+    this.expireKeys(now);
     const over: number = countOf(sql, "SELECT count(*) AS n FROM page_people") - MAX_PAGE_PEOPLE;
     if (over > 0) sql.exec(SESSION_SQL.trim, over);
     if (readKv(sql, "historySince") === undefined) writeKv(sql, "historySince", closing.startedAt);
@@ -457,6 +456,27 @@ export class SessionHost {
     this.people = 0;
     this.stored.sessionId = null;
     this.stored.checks = [];
+  }
+
+  /** Deletes the person keys that are older than the look-back time of their platform. */
+  private expireKeys(now: number): void {
+    for (const platform of CHANNEL_PLATFORMS)
+      this.options.sql.exec(
+        "DELETE FROM page_people WHERE platform = ? AND last_at < ?",
+        platform,
+        now - PEOPLE_LOOKBACK_DAYS[platform] * DAY_MS,
+      );
+  }
+
+  /** When the oldest person key expires, or null for none. A page without a new session still loses its keys. */
+  private keysExpireAt(): number | null {
+    const rows = this.options.sql
+      .exec<{ platform: ActivityPlatform; at: number }>(
+        "SELECT platform, min(last_at) AS at FROM page_people GROUP BY platform",
+      )
+      .toArray();
+    const times: number[] = rows.map((row): number => row.at + PEOPLE_LOOKBACK_DAYS[row.platform] * DAY_MS + 1);
+    return times.length > 0 ? Math.min(...times) : null;
   }
 
   /** Adds a report to the outbox. A live report takes the place of the waiting live report of its session. */

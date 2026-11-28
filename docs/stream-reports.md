@@ -245,10 +245,45 @@ When the report goes to D1, D1 adds the facts of the page in the time of the ses
 The final report also writes `stream_session_polls` and `stream_session_topics`.
 In a live report, an interval that did not end has the current time as its end.
 
-### Not in the recorder yet
+## Hourly jobs
 
-The hourly job comes in a later change. It makes the reports of R8. It ends a live row that the recorder lost, with the reason `lost`.
-It also deletes the person keys of a page with no new session after the look-back time.
+The hourly cron job `stream_reports` (`app/server/stream-report-jobs.server.ts`) runs these jobs.
+Each job runs on its own. If a job fails, the others continue. The run logs `stream_report_<job>_failed` and fails after them.
+
+| Job | What it does |
+| --- | --- |
+| `lost` | A live session without a write for 6 hours (`LOST_AFTER_MS`) ends at its last write. Its end reason is `lost`. |
+| `schedule` | R8: a scheduled stream without a session gets a report from D1 only. |
+| `retention` | It deletes the reports that ended more than 365 days ago. Their polls and topics go too. |
+
+A live recorder writes a minimum of one time in each few minutes. Thus 6 hours without a write tells that the recorder lost the session.
+The job keeps the counts of the last checkpoint. It also writes the polls and the topics of the session.
+
+If the recorder writes again later, the write changes nothing: a write changes only a live session.
+The polls and the topics change only with the end of the session row. Thus a late write does not change them.
+
+A scheduled stream gets a report from the `schedule` job when all these conditions are true:
+
+- Its status is not `cancelled`.
+- It ended 1 hour (`SCHEDULE_REPORT_DELAY_MS`) to 2 days (`SCHEDULE_REPORT_WINDOW_MS`) ago.
+  The wait lets a write of the recorder land first. In 2 days, the facts of the page are still in D1.
+- No session of the page is in its time. The job checks this again before each write.
+  Thus of two scheduled streams that overlap, only the first gets a report.
+- The page had activity in its time: a minimum of one poll vote or one featured topic.
+
+The report starts at the start of the scheduled stream and ends at its end. Its start reason and its end reason are `schedule`.
+It has the poll votes, the topics, and the markers of its time. It has no platform.
+
+Each job reads a maximum of 100 sessions or scheduled streams in one run. Each query uses an index. A test checks the plan of each query.
+
+### Expiry of person keys
+
+The end of a session deletes the old person keys of the page.
+A page without a new session does not end a session. Thus the object also sets its alarm to the expiry of the oldest key.
+The alarm deletes each key that is older than the look-back time of its platform.
+
+While a session is open, the alarm deletes no key. The session compares its people with the keys from its start.
+The end of the session deletes the old keys.
 
 ## Metrics
 
