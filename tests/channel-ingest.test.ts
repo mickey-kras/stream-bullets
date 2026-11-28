@@ -1631,10 +1631,18 @@ describe("ChannelIngest YouTube polling", (): void => {
     vi.spyOn(Date, "now").mockImplementation((): number => clock);
   });
 
-  /** Runs the alarm, as the runtime does: after the constructor, and not before the alarm time. */
+  /** When the next poll is due, or 0 for none. The alarm can be earlier: the session recorder sets it too. */
+  async function pollAt(): Promise<number> {
+    return (await state().storage.get<{ nextPollAt?: number }>("youtube"))?.nextPollAt ?? 0;
+  }
+
+  /**
+   * Runs the alarm, as the runtime does: after the constructor, and not before the alarm time. It skips the alarms of
+   * the session recorder before the poll is due: those alarms do not poll.
+   */
   async function poll(): Promise<void> {
     await state().ready;
-    clock = Math.max(clock, state().storage.alarm ?? clock);
+    clock = Math.max(clock, (await pollAt()) || (state().storage.alarm ?? clock));
     await room().alarm();
   }
 
@@ -1882,7 +1890,7 @@ describe("ChannelIngest YouTube polling", (): void => {
     await poll();
     fake.chatPages = [{ items: [], offlineAt: "2026-11-12T10:00:00Z" }];
     await poll();
-    expect(state().storage.alarm).toBe(clock + YOUTUBE_IDLE_POLL_MS);
+    expect(await pollAt()).toBe(clock + YOUTUBE_IDLE_POLL_MS);
     expect(await state().storage.get("youtube")).toMatchObject({ liveChatId: null });
     await poll();
     fake.chatError = "liveChatEnded";
@@ -2111,7 +2119,7 @@ describe("ChannelIngest YouTube polling", (): void => {
     const waits: number[] = [];
     for (let index = 0; index < 12; index++) {
       await poll();
-      waits.push((state().storage.alarm ?? 0) - clock);
+      waits.push((await pollAt()) - clock);
     }
     expect(waits.slice(0, 4)).toEqual(bound === "minimum" ? [500, 1000, 2000, 4000] : [1000, 2000, 4000, 8000]);
     expect(Math.max(...waits)).toBe(bound === "minimum" ? 150_000 : 300_000);
@@ -2122,9 +2130,11 @@ describe("ChannelIngest YouTube polling", (): void => {
     fake.refreshStatus = 400;
     await poll();
     expect(await connectionRow("youtube")).toMatchObject({ status: "needs_reauth", status_code: "authorization_revoked" });
-    await state().storage.deleteAlarm();
-    await poll();
-    expect(state().storage.alarm).toBeNull();
+    // The poll stops: no request goes to Google. The alarm stays for the session that YouTube opened.
+    const calls = pollCalls();
+    clock += BACKOFF_MAX_MS;
+    await room().alarm();
+    expect(pollCalls()).toBe(calls);
   });
 
   it("reads YouTube support events from the chat page only for a connection that reads them, with the same requests and quota", async (): Promise<void> => {

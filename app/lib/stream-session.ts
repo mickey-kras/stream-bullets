@@ -452,11 +452,16 @@ type Carried = [ActivityPlatform, PlatformLive, OpenGap | undefined];
 
 /**
  * R10: the session ends at its limit. The channels that are still live, and the schedule that still holds it,
- * continue in a new session that starts at the limit. Their open gaps continue too.
+ * continue in a new session that starts at the limit. Their open gaps continue too. A channel with an interruption
+ * continues only with a word from the provider in the last MAX_SILENCE_MS: else a connection that stays down would
+ * start a new session each day.
  */
 function capSession(state: SessionState, session: OpenSession, capAt: number, out: SessionEffect[]): void {
+  const continues = ([name, live]: [ActivityPlatform, PlatformLive]): boolean =>
+    (live.offlineAt === null || live.offlineAt > capAt) &&
+    (!isInterrupted(session, name) || capAt - live.confirmedAt < MAX_SILENCE_MS);
   const carried: Carried[] = livePlatforms(session)
-    .filter(([, live]: [ActivityPlatform, PlatformLive]): boolean => live.offlineAt === null || live.offlineAt > capAt)
+    .filter(continues)
     .map(([name, live]: [ActivityPlatform, PlatformLive]): Carried => [name, live, session.gaps[name]]);
   // A channel that went offline before the limit ends at its offline time. Each other channel ends at the limit.
   for (const entry of livePlatforms(session)) {

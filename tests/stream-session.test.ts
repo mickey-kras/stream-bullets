@@ -536,6 +536,19 @@ describe("R10: the limit of a session", (): void => {
     ]);
   });
 
+  it("does not continue a channel whose connection stayed down without a word for the time of a silence", (): void => {
+    const quiet: number = MAX_SILENCE_MS / MINUTE;
+    const steps: Step[] = [[0, online("twitch")]];
+    for (let minute = 5; minute < day - quiet; minute += 5) steps.push([minute, chat("twitch")]);
+    steps.push([day - quiet, { type: "status", platform: "twitch", interruption: "outage" }], [day + 1, tick]);
+    const { effects, state } = run(steps);
+    expect(closes(effects)).toMatchObject([
+      { endedAt: at(day), endedBy: "limit", intervals: [{ platform: "twitch", to: at(day), endedBy: "limit" }] },
+    ]);
+    expect(opens(effects)).toHaveLength(1);
+    expect(state.session).toBeNull();
+  });
+
   it("ends a channel that went offline before the limit at its offline time", (): void => {
     const steps: Step[] = [
       [0, online("twitch")],
