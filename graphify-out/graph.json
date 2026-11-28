@@ -62733,20 +62733,8 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_alarm",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L291",
-      "target": "app_server_session_host_sessionhost_expirekeys",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_session_host_sessionhost_alarm",
-      "source_file": "app/server/session-host.ts",
       "source_location": "L292",
-      "target": "app_server_session_host_sessionhost_runchecks",
+      "target": "app_server_session_host_sessionhost_expirekeys",
       "weight": 1.0
     },
     {
@@ -62758,7 +62746,7 @@
       "source": "app_server_session_host_sessionhost_alarm",
       "source_file": "app/server/session-host.ts",
       "source_location": "L293",
-      "target": "app_server_session_host_sessionhost_flush",
+      "target": "app_server_session_host_sessionhost_runchecks",
       "weight": 1.0
     },
     {
@@ -62770,6 +62758,18 @@
       "source": "app_server_session_host_sessionhost_alarm",
       "source_file": "app/server/session-host.ts",
       "source_location": "L294",
+      "target": "app_server_session_host_sessionhost_flush",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_session_host_sessionhost_alarm",
+      "source_file": "app/server/session-host.ts",
+      "source_location": "L295",
       "target": "app_server_session_host_sessionhost_wake",
       "weight": 1.0
     },
@@ -62781,7 +62781,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_apply",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L410",
+      "source_location": "L411",
       "target": "app_server_session_host_sessionhost_enqueue",
       "weight": 1.0
     },
@@ -62793,7 +62793,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_apply",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L413",
+      "source_location": "L414",
       "target": "app_server_session_host_sessionhost_close",
       "weight": 1.0
     },
@@ -62805,7 +62805,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_apply",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L416",
+      "source_location": "L417",
       "target": "app_server_session_sql_countof",
       "weight": 1.0
     },
@@ -62817,7 +62817,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_chat",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L358",
+      "source_location": "L359",
       "target": "app_server_session_host_sessionhost_person",
       "weight": 1.0
     },
@@ -62829,7 +62829,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_checkpoint",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L442",
+      "source_location": "L443",
       "target": "app_server_session_host_sessionhost_enqueue",
       "weight": 1.0
     },
@@ -62841,20 +62841,8 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_close",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L448",
+      "source_location": "L449",
       "target": "app_server_session_host_sessionhost_enqueue",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_session_host_sessionhost_close",
-      "source_file": "app/server/session-host.ts",
-      "source_location": "L450",
-      "target": "app_server_session_host_sessionhost_expirekeys",
       "weight": 1.0
     },
     {
@@ -62866,6 +62854,18 @@
       "source": "app_server_session_host_sessionhost_close",
       "source_file": "app/server/session-host.ts",
       "source_location": "L451",
+      "target": "app_server_session_host_sessionhost_expirekeys",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_session_host_sessionhost_close",
+      "source_file": "app/server/session-host.ts",
+      "source_location": "L452",
       "target": "app_server_session_sql_countof",
       "weight": 1.0
     },
@@ -62877,7 +62877,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_close",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L453",
+      "source_location": "L454",
       "target": "app_server_session_sql_readkv",
       "weight": 1.0
     },
@@ -62889,7 +62889,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_close",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L453",
+      "source_location": "L454",
       "target": "app_server_session_sql_writekv",
       "weight": 1.0
     },
@@ -62901,7 +62901,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_close",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L454",
+      "source_location": "L455",
       "target": "app_server_session_sql_clearsessiontables",
       "weight": 1.0
     },
@@ -62913,7 +62913,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_counted",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L347",
+      "source_location": "L348",
       "target": "app_server_session_host_sessionhost_watch",
       "weight": 1.0
     },
@@ -62925,7 +62925,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_counted",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L348",
+      "source_location": "L349",
       "target": "app_server_session_host_sessionhost_step",
       "weight": 1.0
     },
@@ -62937,7 +62937,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_counted",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L350",
+      "source_location": "L351",
       "target": "app_lib_stream_session_sessioncounts",
       "weight": 1.0
     },
@@ -62949,7 +62949,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_drain",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L712",
+      "source_location": "L713",
       "target": "app_server_session_host_sessionhost_send",
       "weight": 1.0
     },
@@ -62997,7 +62997,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_enqueue",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L490",
+      "source_location": "L491",
       "target": "app_server_session_host_sessionhost_report",
       "weight": 1.0
     },
@@ -63009,7 +63009,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_flush",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L299",
+      "source_location": "L300",
       "target": "app_server_session_host_sessionhost_drain",
       "weight": 1.0
     },
@@ -63021,7 +63021,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_interrupt",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L332",
+      "source_location": "L333",
       "target": "app_server_session_host_sessionhost_step",
       "weight": 1.0
     },
@@ -63105,7 +63105,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_person",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L379",
+      "source_location": "L380",
       "target": "app_server_session_host_sessionhost_secret",
       "weight": 1.0
     },
@@ -63117,7 +63117,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_person",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L381",
+      "source_location": "L382",
       "target": "app_server_session_sql_countof",
       "weight": 1.0
     },
@@ -63129,7 +63129,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_platformsummary",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L615",
+      "source_location": "L616",
       "target": "app_server_session_sql_countof",
       "weight": 1.0
     },
@@ -63141,7 +63141,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_platformsummary",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L617",
+      "source_location": "L618",
       "target": "app_server_session_host_sessionhost_supportsummary",
       "weight": 1.0
     },
@@ -63285,7 +63285,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_report",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L508",
+      "source_location": "L509",
       "target": "app_server_session_host_sessionhost_liveintervals",
       "weight": 1.0
     },
@@ -63297,7 +63297,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_report",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L539",
+      "source_location": "L540",
       "target": "app_server_session_host_sessionhost_platformsummary",
       "weight": 1.0
     },
@@ -63309,7 +63309,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_report",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L559",
+      "source_location": "L560",
       "target": "app_server_session_sql_readkv",
       "weight": 1.0
     },
@@ -63321,7 +63321,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_runchecks",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L688",
+      "source_location": "L689",
       "target": "app_server_session_host_cause",
       "weight": 1.0
     },
@@ -63333,7 +63333,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_runchecks",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L694",
+      "source_location": "L695",
       "target": "app_server_session_host_sessionhost_step",
       "weight": 1.0
     },
@@ -63345,7 +63345,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_secret",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L393",
+      "source_location": "L394",
       "target": "app_server_session_sql_readkv",
       "weight": 1.0
     },
@@ -63357,7 +63357,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_secret",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L397",
+      "source_location": "L398",
       "target": "app_server_session_sql_writekv",
       "weight": 1.0
     },
@@ -63369,7 +63369,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_send",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L741",
+      "source_location": "L742",
       "target": "app_server_session_store_server_writereport",
       "weight": 1.0
     },
@@ -63381,7 +63381,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_send",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L745",
+      "source_location": "L746",
       "target": "app_server_session_host_cause",
       "weight": 1.0
     },
@@ -63417,7 +63417,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_step",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L321",
+      "source_location": "L322",
       "target": "app_lib_stream_session_sessionstep",
       "weight": 1.0
     },
@@ -63429,7 +63429,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_step",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L322",
+      "source_location": "L323",
       "target": "app_server_session_host_sessionhost_apply",
       "weight": 1.0
     },
@@ -63441,7 +63441,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_step",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L325",
+      "source_location": "L326",
       "target": "app_server_session_host_sessionhost_checkpoint",
       "weight": 1.0
     },
@@ -63453,7 +63453,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_step",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L326",
+      "source_location": "L327",
       "target": "app_server_session_sql_writekv",
       "weight": 1.0
     },
@@ -63465,7 +63465,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_support",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L373",
+      "source_location": "L374",
       "target": "app_server_session_host_sessionhost_person",
       "weight": 1.0
     },
@@ -63477,7 +63477,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_wake",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L308",
+      "source_location": "L309",
       "target": "app_lib_stream_session_nextwakeat",
       "weight": 1.0
     },
@@ -63489,7 +63489,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_wake",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L312",
+      "source_location": "L313",
       "target": "app_server_session_host_sessionhost_keysexpireat",
       "weight": 1.0
     },
@@ -63501,7 +63501,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_watch",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L342",
+      "source_location": "L343",
       "target": "app_server_session_host_sessionhost_idle",
       "weight": 1.0
     },
@@ -63513,7 +63513,7 @@
       "relation": "calls",
       "source": "app_server_session_host_sessionhost_watch",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L342",
+      "source_location": "L343",
       "target": "app_server_session_host_sessionhost_interrupt",
       "weight": 1.0
     },
@@ -64509,7 +64509,7 @@
       "relation": "calls",
       "source": "app_server_stream_report_jobs_server_closelostsessions",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L84",
+      "source_location": "L88",
       "target": "app_server_session_store_server_sessionfacts",
       "weight": 1.0
     },
@@ -64521,7 +64521,7 @@
       "relation": "calls",
       "source": "app_server_stream_report_jobs_server_runstreamreportjobs",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L169",
+      "source_location": "L179",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -64533,7 +64533,7 @@
       "relation": "calls",
       "source": "app_server_stream_report_jobs_server_scheduleonlyreports",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L141",
+      "source_location": "L151",
       "target": "app_server_stream_report_jobs_server_schedulereport",
       "weight": 1.0
     },
@@ -64545,7 +64545,7 @@
       "relation": "calls",
       "source": "app_server_stream_report_jobs_server_scheduleonlyreports",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L144",
+      "source_location": "L154",
       "target": "app_server_session_store_server_writereport",
       "weight": 1.0
     },
@@ -78609,7 +78609,7 @@
       "relation": "calls",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L153",
+      "source_location": "L155",
       "target": "tests_stream_report_jobs_test_addsession",
       "weight": 1.0
     },
@@ -78621,7 +78621,7 @@
       "relation": "calls",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L155",
+      "source_location": "L157",
       "target": "tests_stream_report_jobs_test_vote",
       "weight": 1.0
     },
@@ -78633,7 +78633,7 @@
       "relation": "calls",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L157",
+      "source_location": "L159",
       "target": "tests_stream_report_jobs_test_rows",
       "weight": 1.0
     },
@@ -78645,7 +78645,31 @@
       "relation": "calls",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L173",
+      "source_location": "L185",
+      "target": "tests_stream_report_jobs_test_summary",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_stream_report_jobs_test",
+      "source_file": "tests/stream-report-jobs.test.ts",
+      "source_location": "L185",
+      "target": "tests_stream_report_jobs_test_timeline",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_stream_report_jobs_test",
+      "source_file": "tests/stream-report-jobs.test.ts",
+      "source_location": "L203",
       "target": "tests_stream_report_jobs_test_addevent",
       "weight": 1.0
     },
@@ -78657,7 +78681,7 @@
       "relation": "calls",
       "source": "tests_stream_report_jobs_test_addsession",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L98",
+      "source_location": "L100",
       "target": "tests_stream_report_jobs_test_summary",
       "weight": 1.0
     },
@@ -78669,7 +78693,7 @@
       "relation": "calls",
       "source": "tests_stream_report_jobs_test_addsession",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L99",
+      "source_location": "L101",
       "target": "tests_stream_report_jobs_test_timeline",
       "weight": 1.0
     },
@@ -84528,7 +84552,7 @@
       "relation": "references",
       "source": "tests_stream_report_jobs_test_row",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L45",
+      "source_location": "L47",
       "target": "app_lib_stream_report_sessionsummary",
       "weight": 1.0
     },
@@ -84540,7 +84564,7 @@
       "relation": "references",
       "source": "tests_stream_report_jobs_test_row",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L46",
+      "source_location": "L48",
       "target": "app_lib_stream_report_sessiontimeline",
       "weight": 1.0
     },
@@ -85176,7 +85200,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_chat",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L354",
+      "source_location": "L355",
       "target": "app_lib_activity_activityevent",
       "weight": 1.0
     },
@@ -165342,7 +165366,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_lib_stream_session_bucket_ms",
       "weight": 1.0
     },
@@ -165354,7 +165378,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_lib_stream_session_grace_ms",
       "weight": 1.0
     },
@@ -165366,7 +165390,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_server_session_host_sessionhost",
       "weight": 1.0
     },
@@ -165378,7 +165402,19 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L13",
+      "target": "app_server_session_store_server_writereport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_jobs_test",
+      "source_file": "tests/stream-report-jobs.test.ts",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_closelostsessions",
       "weight": 1.0
     },
@@ -165390,7 +165426,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_deleteoldreports",
       "weight": 1.0
     },
@@ -165402,7 +165438,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_lost_after_ms",
       "weight": 1.0
     },
@@ -165414,7 +165450,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_lost_sql",
       "weight": 1.0
     },
@@ -165426,7 +165462,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_retention_sql",
       "weight": 1.0
     },
@@ -165438,7 +165474,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_runstreamreportjobs",
       "weight": 1.0
     },
@@ -165450,7 +165486,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_schedule_report_delay_ms",
       "weight": 1.0
     },
@@ -165462,7 +165498,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_schedule_sql",
       "weight": 1.0
     },
@@ -165474,7 +165510,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server_scheduleonlyreports",
       "weight": 1.0
     },
@@ -165498,7 +165534,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L23",
+      "source_location": "L25",
       "target": "tests_helpers_database_createtestdatabase",
       "weight": 1.0
     },
@@ -165510,7 +165546,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L23",
+      "source_location": "L25",
       "target": "tests_helpers_database_testdatabase",
       "weight": 1.0
     },
@@ -165522,7 +165558,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L24",
+      "source_location": "L26",
       "target": "tests_helpers_room_faultydatabase",
       "weight": 1.0
     },
@@ -165534,7 +165570,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L24",
+      "source_location": "L26",
       "target": "tests_helpers_room_roomstate",
       "weight": 1.0
     },
@@ -165547,6 +165583,18 @@
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
       "source_location": "L3",
+      "target": "app_lib_activity_activitychat",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_jobs_test",
+      "source_file": "tests/stream-report-jobs.test.ts",
+      "source_location": "L4",
       "target": "app_lib_stream_report_sessionsummary",
       "weight": 1.0
     },
@@ -165558,7 +165606,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L3",
+      "source_location": "L4",
       "target": "app_lib_stream_report_sessionsummaryschema",
       "weight": 1.0
     },
@@ -165570,7 +165618,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L3",
+      "source_location": "L4",
       "target": "app_lib_stream_report_sessiontimeline",
       "weight": 1.0
     },
@@ -165582,7 +165630,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L3",
+      "source_location": "L4",
       "target": "app_lib_stream_report_sessiontimelineschema",
       "weight": 1.0
     },
@@ -165594,7 +165642,7 @@
       "relation": "imports",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L3",
+      "source_location": "L4",
       "target": "app_lib_stream_report_stream_report_retention_ms",
       "weight": 1.0
     },
@@ -211852,7 +211900,7 @@
       "relation": "imports_from",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_lib_stream_session",
       "weight": 1.0
     },
@@ -211864,7 +211912,7 @@
       "relation": "imports_from",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_server_session_host",
       "weight": 1.0
     },
@@ -211876,7 +211924,19 @@
       "relation": "imports_from",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L12",
+      "source_location": "L13",
+      "target": "app_server_session_store_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_report_jobs_test",
+      "source_file": "tests/stream-report-jobs.test.ts",
+      "source_location": "L14",
       "target": "app_server_stream_report_jobs_server",
       "weight": 1.0
     },
@@ -211901,7 +211961,7 @@
       "relation": "imports_from",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L23",
+      "source_location": "L25",
       "target": "tests_helpers_database",
       "weight": 1.0
     },
@@ -211913,7 +211973,7 @@
       "relation": "imports_from",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L24",
+      "source_location": "L26",
       "target": "tests_helpers_room",
       "weight": 1.0
     },
@@ -211926,6 +211986,19 @@
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
       "source_location": "L3",
+      "target": "app_lib_activity",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_report_jobs_test",
+      "source_file": "tests/stream-report-jobs.test.ts",
+      "source_location": "L4",
       "target": "app_lib_stream_report",
       "weight": 1.0
     },
@@ -215866,7 +215939,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_apply",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L404",
+      "source_location": "L405",
       "target": "app_lib_stream_session_sessioneffect",
       "weight": 1.0
     },
@@ -215878,7 +215951,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_checkpoint",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L434",
+      "source_location": "L435",
       "target": "app_lib_stream_session_opensession",
       "weight": 1.0
     },
@@ -215890,7 +215963,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_close",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L446",
+      "source_location": "L447",
       "target": "app_lib_stream_session_sessionclosing",
       "weight": 1.0
     },
@@ -215902,7 +215975,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_counted",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L346",
+      "source_location": "L347",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -215938,7 +216011,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_enqueue",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L482",
+      "source_location": "L483",
       "target": "app_lib_stream_session_sessionclosing",
       "weight": 1.0
     },
@@ -215950,7 +216023,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_enqueue",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L482",
+      "source_location": "L483",
       "target": "app_lib_stream_session_sessionopening",
       "weight": 1.0
     },
@@ -215962,7 +216035,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_idle",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L336",
+      "source_location": "L337",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -215974,7 +216047,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_interrupt",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L330",
+      "source_location": "L331",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -215986,7 +216059,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_interrupt",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L330",
+      "source_location": "L331",
       "target": "app_lib_stream_session_interruption",
       "weight": 1.0
     },
@@ -215998,7 +216071,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_person",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L377",
+      "source_location": "L378",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -216010,7 +216083,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_platformsummary",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L604",
+      "source_location": "L605",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -216022,7 +216095,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_platformsummary",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L604",
+      "source_location": "L605",
       "target": "app_lib_stream_report_sessiongap",
       "weight": 1.0
     },
@@ -216046,7 +216119,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_report",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L505",
+      "source_location": "L506",
       "target": "app_lib_stream_session_sessionclosing",
       "weight": 1.0
     },
@@ -216058,7 +216131,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_report",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L505",
+      "source_location": "L506",
       "target": "app_lib_stream_session_sessionopening",
       "weight": 1.0
     },
@@ -216082,7 +216155,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_step",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L320",
+      "source_location": "L321",
       "target": "app_lib_stream_session_sessionsignal",
       "weight": 1.0
     },
@@ -216094,7 +216167,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_support",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L361",
+      "source_location": "L362",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -216106,7 +216179,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_support",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L361",
+      "source_location": "L362",
       "target": "app_lib_activity_activitysupport",
       "weight": 1.0
     },
@@ -216118,7 +216191,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_supportsummary",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L646",
+      "source_location": "L647",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -217070,7 +217143,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_idle",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L336",
+      "source_location": "L337",
       "target": "app_lib_stream_session_interruption",
       "weight": 1.0
     },
@@ -217082,7 +217155,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_liveintervals",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L587",
+      "source_location": "L588",
       "target": "app_lib_stream_session_liveinterval",
       "weight": 1.0
     },
@@ -217094,7 +217167,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_platformsummary",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L604",
+      "source_location": "L605",
       "target": "app_lib_stream_report_platformsummary",
       "weight": 1.0
     },
@@ -217106,7 +217179,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_report",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L505",
+      "source_location": "L506",
       "target": "app_lib_stream_report_sessionreport",
       "weight": 1.0
     },
@@ -217118,7 +217191,7 @@
       "relation": "references",
       "source": "app_server_session_host_sessionhost_supportsummary",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L646",
+      "source_location": "L647",
       "target": "app_lib_stream_report_supportsummary",
       "weight": 1.0
     },
@@ -258659,7 +258732,7 @@
       "relation": "contains",
       "source": "app_server_session_store_server",
       "source_file": "app/server/session-store.server.ts",
-      "source_location": "L171",
+      "source_location": "L175",
       "target": "app_server_session_store_server_sessionfacts",
       "weight": 1.0
     },
@@ -259407,30 +259480,8 @@
       "relation": "contains",
       "source": "app_server_stream_report_jobs_server",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L123",
+      "source_location": "L127",
       "target": "app_server_stream_report_jobs_server_scheduleonlyreports",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_report_jobs_server",
-      "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L151",
-      "target": "app_server_stream_report_jobs_server_deleteoldreports",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_report_jobs_server",
-      "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L157",
-      "target": "app_server_stream_report_jobs_server_runstreamreportjobs",
       "weight": 1.0
     },
     {
@@ -259442,6 +259493,28 @@
       "source_file": "app/server/stream-report-jobs.server.ts",
       "source_location": "L16",
       "target": "app_server_stream_report_jobs_server_lost_after_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_stream_report_jobs_server",
+      "source_file": "app/server/stream-report-jobs.server.ts",
+      "source_location": "L161",
+      "target": "app_server_stream_report_jobs_server_deleteoldreports",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_stream_report_jobs_server",
+      "source_file": "app/server/stream-report-jobs.server.ts",
+      "source_location": "L167",
+      "target": "app_server_stream_report_jobs_server_runstreamreportjobs",
       "weight": 1.0
     },
     {
@@ -259528,7 +259601,7 @@
       "relation": "contains",
       "source": "app_server_stream_report_jobs_server",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L60",
+      "source_location": "L64",
       "target": "app_server_stream_report_jobs_server_retention_sql",
       "weight": 1.0
     },
@@ -259539,7 +259612,7 @@
       "relation": "contains",
       "source": "app_server_stream_report_jobs_server",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L68",
+      "source_location": "L72",
       "target": "app_server_stream_report_jobs_server_closelostsessions",
       "weight": 1.0
     },
@@ -259550,7 +259623,7 @@
       "relation": "contains",
       "source": "app_server_stream_report_jobs_server",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L91",
+      "source_location": "L95",
       "target": "app_server_stream_report_jobs_server_schedulereport",
       "weight": 1.0
     },
@@ -265149,7 +265222,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_hourly_jobs",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L276",
+      "source_location": "L279",
       "target": "docs_stream_reports_expiry_of_person_keys",
       "weight": 1.0
     },
@@ -265215,7 +265288,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_storage",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L378",
+      "source_location": "L384",
       "target": "docs_stream_reports_facts_for_a_report",
       "weight": 1.0
     },
@@ -265259,7 +265332,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L282",
+      "source_location": "L288",
       "target": "docs_stream_reports_metrics",
       "weight": 1.0
     },
@@ -265270,7 +265343,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L339",
+      "source_location": "L345",
       "target": "docs_stream_reports_estimate",
       "weight": 1.0
     },
@@ -265281,7 +265354,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L352",
+      "source_location": "L358",
       "target": "docs_stream_reports_storage",
       "weight": 1.0
     },
@@ -265303,7 +265376,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L403",
+      "source_location": "L409",
       "target": "docs_stream_reports_csv",
       "weight": 1.0
     },
@@ -265314,7 +265387,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L430",
+      "source_location": "L436",
       "target": "docs_stream_reports_privacy",
       "weight": 1.0
     },
@@ -278085,7 +278158,7 @@
       "relation": "contains",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L105",
+      "source_location": "L107",
       "target": "tests_stream_report_jobs_test_addevent",
       "weight": 1.0
     },
@@ -278096,7 +278169,7 @@
       "relation": "contains",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L115",
+      "source_location": "L117",
       "target": "tests_stream_report_jobs_test_vote",
       "weight": 1.0
     },
@@ -278107,7 +278180,7 @@
       "relation": "contains",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L37",
+      "source_location": "L39",
       "target": "tests_stream_report_jobs_test_row",
       "weight": 1.0
     },
@@ -278118,7 +278191,7 @@
       "relation": "contains",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L49",
+      "source_location": "L51",
       "target": "tests_stream_report_jobs_test_rows",
       "weight": 1.0
     },
@@ -278129,7 +278202,7 @@
       "relation": "contains",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L62",
+      "source_location": "L64",
       "target": "tests_stream_report_jobs_test_summary",
       "weight": 1.0
     },
@@ -278140,7 +278213,7 @@
       "relation": "contains",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L76",
+      "source_location": "L78",
       "target": "tests_stream_report_jobs_test_timeline",
       "weight": 1.0
     },
@@ -278151,7 +278224,7 @@
       "relation": "contains",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L80",
+      "source_location": "L82",
       "target": "tests_stream_report_jobs_test_addsession",
       "weight": 1.0
     },
@@ -283826,7 +283899,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L298",
+      "source_location": "L299",
       "target": "app_server_session_host_sessionhost_flush",
       "weight": 1.0
     },
@@ -283837,7 +283910,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L306",
+      "source_location": "L307",
       "target": "app_server_session_host_sessionhost_wake",
       "weight": 1.0
     },
@@ -283848,7 +283921,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L320",
+      "source_location": "L321",
       "target": "app_server_session_host_sessionhost_step",
       "weight": 1.0
     },
@@ -283859,7 +283932,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L330",
+      "source_location": "L331",
       "target": "app_server_session_host_sessionhost_interrupt",
       "weight": 1.0
     },
@@ -283870,7 +283943,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L336",
+      "source_location": "L337",
       "target": "app_server_session_host_sessionhost_idle",
       "weight": 1.0
     },
@@ -283881,7 +283954,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L341",
+      "source_location": "L342",
       "target": "app_server_session_host_sessionhost_watch",
       "weight": 1.0
     },
@@ -283892,7 +283965,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L346",
+      "source_location": "L347",
       "target": "app_server_session_host_sessionhost_counted",
       "weight": 1.0
     },
@@ -283903,7 +283976,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L354",
+      "source_location": "L355",
       "target": "app_server_session_host_sessionhost_chat",
       "weight": 1.0
     },
@@ -283914,7 +283987,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L361",
+      "source_location": "L362",
       "target": "app_server_session_host_sessionhost_support",
       "weight": 1.0
     },
@@ -283925,7 +283998,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L377",
+      "source_location": "L378",
       "target": "app_server_session_host_sessionhost_person",
       "weight": 1.0
     },
@@ -283936,7 +284009,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L391",
+      "source_location": "L392",
       "target": "app_server_session_host_sessionhost_secret",
       "weight": 1.0
     },
@@ -283947,7 +284020,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L404",
+      "source_location": "L405",
       "target": "app_server_session_host_sessionhost_apply",
       "weight": 1.0
     },
@@ -283958,7 +284031,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L434",
+      "source_location": "L435",
       "target": "app_server_session_host_sessionhost_checkpoint",
       "weight": 1.0
     },
@@ -283969,7 +284042,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L446",
+      "source_location": "L447",
       "target": "app_server_session_host_sessionhost_close",
       "weight": 1.0
     },
@@ -283980,7 +284053,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L461",
+      "source_location": "L462",
       "target": "app_server_session_host_sessionhost_expirekeys",
       "weight": 1.0
     },
@@ -283991,7 +284064,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L471",
+      "source_location": "L472",
       "target": "app_server_session_host_sessionhost_keysexpireat",
       "weight": 1.0
     },
@@ -284002,7 +284075,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L482",
+      "source_location": "L483",
       "target": "app_server_session_host_sessionhost_enqueue",
       "weight": 1.0
     },
@@ -284013,7 +284086,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L505",
+      "source_location": "L506",
       "target": "app_server_session_host_sessionhost_report",
       "weight": 1.0
     },
@@ -284024,7 +284097,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L587",
+      "source_location": "L588",
       "target": "app_server_session_host_sessionhost_liveintervals",
       "weight": 1.0
     },
@@ -284035,7 +284108,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L604",
+      "source_location": "L605",
       "target": "app_server_session_host_sessionhost_platformsummary",
       "weight": 1.0
     },
@@ -284046,7 +284119,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L646",
+      "source_location": "L647",
       "target": "app_server_session_host_sessionhost_supportsummary",
       "weight": 1.0
     },
@@ -284057,7 +284130,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L679",
+      "source_location": "L680",
       "target": "app_server_session_host_sessionhost_runchecks",
       "weight": 1.0
     },
@@ -284068,7 +284141,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L698",
+      "source_location": "L699",
       "target": "app_server_session_host_sessionhost_drain",
       "weight": 1.0
     },
@@ -284079,7 +284152,7 @@
       "relation": "method",
       "source": "app_server_session_host_sessionhost",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L728",
+      "source_location": "L729",
       "target": "app_server_session_host_sessionhost_send",
       "weight": 1.0
     },
@@ -287480,7 +287553,7 @@
       "relation": "indirect_call",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L180",
+      "source_location": "L210",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_due",
       "weight": 1.0
     },
@@ -290336,7 +290409,7 @@
       "relation": "indirect_call",
       "source": "app_server_stream_report_jobs_server_runstreamreportjobs",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L159",
+      "source_location": "L169",
       "target": "app_server_stream_report_jobs_server_closelostsessions",
       "weight": 1.0
     },
@@ -290348,7 +290421,7 @@
       "relation": "indirect_call",
       "source": "app_server_stream_report_jobs_server_runstreamreportjobs",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L160",
+      "source_location": "L170",
       "target": "app_server_stream_report_jobs_server_scheduleonlyreports",
       "weight": 1.0
     },
@@ -290360,7 +290433,7 @@
       "relation": "indirect_call",
       "source": "app_server_stream_report_jobs_server_runstreamreportjobs",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L161",
+      "source_location": "L171",
       "target": "app_server_stream_report_jobs_server_deleteoldreports",
       "weight": 1.0
     },
@@ -291452,7 +291525,7 @@
       "relation": "references",
       "source": "docs_stream_reports_facts_for_a_report",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L389",
+      "source_location": "L395",
       "target": "app_lib_topic_credit_featuredtopic",
       "weight": 1.0
     },
@@ -301897,7 +301970,7 @@
       "label": "Row",
       "norm_label": "row",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L37"
+      "source_location": "L39"
     },
     {
       "_callable": true,
@@ -332154,7 +332227,7 @@
       "label": ".apply()",
       "norm_label": ".apply()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L404"
+      "source_location": "L405"
     },
     {
       "_callable": true,
@@ -332165,7 +332238,7 @@
       "label": ".chat()",
       "norm_label": ".chat()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L354"
+      "source_location": "L355"
     },
     {
       "_callable": true,
@@ -332176,7 +332249,7 @@
       "label": ".checkpoint()",
       "norm_label": ".checkpoint()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L434"
+      "source_location": "L435"
     },
     {
       "_callable": true,
@@ -332187,7 +332260,7 @@
       "label": ".close()",
       "norm_label": ".close()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L446"
+      "source_location": "L447"
     },
     {
       "_callable": true,
@@ -332209,7 +332282,7 @@
       "label": ".counted()",
       "norm_label": ".counted()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L346"
+      "source_location": "L347"
     },
     {
       "_callable": true,
@@ -332220,7 +332293,7 @@
       "label": ".drain()",
       "norm_label": ".drain()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L698"
+      "source_location": "L699"
     },
     {
       "_callable": true,
@@ -332253,7 +332326,7 @@
       "label": ".enqueue()",
       "norm_label": ".enqueue()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L482"
+      "source_location": "L483"
     },
     {
       "_callable": true,
@@ -332264,7 +332337,7 @@
       "label": ".expireKeys()",
       "norm_label": ".expirekeys()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L461"
+      "source_location": "L462"
     },
     {
       "_callable": true,
@@ -332275,7 +332348,7 @@
       "label": ".flush()",
       "norm_label": ".flush()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L298"
+      "source_location": "L299"
     },
     {
       "_callable": true,
@@ -332286,7 +332359,7 @@
       "label": ".idle()",
       "norm_label": ".idle()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L336"
+      "source_location": "L337"
     },
     {
       "_callable": true,
@@ -332297,7 +332370,7 @@
       "label": ".interrupt()",
       "norm_label": ".interrupt()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L330"
+      "source_location": "L331"
     },
     {
       "_callable": true,
@@ -332308,7 +332381,7 @@
       "label": ".keysExpireAt()",
       "norm_label": ".keysexpireat()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L471"
+      "source_location": "L472"
     },
     {
       "_callable": true,
@@ -332330,7 +332403,7 @@
       "label": ".liveIntervals()",
       "norm_label": ".liveintervals()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L587"
+      "source_location": "L588"
     },
     {
       "_callable": true,
@@ -332352,7 +332425,7 @@
       "label": ".person()",
       "norm_label": ".person()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L377"
+      "source_location": "L378"
     },
     {
       "_callable": true,
@@ -332363,7 +332436,7 @@
       "label": ".platformSummary()",
       "norm_label": ".platformsummary()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L604"
+      "source_location": "L605"
     },
     {
       "_callable": true,
@@ -332396,7 +332469,7 @@
       "label": ".report()",
       "norm_label": ".report()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L505"
+      "source_location": "L506"
     },
     {
       "_callable": true,
@@ -332407,7 +332480,7 @@
       "label": ".runChecks()",
       "norm_label": ".runchecks()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L679"
+      "source_location": "L680"
     },
     {
       "_callable": true,
@@ -332418,7 +332491,7 @@
       "label": ".secret()",
       "norm_label": ".secret()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L391"
+      "source_location": "L392"
     },
     {
       "_callable": true,
@@ -332429,7 +332502,7 @@
       "label": ".send()",
       "norm_label": ".send()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L728"
+      "source_location": "L729"
     },
     {
       "_callable": true,
@@ -332451,7 +332524,7 @@
       "label": ".step()",
       "norm_label": ".step()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L320"
+      "source_location": "L321"
     },
     {
       "_callable": true,
@@ -332462,7 +332535,7 @@
       "label": ".support()",
       "norm_label": ".support()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L361"
+      "source_location": "L362"
     },
     {
       "_callable": true,
@@ -332473,7 +332546,7 @@
       "label": ".supportSummary()",
       "norm_label": ".supportsummary()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L646"
+      "source_location": "L647"
     },
     {
       "_callable": true,
@@ -332484,7 +332557,7 @@
       "label": ".wake()",
       "norm_label": ".wake()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L306"
+      "source_location": "L307"
     },
     {
       "_callable": true,
@@ -332495,7 +332568,7 @@
       "label": ".watch()",
       "norm_label": ".watch()",
       "source_file": "app/server/session-host.ts",
-      "source_location": "L341"
+      "source_location": "L342"
     },
     {
       "_callable": true,
@@ -332675,14 +332748,14 @@
             "callee": "prepare",
             "file": "app/server/session-store.server.ts",
             "lang": "typescript",
-            "line": "L179",
+            "line": "L183",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "sessionfacts()",
       "source_file": "app/server/session-store.server.ts",
-      "source_location": "L171"
+      "source_location": "L175"
     },
     {
       "_callable": true,
@@ -333151,21 +333224,21 @@
             "callee": "prepare",
             "file": "app/server/stream-report-jobs.server.ts",
             "lang": "typescript",
-            "line": "L69",
+            "line": "L73",
             "receiver_type": "D1Database"
           },
           {
             "callee": "batch",
             "file": "app/server/stream-report-jobs.server.ts",
             "lang": "typescript",
-            "line": "L76",
+            "line": "L80",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "closelostsessions()",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L68"
+      "source_location": "L72"
     },
     {
       "_callable": true,
@@ -333180,14 +333253,14 @@
             "callee": "prepare",
             "file": "app/server/stream-report-jobs.server.ts",
             "lang": "typescript",
-            "line": "L153",
+            "line": "L163",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "deleteoldreports()",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L151"
+      "source_location": "L161"
     },
     {
       "_callable": true,
@@ -333198,7 +333271,7 @@
       "label": "runStreamReportJobs()",
       "norm_label": "runstreamreportjobs()",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L157"
+      "source_location": "L167"
     },
     {
       "_callable": true,
@@ -333213,14 +333286,14 @@
             "callee": "prepare",
             "file": "app/server/stream-report-jobs.server.ts",
             "lang": "typescript",
-            "line": "L126",
+            "line": "L130",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "scheduleonlyreports()",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L123"
+      "source_location": "L127"
     },
     {
       "_callable": true,
@@ -333231,7 +333304,7 @@
       "label": "scheduleReport()",
       "norm_label": "schedulereport()",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L91"
+      "source_location": "L95"
     },
     {
       "_callable": true,
@@ -343761,7 +343834,7 @@
       "label": "addEvent()",
       "norm_label": "addevent()",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L105"
+      "source_location": "L107"
     },
     {
       "_callable": true,
@@ -343772,7 +343845,7 @@
       "label": "addSession()",
       "norm_label": "addsession()",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L80"
+      "source_location": "L82"
     },
     {
       "_callable": true,
@@ -343783,7 +343856,7 @@
       "label": "rows()",
       "norm_label": "rows()",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L49"
+      "source_location": "L51"
     },
     {
       "_callable": true,
@@ -343794,7 +343867,7 @@
       "label": "summary()",
       "norm_label": "summary()",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L62"
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -343805,7 +343878,7 @@
       "label": "timeline()",
       "norm_label": "timeline()",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L76"
+      "source_location": "L78"
     },
     {
       "_callable": true,
@@ -343816,7 +343889,7 @@
       "label": "vote()",
       "norm_label": "vote()",
       "source_file": "tests/stream-report-jobs.test.ts",
-      "source_location": "L115"
+      "source_location": "L117"
     },
     {
       "_callable": true,
@@ -357676,7 +357749,7 @@
       "label": "RETENTION_SQL",
       "norm_label": "retention_sql",
       "source_file": "app/server/stream-report-jobs.server.ts",
-      "source_location": "L60"
+      "source_location": "L64"
     },
     {
       "_origin": "ast",
@@ -367779,7 +367852,7 @@
       "node_kind": "heading",
       "norm_label": "csv",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L403"
+      "source_location": "L409"
     },
     {
       "_origin": "ast",
@@ -367801,7 +367874,7 @@
       "node_kind": "heading",
       "norm_label": "estimate",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L339"
+      "source_location": "L345"
     },
     {
       "_origin": "ast",
@@ -367812,7 +367885,7 @@
       "node_kind": "heading",
       "norm_label": "expiry of person keys",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L276"
+      "source_location": "L279"
     },
     {
       "_origin": "ast",
@@ -367823,7 +367896,7 @@
       "node_kind": "heading",
       "norm_label": "facts for a report",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L378"
+      "source_location": "L384"
     },
     {
       "_origin": "ast",
@@ -367856,7 +367929,7 @@
       "node_kind": "heading",
       "norm_label": "metrics",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L282"
+      "source_location": "L288"
     },
     {
       "_origin": "ast",
@@ -367878,7 +367951,7 @@
       "node_kind": "heading",
       "norm_label": "privacy",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L430"
+      "source_location": "L436"
     },
     {
       "_origin": "ast",
@@ -367944,7 +368017,7 @@
       "node_kind": "heading",
       "norm_label": "storage",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L352"
+      "source_location": "L358"
     },
     {
       "_origin": "ast",

@@ -166,8 +166,12 @@ export async function writeReport(
 
 /**
  * The votes of each poll and the features of each topic of an ended session, from the facts of the page in its time
- * range. Each statement can run again with the same result.
+ * range. Each statement can run again with the same result. They write only when the session ended at `end`: a late
+ * write of a recorder after the hourly job ended its session as lost changes nothing.
  */
+const ENDED_AT_END =
+  "SELECT 1 FROM stream_sessions s WHERE s.id = ?1 AND s.streamer_id = ?2 AND s.status = 'ended' AND s.ended_at = ?4";
+
 export function sessionFacts(
   db: D1Database,
   id: string,
@@ -181,6 +185,7 @@ export function sessionFacts(
         `INSERT OR REPLACE INTO stream_session_polls (session_id, entry_id, votes)
           SELECT ?1, v.entry_id, count(*) FROM entry_votes v JOIN entries e ON e.id = v.entry_id
           WHERE e.streamer_id = ?2 AND e.kind IN ('choice','binary') AND v.voted_at >= ?3 AND v.voted_at < ?4
+            AND EXISTS (${ENDED_AT_END})
           GROUP BY v.entry_id`,
       )
       .bind(id, streamerId, start, end),
@@ -188,7 +193,8 @@ export function sessionFacts(
       .prepare(
         `INSERT OR REPLACE INTO stream_session_topics (session_id, entry_id, first_featured_at, times)
           SELECT ?1, entry_id, min(featured_at), count(*) FROM stream_features
-          WHERE streamer_id = ?2 AND featured_at >= ?3 AND featured_at < ?4 GROUP BY entry_id`,
+          WHERE streamer_id = ?2 AND featured_at >= ?3 AND featured_at < ?4 AND EXISTS (${ENDED_AT_END})
+          GROUP BY entry_id`,
       )
       .bind(id, streamerId, start, end),
   ];

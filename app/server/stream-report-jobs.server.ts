@@ -56,6 +56,10 @@ export const SCHEDULE_SQL = `SELECT e.id, e.streamer_id, e.title, e.starts_at, $
                 AND f.featured_at >= e.starts_at AND f.featured_at < ${ends}))
         ORDER BY e.starts_at LIMIT ?4`;
 
+/** A session of page `?1` in the time from `?2` to `?3`. */
+const OVERLAP_SQL =
+  "SELECT id FROM stream_sessions WHERE streamer_id = ?1 AND started_at < ?3 AND coalesce(ended_at, ?4) > ?2 LIMIT 1";
+
 /** The ended reports before `?1`: stream_sessions_status_idx finds them, as the last write is at or after the end. */
 export const RETENTION_SQL = `DELETE FROM stream_sessions WHERE id IN (SELECT id FROM stream_sessions
   WHERE status = 'ended' AND updated_at < ?1 AND ended_at < ?1 LIMIT 5000)`;
@@ -127,6 +131,12 @@ export async function scheduleOnlyReports(db: D1Database, now: number): Promise<
   const rows = eventRows.parse(results);
   let written = 0;
   for (const row of rows) {
+    // A report of this run can cover the time of a later stream of the same page: the check runs again.
+    const overlap = await db
+      .prepare(OVERLAP_SQL)
+      .bind(row.streamer_id, row.starts_at, row.ends_at, now)
+      .first<{ id: string }>();
+    if (overlap !== null) continue;
     const opening: SessionOpening = {
       startedAt: row.starts_at,
       startedBy: "schedule",

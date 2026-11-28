@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../app/env";
+import type { ActivityChat } from "../app/lib/activity";
 import {
   STREAM_REPORT_RETENTION_MS,
   sessionSummarySchema,
@@ -9,6 +10,7 @@ import {
 } from "../app/lib/stream-report";
 import { BUCKET_MS, GRACE_MS } from "../app/lib/stream-session";
 import { SessionHost } from "../app/server/session-host";
+import { writeReport } from "../app/server/session-store.server";
 import {
   closeLostSessions,
   deleteOldReports,
@@ -163,6 +165,34 @@ describe("a lost session", (): void => {
     // A run that comes again finds nothing.
     expect(await closeLostSessions(db, T0 + HOUR + LOST_AFTER_MS + 2)).toBe(0);
   });
+
+  it("keeps its polls when the recorder writes its final report later", async (): Promise<void> => {
+    const id = "10000000-0000-4000-8000-000000000011";
+    await addSession(id, T0, T0 + HOUR);
+    await vote("voter-1", T0 + MINUTE);
+    await closeLostSessions(db, T0 + HOUR + LOST_AFTER_MS + 1);
+    // A vote after the lost end, and a final write of the recorder that ends later.
+    await vote("voter-2", T0 + 2 * HOUR);
+    const opening = { startedAt: T0, startedBy: "twitch" as const, eventId: null, title: null };
+    const end: number = T0 + 3 * HOUR;
+    const written: boolean = await writeReport(
+      db,
+      page,
+      {
+        id,
+        opening,
+        closing: { ...opening, endedAt: end, endedBy: "provider", intervals: [] },
+        report: { summary: summary(T0, end), timeline: timeline(T0) },
+        end,
+      },
+      T0 + HOUR + LOST_AFTER_MS + 2,
+    );
+    expect(written).toBe(true);
+    const [row] = await rows();
+    expect(row).toMatchObject({ ended_by: "lost", ended_at: T0 + HOUR });
+    const polls = await db.prepare("SELECT votes FROM stream_session_polls WHERE session_id = ?").bind(id).all();
+    expect(polls.results).toEqual([{ votes: 1 }]);
+  });
 });
 
 describe("a report of a scheduled stream without a session", (): void => {
@@ -211,6 +241,16 @@ describe("a report of a scheduled stream without a session", (): void => {
     await db.prepare("UPDATE stream_events SET status='cancelled' WHERE id='e-quiet'").run();
     expect(await scheduleOnlyReports(db, T0 + 3 * HOUR + SCHEDULE_REPORT_DELAY_MS)).toBe(1);
     expect((await rows()).map((row: Row) => row.event_id)).toEqual(["e-later"]);
+  });
+});
+
+describe("two scheduled streams that overlap", (): void => {
+  it("get one report: the second stream is in the time of the first report", async (): Promise<void> => {
+    await addEvent("e-a", T0, 60);
+    await addEvent("e-b", T0 + 30 * MINUTE, 60);
+    await vote("voter-1", T0 + 40 * MINUTE);
+    expect(await scheduleOnlyReports(db, T0 + 90 * MINUTE + SCHEDULE_REPORT_DELAY_MS)).toBe(1);
+    expect((await rows()).map((row: Row) => row.event_id)).toEqual(["e-a"]);
   });
 });
 
@@ -315,4 +355,56 @@ describe("the plans of the hourly queries", (): void => {
       expect(details.filter((detail: string): boolean => detail.startsWith("SCAN"))).toEqual([]);
     },
   );
+});
+
+describe("the person keys during an open session", (): void => {
+  it("stay while the session runs, so a returning contributor stays returning", async (): Promise<void> => {
+    const sql = new RoomState({ toString: (): string => "open" }).storage.sql as unknown as SqlStorage;
+    const host = new SessionHost({
+      sql,
+      db,
+      streamerId: (): string => page,
+      schedule: (): Promise<void> => Promise.resolve(),
+      listening: (): boolean => true,
+      check: (): Promise<boolean | null> => Promise.resolve(null),
+    });
+    host.load();
+    const chat = (id: string, at: number): ActivityChat => ({
+      kind: "chat",
+      id: `youtube:${id}`,
+      platform: "youtube",
+      channelId: "UC1",
+      messageId: id,
+      user: { id: "viewer-1", displayName: "Viewer" },
+      text: "hi",
+      fragments: [{ type: "text", text: "hi" }],
+      badges: [],
+      sentAt: null,
+      receivedAt: at,
+      live: true,
+    });
+    vi.useFakeTimers({ toFake: ["Date"], now: T0 });
+    try {
+      host.signal({ kind: "stream", platform: "youtube", live: true, receivedAt: T0 }, T0);
+      host.receive(chat("m1", T0), T0);
+      host.signal({ kind: "stream", platform: "youtube", live: false, receivedAt: T0 }, T0 + MINUTE);
+      await host.alarm(T0 + MINUTE + GRACE_MS);
+      // The next session starts an hour before the key expires, and runs past that time.
+      const start: number = T0 + MINUTE + 30 * DAY - HOUR;
+      vi.setSystemTime(start);
+      host.signal({ kind: "stream", platform: "youtube", live: true, receivedAt: start }, start);
+      host.receive(chat("m2", start), start);
+      vi.setSystemTime(start + 2 * HOUR);
+      host.receive(chat("m3", start + 2 * HOUR), start + 2 * HOUR);
+      await host.alarm(start + 2 * HOUR);
+      expect(sql.exec("SELECT count(*) AS n FROM page_people").toArray()).toEqual([{ n: 1 }]);
+      host.signal({ kind: "stream", platform: "youtube", live: false, receivedAt: start }, start + 2 * HOUR);
+      vi.setSystemTime(start + 2 * HOUR + GRACE_MS);
+      await host.alarm(start + 2 * HOUR + GRACE_MS);
+      const second: Row | undefined = (await rows()).at(-1);
+      expect(second?.summary.platforms.youtube?.contributors).toEqual({ total: 1, seenBefore: 1 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

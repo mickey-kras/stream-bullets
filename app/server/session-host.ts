@@ -288,7 +288,8 @@ export class SessionHost {
     await this.ready(now);
     this.watch(now);
     if (this.stored.state.session !== null) this.step({ type: "tick" }, now);
-    this.expireKeys(now);
+    // An open session still reads the keys from its start: the end of the session expires them.
+    if (this.stored.state.session === null) this.expireKeys(now);
     await this.runChecks();
     await this.flush();
     await this.wake(Date.now());
@@ -309,7 +310,7 @@ export class SessionHost {
     if (next !== null) times.push(next, this.stored.checkpointAt + CHECKPOINT_MS);
     if (this.stored.checks.length > 0) times.push(now);
     if (this.retryAt !== null) times.push(this.retryAt);
-    const keys: number | null = this.keysExpireAt();
+    const keys: number | null = this.stored.state.session === null ? this.keysExpireAt() : null;
     if (keys !== null) times.push(keys);
     if (times.length > 0) await this.options.schedule(Math.max(now, Math.min(...times)));
   }

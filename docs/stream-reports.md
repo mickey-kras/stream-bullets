@@ -258,14 +258,17 @@ Each job runs on its own. If a job fails, the others continue. The run logs `str
 
 A live recorder writes a minimum of one time in each few minutes. Thus 6 hours without a write tells that the recorder lost the session.
 The job keeps the counts of the last checkpoint. It also writes the polls and the topics of the session.
+
 If the recorder writes again later, the write changes nothing: a write changes only a live session.
+The polls and the topics change only with the end of the session row. Thus a late write does not change them.
 
 A scheduled stream gets a report from the `schedule` job when all these conditions are true:
 
 - Its status is not `cancelled`.
 - It ended 1 hour (`SCHEDULE_REPORT_DELAY_MS`) to 2 days (`SCHEDULE_REPORT_WINDOW_MS`) ago.
   The wait lets a write of the recorder land first. In 2 days, the facts of the page are still in D1.
-- No session of the page is in its time.
+- No session of the page is in its time. The job checks this again before each write.
+  Thus of two scheduled streams that overlap, only the first gets a report.
 - The page had activity in its time: a minimum of one poll vote or one featured topic.
 
 The report starts at the start of the scheduled stream and ends at its end. Its start reason and its end reason are `schedule`.
@@ -278,6 +281,9 @@ Each job reads a maximum of 100 sessions or scheduled streams in one run. Each q
 The end of a session deletes the old person keys of the page.
 A page without a new session does not end a session. Thus the object also sets its alarm to the expiry of the oldest key.
 The alarm deletes each key that is older than the look-back time of its platform.
+
+While a session is open, the alarm deletes no key. The session compares its people with the keys from its start.
+The end of the session deletes the old keys.
 
 ## Metrics
 
