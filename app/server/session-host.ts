@@ -17,6 +17,7 @@ import {
   MAX_PAGE_PEOPLE,
   MAX_SESSION_PEOPLE,
   PEOPLE_LOOKBACK_DAYS,
+  MAX_CURRENCIES,
   PLATFORM_SUPPORT,
   sessionReportSchema,
   type PlatformSummary,
@@ -587,6 +588,7 @@ export class SessionHost {
       .toArray()[0] ?? { chat: 0, removed: 0, anonymous: 0, short: 0, keys: 1 };
     const total: number = countOf(sql, "SELECT count(*) AS n FROM session_people WHERE platform = ?", platform);
     const cutoff: number = start - PEOPLE_LOOKBACK_DAYS[platform] * DAY_MS;
+    const [support, overflow] = this.supportSummary(platform, counts.anonymous);
     const interrupted: boolean = gaps.some(
       (gap: SessionGap): boolean =>
         gap.platform === platform && (gap.reason === "outage" || gap.reason === "unwatched"),
@@ -599,7 +601,7 @@ export class SessionHost {
         "SELECT count(*) AS n FROM session_people WHERE platform = ? AND chatted = 1",
         platform,
       ),
-      atLeast: counts.short === 1 || interrupted,
+      atLeast: counts.short === 1 || interrupted || overflow,
       contributors:
         counts.keys === 1
           ? {
@@ -607,11 +609,15 @@ export class SessionHost {
               seenBefore: countOf(sql, SESSION_SQL.seenBefore, platform, cutoff),
             }
           : null,
-      support: this.supportSummary(platform, counts.anonymous),
+      support,
     };
   }
 
-  private supportSummary(platform: ActivityPlatform, anonymous: number): SupportSummary {
+  /**
+   * The support of a platform. A report keeps the money of MAX_CURRENCIES currencies, those with the most events.
+   * True with it: the money of a further currency is not in the report, so the counts are "at least".
+   */
+  private supportSummary(platform: ActivityPlatform, anonymous: number): [SupportSummary, boolean] {
     const summary: SupportSummary = {
       events: {},
       amounts: {},
@@ -625,15 +631,21 @@ export class SessionHost {
         events: number;
         priced: number;
         amount: number;
-      }>("SELECT kind, currency, events, priced, amount FROM session_support WHERE platform = ?", platform)
+      }>(
+        "SELECT kind, currency, events, priced, amount FROM session_support WHERE platform = ? ORDER BY events DESC, currency",
+        platform,
+      )
       .toArray();
+    let overflow = false;
     for (const row of rows) {
       summary.events[row.kind] = (summary.events[row.kind] ?? 0) + row.events;
       if (row.priced === 0) continue;
       if (row.currency === "") summary.amounts[row.kind] = (summary.amounts[row.kind] ?? 0) + row.amount;
-      else summary.money[row.currency] = (summary.money[row.currency] ?? 0) + row.amount;
+      else if (row.currency in summary.money || Object.keys(summary.money).length < MAX_CURRENCIES)
+        summary.money[row.currency] = (summary.money[row.currency] ?? 0) + row.amount;
+      else overflow = true;
     }
-    return summary;
+    return [summary, overflow];
   }
 
   // D1 ----------------------------------------------------------------------------------------------------------
@@ -658,6 +670,8 @@ export class SessionHost {
   }
 
   private async drain(): Promise<void> {
+    // After a failure, the next attempt waits for its time: a delivery does not start it early. The alarm stays.
+    if (this.retryAt !== null && Date.now() < this.retryAt) return;
     const wipes: number = this.wipes;
     const sql: SqlStorage = this.options.sql;
     for (;;) {

@@ -204,6 +204,8 @@ These rules apply:
 - An anonymous support event adds to a count only. It does not make a person key.
 - If the admission drops chat or support of a platform, the report says "At least this many" for that platform.
 - An `outage` or `unwatched` gap also makes the report say "At least this many".
+- A report keeps the money of 16 currencies (`MAX_CURRENCIES`): the currencies with the most events.
+  If a platform has more currencies, the report says "At least this many" for that platform.
 
 ### Person keys
 
@@ -223,7 +225,7 @@ A disconnect deletes the keys of its platform. If the session is open, the repor
 ### Reports in D1
 
 The recorder writes each report through `session_outbox`, a table of the object.
-The outbox keeps the writes in their order. A write that fails stays in the outbox. The alarm tries it again after 1 minute.
+The outbox keeps the writes in their order. A write that fails stays in the outbox. The alarm tries it again after 1 minute. A delivery does not try it earlier.
 After 1440 attempts that fail, the recorder deletes the write and logs `stream_session_write_dropped`.
 
 | Write | When |

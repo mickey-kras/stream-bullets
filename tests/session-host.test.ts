@@ -349,6 +349,10 @@ describe("a session of the ingest object", (): void => {
     expect(error).toHaveBeenCalledWith("stream_session_write_failed", { cause: "Error", attempts: 1 });
     expect(await rows()).toEqual([]);
     expect(tableRows("session_outbox")).toHaveLength(1);
+    // Deliveries before the retry time do not try the write again.
+    await deliver([chat("m1", "viewer-1")]);
+    await deliver([chat("m2", "viewer-2")]);
+    expect(tableRows("session_outbox").map((row) => row.attempts)).toEqual([1]);
     faulty.heal();
     await runUntil(T0 + WRITE_RETRY_MS + 1);
     expect((await only()).status).toBe("live");
@@ -491,6 +495,10 @@ describe("the session host", (): void => {
     await host.flush();
     expect(sql.exec("SELECT attempts FROM session_outbox").toArray()).toEqual([{ attempts: 1 }]);
     sql.exec("UPDATE session_outbox SET attempts = ?", MAX_WRITE_ATTEMPTS - 1);
+    // Before its retry time, the write waits.
+    await host.flush();
+    expect(sql.exec("SELECT attempts FROM session_outbox").toArray()).toEqual([{ attempts: MAX_WRITE_ATTEMPTS - 1 }]);
+    vi.setSystemTime(T0 + WRITE_RETRY_MS);
     await host.flush();
     expect(error).toHaveBeenCalledWith("stream_session_write_dropped");
     expect(sql.exec("SELECT * FROM session_outbox").toArray()).toEqual([]);
@@ -536,5 +544,45 @@ describe("the session host", (): void => {
     connection = active;
     listening = false;
     expect(await poller.liveNow()).toBeNull();
+  });
+
+  it("keeps the money of the 16 currencies with the most events, and says at least for the others", async (): Promise<void> => {
+    const { host } = standalone(none());
+    host.signal({ kind: "stream", platform: "youtube", live: true, receivedAt: T0 }, T0);
+    const codes = [
+      "USD",
+      "EUR",
+      "GBP",
+      "JPY",
+      "CAD",
+      "AUD",
+      "CHF",
+      "SEK",
+      "NOK",
+      "DKK",
+      "PLN",
+      "CZK",
+      "HUF",
+      "BRL",
+      "MXN",
+      "INR",
+      "KRW",
+    ];
+    const chats = (currency: string, index: number): ActivitySupport =>
+      support("super_chat", `y${currency}${index}`, {
+        platform: "youtube",
+        id: `youtube:${currency}${index}`,
+        currency,
+        amount: 1_000_000,
+      });
+    for (const currency of codes) host.receive(chats(currency, 0), T0);
+    host.receive(chats("USD", 1), T0);
+    host.signal({ kind: "stream", platform: "youtube", live: false, receivedAt: T0 }, T0 + MINUTE);
+    await host.alarm(T0 + MINUTE + GRACE_MS);
+    const youtube = (await only()).summary.platforms.youtube;
+    expect(Object.keys(youtube?.support?.money ?? {})).toHaveLength(16);
+    expect(youtube?.support?.money.USD).toBe(2_000_000);
+    expect(youtube?.support?.events.super_chat).toBe(18);
+    expect(youtube?.atLeast).toBe(true);
   });
 });
