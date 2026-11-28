@@ -414,6 +414,7 @@
   "data.delete.request": "Your request to host a community, if you sent one",
   "data.delete.signIn": "Your sign-in link and every signed-in session",
   "data.delete.signInProvider": "Your {provider} sign-in link and every signed-in session",
+  "data.delete.streamReports": "The stream reports of your page",
   "data.delete.viewerEntries": "Topics you suggested, with their discussions",
   "data.delete.viewerImages": "Your uploaded profile picture",
   "data.deleteAccount": "Delete my account",

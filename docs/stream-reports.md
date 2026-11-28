@@ -15,6 +15,8 @@ The **Reports** section comes in a later change.
 | Summary, timeline, metrics, and estimate | `app/lib/stream-report.ts` |
 | CSV format | `app/lib/session-csv.ts` |
 | Recorder | `app/server/session-host.ts`, `app/server/session-sql.ts`, `app/server/session-store.server.ts` |
+| Hourly jobs | `app/server/stream-report-jobs.server.ts` |
+| API, export, and forget | `app/server/stream-reports.server.ts`, `app/server/api/stream-reports.ts` |
 | Tables | `db/stream-sessions-schema.ts`, migration `0052` |
 
 ## Current values
@@ -433,6 +435,25 @@ The CSV has the long format: one value on each row. It has these columns:
 A money amount is a decimal of the native currency, for example `12.50`.
 The `timeline` rows have 5-minute buckets of chat, support, and poll votes.
 
+## API
+
+The owner of a page reads and deletes the reports of that page. [API reference](api.md#stream-reports) gives the endpoints.
+
+- A read needs the session of the owner. A read from another site gets `403`.
+- The list has a maximum of 50 reports, the newest first. `next` continues the list.
+- One report has its summary, its timeline, and the titles of its polls and topics.
+- The CSV endpoint gives the file of [CSV](#csv).
+- The owner can delete one ended report, but not a live report: its recorder writes it again.
+
+The data export of the owner has the reports of the page in `streamerPage.streamReports`.
+Each report has its summary, its timeline, the votes of each poll, and the features of each topic.
+The polls and the topics have their entry IDs. The export has no person key.
+
+A viewer without an account can ask the operator to delete their data. The "Your rights" part of the privacy policy tells how.
+The administrator then sends the handle of the page, the platform, and the platform user ID of the viewer.
+The page object makes the key again from the ID and deletes it. It does not store the ID.
+The counts of the reports stay.
+
 ## Privacy
 
 A report has counts only. It has no names, no platform user IDs, and no person keys.
@@ -440,3 +461,4 @@ Anonymous support is one count for each platform. No row names a supporter.
 The input types of the CSV have no names and no IDs of people. Thus the CSV cannot have them.
 
 The time of a vote stays for 7 days only. The privacy policy tells this.
+The privacy policy also tells the person keys, their look-back time, the topic features, and the retention of the reports.

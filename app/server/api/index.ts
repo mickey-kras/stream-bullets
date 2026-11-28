@@ -14,6 +14,7 @@ import { moderationRoutes } from "./moderation";
 import type { ApiRoute } from "./router";
 import { scheduleRoutes } from "./schedule";
 import { streamerRoutes } from "./streamers";
+import { streamReportRoutes } from "./stream-reports";
 
 // Route `/api/*` except Better Auth and the live and activity upgrades. Match complete paths after `/api/`; order
 // matters only for overlapping patterns. Add feature `ApiRoute[]` tables here. Page writes must call
@@ -34,6 +35,7 @@ export const apiRoutes: readonly ApiRoute[] = [
   ...aiRoutes,
   ...cookieRoutes,
   ...conversionRoutes,
+  ...streamReportRoutes,
 ];
 
 export { dispatch } from "./router";

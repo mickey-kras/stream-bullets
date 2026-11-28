@@ -387,6 +387,7 @@
   "data.delete.request": "Deine Anfrage zum Hosten einer Community, falls gesendet",
   "data.delete.signIn": "Deine Anmeldeverknüpfung und alle angemeldeten Sitzungen",
   "data.delete.signInProvider": "Deine Anmeldeverknüpfung mit {provider} und alle angemeldeten Sitzungen",
+  "data.delete.streamReports": "Die Stream-Berichte deiner Seite",
   "data.delete.viewerEntries": "Von dir vorgeschlagene Themen mit ihren Diskussionen",
   "data.delete.viewerImages": "Dein hochgeladenes Profilbild",
   "data.deleteAccount": "Mein Konto löschen",

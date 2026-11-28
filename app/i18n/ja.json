@@ -379,6 +379,7 @@
   "data.delete.request": "コミュニティのホスト申請（送信した場合）",
   "data.delete.signIn": "ログイン連携とすべてのログインセッション",
   "data.delete.signInProvider": "{provider} のログイン連携とすべてのログインセッション",
+  "data.delete.streamReports": "ページの配信レポート",
   "data.delete.viewerEntries": "あなたが提案したトピックとそのディスカッション",
   "data.delete.viewerImages": "アップロードしたプロフィール画像",
   "data.deleteAccount": "アカウントを削除",

@@ -65,7 +65,7 @@ const REVISION_HEADER: string = "X-StreamBullets-Revision";
 type QuotaScope = "auth" | "connect" | "write" | "private-read";
 
 const READ_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
-const PRIVATE_READ_PATH: RegExp = /^\/api\/(admin(?:\/|$)|account\/export$)/;
+const PRIVATE_READ_PATH: RegExp = /^\/api\/(admin(?:\/|$)|account\/export$|stream-reports(?:\/|$))/;
 
 // The router decodes and ignores letter case, and its data URLs reach the same loader as the document path.
 // Apply the same rules, so that an encoded, upper-case, or `.data` URL cannot select a different quota.

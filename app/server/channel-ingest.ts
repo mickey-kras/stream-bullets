@@ -73,6 +73,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/goal-count": "POST",
   "/test-chat": "POST",
   "/upcoming": "POST",
+  "/session-forget": "POST",
 };
 
 function reply(message: string, status: number): Response {
@@ -211,7 +212,17 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (pathname === "/disconnect") return Response.json(await this.disconnectChannel(platform));
     if (pathname === "/reconcile") return Response.json(await this.subscriptions.requested(platform, Date.now()));
     if (pathname === "/upcoming") return Response.json(await this.youtube.upcomingRequested(platform));
+    if (pathname === "/session-forget") return this.sessionForget(platform, request);
     return this.statusChanged(platform, request);
+  }
+
+  /** An administrator deletes the person key of one viewer (docs/stream-reports.md). */
+  private async sessionForget(platform: ActivityPlatform, request: Request): Promise<Response> {
+    const parsed = z
+      .object({ userId: z.string().min(1).max(128) })
+      .safeParse(await request.json().catch((): null => null));
+    if (!parsed.success) return reply("Invalid viewer", 400);
+    return Response.json({ forgotten: this.sessions.forget(platform, parsed.data.userId) });
   }
 
   private validStream(streamerId: string | null): streamerId is string {

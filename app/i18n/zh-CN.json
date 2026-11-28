@@ -379,6 +379,7 @@
   "data.delete.request": "你提交过的社区申请（如有）",
   "data.delete.signIn": "你的登录关联和所有登录会话",
   "data.delete.signInProvider": "你的 {provider} 登录关联和所有登录会话",
+  "data.delete.streamReports": "你页面的直播报告",
   "data.delete.viewerEntries": "你提议的话题及其讨论",
   "data.delete.viewerImages": "你上传的头像",
   "data.deleteAccount": "删除我的账号",

@@ -9,7 +9,7 @@ The checks of a write come before `405`: another origin gets `403`, a query stri
 
 The Worker applies address quotas of 120 requests each minute. An address is one IPv4 address or one IPv6 `/64` network.
 Each of these kinds of requests has its own quota: `/api/auth/*`, WebSocket connections, writes, and private reads.
-Private reads are `/api/admin*` and `/api/account/export`. Other reads use no address quota.
+Private reads are `/api/admin*`, `/api/account/export`, and `/api/stream-reports*`. Other reads use no address quota.
 
 Requests above the quota get `429` with `Retry-After: 60`.
 A path with malformed percent-encoding returns `400`.
@@ -338,6 +338,24 @@ See [OBS dock](streamer-tools.md#obs-dock).
 - An overlay key is not a dock key. It returns `403`.
 - The live room (`/api/live/:handle`) and the activity feed (`/api/activity/:handle`) accept the dock key in `key`.
   A dock then has the seat and the data of the owner.
+
+## Stream reports
+
+See [Stream reports](stream-reports.md#api).
+
+| Endpoint | Body | Response |
+| --- | --- | --- |
+| `GET /api/stream-reports?before` | - | `{reports, next}`. The reports of the page of the signed-in owner, the newest first, 50 at a maximum |
+| `GET /api/stream-reports/:id` | - | One report: its fields, `report: {summary, timeline}`, `polls`, and `topics` |
+| `GET /api/stream-reports/:id/csv` | - | The report as a CSV file |
+| `DELETE /api/stream-reports/:id` | - | `{ok: true}`. The owner deletes one ended report |
+| `POST /api/admin/stream-reports/forget` | `{handle, platform, userId}` | `{forgotten}`. Deletes the person key of one viewer of that page |
+
+- Each read needs the session of the owner. A cross-site read gets `403`.
+  An account without a page gets `404`. A report of another page gets `404`.
+- `next` is the start of the last report, or null. Send it as `before` to get the next reports.
+- The owner cannot delete a live report: the answer is `409`. Its recorder writes it again.
+- The forget needs an administrator with a fresh step-up.
 
 ## Later phases
 

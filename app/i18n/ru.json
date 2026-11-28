@@ -403,6 +403,7 @@
   "data.delete.request": "Ваша заявка на создание сообщества, если вы её отправляли",
   "data.delete.signIn": "Ваша привязка входа и все активные сеансы",
   "data.delete.signInProvider": "Ваша привязка {provider} и все активные сеансы",
+  "data.delete.streamReports": "Отчёты о стримах вашей страницы",
   "data.delete.viewerEntries": "Предложенные вами темы вместе с обсуждениями",
   "data.delete.viewerImages": "Загруженное фото профиля",
   "data.deleteAccount": "Удалить мой аккаунт",

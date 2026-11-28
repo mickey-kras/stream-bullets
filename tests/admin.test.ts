@@ -199,6 +199,7 @@ const endpoints: [string, string, unknown?][] = [
   ["POST", "admin/applications", { id: ids.missing, decision: "approved" }],
   ["GET", "admin/reports"],
   ["POST", "admin/reports", { id: ids.missing, action: "dismiss" }],
+  ["POST", "admin/stream-reports/forget", { handle: "zed_page", platform: "twitch", userId: "123" }],
 ];
 
 describe("admin authorisation", (): void => {

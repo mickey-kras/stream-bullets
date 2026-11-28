@@ -458,6 +458,7 @@ describe("account export", (): void => {
       communityCards: [],
       supportLinks: [],
       overlay: null,
+      streamReports: [],
     });
     expect(data.streamerApplication).toMatchObject({
       links: ["https://www.twitch.tv/leaver"],

@@ -387,6 +387,7 @@
   "data.delete.request": "Votre demande pour animer une communauté, si vous l’avez envoyée",
   "data.delete.signIn": "Votre lien de connexion et toutes les sessions ouvertes",
   "data.delete.signInProvider": "Votre lien de connexion {provider} et toutes les sessions ouvertes",
+  "data.delete.streamReports": "Les rapports de stream de votre page",
   "data.delete.viewerEntries": "Les sujets que vous avez proposés, avec leurs discussions",
   "data.delete.viewerImages": "Votre photo de profil importée",
   "data.deleteAccount": "Supprimer mon compte",

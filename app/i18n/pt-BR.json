@@ -387,6 +387,7 @@
   "data.delete.request": "Sua solicitação para hospedar uma comunidade, se enviou",
   "data.delete.signIn": "Seu vínculo de login e todas as sessões abertas",
   "data.delete.signInProvider": "Seu vínculo com {provider} e todas as sessões abertas",
+  "data.delete.streamReports": "Os relatórios de transmissão da sua página",
   "data.delete.viewerEntries": "Tópicos que você sugeriu, com as conversas",
   "data.delete.viewerImages": "Sua foto de perfil enviada",
   "data.deleteAccount": "Excluir minha conta",
