@@ -119,3 +119,24 @@ export const streamFeatures = sqliteTable(
     index("stream_features_time_idx").on(table.featuredAt),
   ],
 );
+
+/**
+ * The time of each report that its owner deleted, without its counts. The hourly job makes no report of a scheduled
+ * stream in that time again (app/server/stream-report-jobs.server.ts). It deletes a row when no scheduled stream in
+ * its time can get a report any more.
+ */
+export const streamReportDeletions = sqliteTable(
+  "stream_report_deletions",
+  {
+    streamerId: text("streamer_id")
+      .notNull()
+      .references(() => streamers.id, { onDelete: "cascade" }),
+    startedAt: integer("started_at").notNull(),
+    endedAt: integer("ended_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.streamerId, table.startedAt, table.endedAt] }),
+    index("stream_report_deletions_end_idx").on(table.endedAt),
+    check("stream_report_deletions_time_check", sql`${table.endedAt} >= ${table.startedAt}`),
+  ],
+);

@@ -392,17 +392,18 @@ export class SessionHost {
   }
 
   /**
-   * Deletes the key of one viewer, for the request of a viewer without an account. The open session keeps its
-   * counts; it has no estimate for the viewer. False: the page has no key of the viewer.
+   * Deletes the key of one viewer, for the request of a viewer without an account. The open session then counts one
+   * person less, so its counts of the platform are "at least". False: the page has no key of the viewer.
    */
   forget(platform: ActivityPlatform, userId: string): boolean {
     const sql: SqlStorage = this.options.sql;
     const key: string = this.keyOf(platform, userId);
-    const found: number =
-      sql.exec("DELETE FROM page_people WHERE key = ? RETURNING key", key).toArray().length +
-      sql.exec("DELETE FROM session_people WHERE key = ? RETURNING key", key).toArray().length;
+    const page: number = sql.exec("DELETE FROM page_people WHERE key = ? RETURNING key", key).toArray().length;
+    const session: number = sql.exec("DELETE FROM session_people WHERE key = ? RETURNING key", key).toArray().length;
+    // The open session counts one person less now: its counts of the platform are "at least".
+    if (session > 0) sql.exec(SESSION_SQL.flag, platform, 1, 1);
     this.people = countOf(sql, "SELECT count(*) AS n FROM session_people");
-    return found > 0;
+    return page + session > 0;
   }
 
   /** The secret of the person keys of the page. It never leaves the object. */

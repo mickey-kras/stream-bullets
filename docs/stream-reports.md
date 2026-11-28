@@ -17,7 +17,7 @@ The **Reports** section comes in a later change.
 | Recorder | `app/server/session-host.ts`, `app/server/session-sql.ts`, `app/server/session-store.server.ts` |
 | Hourly jobs | `app/server/stream-report-jobs.server.ts` |
 | API, export, and forget | `app/server/stream-reports.server.ts`, `app/server/api/stream-reports.ts` |
-| Tables | `db/stream-sessions-schema.ts`, migration `0052` |
+| Tables | `db/stream-sessions-schema.ts`, migrations `0052` and `0053` |
 
 ## Current values
 
@@ -256,7 +256,7 @@ Each job runs on its own. If a job fails, the others continue. The run logs `str
 | --- | --- |
 | `lost` | A live session without a write for 6 hours (`LOST_AFTER_MS`) ends at its last write. Its end reason is `lost`. |
 | `schedule` | R8: a scheduled stream without a session gets a report from D1 only. |
-| `retention` | It deletes the reports that ended more than 365 days ago. Their polls and topics go too. |
+| `retention` | It deletes the reports that ended more than 365 days ago. Their polls and topics go too. It also deletes old times of deleted reports. |
 
 A live recorder writes a minimum of one time in each few minutes. Thus 6 hours without a write tells that the recorder lost the session.
 The job keeps the counts of the last checkpoint. It also writes the polls and the topics of the session.
@@ -269,7 +269,7 @@ A scheduled stream gets a report from the `schedule` job when all these conditio
 - Its status is not `cancelled`.
 - It ended 1 hour (`SCHEDULE_REPORT_DELAY_MS`) to 2 days (`SCHEDULE_REPORT_WINDOW_MS`) ago.
   The wait lets a write of the recorder land first. In 2 days, the facts of the page are still in D1.
-- No session of the page is in its time. The job checks this again before each write.
+- No session of the page is in its time, and the owner deleted no report in its time. The job checks this again before each write.
   Thus of two scheduled streams that overlap, only the first gets a report.
 - The page had activity in its time: a minimum of one poll vote or one featured topic.
 
@@ -444,6 +444,9 @@ The owner of a page reads and deletes the reports of that page. [API reference](
 - One report has its summary, its timeline, and the titles of its polls and topics.
 - The CSV endpoint gives the file of [CSV](#csv).
 - The owner can delete one ended report, but not a live report: its recorder writes it again.
+  The time of a deleted report stays in `stream_report_deletions` (migration `0053`), without its counts.
+  Thus the `schedule` job does not make a report of a scheduled stream in that time again.
+  The `retention` job deletes the time 3 days after the end of the report.
 
 The data export of the owner has the reports of the page in `streamerPage.streamReports`.
 Each report has its summary, its timeline, the votes of each poll, and the features of each topic.
@@ -452,7 +455,8 @@ The polls and the topics have their entry IDs. The export has no person key.
 A viewer without an account can ask the operator to delete their data. The "Your rights" part of the privacy policy tells how.
 The administrator then sends the handle of the page, the platform, and the platform user ID of the viewer.
 The page object makes the key again from the ID and deletes it. It does not store the ID.
-The counts of the reports stay.
+
+The counts of the reports stay. If a session is open, it then counts one person less. Its counts of that platform then say "At least this many".
 
 ## Privacy
 

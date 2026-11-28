@@ -50,15 +50,24 @@ export const SCHEDULE_SQL = `SELECT e.id, e.streamer_id, e.title, e.starts_at, $
           AND ${ends} >= ?1 AND ${ends} <= ?2
           AND NOT EXISTS (SELECT 1 FROM stream_sessions s WHERE s.streamer_id = e.streamer_id
             AND s.started_at < ${ends} AND coalesce(s.ended_at, ?3) > e.starts_at)
+          AND NOT EXISTS (SELECT 1 FROM stream_report_deletions d WHERE d.streamer_id = e.streamer_id
+            AND d.started_at < ${ends} AND d.ended_at > e.starts_at)
           AND (EXISTS (SELECT 1 FROM entry_votes v JOIN entries n ON n.id = v.entry_id WHERE n.streamer_id = e.streamer_id
                 AND n.kind IN ('choice', 'binary') AND v.voted_at >= e.starts_at AND v.voted_at < ${ends})
             OR EXISTS (SELECT 1 FROM stream_features f WHERE f.streamer_id = e.streamer_id
                 AND f.featured_at >= e.starts_at AND f.featured_at < ${ends}))
         ORDER BY e.starts_at LIMIT ?4`;
 
-/** A session of page `?1` in the time from `?2` to `?3`. */
-const OVERLAP_SQL =
-  "SELECT id FROM stream_sessions WHERE streamer_id = ?1 AND started_at < ?3 AND coalesce(ended_at, ?4) > ?2 LIMIT 1";
+/** A session of page `?1` in the time from `?2` to `?3`, or a report that the owner deleted in that time. */
+const OVERLAP_SQL = `SELECT 1 AS hit FROM stream_sessions WHERE streamer_id = ?1 AND started_at < ?3 AND coalesce(ended_at, ?4) > ?2
+  UNION ALL SELECT 1 FROM stream_report_deletions WHERE streamer_id = ?1 AND started_at < ?3 AND ended_at > ?2 LIMIT 1`;
+
+/**
+ * The deletions of reports that ended before `?1`. A scheduled stream that overlaps one ends at most a day after it,
+ * so after SCHEDULE_REPORT_WINDOW_MS and a day, no stream in its time can get a report.
+ */
+export const DELETION_SQL = `DELETE FROM stream_report_deletions WHERE rowid IN (SELECT rowid FROM stream_report_deletions
+  WHERE ended_at < ?1 LIMIT 5000)`;
 
 /** The ended reports before `?1`: stream_sessions_status_idx finds them, as the last write is at or after the end. */
 export const RETENTION_SQL = `DELETE FROM stream_sessions WHERE id IN (SELECT id FROM stream_sessions
@@ -135,7 +144,7 @@ export async function scheduleOnlyReports(db: D1Database, now: number): Promise<
     const overlap = await db
       .prepare(OVERLAP_SQL)
       .bind(row.streamer_id, row.starts_at, row.ends_at, now)
-      .first<{ id: string }>();
+      .first<{ hit: number }>();
     if (overlap !== null) continue;
     const opening: SessionOpening = {
       startedAt: row.starts_at,
@@ -160,7 +169,10 @@ export async function scheduleOnlyReports(db: D1Database, now: number): Promise<
 /** Deletes the reports that ended more than STREAM_REPORT_RETENTION_MS ago. Their polls and topics go with them. */
 export async function deleteOldReports(db: D1Database, now: number): Promise<void> {
   const cutoff: number = now - STREAM_REPORT_RETENTION_MS;
-  await db.prepare(RETENTION_SQL).bind(cutoff).run();
+  await db.batch([
+    db.prepare(RETENTION_SQL).bind(cutoff),
+    db.prepare(DELETION_SQL).bind(now - SCHEDULE_REPORT_WINDOW_MS - DAY_MS),
+  ]);
 }
 
 /** The hourly run. Each job runs on its own: a failure of one does not stop the others. The run fails after them. */

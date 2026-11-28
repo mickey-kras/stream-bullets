@@ -153,13 +153,21 @@ export async function readStreamReport(env: AppEnv, streamerId: string, id: stri
   };
 }
 
-/** Deletes one ended report of the page. A live report cannot go: its recorder writes it again. */
+/**
+ * Deletes one ended report of the page. A live report cannot go: its recorder writes it again. The time of the report
+ * stays for a few days, without its counts, so the hourly job does not make a report of a scheduled stream in it.
+ */
 export async function deleteStreamReport(env: AppEnv, streamerId: string, id: string): Promise<void> {
-  const result = await env.DB.prepare(
-    "DELETE FROM stream_sessions WHERE id = ?1 AND streamer_id = ?2 AND status = 'ended'",
-  )
-    .bind(id, streamerId)
-    .run();
+  const [, result] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO stream_report_deletions (streamer_id, started_at, ended_at)
+        SELECT streamer_id, started_at, ended_at FROM stream_sessions WHERE id = ?1 AND streamer_id = ?2 AND status = 'ended'`,
+    ).bind(id, streamerId),
+    env.DB.prepare("DELETE FROM stream_sessions WHERE id = ?1 AND streamer_id = ?2 AND status = 'ended'").bind(
+      id,
+      streamerId,
+    ),
+  ]);
   if (result.meta.changes > 0) return;
   const live = await env.DB.prepare("SELECT 1 AS live FROM stream_sessions WHERE id = ?1 AND streamer_id = ?2")
     .bind(id, streamerId)

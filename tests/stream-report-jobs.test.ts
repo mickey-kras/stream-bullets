@@ -11,9 +11,11 @@ import {
 import { BUCKET_MS, GRACE_MS } from "../app/lib/stream-session";
 import { SessionHost } from "../app/server/session-host";
 import { writeReport } from "../app/server/session-store.server";
+import { deleteStreamReport } from "../app/server/stream-reports.server";
 import {
   closeLostSessions,
   deleteOldReports,
+  DELETION_SQL,
   LOST_AFTER_MS,
   LOST_SQL,
   RETENTION_SQL,
@@ -254,6 +256,26 @@ describe("two scheduled streams that overlap", (): void => {
   });
 });
 
+describe("a report that its owner deleted", (): void => {
+  it("is not made again by the hourly job, until its deletion expires", async (): Promise<void> => {
+    await addEvent("e-del", T0, 60);
+    await vote("voter-1", T0 + 7 * MINUTE);
+    const due: number = T0 + 60 * MINUTE + SCHEDULE_REPORT_DELAY_MS;
+    expect(await scheduleOnlyReports(db, due)).toBe(1);
+    const [report] = await rows();
+    await deleteStreamReport({ DB: db } as AppEnv, page, report.id);
+    expect(await scheduleOnlyReports(db, due + HOUR)).toBe(0);
+    expect(await rows()).toEqual([]);
+    // The deletion keeps only the time, and it goes when no stream in that time can get a report.
+    const kept = await db.prepare("SELECT * FROM stream_report_deletions").all();
+    expect(kept.results).toEqual([{ streamer_id: page, started_at: T0, ended_at: T0 + 60 * MINUTE }]);
+    await deleteOldReports(db, T0 + 60 * MINUTE + 3 * DAY - 1);
+    expect((await db.prepare("SELECT count(*) AS n FROM stream_report_deletions").first<{ n: number }>())?.n).toBe(1);
+    await deleteOldReports(db, T0 + 60 * MINUTE + 3 * DAY + 1);
+    expect((await db.prepare("SELECT count(*) AS n FROM stream_report_deletions").first<{ n: number }>())?.n).toBe(0);
+  });
+});
+
 describe("the retention of the reports", (): void => {
   it("deletes an ended report after 365 days with its polls, and keeps the newer and the live ones", async (): Promise<void> => {
     const now: number = T0 + STREAM_REPORT_RETENTION_MS + DAY;
@@ -343,6 +365,12 @@ describe("the plans of the hourly queries", (): void => {
     ["lost sessions", LOST_SQL, 2, /^SEARCH stream_sessions USING INDEX stream_sessions_status_idx/],
     ["scheduled streams", SCHEDULE_SQL, 4, /^SEARCH e USING INDEX stream_events_starts_idx/],
     ["old reports", RETENTION_SQL, 1, /^SEARCH stream_sessions USING INDEX stream_sessions_status_idx/],
+    [
+      "old deletions",
+      DELETION_SQL,
+      1,
+      /^SEARCH stream_report_deletions USING (COVERING )?INDEX stream_report_deletions_end_idx/,
+    ],
   ] as const)(
     "find the %s with an index, without a scan of a table",
     async (_name, sql, bindings, first): Promise<void> => {

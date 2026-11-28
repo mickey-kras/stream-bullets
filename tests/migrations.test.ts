@@ -266,7 +266,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0052", (): void => {
+  it("covers 0006 to 0053", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -315,6 +315,7 @@ describe("migrations 0006 onwards", (): void => {
       "0050",
       "0051",
       "0052",
+      "0053",
     ]);
   });
 
@@ -337,6 +338,27 @@ describe("migrations 0006 onwards", (): void => {
       "entry_votes_time_idx",
       "stream_events_starts_idx",
     ]);
+  });
+
+  it("adds the times of deleted reports (0053) with their check, and their rows go with the page", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase();
+    try {
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','host','host@example.test',1,1,1)",
+        ),
+        own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
+        own.db.prepare("INSERT INTO stream_report_deletions (streamer_id,started_at,ended_at) VALUES ('page',10,20)"),
+      ]);
+      await expect(
+        own.db.prepare("INSERT INTO stream_report_deletions (streamer_id,started_at,ended_at) VALUES ('page',30,20)").run(),
+      ).rejects.toThrow(/CHECK constraint failed/);
+      await own.db.prepare("DELETE FROM streamers WHERE id='page'").run();
+      const left = await own.db.prepare("SELECT count(*) AS n FROM stream_report_deletions").first<{ n: number }>();
+      expect(left?.n).toBe(0);
+    } finally {
+      await own.dispose();
+    }
   });
 
   it("adds the stream sessions (0052) with their checks, and their rows go with the page and the entry", async (): Promise<void> => {

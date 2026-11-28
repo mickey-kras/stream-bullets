@@ -126,7 +126,7 @@ async function seed(): Promise<void> {
 }
 
 async function body<T>(response: Response): Promise<T> {
-  return (await response.json());
+  return await response.json();
 }
 
 beforeAll(async (): Promise<void> => {
@@ -299,6 +299,11 @@ describe("the forget of a viewer", (): void => {
     expect(people()).toBe(1);
     expect(await forgetViewer(env, page, "twitch", "viewer-9")).toBe(true);
     expect(people()).toBe(0);
+    // The open session counts one person less: its counts of the platform are "at least" now.
+    const counts = ingest
+      .entry(page)
+      .state.storage.sql.exec("SELECT short FROM session_counts WHERE platform = 'twitch'");
+    expect(counts.toArray()).toEqual([{ short: 1 }]);
     expect(await forgetViewer(env, page, "twitch", "viewer-9")).toBe(false);
   });
 });
