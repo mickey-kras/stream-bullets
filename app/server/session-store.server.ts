@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { CHANNEL_PLATFORMS } from "../../db/enums";
-import { MAX_MARKERS, sessionReportSchema, type SessionReport, type SessionTimeline } from "../lib/stream-report";
+import {
+  MAX_BUCKETS,
+  MAX_MARKERS,
+  sessionReportSchema,
+  type SessionReport,
+  type SessionTimeline,
+} from "../lib/stream-report";
 import {
   BUCKET_MS,
   scheduleWindowSchema,
@@ -85,7 +91,8 @@ async function withPage(db: D1Database, streamerId: string, write: ReportWrite):
       .bind(streamerId),
   ]);
   const timeline: SessionTimeline = { ...report.timeline };
-  const length: number = Math.max(0, ...Object.values(timeline.chat).map((list: number[]): number => list.length));
+  // The buckets of the time range: a report from the schedule alone has no chat lists to take the length from.
+  const length: number = Math.min(MAX_BUCKETS, Math.max(0, Math.ceil((end - start) / BUCKET_MS)));
   timeline.votes = Array.from({ length }, (): number => 0);
   let pollVotes = 0;
   for (const row of bucketRows.parse(votes.results)) {
@@ -152,24 +159,37 @@ export async function writeReport(
         now,
       ),
   ];
-  if (ended)
-    statements.push(
-      db
-        .prepare(
-          `INSERT OR REPLACE INTO stream_session_polls (session_id, entry_id, votes)
-            SELECT ?1, v.entry_id, count(*) FROM entry_votes v JOIN entries e ON e.id = v.entry_id
-            WHERE e.streamer_id = ?2 AND e.kind IN ('choice','binary') AND v.voted_at >= ?3 AND v.voted_at < ?4
-            GROUP BY v.entry_id`,
-        )
-        .bind(id, streamerId, opening.startedAt, end),
-      db
-        .prepare(
-          `INSERT OR REPLACE INTO stream_session_topics (session_id, entry_id, first_featured_at, times)
-            SELECT ?1, entry_id, min(featured_at), count(*) FROM stream_features
-            WHERE streamer_id = ?2 AND featured_at >= ?3 AND featured_at < ?4 GROUP BY entry_id`,
-        )
-        .bind(id, streamerId, opening.startedAt, end),
-    );
+  if (ended) statements.push(...sessionFacts(db, id, streamerId, opening.startedAt, end));
   await db.batch(statements);
   return true;
+}
+
+/**
+ * The votes of each poll and the features of each topic of an ended session, from the facts of the page in its time
+ * range. Each statement can run again with the same result.
+ */
+export function sessionFacts(
+  db: D1Database,
+  id: string,
+  streamerId: string,
+  start: number,
+  end: number,
+): D1PreparedStatement[] {
+  return [
+    db
+      .prepare(
+        `INSERT OR REPLACE INTO stream_session_polls (session_id, entry_id, votes)
+          SELECT ?1, v.entry_id, count(*) FROM entry_votes v JOIN entries e ON e.id = v.entry_id
+          WHERE e.streamer_id = ?2 AND e.kind IN ('choice','binary') AND v.voted_at >= ?3 AND v.voted_at < ?4
+          GROUP BY v.entry_id`,
+      )
+      .bind(id, streamerId, start, end),
+    db
+      .prepare(
+        `INSERT OR REPLACE INTO stream_session_topics (session_id, entry_id, first_featured_at, times)
+          SELECT ?1, entry_id, min(featured_at), count(*) FROM stream_features
+          WHERE streamer_id = ?2 AND featured_at >= ?3 AND featured_at < ?4 GROUP BY entry_id`,
+      )
+      .bind(id, streamerId, start, end),
+  ];
 }
