@@ -44,7 +44,10 @@ The code is in these files:
 | Token encryption | `app/server/channel-tokens.server.ts` |
 | Webhook checks | `app/server/channel-webhooks.server.ts` |
 | Payload normalization | `app/server/channel-normalize.ts`, `app/server/channel-support.ts` |
-| Ingestion, snapshot, YouTube poll | `app/server/channel-ingest.ts` |
+| Live signals and their subscriptions | `app/server/channel-live.ts` |
+| Ingestion, snapshot | `app/server/channel-ingest.ts` |
+| YouTube poll, title refresh, schedule read | `app/server/channel-ingest-youtube.ts` |
+| Provider subscription types | `app/server/channel-subscription-types.ts` |
 | Provider subscriptions and their repair | `app/server/channel-ingest-subscriptions.ts`, `app/server/channel-repair.server.ts` |
 | Streamer controls | `app/components/channels/channel-panel.tsx`, `app/components/channels/channels-step.tsx` |
 | Channel health and its refresh | `app/lib/channel-health.ts`, `app/components/channels/use-live-channels.ts` |
@@ -128,6 +131,7 @@ Each support event has these fields:
 - `platform`: `twitch`, `youtube`, or `kick`. Only a `tip` and a `topic` have `direct`.
 - `deliveryId`: the ID that the provider gave the delivery. `id` is `platform:deliveryId`.
 - `sender`: `{id, displayName}` of the supporter on that platform, or `null`.
+  For a `topic`, `id` is the StreamBullets user ID of the author. It is never a platform user ID.
 - `anonymous`: `true` when the supporter asked for no name. An anonymous event always has `sender: null`.
 - `amount`: the amount in the native unit of the kind. Money is in micros: 1 000 000 is one unit of the currency.
   The feed never converts an amount to a different unit or currency.
@@ -141,7 +145,8 @@ Each support event has these fields:
 The parser refuses a support event that does not agree with its kind.
 Examples are a follow with an amount, money without a currency, and a tip that is not direct.
 
-No part of the server makes a `topic` event in this version. `tip` and `reactions` also have no source.
+The server makes a `topic` event when the owner features a topic. See [Topic credit](#topic-credit).
+`tip` and `reactions` have no source in this version.
 
 A consumer ignores the kinds that it does not know.
 An `event` message of an unknown kind is not valid for the parser, and the consumer ignores it.
@@ -239,7 +244,8 @@ A goal counts one thing (`counts`):
 - `countSupport` adds the amount to the progress. It adds nothing for an event from before `startedAt`.
   It compares `sentAt`, or `receivedAt` when the event has no `sentAt`.
 - The alert host refuses a known event ID, as `acceptDelivery` does. Thus an event counts one time.
-- The server counts nothing for `votes` in this version. The value of such a goal stays 0.
+- A goal that counts `votes` counts each poll vote and each new topic of the page one time. See [Votes for the goal](#votes-for-the-goal).
+- No goal counts a `topic` event.
 - A goal never converts Bits, KICKs, or a currency.
 
 ### Alert host
@@ -257,6 +263,7 @@ The object gives the host each support event that it stored and sent to the sock
    The steps for the alert do not change the count.
 
 The object also gives the host each chat message that it stored. A goal that counts chatters counts its sender.
+The API tells the host about each poll vote and each new topic. See [Votes for the goal](#votes-for-the-goal).
 
 The host then does these steps for the alert:
 
@@ -321,6 +328,75 @@ Thus an event that wakes the object reads no database. The host reads the saved 
 
 A message to a socket never has a platform user ID. A view has the display name, and `null` for an anonymous supporter.
 The user ID of a supporter is only in the line, for the reaction of the character.
+
+### Topic credit
+
+The owner features a topic in **Live**, in the dock, or in the editor. A layout that puts the topic layer on stream also features its topic.
+The author of the topic then gets a credit.
+The credit is a support event of the kind `topic`. See [Support events](#support-events).
+
+The API makes a credit when these two conditions are true:
+
+- The topic layer is on stream in an output with a topic. Before the change, the layer was not on stream with that topic.
+  `featuredTopic` in `app/lib/topic-credit.ts` makes this check. `updateOverlay` and `updateLayouts` give the result in `featured`.
+- The alerts layer is on stream in an output.
+
+Thus a second **Feature on stream** of the topic on stream makes no credit. A change of a different layer also makes no credit.
+When the topic goes off stream and then comes back, the author gets one more credit.
+
+The steps of a credit are these:
+
+1. After its answer, the API reads the topic, the name of the author, and the Twitch sign-in of the author.
+2. The API sends the event to the `ChannelIngest` object of the page, on the internal path `/alert-credit`.
+   `deliveryId` is `topic:<topic ID>:<overlay revision>`. Thus each feature has one event.
+3. The object takes in the event as it takes in a support event of a platform.
+   The event has the same dedupe, `support` table, snapshot, **Live** row, and **Replay** as a platform event.
+4. The `topic` rule makes the alert. The banner shows the name of the author. The goal does not count the event.
+
+Only the API reaches `/alert-credit`. `POST /api/overlay/alerts` and `POST /api/dock/:handle/alerts` refuse the operation with `400`.
+The `/alerts` path of the object also refuses it with `400`.
+
+The character of the author waves when the author signed in with Twitch:
+
+- Better Auth keeps the `sub` claim of the Twitch ID token in `account.account_id`.
+  Twitch gives the user ID of the person in `sub`. Twitch chat gives the same user ID in `chatter_user_id`.
+  Thus the server finds the character of the author in the playground.
+- If the author has more than one Twitch sign-in, the server uses the oldest one.
+- If the author has no Twitch sign-in, or the author has no character on screen, the crowd cheers.
+
+The Twitch user ID of the author is only on the server:
+
+- The API reads it from D1 for each credit and each replay. It sends it to the object with the operation.
+- The alert host keeps it in memory while the alert waits in the line. The stored line has no subject for a topic credit.
+  After a restart of the object, a credit that waits gets the crowd effect.
+- No message to a page, no log, and no stored row has it.
+- A replay of a topic credit reads the Twitch sign-in again. Thus a replay never uses a sign-in that the author removed.
+
+An output that shows only Twitch also shows the alert of a topic credit. See [Twitch chat only](overlay-composition.md#twitch-chat-only).
+
+### Votes for the goal
+
+A goal that counts `votes` counts each poll vote and each new topic of the page, one time.
+After each vote and each new topic, `POST /api/streamers/:handle` tells the `ChannelIngest` object of the page.
+The API sends `{op: "count", key}` to the internal path `/goal-count` with `waitUntil`, after the response.
+`app/server/goal-votes.ts` makes the keys and validates the body.
+
+- The key of a vote is `vote:<entryId>:<userId>`. The key of a new topic is `topic:<entryId>`.
+  A viewer who changes a vote sends the same key again. Thus each vote counts one time.
+- The API does not read what the goal counts. It sends each key while the activity feed is on.
+  The alert host knows what the goal counts from its copy of the layers.
+  It ignores the key when the goal counts a different thing, or when the goal layer has no place on a grid.
+  Thus a vote costs one call to the object and no database read.
+- A key that the host ignores still uses its copy of the layers. Thus the alarm reads the layers again within 60 seconds.
+  A change to a `votes` goal that the host did not get a notice for then counts the next votes.
+- The host reads the saved layers only when it has no copy. If this read fails, the object answers `503`, and the vote does not count.
+- The host keeps a hash of each key that it counted, and not the key. See the storage list below.
+  The count stops at 100,000 keys.
+- A new count forgets the keys. Thus a vote that changes after **Start again** counts in the new count.
+- A test, a replay, and a support event never count for a goal that counts `votes`.
+- Only the API sends `count`, on the internal path. The controls of the owner and of the dock refuse it with `400`.
+- The log of a failed call has the path and the HTTP status. It never has the key, because the key of a vote has a user ID.
+  A failed count does not change the answer to the viewer. The vote stays.
 
 ### Support events of each provider
 
@@ -601,6 +677,26 @@ For a connection that reads support events, the feed also uses these provider su
 - Kick: `channel.followed`, `channel.subscription.new`, `channel.subscription.renewal`, `channel.subscription.gifts`, and `kicks.gifted` (version 1).
 - YouTube: no subscription and no more calls.
 
+### Live subscriptions
+
+Each connection also asks for the subscriptions of the [live signals](stream-reports.md#live-signals). They are optional:
+
+- Twitch: `stream.online` and `stream.offline` (version 1). The condition is `broadcaster_user_id`. They need no scope. They cost 0 because the broadcaster authorized the app.
+- Kick: `livestream.status.updated` (version 1).
+- YouTube: no subscription. The poll of the live chat reads the live state.
+
+A channel without these subscriptions is healthy. It reads chat and support as before. It gives no live signals.
+
+| Provider event | Signal |
+| --- | --- |
+| Twitch `stream.online` with the `type` value `live` | `live: true`, with `startedAt` from `started_at` |
+| Twitch `stream.online` with the `type` value `playlist`, `watch_party`, `premiere`, or `rerun` | None |
+| Twitch `stream.offline` | `live: false` |
+| Kick `livestream.status.updated` | `live` from `is_live`, with `startedAt` from `started_at` and the `title` |
+
+A payload that does not agree with the documentation of the provider gives no signal.
+`app/server/channel-live.ts` makes the signals. The Worker adds them to the delivery, after the chat and the support events.
+
 ## Scheduled streams
 
 The schedule of a page shows the scheduled streams of its connected Twitch and YouTube channels.
@@ -688,6 +784,7 @@ The test deployment reads no platform. It uses the synthetic streams of `testStr
 | Saved layers in the alert host | The host reads them again at the first alarm or new socket after 60 seconds, while a page listens or the goal counts. It also reads them 60 seconds after a read that an event used |
 | Support event IDs for the goal and the alerts | The newest 2,000, with no time limit |
 | People of a goal for chatters | At most 100,000. The count stops there. |
+| Votes and topics of a goal for votes | At most 100,000 keys. The count stops there. |
 | Delivery IDs, message IDs, ban keys, and support event IDs for deduplication | 15 minutes, at most 97,000 IDs |
 | IDs of deleted messages | 15 minutes, at most 97,000 IDs, in a separate table |
 | Kick message IDs that a Worker isolate forwarded | The last 10,000 |
@@ -734,6 +831,9 @@ The alert host keeps these items in the same storage:
 - The count of the goal: `counts`, `value`, `startedAt`, and a random salt.
 - For a goal that counts chatters: one key for each person that the goal counted, at most 100,000.
   A key is a part of the SHA-256 hash of the salt, the platform, and the user ID. The storage has no user ID of a chatter.
+  A new count has a new salt, and the host removes the keys of the count before.
+- For a goal that counts votes: one key for each vote and each topic that the goal counted, at most 100,000.
+  A key is a part of the SHA-256 hash of the salt and the key from the API. The storage has no user ID of a voter.
   A new count has a new salt, and the host removes the keys of the count before.
 
 A support event has no moderation. Thus the support snapshot needs no boundary such as `since`.
@@ -822,7 +922,7 @@ For more streamers, ask Google for a higher quota:
 1. Open **APIs & Services > YouTube Data API v3 > Quotas** in the Google Cloud project.
 2. Send the quota extension form. Google can audit the app first.
 3. After Google raises the quota, change `YOUTUBE_DAILY_BUDGET` and `YOUTUBE_PAGE_DAILY_BUDGET` in
-   `app/server/channel-ingest.ts`.
+   `app/server/channel-ingest-limits.ts`.
 4. Deploy the change.
 
 ## Token encryption and rotation
@@ -923,6 +1023,10 @@ A Twitch `channel.raid` subscription names the channel in `to_broadcaster_user_i
 If the provider refuses a subscription of a support event, the connect does not fail. The object sets `support_events` to off for the connection.
 See [Support events of each provider](#support-events-of-each-provider).
 
+A connect also makes the [live subscriptions](#live-subscriptions), after all other subscriptions.
+Twitch can answer 403 for a live type. Kick can answer 401 or 403, or make no subscription. Then the connect does not fail.
+The connection keeps its status and its `support_events` field. The object writes the `channel_live_refused` log.
+
 ### Subscription repair
 
 The object repairs Twitch and Kick subscriptions without the owner. A check reads the list of the provider for
@@ -932,6 +1036,9 @@ Thus a check of a healthy channel changes nothing.
 
 The required types follow the `support_events` field of the connection. With the field on, a check also requires the types of the support events.
 With the field off, a check deletes each subscription of a support event. It keeps the chat subscriptions.
+
+A healthy channel does not need the live types. A check also creates a missing live type, after the required types.
+A refusal of a live type sets no status. The check writes the `channel_live_refused` log, and the next check asks again.
 
 Twitch reports a status for each subscription. `enabled` is healthy. `webhook_callback_verification_pending`
 waits for the callback check. Every other status means that the subscription ended. The Twitch check uses only
@@ -1049,6 +1156,7 @@ The logs hold only fixed codes, platforms, and counts. They never hold an ID, a 
 | `channel_connect_failed` | The object cannot make the subscriptions | Alert when it repeats |
 | `channel_ingest_dropped` | The object dropped chat, moderation, or support events over the admission limit (`chat`, `moderation`, `support`) | Information only |
 | `channel_support_refused` | A provider refused a subscription of a support event (`platform`). The object set `support_events` to off for the connection. Chat continues, and the card asks the owner to reconnect. | Alert when it repeats for many channels: a changed permission of the provider. |
+| `channel_live_refused` | A provider refused a live subscription (`platform`, `type`). The log has no token, no ID, and no name. The channel stays healthy. It gives no live signals. | Alert when it repeats for many channels: a changed rule of the provider. |
 | `channel_callback_failed`, `channel_connect_cleanup_failed`, `channel_disconnect_failed`, `channel_cleanup_failed` | A step failed. The log holds the error class. | Alert when it repeats |
 | `activity_notify_failed` | A key or suspension notice did not reach the object | Alert when it repeats |
 | `schedule_read_failed` | A schedule read of a platform failed (`platform`). The read changes nothing. The log holds the error class. | Alert when it repeats for a day |

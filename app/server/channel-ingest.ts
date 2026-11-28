@@ -1,4 +1,3 @@
-import nodeCrypto from "node:crypto";
 import { DurableObject } from "cloudflare:workers";
 import type { AppEnv } from "../env";
 import { CHANNEL_PLATFORMS } from "../../db/enums";
@@ -6,31 +5,19 @@ import { z } from "zod";
 import {
   activityEventSchema,
   CHANNEL_STATUS_CODES,
+  feedEvents,
+  isStreamSignal,
   isSupport,
-  quotaDay,
   type ActivityEvent,
   type ActivityPlatform,
   type ChannelStatus,
   type ChannelStatusCode,
+  type IngestEvent,
 } from "../lib/activity";
 import { banKey, eventForBroadcast, snapshotEvents, snapshotMessage, withoutSupport } from "./channel-ingest-events";
-import { youtubeEvents } from "./channel-normalize";
-import { youtubeSupport } from "./channel-support";
-import {
-  channelIdentity,
-  IMPORT_HORIZON_MS,
-  type ImportedStream,
-  ProviderError,
-  ReauthRequired,
-  refreshTokens,
-  revokeToken,
-  unsubscribe,
-  twitchSchedule,
-  youtubeChatPage,
-  youtubeLiveChat,
-  youtubeUpcoming,
-} from "./channel-providers.server";
+import { ReauthRequired, refreshTokens, revokeToken, unsubscribe } from "./channel-providers.server";
 import { ChannelSubscriptions } from "./channel-ingest-subscriptions";
+import { YoutubePoller } from "./channel-ingest-youtube";
 import { channelsOff, loadTokens, replaceTokens, type StoredTokens } from "./channel-tokens.server";
 import { HttpError } from "./http.server";
 import { sampleChatAt, sampleSupportAt } from "../lib/chat-feed";
@@ -38,9 +25,10 @@ import { validateTestEnvironment } from "./test-environment-config";
 import { EVENTS, ID_SQL, SUPPORT, nextExpiry, type IdTable } from "./channel-ingest-sql";
 import { type PlaygroundHost, playgroundOf } from "./playground-host";
 import { type AlertHost, alertsOf, earliestAt } from "./alert-host";
+import { type SessionHost, sessionsOf } from "./session-host";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
-import { NEW_YOUTUBE_STATE, type Connection, type YoutubeState } from "./channel-ingest-state";
+import { pageSuspended, readConnection, type Connection } from "./channel-ingest-state";
 import {
   SNAPSHOT_SIZE,
   SNAPSHOT_MAX_AGE_MS,
@@ -53,20 +41,8 @@ import {
   CLEANUP_INTERVAL_MS,
   MAX_SOCKETS,
   HEALTH_INTERVAL_MS,
-  YOUTUBE_MIN_POLL_MS,
-  YOUTUBE_IDLE_POLL_MS,
-  BACKOFF_MIN_MS,
-  BACKOFF_MAX_MS,
-  YOUTUBE_NAME_REFRESH_MS,
-  YOUTUBE_NAME_RETRY_MS,
-  YOUTUBE_JOB_RETRY_MS,
-  YOUTUBE_LOW_BUDGET_SHARE,
-  YOUTUBE_QUIET_POLL_MS,
-  YOUTUBE_STARTUP_POLL_MS,
-  YOUTUBE_STARTUP_WINDOW_MS,
   REFRESH_MARGIN_MS,
   Admissions,
-  spendYoutubeQuota,
 } from "./channel-ingest-limits";
 
 /**
@@ -93,12 +69,11 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/playground": "POST",
   "/playground-config": "POST",
   "/alerts": "POST",
+  "/alert-credit": "POST",
+  "/goal-count": "POST",
   "/test-chat": "POST",
   "/upcoming": "POST",
 };
-
-/** A disconnect or close started while a poll waited: the poll stops and writes nothing. */
-class Superseded extends Error {}
 
 function reply(message: string, status: number): Response {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
@@ -112,6 +87,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   private readonly refreshes = new Map<string, Promise<StoredTokens>>();
   /** The provider subscriptions: made on connect, and checked and repaired without the owner. */
   private readonly subscriptions: ChannelSubscriptions;
+  /** The YouTube live chat poll, with the title refresh and the schedule read. */
+  private readonly youtube: YoutubePoller;
   /** Rows in `seen` and `deleted`, so the count limit runs only when a table is over it. */
   private readonly counts = new Map<IdTable, number>();
   /** Connections read from D1, with when they were read. The handlers that change a connection clear it. */
@@ -126,6 +103,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   private overlayKeys = 0;
   private readonly playground: PlaygroundHost;
   private readonly alerts: AlertHost;
+  /** The stream session recorder (docs/stream-reports.md). */
+  private readonly sessions: SessionHost;
 
   constructor(ctx: DurableObjectState, env: AppEnv) {
     super(ctx, env);
@@ -144,11 +123,34 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       schedule: this.scheduleAlarm.bind(this),
       acceptedAt: (platform: ActivityPlatform) => this.healthAt.get(platform) ?? 0,
     });
+    this.youtube = new YoutubePoller({
+      env,
+      storage: ctx.storage,
+      streamerId: () => this.streamerId,
+      listening: () => ctx.getWebSockets("activity").length > 0,
+      connection: this.connection.bind(this),
+      setStatus: this.setStatus.bind(this),
+      freshTokens: this.freshTokens.bind(this),
+      generation: (platform: ActivityPlatform) => this.generations.get(platform),
+      schedule: this.scheduleAlarm.bind(this),
+      touch: this.touch.bind(this),
+      alertsReady: (since: number) => this.alerts.ready(since),
+      ingest: (events: readonly IngestEvent[], now: number): void => this.ingest(this.admitEvents(events, now), now),
+    });
+    this.sessions = sessionsOf(
+      ctx,
+      env,
+      () => this.streamerId,
+      this.scheduleAlarm.bind(this),
+      this.connection.bind(this),
+      () => this.youtube.liveNow(),
+    );
     detached(
       ctx.blockConcurrencyWhile(async (): Promise<void> => {
         this.streamerId = await ctx.storage.get<string>("streamerId");
         this.createTables();
         this.alerts.load();
+        this.sessions.load();
         await this.playground.load();
       }),
     );
@@ -190,11 +192,16 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (url.pathname === "/overlay-key") return await this.overlayKeyRevoked(request);
     if (url.pathname === "/page-status") return this.pageStatusChanged();
     if (url.pathname === "/close") return this.closeAll();
-    if (url.pathname === "/refresh") return Response.json(await this.refreshRequested());
-    if (url.pathname === "/alerts") return this.alerts.request(request);
-    if (url.pathname === "/playground-config") await this.alerts.layersChanged();
-    if (url.pathname.startsWith("/playground")) return this.playground.request(url.pathname, request);
+    if (url.pathname === "/refresh") return Response.json(await this.youtube.refreshRequested());
+    if (/^\/(alert|goal-count|playground)/.test(url.pathname)) return this.hostRequest(url.pathname, request);
     return this.platformRequest(url.pathname, platform, request);
+  }
+  /** A request for the alert host or for the playground. */
+  private async hostRequest(pathname: string, request: Request): Promise<Response> {
+    if (pathname.startsWith("/alert")) return this.alerts.route(pathname, request, this.ingest.bind(this));
+    if (pathname === "/goal-count") return this.alerts.goalCount(request);
+    if (pathname === "/playground-config") await this.alerts.layersChanged();
+    return this.playground.request(pathname, request);
   }
   private async platformRequest(pathname: string, name: string | null, request: Request): Promise<Response> {
     const platform = CHANNEL_PLATFORMS.find((item: ActivityPlatform): boolean => item === name);
@@ -203,7 +210,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (pathname === "/connect") return Response.json(await this.connectChannel(platform));
     if (pathname === "/disconnect") return Response.json(await this.disconnectChannel(platform));
     if (pathname === "/reconcile") return Response.json(await this.subscriptions.requested(platform, Date.now()));
-    if (pathname === "/upcoming") return Response.json(await this.upcomingRequested(platform));
+    if (pathname === "/upcoming") return Response.json(await this.youtube.upcomingRequested(platform));
     return this.statusChanged(platform, request);
   }
 
@@ -225,7 +232,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (!output && request.headers.get("X-SB-Owner") !== "1") return reply("Forbidden", 403);
     const before = this.suspensions;
     const keysBefore = this.overlayKeys;
-    const suspended = await this.pageSuspended();
+    const suspended = await pageSuspended(this.env.DB, this.streamerId);
     // A suspension that arrived while this check waited wins over the read. No await from here to the accept.
     if (suspended || this.suspensions !== before) return reply("Stream not found", 404);
     // A key change that arrived while this check waited revoked the key this request carries.
@@ -241,6 +248,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     await this.alerts.opened(server);
     if (characters) await this.playground.open(server);
     await this.listeningStarted(first, Date.now());
+    this.sessions.listenersChanged(Date.now());
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -260,25 +268,13 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   private async listeningStarted(first: boolean, now: number): Promise<void> {
     // The watchdog measures silence from here, so a page without a consumer is never reported.
     if (first) await this.ctx.storage.put("listeningSince", now);
-    const youtube = await this.connection("youtube");
-    if (youtube && youtube.status !== "needs_reauth" && !youtube.suspended) {
-      // A new consumer never moves a poll forward past a backoff, an interval or a quota wait.
-      const state = (await this.ctx.storage.get<YoutubeState>("youtube")) ?? NEW_YOUTUBE_STATE;
-      await this.scheduleAlarm(Math.max(now, state.nextPollAt));
-    }
+    await this.youtube.listeningStarted(now);
     await this.subscriptions.listeningStarted(now);
-  }
-
-  private async pageSuspended(): Promise<boolean> {
-    const row = await this.env.DB.prepare("SELECT status FROM streamers WHERE id=?")
-      .bind(this.streamerId)
-      .first<{ status: string }>();
-    return row?.status === "suspended";
   }
 
   /** An admin changed the page's status. A suspended page shows nothing: every activity socket closes. */
   private async pageStatusChanged(): Promise<Response> {
-    if (await this.pageSuspended()) {
+    if (await pageSuspended(this.env.DB, this.streamerId)) {
       this.suspensions += 1;
       // A YouTube poll in flight is superseded: its messages are not stored for a later snapshot.
       this.bump("youtube");
@@ -301,6 +297,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     this.admissions.reset();
     this.createTables();
     this.alerts.wipe();
+    this.sessions.wipe();
     return new Response(null, { status: 204 });
   }
 
@@ -313,6 +310,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       this.send(socket, JSON.stringify({ type: "unavailable" }));
       socket.close(1001, reason);
     }
+    this.sessions.listenersChanged(Date.now());
   }
 
   /** A new key of one output or of the dock revokes the old one: its sockets close at once. The others stay. */
@@ -332,10 +330,12 @@ export class ChannelIngest extends DurableObject<AppEnv> {
 
   webSocketClose(socket: WebSocket): void {
     socket.close();
+    this.sessions.listenersChanged(Date.now());
   }
 
   webSocketError(socket: WebSocket): void {
     socket.close(1011, "Activity connection failed");
+    this.sessions.listenersChanged(Date.now());
   }
 
   private send(socket: WebSocket, message: string): void {
@@ -351,6 +351,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     for (const socket of this.ctx.getWebSockets("activity")) this.send(socket, message);
     this.playground.receive(event);
     this.alerts.receive(event);
+    this.sessions.receive(event, Date.now());
   }
 
   // Ingestion -----------------------------------------------------------------------------------------------------
@@ -410,14 +411,17 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     const now = Date.now();
     this.prune(now);
     if (this.known("seen", `delivery:${platform}:${deliveryId}`)) return new Response(null, { status: 204 });
-    const parsed: ActivityEvent[] = [];
+    const parsed: IngestEvent[] = [];
     for (const event of events) {
       const { success, data } = activityEventSchema.safeParse(event);
-      if (success && data.platform === platform && data.kind !== "stream") parsed.push(data);
+      if (success && data.platform === platform) parsed.push(data);
     }
     const all = this.admitEvents(parsed, now);
     if (all.length === 0) return new Response(null, { status: 204 });
-    if (!(await this.alerts.ready(earliestAt(all, now)))) return reply("Alerts unavailable", 503); // Before the checks.
+    const ready = await this.alerts.ready(earliestAt(feedEvents(all), now));
+    if (!ready) return reply("Alerts unavailable", 503); // Before the checks.
+    // The live stream of the schedule, read before the checks: no await comes between them and the ingest.
+    await this.sessions.ready(now);
     const connection = await this.connection(platform);
     // A delivery for a channel that is gone, needs a new authorization, belongs to a suspended page, or comes from
     // another channel (a route cached before the page changed its channel) is dropped.
@@ -436,6 +440,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     // Every accepted delivery is remembered: a repeated clear or ban would otherwise remove newer chat again.
     this.remember("seen", `delivery:${platform}:${deliveryId}`, now);
     this.ingest(admitted, now);
+    await this.sessions.flush();
+    await this.sessions.wake(Date.now());
     // The alarm expires stored messages and ids on time, also when no further delivery comes.
     await this.scheduleAlarm(Math.min(now + SNAPSHOT_MAX_AGE_MS + 1, this.playground.wakeAt() ?? Infinity));
     await this.alerts.wake();
@@ -453,13 +459,18 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       await this.setStatus(platform, current, "active", null);
   }
 
+  /** The admitted feed events (`admitFeed`), then the live signals: a signal takes no token of a bucket. */
+  private admitEvents(events: readonly IngestEvent[], now: number): IngestEvent[] {
+    return [...this.admitFeed(feedEvents(events), now), ...events.filter(isStreamSignal)];
+  }
+
   /**
-   * The events to ingest, in their order: the newest new chat messages the chat bucket allows, and the moderation
-   * and support events their buckets allow. The buckets are separate, so a flood of chat or of follows cannot keep
-   * a deleted message on screen. Chat already seen or deleted costs no token, and neither does a support event
-   * already seen. Status events come only from the object itself.
+   * The feed events to ingest, in their order: the newest new chat messages the chat bucket allows, and the
+   * moderation and support events their buckets allow. The buckets are separate, so a flood of chat or of follows
+   * cannot keep a deleted message on screen. Chat already seen or deleted costs no token, and neither does a support
+   * event already seen. Status events come only from the object itself.
    */
-  private admitEvents(events: readonly ActivityEvent[], now: number): ActivityEvent[] {
+  private admitFeed(events: readonly ActivityEvent[], now: number): ActivityEvent[] {
     const fresh = events.filter((event: ActivityEvent): boolean => {
       if (event.kind === "status") return false;
       if (event.kind === "chat") return !this.known("deleted", event.id) && !this.known("seen", `message:${event.id}`);
@@ -474,15 +485,24 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     let skipChat = chats - this.admissions.admit("chat", chats, now);
     let keepSupport = this.admissions.admit("support", support, now);
     let keepModeration = this.admissions.admit("moderation", fresh.length - chats - support, now);
-    return fresh.filter((event: ActivityEvent): boolean => {
+    const kept = fresh.filter((event: ActivityEvent): boolean => {
       if (event.kind === "chat") return skipChat-- <= 0;
       return isSupport(event) ? keepSupport-- > 0 : keepModeration-- > 0;
     });
+    // The recorder marks the counts of a platform with dropped events as low.
+    const lost = fresh.filter((event: ActivityEvent): boolean => !kept.includes(event));
+    if (lost.length > 0) this.sessions.dropped(lost, now);
+    return kept;
   }
 
-  /** Stores and broadcasts events that already passed admission. */
-  private ingest(events: readonly ActivityEvent[], now: number): void {
-    for (const event of events) if (this.store(event, now)) this.broadcast(eventForBroadcast(event, now));
+  /**
+   * Stores and broadcasts events that already passed admission. The live signals come out first: only the session
+   * recorder gets them. No socket, snapshot, support table, alert or goal gets one (docs/stream-reports.md).
+   */
+  private ingest(events: readonly IngestEvent[], now: number): void {
+    for (const event of events) if (isStreamSignal(event)) this.sessions.signal(event, now);
+    const feed: ActivityEvent[] = feedEvents(events);
+    for (const event of feed) if (this.store(event, now)) this.broadcast(eventForBroadcast(event, now));
     this.prune(now);
   }
 
@@ -534,39 +554,12 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (cached && now - cached.at < CONNECTION_CACHE_MS) return cached.value;
     for (let read = 0; read < CONNECTION_READS; read++) {
       const epoch = this.connectionEpoch;
-      const value = await this.readConnection(platform);
+      const value = await readConnection(this.env.DB, this.streamerId, platform);
       if (epoch !== this.connectionEpoch) continue;
       this.connections.set(platform, { value, at: now });
       return value;
     }
     return null;
-  }
-
-  private async readConnection(platform: ActivityPlatform): Promise<Connection | null> {
-    const row = await this.env.DB.prepare(
-      `SELECT c.id, c.external_id, c.status, c.status_code, c.last_event_at, c.support_events, s.status AS page_status
-        FROM channel_connections c JOIN streamers s ON s.id = c.streamer_id WHERE c.streamer_id=? AND c.platform=?`,
-    )
-      .bind(this.streamerId, platform)
-      .first<{
-        id: string;
-        external_id: string;
-        status: ChannelStatus;
-        status_code: string | null;
-        last_event_at: number | null;
-        support_events: number;
-        page_status: string;
-      }>();
-    if (!row) return null;
-    return {
-      id: row.id,
-      externalId: row.external_id,
-      status: row.status,
-      code: row.status_code,
-      lastEventAt: row.last_event_at,
-      suspended: row.page_status === "suspended",
-      support: row.support_events === 1,
-    };
   }
 
   private async setStatus(
@@ -690,12 +683,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   /** A connect succeeded: YouTube polling starts, and the next subscription check waits one interval. */
   private async connectionStarted(platform: ActivityPlatform, now: number): Promise<void> {
     if (platform !== "youtube") return this.subscriptions.connected(platform, now);
-    // A reconnect starts a new chat session but keeps a pending wait, so reconnecting cannot skip a quota wait.
-    const previous = (await this.ctx.storage.get<YoutubeState>("youtube")) ?? NEW_YOUTUBE_STATE;
-    // The callback read the title just now.
-    const state: YoutubeState = { ...NEW_YOUTUBE_STATE, nextPollAt: previous.nextPollAt, nameAt: now };
-    await this.ctx.storage.put("youtube", state);
-    await this.scheduleAlarm(Math.max(now, state.nextPollAt));
+    await this.youtube.connected(now);
   }
 
   /**
@@ -742,6 +730,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     EVENTS.dropPlatform(this.ctx.storage.sql, platform);
     SUPPORT.dropPlatform(this.ctx.storage.sql, platform);
     this.alerts.dropPlatform(platform);
+    this.sessions.dropPlatform(platform);
     this.broadcast({ kind: "status", platform, status: "disconnected" });
     return { revoked, unsubscribed };
   }
@@ -761,7 +750,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     return new Response(null, { status: 204 });
   }
 
-  // YouTube polling -----------------------------------------------------------------------------------------------
+  // Alarm ---------------------------------------------------------------------------------------------------------
 
   /** Sets the alarm to `at`, unless it already runs earlier. */
   private async scheduleAlarm(at: number): Promise<void> {
@@ -784,7 +773,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     await this.alerts.alarm();
     let wait: number | null;
     try {
-      wait = await this.pollYoutube(now);
+      wait = await this.youtube.poll(now);
     } catch (error: unknown) {
       console.error("channel_poll_failed", {
         platform: "youtube",
@@ -798,193 +787,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     // The playground restarts after an eviction and sets its watchdog, or saves a pending checkpoint.
     await this.playground.alarm();
     await this.alerts.wake();
-  }
-
-  /** One YouTube poll, when one is due. Returns the wait before the next one, or null for none. */
-  private async pollYoutube(now: number): Promise<number | null> {
-    if (channelsOff(this.env)) return null;
-    if (this.streamerId === undefined || this.ctx.getWebSockets("activity").length === 0) return null;
-    const connection = await this.connection("youtube");
-    if (!connection || connection.status === "needs_reauth" || connection.suspended) return null;
-    const state: YoutubeState = { ...NEW_YOUTUBE_STATE, ...(await this.ctx.storage.get<YoutubeState>("youtube")) };
-    // The alarm also runs for cleanup and when a consumer connects: no poll before its time.
-    if (now < state.nextPollAt) return state.nextPollAt - now;
-    // A disconnect or close that runs during the poll bumps the generation: the poll then writes nothing more, so
-    // no data, status or state comes back.
-    const generation = this.generations.get("youtube") ?? 0;
-    const stale = (): boolean => (this.generations.get("youtube") ?? 0) !== generation;
-    const current = (): void => {
-      if (stale()) throw new Superseded();
-    };
-    let next: number;
-    try {
-      next = await this.poll(connection, state, now, current);
-      state.backoffMs = 0;
-      if (stale()) return null;
-      if (connection.status !== "active") await this.setStatus("youtube", connection, "active", null);
-    } catch (error: unknown) {
-      if (error instanceof Superseded || stale()) return null;
-      next = await this.pollFailed(connection, state, error, now);
-    }
-    if (stale()) return null;
-    state.nextPollAt = next >= 0 ? now + next : 0;
-    await this.ctx.storage.put("youtube", state);
-    return next >= 0 ? next : null;
-  }
-
-  /**
-   * Reads the YouTube channel title again and stores it with the time (data_read_at). The quota unit is spent only
-   * after a successful read of this channel. A token for another channel changes nothing.
-   */
-  private async refreshTitle(connection: Connection, accessToken: string, now: number): Promise<void> {
-    const identity = await channelIdentity(this.env, "youtube", accessToken);
-    // The token reads another channel: nothing about this one was refreshed.
-    if (identity.externalId !== connection.externalId) throw new ProviderError(409, "channelMismatch");
-    await spendYoutubeQuota(this.env.DB, this.streamerId, 1, now);
-    await this.env.DB.prepare(
-      `UPDATE channel_connections SET display_name=?, data_read_at=?
-        WHERE id=? AND (status_code IS NULL OR status_code <> 'disconnecting')`,
-    )
-      .bind(identity.displayName, now, connection.id)
-      .run();
-  }
-
-  /**
-   * The hourly expiry job asks for a title refresh of an old YouTube connection: `refreshed`, `reauth`, `failed`,
-   * or `recent` when an attempt ran in the last YOUTUBE_JOB_RETRY_MS (the job then tries another connection).
-   */
-  private async refreshRequested(): Promise<{ result: "refreshed" | "reauth" | "failed" | "recent" }> {
-    const now = Date.now();
-    const last = (await this.ctx.storage.get<number>("refreshAttemptAt")) ?? 0;
-    if (now - last < YOUTUBE_JOB_RETRY_MS) return { result: "recent" };
-    await this.ctx.storage.put("refreshAttemptAt", now);
-    const connection = await this.connection("youtube");
-    if (!connection || connection.status === "needs_reauth") return { result: "failed" };
-    // A reconnect during this refresh replaced the authorization: a refusal of the old one writes nothing.
-    const generation = this.generations.get("youtube");
-    try {
-      const tokens = await this.freshTokens("youtube", connection);
-      await this.refreshTitle(connection, tokens.accessToken, now);
-      return { result: "refreshed" };
-    } catch (error: unknown) {
-      if (!(error instanceof ReauthRequired)) {
-        console.warn("channel_name_refresh_failed", {
-          platform: "youtube",
-          cause: error instanceof Error ? error.name : "unknown",
-        });
-        return { result: "failed" };
-      }
-      if (this.generations.get("youtube") !== generation) return { result: "failed" };
-      await this.setStatus("youtube", connection, "needs_reauth", "authorization_revoked");
-      return { result: "reauth" };
-    }
-  }
-
-  /**
-   * The channel's scheduled streams for 4 weeks (schedule import), or null when they cannot be read now: the import
-   * then changes nothing. Twitch uses the app token; YouTube spends 1 quota unit of the page for each page of 50.
-   */
-  private async upcomingRequested(platform: ActivityPlatform): Promise<{ streams: ImportedStream[] | null }> {
-    const connection = channelsOff(this.env) || platform === "kick" ? null : await this.connection(platform);
-    const blocked =
-      connection?.status === "needs_reauth" || connection?.suspended || connection?.code === "disconnecting";
-    if (!connection || blocked) return { streams: null };
-    const now = Date.now();
-    const generation = this.generations.get(platform);
-    try {
-      if (platform === "twitch")
-        return { streams: await twitchSchedule(this.env, connection.externalId, now, now + IMPORT_HORIZON_MS) };
-      const tokens = await this.freshTokens(platform, connection);
-      const spend = (): Promise<number | null> => spendYoutubeQuota(this.env.DB, this.streamerId, 1, Date.now());
-      return { streams: await youtubeUpcoming(tokens.accessToken, now + IMPORT_HORIZON_MS, spend) };
-    } catch (error: unknown) {
-      if (error instanceof ReauthRequired && platform === "youtube" && this.generations.get(platform) === generation)
-        await this.setStatus(platform, connection, "needs_reauth", "authorization_revoked");
-      else console.warn("schedule_read_failed", { platform, cause: error instanceof Error ? error.name : "unknown" });
-      return { streams: null };
-    }
-  }
-
-  /** Returns the wait before the next poll. */
-  private async poll(connection: Connection, state: YoutubeState, now: number, current: () => void): Promise<number> {
-    const spent = await spendYoutubeQuota(this.env.DB, this.streamerId, state.liveChatId ? 5 : 1, now);
-    if (spent === null) throw new ProviderError(403, "quotaExceeded");
-    const tokens = await this.freshTokens("youtube", connection);
-    // Stored YouTube data must be fresh (YouTube API Services policy): read the title again once a day. A failed
-    // read is tried again after an hour, a read of another channel after a day; neither stops the chat poll.
-    if (now - state.nameAt >= YOUTUBE_NAME_REFRESH_MS) {
-      await this.refreshPollingTitle(connection, tokens.accessToken, state, now);
-      current();
-    }
-    if (!state.liveChatId) {
-      state.liveChatId = await youtubeLiveChat(tokens.accessToken);
-      state.pageToken = null;
-      if (state.liveChatId) return 0;
-      const since = (await this.ctx.storage.get<number>("listeningSince")) ?? now;
-      return now - since < YOUTUBE_STARTUP_WINDOW_MS ? YOUTUBE_STARTUP_POLL_MS : YOUTUBE_IDLE_POLL_MS;
-    }
-    const page = await youtubeChatPage(tokens.accessToken, state.liveChatId, state.pageToken);
-    // The first page is ingested too: messages sent before LIVE_WINDOW_MS are not live, so no old command runs.
-    // Support events come from the same page at no cost. Only a connect, which supersedes this poll, changes them.
-    const support = connection.support ? youtubeSupport(page.items, now) : [];
-    const events = [...youtubeEvents(page.items, connection.externalId, now), ...support];
-    if (!(await this.alerts.ready(earliestAt(events, now)))) throw new Error("alerts_unavailable");
-    current();
-    this.ingest(this.admitEvents(events, now), now);
-    state.pageToken = page.nextPageToken;
-    if (page.items.length > 0) await this.touch("youtube", connection, now);
-    if (page.offline) {
-      state.liveChatId = null;
-      state.pageToken = null;
-      return YOUTUBE_IDLE_POLL_MS;
-    }
-    // A quiet chat and a budget that runs low both get the longer floor: the day's units last longer.
-    const quiet = page.items.length === 0 || spent >= YOUTUBE_LOW_BUDGET_SHARE;
-    return Math.max(page.pollingIntervalMillis, quiet ? YOUTUBE_QUIET_POLL_MS : YOUTUBE_MIN_POLL_MS);
-  }
-
-  private async refreshPollingTitle(
-    connection: Connection,
-    accessToken: string,
-    state: YoutubeState,
-    now: number,
-  ): Promise<void> {
-    try {
-      await this.refreshTitle(connection, accessToken, now);
-      state.nameAt = now;
-    } catch (error: unknown) {
-      if (error instanceof ReauthRequired) throw error;
-      console.warn("channel_name_refresh_failed", {
-        platform: "youtube",
-        cause: error instanceof Error ? error.name : "unknown",
-      });
-      const mismatch = error instanceof ProviderError && error.reason === "channelMismatch";
-      state.nameAt = mismatch ? now : now - YOUTUBE_NAME_REFRESH_MS + YOUTUBE_NAME_RETRY_MS;
-    }
-  }
-
-  private async pollFailed(connection: Connection, state: YoutubeState, error: unknown, now: number): Promise<number> {
-    if (error instanceof ReauthRequired) {
-      await this.setStatus("youtube", connection, "needs_reauth", "authorization_revoked");
-      return -1;
-    }
-    const reason = error instanceof ProviderError ? error.reason : null;
-    if (reason === "liveChatEnded" || reason === "liveChatNotFound" || reason === "liveChatDisabled") {
-      state.liveChatId = null;
-      state.pageToken = null;
-      return YOUTUBE_IDLE_POLL_MS;
-    }
-    if (reason === "quotaExceeded" || reason === "dailyLimitExceeded") {
-      console.warn("channel_quota_exhausted", { platform: "youtube" });
-      await this.setStatus("youtube", connection, "error", "quota_exhausted");
-      // Try again a minute after the quota resets at midnight Pacific Time.
-      return quotaDay(now).resetAt - now + 60_000;
-    }
-    console.error("channel_poll_failed", {
-      platform: "youtube",
-      cause: error instanceof Error ? error.name : "unknown",
-    });
-    state.backoffMs = Math.min(BACKOFF_MAX_MS, Math.max(BACKOFF_MIN_MS, state.backoffMs * 2));
-    return nodeCrypto.randomInt(Math.ceil(state.backoffMs / 2), state.backoffMs + 1);
+    // Last: it sets the alarm only earlier, so the waits above stand.
+    await this.sessions.alarm(Date.now());
   }
 }

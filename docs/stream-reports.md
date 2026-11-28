@@ -4,8 +4,9 @@ StreamBullets records each stream of a page as a stream session.
 After a session ends, the owner gets a report of that session.
 The report has the chat, the people, the poll votes, the topics, and the support of the session.
 
-This document gives the rules of a session, the metrics, the estimate, and the CSV format.
-These parts are pure modules. The recorder, the storage, and the **Reports** section come in later changes.
+This document gives the rules of a session, the metrics, the estimate, the storage, and the CSV format.
+The rules, the metrics, and the CSV format are pure modules. The recorder applies them in the ingest object.
+The **Reports** section comes in a later change.
 
 | Part | File |
 | --- | --- |
@@ -13,6 +14,8 @@ These parts are pure modules. The recorder, the storage, and the **Reports** sec
 | Session rules and their constants | `app/lib/stream-session.ts` |
 | Summary, timeline, metrics, and estimate | `app/lib/stream-report.ts` |
 | CSV format | `app/lib/session-csv.ts` |
+| Recorder | `app/server/session-host.ts`, `app/server/session-sql.ts`, `app/server/session-store.server.ts` |
+| Tables | `db/stream-sessions-schema.ts`, migration `0052` |
 
 ## Current values
 
@@ -48,6 +51,31 @@ The type `IngestEvent` holds the feed events and the live signals.
 Thus no socket, no snapshot, and no store of chat or support gets a live signal.
 
 A consumer refuses an event message of the `stream` kind. In a snapshot, it ignores the event.
+
+### Sources of the live signals
+
+| Platform | Source | `startedAt` | `title` |
+| --- | --- | --- | --- |
+| Twitch | The EventSub types `stream.online` and `stream.offline` | `started_at` of `stream.online` | None |
+| Kick | The webhook event `livestream.status.updated` | `started_at` | `title` |
+| YouTube | The poll of the live chat | None | None |
+
+[Channel connections](channel-connections.md#live-subscriptions) gives the subscriptions and the payload rules.
+These subscriptions are optional. A channel without them gives no live signals.
+
+The YouTube poll reads the active broadcast. An active broadcast with a live chat gives `live: true`.
+A poll that finds no such broadcast gives `live: false`. A chat that goes offline or stops gives no signal.
+The next poll reads the broadcast again.
+
+The poll sends a signal only when the live state changes, not for each poll. A reconnect keeps the live state.
+The poll runs only while a consumer listens. At other times, YouTube gives no live signal.
+
+A provider can send a signal again, for example a copy from another Kick app. The recorder must accept a repeated signal.
+
+### Signals in the ingest object
+
+The `ChannelIngest` object parses each signal with the event contract. Then `ingest` removes the live signals first.
+Only the recorder gets a live signal. No socket, no snapshot, no support table, no alert, and no goal gets one.
 
 ## Session rules
 
@@ -109,6 +137,8 @@ These are the rules:
    An hourly job closes a session that nothing closed. Its end reason is `lost`.
 10. R10: A session ends after 24 hours. The end reason is `limit`.
     A channel that is still live continues in a new session that starts at the limit. Its open gap continues too.
+    A channel with an `outage` or `unwatched` gap continues only after a word from the provider in the last 3 hours.
+    Thus a connection that stays down does not start a new session each day.
 11. R11: A gap records a time without data. The table below gives the reasons.
 
 | Gap reason | Cause |
@@ -128,6 +158,132 @@ A channel keeps a maximum of 48 live intervals in one session. A further interva
 `nextWakeAt(state, now)` gives the next time that an alarm can change the state.
 After a `tick` at a time, this next time is later than that time.
 In the grace time before the limit of 24 hours, it is the end of the grace time, not the limit.
+
+## Recorder
+
+The `SessionHost` of the `ChannelIngest` object records the sessions of its page.
+It gives these inputs to `sessionStep`:
+
+| Input | Signal |
+| --- | --- |
+| A live signal | `online` or `offline` |
+| Live chat or support that the page accepted | `activity` |
+| A status event of a connection | `status`: `error`, `needs_reauth`, and `disconnected` are an `outage` |
+| No consumer listens to YouTube, read each time that a socket opens or closes | `status`: `unwatched` |
+| The live stream of the schedule, read a maximum of one time in 5 minutes | `scheduleLive` |
+| The answer to a `check` | `checked` |
+| The alarm of the object | `tick` |
+
+A `check` asks the provider if the channel is live:
+
+| Platform | Answer |
+| --- | --- |
+| Twitch | Get Streams with the app token |
+| YouTube | The live state of the poll. While no consumer listens, the answer is unknown. |
+| Kick | Unknown. The recorder does not use a Kick API for this check. |
+
+### Counts
+
+The recorder counts in the tables of the object. Thus a chat message causes no D1 write.
+These tables hold the open session only. The end of a session clears them.
+
+| Table | Content |
+| --- | --- |
+| `session_counts` | The chat messages, the removed messages, and the anonymous support of each platform |
+| `session_buckets` | The chat and the support of each platform in each 5-minute bucket |
+| `session_support` | The events and the sums of each support kind and currency |
+| `session_people` | One person key for each person in chat or with support |
+| `session_gaps` | The gaps of each platform |
+
+These rules apply:
+
+- Chat and support count only while `sessionCounts` is true. Thus the grace time does not count.
+- A chat message that is not live does not count. A replay does not count.
+- Only the support kinds in `PLATFORM_SUPPORT` count. Thus a direct tip and a topic credit do not count.
+- A `delete` event counts as a removed message.
+- An anonymous support event adds to a count only. It does not make a person key.
+- If the admission drops chat or support of a platform, the report says "At least this many" for that platform.
+- An `outage` or `unwatched` gap also makes the report say "At least this many".
+- A report keeps the money of 16 currencies (`MAX_CURRENCIES`): the currencies with the most events.
+  If a platform has more currencies, the report says "At least this many" for that platform.
+
+### Person keys
+
+A person key is the first 128 bits of HMAC-SHA256 of the page secret and `platform:userId`.
+The page secret is 32 random bytes. It stays in the object, and no export has it.
+The object stores no name, no platform user ID, and no message of a person.
+
+At the end of a session, the recorder does these steps:
+
+1. It counts the people of the session that the page saw in the look-back time.
+2. It sets the time of each key of the session in `page_people` to the end of the session.
+3. It deletes the keys that are older than the look-back time of their platform.
+4. It deletes the oldest keys over `MAX_PAGE_PEOPLE`.
+
+A disconnect deletes the keys of its platform. If the session is open, the report then has no estimate for that platform.
+
+### Reports in D1
+
+The recorder writes each report through `session_outbox`, a table of the object.
+The outbox keeps the writes in their order. A write that fails stays in the outbox. The alarm tries it again after 1 minute. A delivery does not try it earlier.
+After 1440 attempts that fail, the recorder deletes the write and logs `stream_session_write_dropped`.
+
+| Write | When |
+| --- | --- |
+| The live report | When the session opens, then a maximum of one time in 5 minutes (`CHECKPOINT_MS`) |
+| The final report | When the session ends |
+
+A newer live report replaces an older live report that is not in D1 yet.
+Each write can run again with the same result. A write does not change a session that ended.
+
+When the report goes to D1, D1 adds the facts of the page in the time of the session:
+
+- The poll votes, from `entry_votes.voted_at`. The votes of a choice poll and a yes-or-no poll count. The votes of a topic do not count.
+- The featured topics and their authors, from `stream_features`. Each feature is a marker on the timeline.
+- `support` is null for a connection that does not read support events.
+
+The final report also writes `stream_session_polls` and `stream_session_topics`.
+In a live report, an interval that did not end has the current time as its end.
+
+## Hourly jobs
+
+The hourly cron job `stream_reports` (`app/server/stream-report-jobs.server.ts`) runs these jobs.
+Each job runs on its own. If a job fails, the others continue. The run logs `stream_report_<job>_failed` and fails after them.
+
+| Job | What it does |
+| --- | --- |
+| `lost` | A live session without a write for 6 hours (`LOST_AFTER_MS`) ends at its last write. Its end reason is `lost`. |
+| `schedule` | R8: a scheduled stream without a session gets a report from D1 only. |
+| `retention` | It deletes the reports that ended more than 365 days ago. Their polls and topics go too. |
+
+A live recorder writes a minimum of one time in each few minutes. Thus 6 hours without a write tells that the recorder lost the session.
+The job keeps the counts of the last checkpoint. It also writes the polls and the topics of the session.
+
+If the recorder writes again later, the write changes nothing: a write changes only a live session.
+The polls and the topics change only with the end of the session row. Thus a late write does not change them.
+
+A scheduled stream gets a report from the `schedule` job when all these conditions are true:
+
+- Its status is not `cancelled`.
+- It ended 1 hour (`SCHEDULE_REPORT_DELAY_MS`) to 2 days (`SCHEDULE_REPORT_WINDOW_MS`) ago.
+  The wait lets a write of the recorder land first. In 2 days, the facts of the page are still in D1.
+- No session of the page is in its time. The job checks this again before each write.
+  Thus of two scheduled streams that overlap, only the first gets a report.
+- The page had activity in its time: a minimum of one poll vote or one featured topic.
+
+The report starts at the start of the scheduled stream and ends at its end. Its start reason and its end reason are `schedule`.
+It has the poll votes, the topics, and the markers of its time. It has no platform.
+
+Each job reads a maximum of 100 sessions or scheduled streams in one run. Each query uses an index. A test checks the plan of each query.
+
+### Expiry of person keys
+
+The end of a session deletes the old person keys of the page.
+A page without a new session does not end a session. Thus the object also sets its alarm to the expiry of the oldest key.
+The alarm deletes each key that is older than the look-back time of its platform.
+
+While a session is open, the alarm deletes no key. The session compares its people with the keys from its start.
+The end of the session deletes the old keys.
 
 ## Metrics
 
@@ -199,6 +355,57 @@ The look-back time is 90 days for Twitch and Kick, and 30 days for YouTube.
 Before the history covers the full look-back time, the report says "History starts" and the date.
 A person with two accounts counts as two people. Voters on the page and topic authors are not contributors.
 
+## Storage
+
+Migration `0052` adds the tables of the sessions. It also adds two facts that a report reads later.
+
+| Table | Content |
+| --- | --- |
+| `stream_sessions` | One row for each session. The session object makes the ID. |
+| `stream_session_polls` | The poll votes of each poll in a session. |
+| `stream_session_topics` | Each topic of a session: the first feature and the number of features. |
+| `stream_features` | One row for each feature of a topic on a page: the topic and the time. |
+
+A `stream_sessions` row has these columns:
+
+| Column | Content |
+| --- | --- |
+| `status` | `live` or `ended` |
+| `started_at`, `started_by` | The start and its reason, from `SESSION_STARTS` |
+| `ended_at`, `ended_by` | Null while the session is live. Then the end and its reason, from `SESSION_ENDS` |
+| `event_id` | The stream of the schedule, or null. If the owner deletes the stream, the session stays. |
+| `title` | Null, or a maximum of 140 characters |
+| `summary` | The JSON of `sessionSummarySchema`, a maximum of 16,384 characters |
+| `timeline` | The JSON of `sessionTimelineSchema`, a maximum of 98,304 characters |
+
+If the owner deletes the page, the sessions and their rows go too.
+If the owner deletes a topic or a poll, its rows go too. The session stays.
+
+### Facts for a report
+
+A report counts the poll votes and the featured topics of its session. Two facts give these counts:
+
+- `entry_votes.voted_at` is the server time of the latest vote of a person on a poll.
+  A new vote sets it. A changed vote sets it again.
+  The votes from before migration `0052` have no time. A vote without a time does not count for a session.
+- The overlay write that puts a topic on stream adds one `stream_features` row.
+  The row is in the same D1 batch as the write. The write from Live, from the dock, and from a layout adds the row.
+  The row does not need the alerts layer. A topic credit needs it.
+
+`featuredTopic` tells if a write puts a topic on stream.
+If the same topic stays on stream, the write adds no row.
+The row goes in only if the write of the batch is the stored state: the new revision, the time, and the layers.
+Thus a write that loses the compare-and-set adds no row.
+
+The hourly job removes the facts in batches of 5000 rows:
+
+| Fact | Retention |
+| --- | --- |
+| `stream_features` row | 3 days (`FEATURE_RETENTION_MS`) |
+| `entry_votes.voted_at` | 7 days (`VOTE_TIME_RETENTION_MS`). The job sets the time to null. The vote stays. |
+
+The data export of a voter has `votedAt` for each vote. It is an ISO 8601 time, or null.
+
 ## CSV
 
 `sessionCsv(report)` makes the CSV file. It validates the report with `sessionReportSchema` first.
@@ -231,3 +438,5 @@ The `timeline` rows have 5-minute buckets of chat, support, and poll votes.
 A report has counts only. It has no names, no platform user IDs, and no person keys.
 Anonymous support is one count for each platform. No row names a supporter.
 The input types of the CSV have no names and no IDs of people. Thus the CSV cannot have them.
+
+The time of a vote stays for 7 days only. The privacy policy tells this.

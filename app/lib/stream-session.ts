@@ -47,6 +47,10 @@ export type SessionStart = (typeof SESSION_STARTS)[number];
 export const SESSION_ENDS = ["provider", "schedule", "silence", "limit", "lost"] as const;
 export type SessionEnd = (typeof SESSION_ENDS)[number];
 
+/** The status of a stored session: `live` until the server records its end, then `ended`. */
+export const SESSION_STATUSES = ["live", "ended"] as const;
+export type SessionStatus = (typeof SESSION_STATUSES)[number];
+
 /** Why one live interval of a channel ended. */
 export const INTERVAL_ENDS = ["provider", "silence", "limit"] as const;
 export type IntervalEnd = (typeof INTERVAL_ENDS)[number];
@@ -448,11 +452,16 @@ type Carried = [ActivityPlatform, PlatformLive, OpenGap | undefined];
 
 /**
  * R10: the session ends at its limit. The channels that are still live, and the schedule that still holds it,
- * continue in a new session that starts at the limit. Their open gaps continue too.
+ * continue in a new session that starts at the limit. Their open gaps continue too. A channel with an interruption
+ * continues only with a word from the provider in the last MAX_SILENCE_MS: else a connection that stays down would
+ * start a new session each day.
  */
 function capSession(state: SessionState, session: OpenSession, capAt: number, out: SessionEffect[]): void {
+  const continues = ([name, live]: [ActivityPlatform, PlatformLive]): boolean =>
+    (live.offlineAt === null || live.offlineAt > capAt) &&
+    (!isInterrupted(session, name) || capAt - live.confirmedAt < MAX_SILENCE_MS);
   const carried: Carried[] = livePlatforms(session)
-    .filter(([, live]: [ActivityPlatform, PlatformLive]): boolean => live.offlineAt === null || live.offlineAt > capAt)
+    .filter(continues)
     .map(([name, live]: [ActivityPlatform, PlatformLive]): Carried => [name, live, session.gaps[name]]);
   // A channel that went offline before the limit ends at its offline time. Each other channel ends at the limit.
   for (const entry of livePlatforms(session)) {
@@ -559,8 +568,10 @@ function online(
   }
   if (live.offlineAt !== null) {
     // R4: back in the grace time. The session continues, with an offline gap for the channel.
-    out.push({ type: "gapStart", platform: signal.platform, reason: "offline", at: live.offlineAt });
-    out.push({ type: "gapEnd", platform: signal.platform, reason: "offline", at: now });
+    out.push(
+      { type: "gapStart", platform: signal.platform, reason: "offline", at: live.offlineAt },
+      { type: "gapEnd", platform: signal.platform, reason: "offline", at: now },
+    );
     live.offlineAt = null;
     live.heardAt = now;
   }

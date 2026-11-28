@@ -5,23 +5,20 @@ import { ApiError } from "../app/components/api";
 import {
   AlertRulesTable,
   AlertTest,
-  TOPIC_CREDITS_READY,
   WholeNumberInput,
   alertsFailure,
   parseWholeNumber,
-  shownRules,
-  shownTests,
   testName,
 } from "../app/components/overlay/alerts-settings";
 import { SESSION_API, dockApi } from "../app/components/overlay/control-api";
-import { GoalSettings, VOTES_GOAL_READY, shownCounts } from "../app/components/overlay/goal-settings";
+import { GoalSettings } from "../app/components/overlay/goal-settings";
 import { LayerProperties, withGoal, withRule } from "../app/components/overlay/layer-properties";
 import { tagPlace } from "../app/components/overlay/layout-grid";
 import type { CharactersControl } from "../app/components/overlay/characters-controls";
 import { DEFAULT_LOCALE, loadCatalog, setLocaleSource, type Locale } from "../app/i18n";
 import { ALERT_REFUSALS, type AlertRefusal, type AlertsReply } from "../app/lib/alert-control";
 import { ALERT_MIN, ALERT_RULES, DEFAULT_RULES, TEST_ALERTS, type AlertRuleId } from "../app/lib/alerts";
-import { GOAL_COUNTS, GOAL_TARGET, GOAL_TITLE_LENGTH } from "../app/lib/goals";
+import { GOAL_TARGET, GOAL_TITLE_LENGTH } from "../app/lib/goals";
 import { DEFAULT_LAYERS, emptyCells, type GoalLayer, type OverlayLayers } from "../app/lib/overlay-layers";
 import type { OverlayData, OverlayState } from "../app/types";
 
@@ -96,12 +93,14 @@ afterEach(() => {
 });
 
 describe("the alerts layer in the editor", () => {
-  it("lists the test alerts and the rules that the server makes today, without the featured topic", () => {
-    expect(TOPIC_CREDITS_READY).toBe(false);
-    expect(shownRules()).toEqual(["follow", "subscription", "gift", "bits", "paid", "raid"]);
-    expect(shownRules(true)).toEqual(ALERT_RULES);
-    expect(shownTests()).toEqual(["follow", "subscription", "gift", "bits", "super_chat", "raid", "anonymous"]);
-    expect(shownTests(true)).toEqual(TEST_ALERTS);
+  it("lists each rule, with the featured topic", () => {
+    const html: string = renderToStaticMarkup(
+      createElement(AlertRulesTable, { rules: DEFAULT_LAYERS.alerts.rules, onRule: nothing }),
+    );
+    expect(rows(html).map((row) => row.rule)).toEqual([...ALERT_RULES]);
+    expect(rows(html).at(-1)?.html).toContain(
+      '<span class="ov-rule-name">Featured topic</span> <span class="muted">Credits the author</span>',
+    );
   });
 
   it("names each test alert with the amount of the sample that the server plays", () => {
@@ -149,7 +148,7 @@ describe("the alerts layer in the editor", () => {
       "Character",
     ]);
     const shown = rows(html);
-    expect(shown.map((row) => row.rule)).toEqual(["follow", "subscription", "gift", "bits", "paid", "raid"]);
+    expect(shown.map((row) => row.rule)).toEqual(["follow", "subscription", "gift", "bits", "paid", "raid", "topic"]);
     for (const row of shown) expect(row.html).toMatch(/^<th scope="row" class="ov-rule-event">/);
     const byRule = (rule: AlertRuleId): string => shown.find((row) => row.rule === rule)?.html ?? "";
     expect(byRule("follow")).toContain(
@@ -175,6 +174,7 @@ describe("the alerts layer in the editor", () => {
       "250|Starts at: smallest amount for Bits, KICKs",
       null,
       "5|Starts at: smallest amount for Raid",
+      null,
     ]);
     expect(shown[0].html).toContain('<span class="muted">Each one</span>');
     const switches = (html: string): string[] =>
@@ -241,13 +241,6 @@ describe("a whole number in the editor", () => {
 });
 
 describe("the goal layer in the editor", () => {
-  it("offers what the server counts today: not the poll votes, unless the goal counts them already", () => {
-    expect(VOTES_GOAL_READY).toBe(false);
-    expect(shownCounts("subs")).toEqual(["subs", "follows", "bits", "kicks", "chatters"]);
-    expect(shownCounts("votes")).toEqual(GOAL_COUNTS);
-    expect(shownCounts("subs", true)).toEqual(GOAL_COUNTS);
-  });
-
   it("has the title, the count, the target, the count of the server with Start again, and the one-thing note", () => {
     const html: string = properties("goal", layers(true, { title: "New subscribers", target: 40 }));
     expect(html).toContain(">Goal</h3>");

@@ -1,4 +1,4 @@
-import type { ChannelStatus } from "../lib/activity";
+import type { ActivityPlatform, ChannelStatus } from "../lib/activity";
 
 /** One stored channel connection as the ingest object uses it. */
 export interface Connection {
@@ -15,6 +15,42 @@ export interface Connection {
   support: boolean;
 }
 
+/**
+ * Reads the connection of one platform of a page from D1, with the status of the page. Null: the page has no
+ * connection for the platform, or the ingest object does not know its page yet.
+ */
+export async function readConnection(
+  db: D1Database,
+  streamerId: string | undefined,
+  platform: ActivityPlatform,
+): Promise<Connection | null> {
+  const row = await db
+    .prepare(
+      `SELECT c.id, c.external_id, c.status, c.status_code, c.last_event_at, c.support_events, s.status AS page_status
+        FROM channel_connections c JOIN streamers s ON s.id = c.streamer_id WHERE c.streamer_id=? AND c.platform=?`,
+    )
+    .bind(streamerId, platform)
+    .first<{
+      id: string;
+      external_id: string;
+      status: ChannelStatus;
+      status_code: string | null;
+      last_event_at: number | null;
+      support_events: number;
+      page_status: string;
+    }>();
+  if (!row) return null;
+  return {
+    id: row.id,
+    externalId: row.external_id,
+    status: row.status,
+    code: row.status_code,
+    lastEventAt: row.last_event_at,
+    suspended: row.page_status === "suspended",
+    support: row.support_events === 1,
+  };
+}
+
 /** The YouTube polling state that the ingest object keeps in its storage. */
 export interface YoutubeState {
   liveChatId: string | null;
@@ -24,6 +60,8 @@ export interface YoutubeState {
   nextPollAt: number;
   /** When the channel title was last read again from YouTube. */
   nameAt: number;
+  /** Whether the poll last found the stream live. A live signal goes out only when this changes. */
+  live: boolean;
 }
 
 export const NEW_YOUTUBE_STATE: YoutubeState = {
@@ -32,6 +70,7 @@ export const NEW_YOUTUBE_STATE: YoutubeState = {
   backoffMs: 0,
   nextPollAt: 0,
   nameAt: 0,
+  live: false,
 };
 
 /** The subscription repair schedule of one platform that the ingest object keeps in its storage. */
@@ -48,3 +87,9 @@ export const NEW_REPAIR_STATE: RepairState = { nextAt: 0, backoffMs: 0, alertedA
 
 /** What one subscription check did. `skipped`: a connect, a disconnect or a close overtook it. */
 export type ReconcileResult = "ok" | "repaired" | "failed" | "reauth" | "skipped";
+
+/** True when an admin suspended the page: a suspended page shows nothing, so the ingest object accepts no socket. */
+export async function pageSuspended(db: D1Database, streamerId: string | undefined): Promise<boolean> {
+  const row = await db.prepare("SELECT status FROM streamers WHERE id=?").bind(streamerId).first<{ status: string }>();
+  return row?.status === "suspended";
+}

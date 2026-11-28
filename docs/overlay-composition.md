@@ -256,6 +256,7 @@ The banner has these parts:
 - One line with the name of the supporter and the event, with its amount.
   An example is **LanternFox gave 5 subscriptions**.
 - One line with the name of the platform and the words **Thank you**. A topic credit has no platform name.
+  A topic credit shows the name of the author, for example **Zoë topic on stream**.
 
 These rules apply to the banner:
 
@@ -322,7 +323,9 @@ The goal layer shows it. See [Goal layer](#goal-layer).
 - `chatters` counts each person who sends a chat message after the start of the count, one time.
   A person is a participant of one platform. The count stops at 100,000 people.
   The server keeps a hash for each person, and no user ID.
-- The server counts nothing for `votes` in this version. The value of such a goal stays 0.
+- `votes` counts each poll vote and each new topic of the page, one time. A changed vote counts one time.
+  The server keeps a hash for each vote and each topic, and no user ID. The count stops at 100,000.
+  See [Votes for the goal](channel-connections.md#votes-for-the-goal).
 - The pages get the count in the `alerts` message of the activity socket, as `goal`: `{counts, value, startedAt}`.
   While the page counts no goal, the message has `goal: null`.
 
@@ -748,7 +751,7 @@ The settings of the alerts layer have these parts:
 
 - **Test alert** and **Send test**, at the right of the name of the layer.
   The list has the samples of the server: a follow, a subscription, a gift of 5 subscriptions, and 500 Bits.
-  It also has a Super Chat, a raid with 38 viewers, and an anonymous gift.
+  It also has a Super Chat, a raid with 38 viewers, a featured topic, and an anonymous gift.
   **Send test** sends `{op: "test", kind}`. See [Alert controls](api.md#alert-controls).
 - **Show on stream**.
 - A table with one row for each rule: **Event**, **Starts at**, **Banner**, **In chat**, and **Character**.
@@ -772,9 +775,9 @@ The text comes from the code of the refusal:
 | `429` | Too many changes in one minute. |
 | `503` | The server has no alerts, or the alert host cannot answer. |
 
-The table has a row for these rules: follow, subscription and membership, gift, Bits and KICKs, Super Chat and Super Sticker, and raid.
-The `topic` rule has no row. The server does not make the alert of a featured topic in this version, and the test list has no topic test.
-The constant `TOPIC_CREDITS_READY` adds the row and the test.
+The table has a row for these rules: follow, subscription and membership, gift, Bits and KICKs, Super Chat and Super Sticker, raid, and featured topic.
+The **Featured topic** rule is for the credit of the author of a topic that you feature on stream.
+See [Topic credit](channel-connections.md#topic-credit).
 
 - **Starts at** is a number only for the rules with an amount: gift, Bits and KICKs, and raid.
   The number is a whole number from 1 to 1,000,000. The other rules show **Each one**.
@@ -804,15 +807,11 @@ The settings of the goal layer have these parts:
 - **Title on stream**: up to 60 characters. The title saves 400 milliseconds after you stop typing.
   A text under the field tells that viewers can see the title when it saves. See [Layer settings](#layer-settings).
 - **Counts**: what the goal counts. The list has subscriptions with memberships and gifts, follows, Bits, KICKs,
-  and people who chat. A change starts the count again at 0. A text under the list tells this.
+  people who chat, and poll votes with new topics. A change starts the count again at 0. A text under the list tells this.
 - **Target**: a whole number from 1 to 10,000,000.
 - The count of the server, as a bar and as text, such as **17 of 25**.
 - **Start again**: it asks first, because it sets the count to 0. Then it sends `{op: "goalReset"}`.
 - One line: a goal counts one thing. Bits, KICKs, and currencies do not convert.
-
-The list **Counts** has no entry for poll votes and new topics. The server does not count them in this version.
-A goal that already counts `votes` keeps the entry, so that the list shows the saved value.
-The constant `VOTES_GOAL_READY` adds the entry.
 
 While the goal layer has a place on a grid, the editor opens the activity socket of the owner.
 The count comes from the `alerts` messages of that socket. Without a message, the count is 0.

@@ -1438,10 +1438,10 @@ describe("overlay control", (): void => {
         const older = await moveChat(5, 1);
         expect(await chatColumn()).toBe(9);
         // The late write succeeds with the current state, changes nothing and reports that.
-        expect(older).toEqual({ overlay: newer.overlay, changed: false });
+        expect(older).toEqual({ overlay: newer.overlay, changed: false, featured: null });
         expect(older.overlay.revision).toBe(1);
         // The same number again is also old.
-        expect(await moveChat(6, 2)).toEqual({ overlay: newer.overlay, changed: false });
+        expect(await moveChat(6, 2)).toEqual({ overlay: newer.overlay, changed: false, featured: null });
         expect(await chatColumn()).toBe(9);
       });
 
@@ -1857,6 +1857,9 @@ describe("overlay control", (): void => {
         { op: "skip", id: "twitch:g1" },
         { op: "status", extra: true },
         { op: "goalReset", value: 0 },
+        // The count of a goal for votes is internal: only the API sends it, after a vote or a new topic.
+        { op: "count", key: "topic:12345678-1234-4234-8234-123456789012" },
+        { op: "count", key: "vote:12345678-1234-4234-8234-123456789012:owner" },
       ])
         expect((await alerts(control)).status, JSON.stringify(control)).toBe(400);
       env.CHANNELS_OFF = "1";
