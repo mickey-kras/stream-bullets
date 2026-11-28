@@ -5,7 +5,8 @@ After a session ends, the owner gets a report of that session.
 The report has the chat, the people, the poll votes, the topics, and the support of the session.
 
 This document gives the rules of a session, the metrics, the estimate, the storage, and the CSV format.
-The rules, the metrics, and the CSV format are pure modules. The recorder and the **Reports** section come in later changes.
+The rules, the metrics, and the CSV format are pure modules. The recorder applies them in the ingest object.
+The **Reports** section comes in a later change.
 
 | Part | File |
 | --- | --- |
@@ -13,6 +14,7 @@ The rules, the metrics, and the CSV format are pure modules. The recorder and th
 | Session rules and their constants | `app/lib/stream-session.ts` |
 | Summary, timeline, metrics, and estimate | `app/lib/stream-report.ts` |
 | CSV format | `app/lib/session-csv.ts` |
+| Recorder | `app/server/session-host.ts`, `app/server/session-sql.ts`, `app/server/session-store.server.ts` |
 | Tables | `db/stream-sessions-schema.ts`, migration `0052` |
 
 ## Current values
@@ -73,9 +75,7 @@ A provider can send a signal again, for example a copy from another Kick app. Th
 ### Signals in the ingest object
 
 The `ChannelIngest` object parses each signal with the event contract. Then `ingest` removes the live signals first.
-Thus no socket, no snapshot, no support table, no alert, and no goal gets a live signal.
-No part of the server reads the live signals yet. Thus the object drops each signal after its validation.
-The recorder comes in a later change.
+Only the recorder gets a live signal. No socket, no snapshot, no support table, no alert, and no goal gets one.
 
 ## Session rules
 
@@ -137,6 +137,8 @@ These are the rules:
    An hourly job closes a session that nothing closed. Its end reason is `lost`.
 10. R10: A session ends after 24 hours. The end reason is `limit`.
     A channel that is still live continues in a new session that starts at the limit. Its open gap continues too.
+    A channel with an `outage` or `unwatched` gap continues only after a word from the provider in the last 3 hours.
+    Thus a connection that stays down does not start a new session each day.
 11. R11: A gap records a time without data. The table below gives the reasons.
 
 | Gap reason | Cause |
@@ -156,6 +158,97 @@ A channel keeps a maximum of 48 live intervals in one session. A further interva
 `nextWakeAt(state, now)` gives the next time that an alarm can change the state.
 After a `tick` at a time, this next time is later than that time.
 In the grace time before the limit of 24 hours, it is the end of the grace time, not the limit.
+
+## Recorder
+
+The `SessionHost` of the `ChannelIngest` object records the sessions of its page.
+It gives these inputs to `sessionStep`:
+
+| Input | Signal |
+| --- | --- |
+| A live signal | `online` or `offline` |
+| Live chat or support that the page accepted | `activity` |
+| A status event of a connection | `status`: `error`, `needs_reauth`, and `disconnected` are an `outage` |
+| No consumer listens to YouTube, read each time that a socket opens or closes | `status`: `unwatched` |
+| The live stream of the schedule, read a maximum of one time in 5 minutes | `scheduleLive` |
+| The answer to a `check` | `checked` |
+| The alarm of the object | `tick` |
+
+A `check` asks the provider if the channel is live:
+
+| Platform | Answer |
+| --- | --- |
+| Twitch | Get Streams with the app token |
+| YouTube | The live state of the poll. While no consumer listens, the answer is unknown. |
+| Kick | Unknown. The recorder does not use a Kick API for this check. |
+
+### Counts
+
+The recorder counts in the tables of the object. Thus a chat message causes no D1 write.
+These tables hold the open session only. The end of a session clears them.
+
+| Table | Content |
+| --- | --- |
+| `session_counts` | The chat messages, the removed messages, and the anonymous support of each platform |
+| `session_buckets` | The chat and the support of each platform in each 5-minute bucket |
+| `session_support` | The events and the sums of each support kind and currency |
+| `session_people` | One person key for each person in chat or with support |
+| `session_gaps` | The gaps of each platform |
+
+These rules apply:
+
+- Chat and support count only while `sessionCounts` is true. Thus the grace time does not count.
+- A chat message that is not live does not count. A replay does not count.
+- Only the support kinds in `PLATFORM_SUPPORT` count. Thus a direct tip and a topic credit do not count.
+- A `delete` event counts as a removed message.
+- An anonymous support event adds to a count only. It does not make a person key.
+- If the admission drops chat or support of a platform, the report says "At least this many" for that platform.
+- An `outage` or `unwatched` gap also makes the report say "At least this many".
+- A report keeps the money of 16 currencies (`MAX_CURRENCIES`): the currencies with the most events.
+  If a platform has more currencies, the report says "At least this many" for that platform.
+
+### Person keys
+
+A person key is the first 128 bits of HMAC-SHA256 of the page secret and `platform:userId`.
+The page secret is 32 random bytes. It stays in the object, and no export has it.
+The object stores no name, no platform user ID, and no message of a person.
+
+At the end of a session, the recorder does these steps:
+
+1. It counts the people of the session that the page saw in the look-back time.
+2. It sets the time of each key of the session in `page_people` to the end of the session.
+3. It deletes the keys that are older than the look-back time of their platform.
+4. It deletes the oldest keys over `MAX_PAGE_PEOPLE`.
+
+A disconnect deletes the keys of its platform. If the session is open, the report then has no estimate for that platform.
+
+### Reports in D1
+
+The recorder writes each report through `session_outbox`, a table of the object.
+The outbox keeps the writes in their order. A write that fails stays in the outbox. The alarm tries it again after 1 minute. A delivery does not try it earlier.
+After 1440 attempts that fail, the recorder deletes the write and logs `stream_session_write_dropped`.
+
+| Write | When |
+| --- | --- |
+| The live report | When the session opens, then a maximum of one time in 5 minutes (`CHECKPOINT_MS`) |
+| The final report | When the session ends |
+
+A newer live report replaces an older live report that is not in D1 yet.
+Each write can run again with the same result. A write does not change a session that ended.
+
+When the report goes to D1, D1 adds the facts of the page in the time of the session:
+
+- The poll votes, from `entry_votes.voted_at`. The votes of a choice poll and a yes-or-no poll count. The votes of a topic do not count.
+- The featured topics and their authors, from `stream_features`. Each feature is a marker on the timeline.
+- `support` is null for a connection that does not read support events.
+
+The final report also writes `stream_session_polls` and `stream_session_topics`.
+In a live report, an interval that did not end has the current time as its end.
+
+### Not in the recorder yet
+
+The hourly job comes in a later change. It makes the reports of R8. It ends a live row that the recorder lost, with the reason `lost`.
+It also deletes the person keys of a page with no new session after the look-back time.
 
 ## Metrics
 

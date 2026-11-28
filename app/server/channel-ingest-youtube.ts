@@ -100,6 +100,17 @@ export class YoutubePoller {
     await this.host.schedule(Math.max(now, state.nextPollAt));
   }
 
+  /**
+   * The live state for a check of the session recorder. Null when no poll reads it: no consumer listens, or the
+   * connection cannot be polled.
+   */
+  async liveNow(): Promise<boolean | null> {
+    if (!this.host.listening()) return null;
+    const connection = await this.host.connection("youtube");
+    if (connection?.status !== "active" || connection.suspended) return null;
+    return (await this.host.storage.get<YoutubeState>("youtube"))?.live ?? null;
+  }
+
   /** One YouTube poll, when one is due. Returns the wait before the next one, or null for none. */
   async poll(now: number): Promise<number | null> {
     const { env, storage } = this.host;

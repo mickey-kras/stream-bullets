@@ -25,6 +25,7 @@ import { validateTestEnvironment } from "./test-environment-config";
 import { EVENTS, ID_SQL, SUPPORT, nextExpiry, type IdTable } from "./channel-ingest-sql";
 import { type PlaygroundHost, playgroundOf } from "./playground-host";
 import { type AlertHost, alertsOf, earliestAt } from "./alert-host";
+import { type SessionHost, sessionsOf } from "./session-host";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
 import { pageSuspended, readConnection, type Connection } from "./channel-ingest-state";
@@ -102,6 +103,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   private overlayKeys = 0;
   private readonly playground: PlaygroundHost;
   private readonly alerts: AlertHost;
+  /** The stream session recorder (docs/stream-reports.md). */
+  private readonly sessions: SessionHost;
 
   constructor(ctx: DurableObjectState, env: AppEnv) {
     super(ctx, env);
@@ -134,11 +137,20 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       alertsReady: (since: number) => this.alerts.ready(since),
       ingest: (events: readonly IngestEvent[], now: number): void => this.ingest(this.admitEvents(events, now), now),
     });
+    this.sessions = sessionsOf(
+      ctx,
+      env,
+      () => this.streamerId,
+      this.scheduleAlarm.bind(this),
+      this.connection.bind(this),
+      () => this.youtube.liveNow(),
+    );
     detached(
       ctx.blockConcurrencyWhile(async (): Promise<void> => {
         this.streamerId = await ctx.storage.get<string>("streamerId");
         this.createTables();
         this.alerts.load();
+        this.sessions.load();
         await this.playground.load();
       }),
     );
@@ -236,6 +248,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     await this.alerts.opened(server);
     if (characters) await this.playground.open(server);
     await this.listeningStarted(first, Date.now());
+    this.sessions.listenersChanged(Date.now());
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -284,6 +297,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     this.admissions.reset();
     this.createTables();
     this.alerts.wipe();
+    this.sessions.wipe();
     return new Response(null, { status: 204 });
   }
 
@@ -296,6 +310,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       this.send(socket, JSON.stringify({ type: "unavailable" }));
       socket.close(1001, reason);
     }
+    this.sessions.listenersChanged(Date.now());
   }
 
   /** A new key of one output or of the dock revokes the old one: its sockets close at once. The others stay. */
@@ -315,10 +330,12 @@ export class ChannelIngest extends DurableObject<AppEnv> {
 
   webSocketClose(socket: WebSocket): void {
     socket.close();
+    this.sessions.listenersChanged(Date.now());
   }
 
   webSocketError(socket: WebSocket): void {
     socket.close(1011, "Activity connection failed");
+    this.sessions.listenersChanged(Date.now());
   }
 
   private send(socket: WebSocket, message: string): void {
@@ -334,6 +351,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     for (const socket of this.ctx.getWebSockets("activity")) this.send(socket, message);
     this.playground.receive(event);
     this.alerts.receive(event);
+    this.sessions.receive(event, Date.now());
   }
 
   // Ingestion -----------------------------------------------------------------------------------------------------
@@ -402,6 +420,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (all.length === 0) return new Response(null, { status: 204 });
     const ready = await this.alerts.ready(earliestAt(feedEvents(all), now));
     if (!ready) return reply("Alerts unavailable", 503); // Before the checks.
+    // The live stream of the schedule, read before the checks: no await comes between them and the ingest.
+    await this.sessions.ready(now);
     const connection = await this.connection(platform);
     // A delivery for a channel that is gone, needs a new authorization, belongs to a suspended page, or comes from
     // another channel (a route cached before the page changed its channel) is dropped.
@@ -420,6 +440,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     // Every accepted delivery is remembered: a repeated clear or ban would otherwise remove newer chat again.
     this.remember("seen", `delivery:${platform}:${deliveryId}`, now);
     this.ingest(admitted, now);
+    await this.sessions.flush();
+    await this.sessions.wake(Date.now());
     // The alarm expires stored messages and ids on time, also when no further delivery comes.
     await this.scheduleAlarm(Math.min(now + SNAPSHOT_MAX_AGE_MS + 1, this.playground.wakeAt() ?? Infinity));
     await this.alerts.wake();
@@ -463,18 +485,22 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     let skipChat = chats - this.admissions.admit("chat", chats, now);
     let keepSupport = this.admissions.admit("support", support, now);
     let keepModeration = this.admissions.admit("moderation", fresh.length - chats - support, now);
-    return fresh.filter((event: ActivityEvent): boolean => {
+    const kept = fresh.filter((event: ActivityEvent): boolean => {
       if (event.kind === "chat") return skipChat-- <= 0;
       return isSupport(event) ? keepSupport-- > 0 : keepModeration-- > 0;
     });
+    // The recorder marks the counts of a platform with dropped events as low.
+    const lost = fresh.filter((event: ActivityEvent): boolean => !kept.includes(event));
+    if (lost.length > 0) this.sessions.dropped(lost, now);
+    return kept;
   }
 
   /**
-   * Stores and broadcasts events that already passed admission. The live signals come out first: no socket, snapshot,
-   * support table, alert or goal gets one. No consumer reads them yet, so the object drops them here, after their
-   * validation (docs/stream-reports.md).
+   * Stores and broadcasts events that already passed admission. The live signals come out first: only the session
+   * recorder gets them. No socket, snapshot, support table, alert or goal gets one (docs/stream-reports.md).
    */
   private ingest(events: readonly IngestEvent[], now: number): void {
+    for (const event of events) if (isStreamSignal(event)) this.sessions.signal(event, now);
     const feed: ActivityEvent[] = feedEvents(events);
     for (const event of feed) if (this.store(event, now)) this.broadcast(eventForBroadcast(event, now));
     this.prune(now);
@@ -704,6 +730,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     EVENTS.dropPlatform(this.ctx.storage.sql, platform);
     SUPPORT.dropPlatform(this.ctx.storage.sql, platform);
     this.alerts.dropPlatform(platform);
+    this.sessions.dropPlatform(platform);
     this.broadcast({ kind: "status", platform, status: "disconnected" });
     return { revoked, unsubscribed };
   }
@@ -760,5 +787,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     // The playground restarts after an eviction and sets its watchdog, or saves a pending checkpoint.
     await this.playground.alarm();
     await this.alerts.wake();
+    // Last: it sets the alarm only earlier, so the waits above stand.
+    await this.sessions.alarm(Date.now());
   }
 }
