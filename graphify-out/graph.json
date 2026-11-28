@@ -63717,7 +63717,7 @@
       "relation": "calls",
       "source": "app_server_session_store_server_writereport",
       "source_file": "app/server/session-store.server.ts",
-      "source_location": "L140",
+      "source_location": "L143",
       "target": "app_server_session_store_server_withpage",
       "weight": 1.0
     },
@@ -63729,7 +63729,7 @@
       "relation": "calls",
       "source": "app_server_session_store_server_writereport",
       "source_file": "app/server/session-store.server.ts",
-      "source_location": "L162",
+      "source_location": "L165",
       "target": "app_server_session_store_server_sessionfacts",
       "weight": 1.0
     },
@@ -260210,7 +260210,7 @@
       "relation": "contains",
       "source": "app_server_session_store_server",
       "source_file": "app/server/session-store.server.ts",
-      "source_location": "L134",
+      "source_location": "L137",
       "target": "app_server_session_store_server_writereport",
       "weight": 1.0
     },
@@ -260221,7 +260221,7 @@
       "relation": "contains",
       "source": "app_server_session_store_server",
       "source_file": "app/server/session-store.server.ts",
-      "source_location": "L175",
+      "source_location": "L178",
       "target": "app_server_session_store_server_sessionfacts",
       "weight": 1.0
     },
@@ -267151,7 +267151,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L461",
+      "source_location": "L462",
       "target": "docs_stream_reports_privacy",
       "weight": 1.0
     },
@@ -334770,14 +334770,14 @@
             "callee": "prepare",
             "file": "app/server/session-store.server.ts",
             "lang": "typescript",
-            "line": "L183",
+            "line": "L186",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "sessionfacts()",
       "source_file": "app/server/session-store.server.ts",
-      "source_location": "L175"
+      "source_location": "L178"
     },
     {
       "_callable": true,
@@ -334821,21 +334821,21 @@
             "callee": "prepare",
             "file": "app/server/session-store.server.ts",
             "lang": "typescript",
-            "line": "L145",
+            "line": "L148",
             "receiver_type": "D1Database"
           },
           {
             "callee": "batch",
             "file": "app/server/session-store.server.ts",
             "lang": "typescript",
-            "line": "L163",
+            "line": "L166",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "writereport()",
       "source_file": "app/server/session-store.server.ts",
-      "source_location": "L134"
+      "source_location": "L137"
     },
     {
       "_callable": true,
@@ -370307,7 +370307,7 @@
       "node_kind": "heading",
       "norm_label": "privacy",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L461"
+      "source_location": "L462"
     },
     {
       "_origin": "ast",

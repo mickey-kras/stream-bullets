@@ -446,6 +446,7 @@ The owner of a page reads and deletes the reports of that page. [API reference](
 - The owner can delete one ended report, but not a live report: its recorder writes it again.
   The time of a deleted report stays in `stream_report_deletions` (migration `0053`), without its counts.
   Thus the `schedule` job does not make a report of a scheduled stream in that time again.
+  A late write of the recorder does not write the report again: the recorder skips a session with a deleted time.
   The `retention` job deletes the time 3 days after the end of the report.
 
 The data export of the owner has the reports of the page in `streamerPage.streamReports`.

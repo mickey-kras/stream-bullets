@@ -276,6 +276,30 @@ describe("a report that its owner deleted", (): void => {
   });
 });
 
+describe("a lost report that its owner deleted", (): void => {
+  it("is not written again by a late write of its recorder", async (): Promise<void> => {
+    const id = "10000000-0000-4000-8000-000000000021";
+    await addSession(id, T0, T0 + HOUR);
+    await closeLostSessions(db, T0 + HOUR + LOST_AFTER_MS + 1);
+    await deleteStreamReport({ DB: db } as AppEnv, page, id);
+    const opening = { startedAt: T0, startedBy: "twitch" as const, eventId: null, title: null };
+    const end: number = T0 + 3 * HOUR;
+    await writeReport(
+      db,
+      page,
+      {
+        id,
+        opening,
+        closing: { ...opening, endedAt: end, endedBy: "provider", intervals: [] },
+        report: { summary: summary(T0, end), timeline: timeline(T0) },
+        end,
+      },
+      T0 + HOUR + LOST_AFTER_MS + 2,
+    );
+    expect(await rows()).toEqual([]);
+  });
+});
+
 describe("the retention of the reports", (): void => {
   it("deletes an ended report after 365 days with its polls, and keeps the newer and the live ones", async (): Promise<void> => {
     const now: number = T0 + STREAM_REPORT_RETENTION_MS + DAY;
