@@ -157,7 +157,9 @@ export function sessionsOf(
   connection: (platform: ActivityPlatform) => Promise<Connection | null>,
   youtubeLive: () => Promise<boolean | null>,
 ): SessionHost {
-  const listening = (): boolean => ctx.getWebSockets("activity").length > 0;
+  // A socket that closes stays in the list during its close handler: only an open socket listens.
+  const listening = (): boolean =>
+    ctx.getWebSockets("activity").some((socket: WebSocket): boolean => socket.readyState === WebSocket.OPEN);
   const check = async (platform: ActivityPlatform): Promise<boolean | null> => {
     if (platform === "youtube") return youtubeLive();
     if (platform !== "twitch" || env.APP_ENV === "test" || !activityAvailable(env)) return null;
@@ -239,6 +241,11 @@ export class SessionHost {
     }
     if (wipes !== this.wipes || JSON.stringify(window) === JSON.stringify(this.stored.state.schedule)) return;
     this.step({ type: "scheduleLive", window }, Date.now());
+  }
+
+  /** A consumer connected, or the last one left: the unwatched time of YouTube starts or ends now. */
+  listenersChanged(now: number): void {
+    if (this.options.streamerId() !== undefined) this.watch(now);
   }
 
   /** A live signal of a channel. */

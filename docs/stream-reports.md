@@ -169,7 +169,7 @@ It gives these inputs to `sessionStep`:
 | A live signal | `online` or `offline` |
 | Live chat or support that the page accepted | `activity` |
 | A status event of a connection | `status`: `error`, `needs_reauth`, and `disconnected` are an `outage` |
-| No consumer listens to YouTube | `status`: `unwatched` |
+| No consumer listens to YouTube, read each time that a socket opens or closes | `status`: `unwatched` |
 | The live stream of the schedule, read a maximum of one time in 5 minutes | `scheduleLive` |
 | The answer to a `check` | `checked` |
 | The alarm of the object | `tick` |

@@ -13,7 +13,14 @@ import type { Connection } from "../app/server/channel-ingest-state";
 import { YoutubePoller } from "../app/server/channel-ingest-youtube";
 import { CHECKPOINT_MS, MAX_WRITE_ATTEMPTS, SessionHost, WRITE_RETRY_MS } from "../app/server/session-host";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
-import { faultyDatabase, installWorkersRuntime, RoomNamespace, RoomState } from "./helpers/room";
+import {
+  FakeSocket,
+  faultyDatabase,
+  installWorkersRuntime,
+  RoomNamespace,
+  RoomState,
+  serverSocketOf,
+} from "./helpers/room";
 
 vi.mock("cloudflare:workers", () => import("./helpers/room"));
 
@@ -136,6 +143,15 @@ async function runUntil(at: number): Promise<void> {
     await ingest.entry(page).room.alarm();
   }
   vi.setSystemTime(at);
+}
+
+/** An activity socket of the owner. */
+async function listen(): Promise<FakeSocket> {
+  const response = await ingest
+    .get(ingest.idFromName(page))
+    .fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } });
+  expect(response.status).toBe(101);
+  return serverSocketOf(response.webSocket);
 }
 
 function tableRows(table: string): Record<string, unknown>[] {
@@ -373,6 +389,32 @@ describe("a session of the ingest object", (): void => {
     for (const value of ["viewer-secret-1", "supporter-id-9", "Name of", "Supporter Name", "hello"])
       expect(stored).not.toContain(value);
     expect(tableRows("session_people")).toHaveLength(2);
+  });
+
+  it("records the time between the last listener and the next one as an unwatched gap of YouTube", async (): Promise<void> => {
+    await env.DB.prepare(
+      `INSERT INTO channel_connections
+        (id,streamer_id,platform,external_id,display_name,scopes,status,created_at,updated_at,support_events)
+        VALUES ('conn-y',?,'youtube','111','Host','','active',1,1,1)`,
+    )
+      .bind(page)
+      .run();
+    const first: FakeSocket = await listen();
+    await live("youtube", true);
+    vi.setSystemTime(T0 + MINUTE);
+    first.close();
+    ingest.entry(page).room.webSocketClose(first as unknown as WebSocket);
+    // A new listener comes before any alarm of the recorder.
+    vi.setSystemTime(T0 + 3 * MINUTE);
+    await listen();
+    vi.setSystemTime(T0 + 4 * MINUTE);
+    await live("youtube", false);
+    await runUntil(T0 + 4 * MINUTE + GRACE_MS + MINUTE);
+    const row: SessionRow = await only();
+    // The poll of the test has no provider: its error is an outage, which this test does not check.
+    const unwatched = row.timeline.gaps.filter((gap) => gap.reason === "unwatched");
+    expect(unwatched).toEqual([{ platform: "youtube", reason: "unwatched", from: T0 + MINUTE, to: T0 + 3 * MINUTE }]);
+    expect(row.summary.platforms.youtube?.atLeast).toBe(true);
   });
 
   it("forgets everything when the account goes away", async (): Promise<void> => {

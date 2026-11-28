@@ -248,6 +248,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     await this.alerts.opened(server);
     if (characters) await this.playground.open(server);
     await this.listeningStarted(first, Date.now());
+    this.sessions.listenersChanged(Date.now());
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -309,6 +310,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       this.send(socket, JSON.stringify({ type: "unavailable" }));
       socket.close(1001, reason);
     }
+    this.sessions.listenersChanged(Date.now());
   }
 
   /** A new key of one output or of the dock revokes the old one: its sockets close at once. The others stay. */
@@ -328,10 +330,12 @@ export class ChannelIngest extends DurableObject<AppEnv> {
 
   webSocketClose(socket: WebSocket): void {
     socket.close();
+    this.sessions.listenersChanged(Date.now());
   }
 
   webSocketError(socket: WebSocket): void {
     socket.close(1011, "Activity connection failed");
+    this.sessions.listenersChanged(Date.now());
   }
 
   private send(socket: WebSocket, message: string): void {
