@@ -19,7 +19,8 @@ export type IngestPath =
   | "alert-credit"
   | "goal-count"
   | "test-chat"
-  | "upcoming";
+  | "upcoming"
+  | "session-forget";
 
 /**
  * Calls the page's ingest object. `init` defaults to an empty POST. `characters` asks a subscribe for frames.

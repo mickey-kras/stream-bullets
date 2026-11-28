@@ -403,6 +403,7 @@
   "data.delete.request": "Twoja prośba o prowadzenie społeczności, jeśli ją wysłano",
   "data.delete.signIn": "Twoje powiązanie logowania i wszystkie sesje",
   "data.delete.signInProvider": "Twoje powiązanie z {provider} i wszystkie sesje",
+  "data.delete.streamReports": "Raporty ze streamów Twojej strony",
   "data.delete.viewerEntries": "Zaproponowane przez ciebie tematy wraz z dyskusjami",
   "data.delete.viewerImages": "Przesłane zdjęcie profilowe",
   "data.deleteAccount": "Usuń moje konto",

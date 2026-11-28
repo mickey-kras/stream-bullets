@@ -377,8 +377,7 @@ export class SessionHost {
   /** The key of a person: HMAC-SHA256 of the page secret and `platform:userId`, 128 bits. */
   private person(platform: ActivityPlatform, userId: string, chatted: number, supported: number): void {
     const sql: SqlStorage = this.options.sql;
-    const key: string = nodeCrypto.createHmac("sha256", this.secret()).update(`${platform}:${userId}`).digest("hex");
-    const id: string = key.slice(0, 32);
+    const id: string = this.keyOf(platform, userId);
     const known: boolean = countOf(sql, "SELECT count(*) AS n FROM session_people WHERE key = ?", id) > 0;
     if (!known && this.people >= MAX_SESSION_PEOPLE) {
       sql.exec(SESSION_SQL.flag, platform, 1, 1);
@@ -386,6 +385,25 @@ export class SessionHost {
     }
     sql.exec(SESSION_SQL.person, id, platform, chatted, supported);
     if (!known) this.people += 1;
+  }
+
+  private keyOf(platform: ActivityPlatform, userId: string): string {
+    return nodeCrypto.createHmac("sha256", this.secret()).update(`${platform}:${userId}`).digest("hex").slice(0, 32);
+  }
+
+  /**
+   * Deletes the key of one viewer, for the request of a viewer without an account. The open session then counts one
+   * person less, so its counts of the platform are "at least". False: the page has no key of the viewer.
+   */
+  forget(platform: ActivityPlatform, userId: string): boolean {
+    const sql: SqlStorage = this.options.sql;
+    const key: string = this.keyOf(platform, userId);
+    const page: number = sql.exec("DELETE FROM page_people WHERE key = ? RETURNING key", key).toArray().length;
+    const session: number = sql.exec("DELETE FROM session_people WHERE key = ? RETURNING key", key).toArray().length;
+    // The open session counts one person less now: its counts of the platform are "at least".
+    if (session > 0) sql.exec(SESSION_SQL.flag, platform, 1, 1);
+    this.people = countOf(sql, "SELECT count(*) AS n FROM session_people");
+    return page + session > 0;
   }
 
   /** The secret of the person keys of the page. It never leaves the object. */

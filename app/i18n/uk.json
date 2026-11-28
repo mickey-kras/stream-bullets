@@ -403,6 +403,7 @@
   "data.delete.request": "Ваш запит на створення спільноти, якщо ви його надсилали",
   "data.delete.signIn": "Ваша прив’язка входу та всі активні сеанси",
   "data.delete.signInProvider": "Ваша прив’язка {provider} та всі активні сеанси",
+  "data.delete.streamReports": "Звіти про стрими вашої сторінки",
   "data.delete.viewerEntries": "Запропоновані вами теми разом з обговореннями",
   "data.delete.viewerImages": "Завантажене фото профілю",
   "data.deleteAccount": "Видалити мій обліковий запис",

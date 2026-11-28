@@ -387,6 +387,7 @@
   "data.delete.request": "समुदाय होस्ट करने का आपका अनुरोध, अगर भेजा था",
   "data.delete.signIn": "आपका साइन-इन लिंक और हर साइन-इन सत्र",
   "data.delete.signInProvider": "आपका {provider} साइन-इन लिंक और हर साइन-इन सत्र",
+  "data.delete.streamReports": "आपके पेज की स्ट्रीम रिपोर्ट",
   "data.delete.viewerEntries": "आपके सुझाए विषय, उनकी चर्चाओं के साथ",
   "data.delete.viewerImages": "आपकी अपलोड की गई प्रोफ़ाइल तस्वीर",
   "data.deleteAccount": "मेरा खाता हटाएँ",

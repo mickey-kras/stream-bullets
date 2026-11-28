@@ -314,6 +314,8 @@ describe("Worker request checks", (): void => {
     ["/api/admin/_.data", "private-read"],
     ["/api/account%2Fexport", "private-read"],
     ["/api/account%252Fexport", "private-read"],
+    ["/api/stream-reports", "private-read"],
+    ["/API/Stream-Reports%2F61000000-0000-4000-8000-000000000001%2Fcsv", "private-read"],
     ["/%61pi/auth/get-session", "auth"],
     ["/API/Auth/get-session", "auth"],
     ["/api%252fauth%252fget-session", "auth"],

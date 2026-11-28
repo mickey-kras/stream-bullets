@@ -8,6 +8,7 @@ import { getOrigin, HttpError } from "./http.server";
 import { cleanUpImages, imageStorageKey, IMAGE_KINDS, type ImageKind } from "./images.server";
 import { exportNotifications, type NotificationExport } from "./discussion-notifications.server";
 import { notifyRoom } from "./live.server";
+import { exportStreamReports, type StreamReportExport } from "./stream-reports.server";
 
 // Bound export memory to one page per query.
 export const EXPORT_PAGE_SIZE = 500;
@@ -17,7 +18,8 @@ const NOTES =
   "Sign-in tokens, provider tokens, session secrets, and security key public keys are not included because they are credentials, not profile data. " +
   "Uploaded images are listed by address; download them from those addresses while your account exists. " +
   "Other people's comments and votes are not included; a notification names the comment by its ID only. " +
-  "The AI page counter stores only a keyed daily hash of an IP address, which cannot be linked to your account, so it is not included.";
+  "The AI page counter stores only a keyed daily hash of an IP address, which cannot be linked to your account, so it is not included. " +
+  "Stream reports hold counts only; the keyed hashes of viewers that count people are not included, as they cannot be linked to an account.";
 
 interface UserRow {
   id: string;
@@ -344,6 +346,8 @@ export interface AccountExport {
       layouts: OverlayLayouts;
       updatedAt: string;
     } | null;
+    // The stream reports of the page: counts only, with no names, platform user IDs, or person keys.
+    streamReports: StreamReportExport[];
   } | null;
   streamerApplication: {
     links: string[];
@@ -629,7 +633,7 @@ function pageExport(
   overlay: OverlayRow | undefined,
   history: History,
   origin: string,
-): NonNullable<AccountExport["streamerPage"]> {
+): Omit<NonNullable<AccountExport["streamerPage"]>, "streamReports"> {
   return {
     handle: streamer.handle,
     name: streamer.name,
@@ -809,7 +813,12 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
       createdAt: optionalIso(row.created_at),
     })),
     channelConnections: await exportChannels(env, userId),
-    streamerPage: streamer ? pageExport(streamer, overlay, history, origin) : null,
+    streamerPage: streamer
+      ? {
+          ...pageExport(streamer, overlay, history, origin),
+          streamReports: await exportStreamReports(env, streamer.id),
+        }
+      : null,
     streamerApplication: application
       ? {
           links: JSON.parse(application.links) as string[],

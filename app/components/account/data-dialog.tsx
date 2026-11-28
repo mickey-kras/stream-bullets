@@ -25,7 +25,7 @@ export function deletionItems(input: { provider: Provider | null; owner: boolean
     input.owner ? t("data.delete.ownerEntries") : t("data.delete.viewerEntries"),
     t("data.delete.activity"),
   ];
-  if (input.owner) items.push(t("data.delete.page"), t("data.delete.ownerImages"));
+  if (input.owner) items.push(t("data.delete.page"), t("data.delete.streamReports"), t("data.delete.ownerImages"));
   else items.push(t("data.delete.request"), t("data.delete.viewerImages"));
   return items;
 }

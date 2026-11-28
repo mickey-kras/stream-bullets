@@ -132,6 +132,18 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           characters layer off, we delete the list at once, or at the latest within a minute.
         </p>
         <p>
+          While a streamer is live on a connected channel, or during a scheduled stream, we make a stream report for the
+          streamer. A report has counts only: chat messages, removed messages, people in chat, first-time and returning
+          viewers, poll votes, featured topics, and support such as follows, subscriptions, gifts and Super Chats as the
+          platform reports them, also in steps of 5 minutes. It has no names, no platform user IDs and no message text.
+          To count people, and to tell first-time from returning viewers, we keep a keyed one-way hash of the platform
+          user ID of each viewer who chats or supports with their name. The key is different for each streamer page and
+          stays on our server. The streamer never sees a hash, and it is not in any data export. A supporter who asked
+          to stay anonymous is only counted. We keep a hash for 90 days after the viewer’s last stream on that page, and
+          for 30 days on YouTube. To count featured topics, we keep the topic and the time each time the streamer puts a
+          topic on stream, for 3 days.
+        </p>
+        <p>
           The streamer’s schedule shows the scheduled streams of a connected Twitch or YouTube channel: for each stream
           its title, start, end and link. We read public and unlisted YouTube broadcasts, not private ones. We read them
           again when the streamer opens the schedule, and about every 6 hours. A scheduled stream that a platform no
@@ -397,6 +409,12 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           stays, as your other content does.
         </li>
         <li>
+          <strong>Stream reports</strong> are deleted 365 days after the stream ended by the hourly task. The streamer
+          can delete a report earlier. The hashes of viewers that a report counts are deleted 90 days after the viewer’s
+          last stream on that page (30 days on YouTube), when the streamer disconnects that channel, or when the
+          streamer deletes the account. The record of a topic put on stream is deleted after 3 days.
+        </li>
+        <li>
           <strong>Earlier texts of an edited comment</strong> are deleted 90 days after the edit by the hourly task.
           Removing the comment or deleting the account deletes them at once.
         </li>
@@ -466,12 +484,13 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         </ul>
         <p>
           If your chat appears in a connected channel and you have no StreamBullets account, email {mail} with the
-          platform, channel, your handle and the approximate time. We may ask you to verify that handle. For requests
-          about a StreamBullets account, email {mail} from the address on your account. If your account has no email
-          address (TikTok or Instagram sign-in), tell us your display name and we will check it another way. We answer
-          within one month. For complex requests we can extend this by two more months, and we will tell you why. We may
-          ask you to confirm your identity. A request to delete data that we read from a connected YouTube channel is
-          different: we delete that data within 7 days.
+          platform, channel, your handle and the approximate time. We may ask you to verify that handle. We can then
+          also delete the hash that stream reports of that channel keep for you. For requests about a StreamBullets
+          account, email {mail} from the address on your account. If your account has no email address (TikTok or
+          Instagram sign-in), tell us your display name and we will check it another way. We answer within one month.
+          For complex requests we can extend this by two more months, and we will tell you why. We may ask you to
+          confirm your identity. A request to delete data that we read from a connected YouTube channel is different: we
+          delete that data within 7 days.
         </p>
         <p>We do not make decisions about you based solely on automated processing, and we do not profile you.</p>
       </>

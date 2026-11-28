@@ -119,9 +119,12 @@ async function withPage(db: D1Database, streamerId: string, write: ReportWrite):
   return { summary, timeline };
 }
 
+// A report that its owner deleted is not written again: a later write of its recorder finds its time in
+// stream_report_deletions. The WHERE also keeps SQLite from reading ON CONFLICT as a join constraint.
 const UPSERT = `INSERT INTO stream_sessions
     (id, streamer_id, status, started_at, ended_at, started_by, ended_by, event_id, title, summary, timeline, created_at, updated_at)
-  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, (SELECT id FROM stream_events WHERE id = ?8 AND streamer_id = ?2), ?9, ?10, ?11, ?12, ?12)
+  SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, (SELECT id FROM stream_events WHERE id = ?8 AND streamer_id = ?2), ?9, ?10, ?11, ?12, ?12
+  WHERE NOT EXISTS (SELECT 1 FROM stream_report_deletions WHERE streamer_id = ?2 AND started_at = ?4)
   ON CONFLICT (id) DO UPDATE SET status = excluded.status, ended_at = excluded.ended_at, ended_by = excluded.ended_by,
     event_id = coalesce(excluded.event_id, stream_sessions.event_id), title = excluded.title, summary = excluded.summary,
     timeline = excluded.timeline, updated_at = excluded.updated_at
