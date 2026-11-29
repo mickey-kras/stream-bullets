@@ -172,7 +172,7 @@ test("a live report reads its newest checkpoint each minute, and its end", async
   await print.goto(`/tools/reports/${ids.live}/print`);
   await expect(print.getByText("This stream is live. The PDF is available after the stream ends.")).toBeVisible();
   await expect(print.getByRole("button", { name: "Print or save as PDF" })).toHaveCount(0);
-  await print.close();
+  await close(print);
   // The recorder writes a checkpoint, then the end of the stream.
   const endedAt: number = Date.now();
   await runSql("stream-reports-live-end", [
