@@ -55,6 +55,7 @@ const playground: CharactersControl = {
   statusError: null,
   busy: false,
   paused: false,
+  round: null,
   testLeft: 0,
   testRunning: false,
   news: "",

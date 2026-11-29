@@ -1,7 +1,7 @@
 import { graphemes } from "../../../lib/chat-feed";
 import { TILE, TICK_HZ } from "../../../lib/playground/constants";
 import { blockLimit } from "../../../lib/playground/terrain";
-import { CUT_MARK } from "../../../lib/playground/protocol";
+import { CUT_MARK, type RoundView } from "../../../lib/playground/protocol";
 import { type GlyphShape, glyphOf } from "../wasteland/glyphs";
 import {
   PIXEL_SCALE,
@@ -86,8 +86,8 @@ export function createMemory(): RenderMemory {
 export interface DrawOptions {
   /** No particles, no blinking, first frames only. */
   reduced: boolean;
-  /** Badge texts for the test and paused modes. */
-  badges: { test: string; paused: string; highest?: string; blocks?: string };
+  /** Badge texts for the test and paused modes, and the text of the badge of a bridge round. */
+  badges: { test: string; paused: string; highest?: string; blocks?: string; round?: (round: RoundView) => string };
 }
 
 /** A repeatable pseudo-random number in [0, 1) for cosmetic scatter. */
@@ -124,7 +124,8 @@ function tilePicture(tiles: readonly TileView[], i: number): TerrainPicture {
     if (tiles[i - 1]?.kind !== "girder") return "girderL";
     return tiles[i + 1]?.kind === "girder" ? "girderM" : "girderR";
   }
-  if (tile.stage === 3) return "hole";
+  // A plank of the bridge round lies over the hole of its gap.
+  if (tile.stage === 3 || tile.kind === "plank") return "hole";
   if (tile.stage === 0) return (["dirt0", "dirt1", "dirt2"] as const)[i % 3];
   return tile.stage === 1 ? "crack1" : "crack2";
 }
@@ -229,19 +230,34 @@ function drawWorld(
   const blink: boolean = !reduced && Math.floor(now / theme.blinkMs) % 2 === 0;
 
   view.tiles.forEach((_: TileView, i: number): void => at(tilePicture(view.tiles, i), i * tile, view.world.ground));
+  drawGapPlanks(view, at, tile);
   drawProps(view, theme, at);
   drawLandmarks(ctx, view, theme, at, now, reduced, blink);
   drawBlocks(ctx, view, theme, atlas.terrain);
   drawFlags(ctx, view, theme, atlas, now, reduced);
 }
 
-/** One prop in the middle of each run of equal tiles, unless a hole is there. */
+/** The planks of the bridge round at the ground line. A plank beside the open gap has an end cap. */
+function drawGapPlanks(view: PlaygroundView, at: PlaceTerrain, tile: number): void {
+  const open = (t: TileView | undefined): boolean => t?.kind === "dirt" && t.stage === 3;
+  view.tiles.forEach((t: TileView, i: number): void => {
+    if (t.kind !== "plank") return;
+    const left: boolean = !open(view.tiles[i - 1]);
+    const right: boolean = !open(view.tiles[i + 1]);
+    let name: TerrainPicture = "plankM";
+    if (left !== right) name = left ? "plankR" : "plankL";
+    at(name, i * tile, view.world.ground);
+  });
+}
+
+/** One prop in the middle of each run of equal tiles, unless a hole or the planks of a round are there. */
 function drawProps(view: PlaygroundView, theme: PlaygroundTheme, at: PlaceTerrain): void {
   const { rects, tile } = theme.terrain;
   const ground: number = view.world.ground;
   let girderRun = 0;
   let dirtRun = 0;
   for (const run of middleRuns(view.tiles)) {
+    if (run.kind === "plank") continue;
     const props: readonly TerrainPicture[] =
       run.kind === "girder" ? theme.terrain.girderProps : theme.terrain.dirtProps;
     const name: TerrainPicture = props[(run.kind === "girder" ? girderRun++ : dirtRun++) % props.length];
@@ -824,13 +840,14 @@ interface Badge {
   platform?: string;
 }
 
-/** Mode badges take priority. On small layers, Blocks drops out before Highest. */
+/** The round and mode badges take priority. On small layers, Blocks drops out before Highest. */
 export function badgesOf(
   ctx: CanvasRenderingContext2D,
   view: PlaygroundView,
   theme: PlaygroundTheme,
   badges: DrawOptions["badges"],
 ): Badge[] {
+  const round: string = view.mode.round && badges.round ? cut(badges.round(view.mode.round), 40) : "";
   const texts: string[] = [view.mode.test ? badges.test : "", view.mode.paused ? badges.paused : ""].filter(Boolean);
   ctx.font = `600 ${theme.label.name.size}px ${theme.label.font}`;
   let right: number = ctx.canvas.width - BADGE_MARGIN;
@@ -842,6 +859,7 @@ export function badgesOf(
     placed.push({ label, left: right, width, platform });
     right -= BADGE_SPACE;
   }
+  if (round) place(round);
   for (const text of texts) place(cut(text, 24));
   if (ctx.canvas.height < 180 || ctx.canvas.width < 360) return placed;
   const holder: CharacterView | undefined = view.characters.find(

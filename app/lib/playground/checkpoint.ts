@@ -3,8 +3,9 @@ import { CHANNEL_PLATFORMS } from "../../../db/enums";
 import type { ActivityPlatform } from "../activity";
 
 import { CHARACTERS_MAX, CHARACTERS_TIMEOUT } from "../overlay-layers";
-import { CELL_LOGICAL, REGISTRY_MAX, RESTRICTED_MAX, VISIBLE_MAX, WALK_SPEED } from "./constants";
+import { CELL_LOGICAL, REGISTRY_MAX, RESTRICTED_MAX, ROUND_TICKS, VISIBLE_MAX, WALK_SPEED } from "./constants";
 import { newParticipant, type Participant } from "./crowd";
+import type { RoundRecord } from "./round";
 import { FRAME_BLOCKS_MAX, FRAME_TILES_MAX, NAME_MAX_UNITS, PLAYGROUND_VERSION } from "./protocol";
 import { type Flag, restoreBlocks, type Terrain, type World } from "./terrain";
 import { mulberry32, siteKey } from "./core";
@@ -70,6 +71,8 @@ export interface Checkpoint {
   flags: [number, number, number][];
   registry: ParticipantRecord[];
   restrictions: [string, number][];
+  /** The bridge round (see Round) with the planks of its gap, or null. */
+  round: RoundRecord | null;
 }
 
 export function issueText(error: z.ZodError): string {
@@ -188,5 +191,16 @@ export const checkpointSchema: z.ZodType<Checkpoint> = z
       )
       .max(REGISTRY_MAX),
     restrictions: z.array(z.tuple([z.string().min(1).max(160), tick])).max(RESTRICTED_MAX),
+    // A checkpoint from before the bridge round has no round.
+    round: z
+      .object({
+        left: z.number().int().min(1).max(ROUND_TICKS),
+        result: z.enum(["won", "lost"]).nullable(),
+        spare: z.number().int().min(0).max(ROUND_TICKS),
+        laid: z.number().int().min(0).max(FRAME_TILES_MAX),
+      })
+      .strict()
+      .nullable()
+      .default(null),
   })
   .strict();

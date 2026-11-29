@@ -329,11 +329,11 @@ test("one Start test starts and stops the chat test and the characters test toge
   await emptyFeed(page);
   // The character playground of this test: it records each control and answers with its state.
   const controls: string[] = [];
-  let reply: { paused: boolean; testEndsAt: number | null } = { paused: false, testEndsAt: null };
+  let reply: { paused: boolean; testEndsAt: number | null; round: null } = { paused: false, testEndsAt: null, round: null };
   await page.route("**/api/overlay/characters", async (route: Route) => {
     const body = route.request().postDataJSON() as { op: string };
     controls.push(body.op);
-    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 300_000 };
+    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 300_000, round: null };
     if (body.op === "stopTest") reply = { ...reply, testEndsAt: null };
     await route.fulfill({ json: reply });
   });
@@ -515,7 +515,7 @@ test("at 390 px the studio stacks the palette, the grid and the settings, and th
   await save;
   await expect(frame).toHaveAttribute("data-orientation", "vertical");
   await page.route("**/api/overlay/characters", (route: Route) =>
-    route.fulfill({ json: { paused: false, testEndsAt: null } }),
+    route.fulfill({ json: { paused: false, testEndsAt: null, round: null } }),
   );
   await emptyFeed(page);
   save = saved(page);

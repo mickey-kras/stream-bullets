@@ -11,6 +11,7 @@ import {
   ENTRY_X,
   EXIT_INSET,
   FALL_OUT,
+  GAP_SHARE,
   GROUND_OFFSET,
   MIDDLE_DIRT,
   MIDDLE_GIRDER,
@@ -21,7 +22,15 @@ import {
   WALK_INSET,
   ZONE_TILES,
 } from "./constants";
-import { BLOCK_NONE, BLOCK_STAGES, type BlockKind, blockCode, blockOf, type TerrainView } from "./protocol";
+import {
+  BLOCK_NONE,
+  BLOCK_STAGES,
+  type BlockKind,
+  blockCode,
+  blockOf,
+  GROUND_PLANK,
+  type TerrainView,
+} from "./protocol";
 
 /**
  * The world geometry and the shared terrain. The world comes from the characters cell: CELL_LOGICAL logical px per
@@ -78,8 +87,20 @@ export interface Flag {
   r: number;
 }
 
+/**
+ * The gap of a bridge round: the tiles `from` to `to` are open, except the `laid` planks. The planks go from the two
+ * edges to the middle (see planked). A plank is solid ground that nothing breaks.
+ */
+export interface Gap {
+  from: number;
+  to: number;
+  laid: number;
+}
+
 export interface Terrain {
   tiles: Tile[];
+  /** The gap of a bridge round, or null. */
+  gap: Gap | null;
   /** The block grid, row 0 on the ground: cell (c, r) is at r * cols + c. */
   blocks: (Block | null)[];
   flags: Flag[];
@@ -152,6 +173,7 @@ export function createTerrain(world: World): Terrain {
   const kinds = tileKinds(world.cols, world.w);
   return {
     tiles: kinds.map((kind): Tile => ({ kind, stage: 0, repairAt: 0 })),
+    gap: null,
     blocks: Array.from({ length: world.cols * world.rows }, (): Block | null => null),
     flags: [],
     count: 0,
@@ -164,9 +186,56 @@ export function tileAt(terrain: Terrain, x: number): Tile | undefined {
   return x < 0 ? undefined : terrain.tiles[Math.floor(x / TILE)];
 }
 
+/** Tile i of a gap has a plank: the first plank is at `from`, the second at `to`, the third at `from + 1`, and so on. */
+export function planked(gap: Gap, i: number): boolean {
+  const left: number = i - gap.from;
+  const right: number = gap.to - i;
+  return (left <= right ? 2 * left : 2 * right + 1) < gap.laid;
+}
+
+/** The gap has tile i. */
+function inGap(gap: Gap | null, i: number): gap is Gap {
+  return gap !== null && i >= gap.from && i <= gap.to;
+}
+
 export function solidAt(terrain: Terrain, x: number): boolean {
+  const i: number = Math.floor(x / TILE);
+  if (x >= 0 && inGap(terrain.gap, i)) return planked(terrain.gap, i);
   const tile = tileAt(terrain, x);
   return tile !== undefined && !(tile.kind === "d" && tile.stage === 3);
+}
+
+/**
+ * The tiles of the gap of a bridge round in this world: GAP_SHARE of the tiles, in the middle of the longest run of
+ * ground outside the door zones and the space of the respawn pad. The first longest run wins a tie.
+ */
+export function gapSpan(world: World): { from: number; to: number } {
+  const zone: number = ZONE_TILES * TILE;
+  const pad: number = colOf(world.padX);
+  const free = (i: number): boolean =>
+    i * TILE >= zone && (i + 1) * TILE <= world.w - zone && Math.abs(i - pad) > PAD_CLEAR_COLS;
+  let best = { from: 0, length: 0 };
+  let start = -1;
+  for (let i = 0; i <= world.cols; i++) {
+    if (i < world.cols && free(i)) {
+      if (start < 0) start = i;
+      continue;
+    }
+    if (start >= 0 && i - start > best.length) best = { from: start, length: i - start };
+    start = -1;
+  }
+  const length: number = Math.min(best.length, Math.max(1, Math.round(world.cols * GAP_SHARE)));
+  const from: number = best.from + Math.floor((best.length - length) / 2);
+  return { from, to: from + length - 1 };
+}
+
+/** Opens the gap of a bridge round with `laid` planks. Its ground is whole again when the gap closes. */
+export function openGap(world: World, terrain: Terrain, laid: number): Gap {
+  const { from, to } = gapSpan(world);
+  for (let i = from; i <= to; i++) Object.assign(terrain.tiles[i], { stage: 0, repairAt: 0 });
+  terrain.gap = { from, to, laid: Math.min(laid, to - from + 1) };
+  terrain.loose = true;
+  return terrain.gap;
 }
 
 /** The column of x, the row of feet at y (0 on the ground), the centre x of a column and the floor y of a row. */
@@ -227,9 +296,9 @@ export function surface(world: World, terrain: Terrain, x: number, y: number, up
   return Math.min(Infinity, ...tops(world, terrain, x).filter((top: number): boolean => top >= y - up));
 }
 
-/** Breaks dirt one stage. Returns false for protected ground. The repair restarts at each hit. */
+/** Breaks dirt one stage. Returns false for protected ground and for the gap of a bridge round. The repair restarts at each hit. */
 export function hit(terrain: Terrain, tile: Tile, tick: number): boolean {
-  if (tile.kind === "g") return false;
+  if (tile.kind === "g" || inGap(terrain.gap, terrain.tiles.indexOf(tile))) return false;
   tile.stage = Math.min(3, tile.stage + 1);
   tile.repairAt = tick + TERRAIN_LIFETIME_TICKS;
   if (tile.stage === 3) terrain.loose = true;
@@ -410,7 +479,10 @@ export function terrainView(world: World, terrain: Terrain): TerrainView {
     h: world.h,
     gy: world.gy,
     tile: TILE,
-    ground: groundString(terrain),
+    ground: Array.from(groundString(terrain), (code: string, i: number): string => {
+      if (!inGap(terrain.gap, i)) return code;
+      return planked(terrain.gap, i) ? GROUND_PLANK : "3";
+    }).join(""),
     rows: world.rows,
     blocks: blocksString(world, terrain),
     padX: world.padX,

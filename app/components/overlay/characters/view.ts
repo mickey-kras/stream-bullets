@@ -1,6 +1,6 @@
 import { CROWN_BLOCKS, TILE } from "../../../lib/playground/constants";
 import { STANDING_STATES } from "../../../lib/playground/core";
-import type { BlockCell, CharState } from "../../../lib/playground/protocol";
+import type { BlockCell, CharState, RoundView } from "../../../lib/playground/protocol";
 
 /**
  * The input of the character renderer: one moment of the playground, in world pixels (1 world pixel = PIXEL_SCALE
@@ -82,8 +82,8 @@ export function viewForPlatform(view: PlaygroundView, platform: string): Playgro
 type TileStage = 0 | 1 | 2 | 3;
 
 export interface TileView {
-  /** Girders are protected; dirt goes intact (0), cracked (1, 2), hole (3). */
-  kind: "girder" | "dirt";
+  /** Girders are protected; dirt goes intact (0), cracked (1, 2), hole (3). A plank of the bridge round has stage 0. */
+  kind: "girder" | "dirt" | "plank";
   stage: TileStage;
 }
 
@@ -126,5 +126,5 @@ export interface PlaygroundView {
   characters: readonly CharacterView[];
   /** The ids of the characters with a bubble, oldest bubble first: the newest bubble draws on top. */
   speakers: readonly number[];
-  mode: { test: boolean; paused: boolean };
+  mode: { test: boolean; paused: boolean; round: RoundView | null };
 }

@@ -8,6 +8,7 @@ import {
   type PlaygroundStatus,
   playgroundStatusSchema,
   type RosterEntry,
+  type RoundView,
 } from "../../lib/playground/protocol";
 import { ApiError, errorMessage, postJson } from "../api";
 import { Dialog, DialogActions } from "../ui/dialog";
@@ -158,7 +159,11 @@ function useFrameMode(
   if (frameMode !== seenMode) {
     setSeenMode(frameMode);
     if (frameMode && status)
-      setStatus({ paused: frameMode.paused, testEndsAt: frameMode.test ? status.testEndsAt : null });
+      setStatus({
+        paused: frameMode.paused,
+        testEndsAt: frameMode.test ? status.testEndsAt : null,
+        round: frameMode.round ?? null,
+      });
   }
   return frameMode;
 }
@@ -220,6 +225,8 @@ export interface CharactersControl {
   /** A request runs. The controls ignore presses meanwhile. */
   busy: boolean;
   paused: boolean;
+  /** The bridge round, or null. */
+  round: RoundView | null;
   /** The time left of the characters test in milliseconds. 0 with `testRunning`: another tab started the test. */
   testLeft: number;
   testRunning: boolean;
@@ -280,6 +287,7 @@ export function useCharactersControl(feed: ActivityFeed | null, enabled: boolean
     statusError,
     busy,
     paused: status?.paused ?? false,
+    round: status?.round ?? null,
     testLeft: left,
     testRunning: running,
     news,
@@ -310,7 +318,7 @@ export function CharactersControls({
   pushEnabled: boolean;
   onPushEnabled: (enabled: boolean) => void;
 }>): ReactNode {
-  const { feed, enabled, roster, off, statusError, busy, paused, news, setNews, send } = playground;
+  const { feed, enabled, roster, off, statusError, busy, paused, round, news, setNews, send } = playground;
   const needsId: string = useId();
   const listTitleId: string = useId();
   const removeHintId: string = useId();
@@ -403,6 +411,34 @@ export function CharactersControls({
           {t("overlay.characters.reset")}
         </button>
       </div>
+      <div className="ov-chars-row">
+        <button
+          type="button"
+          aria-disabled={controlUnavailable}
+          aria-describedby={enabled ? undefined : needsId}
+          onClick={() => {
+            if (controlUnavailable) return;
+            const stopping: boolean = round?.result === null;
+            void send(
+              { op: stopping ? "stopRound" : "round" },
+              { done: stopping ? "overlay.characters.roundStopped" : "overlay.characters.roundStarted" },
+            );
+          }}
+          data-characters-round
+        >
+          {t(round?.result === null ? "overlay.characters.roundStop" : "overlay.characters.roundStart")}
+        </button>
+      </div>
+      {round && (
+        <p className="muted ov-comp-note" data-characters-round-state>
+          {round.result === null
+            ? t("overlay.characters.roundRunning", { laid: round.laid, need: round.need, seconds: round.seconds })
+            : t(round.result === "won" ? "overlay.characters.roundWon" : "overlay.characters.roundLost", {
+                laid: round.laid,
+                need: round.need,
+              })}
+        </p>
+      )}
       {!enabled && (
         <p className="muted ov-comp-note" id={needsId} data-characters-needs-layer>
           {t("overlay.characters.needsLayer")}

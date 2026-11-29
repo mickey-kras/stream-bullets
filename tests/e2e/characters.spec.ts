@@ -19,7 +19,7 @@ import { clientIp } from "./client-ips";
 import type { ActivityChat } from "../../app/lib/activity";
 import type { LayersPatch } from "../../app/lib/overlay-layers";
 import { TILE } from "../../app/lib/playground/constants";
-import { CHAR_STATES, encodeFrame, type RosterEntry } from "../../app/lib/playground/protocol";
+import { CHAR_STATES, encodeFrame, type RosterEntry, type RoundView } from "../../app/lib/playground/protocol";
 import { mulberry32, PlaygroundSim, parseCommand, setState } from "../../app/lib/playground/sim";
 import { cellX } from "../../app/lib/playground/terrain";
 
@@ -31,6 +31,7 @@ const FEED_IP = clientIp("characters", 186);
 const BUBBLE_IP = clientIp("characters", 187);
 const CROWD_IP = clientIp("characters", 188);
 const OTHER_TAB_IP = clientIp("characters", 189);
+const ROUND_IP = clientIp("characters", 58);
 const shotDir: string | undefined = process.env.OBS_SHOT_DIR;
 
 function setLayers(name: string, layers: LayersPatch): Promise<void> {
@@ -397,7 +398,7 @@ test("the editor preview opens the owner's characters socket only while the char
   await page.setViewportSize({ width: 1440, height: 900 });
   const sockets = await mockFeed(page, () => [SNAPSHOT, frames.full, ...frames.ticks]);
   await page.route("**/api/overlay/characters", (route: Route) =>
-    route.fulfill({ json: { paused: false, testEndsAt: null } }),
+    route.fulfill({ json: { paused: false, testEndsAt: null, round: null } }),
   );
   await page.goto("/tools?view=overlay");
   const editor = page.locator("[data-composition-editor]");
@@ -455,13 +456,13 @@ test("the characters controls send their requests, keep focus and name every con
   await page.setViewportSize({ width: 1440, height: 900 });
   const sockets = await mockFeed(page, () => [SNAPSHOT, frames.full]);
   const bodies: unknown[] = [];
-  let reply: { paused: boolean; testEndsAt: number | null } = { paused: false, testEndsAt: null };
+  let reply: { paused: boolean; testEndsAt: number | null; round: null } = { paused: false, testEndsAt: null, round: null };
   await page.route("**/api/overlay/characters", async (route: Route) => {
     const body: { op: string } = route.request().postDataJSON() as { op: string };
     bodies.push(body);
     if (body.op === "pause") reply = { ...reply, paused: true };
     if (body.op === "resume") reply = { ...reply, paused: false };
-    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 300_000 };
+    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 300_000, round: null };
     if (body.op === "stopTest") reply = { ...reply, testEndsAt: null };
     await route.fulfill({ json: reply });
   });
@@ -585,6 +586,72 @@ test("the characters controls send their requests, keep focus and name every con
   await close(owner);
 });
 
+test("the bridge round: the editor starts and stops it, follows the frames, and OBS draws the gap", async ({
+  browser,
+}) => {
+  await setLayers("characters-round", CHARACTERS_ON);
+  // Frames of the real simulation: a round in which the viewers laid 3 of the 13 planks.
+  const sim = new PlaygroundSim({ cellsW: 32, cellsH: 4, rng: mulberry32(6) });
+  sim.resumeAfter(0);
+  for (let user = 1; user <= 6; user += 1) sim.receive(chat(user, "hello wasteland"));
+  for (let i = 0; i < 90; i += 1) sim.tick();
+  sim.bridge.start();
+  for (let i = 0; i < 3; i += 1) sim.bridge.lay();
+  for (let i = 0; i < 300; i += 1) {
+    for (const p of sim.list()) p.lastChat = sim.clock;
+    sim.tick();
+  }
+  const running: string = encodeFrame(sim.fullFrame());
+  expect(sim.bridge.view()).toEqual({ laid: 3, need: 13, seconds: 50, result: null });
+
+  const owner = await signedIn(browser, "featureowner", ROUND_IP);
+  const page = await newPage(owner);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const sockets = await mockFeed(page, () => [SNAPSHOT]);
+  const bodies: unknown[] = [];
+  let reply: { paused: boolean; testEndsAt: number | null; round: RoundView | null } = {
+    paused: false,
+    testEndsAt: null,
+    round: null,
+  };
+  await page.route("**/api/overlay/characters", async (route: Route) => {
+    const body: { op: string } = route.request().postDataJSON() as { op: string };
+    bodies.push(body);
+    if (body.op === "round") reply = { ...reply, round: { laid: 0, need: 13, seconds: 60, result: null } };
+    if (body.op === "stopRound") reply = { ...reply, round: null };
+    await route.fulfill({ json: reply });
+  });
+  await page.goto("/tools?view=overlay");
+  const editor = page.locator("[data-composition-editor]");
+  await expect.poll(() => sockets.length).toBe(1);
+  await chip(editor, "characters").click();
+  const layer = settings(editor);
+  const state = layer.locator("[data-characters-round-state]");
+  await expect(state).toHaveCount(0);
+  await layer.getByRole("button", { name: "Start bridge round" }).click();
+  await expect(layer.getByRole("button", { name: "Stop bridge round" })).toBeFocused();
+  await expect(layer.locator("[data-characters-news]")).toHaveText("The bridge round started.");
+  await expect(state).toHaveText("Bridge round: 0 of 13 planks, 60 s left. Viewers type !build.");
+  // The frames of the playground carry the round: the editor shows what OBS shows.
+  sockets[0].send(running);
+  await expect(state).toHaveText("Bridge round: 3 of 13 planks, 50 s left. Viewers type !build.");
+  await layer.getByRole("button", { name: "Stop bridge round" }).click();
+  await expect(layer.getByRole("button", { name: "Start bridge round" })).toBeFocused();
+  await expect(layer.locator("[data-characters-news]")).toHaveText("The bridge round stopped.");
+  await expect(state).toHaveCount(0);
+  expect(bodies).toEqual([{ op: "status" }, { op: "round" }, { op: "stopRound" }]);
+  await close(owner);
+
+  // OBS draws the same frames: the gap, its planks and the badge of the round.
+  const obs = await obsPage(browser, ROUND_IP, { width: 1920, height: 240 });
+  await mockFeed(obs, () => [running]);
+  await obs.goto("/@feature_host/overlay?key=e2e-key&layer=characters");
+  const canvas = obs.locator('.ov-layer[data-layer="characters"] canvas.characters-layer');
+  await expect.poll(() => painted(canvas)).toBeGreaterThan(500);
+  if (shotDir) await obs.screenshot({ path: `${shotDir}/obs-bridge-round.png` });
+  await close(obs);
+});
+
 test("the maximum characters field saves through the layers and stays after a reload", async ({ browser }) => {
   await setLayers("characters-max", CHARACTERS_OFF);
   const owner = await signedIn(browser, "featureowner", CONTROLS_IP);
@@ -635,9 +702,9 @@ test("a test started in another tab shows here: frames with the test make the ed
   });
   await page.route("**/api/overlay/characters", async (route: Route) => {
     bodies.push(route.request().postDataJSON());
-    if (bodies.length === 1) return route.fulfill({ json: { paused: false, testEndsAt: null } });
+    if (bodies.length === 1) return route.fulfill({ json: { paused: false, testEndsAt: null, round: null } });
     await held;
-    await route.fulfill({ json: { paused: false, testEndsAt: Date.now() + 300_000 } });
+    await route.fulfill({ json: { paused: false, testEndsAt: Date.now() + 300_000, round: null } });
   });
   await page.goto("/tools?view=overlay");
   const editor = page.locator("[data-composition-editor]");
@@ -666,7 +733,7 @@ test("the test, pause and reset are unavailable while the saved characters layer
   const bodies: unknown[] = [];
   await page.route("**/api/overlay/characters", async (route: Route) => {
     bodies.push(route.request().postDataJSON());
-    await route.fulfill({ json: { paused: false, testEndsAt: null } });
+    await route.fulfill({ json: { paused: false, testEndsAt: null, round: null } });
   });
   await page.goto("/tools?view=overlay");
   const editor = page.locator("[data-composition-editor]");

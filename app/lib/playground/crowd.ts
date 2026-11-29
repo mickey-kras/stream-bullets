@@ -71,7 +71,7 @@ export interface CommandCall {
 
 /** Work of more than one step that a character does: the kind, the steps left, and the cell it works on. */
 export interface Job {
-  kind: "block" | "up" | "stairs" | "bridge" | "dig" | "flag";
+  kind: "block" | "up" | "stairs" | "bridge" | "dig" | "flag" | "plank";
   left: number;
   /** A dig to this side, or 0 for a dig down. */
   side: 1 | -1 | 0;
@@ -84,6 +84,8 @@ export interface Job {
 interface PendingCommand extends CommandCall {
   /** The command is dropped after this tick. */
   expires: number;
+  /** The viewer typed `!build`: in a bridge round it lays a plank (see PlaygroundSim.perform). */
+  plank: boolean;
   /** `platform:messageId` of the message, so a delete drops it. */
   key: string;
 }

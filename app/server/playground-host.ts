@@ -38,7 +38,7 @@ export const WATCHDOG_MS = 15_000;
 export const LAYER_CHECK_MS = 60_000;
 
 /** The answer to a control while the playground keeps nothing: the characters layer is off or nobody spoke yet. */
-const IDLE_STATUS: PlaygroundStatus = { paused: false, testEndsAt: null };
+const IDLE_STATUS: PlaygroundStatus = { paused: false, testEndsAt: null, round: null };
 
 export interface PlaygroundClock {
   now(): number;
@@ -252,14 +252,14 @@ export class PlaygroundHost {
 
   /**
    * An owner control. Null when `remove` finds no such character. `status` never creates a playground. Starting a
-   * test also ends a pause, so the test shows at once.
+   * test or a bridge round also ends a pause, so it shows at once.
    */
   private async control(control: PlaygroundControl): Promise<PlaygroundStatus | null> {
     if (control.op === "status" && !this.sim) return IDLE_STATUS;
-    // A test needs the saved layer on, so it reads the layers again, after a read that already runs; the other
-    // controls work on what is known.
-    const test: boolean = control.op === "test";
-    if ((!this.sim || test) && !(await this.refresh(test)) && !this.sim) throw new Error("playground not created");
+    // A test and a round need the saved layer on, so they read the layers again, after a read that already runs; the
+    // other controls work on what is known.
+    const starts: boolean = control.op === "test" || control.op === "round";
+    if ((!this.sim || starts) && !(await this.refresh(starts)) && !this.sim) throw new Error("playground not created");
     const sim = this.sim;
     // The characters layer is off: there is nothing to control.
     if (!sim) return control.op === "remove" ? null : IDLE_STATUS;
@@ -289,6 +289,13 @@ export class PlaygroundHost {
         break;
       case "clear":
         sim.clearBuilds();
+        break;
+      case "round":
+        sim.resume();
+        sim.bridge.start();
+        break;
+      case "stopRound":
+        sim.bridge.stop();
         break;
       case "remove":
         if (!sim.remove(control.id)) return null;
@@ -367,7 +374,8 @@ export class PlaygroundHost {
       this.dirty = true;
       this.settle();
     }
-    const idle: boolean = !sim.paused && sim.testEndsAt === null && this.options.sockets().length === 0;
+    const idle: boolean =
+      !sim.paused && sim.testEndsAt === null && sim.bridge.state === null && this.options.sockets().length === 0;
     if (idle && sim.participants.size + sim.restrictions.size === 0) await this.forget();
   }
 
@@ -397,7 +405,7 @@ export class PlaygroundHost {
   private status(sim: PlaygroundSim): PlaygroundStatus {
     const testEndsAt: number | null =
       sim.testEndsAt === null ? null : Math.round(this.syncedAt + ((sim.testEndsAt - sim.clock) * 1000) / TICK_HZ);
-    return { paused: sim.paused, testEndsAt };
+    return { paused: sim.paused, testEndsAt, round: sim.bridge.view() };
   }
 
   /**

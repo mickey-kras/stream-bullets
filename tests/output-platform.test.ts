@@ -89,7 +89,7 @@ describe("the characters of one platform", (): void => {
     pad: 320,
     characters: [character(1, "twitch"), character(2, "youtube"), character(3, "kick"), character(4, "twitch")],
     speakers: [2, 4, 1],
-    mode: { test: false, paused: false },
+    mode: { test: false, paused: false, round: null },
   };
 
   it("keeps the characters of the platform and their bubbles, and the playground itself", (): void => {
@@ -119,6 +119,17 @@ describe("the characters of one platform", (): void => {
     expect(viewForPlatform(raised, "twitch").blocks).toBe(view.blocks);
     const airborne: PlaygroundView = { ...raised, characters: raised.characters.map((c: CharacterView): CharacterView => c.id === 4 ? { ...c, state: "jump" } : c) };
     expect(viewForPlatform(airborne, "twitch").crown).toBe(1);
+  });
+
+  it("keeps the bridge round: its gap, its planks and its count are the same on each output", (): void => {
+    const round: PlaygroundView = {
+      ...view,
+      tiles: [...view.tiles, { kind: "plank", stage: 0 }, { kind: "dirt", stage: 3 }],
+      mode: { test: false, paused: false, round: { laid: 1, need: 2, seconds: 30, result: null } },
+    };
+    const shown: PlaygroundView = viewForPlatform(round, "kick");
+    expect(shown.tiles).toBe(round.tiles);
+    expect(shown.mode).toBe(round.mode);
   });
 
   it("returns the same view when each character is of the platform", (): void => {

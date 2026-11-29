@@ -120,6 +120,15 @@ export const CHARACTERS_TEST_TICKS = (CHARACTERS_TEST_MS * TICK_HZ) / 1000;
 /** The user id prefix of synthetic test participants. Stopping a test removes them. */
 export const TEST_USER_PREFIX = "playground-test-";
 
+/**
+ * The bridge round (docs/characters.md#bridge-round). The gap is this share of the world width, in the longest run of
+ * ground outside the door zones and the respawn pad. Each `!build` lays one plank. The round lasts ROUND_TICKS (60 s)
+ * of running time, and its result shows for ROUND_RESULT_TICKS (10 s). Then the gap closes.
+ */
+export const GAP_SHARE = 1 / 3;
+export const ROUND_TICKS = 60 * TICK_HZ;
+export const ROUND_RESULT_TICKS = 10 * TICK_HZ;
+
 /** The longest checkpoint, in UTF-16 code units of its JSON. */
 export const CHECKPOINT_MAX_LENGTH = 60_000;
 

@@ -69,7 +69,24 @@ describe("playground frame adapter", () => {
         name: entry?.name,
       });
     }
-    expect(view.mode).toEqual({ test: false, paused: false });
+    expect(view.mode).toEqual({ test: false, paused: false, round: null });
+  });
+
+  it("shows the gap and the planks of a bridge round, and its count", () => {
+    const sim = playground();
+    sim.bridge.start();
+    sim.bridge.lay();
+    const frame: PlaygroundFullFrame = sim.fullFrame();
+    const state: FrameState | null = mergeFrame(null, frame);
+    if (!state) throw new Error("A full frame gives a state.");
+    const view: PlaygroundView = toView(state, frame.chars);
+    const gap = sim.terrain.gap;
+    if (!gap) throw new Error("A round has a gap.");
+    expect(view.tiles[gap.from]).toEqual({ kind: "plank", stage: 0 });
+    expect(view.tiles.slice(gap.from + 1, gap.to + 1).every((tile) => tile.kind === "dirt" && tile.stage === 3)).toBe(
+      true,
+    );
+    expect(view.mode.round).toEqual({ laid: 1, need: gap.to - gap.from + 1, seconds: 60, result: null });
   });
 
   it("maps tiles, blocks, ropes, flags, the crown, bubbles and marks", () => {
@@ -113,7 +130,7 @@ describe("playground frame adapter", () => {
     expect(view.crown).toBe(id);
     expect(view.characters[0]).toMatchObject({ x: 100.5, y: 62, state: "walk", bubble: "hi", recent: true });
     expect(view.marks).toEqual([{ x: 100.5, y: 62 - MARK_LIFT }]);
-    expect(view.mode).toEqual({ test: true, paused: true });
+    expect(view.mode).toEqual({ test: true, paused: true, round: null });
     // Without the flags: no mark, not recent, no bubble for another character.
     const plain: PlaygroundView = toView(state, [[frame.roster[1].id, 100, 620, 1, 0, 1, 0]]);
     expect(plain.crown).toBeNull();

@@ -52,7 +52,10 @@ const ranges = {
     [41, 49],
     [52, 57],
   ],
-  characters: [[182, 189]],
+  characters: [
+    [182, 189],
+    [58, 58],
+  ],
   "alerts-editor": [[68, 72]],
   "stream-reports": [[73, 74]],
   "topic-credit": [[190, 191]],

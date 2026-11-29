@@ -10,7 +10,7 @@ Thus the editor preview, a composition source, and a characters source always sh
 
 | Part | Files |
 | --- | --- |
-| Rules and constants | `app/lib/playground/constants.ts`, `core.ts`, `crowd.ts`, `sim.ts`, `motion.ts`, `works.ts`, `terrain.ts`, `checkpoint.ts` |
+| Rules and constants | `app/lib/playground/constants.ts`, `core.ts`, `crowd.ts`, `sim.ts`, `motion.ts`, `works.ts`, `terrain.ts`, `round.ts`, `checkpoint.ts` |
 | Frame contract | `app/lib/playground/protocol.ts` |
 | Characters test | `app/lib/playground/test-crowd.ts` |
 | Server host | `app/server/playground-host.ts`, `app/server/channel-ingest.ts` |
@@ -69,6 +69,8 @@ To change a value, change `app/lib/playground/constants.ts` and this table.
 | Registry | 500 participants. A participant goes after 30 minutes without a message. |
 | Restrictions | 500 banned or timed-out participants |
 | Characters test | 5 minutes |
+| Bridge round | 60 seconds of running time. The result shows for 10 seconds. |
+| Gap of a bridge round | A third of the tiles, in the longest free run of ground. The door zones and the pad stay whole. A layer of 32 × 4 cells has a gap of 13 tiles. |
 
 ## Lifecycle
 
@@ -126,7 +128,7 @@ The sides are `left`, `right`, `l`, and `r`. Capital letters make no difference.
 | `!jump` | | Jump to the side that the character faces. The jump goes as high as a wall of 2 blocks. |
 | `!block` | `!box`, `!crate` | Put a dirt block in front. In front of a block, put a second block on top. |
 | `!up` | `!pillar` | Put a dirt block under the feet. The character goes up 1 block. |
-| `!stairs` | `!build` | Build 1 stair in front and walk up it. `!stairs 3` builds 3 stairs. |
+| `!stairs` | `!build` | Build 1 stair in front and walk up it. `!stairs 3` builds 3 stairs. In a bridge round, `!build` lays a plank. See [Bridge round](#bridge-round). |
 | `!bridge` | | Put 1 plank in front at the level of the floor and walk on it. `!bridge 3` puts 3 planks. It needs a build to start from. |
 | `!dig` | | Break the block under the feet. `!dig 3` goes 3 blocks down. `!dig left` breaks the block in front and, with a number, walks into the gap and digs on. On the ground, `!dig` makes a hole in dirt. |
 | `!grapple` | `!hook` | Shoot a hook up and to the front. If the hook catches a block, the rope pulls the character on top of that column. |
@@ -183,6 +185,31 @@ The alert host calls it when an alert starts. See [Alert host](channel-connectio
 - A reaction is not in the checkpoint, and it adds nothing to the frame protocol.
   The frames show it as the `wave`, `jump`, or `cheer` state of the character.
 - The same seed, the same messages, and the same reactions at the same ticks give the same frames.
+
+## Bridge round
+
+The owner starts a bridge round in the characters settings (issue #1045). The viewers then build a bridge together.
+
+1. A gap opens in the ground. The builds, flags, and characters on the gap fall.
+2. Each `!build` lays one plank in the gap. The first plank goes at the left edge, the second at the right edge.
+   The planks meet in the middle.
+3. The character that sends `!build` does the build action where it stands. It does not walk to the gap.
+4. The round lasts 60 seconds. The last plank wins the round. When the time runs out first, the viewers lose.
+5. A badge shows the planks and the time left, for example `!build · BRIDGE 7/13 · 0:42`.
+   At the end, the badge shows the result for 10 seconds, for example `BRIDGE BUILT 13/13`.
+6. Then the gap closes. The planks go, and the ground is whole again.
+
+- `!build` uses the cooldown of the other commands: one plank for each viewer in 3 seconds.
+- Only live chat lays a plank. A message from a snapshot or a late provider retry never lays a plank.
+- A viewer without a character waits in the queue, as for each other command. A queued `!build` expires after 10 seconds.
+- A plank is solid ground. `!dig` and `!boom` cannot break it. A dig on a plank or in the gap shows the red cross.
+- A character that walks into the open gap falls out of the world. It respawns on the pad.
+- Outside a round, and while the result shows, `!build` builds stairs. `!stairs` always builds stairs.
+- The round counts only the time while the playground runs. A pause and registry mode stop its clock.
+- **Clear all builds** does not change the gap or its planks. **Reset playground** ends the round.
+- A new characters cell makes a new world. The round goes on in the gap of the new world, with the planks that fit it.
+- The server keeps one count for each round. The two outputs, the editor preview, and the status show the same count.
+  **Show Twitch chat only** hides the characters of the other platforms, but the gap, the planks, and the badge stay.
 
 ## Terrain
 
@@ -265,9 +292,12 @@ To put it on the grid, select its chip in the palette. Its settings show when yo
   The editor saves the value in the layers (`characters.max`) in the same way.
 - **Pause** stops the playground. The characters stand still and commands do nothing. **Resume** starts it again.
 - **Clear all builds** removes all blocks, stairs, planks, and flags with one click. The characters stay and fall to the ground.
+- **Start bridge round** starts a [bridge round](#bridge-round). It also ends a pause, so the round shows at once.
+  It starts a new round in place of a round that runs. **Stop bridge round** ends the round without a result.
+  A note under the button shows the planks and the time left, or the result.
 - **Reset playground** asks for a confirmation. Then all characters and all builds go at once and the ground becomes complete again.
   Removed viewers can come back. Chat bans and timeouts stay.
-- Pause, clear, and reset need the saved characters layer on stream.
+- Pause, clear, reset, and the bridge round need the saved characters layer on stream.
   When it is off stream, the buttons are unavailable and a hint tells you to show the layer.
 - Viewers see a **PAUSED** badge during a pause, and a **TEST** badge during a test.
 - **Characters on the playground** lists the visible characters with their platforms. **Remove** takes one character off.
@@ -310,6 +340,9 @@ The frames use the activity socket of the page. A socket gets frames only when i
   A letter from `a` to `r` gives the kind, the direction, and the damage of a block. A period is an empty cell.
   The text ends after the highest row that has a block. The full frame has at most 1480 cells.
 - `extras` has the grapple ropes, the flags, and the ID of the character with the crown.
+- During a bridge round, `terrain.ground` shows each open tile of the gap as a hole (`3`) and each plank as `p`.
+  `mode.round` has the planks laid (`laid`), the planks to lay (`need`), the seconds left (`seconds`), and `result`.
+  The result is `won`, `lost`, or `null` while the round runs. Without a round, `mode` has no `round`.
 - A character is a tuple: `[id, x × 10, y × 10, state, ticks in state, direction, flags]`.
 - A reconnect or a restarted object sends a new full frame. The overlay then replaces its state.
 - The overlay ignores a tick frame before the first full frame.
@@ -342,6 +375,7 @@ When the playground does not run, it is in registry mode. In registry mode no ti
 - Chat changes only the scores and the time of the last message.
 - Moderation applies.
 - The playground drops commands and reactions. It never keeps them for later.
+- The clock of a bridge round stops.
 
 When the playground runs again, its clock moves over the gap. Due repairs and expiries apply.
 Each visible character then walks. The playground drops actions, bubbles, queued commands, and queued reactions.
@@ -349,7 +383,7 @@ Each visible character then walks. The playground drops actions, bubbles, queued
 In registry mode the host sets an alarm for the next expiry of a participant, a restriction, or the test.
 While the playground keeps a state, the alarm comes at least once each minute (`LAYER_CHECK_MS`).
 The alarm reads the saved layers again, moves the clock, forgets the expired data, and saves the checkpoint.
-When the playground keeps no participant and no restriction, has no pause, and runs no test, the alarm deletes the checkpoint.
+When the playground keeps no participant and no restriction, has no pause, and runs no test or round, the alarm deletes the checkpoint.
 
 A control while the playground stands sends a full frame. Thus the badges and the list in the editor change at once.
 Moderation while the playground stands also sends a full frame. Thus a removed character or bubble goes from the stream at once.
@@ -358,11 +392,14 @@ Moderation while the playground stands also sends a full frame. Thus a removed c
 
 The host keeps one checkpoint in the storage of the object (key `playground`, at most 60,000 characters).
 It saves the checkpoint at most each 5 seconds while the state changes, and when the playground stops.
-The checkpoint holds the clock, the registry, the restrictions, the terrain with its builds and flags, the rotation, the pause, the test, and the settings.
+The checkpoint holds the clock, the registry, the restrictions, the rotation, and the settings.
+It also holds the terrain with its builds and flags, the pause, the test, and the bridge round.
 
 After an eviction, the object restores the checkpoint. The visible characters come back and walk. The builds stay.
 Actions, bubbles, queued commands, and queued reactions are not in the checkpoint.
 Thus a restored playground never runs an old command or an old reaction again.
+
+A restored bridge round keeps its planks and its time left. An old `!build` never lays a plank again.
 
 While the playground runs, the host keeps an alarm 15 seconds ahead (the watchdog).
 The alarm starts a playground again when an eviction stopped its interval.
@@ -394,6 +431,10 @@ The old version does not read it. The alarm of a later version deletes it when i
 After a rollback, refresh each OBS browser source with the characters layer.
 
 Version 2 of the frames and of the checkpoint came with the builds. An overlay page that loaded before the update ignores the new frames, so refresh it.
+
+The bridge round adds `mode.round` and the plank code `p` to version 2. A page from before the round ignores the frames of a round, so refresh it.
+A version from before the round does not read a checkpoint that holds a round.
+
 A version with a different contract does not read a stored checkpoint. The playground then starts with no characters and no builds.
 
 An old version that saves the layers drops the characters timeout. The timeout then goes back to 60 seconds.
@@ -431,7 +472,7 @@ It never holds message text. The privacy policy (`app/routes/privacy.tsx`) descr
 - A removed participant stays off until a reset or until the registry forgets the participant.
 - Restrictions end at their end time. A ban without an end lasts 30 minutes. The playground keeps at most 500 restrictions.
 - An alarm forgets each participant and restriction on time, also when no more chat comes.
-  When the playground keeps no participant and no restriction, has no pause, and runs no test, the alarm deletes the checkpoint.
+  When the playground keeps no participant and no restriction, has no pause, and runs no test or round, the alarm deletes the checkpoint.
 - With the characters layer off stream, the playground keeps nothing. Taking the layer off stream deletes the checkpoint at once.
   If the change notice to the object does not arrive, the next alarm deletes it. The alarm comes within one minute (`LAYER_CHECK_MS`).
 - Deleting the page deletes the checkpoint.

@@ -6,6 +6,7 @@ import {
   type ExtrasView,
   FLAG_NEW,
   FLAG_UNAVAILABLE,
+  GROUND_PLANK,
   type ModeView,
   type PlaygroundFrame,
   type RosterEntry,
@@ -27,6 +28,7 @@ export interface FrameState {
 
 function tile(code: string): TileView {
   if (code === "g") return { kind: "girder", stage: 0 };
+  if (code === GROUND_PLANK) return { kind: "plank", stage: 0 };
   const stage: number = Number(code);
   return { kind: "dirt", stage: stage === 1 || stage === 2 || stage === 3 ? stage : 0 };
 }
@@ -104,6 +106,6 @@ export function toView(state: FrameState, chars: readonly CharTuple[]): Playgrou
     pad: terrain.padX,
     characters,
     speakers: state.bubbles.map((bubble: BubbleView): number => bubble.id),
-    mode: { test: mode.test, paused: mode.paused },
+    mode: { test: mode.test, paused: mode.paused, round: mode.round ?? null },
   };
 }
