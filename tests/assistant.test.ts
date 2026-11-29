@@ -383,7 +383,7 @@ describe("connection", () => {
     expect(location.searchParams.get("code")).toBeNull();
   });
 
-  it("returns the same tokens to a retried refresh", async () => {
+  it("rotates the refresh token and returns the same tokens to a retried refresh", async () => {
     const tokens: Tokens = await connect("owner");
     const refresh = {
       grant_type: "refresh_token",
@@ -395,6 +395,8 @@ describe("connection", () => {
     expect(first.status).toBe(200);
     expect(retry.status).toBe(200);
     const [a, b] = (await Promise.all([first.json(), retry.json()])) as Tokens[];
+    // The refresh token rotates; the retry inside the reuse window gets the same new one.
+    expect(a.refresh_token).not.toBe(tokens.refresh_token);
     expect(b.refresh_token).toBe(a.refresh_token);
   });
 });

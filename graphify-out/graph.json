@@ -70269,7 +70269,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L545",
+      "source_location": "L547",
       "target": "tests_assistant_test_rawmcp",
       "weight": 1.0
     },
