@@ -2,7 +2,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import type { AppEnv } from "../app/env";
 import { EMOTE_HOSTS } from "../app/lib/activity";
 import { securityHeaders } from "../app/server/http.server";
-import type { Orientation } from "../app/lib/overlay-layers";
+import type { OverlayLayers, Orientation } from "../app/lib/overlay-layers";
+import { getOverlayState } from "../app/server/overlay.server";
 import { sealSecret, type SealedSecret } from "../app/server/channel-tokens.server";
 import {
   constantTimeEqual,
@@ -33,6 +34,8 @@ let roomCalls: string[];
 // The calls to the ingest object, as path?streamerId plus the body. An alert control answers with `ingestReply`.
 let ingestCalls: string[];
 let ingestReply: () => Response;
+// The newest alert that `/alert-latest` names.
+let latestAlert: string | null;
 
 const { call } = apiCaller(() => env, origin, secret);
 
@@ -80,6 +83,7 @@ beforeAll(async (): Promise<void> => {
         fetch: (url: string, init?: RequestInit): Promise<Response> => {
           const target = new URL(url);
           ingestCalls.push(`${target.pathname}${target.search} ${typeof init?.body === "string" ? init.body : ""}`);
+          if (target.pathname === "/alert-latest") return Promise.resolve(Response.json({ id: latestAlert }));
           return Promise.resolve(target.pathname === "/alerts" ? ingestReply() : new Response(null, { status: 204 }));
         },
       }),
@@ -106,6 +110,7 @@ beforeEach(async (): Promise<void> => {
   roomCalls = [];
   ingestCalls = [];
   ingestReply = (): Response => Response.json({ at: 1, muted: false, current: null, waiting: 0, goal: null });
+  latestAlert = "twitch:g1";
   await env.DB.batch([
     env.DB.prepare("DELETE FROM user"),
     env.DB.prepare("DELETE FROM moderation_actions"),
@@ -764,6 +769,105 @@ describe("the key of the OBS dock", (): void => {
     // The key of this page is not a key of a different page.
     await dockUrl("frozen");
     expect((await dock("poll", { id: poll }, key, "frozen_page")).status).toBe(403);
+  });
+
+  describe("the keys of the Stream Deck plugin", (): void => {
+    const layers = async (): Promise<OverlayLayers> => (await getOverlayState(env, page)).layers;
+    const feature = (id: string, at: number): Promise<D1Result> =>
+      env.DB.prepare("INSERT INTO stream_features (streamer_id,entry_id,featured_at) VALUES (?,?,?)")
+        .bind(page, id, at)
+        .run();
+
+    it("answers the state of the toggle keys, and switches the results and the mute", async (): Promise<void> => {
+      const { key } = await dockUrl();
+      const state = await dock("deck", { action: "state" }, key);
+      expect(state.status).toBe(200);
+      expect(await state.json()).toEqual({ results: true, muted: false });
+      const hidden = await dock("deck", { action: "results" }, key);
+      expect(await hidden.json()).toEqual({ results: false, muted: false });
+      expect(await (await dock("deck", { action: "results" }, key)).json()).toEqual({ results: true, muted: false });
+      ingestCalls = [];
+      expect((await dock("deck", { action: "mute" }, key)).status).toBe(200);
+      // The mute reads the state, then sends the other value, as the mute switch of the dock does.
+      expect(ingestCalls).toContain(`/alerts?streamerId=${page} {"op":"mute","on":true}`);
+    });
+
+    it("features the oldest topic that was never on stream, and refuses when each one was", async (): Promise<void> => {
+      const { key } = await dockUrl();
+      const second = "30000000-0000-4000-8000-000000000013";
+      const third = "30000000-0000-4000-8000-000000000014";
+      await env.DB.prepare(
+        `INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at) VALUES
+          (?1,?3,'viewer','topic','Second','[]',3), (?2,?3,'viewer','topic','Third','[]',4)`,
+      )
+        .bind(second, third, page)
+        .run();
+      expect((await dock("deck", { action: "nextTopic" }, key)).status).toBe(200);
+      expect((await layers()).items.topic).toMatchObject({ enabled: true, ref: topic });
+      // The overlay writes a feature row for each topic that it puts on stream.
+      await feature(topic, Date.now());
+      await dock("deck", { action: "nextTopic" }, key);
+      expect((await layers()).items.topic).toMatchObject({ enabled: true, ref: second });
+      await feature(second, Date.now());
+      await feature(third, Date.now());
+      const refused = await dock("deck", { action: "nextTopic" }, key);
+      expect(refused.status).toBe(409);
+      expect(await code(refused)).toBe("deck_no_topic");
+    });
+
+    it("closes the voting of the poll on stream, and refuses when it takes no votes", async (): Promise<void> => {
+      const { key } = await dockUrl();
+      roomCalls = [];
+      expect((await dock("deck", { action: "closePoll" }, key)).status).toBe(200);
+      expect(await env.DB.prepare("SELECT revealed FROM entries WHERE id=?").bind(poll).first()).toEqual({
+        revealed: 1,
+      });
+      expect(roomCalls).toContain(`/refresh?streamerId=${page} `);
+      const refused = await dock("deck", { action: "closePoll" }, key);
+      expect(refused.status).toBe(409);
+      expect(await code(refused)).toBe("deck_no_poll");
+    });
+
+    it("takes one layer or the three layers off air", async (): Promise<void> => {
+      const { key } = await dockUrl();
+      await dock("overlay", { action: "layers", items: { topic: { enabled: true }, message: { enabled: true } } }, key);
+      await dock("deck", { action: "offAir", layer: "topic" }, key);
+      expect((await layers()).items.topic.enabled).toBe(false);
+      expect((await layers()).items.message.enabled).toBe(true);
+      await dock("overlay", { action: "layers", items: { poll: { enabled: true } } }, key);
+      await dock("deck", { action: "offAir", layer: "all" }, key);
+      const { items } = await layers();
+      expect([items.poll.enabled, items.topic.enabled, items.message.enabled]).toEqual([false, false, false]);
+    });
+
+    it("replays the newest alert that the server keeps, and says when it keeps none", async (): Promise<void> => {
+      const { key } = await dockUrl();
+      ingestCalls = [];
+      expect((await dock("deck", { action: "replayLast" }, key)).status).toBe(200);
+      expect(ingestCalls.slice(0, 2)).toEqual([
+        `/alert-latest?streamerId=${page} `,
+        `/alerts?streamerId=${page} {"op":"replay","id":"twitch:g1"}`,
+      ]);
+      latestAlert = null;
+      const none = await dock("deck", { action: "replayLast" }, key);
+      expect(none.status).toBe(404);
+      expect(await code(none)).toBe("alert_gone");
+    });
+
+    it("refuses a key without the dock key, and an unknown action", async (): Promise<void> => {
+      const { key } = await dockUrl();
+      const wide = await newUrl("owner", "horizontal");
+      for (const wrong of [undefined, "", wide.key]) {
+        const refused = await dock("deck", { action: "results" }, wrong);
+        expect(refused.status, String(wrong)).toBe(403);
+        expect(await code(refused)).toBe("dock_key");
+      }
+      for (const action of [{}, { action: "jump" }, { action: "offAir" }, { action: "offAir", layer: "chat" }])
+        expect((await dock("deck", action, key)).status, JSON.stringify(action)).toBe(400);
+      // A new dock link stops the old key at once.
+      await dockUrl();
+      expect((await dock("deck", { action: "state" }, key)).status).toBe(403);
+    });
   });
 });
 

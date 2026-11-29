@@ -480,6 +480,7 @@ describe("a topic credit", (): void => {
       schedule: (): Promise<void> => Promise.resolve(),
       react: (): number => 0,
       support: (): null => null,
+      latest: (): null => null,
     });
     host.load();
     const ingested = vi.fn();

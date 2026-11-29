@@ -104,6 +104,13 @@ export const SUPPORT = {
     const rows: { body: string }[] = sql.exec<{ body: string }>("SELECT body FROM support ORDER BY seq").toArray();
     return rows.map((row): ActivitySupport => ({ ...(JSON.parse(row.body) as ActivitySupport), replay: true }));
   },
+  /** The ID of the newest kept event that the object received at or after `since`, or null. */
+  latest(sql: SqlStorage, since: number): string | null {
+    const rows: { id: string }[] = sql
+      .exec<{ id: string }>("SELECT id FROM support WHERE received_at >= ? ORDER BY seq DESC LIMIT 1", since)
+      .toArray();
+    return rows[0]?.id ?? null;
+  },
   /** The kept event with this ID that the object received at or after `since`, or null. */
   find(sql: SqlStorage, id: string, since: number): ActivitySupport | null {
     const rows: { body: string }[] = sql

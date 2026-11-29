@@ -329,9 +329,10 @@ See [OBS dock](streamer-tools.md#obs-dock).
 | `POST /api/dock/:handle/overlay` | `{action: "showResults" \| "message" \| "layers", ...}` | `{overlay}`. A live control from the dock |
 | `POST /api/dock/:handle/poll` | `{id}` | `{id}`. The poll takes no more votes |
 | `POST /api/dock/:handle/alerts` | `{op: "status" \| "test" \| "mute" \| "skip" \| "replay", ...}` | `{at, muted, current, waiting, goal}`. An alert control from the dock |
+| `POST /api/dock/:handle/deck` | `{action: "state" \| "nextTopic" \| "results" \| "closePoll" \| "mute" \| "replayLast"}` or `{action: "offAir", layer}` | `{results, muted}`. A key of the Stream Deck plugin |
 | `GET /@handle/dock?key` | - | The dock page. Without the current dock key, the answer is `404`. |
 
-- The three dock endpoints with `:handle` need no session. They need the dock key in the `X-SB-Dock-Key` header.
+- The four dock endpoints with `:handle` need no session. They need the dock key in the `X-SB-Dock-Key` header.
   A call without the current dock key of that page returns `403` with the code `dock_key`.
 - `overlay` takes the same actions as `POST /api/overlay`, with these limits.
   A `layers` action can have only `items`, only for `poll`, `topic`, and `message`, and only the fields `enabled`, `ref`, and `qr`.
@@ -340,6 +341,18 @@ See [OBS dock](streamer-tools.md#obs-dock).
 - `alerts` takes the same controls as `POST /api/overlay/alerts` and gives the same answers and codes. See [Alert controls](#alert-controls).
   A test and a replay from the dock count against the write quota of the owner.
   `goalReset` returns `403` with the code `dock_action`: only the session of the owner starts the goal again.
+- `deck` runs one key of the Stream Deck plugin. The server finds the topic, the poll, or the alert of the key.
+  Then it runs the same control as the dock, with the same quota and the same refusals.
+  - `state` changes nothing. `results` reveals the results of the poll on stream, or hides them.
+    `mute` mutes the alerts, or lets them play again.
+  - `nextTopic` puts a topic on stream: the oldest of the 50 newest topics of the page that was never on stream.
+    The overlay keeps the time of each feature for 3 days. When each of these topics was already on stream, the server answers `409` with the code `deck_no_topic`.
+  - `closePoll` ends the voting of the poll that the poll layer shows. When that poll takes no votes, or when it is a Mash Battle, the server answers `409` with the code `deck_no_poll`.
+  - `offAir` takes the layer `poll`, `topic`, or `message` off air, or the three layers with `all`.
+  - `replayLast` plays the newest alert again: the newest support event or topic credit that a replay can still play.
+    When the server keeps none, it answers `404` with the code `alert_gone`.
+  - The answer is the state of the two toggle keys after the action: `results` is true while the results show on stream.
+    `muted` is true while the owner keeps the alerts silent. It is `null` when the server has no activity feed.
 - An overlay key is not a dock key. It returns `403`.
 - The live room (`/api/live/:handle`) and the activity feed (`/api/activity/:handle`) accept the dock key in `key`.
   A dock then has the seat and the data of the owner.

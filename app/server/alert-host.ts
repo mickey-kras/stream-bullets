@@ -97,6 +97,8 @@ interface AlertHostOptions {
   react: (subject: ReactionSubject | null, action: Reaction, skipPlatform?: ActivityPlatform) => number;
   /** The support event with this ID that the object received at or after `since`, or null. */
   support: (id: string, since: number) => ActivitySupport | null;
+  /** The ID of the newest support event that the object received at or after `since`, or null. */
+  latest: (since: number) => string | null;
 }
 
 /**
@@ -204,6 +206,7 @@ export function alertsOf(
     react: (subject: ReactionSubject | null, action: Reaction, skipPlatform?: ActivityPlatform): number =>
       playground.react(subject, action, skipPlatform),
     support: (id: string, since: number): ActivitySupport | null => SUPPORT.find(sql, id, since),
+    latest: (since: number): string | null => SUPPORT.latest(sql, since),
   });
 }
 
@@ -350,7 +353,16 @@ export class AlertHost {
     request: Request,
     ingest: (events: readonly ActivityEvent[], now: number) => void,
   ): Promise<Response> {
+    if (path === "/alert-latest") return Promise.resolve(this.latest());
     return path === "/alert-credit" ? this.topicCredit(request, ingest) : this.request(request);
+  }
+
+  /**
+   * The object's `/alert-latest` request: `{id}`, the ID of the newest support event or topic credit that a replay can
+   * still play, or null. The Stream Deck key "Replay last alert" replays it (app/server/api/dock.ts).
+   */
+  private latest(): Response {
+    return Response.json({ id: this.options.latest(Date.now() - SNAPSHOT_MAX_AGE_MS) }, { headers: NO_STORE });
   }
 
   /**

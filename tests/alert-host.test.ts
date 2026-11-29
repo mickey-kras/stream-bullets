@@ -271,6 +271,7 @@ function standalone(layers: OverlayLayers = layersOn()): {
       schedule,
       react,
       support: (id: string): ActivitySupport | null => kept.get(id) ?? null,
+      latest: (): string | null => [...kept.keys()].at(-1) ?? null,
     });
     host.load();
     return host;
@@ -907,6 +908,7 @@ describe("the saved layers", (): void => {
       schedule: (): Promise<void> => Promise.resolve(),
       react: (): number => 0,
       support: (): null => null,
+      latest: (): null => null,
     });
     host.load();
     const request = (body: unknown): Request =>
@@ -942,6 +944,7 @@ describe("the saved layers", (): void => {
         schedule: (): Promise<void> => Promise.resolve(),
         react: (): number => 0,
         support: (): null => null,
+        latest: (): null => null,
       });
       host.load();
       const first: Promise<void> = host.layersChanged();
@@ -1650,5 +1653,21 @@ describe("what the object keeps", (): void => {
     socket.failSends = false;
     await host.opened(socket as unknown as WebSocket);
     expect(last(socket).current?.id).toBe("twitch:g1");
+  });
+});
+
+describe("the newest alert to replay", (): void => {
+  it("names the newest support event that the object keeps, and none after the replay time", async (): Promise<void> => {
+    const empty = await post("alert-latest");
+    expect(await empty.json()).toEqual({ id: null });
+    await deliver([gift("g1")]);
+    vi.advanceTimersByTime(1000);
+    await deliver([gift("g2")]);
+    const latest = await post("alert-latest");
+    expect(latest.headers.get("Cache-Control")).toBe("no-store");
+    expect(await latest.json()).toEqual({ id: "twitch:g2" });
+    // A replay cannot play an event older than the snapshot time, so the key names none.
+    vi.advanceTimersByTime(SNAPSHOT_MAX_AGE_MS + 1);
+    expect(await (await post("alert-latest")).json()).toEqual({ id: null });
   });
 });
