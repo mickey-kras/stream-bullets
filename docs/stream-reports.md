@@ -17,7 +17,8 @@ The owner reads the reports in the **Reports** section of Streamer tools.
 | Recorder | `app/server/session-host.ts`, `app/server/session-sql.ts`, `app/server/session-store.server.ts` |
 | Hourly jobs | `app/server/stream-report-jobs.server.ts` |
 | API, export, and forget | `app/server/stream-reports.server.ts`, `app/server/api/stream-reports.ts` |
-| Reports section | `app/lib/stream-report-view.ts`, `app/components/tools/reports-section.tsx` |
+| Reports section | `app/lib/stream-report-view.ts`, `app/components/tools/reports-section.tsx`, `app/components/tools/report-body.tsx` |
+| PDF | `app/routes/report-print.tsx`, `app/components/tools/reports.css` |
 | Tables | `db/stream-sessions-schema.ts`, migrations `0052` and `0053` |
 
 ## Current values
@@ -30,7 +31,7 @@ Thus a decision changes one line. The table gives the current values.
 | `STREAM_REPORT_RETENTION_DAYS` | 365 | A report stays for 365 days after the end of its session. |
 | `ESTIMATE_METHOD` | `page_hmac_keys` | The estimate uses one HMAC key for each person of each page. |
 | `PEOPLE_LOOKBACK_DAYS` | Twitch 90, YouTube 30, Kick 90 | The estimate looks back this number of days. |
-| `REPORT_FORMATS` | `csv` | A report downloads as CSV only. PDF is for a later change. |
+| `REPORT_FORMATS` | `csv`, `pdf` | A report downloads as CSV. The browser saves the print page of a report as PDF. See [PDF](#pdf). |
 | `SCHEDULE_ONLY_REPORTS` | `with_activity` | A scheduled stream without a session gets a report only with activity. |
 | `DIRECT_TIPS_READY` | `false` | Direct tips are not in a report until payments are ready. |
 
@@ -467,7 +468,7 @@ The owner picks the stream in a list, the newest first. A live stream shows its 
 
 | Part | Content |
 | --- | --- |
-| Actions | **Download CSV** and **Delete report**. The owner cannot delete a live report. |
+| Actions | **Download CSV**, **Download PDF**, and **Delete report**. The owner cannot download a PDF of a live report or delete it. |
 | Audience | Chat messages with the count of each platform, people in chat, poll votes, topics featured, and the first-time and returning contributors |
 | Support | The support of each platform, its money in each currency, and the anonymous count |
 | Polls and Topics | The polls with their votes, and the topics with the number of times on stream |
@@ -477,9 +478,25 @@ The owner picks the stream in a list, the newest first. A live stream shows its 
 - The section marks the first-time and the returning contributors as an estimate.
   While the history does not cover the look-back time, the section says "History starts" and the date.
 - A metric without a value says why, for example that the connection does not read support events.
-- The section has no PDF button, no names of people, and no peak viewers.
+- The section has no names of people and no peak viewers.
 
 `app/lib/stream-report-view.ts` makes the tiles, the support, and the timeline from a report. It is pure.
+
+## PDF
+
+**Download PDF** opens the print page of the report in a new tab: `/tools/reports/<id>/print` (issue #1158).
+The page opens the print window of the browser. In it, the owner chooses **Save as PDF**.
+The browser writes the PDF. Thus each script and right-to-left text shows as on the page, with no font in the file of the app.
+
+- The page has the title of the stream, its start and end, its length, and its platforms.
+  Then it has the same parts as the section: Audience, Support, Polls and Topics, and Timeline.
+- The page uses the language of the owner. Times show in the time zone of the computer, with the name of the zone.
+- The page reads the report with `GET /api/stream-reports/:id`, the API of the section. Thus the access rule of the CSV applies.
+  Only the owner of the page reads it, and a deleted report gives no page.
+- The PDF has the same counts as the section and the CSV. The anonymous support is a count only. The PDF has no names of people and no user IDs.
+- A live report has no PDF: its counts can still change. **Download PDF** is unavailable, and the page says that the PDF comes after the stream.
+- On paper, the page has dark text on white. The buttons do not print. A panel, a tile, or a row of the timeline stays on one page.
+- A title, a poll, or a topic in a right-to-left script shows from right to left (`dir="auto"`).
 
 ## Privacy
 

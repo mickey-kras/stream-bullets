@@ -57,7 +57,10 @@ const ranges = {
     [58, 58],
   ],
   "alerts-editor": [[68, 72]],
-  "stream-reports": [[73, 74]],
+  "stream-reports": [
+    [73, 74],
+    [59, 59],
+  ],
   "topic-credit": [[190, 191]],
   "compact-layout": [[220, 231]],
 } as const satisfies Record<string, readonly (readonly [number, number])[]>;

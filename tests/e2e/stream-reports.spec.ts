@@ -7,6 +7,7 @@ import { FEATURE_HOST } from "./grid-helpers";
 // The Reports section of Streamer tools: the owner reads the report of a stream, downloads it, and deletes one.
 const READ_IP = clientIp("stream-reports", 73);
 const PHONE_IP = clientIp("stream-reports", 74);
+const PDF_IP = clientIp("stream-reports", 59);
 
 const MINUTE = 60_000;
 const start: number = Date.now() - 3 * 60 * MINUTE;
@@ -165,6 +166,13 @@ test("a live report reads its newest checkpoint each minute, and its end", async
   await expect(page.getByRole("combobox", { name: /Stream/ })).toContainText("Live now");
   await expect(audience).toContainText("Twitch 10");
   await expect(page.getByRole("button", { name: "Delete report" })).toBeDisabled();
+  // A live report has no PDF: its counts can still change.
+  await expect(page.getByRole("button", { name: "Download PDF" })).toBeDisabled();
+  const print = await newPage(owner);
+  await print.goto(`/tools/reports/${ids.live}/print`);
+  await expect(print.getByText("This stream is live. The PDF is available after the stream ends.")).toBeVisible();
+  await expect(print.getByRole("button", { name: "Print or save as PDF" })).toHaveCount(0);
+  await close(print);
   // The recorder writes a checkpoint, then the end of the stream.
   const endedAt: number = Date.now();
   await runSql("stream-reports-live-end", [
@@ -173,6 +181,56 @@ test("a live report reads its newest checkpoint each minute, and its end", async
   await page.clock.runFor(60_001);
   await expect(audience).toContainText("Twitch 25");
   await expect(page.getByRole("button", { name: "Delete report" })).toBeEnabled();
+  await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();
   await expect(page.getByText("This stream is live. Its counts update every few minutes.")).toHaveCount(0);
+  await close(owner);
+});
+
+test("Download PDF opens the print page of the report, and the browser saves it as a PDF", async ({ browser }) => {
+  const owner = await signedIn(browser, "featureowner", PDF_IP);
+  // The print window of a real browser waits for the owner: the test counts the calls of the page instead.
+  await owner.addInitScript((): void => {
+    const counted = window as unknown as { printed: number };
+    counted.printed = 0;
+    window.print = (): void => {
+      counted.printed += 1;
+    };
+  });
+  const page = await newPage(owner);
+  await page.goto("/tools?view=reports");
+  const pdf = page.getByRole("link", { name: "Download PDF" });
+  await expect(pdf).toHaveAttribute("href", `/tools/reports/${ids.newer}/print`);
+  await expect(pdf).toHaveAttribute("target", "_blank");
+  const [print] = await Promise.all([owner.waitForEvent("page"), pdf.click()]);
+  await expect(print.getByRole("heading", { level: 1 })).toHaveText("Boss rush");
+  await expect(print.getByRole("region", { name: "Audience" })).toContainText("1,334");
+  await expect(print.getByRole("region", { name: "Polls" })).toContainText("Which boss first?");
+  await expect(print.getByRole("region", { name: "Timeline" })).toContainText("Stream ended.");
+  await expect(print.getByText("Length: 1 h 30 min")).toBeVisible();
+  // The time of the stream names its time zone.
+  await expect(print.locator("header p").nth(1)).toContainText(/UTC|GMT/u);
+  // On screen the page scrolls inside the window, as the body of the app does not.
+  const main = print.locator("main.report-print");
+  await main.evaluate((element: Element): void => element.scrollTo(0, element.scrollHeight));
+  await expect(print.getByRole("region", { name: "Timeline" })).toBeInViewport();
+  // The print window opens one time, and its title names the PDF file.
+  await expect.poll(() => print.evaluate((): number => (window as unknown as { printed: number }).printed)).toBe(1);
+  await expect(print).toHaveTitle("Boss rush · Stream report");
+  // On paper: no buttons, dark text on white.
+  await print.emulateMedia({ media: "print" });
+  await expect(print.getByRole("button", { name: "Print or save as PDF" })).toBeHidden();
+  const colors: string[] = await print.evaluate((): string[] => [
+    getComputedStyle(document.body).backgroundColor,
+    getComputedStyle(document.querySelector(".report-print-title") as Element).color,
+  ]);
+  expect(colors).toEqual(["rgb(255, 255, 255)", "rgb(0, 0, 0)"]);
+  // Chromium writes the PDF, as the print window does.
+  const file: Buffer = await print.pdf({ format: "A4", ...(shots ? { path: `${shots}/report.pdf` } : {}) });
+  expect(file.subarray(0, 5).toString()).toBe("%PDF-");
+  // The report flows over more than one page: the window height of the app does not cut it.
+  expect(file.toString("latin1").match(/\/Type\s*\/Page[^s]/gu)?.length ?? 0).toBeGreaterThan(1);
+  // A report that does not exist, or that the owner deleted, has no page.
+  await print.goto("/tools/reports/7a000000-0000-4000-8000-0000000000ff/print");
+  await expect(print.getByRole("alert")).toContainText("Cannot load the report");
   await close(owner);
 });

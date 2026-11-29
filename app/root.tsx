@@ -27,6 +27,8 @@ import "./styles.css";
 // OBS routes omit site chrome. The dock has controls, so it keeps the toasts: a failed action must tell the streamer.
 const OVERLAY_ROUTE = "routes/overlay";
 const DOCK_ROUTE = "routes/dock";
+// The print page of a stream report: the PDF has no site footer or dialogs.
+const REPORT_PRINT_ROUTE = "routes/report-print";
 
 // Shared header, account menu and footer data.
 export const loader = withRouteErrors(async ({ request, context }: LoaderFunctionArgs): Promise<ShellData> => {
@@ -116,7 +118,7 @@ function SkipLink(): ReactNode {
 
 export default function App(): ReactNode {
   const routes: ReadonlySet<string> = new Set(useMatches().map((match): string => match.id));
-  if (routes.has(OVERLAY_ROUTE)) return <Outlet />;
+  if (routes.has(OVERLAY_ROUTE) || routes.has(REPORT_PRINT_ROUTE)) return <Outlet />;
   if (routes.has(DOCK_ROUTE))
     return (
       <ToastProvider>
