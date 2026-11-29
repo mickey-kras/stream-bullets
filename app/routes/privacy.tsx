@@ -349,9 +349,9 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           </li>
           <li>
             <strong>Google</strong> (YouTube) plays the YouTube videos that people link in topics and comments. The page
-            loads the player of each linked video from youtube-nocookie.com as soon as it shows the topic or the comment.
-            YouTube then receives the IP address of your device, the address of our site and details of your browser.
-            In this privacy-enhanced mode, YouTube says it stores no cookies until you play the video. The{" "}
+            loads the player of each linked video from youtube-nocookie.com as soon as it shows the topic or the
+            comment. YouTube then receives the IP address of your device, the address of our site and details of your
+            browser. In this privacy-enhanced mode, YouTube says it stores no cookies until you play the video. The{" "}
             <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to the player.
           </li>
           <li>
