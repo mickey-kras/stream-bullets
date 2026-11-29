@@ -43,10 +43,10 @@ function fakeNetwork(addresses: string[], response: string | Uint8Array[]): Fake
       network.resolved.push(hostname);
       return Promise.resolve(addresses);
     },
-    connect: (address: string, hostname: string): MetadataSocket => {
+    connect: (address: string, hostname: string): Promise<MetadataSocket> => {
       network.connected.push({ address, hostname });
       const chunks: Uint8Array[] = typeof response === "string" ? [encoder.encode(response)] : response;
-      return {
+      return Promise.resolve({
         readable: new ReadableStream<Uint8Array>({
           start(controller) {
             for (const chunk of chunks) controller.enqueue(chunk);
@@ -62,7 +62,7 @@ function fakeNetwork(addresses: string[], response: string | Uint8Array[]): Fake
           network.closed += 1;
           return Promise.resolve();
         },
-      };
+      });
     },
   };
   return network;
@@ -212,8 +212,8 @@ describe("Workers network", () => {
     await expect(workersNetwork.resolve("claude.ai", new AbortController().signal)).rejects.toThrow(/resolved/);
   });
 
-  it("opens a TLS socket to the address that verifies the hostname", () => {
-    workersNetwork.connect("160.79.104.10", "claude.ai");
+  it("opens a TLS socket to the address that verifies the hostname", async () => {
+    await workersNetwork.connect("160.79.104.10", "claude.ai");
     expect(sockets.calls).toEqual([
       [
         { hostname: "160.79.104.10", port: 443 },

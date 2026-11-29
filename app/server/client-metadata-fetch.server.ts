@@ -1,4 +1,3 @@
-import { connect } from "cloudflare:sockets";
 import { isPublicRoutableHost } from "@better-auth/core/utils/host";
 import type { ClientMetadataResourceFetch } from "@better-auth/oauth-provider";
 import { z } from "zod";
@@ -24,7 +23,7 @@ export interface MetadataNetwork {
   // All A and AAAA answers for the name, from one resolution.
   resolve(hostname: string, signal: AbortSignal): Promise<string[]>;
   // A TLS connection to `address` that verifies the certificate for `hostname`.
-  connect(address: string, hostname: string): MetadataSocket;
+  connect(address: string, hostname: string): Promise<MetadataSocket>;
 }
 
 const dohAnswerSchema = z.object({
@@ -53,7 +52,9 @@ async function resolveOverHttps(hostname: string, signal: AbortSignal): Promise<
   return answers.flat();
 }
 
-function connectPinned(address: string, hostname: string): MetadataSocket {
+// The runtime module exists only in workerd; the import waits until a fetch needs it.
+async function connectPinned(address: string, hostname: string): Promise<MetadataSocket> {
+  const { connect } = await import("cloudflare:sockets");
   const socket = connect({ hostname: address, port: 443 }, { secureTransport: "starttls", allowHalfOpen: false });
   return socket.startTls({ expectedServerHostname: hostname });
 }
@@ -134,7 +135,7 @@ export function clientMetadataFetch(network: MetadataNetwork = workersNetwork): 
     if (addresses.length === 0) throw new TypeError("metadata hostname returned no DNS addresses");
     if (!addresses.every((address: string) => isPublicRoutableHost(address)))
       throw new TypeError("metadata hostname must resolve only to public-routable addresses");
-    const socket: MetadataSocket = network.connect(addresses[0], url.hostname);
+    const socket: MetadataSocket = await network.connect(addresses[0], url.hostname);
     const abort = (): void => void socket.close().catch(() => undefined);
     signal.addEventListener("abort", abort, { once: true });
     try {

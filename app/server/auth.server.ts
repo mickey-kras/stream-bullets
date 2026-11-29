@@ -9,8 +9,7 @@ import { mcp } from "@better-auth/mcp";
 import { ASSISTANT_SCOPES, isAssistantClientId, MCP_PATH } from "../lib/assistant";
 import { clientMetadataFetch } from "./client-metadata-fetch.server";
 import { drizzle } from "drizzle-orm/d1";
-import * as authSchema from "../../db/auth-schema";
-import * as oauthSchema from "../../db/oauth-schema";
+import * as schema from "../../db/auth-schema";
 import type { AppContext, AppEnv } from "../env";
 import { LOCALES } from "../../db/enums";
 import type { Locale } from "../i18n";
@@ -443,11 +442,7 @@ export function createAuth(env: AppEnv): ReturnType<typeof betterAuth> {
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [origin],
-    database: drizzleAdapter(drizzle(env.DB), {
-      provider: "sqlite",
-      schema: { ...authSchema, ...oauthSchema },
-      transaction: false,
-    }),
+    database: drizzleAdapter(drizzle(env.DB), { provider: "sqlite", schema, transaction: false }),
     onAPIError: { errorURL: `${origin}/sign-in` },
     hooks: authRequestHooks(env, origin),
     user: authUserOptions(env),

@@ -1,4 +1,3 @@
-import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../app/env";
 import { action as authAction } from "../app/routes/auth";
@@ -208,16 +207,59 @@ async function connect(user: string, client: string = CLAUDE, redirect: string =
   return await response.json<Tokens>();
 }
 
-// `auto` probes with `server/discover` first, as Claude does; the SDK default is the 2025 handshake.
-async function mcpClient(accessToken: string, mode: "auto" | "legacy" = "auto"): Promise<Client> {
-  const client = new Client({ name: "test", version: "1.0.0" }, { versionNegotiation: { mode } });
-  const transport = new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
-    requestInit: { headers: { Authorization: `Bearer ${accessToken}` } },
-    fetch: (input: RequestInfo | URL, init?: RequestInit): Promise<Response> =>
-      mcpResponse(new Request(input, init), env),
+const PROTOCOL = "2026-07-28";
+
+interface ToolResult {
+  isError?: boolean;
+  content: unknown[];
+  structuredContent?: unknown;
+}
+
+interface Client {
+  listTools(): Promise<{ tools: { name: string; annotations?: Record<string, unknown> }[] }>;
+  callTool(call: { name: string; arguments: Record<string, unknown> }): Promise<ToolResult>;
+}
+
+// One 2026-07-28 request, as the official client sends it: the envelope in `_meta` and the routing headers.
+async function rpc(
+  accessToken: string,
+  method: string,
+  params: Record<string, unknown> = {},
+): Promise<{ result?: Record<string, unknown>; error?: { code: number; message: string } }> {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${accessToken}`,
+    Accept: "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Mcp-Method": method,
+    "Mcp-Protocol-Version": PROTOCOL,
+  };
+  if (method === "tools/call") headers["Mcp-Name"] = String(params.name);
+  const _meta = {
+    "io.modelcontextprotocol/protocolVersion": PROTOCOL,
+    "io.modelcontextprotocol/clientInfo": { name: "test", version: "1.0.0" },
+    "io.modelcontextprotocol/clientCapabilities": {},
+  };
+  const response: Response = await rawMcp(accessToken, {
+    headers,
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: { ...params, _meta } }),
   });
-  await client.connect(transport);
-  return client;
+  expect(response.status).toBe(200);
+  return response.json();
+}
+
+// The client probes with `server/discover` first, as Claude does.
+async function mcpClient(accessToken: string): Promise<Client> {
+  const discovery = await rpc(accessToken, "server/discover");
+  expect(discovery.result?.supportedVersions).toEqual([PROTOCOL]);
+  const result = async <T>(method: string, params?: Record<string, unknown>): Promise<T> => {
+    const answer = await rpc(accessToken, method, params);
+    if (!answer.result) throw new Error(answer.error?.message ?? "No result");
+    return answer.result as T;
+  };
+  return {
+    listTools: () => result("tools/list"),
+    callTool: ({ name, arguments: args }) => result("tools/call", { name, arguments: args }),
+  };
 }
 
 async function callTool(client: Client, name: string, args: Record<string, unknown> = {}): Promise<unknown> {
@@ -569,7 +611,41 @@ describe("access", () => {
   });
 
   it("rejects the 2025 handshake", async () => {
-    await expect(mcpClient((await connect("owner")).access_token, "legacy")).rejects.toThrow(/2026-07-28/);
+    const response: Response = await rawMcp((await connect("owner")).access_token, {
+      headers: { Accept: "application/json, text/event-stream", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1.0.0" } },
+      }),
+    });
+    expect(await response.json()).toMatchObject({ error: { code: -32022, data: { supported: [PROTOCOL] } } });
+  });
+
+  it("answers an unexpected failure without its details", async () => {
+    const client: Client = await mcpClient((await connect("owner")).access_token);
+    const real: D1Database = env.DB;
+    // A binding whose overlay query fails as a broken migration would.
+    env.DB = new Proxy(real, {
+      get(target: D1Database, key: string | symbol): unknown {
+        if (key === "prepare")
+          return (sql: string): D1PreparedStatement => {
+            if (sql.includes("overlay_state")) throw new Error("D1_ERROR: no such table: overlay_state");
+            return target.prepare(sql);
+          };
+        const value: unknown = Reflect.get(target, key);
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+      },
+    });
+    try {
+      const response: ToolResult = await client.callTool({ name: "get_overlay", arguments: {} });
+      expect(response.isError).toBe(true);
+      expect(JSON.stringify(response.content)).toContain("The tool failed.");
+      expect(JSON.stringify(response.content)).not.toContain("overlay_state");
+    } finally {
+      env.DB = real;
+    }
   });
 
   it("limits the calls of one grant per minute", async () => {

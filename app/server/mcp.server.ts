@@ -8,7 +8,7 @@ import { isStreamerListed } from "./access.server";
 import { createAuth } from "./auth.server";
 import { listComments } from "./comments.server";
 import { consumeQuota, getEntry, getOwnStreamer, getStreamer, listEntries } from "./data.server";
-import { getOrigin, HttpError } from "./http.server";
+import { getOrigin, HttpError, logError } from "./http.server";
 import { OVERLAY_COLUMNS, overlayValue, type OverlayRow } from "./overlay-state";
 
 // The MCP endpoint of the assistant integration (docs/assistant-integration.md). Every tool reads the data of the
@@ -110,8 +110,8 @@ function result(value: Record<string, unknown>): CallToolResult {
   };
 }
 
-// An expected failure, such as a stale cursor, goes back to the assistant with its message. Other errors stay
-// internal: the SDK answers them without details.
+// An expected failure, such as a stale cursor, goes back to the assistant with its message. Other errors go to the
+// log, and the assistant gets a general message.
 async function tool(run: () => Promise<Record<string, unknown>>): Promise<CallToolResult> {
   try {
     return result(await run());
@@ -121,7 +121,9 @@ async function tool(run: () => Promise<Record<string, unknown>>): Promise<CallTo
         isError: true,
         content: [{ type: "text", text: error.message }],
       };
-    throw error;
+    // The SDK would send the message of the error to the assistant. It can name tables or internal values.
+    logError("mcp_tool_failed", error);
+    return { isError: true, content: [{ type: "text", text: "The tool failed. Try again later." }] };
   }
 }
 
