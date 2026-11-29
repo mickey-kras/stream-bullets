@@ -149,10 +149,14 @@ export interface ExtrasView {
 
 /**
  * The world in logical px (one logical px is 3 design px). Tile i covers x from i * tile to (i + 1) * tile.
- * `ground` has one character per tile: "g" protected girder, "0" to "2" dirt with that much damage, "3" a hole.
+ * `ground` has one character per tile: "g" protected girder, "0" to "2" dirt with that much damage, "3" a hole,
+ * GROUND_PLANK a plank of the bridge round. An open tile of the round gap is a hole.
  * `blocks` is the block grid in rows from the ground up, one character per cell (blockCode), with as many columns
  * as `ground` has tiles. It ends after the highest row that has a block. Row r is r * tile above the ground.
  */
+/** The ground code of a plank of the bridge round. */
+export const GROUND_PLANK = "p";
+
 export interface TerrainView {
   w: number;
   h: number;
@@ -170,9 +174,22 @@ export interface TerrainView {
   xmax: number;
 }
 
+/**
+ * A bridge round: the planks laid and needed, and the seconds left. With a result, the round ended: `seconds` is the
+ * time that was left then. The result shows for ROUND_RESULT_TICKS.
+ */
+export interface RoundView {
+  laid: number;
+  need: number;
+  seconds: number;
+  result: "won" | "lost" | null;
+}
+
+/** The modes of the playground. `round` is not there when no round runs or shows its result. */
 export interface ModeView {
   paused: boolean;
   test: boolean;
+  round?: RoundView;
 }
 
 export interface PlaygroundFullFrame {
@@ -283,7 +300,7 @@ const terrainSchema = z
     ground: z
       .string()
       .max(FRAME_TILES_MAX)
-      .regex(/^[g0-3]*$/),
+      .regex(/^[g0-3p]*$/),
     rows: z.number().int().min(0).max(64),
     blocks: z
       .string()
@@ -305,7 +322,17 @@ const extrasSchema = z
   })
   .strict();
 
-const modeSchema = z.object({ paused: z.boolean(), test: z.boolean() }).strict();
+const count = z.number().int().min(0).max(FRAME_TILES_MAX);
+export const roundSchema = z
+  .object({
+    laid: count,
+    need: count.min(1),
+    seconds: z.number().int().min(0).max(3600),
+    result: z.enum(["won", "lost"]).nullable(),
+  })
+  .strict()
+  .refine((round: RoundView): boolean => round.laid <= round.need, "a round has more planks than it needs");
+const modeSchema = z.object({ paused: z.boolean(), test: z.boolean(), round: roundSchema.optional() }).strict();
 
 const base = {
   type: z.literal("playground"),
@@ -377,16 +404,28 @@ export function parseFrame(raw: unknown): PlaygroundFrame | null {
 /**
  * A control of the owner: `POST /api/overlay/characters` (docs/api.md), which the API passes to the page's
  * playground. `status` only reads the state. `remove` takes the character id of the frames. `clear` removes all
- * builds and keeps the characters.
+ * builds and keeps the characters. `round` starts a bridge round, also in place of a round that runs, and `stopRound`
+ * ends it without a result.
  */
 export const playgroundControlSchema = z.union([
   z.object({ op: z.literal("remove"), id }).strict(),
-  z.object({ op: z.enum(["status", "test", "stopTest", "pause", "resume", "reset", "clear"]) }).strict(),
+  z
+    .object({
+      op: z.enum(["status", "test", "stopTest", "pause", "resume", "reset", "clear", "round", "stopRound"]),
+    })
+    .strict(),
 ]);
 export type PlaygroundControl = z.infer<typeof playgroundControlSchema>;
 
-/** The answer to every control. `testEndsAt` is the server time at which the characters test ends, or null. */
+/**
+ * The answer to every control. `testEndsAt` is the server time at which the characters test ends, or null. `round` is
+ * the bridge round (see RoundView), or null.
+ */
 export const playgroundStatusSchema = z
-  .object({ paused: z.boolean(), testEndsAt: z.number().int().nonnegative().nullable() })
+  .object({
+    paused: z.boolean(),
+    testEndsAt: z.number().int().nonnegative().nullable(),
+    round: roundSchema.nullable(),
+  })
   .strict();
 export type PlaygroundStatus = z.infer<typeof playgroundStatusSchema>;

@@ -147,7 +147,7 @@ beforeEach(async (): Promise<void> => {
   vi.restoreAllMocks();
   roomCalls = [];
   ingestCalls = [];
-  ingestReply = (): Response => Response.json({ paused: false, testEndsAt: null });
+  ingestReply = (): Response => Response.json({ paused: false, testEndsAt: null, round: null });
   await env.DB.batch([env.DB.prepare("DELETE FROM user"), env.DB.prepare("DELETE FROM app_rate_limits")]);
   await seed();
 });
@@ -1656,7 +1656,8 @@ describe("overlay control", (): void => {
 
     it("forwards each control to the page's playground and answers its status", async (): Promise<void> => {
       await charactersOn();
-      ingestReply = (): Response => Response.json({ paused: false, testEndsAt: 123 });
+      const round = { laid: 2, need: 13, seconds: 40, result: null };
+      ingestReply = (): Response => Response.json({ paused: false, testEndsAt: 123, round });
       for (const control of [
         { op: "status" },
         { op: "test" },
@@ -1664,22 +1665,25 @@ describe("overlay control", (): void => {
         { op: "pause" },
         { op: "resume" },
         { op: "reset" },
+        { op: "round" },
+        { op: "stopRound" },
         { op: "remove", id: 7 },
       ]) {
         const response = await characters(control);
         expect(response.status).toBe(200);
-        expect(await response.json()).toEqual({ paused: false, testEndsAt: 123 });
+        expect(await response.json()).toEqual({ paused: false, testEndsAt: 123, round });
       }
       expect(ingestCalls.map((entry) => entry.path)).toEqual(
-        Array.from({ length: 7 }, () => `/playground?streamerId=${page}`),
+        Array.from({ length: 9 }, () => `/playground?streamerId=${page}`),
       );
-      expect(JSON.parse(ingestCalls[6].body)).toEqual({ op: "remove", id: 7 });
+      expect(JSON.parse(ingestCalls[8].body)).toEqual({ op: "remove", id: 7 });
     });
 
-    it("starts a test only with the characters layer saved on stream", async (): Promise<void> => {
+    it("starts a test or a bridge round only with the characters layer saved on stream", async (): Promise<void> => {
       const refused = await characters({ op: "test" });
       expect(refused.status).toBe(400);
       expect(await refused.json()).toMatchObject({ error: "Put the characters layer on stream first." });
+      expect((await characters({ op: "round" })).status).toBe(400);
       // On and off the grid, or on the grid and off, the layer is not on stream.
       await send({ action: "layers", characters: { enabled: true } });
       expect((await characters({ op: "test" })).status).toBe(400);
@@ -1689,6 +1693,7 @@ describe("overlay control", (): void => {
       // On stream in the horizontal output: the test starts, also while the editor shows the vertical output.
       await send({ action: "layers", characters: { enabled: true }, orientation: "vertical" });
       expect((await characters({ op: "test" })).status).toBe(200);
+      expect((await characters({ op: "round" })).status).toBe(200);
       await send({ action: "layers", characters: { enabled: false } });
       ingestCalls = [];
       // The other controls work with the layer off.
@@ -1696,7 +1701,7 @@ describe("overlay control", (): void => {
       expect(ingestCalls.map((entry): unknown => JSON.parse(entry.body))).toEqual([{ op: "pause" }]);
     });
 
-    it("uses the write quota to start a test, reset and remove, never to read, stop or pause", async (): Promise<void> => {
+    it("uses the write quota to start a test or a round, reset and remove, never to read, stop or pause", async (): Promise<void> => {
       await charactersOn();
       await startOfQuotaWindow(env.DB);
       await env.DB.prepare(
@@ -1704,11 +1709,17 @@ describe("overlay control", (): void => {
           VALUES ('write:owner',60,CAST(strftime('%s','now') AS INTEGER)/60*60000)
           ON CONFLICT(key) DO UPDATE SET count=60, window_start=excluded.window_start`,
       ).run();
-      for (const control of [{ op: "test" }, { op: "reset" }, { op: "remove", id: 1 }])
+      for (const control of [{ op: "test" }, { op: "round" }, { op: "reset" }, { op: "remove", id: 1 }])
         expect((await characters(control)).status).toBe(429);
-      for (const control of [{ op: "status" }, { op: "stopTest" }, { op: "pause" }, { op: "resume" }])
+      for (const control of [
+        { op: "status" },
+        { op: "stopTest" },
+        { op: "stopRound" },
+        { op: "pause" },
+        { op: "resume" },
+      ])
         expect((await characters(control)).status).toBe(200);
-      expect(ingestCalls).toHaveLength(4);
+      expect(ingestCalls).toHaveLength(5);
     });
 
     it("lets only the owner of a writable page control it", async (): Promise<void> => {

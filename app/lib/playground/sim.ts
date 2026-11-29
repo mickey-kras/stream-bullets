@@ -91,6 +91,7 @@ import {
 } from "./checkpoint";
 import {
   clamp,
+  commandWords,
   EMOTES,
   FIXED_STATES,
   HALTED_STATES,
@@ -103,6 +104,7 @@ import {
 } from "./core";
 import { bubbleViews, charTuples, extrasView } from "./frames";
 import { Motion } from "./motion";
+import { BridgeRound } from "./round";
 import { Works } from "./works";
 
 export { mulberry32, parseCommand, setState } from "./core";
@@ -119,6 +121,7 @@ export { mulberry32, parseCommand, setState } from "./core";
  * Moderation applies in both modes. Commands run only from live chat (`live: true`).
  *
  * The server can also start a reaction (`react`): an action of one character or of the crowd, without a chat command.
+ * The owner can start a bridge round (`bridge`): a gap opens in the ground, and each `!build` lays a plank.
  */
 
 interface SimOptions {
@@ -148,6 +151,8 @@ export class PlaygroundSim implements SimHost {
   testEndsAt: number | null = null;
   /** The frame id of the character that wears the crown, or null. */
   crown: number | null = null;
+  /** The bridge round (see round.ts). */
+  readonly bridge = new BridgeRound(this);
   /** Participants by `platform:userId`, in registration order. */
   readonly participants = new Map<string, Participant>();
   /** Restricted participants by `platform:userId`: the tick at which the restriction ends. */
@@ -268,14 +273,14 @@ export class PlaygroundSim implements SimHost {
   private queue(p: Participant, event: ActivityChat): void {
     const call: CommandCall | null = parseCommand(event.text);
     if (call) {
-      this.queueCommand(p, call, event.id);
+      this.queueCommand(p, call, event.id, commandWords(event.text)?.[0] === "build");
       return;
     }
     const text: string = boundText(event.text, BUBBLE_LENGTH, BUBBLE_MAX_UNITS, CUT_MARK);
     if (text) p.pendingText = { text, expires: this.clock + COMMAND_EXPIRY_TICKS, key: event.id };
   }
 
-  private queueCommand(p: Participant, call: CommandCall, key: string): void {
+  private queueCommand(p: Participant, call: CommandCall, key: string, plank: boolean): void {
     if (call.name === "push" && !this.pushOn) return;
     const movement: boolean = call.name === "left" || call.name === "right" || call.name === "look";
     const last: number = movement ? p.lastMovement : p.lastCommand;
@@ -284,7 +289,7 @@ export class PlaygroundSim implements SimHost {
     else p.lastCommand = this.clock;
     // A stop works at once, also in the middle of a walk or of work of more than one step.
     if (call.name === "stop") this.halt(p);
-    else p.pending = { ...call, expires: this.clock + COMMAND_EXPIRY_TICKS, key };
+    else p.pending = { ...call, expires: this.clock + COMMAND_EXPIRY_TICKS, key, plank };
   }
 
   private register(key: string, platform: ActivityPlatform, userId: string): Participant {
@@ -362,7 +367,7 @@ export class PlaygroundSim implements SimHost {
     this.participants.clear();
     this.terrain = createTerrain(this.world);
     this.rotation = 0;
-    this.crown = null;
+    this.bridge.stop();
   }
 
   /** Removes all builds (blocks, stairs, planks and flags). The characters stay and fall to the ground. */
@@ -408,8 +413,10 @@ export class PlaygroundSim implements SimHost {
         (Math.min(before.xmax, Math.max(before.xmin, p.x)) - before.xmin) / (before.xmax - before.xmin);
       p.x = after.xmin + share * (after.xmax - after.xmin);
     }
+    const laid: number = this.terrain.gap?.laid ?? 0;
     this.world = after;
     this.terrain = createTerrain(after);
+    this.bridge.reopen(laid);
     for (const p of this.participants.values()) this.settle(p);
   }
 
@@ -453,6 +460,7 @@ export class PlaygroundSim implements SimHost {
     }
     for (const p of this.participants.values()) this.step(p);
     this.works.crownHolder();
+    this.bridge.tick();
   }
 
   /**
@@ -605,9 +613,18 @@ export class PlaygroundSim implements SimHost {
     else if (p.state === "climb") p.after = "hold";
   }
 
-  /** Starts a command action. The caller makes sure the character is walking or standing inside the walking limits. */
-  perform(p: Participant, command: Command, key = "", n = 0, side: Side = 0): void {
+  /**
+   * Starts a command action. The caller makes sure the character is walking or standing inside the walking limits.
+   * With `plank` (the viewer typed `!build`), a round that takes planks gets the next plank. Else `!build` builds stairs.
+   */
+  perform(p: Participant, command: Command, key = "", n = 0, side: Side = 0, plank = false): void {
     if (command === "push" && !this.pushOn) return;
+    if (plank && this.bridge.open) {
+      this.say(p, "!build", COMMAND_BUBBLE_TICKS, key);
+      Object.assign(p, { job: null, rope: null, resume: false, piloted: true });
+      this.works.job(p, "plank", 1, 0);
+      return;
+    }
     const words: string[] = [`!${command}`];
     if (side !== 0) words.push(side < 0 ? "left" : "right");
     if (n > 0) words.push(String(n));
@@ -709,7 +726,7 @@ export class PlaygroundSim implements SimHost {
     if (p.pending) {
       const pending = p.pending;
       p.pending = null;
-      this.perform(p, pending.name, pending.key, pending.n, pending.side);
+      this.perform(p, pending.name, pending.key, pending.n, pending.side, pending.plank);
     } else if (p.reaction) {
       const action: Reaction = p.reaction.action;
       p.reaction = null;
@@ -827,12 +844,13 @@ export class PlaygroundSim implements SimHost {
     mode: ModeView;
   } {
     const visible: Participant[] = this.visible();
+    const round = this.bridge.view();
     return {
       roster: visible.map((p: Participant): RosterEntry => ({ id: p.id, platform: p.platform, name: p.name })),
       bubbles: bubbleViews(visible),
       terrain: terrainView(this.world, this.terrain),
       extras: extrasView(visible, this.world, this.terrain, this.crown),
-      mode: { paused: this.paused, test: this.testEndsAt !== null },
+      mode: { paused: this.paused, test: this.testEndsAt !== null, ...(round && { round }) },
     };
   }
 
@@ -917,6 +935,7 @@ export class PlaygroundSim implements SimHost {
       flags: this.terrain.flags.map((flag: Flag): [number, number, number] => [flag.id, flag.c, flag.r]),
       registry,
       restrictions,
+      round: this.bridge.record(),
     };
   }
 
@@ -948,6 +967,7 @@ export class PlaygroundSim implements SimHost {
     });
     restoreTerrain(sim.world, sim.terrain, data);
     sim.pushOn = data.pushEnabled;
+    sim.bridge.restore(data.round);
     Object.assign(sim, {
       clock: data.clock,
       rotation: data.rotation,

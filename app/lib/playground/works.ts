@@ -138,6 +138,8 @@ export class Works {
       return this.buildAt(p, job, c, r);
     },
     flag: (p: Participant, job: Job): boolean => this.buildAt(p, job, this.col(p), this.row(p)),
+    // The plank goes in the gap of the round, wherever the character stands.
+    plank: (p: Participant, job: Job): boolean => this.buildAt(p, job, this.col(p), this.row(p)),
     stairs: (p: Participant, job: Job): boolean => {
       const c: number = this.col(p) + p.dir;
       const r: number = this.row(p);
@@ -305,6 +307,8 @@ export class Works {
     if (job.kind === "flag") {
       this.terrain.flags = this.terrain.flags.filter((flag: Flag): boolean => flag.id !== p.id);
       this.terrain.flags.push({ id: p.id, c: job.c, r: job.r });
+    } else if (job.kind === "plank") {
+      if (!this.sim.bridge.lay()) return false;
     } else if (job.kind !== "dig") {
       if (!this.canBuild(job.c, job.r, p)) return false;
       let kind: "stair" | "plank" | "dirt" = "dirt";

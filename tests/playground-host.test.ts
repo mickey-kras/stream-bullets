@@ -408,7 +408,7 @@ describe("registry mode", (): void => {
 
   it("keeps nothing with the characters layer off: a status read and chat create no playground", async (): Promise<void> => {
     await setLayers(DEFAULT_LAYERS);
-    expect(await control({ op: "status" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null } });
+    expect(await control({ op: "status" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null, round: null } });
     await deliver([chat("m1", "u1", "hello")]);
     const socket = await listen();
     await deliver([chat("m2", "u1", "hello again")]);
@@ -417,7 +417,7 @@ describe("registry mode", (): void => {
     expect(vi.getTimerCount()).toBe(0);
     expect(state().storage.values.has(PLAYGROUND_KEY)).toBe(false);
     // A control other than status creates nothing either.
-    expect(await control({ op: "pause" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null } });
+    expect(await control({ op: "pause" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null, round: null } });
     expect(await control({ op: "remove", id: 1 })).toMatchObject({ status: 404 });
     expect(state().storage.values.has(PLAYGROUND_KEY)).toBe(false);
   });
@@ -453,7 +453,7 @@ describe("registry mode", (): void => {
     await fireAlarm();
     expect(state().storage.values.has(PLAYGROUND_KEY)).toBe(false);
     expect(Date.now()).toBeLessThanOrEqual(off + LAYER_CHECK_MS);
-    expect(await control({ op: "status" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null } });
+    expect(await control({ op: "status" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null, round: null } });
     expect(state().storage.values.has(PLAYGROUND_KEY)).toBe(false);
   });
 
@@ -591,14 +591,14 @@ describe("closing", (): void => {
 describe("controls", (): void => {
   it("pause and resume: a paused playground stands and shows the pause", async (): Promise<void> => {
     const socket = await listen();
-    expect(await control({ op: "pause" })).toEqual({ status: 200, body: { paused: true, testEndsAt: null } });
+    expect(await control({ op: "pause" })).toEqual({ status: 200, body: { paused: true, testEndsAt: null, round: null } });
     expect(vi.getTimerCount()).toBe(0);
     expect(lastMode(socket)).toEqual({ paused: true, test: false });
     // A socket that opens during the pause gets the paused frame and starts nothing.
     const late = await listen();
     expect(frames(late)[0]).toMatchObject({ full: true, mode: { paused: true } });
     expect(vi.getTimerCount()).toBe(0);
-    expect(await control({ op: "resume" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null } });
+    expect(await control({ op: "resume" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null, round: null } });
     expect(vi.getTimerCount()).toBe(1);
     advance(FRAME_MS);
     expect(lastMode(socket)).toEqual({ paused: false, test: false });
@@ -680,13 +680,13 @@ describe("controls", (): void => {
     advance(10_000);
     expect(await control({ op: "status" })).toEqual({
       status: 200,
-      body: { paused: true, testEndsAt: (body as PlaygroundStatus).testEndsAt },
+      body: { paused: true, testEndsAt: (body as PlaygroundStatus).testEndsAt, round: null },
     });
     expect(state().storage.values.get(PLAYGROUND_KEY)).toBe(saved);
   });
 
   it("controls work before any characters socket opened", async (): Promise<void> => {
-    expect(await control({ op: "pause" })).toEqual({ status: 200, body: { paused: true, testEndsAt: null } });
+    expect(await control({ op: "pause" })).toEqual({ status: 200, body: { paused: true, testEndsAt: null, round: null } });
     expect(vi.getTimerCount()).toBe(0);
     const socket = await listen();
     expect(frames(socket)[0]).toMatchObject({ mode: { paused: true } });
@@ -698,14 +698,14 @@ describe("controls", (): void => {
     advance(FRAME_MS);
     const real = roster(socket)[0];
     const started = await control({ op: "test" });
-    expect(started).toEqual({ status: 200, body: { paused: false, testEndsAt: Date.now() + CHARACTERS_TEST_MS } });
+    expect(started).toEqual({ status: 200, body: { paused: false, testEndsAt: Date.now() + CHARACTERS_TEST_MS, round: null } });
     advance(30_000);
     expect(lastMode(socket)).toEqual({ paused: false, test: true });
     expect(roster(socket).length).toBeGreaterThan(10);
     expect(roster(socket)).toContainEqual(real);
     // The test events never reach the activity sockets: only the one real chat message is there.
     expect(socket.ofType("event")).toHaveLength(1);
-    expect(await control({ op: "stopTest" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null } });
+    expect(await control({ op: "stopTest" })).toEqual({ status: 200, body: { paused: false, testEndsAt: null, round: null } });
     advance(FRAME_MS);
     expect(lastMode(socket)).toEqual({ paused: false, test: false });
     expect(roster(socket)).toEqual([real]);
@@ -736,7 +736,7 @@ describe("controls", (): void => {
     expect(lastMode(socket)).toEqual({ paused: false, test: true });
     expect(await control({ op: "pause" })).toEqual({
       status: 200,
-      body: { paused: true, testEndsAt: (body as PlaygroundStatus).testEndsAt },
+      body: { paused: true, testEndsAt: (body as PlaygroundStatus).testEndsAt, round: null },
     });
   });
 
@@ -838,6 +838,74 @@ describe("controls", (): void => {
     const socket = await listen();
     // The events that fell due while nothing listened never play.
     expect(frames(socket)[0]).toMatchObject({ roster: [], mode: { test: true } });
+  });
+});
+
+describe("bridge round", (): void => {
+  /** The round that the status shows now. */
+  async function round(): Promise<unknown> {
+    return ((await control({ op: "status" })).body as PlaygroundStatus).round;
+  }
+
+  it("starts from a pause and shows the same round to the owner's preview and to the overlay", async (): Promise<void> => {
+    const owner = await listen();
+    const overlay = await listen({ overlay: true });
+    await deliver([chat("m1", "u1", "hello")]);
+    await control({ op: "pause" });
+    const started = await control({ op: "round" });
+    expect(started).toEqual({
+      status: 200,
+      body: { paused: false, testEndsAt: null, round: { laid: 0, need: 13, seconds: 60, result: null } },
+    });
+    advance(3000);
+    await deliver([chat("m2", "u1", "!build")]);
+    advance(3000);
+    expect(await round()).toMatchObject({ laid: 1, result: null });
+    expect(lastMode(owner)).toEqual(lastMode(overlay));
+    expect(lastMode(owner)).toMatchObject({ round: { laid: 1, need: 13 } });
+    expect(lastTerrain(owner)?.ground).toBe(lastTerrain(overlay)?.ground);
+    expect(lastTerrain(owner)?.ground.slice(17, 30)).toBe(`p${"3".repeat(12)}`);
+    expect(await control({ op: "stopRound" })).toMatchObject({ body: { round: null } });
+    advance(FRAME_MS);
+    expect(lastMode(overlay)).toEqual({ paused: false, test: false });
+  });
+
+  it("lays no plank for a replayed !build, and none again after an eviction", async (): Promise<void> => {
+    const socket = await listen();
+    await deliver([chat("m1", "u1", "hello")]);
+    advance(3000);
+    await control({ op: "round" });
+    await deliver([chat("m2", "u1", "!build", false)]);
+    advance(3000);
+    expect(await round()).toMatchObject({ laid: 0 });
+    await deliver([chat("m3", "u1", "!build")]);
+    advance(3000);
+    expect(await round()).toMatchObject({ laid: 1, seconds: 54 });
+    // The checkpoint keeps the round. A command queued before the eviction is never in it.
+    await deliver([chat("m4", "u2", "!build")]);
+    advance(CHECKPOINT_MS - 3000);
+    const stored = state().storage.values.get(PLAYGROUND_KEY) as { sim: string };
+    expect(JSON.parse(stored.sim)).toMatchObject({ round: { laid: 1, result: null } });
+    ingest.restart(page);
+    vi.clearAllTimers();
+    socket.readyState = 1;
+    await state().ready;
+    await room().alarm();
+    advance(3000);
+    expect(await round()).toMatchObject({ laid: 1, result: null });
+  });
+
+  it("keeps the playground while a round waits for a characters socket", async (): Promise<void> => {
+    const socket = await listen();
+    await control({ op: "round" });
+    socket.close();
+    room().webSocketClose(socket as unknown as WebSocket);
+    advance(FRAME_MS);
+    await fireAlarm();
+    advance(LAYER_CHECK_MS);
+    await fireAlarm();
+    expect(state().storage.values.has(PLAYGROUND_KEY)).toBe(true);
+    expect(await round()).toMatchObject({ laid: 0, seconds: 60 });
   });
 });
 
@@ -1261,7 +1329,7 @@ describe("PlaygroundHost", (): void => {
     pending[1](DEFAULT_LAYERS);
     await opening;
     // The second read found the layer off: no test starts.
-    expect(await (await testing).json()).toEqual({ paused: false, testEndsAt: null });
+    expect(await (await testing).json()).toEqual({ paused: false, testEndsAt: null, round: null });
     expect(fake.running).toBe(false);
   });
 

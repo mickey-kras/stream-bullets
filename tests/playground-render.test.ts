@@ -65,7 +65,7 @@ function view(characters: CharacterView[], paused: boolean = false): PlaygroundV
     pad: 206,
     characters,
     speakers: [],
-    mode: { test: false, paused },
+    mode: { test: false, paused, round: null },
   };
 }
 
@@ -395,6 +395,48 @@ describe("playground canvas rendering", () => {
     expect(badgesOf(canvas.context, { ...moment, crown: null }, theme, labels).map((badge) => badge.label)).toEqual(["Blocks 1 / 38"]);
   });
 
+  it("shows the badge of a bridge round first, also on a small layer", () => {
+    const { canvas } = renderer();
+    const round = { laid: 7, need: 13, seconds: 42, result: null };
+    const moment: PlaygroundView = { ...view([character({ y: 14 })]), crown: 1, mode: { test: true, paused: false, round } };
+    const labels: DrawOptions["badges"] = {
+      test: "Test",
+      paused: "Paused",
+      highest: "Highest",
+      round: (value) => `Bridge ${value.laid}/${value.need} · ${value.seconds}s`,
+    };
+    canvas.width = 1000;
+    canvas.height = 300;
+    expect(badgesOf(canvas.context, moment, theme, labels).map((badge) => badge.label)).toEqual([
+      "Bridge 7/13 · 42s",
+      "Test",
+      "Highest: Misha · 3",
+    ]);
+    canvas.height = 170;
+    expect(badgesOf(canvas.context, moment, theme, labels).map((badge) => badge.label)).toEqual(["Bridge 7/13 · 42s", "Test"]);
+  });
+
+  it("draws the planks of a bridge round over the holes of its gap, with end caps beside the open gap", () => {
+    const { render, canvas } = renderer();
+    const plank: TileView = { kind: "plank", stage: 0 };
+    const hole: TileView = { kind: "dirt", stage: 3 };
+    const girder: TileView = { kind: "girder", stage: 0 };
+    render({ ...view([]), tiles: [girder, girder, plank, plank, hole, hole, plank, girder, girder] }, 1000);
+    const planks: unknown[][] = canvas.calls
+      .filter((call) => call.method === "drawImage")
+      .map((call) => call.args.slice(1, 5))
+      .filter((rect) =>
+        (["plankL", "plankM", "plankR"] as const).some(
+          (name) => JSON.stringify(rect) === JSON.stringify(theme.terrain.rects[name]),
+        ),
+      );
+    expect(planks).toEqual([
+      [...theme.terrain.rects.plankM],
+      [...theme.terrain.rects.plankR],
+      [...theme.terrain.rects.plankL],
+    ]);
+  });
+
   const dirt = (): TileView[] => Array.from({ length: 40 }, (): TileView => ({ kind: "dirt", stage: 0 }));
 
   it("spawns digging debris only on a dirt strike, advances it and removes expired particles", () => {
@@ -444,7 +486,7 @@ describe("playground canvas rendering", () => {
     ).toEqual([theme.courier.boot, theme.courier.boot, theme.courier.helmet]);
     render(blast, 1068);
     expect(memory.particles).toHaveLength(27);
-    render({ ...blast, mode: { test: true, paused: true } }, 1102, true);
+    render({ ...blast, mode: { test: true, paused: true, round: null } }, 1102, true);
     expect(memory.particles).toHaveLength(0);
   });
 
@@ -530,7 +572,7 @@ describe("playground canvas rendering", () => {
     const moment: PlaygroundView = {
       ...view([speaker, character({ id: 2, x: 20, recent: true, platform: "unknown", name: "שלום".repeat(30) })]),
       speakers: [999, 1],
-      mode: { test: true, paused: true },
+      mode: { test: true, paused: true, round: null },
     };
     canvas.width = 720;
     render(moment, 1000);

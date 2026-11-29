@@ -129,6 +129,7 @@ function playground(override: Partial<CharactersControl> = {}): CharactersContro
     statusError: null,
     busy: false,
     paused: false,
+    round: null,
     testLeft: 0,
     testRunning: false,
     news: "",
@@ -913,6 +914,26 @@ describe("settings of the selected layer", () => {
     expect(errors).toContain("Characters are off on this server.");
     expect(errors).toContain("Cannot read the state of the playground: No answer");
     expect(errors).toMatch(/aria-disabled="true" data-characters-reset="true"/);
+  });
+
+  it("starts and stops a bridge round, and says how it goes", () => {
+    const idle: string = settings("characters", { characters: playground({ enabled: true }) });
+    expect(idle).toMatch(/<button type="button" aria-disabled="false" data-characters-round="true">Start bridge round</);
+    expect(idle).not.toContain("data-characters-round-state");
+    const running: string = settings("characters", {
+      characters: playground({ enabled: true, round: { laid: 4, need: 13, seconds: 31, result: null } }),
+    });
+    expect(running).toContain(">Stop bridge round<");
+    expect(running).toContain("Bridge round: 4 of 13 planks, 31 s left. Viewers type !build.");
+    const won: string = settings("characters", {
+      characters: playground({ enabled: true, round: { laid: 13, need: 13, seconds: 12, result: "won" } }),
+    });
+    expect(won).toContain(">Start bridge round<");
+    expect(won).toContain("The viewers built the bridge: 13 of 13 planks.");
+    const lost: string = settings("characters", {
+      characters: playground({ enabled: true, round: { laid: 2, need: 13, seconds: 0, result: "lost" } }),
+    });
+    expect(lost).toContain("Time is up: 2 of 13 planks.");
   });
 });
 

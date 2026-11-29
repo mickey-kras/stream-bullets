@@ -3,6 +3,7 @@ import { t } from "../../i18n";
 import type { ActivityChat, ActivityPlatform } from "../../lib/activity";
 import { chatTestLeft } from "../../lib/chat-test";
 import type { ChatView } from "../../lib/fading-rows";
+import type { RoundView } from "../../lib/playground/protocol";
 import {
   CELL_PX,
   cellPixels,
@@ -74,10 +75,20 @@ export function CharactersSlot({ feed, rect, platform = null }: Readonly<Overlay
         paused: t("overlay.characters.badgePaused"),
         highest: t("overlay.characters.highest"),
         blocks: t("overlay.characters.blocks"),
+        round: roundBadge,
       }}
       onError={charactersFailed}
     />
   );
+}
+
+/** The badge of a bridge round: the call to type `!build`, the planks and the time left as m:ss, or the result. */
+function roundBadge(round: RoundView): string {
+  const vars = { laid: round.laid, need: round.need };
+  if (round.result === "won") return t("overlay.characters.roundWonBadge", vars);
+  if (round.result === "lost") return t("overlay.characters.roundLostBadge", vars);
+  const time = `${Math.floor(round.seconds / 60)}:${String(round.seconds % 60).padStart(2, "0")}`;
+  return t("overlay.characters.roundBadge", { ...vars, time });
 }
 
 /** Whether a page that renders `only` (null: the composition) shows the characters layer, so its feed needs frames. */

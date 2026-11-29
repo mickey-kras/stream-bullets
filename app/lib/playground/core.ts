@@ -3,6 +3,7 @@ import { isChatCommand } from "../chat-feed";
 
 import { COMMAND_ALIASES, COMMANDS, type Command, type CommandCall, type Participant } from "./crowd";
 import { type CharState } from "./protocol";
+import type { BridgeRound } from "./round";
 import { type Terrain, type World } from "./terrain";
 
 /**
@@ -61,17 +62,24 @@ export const STANDING_STATES: ReadonlySet<CharState | "away"> = new Set<CharStat
   "cheer",
 ]);
 
+/** The words of a chat command in lower case, the word after `!` first, or null for a text that is not a command. */
+export function commandWords(text: string): string[] | null {
+  if (!isChatCommand(text)) return null;
+  return text
+    .replace(/^[\s\p{Cf}]*[!！]/u, "")
+    .toLowerCase()
+    .split(/\s+/u);
+}
+
 /**
  * The command of a chat text, or null: the word after `!` (a command or an alias, in any letter case), then at most
  * two more words in any order: a number of 1 or 2 digits and a side (`left`, `right`, `l`, `r`). So `!dig`,
  * `！DIG 3`, `!dig left` and `!dig r 3` are commands.
  */
 export function parseCommand(text: string): CommandCall | null {
-  if (!isChatCommand(text)) return null;
-  const [word = "", ...rest] = text
-    .replace(/^[\s\p{Cf}]*[!！]/u, "")
-    .toLowerCase()
-    .split(/\s+/u);
+  const words: string[] | null = commandWords(text);
+  if (!words) return null;
+  const [word = "", ...rest] = words;
   const name: Command | undefined =
     COMMANDS.find((command: Command): boolean => command === word) ??
     (Object.hasOwn(COMMAND_ALIASES, word) ? COMMAND_ALIASES[word] : undefined);
@@ -105,4 +113,6 @@ export interface SimHost {
   rest(p: Participant, extra?: Partial<Participant>): void;
   /** The command cannot run, or cannot go on. A red cross shows unless `quiet`. */
   giveUp(p: Participant, quiet?: boolean): void;
+  /** The bridge round: its `lay()` lays the next plank. */
+  readonly bridge: BridgeRound;
 }
