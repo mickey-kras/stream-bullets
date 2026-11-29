@@ -2,9 +2,10 @@ import { waitUntil } from "cloudflare:workers";
 import type { AppEnv } from "../env";
 import type { ActivityPlatform } from "../lib/activity";
 import {
-  CHAT_BOT_SETTINGS_MAX,
   DEFAULT_CHAT_BOT,
+  chatBotPatchSchema,
   chatBotSettingsSchema,
+  patchedSettings,
   postGranted,
   type ChatBotSettings,
   type PostingState,
@@ -38,24 +39,41 @@ export async function readChatBotSettings(db: D1Database, streamerId: string | u
   return DEFAULT_CHAT_BOT;
 }
 
-/** `PUT /api/chat-bot`: replaces the settings of the owner's page and tells its ingest object. */
-export async function saveChatBotSettings(env: AppEnv, viewerId: string, value: unknown): Promise<ChatBotSettings> {
-  const parsed = chatBotSettingsSchema.safeParse(value);
+/**
+ * `PATCH /api/chat-bot`: changes only the fields in the body, and tells the ingest object of the page. One statement
+ * merges the change with the stored settings (SQLite `json_patch`, RFC 7396), so two tabs that change different
+ * fields both keep their change. A stored value that no longer parses is replaced by the defaults with the change.
+ */
+export async function patchChatBotSettings(env: AppEnv, viewerId: string, value: unknown): Promise<ChatBotSettings> {
+  const parsed = chatBotPatchSchema.safeParse(value);
   if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid chatbot settings.");
-  const text: string = JSON.stringify(parsed.data);
-  if (text.length > CHAT_BOT_SETTINGS_MAX) throw new HttpError(400, "The chatbot settings are too long.");
+  const patch: string = JSON.stringify(parsed.data);
   const streamer = await getOwnStreamer(env, viewerId);
   if (!streamer) throw new HttpError(404, "You do not have a streamer page.");
   await assertStreamerWritable(env, streamer.id, viewerId);
   await consumeMutationQuota(env, viewerId);
-  await env.DB.prepare(
-    `INSERT INTO chat_bot_settings (streamer_id, settings, updated_at) VALUES (?1, ?2, ?3)
-      ON CONFLICT(streamer_id) DO UPDATE SET settings=excluded.settings, updated_at=excluded.updated_at`,
+  const now: number = Date.now();
+  const row = await env.DB.prepare(
+    `INSERT INTO chat_bot_settings (streamer_id, settings, updated_at) VALUES (?1, json_patch(?2, ?3), ?4)
+      ON CONFLICT(streamer_id) DO UPDATE SET settings=json_patch(chat_bot_settings.settings, ?3),
+        updated_at=excluded.updated_at
+      RETURNING settings`,
   )
-    .bind(streamer.id, text, Date.now())
-    .run();
+    .bind(streamer.id, JSON.stringify(DEFAULT_CHAT_BOT), patch, now)
+    .first<{ settings: string }>();
+  const merged = chatBotSettingsSchema.safeParse(row ? JSON.parse(row.settings) : null);
+  let saved: ChatBotSettings;
+  if (merged.success) saved = merged.data;
+  else {
+    // Only a fixed code: the stored text stays out of the log.
+    console.warn("chat_bot_settings_invalid");
+    saved = patchedSettings(DEFAULT_CHAT_BOT, parsed.data);
+    await env.DB.prepare("UPDATE chat_bot_settings SET settings=?2, updated_at=?3 WHERE streamer_id=?1")
+      .bind(streamer.id, JSON.stringify(saved), now)
+      .run();
+  }
   if (activityAvailable(env)) waitUntil(notifyChatBot(env, streamer.id));
-  return parsed.data;
+  return saved;
 }
 
 /** Asks the ingest object of the page to read the settings again. A failure leaves its copy for at most a minute. */

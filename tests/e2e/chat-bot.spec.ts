@@ -26,7 +26,9 @@ test.afterAll(async () => {
   ]);
 });
 
-test("the owner turns posting on, sees the reconnect it needs, and changes the wait of a command", async ({ browser }) => {
+test("the owner turns posting on, sees the reconnect it needs, and changes the wait of a command", async ({
+  browser,
+}) => {
   const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 38));
   try {
     const page = await newPage(owner);
@@ -58,6 +60,49 @@ test("the owner turns posting on, sees the reconnect it needs, and changes the w
     // Posting off again: no reconnect is needed.
     await bot.getByRole("switch", { name: "Post in Kick chat" }).uncheck();
     await expect(bot.getByText("Reconnect Kick one time to allow posting.")).toHaveCount(0);
+  } finally {
+    await close(owner);
+  }
+});
+
+test("a change in one tab keeps the change of another tab, and the panel shows the saved settings", async ({
+  browser,
+}) => {
+  const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 22));
+  try {
+    const first = await newPage(owner);
+    const second = await newPage(owner);
+    for (const page of [first, second]) await page.goto("/tools?view=channels");
+    const one = first.getByRole("region", { name: "Chatbot" });
+    const two = second.getByRole("region", { name: "Chatbot" });
+    await one.getByRole("switch", { name: "Post in Kick chat" }).check();
+    await expect(one.getByText("Reconnect Kick one time to allow posting.")).toBeVisible();
+    // The second tab still shows posting off. It changes only !schedule, so posting stays on.
+    await expect(two.getByRole("switch", { name: "Post in Kick chat" })).not.toBeChecked();
+    await two.getByRole("switch", { name: /!schedule/ }).uncheck();
+    // Its save reloads the page data: the panel then shows the posting of the first tab.
+    await expect(two.getByRole("switch", { name: "Post in Kick chat" })).toBeChecked();
+    await expect(two.getByRole("switch", { name: /!schedule/ })).not.toBeChecked();
+    // The first tab turns !schedule on again. An overlay change then reloads the page data of the second tab, and its
+    // panel shows the change without a reload.
+    await expect(one.getByRole("switch", { name: /!schedule/ })).toBeChecked();
+    await first.reload();
+    await expect(one.getByRole("switch", { name: /!schedule/ })).not.toBeChecked();
+    await one.getByRole("switch", { name: /!schedule/ }).check();
+    await expect(one.getByRole("switch", { name: /!schedule/ })).toBeChecked();
+    for (const orientation of ["vertical", "horizontal"]) {
+      const status: number = await first.evaluate(async (value: string): Promise<number> => {
+        const response = await fetch("/api/overlay", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "layers", orientation: value }),
+        });
+        return response.status;
+      }, orientation);
+      expect(status).toBe(200);
+    }
+    await expect(two.getByRole("switch", { name: /!schedule/ })).toBeChecked();
+    await expect(two.getByRole("switch", { name: "Post in Kick chat" })).toBeChecked();
   } finally {
     await close(owner);
   }

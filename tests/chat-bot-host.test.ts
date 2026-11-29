@@ -2,7 +2,7 @@ import { z } from "zod";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../app/env";
 import type { ActivityChat, ActivityPlatform } from "../app/lib/activity";
-import { POST_SCOPES, chatBotSettingsSchema, type ChatBotSettings } from "../app/lib/chat-bot";
+import { POST_SCOPES, chatBotPatchSchema, type ChatBotSettings } from "../app/lib/chat-bot";
 import { DEFAULT_LAYERS, emptyCells, storedLayersText, type OverlayLayers } from "../app/lib/overlay-layers";
 import { quotaDay } from "../app/lib/activity";
 import { ChannelIngest } from "../app/server/channel-ingest";
@@ -132,10 +132,10 @@ async function addConnection(platform: ActivityPlatform, scopes: readonly string
 }
 
 /** Settings as the API takes them: each missing field takes its default. */
-type SettingsInput = z.input<typeof chatBotSettingsSchema>;
+type SettingsInput = z.input<typeof chatBotPatchSchema>;
 
 async function saveSettings(settings: SettingsInput, user = "owner"): Promise<Response> {
-  return call("PUT", "chat-bot", { user, body: settings });
+  return call("PATCH", "chat-bot", { user, body: settings });
 }
 
 async function on(platform: ActivityPlatform, builtins: SettingsInput["builtins"] = {}): Promise<void> {
@@ -238,7 +238,7 @@ afterEach((): void => {
   vi.restoreAllMocks();
 });
 
-describe("GET and PUT /api/chat-bot", (): void => {
+describe("GET and PATCH /api/chat-bot", (): void => {
   it("is for the owner of a page only, starts off, and keeps what the owner saves", async (): Promise<void> => {
     expect((await call("GET", "chat-bot")).status).toBe(401);
     expect((await call("GET", "chat-bot", { user: "viewer" })).status).toBe(404);
@@ -252,10 +252,24 @@ describe("GET and PUT /api/chat-bot", (): void => {
     expect(read.builtins.topic).toEqual({ enabled: true, cooldownSec: 30 });
   });
 
+  it("keeps the change of another tab: a change names only its own fields", async (): Promise<void> => {
+    expect((await saveSettings({ platforms: { twitch: true, kick: true } })).status).toBe(200);
+    // Tab A turns Twitch posting off. Tab B, with the older settings, then turns !schedule off.
+    expect((await saveSettings({ platforms: { twitch: false } })).status).toBe(200);
+    const saved = await saveSettings({ builtins: { schedule: { enabled: false } } });
+    expect(saved.status).toBe(200);
+    const read = await (await call("GET", "chat-bot", { user: "owner" })).json<ChatBotSettings>();
+    expect(read.platforms).toEqual({ twitch: false, youtube: false, kick: true });
+    expect(read.builtins.schedule).toEqual({ enabled: false, cooldownSec: 30 });
+    expect(await saved.json<ChatBotSettings>()).toEqual(read);
+  });
+
   it("refuses invalid settings and a frozen page", async (): Promise<void> => {
     expect((await saveSettings({ builtins: { poll: { enabled: true, cooldownSec: 2 } } })).status).toBe(400);
-    expect((await call("PUT", "chat-bot", { user: "owner", body: { platforms: { twitch: "yes" } } })).status).toBe(400);
-    expect((await call("PUT", "chat-bot", { user: "owner", body: { other: 1 } })).status).toBe(400);
+    expect((await call("PATCH", "chat-bot", { user: "owner", body: { platforms: { twitch: "yes" } } })).status).toBe(
+      400,
+    );
+    expect((await call("PATCH", "chat-bot", { user: "owner", body: { other: 1 } })).status).toBe(400);
     expect((await saveSettings({}, "frozen")).status).toBe(423);
   });
 });

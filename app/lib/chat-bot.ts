@@ -71,8 +71,45 @@ export type ChatBotSettings = z.infer<typeof chatBotSettingsSchema>;
 
 export const DEFAULT_CHAT_BOT: ChatBotSettings = chatBotSettingsSchema.parse({});
 
-/** The longest stored settings text. The table checks the same limit. */
-export const CHAT_BOT_SETTINGS_MAX = 4000;
+const builtinPatchSchema = z
+  .object({ enabled: z.boolean().optional(), cooldownSec: cooldownSchema.optional() })
+  .strict();
+
+/**
+ * A change of the settings, as `PATCH /api/chat-bot` takes it: only the fields that change. The server merges it
+ * with the stored settings in one statement, so a second tab with older settings cannot turn back a field that it
+ * did not change.
+ */
+export const chatBotPatchSchema = z
+  .object({
+    platforms: z
+      .object({ twitch: z.boolean().optional(), youtube: z.boolean().optional(), kick: z.boolean().optional() })
+      .strict()
+      .optional(),
+    builtins: z
+      .object({
+        topic: builtinPatchSchema.optional(),
+        poll: builtinPatchSchema.optional(),
+        schedule: builtinPatchSchema.optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+export type ChatBotPatch = z.infer<typeof chatBotPatchSchema>;
+
+/** The settings with a change applied, as the server merges them. */
+export function patchedSettings(settings: ChatBotSettings, patch: ChatBotPatch): ChatBotSettings {
+  return {
+    ...settings,
+    platforms: { ...settings.platforms, ...patch.platforms },
+    builtins: {
+      topic: { ...settings.builtins.topic, ...patch.builtins?.topic },
+      poll: { ...settings.builtins.poll, ...patch.builtins?.poll },
+      schedule: { ...settings.builtins.schedule, ...patch.builtins?.schedule },
+    },
+  };
+}
 
 /** Whether the scopes of an authorization allow posting on the platform. */
 export function postGranted(platform: ActivityPlatform, scopes: readonly string[]): boolean {

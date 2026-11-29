@@ -7,7 +7,9 @@ import {
   CHAT_BOT_COMMANDS,
   COMMAND_COOLDOWN_MAX_SEC,
   COMMAND_COOLDOWN_MIN_SEC,
+  patchedSettings,
   type ChatBotCommand,
+  type ChatBotPatch,
   type ChatBotSettings,
 } from "../../lib/chat-bot";
 import { detached } from "../../lib/detached";
@@ -46,17 +48,28 @@ export function ChatBotPanel({
   const [settings, setSettings] = useState<ChatBotSettings>(initial);
   const [saving, setSaving] = useState<boolean>(false);
   const [cooldowns, setCooldowns] = useState<Readonly<Record<ChatBotCommand, string>>>(() => cooldownTexts(initial));
+  // The loader can bring newer settings (a save in another tab, then a revalidation). The panel takes them, except
+  // while a save runs: the save answers with the settings that it stored. A wait that the owner is still typing stays.
+  const initialText: string = JSON.stringify(initial);
+  const [shown, setShown] = useState<string>(initialText);
+  if (initialText !== shown && !saving) {
+    setShown(initialText);
+    setSettings(initial);
+    setCooldowns((current) => typedCooldowns(current, settings, initial));
+  }
   const titleId: string = useId();
   const connected: ChannelView[] = channels.filter((channel: ChannelView): boolean => channel.connection !== null);
 
-  async function save(next: ChatBotSettings): Promise<void> {
+  /** Saves one change. The body names only the changed fields, so it cannot turn back a change of another tab. */
+  async function save(patch: ChatBotPatch): Promise<void> {
     const before: ChatBotSettings = settings;
-    setSettings(next);
+    setSettings(patchedSettings(settings, patch));
     setSaving(true);
     try {
-      const saved = await sendJson<ChatBotSettings>("PUT", "/api/chat-bot", next);
+      const saved = await sendJson<ChatBotSettings>("PATCH", "/api/chat-bot", patch);
       setSettings(saved);
       setCooldowns(cooldownTexts(saved));
+      setShown(JSON.stringify(saved));
       // The posting state of each card follows the new settings.
       detached(revalidator.revalidate());
     } catch (error: unknown) {
@@ -80,8 +93,7 @@ export function ChatBotPanel({
       return;
     }
     if (value === settings.builtins[command].cooldownSec) return;
-    const builtins = { ...settings.builtins, [command]: { ...settings.builtins[command], cooldownSec: value } };
-    detached(save({ ...settings, builtins }));
+    detached(save({ builtins: { [command]: { cooldownSec: value } } }));
   }
 
   return (
@@ -103,7 +115,7 @@ export function ChatBotPanel({
                   disabled={saving}
                   onChange={(event) => {
                     const on: boolean = event.currentTarget.checked;
-                    detached(save({ ...settings, platforms: { ...settings.platforms, [channel.platform]: on } }));
+                    detached(save({ platforms: { [channel.platform]: on } }));
                   }}
                 />
                 <span>{t("chatBot.post", { platform: name })}</span>
@@ -139,8 +151,7 @@ export function ChatBotPanel({
                 disabled={saving}
                 onChange={(event) => {
                   const enabled: boolean = event.currentTarget.checked;
-                  const builtins = { ...settings.builtins, [command]: { ...settings.builtins[command], enabled } };
-                  detached(save({ ...settings, builtins }));
+                  detached(save({ builtins: { [command]: { enabled } } }));
                 }}
               />
               <span>
@@ -190,5 +201,20 @@ function cooldownTexts(settings: ChatBotSettings): Record<ChatBotCommand, string
     topic: String(settings.builtins.topic.cooldownSec),
     poll: String(settings.builtins.poll.cooldownSec),
     schedule: String(settings.builtins.schedule.cooldownSec),
+  };
+}
+
+/** The wait texts for new settings. A text that the owner changed and did not save yet stays. */
+function typedCooldowns(
+  current: Readonly<Record<ChatBotCommand, string>>,
+  before: ChatBotSettings,
+  next: ChatBotSettings,
+): Record<ChatBotCommand, string> {
+  const saved: Record<ChatBotCommand, string> = cooldownTexts(before);
+  const fresh: Record<ChatBotCommand, string> = cooldownTexts(next);
+  return {
+    topic: current.topic === saved.topic ? fresh.topic : current.topic,
+    poll: current.poll === saved.poll ? fresh.poll : current.poll,
+    schedule: current.schedule === saved.schedule ? fresh.schedule : current.schedule,
   };
 }

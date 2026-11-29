@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readChatBotSettings, saveChatBotSettings } from "../chat-bot.server";
+import { patchChatBotSettings, readChatBotSettings } from "../chat-bot.server";
 import { getOwnStreamer } from "../data.server";
 import { HttpError, json, queryParams, readJson } from "../http.server";
 import { get, requireViewer, write, type ApiRoute } from "./router";
@@ -13,7 +13,7 @@ export const chatBotRoutes: ApiRoute[] = [
     if (!streamer) throw new HttpError(404, "You do not have a streamer page.");
     return json(await readChatBotSettings(env.DB, streamer.id));
   }),
-  write("PUT", /chat-bot/, async ({ request, env, viewer }) =>
-    json(await saveChatBotSettings(env, viewer.id, await readJson(request, z.unknown()))),
+  write("PATCH", /chat-bot/, async ({ request, env, viewer }) =>
+    json(await patchChatBotSettings(env, viewer.id, await readJson(request, z.unknown()))),
   ),
 ];
