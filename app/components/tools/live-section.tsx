@@ -26,7 +26,7 @@ import { overlayPoll, type OverlayScene } from "../overlay/overlay-stage";
 import { useDesignScale } from "../overlay/use-design-scale";
 import { useOverlayState } from "../overlay/use-overlay-state";
 import { PlatformIcon } from "../overlay/wasteland/glyphs";
-import { Icon } from "../ui/icon";
+import { Icon, type IconName } from "../ui/icon";
 import { IconLink } from "../ui/icon-button";
 import { LiveActivity } from "./live-activity";
 import { LiveChat } from "./live-chat";
@@ -42,39 +42,65 @@ const HEALTH_TEXT: Readonly<Record<Exclude<ChannelHealth, "unavailable">, Messag
   none: "tools.live.channel.none",
 };
 
-/** The channels and OBS in words: what the owner checks before and during a stream. */
+type ShownHealth = Exclude<ChannelHealth, "unavailable">;
+
+/** The icon of each health: never colour alone. Its tooltip and its text for screen readers hold the words. */
+const HEALTH_ICONS: Readonly<Record<ShownHealth, IconName>> = {
+  healthy: "success",
+  attention: "rejected",
+  none: "minus",
+};
+
+/** The state of a channel or of OBS as an icon, as on the cards of the Channels section. */
+function HealthIcon({ health, text }: Readonly<{ health: ShownHealth; text: string }>): ReactNode {
+  return (
+    <span className="ch-state" data-state={health} title={text}>
+      <Icon name={HEALTH_ICONS[health]} size={18} />
+      <span className="sr-only">{text}</span>
+    </span>
+  );
+}
+
+/** The channels and OBS in one line: what the owner checks before and during a stream. */
 function LiveStatus({
   channels,
   sources,
   now,
 }: Readonly<{ channels: readonly ChannelView[]; sources: OverlaySources | null; now: number }>): ReactNode {
   return (
-    <LivePart name="status" title={t("tools.live.status")}>
+    <LivePart
+      name="status"
+      title={t("tools.live.status")}
+      action={
+        <a className="text-link" href={toolsPath("channels")}>
+          {t("tools.live.openChannels")}
+        </a>
+      }
+    >
       <ul className="tl-status" data-live-channels>
         {channels.map((channel: ChannelView) => {
           const health: ChannelHealth = channelHealth(channel);
           if (health === "unavailable") return null;
+          const name: string = PLATFORM_NAMES[channel.platform];
           const problem: string | null = channelProblem(channel);
+          const text: string = t(HEALTH_TEXT[health], { platform: name }) + (problem ? ` ${problem}` : "");
           return (
             <li key={channel.platform} data-live-channel={channel.platform} data-health={health}>
               <PlatformIcon className="tl-chat-icon" platform={channel.platform} label="" />
-              <span>
-                {t(HEALTH_TEXT[health], { platform: PLATFORM_NAMES[channel.platform] })}
-                {problem && <span className="muted"> {problem}</span>}
-              </span>
+              <span aria-hidden="true">{name}</span>
+              <HealthIcon health={health} text={text} />
             </li>
           );
         })}
         <li data-live-obs={sources?.count ?? ""}>
           <Icon name="overlay" size={16} />
-          <span>{sources ? sourcesText(sources, now) : t("tools.live.obsUnknown")}</span>
+          <span aria-hidden="true">OBS</span>
+          <HealthIcon
+            health={sources !== null && sources.count > 0 ? "healthy" : "none"}
+            text={sources ? sourcesText(sources, now) : t("tools.live.obsUnknown")}
+          />
         </li>
       </ul>
-      <p className="tl-note">
-        <a className="text-link" href={toolsPath("channels")}>
-          {t("tools.live.openChannels")}
-        </a>
-      </p>
     </LivePart>
   );
 }
@@ -167,6 +193,7 @@ export function LiveSection({
   live,
   scene,
   channels,
+  topicTitles = {},
   sources = null,
   connected = true,
   reconnect,
@@ -179,6 +206,8 @@ export function LiveSection({
   live?: OverlayPublic | null;
   scene: Omit<OverlayScene, "overlay">;
   channels: readonly ChannelView[];
+  // The topic titles in the language of the owner, by topic id. A topic without a key shows its own title.
+  topicTitles?: Readonly<Record<string, string>>;
   // Server time minus the time of this device: the chat of the preview counts its times from server times.
   serverOffset?: number;
   // The connected OBS sources, from the live room. Null while the room did not tell.
@@ -200,8 +229,8 @@ export function LiveSection({
     <>
       <ConnectionNote connected={connected} reconnect={reconnect} />
       <div className="tl-live" data-live-section>
+        <LiveStatus channels={channels} sources={sources} now={scene.now} />
         <div className="tl-col">
-          <LiveStatus channels={channels} sources={sources} now={scene.now} />
           <LivePreview
             scene={view}
             layers={state.layers}
@@ -210,7 +239,7 @@ export function LiveSection({
             serverOffset={serverOffset}
           />
           <LivePoll scene={view} state={state} busy={busy} run={run} />
-          <LiveTopics scene={view} state={state} busy={busy} run={run} />
+          <LiveTopics scene={view} state={state} busy={busy} run={run} titles={topicTitles} />
           <LiveMessage key={`${state.message}:${state.messageStyle}`} state={state} busy={busy} send={send} />
         </div>
         <div className="tl-col tl-col-chat">

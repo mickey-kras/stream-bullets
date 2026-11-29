@@ -14,6 +14,8 @@ import { hasDockKey } from "../server/dock-key.server";
 import { overlayKeyOutputs } from "../server/overlay-key.server";
 import { getLayouts } from "../server/overlay-layouts.server";
 import { getOverlayData, getOverlayState } from "../server/overlay.server";
+import { translatedTitles } from "../server/entry-translation.server";
+import { requestLocale } from "../i18n/resolve";
 import { useLivePolls, useLiveRevalidation, useServerTime } from "../components/live";
 import { resultMessage } from "../components/channels/channel-panel";
 import { ChannelsStep, useChannelNews } from "../components/channels/channels-step";
@@ -60,6 +62,13 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
   for (const snapshot of snapshots)
     for (const poll of snapshot.polls) if (!polls.some((item) => item.id === poll.id)) polls.push(poll);
   const origin: string = app.env.APP_ORIGIN;
+  // Live lists the topics in the language of the owner. The overlay and its preview show them as viewers wrote them.
+  const topicTitles: Record<string, string> = await translatedTitles(
+    app.env,
+    data.topics.map((item): string => item.id),
+    requestLocale(request, viewer.locale),
+    viewer.keepOriginal,
+  );
   return {
     handle: streamer.handle,
     name: streamer.name,
@@ -81,6 +90,7 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
     signInProvider: await signInProvider(app.env, viewer.id),
     state,
     data,
+    topicTitles,
     initial: { ...snapshots[0], polls } satisfies LiveSnapshot,
   };
 });
@@ -157,6 +167,7 @@ export default function ToolsPage(): ReactNode {
             <LiveSection
               {...room}
               channels={channels}
+              topicTitles={loaded.topicTitles}
               serverOffset={serverOffset}
               chatFull={search.get("chat") === "full"}
               onChatFull={showChat}

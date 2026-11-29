@@ -57,6 +57,9 @@ The **Live** section has the controls for a stream on one page. It has these par
 - **Chat**
 - **Activity**
 
+Each part is a panel. **Channels and OBS** is one line above the two columns.
+On a wide screen, **Chat** and **Activity** are in the right column, beside the other parts.
+
 Each control saves with `POST /api/overlay`, or with the API of the poll for **Close voting**.
 The live room sends each change to OBS and to the other tabs of the owner at once. OBS does not load the page again.
 After a reconnect, the section shows the state of the server.
@@ -67,9 +70,16 @@ For a layer without a place, the part shows a note and a link to the **Overlay**
 
 ### Channels and OBS
 
-The part gives the health of each channel in words: connected, needs attention, or not connected.
-For a channel that needs attention, it also gives the problem.
-One line gives the number of OBS sources that use the overlay link, or the time when the last source went away.
+The part is one line. It shows the name of each channel and of OBS with a state icon, as the cards of the
+**Channels** section do. The words are in the tooltip of the icon and in the text for screen readers:
+
+| Icon | Channel | OBS |
+| --- | --- | --- |
+| `success` | Connected. | At least one OBS source uses the overlay link. |
+| `rejected` | Needs attention. The words also give the problem. | Not used. |
+| `minus` | Not connected. | No source, with the time when the last source went away. |
+
+The link to the **Channels** section is at the end of the line.
 
 ### What OBS shows
 
@@ -121,6 +131,11 @@ It then shows the next open poll of the owner. If no poll is open, it shows the 
 ### Topics from your viewers
 
 The part lists the six newest topics. If the topic layer shows an older topic, that topic is the first in the list.
+The link to the topic board is beside the title of the part.
+
+A title shows in the language of the owner, from the stored translation of the topic, as on the topic board.
+A topic in a language that the owner reads, or without a stored translation, shows the title of its author.
+The topic layer on stream and the preview show the title of the author.
 **Feature on stream** shows a topic in the topic layer and turns the layer on.
 `Take off air` turns the topic layer off. The topic stays on the page.
 
@@ -153,7 +168,8 @@ See [Support events](#support-events).
 - A paused list keeps its place and shows the number of new messages.
   It keeps each message that it shows, and at most 500 new messages.
 - **Jump to latest** shows the new messages and follows the newest message again.
-- A button for each platform shows or hides the messages of that platform.
+- A toggle for each platform shows or hides the messages of that platform. Each toggle has the icon of its platform.
+  A toggle that shows its platform has a solid gold border. A toggle that hides it has a dashed border and muted text.
 
 The pause and the platform buttons apply to this browser only. They do not change what OBS shows.
 
