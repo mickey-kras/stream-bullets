@@ -31401,7 +31401,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L100",
+      "source_location": "L102",
       "target": "app_components_tools_live_part_notongrid",
       "weight": 1.0
     },
@@ -31473,7 +31473,19 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L91",
+      "source_location": "L70",
+      "target": "app_i18n_index_tn",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_livetopics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L93",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -81465,7 +81477,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L416",
+      "source_location": "L417",
       "target": "tests_tools_live_ui_test_view",
       "weight": 1.0
     },
@@ -81477,7 +81489,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L438",
+      "source_location": "L439",
       "target": "tests_tools_live_ui_test_model",
       "weight": 1.0
     },
@@ -81489,7 +81501,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L454",
+      "source_location": "L455",
       "target": "tests_tools_live_ui_test_sceneof",
       "weight": 1.0
     },
@@ -81501,7 +81513,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L500",
+      "source_location": "L501",
       "target": "tests_tools_live_ui_test_supportrow",
       "weight": 1.0
     },
@@ -81513,7 +81525,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L622",
+      "source_location": "L623",
       "target": "tests_tools_live_ui_test_section",
       "weight": 1.0
     },
@@ -81561,7 +81573,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L615",
+      "source_location": "L616",
       "target": "tests_tools_live_ui_test_stateof",
       "weight": 1.0
     },
@@ -81573,7 +81585,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L617",
+      "source_location": "L618",
       "target": "tests_tools_live_ui_test_sceneof",
       "weight": 1.0
     },
@@ -81585,7 +81597,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_view",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L403",
+      "source_location": "L404",
       "target": "tests_tools_live_ui_test_model",
       "weight": 1.0
     },
@@ -110000,6 +110012,18 @@
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L2",
       "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L2",
+      "target": "app_i18n_index_tn",
       "weight": 1.0
     },
     {
@@ -273303,7 +273327,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L151",
+      "source_location": "L152",
       "target": "docs_streamer_tools_message_banner",
       "weight": 1.0
     },
@@ -273314,7 +273338,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L159",
+      "source_location": "L160",
       "target": "docs_streamer_tools_chat",
       "weight": 1.0
     },
@@ -273325,7 +273349,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L190",
+      "source_location": "L191",
       "target": "docs_streamer_tools_support_events",
       "weight": 1.0
     },
@@ -273336,7 +273360,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L213",
+      "source_location": "L214",
       "target": "docs_streamer_tools_full_screen_chat",
       "weight": 1.0
     },
@@ -273347,7 +273371,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L248",
+      "source_location": "L249",
       "target": "docs_streamer_tools_activity",
       "weight": 1.0
     },
@@ -273391,7 +273415,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_obs_dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L346",
+      "source_location": "L347",
       "target": "docs_streamer_tools_dock_link",
       "weight": 1.0
     },
@@ -273402,7 +273426,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_obs_dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L357",
+      "source_location": "L358",
       "target": "docs_streamer_tools_what_the_dock_key_allows",
       "weight": 1.0
     },
@@ -273424,7 +273448,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L303",
+      "source_location": "L304",
       "target": "docs_streamer_tools_overlay",
       "weight": 1.0
     },
@@ -273435,7 +273459,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L325",
+      "source_location": "L326",
       "target": "docs_streamer_tools_obs_dock",
       "weight": 1.0
     },
@@ -286910,7 +286934,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L384",
+      "source_location": "L385",
       "target": "tests_tools_live_ui_test_model",
       "weight": 1.0
     },
@@ -286932,7 +286956,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L400",
+      "source_location": "L401",
       "target": "tests_tools_live_ui_test_view",
       "weight": 1.0
     },
@@ -286954,7 +286978,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L484",
+      "source_location": "L485",
       "target": "tests_tools_live_ui_test_supportrow",
       "weight": 1.0
     },
@@ -286976,7 +287000,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L614",
+      "source_location": "L615",
       "target": "tests_tools_live_ui_test_section",
       "weight": 1.0
     },
@@ -293839,7 +293863,7 @@
       "relation": "references",
       "source": "docs_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L298",
+      "source_location": "L299",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -293850,7 +293874,7 @@
       "relation": "references",
       "source": "docs_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L377",
+      "source_location": "L378",
       "target": "docs_live_room_capacity",
       "weight": 1.0
     },
@@ -296142,7 +296166,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L292",
+      "source_location": "L293",
       "target": "app_components_tools_live_message_livemessage",
       "weight": 1.0
     },
@@ -296154,7 +296178,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L474",
+      "source_location": "L475",
       "target": "app_components_tools_live_chat_livechat",
       "weight": 1.0
     },
@@ -296166,7 +296190,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L556",
+      "source_location": "L557",
       "target": "app_components_tools_live_chat_fullchatview",
       "weight": 1.0
     },
@@ -296190,7 +296214,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L274",
+      "source_location": "L275",
       "target": "app_components_tools_live_message_livemessage",
       "weight": 1.0
     },
@@ -296202,7 +296226,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L339",
+      "source_location": "L340",
       "target": "app_components_tools_live_chat_livechat",
       "weight": 1.0
     },
@@ -296226,7 +296250,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L617",
+      "source_location": "L618",
       "target": "app_components_tools_live_section_livesection",
       "weight": 1.0
     },
@@ -296238,7 +296262,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_view",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L402",
+      "source_location": "L403",
       "target": "app_components_tools_live_chat_fullchatview",
       "weight": 1.0
     },
@@ -299442,7 +299466,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L292",
+      "source_location": "L293",
       "target": "tests_tools_live_ui_test_send",
       "weight": 1.0
     },
@@ -299466,7 +299490,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L274",
+      "source_location": "L275",
       "target": "tests_tools_live_ui_test_send",
       "weight": 1.0
     },
@@ -299490,7 +299514,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L617",
+      "source_location": "L618",
       "target": "tests_channels_test_channels",
       "weight": 1.0
     },
@@ -354205,7 +354229,7 @@
       "label": "model()",
       "norm_label": "model()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L384"
+      "source_location": "L385"
     },
     {
       "_callable": true,
@@ -354271,7 +354295,7 @@
       "label": "section()",
       "norm_label": "section()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L614"
+      "source_location": "L615"
     },
     {
       "_callable": true,
@@ -354304,7 +354328,7 @@
       "label": "supportRow()",
       "norm_label": "supportrow()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L484"
+      "source_location": "L485"
     },
     {
       "_callable": true,
@@ -354326,7 +354350,7 @@
       "label": "view()",
       "norm_label": "view()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L400"
+      "source_location": "L401"
     },
     {
       "_callable": true,
@@ -378644,7 +378668,7 @@
       "node_kind": "heading",
       "norm_label": "activity",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L248"
+      "source_location": "L249"
     },
     {
       "_origin": "ast",
@@ -378666,7 +378690,7 @@
       "node_kind": "heading",
       "norm_label": "chat",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L159"
+      "source_location": "L160"
     },
     {
       "_origin": "ast",
@@ -378677,7 +378701,7 @@
       "node_kind": "heading",
       "norm_label": "dock link",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L346"
+      "source_location": "L347"
     },
     {
       "_origin": "ast",
@@ -378688,7 +378712,7 @@
       "node_kind": "heading",
       "norm_label": "full-screen chat",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L213"
+      "source_location": "L214"
     },
     {
       "_origin": "ast",
@@ -378710,7 +378734,7 @@
       "node_kind": "heading",
       "norm_label": "message banner",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L151"
+      "source_location": "L152"
     },
     {
       "_origin": "ast",
@@ -378721,7 +378745,7 @@
       "node_kind": "heading",
       "norm_label": "obs dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L325"
+      "source_location": "L326"
     },
     {
       "_origin": "ast",
@@ -378732,7 +378756,7 @@
       "node_kind": "heading",
       "norm_label": "overlay",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L303"
+      "source_location": "L304"
     },
     {
       "_origin": "ast",
@@ -378765,7 +378789,7 @@
       "node_kind": "heading",
       "norm_label": "support events",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L190"
+      "source_location": "L191"
     },
     {
       "_origin": "ast",
@@ -378809,7 +378833,7 @@
       "node_kind": "heading",
       "norm_label": "what the dock key allows",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L357"
+      "source_location": "L358"
     },
     {
       "_origin": "ast",

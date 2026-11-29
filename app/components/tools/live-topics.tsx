@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { t } from "../../i18n";
+import { t, tn } from "../../i18n";
 import { onAnyOutput, type OverlayLayers } from "../../lib/overlay-layers";
 import { paths } from "../../lib/shell";
 import type { OverlayData, OverlayState } from "../../types";
@@ -66,7 +66,9 @@ export function LiveTopics({
               <li key={topic.id} className="tl-row" data-live-topic={topic.id} data-on-air={featured || undefined}>
                 <div className="tl-row-text">
                   <span className="tl-title">{title}</span>
-                  <span className="muted">{t("tools.live.topics.by", { author: topic.author })}</span>
+                  <span className="muted">
+                    {t("tools.live.topics.by", { author: topic.author })} · {tn("entry.likes", topic.likes)}
+                  </span>
                 </div>
                 {featured && (
                   <span className="tl-state" data-on-air>

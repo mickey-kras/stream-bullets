@@ -223,7 +223,7 @@ describe("viewer topics", (): void => {
     const html: string = part(stateOf(layers));
     expect(html).toContain('aria-label="Feature on stream: Topic 1"');
     expect(html).toContain('aria-label="Take off air: Topic 2"');
-    expect(html).toContain("From Viewer 2");
+    expect(html).toContain("From Viewer 2 · 0 likes");
     expect(html.match(/data-live-topic=/g)).toHaveLength(LIVE_TOPICS);
     expect(html).toContain('href="/@host?view=topics"');
     // A topic layer that is off shows no topic, so no topic is on air.
@@ -232,7 +232,8 @@ describe("viewer topics", (): void => {
   });
 
   it("shows a topic in the language of the owner, and links the topic board beside the title", (): void => {
-    const html: string = part(stateOf(onGrid), topics, { t1: "Translated 1" });
+    const html: string = part(stateOf(onGrid), [{ ...topics[0], likes: 1 }, topics[1]], { t1: "Translated 1" });
+    expect(html).toContain("From Viewer 1 · 1 like<");
     expect(html).toContain('<span class="tl-title">Translated 1</span>');
     expect(html).toContain('aria-label="Feature on stream: Translated 1"');
     expect(html).not.toContain(">Topic 1<");

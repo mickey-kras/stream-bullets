@@ -131,6 +131,7 @@ It then shows the next open poll of the owner. If no poll is open, it shows the 
 ### Topics from your viewers
 
 The part lists the six newest topics. If the topic layer shows an older topic, that topic is the first in the list.
+Each row shows the author and the number of likes of the topic.
 The link to the topic board is beside the title of the part.
 
 A title shows in the language of the owner, from the stored translation of the topic, as on the topic board.
