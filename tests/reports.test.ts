@@ -366,6 +366,21 @@ describe("reviewing reports", (): void => {
     await expect(resolveReport(failing, "admin", { id, action: "remove" })).rejects.toThrow("D1 unavailable");
     expect(await statuses(topic)).toEqual(["open"]);
   });
+
+  it("keeps the content and the open report when the audit row fails", async (): Promise<void> => {
+    const topic = await seedEntry();
+    const { id } = await report("reporter", { targetKind: "entry", targetId: topic });
+    await env.DB.prepare(
+      "CREATE TRIGGER audit_down BEFORE INSERT ON moderation_actions BEGIN SELECT RAISE(ABORT, 'audit down'); END",
+    ).run();
+    try {
+      await expect(resolveReport(env, "admin", { id, action: "remove" })).rejects.toThrow("audit down");
+    } finally {
+      await env.DB.prepare("DROP TRIGGER audit_down").run();
+    }
+    expect(await env.DB.prepare("SELECT id FROM entries WHERE id=?").bind(topic).first()).not.toBeNull();
+    expect(await statuses(topic)).toEqual(["open"]);
+  });
 });
 
 describe("moderation rights", (): void => {
@@ -421,7 +436,7 @@ describe("moderation rights", (): void => {
       },
     ]);
     // Admin routes check step-up and log their own action.
-    await deleteEntry(env, "admin", streamer.id, topic, "checked");
+    await deleteEntry(env, "admin", streamer.id, topic, { audit: null, after: [] });
     expect(await env.DB.prepare("SELECT count(*) AS n FROM entries").first("n")).toBe(0);
     expect(await auditRows()).toHaveLength(3);
   });
@@ -485,18 +500,18 @@ describe("moderation rights", (): void => {
         status: 403,
         message: "Only the author or streamer can remove this item.",
       });
-      await expect(deleteEntry(env, user, streamer.id, topic, "checked")).rejects.toMatchObject({ status: 403 });
+      await expect(deleteEntry(env, user, streamer.id, topic, { audit: null, after: [] })).rejects.toMatchObject({ status: 403 });
       await expect(mutateComment(env, user, { action: "delete", id: comment }, gate)).rejects.toMatchObject({
         status: 403,
         message: "Only the author or streamer can remove this comment.",
       });
-      await expect(deleteComment(env, user, comment, "checked")).rejects.toMatchObject({ status: 403 });
+      await expect(deleteComment(env, user, comment, { audit: null, after: [] })).rejects.toMatchObject({ status: 403 });
     }
     await expect(
       mutateEntry({ ...env, ADMIN_EMAILS: undefined }, "admin", streamer.id, { action: "delete", id: topic }, gate),
     ).rejects.toMatchObject({ status: 403 });
     expect(gate).not.toHaveBeenCalled();
-    await expect(deleteComment(env, "admin", crypto.randomUUID(), "checked")).rejects.toMatchObject({ status: 404 });
+    await expect(deleteComment(env, "admin", crypto.randomUUID(), { audit: null, after: [] })).rejects.toMatchObject({ status: 404 });
     await mutateComment(env, "owner", { action: "delete", id: comment });
     await deleteEntry(env, "author", streamer.id, topic);
     expect(await env.DB.prepare("SELECT count(*) AS n FROM entries").first("n")).toBe(0);

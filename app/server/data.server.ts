@@ -316,6 +316,24 @@ function handleChange(current: typeof streamers.$inferSelect, handle: string | u
   return now;
 }
 
+// A handle change writes its time only over the time it read, so a parallel change cannot skip the cooldown.
+// Other edits leave the column alone and never write back a stale value.
+function handleUpdate(
+  current: typeof streamers.$inferSelect,
+  handle: string | undefined,
+  now: number,
+): { set: { handleChangedAt?: number | null }; guard: SQL | undefined } {
+  const changedAt = handleChange(current, handle, now);
+  if (changedAt === current.handleChangedAt) return { set: {}, guard: undefined };
+  const guard =
+    current.handleChangedAt === null
+      ? sql`${streamers.handleChangedAt} IS NULL`
+      : eq(streamers.handleChangedAt, current.handleChangedAt);
+  return { set: { handleChangedAt: changedAt }, guard };
+}
+
+const HANDLE_RACE = "Your page changed while saving. Refresh and try again.";
+
 async function ownerAvatarPreset(env: AppEnv, userId: string): Promise<number | null> {
   const [row] = await drizzle(env.DB)
     .select({ preset: user.avatarPreset })
@@ -341,21 +359,45 @@ export async function saveStreamer(env: AppEnv, userId: string, input: StreamerI
   else if (!(await canCreateStreamer(env, userId)))
     throw new HttpError(403, "Streamer profiles need approval. Join the streamer waitlist first.");
   const avatar = publicAvatar(userId, account.image);
-  const handleChangedAt = current ? handleChange(current, value.handle, Date.now()) : null;
+  const handle = current ? handleUpdate(current, value.handle, Date.now()) : { set: {}, guard: undefined };
   try {
     const [row] = await drizzle(env.DB)
       .insert(streamers)
       .values({ id: crypto.randomUUID(), ownerId: userId, ...value, avatar })
       .onConflictDoUpdate({
         target: streamers.ownerId,
-        set: { ...value, avatar, handleChangedAt },
+        set: { ...value, avatar, ...handle.set },
+        setWhere: handle.guard,
       })
       .returning();
-    if (!row) throw new Error("Streamer profile was not saved.");
+    if (!row) throw new HttpError(409, HANDLE_RACE);
     return streamerValue({ ...row, ownerAvatarPreset: await ownerAvatarPreset(env, userId) }, true);
   } catch (error: unknown) {
     return handleConflict(error);
   }
+}
+
+// Writes an edit of the page. A lost handle race is a 409. `logoMode: "logo"` alone keeps the stored logo: nothing
+// to write.
+async function writeStreamerEdit(
+  env: AppEnv,
+  current: typeof streamers.$inferSelect,
+  set: Partial<typeof streamers.$inferInsert>,
+  guard: SQL | undefined,
+): Promise<typeof streamers.$inferSelect> {
+  if (Object.keys(set).length === 0) return current;
+  let row: typeof streamers.$inferSelect | undefined;
+  try {
+    [row] = await drizzle(env.DB)
+      .update(streamers)
+      .set(set)
+      .where(and(eq(streamers.id, current.id), guard))
+      .returning();
+  } catch (error: unknown) {
+    handleConflict(error);
+  }
+  if (!row) throw guard ? new HttpError(409, HANDLE_RACE) : new HttpError(404, "Create your streamer page first.");
+  return row;
 }
 
 // Patch supplied fields only. `logoMode: "profile"` drops the logo; `"logo"` requires an upload.
@@ -367,19 +409,13 @@ export async function updateStreamer(env: AppEnv, userId: string, input: Streame
   await consumeMutationQuota(env, userId);
   if (value.logoMode === "logo" && !current.logo) throw new HttpError(400, "Upload a logo first.");
   const previousLogo = value.logoMode === "profile" && current.logo ? await imageStorageKey(env, userId, "logo") : null;
-  const handleChangedAt = handleChange(current, value.handle, Date.now());
-  const set: Partial<typeof streamers.$inferInsert> = { handleChangedAt };
+  const handle = handleUpdate(current, value.handle, Date.now());
+  const set: Partial<typeof streamers.$inferInsert> = { ...handle.set };
   if (value.name !== undefined) set.name = value.name;
   if (value.about !== undefined) set.about = value.about;
   if (value.handle !== undefined) set.handle = value.handle;
   if (value.logoMode === "profile") set.logo = null;
-  let row: typeof streamers.$inferSelect | undefined;
-  try {
-    [row] = await drizzle(env.DB).update(streamers).set(set).where(eq(streamers.id, current.id)).returning();
-  } catch (error: unknown) {
-    handleConflict(error);
-  }
-  if (!row) throw new HttpError(404, "Create your streamer page first.");
+  const row = await writeStreamerEdit(env, current, set, handle.guard);
   if (previousLogo) await env.IMAGES.delete([...new Set([previousLogo, `logo/${userId}`])]);
   return streamerValue({ ...row, ownerAvatarPreset: await ownerAvatarPreset(env, userId) }, true);
 }
@@ -704,9 +740,16 @@ async function entryPermission(env: AppEnv, id: string, streamerId: string): Pro
   return row;
 }
 
-// Admin removal requires a gate: callback runs `requireAdminSession` and batches an audit row; `"checked"`
-// means the caller already checked/audits; absent means refuse.
-export type AdminRemovalGate = StepUpGate | "checked";
+// Admin removal requires a gate: callback runs `requireAdminSession` and batches an audit row; a CheckedRemoval
+// means the caller already checked admin rights; absent means refuse.
+export type AdminRemovalGate = StepUpGate | CheckedRemoval;
+
+// The caller checked admin rights. Its audit row (written only when the removal changed a row) and its other
+// statements go into the batch of the removal, so a failure leaves no removal without its audit or report state.
+export interface CheckedRemoval {
+  audit: AuditEntry | null;
+  after: D1PreparedStatement[];
+}
 
 // Runs the admin step-up check and says how the request met the policy, for the audit row.
 export type StepUpGate = () => Promise<{ stepUp: string }>;
@@ -722,13 +765,18 @@ export async function adminRemoval(
   owners: { authorId: string; ownerId: string; denied: string },
   gate: AdminRemovalGate | undefined,
   audit: RemovalAudit,
-): Promise<{ admin: boolean; audit: D1PreparedStatement | null }> {
-  if (owners.authorId === viewerId || owners.ownerId === viewerId) return { admin: false, audit: null };
+): Promise<{ admin: boolean; audit: D1PreparedStatement | null; after: D1PreparedStatement[] }> {
+  if (owners.authorId === viewerId || owners.ownerId === viewerId) return { admin: false, audit: null, after: [] };
   if (!gate || !(await isAdmin(env, viewerId))) throw new HttpError(403, owners.denied);
-  if (gate === "checked") return { admin: true, audit: null };
+  if (typeof gate === "object")
+    return {
+      admin: true,
+      audit: gate.audit ? auditStatement(env, gate.audit, { afterChange: true }) : null,
+      after: gate.after,
+    };
   const { stepUp } = await gate();
   const entry = { ...audit, actorId: viewerId, metadata: { ...audit.metadata, stepUp } };
-  return { admin: true, audit: auditStatement(env, entry, { afterChange: true }) };
+  return { admin: true, audit: auditStatement(env, entry, { afterChange: true }), after: [] };
 }
 
 async function removeEntry(
@@ -736,7 +784,7 @@ async function removeEntry(
   viewerId: string,
   permission: PermissionRow,
   gate: AdminRemovalGate | undefined,
-): Promise<void> {
+): Promise<D1Result[]> {
   const removal = await adminRemoval(
     env,
     viewerId,
@@ -765,7 +813,8 @@ async function removeEntry(
     if (idea?.is_official === 1 && idea.status !== null && idea.status !== NEW_IDEA_STATUS)
       throw new HttpError(403, "You can delete your idea only while it is under review.", "idea_not_under_review");
   }
-  const [removed] = await env.DB.batch([
+  const audited = removal.audit ? [removal.audit] : [];
+  const results = await env.DB.batch([
     env.DB.prepare(`DELETE FROM entries WHERE id=? AND streamer_id=?
     AND (?=1 OR author_id=? OR EXISTS(SELECT 1 FROM streamers s WHERE s.id=entries.streamer_id AND s.owner_id=?))`).bind(
       permission.id,
@@ -774,21 +823,24 @@ async function removeEntry(
       viewerId,
       viewerId,
     ),
-    ...(removal.audit ? [removal.audit] : []),
+    ...audited,
+    ...removal.after,
     env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(permission.streamer_id),
   ]);
-  if (removed.meta.changes === 0) throw new HttpError(404, "Topic or poll not found.");
+  if (results[0].meta.changes === 0) throw new HttpError(404, "Topic or poll not found.");
+  return results.slice(1 + audited.length, 1 + audited.length + removal.after.length);
 }
 
-// Removes a topic or poll with the same rules as a delete action, without consuming the caller's quota.
+// Removes a topic or poll with the same rules as a delete action, without consuming the caller's quota. Returns
+// the results of the statements in `CheckedRemoval.after`.
 export async function deleteEntry(
   env: AppEnv,
   viewerId: string,
   streamerId: string,
   id: string,
   gate?: AdminRemovalGate,
-): Promise<void> {
-  await removeEntry(env, viewerId, await entryPermission(env, id, streamerId), gate);
+): Promise<D1Result[]> {
+  return removeEntry(env, viewerId, await entryPermission(env, id, streamerId), gate);
 }
 
 // The status of a new poll. A viewer poll follows the topic rule: the official page holds it under review. Other

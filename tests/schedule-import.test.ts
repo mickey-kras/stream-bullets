@@ -790,6 +790,18 @@ describe("pictures and categories", (): void => {
     expect(requests.map((call) => call.url.searchParams.getAll("id"))).toEqual([["509658"]]);
   });
 
+  it("keeps the Twitch cover when the deployment cannot store a YouTube thumbnail", async (): Promise<void> => {
+    fake.twitchSchedule = [schedule([segment("s1", "Show", now + 2 * day)])];
+    fake.twitchGames = games;
+    fake.upcoming = [
+      broadcast("vid-1", "Show (part 5)", now + 2 * day, "public", undefined, { maxres: { url: thumbnail } }),
+    ];
+    await importPageSchedule(env, page, now);
+    const [shared] = await listEvents({ ...env, IMAGE_TRANSFORM: undefined }, page, now - 30 * day, now + 60 * day, now);
+    const cover = `/images/stream/${shared.id}/twitch`;
+    expect(shared.image).toEqual({ url: cover, small: cover, kind: "cover" });
+  });
+
   it("reads the schedule without covers when Get Games fails, and drops a thumbnail from another host", async (): Promise<void> => {
     fake.twitchSchedule = [schedule([segment("s1", "Show", now + 2 * day)])];
     fake.twitchGames = 500;

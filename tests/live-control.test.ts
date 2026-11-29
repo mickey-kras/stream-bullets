@@ -702,6 +702,29 @@ describe("Mash Battle owner controls", (): void => {
     });
     expect((await phase(id)).phase).toBe("setup");
   });
+
+  it("keeps a battle that started again while a stale restart waited", async (): Promise<void> => {
+    const { id } = await body<{ id: string }>(await create());
+    expect((await act(id, "start", { countdown: false })).status).toBe(200);
+    clock += 31_000;
+    const stale: AppEnv = {
+      ...env,
+      DB: {
+        prepare: (sql: string) => env.DB.prepare(sql),
+        batch: async (statements: D1PreparedStatement[]): Promise<D1Result[]> => {
+          // A parallel restart and start win the race after this restart read the ended battle.
+          await env.DB.prepare("UPDATE entry_mash SET phase='live', starts_at=?, ends_at=? WHERE entry_id=?")
+            .bind(clock, clock + 30_000, id)
+            .run();
+          return env.DB.batch(statements);
+        },
+      } as unknown as D1Database,
+    };
+    await expect(runMashAction(stale, "owner", id, "restart", { countdown: false })).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(await phase(id)).toEqual({ phase: "live", starts_at: clock, ends_at: clock + 30_000 });
+  });
 });
 
 describe("overlay control", (): void => {

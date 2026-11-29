@@ -284,9 +284,9 @@ async function removeComment(
   id: string,
   comment: CommentPermission,
   gate: AdminRemovalGate | undefined,
-): Promise<void> {
+): Promise<D1Result[]> {
   // The audit target kinds stop at `entry`, so a comment removal is logged on its topic or poll.
-  const { admin, audit } = await adminRemoval(
+  const { admin, audit, after } = await adminRemoval(
     env,
     viewerId,
     {
@@ -343,24 +343,27 @@ async function removeComment(
     env.DB.prepare(
       "DELETE FROM comment_translations WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
     ).bind(id, id),
+    ...after,
     env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(comment.streamer_id),
   ];
   const result = await env.DB.batch(statements);
   const placeholder = result[0].meta.changes;
   const deleted = result[2 + audited.length].meta.changes;
   if (placeholder === 0 && deleted === 0) throw new HttpError(404, "Comment not found.");
+  return result.slice(-1 - after.length, -1);
 }
 
-// Removes a comment with the same rules as a delete action. Returns the streamer page it belonged to.
+// Removes a comment with the same rules as a delete action. Returns the streamer page it belonged to and the
+// results of the statements in `CheckedRemoval.after`.
 export async function deleteComment(
   env: AppEnv,
   viewerId: string,
   id: string,
   gate?: AdminRemovalGate,
-): Promise<{ streamerId: string }> {
+): Promise<{ streamerId: string; after: D1Result[] }> {
   const comment = await commentPermission(env, id);
-  await removeComment(env, viewerId, id, comment, gate);
-  return { streamerId: comment.streamer_id };
+  const after = await removeComment(env, viewerId, id, comment, gate);
+  return { streamerId: comment.streamer_id, after };
 }
 
 export async function mutateComment(

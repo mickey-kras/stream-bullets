@@ -77,11 +77,17 @@ interface SourceRow {
   image_url: string | null;
 }
 
-function addSource(info: SourceInfo, link: SourceRow, primary: StreamPlatform | undefined): void {
+function addSource(
+  info: SourceInfo,
+  link: SourceRow,
+  primary: StreamPlatform | undefined,
+  thumbnails: boolean,
+): void {
   if (link.platform !== primary) info.alsoOn.push({ platform: link.platform, url: link.url });
-  const image: string | null = link.image_url
-    ? `/images/stream/${encodeURIComponent(link.event_id)}/${link.platform}`
-    : null;
+  // Without the Images binding no YouTube thumbnail is stored (storeOne), so it must not replace a Twitch cover.
+  const stored: boolean = link.platform === "twitch" || thumbnails;
+  const image: string | null =
+    link.image_url && stored ? `/images/stream/${encodeURIComponent(link.event_id)}/${link.platform}` : null;
   if (link.platform === "twitch" && link.category) info.category = { name: link.category, cover: image };
   // A YouTube thumbnail wins over a Twitch cover: it shows this stream, the cover only its category.
   if (image && (link.platform === "youtube" || !info.image)) {
@@ -104,7 +110,7 @@ async function sourcesFor(env: AppEnv, rows: EventRow[]): Promise<Map<string, So
   );
   for (const link of results) {
     const info = map.get(link.event_id);
-    if (info) addSource(info, link, platforms.get(link.event_id));
+    if (info) addSource(info, link, platforms.get(link.event_id), Boolean(env.IMAGE_TRANSFORM));
   }
   return map;
 }

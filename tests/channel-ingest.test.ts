@@ -357,6 +357,9 @@ describe("ChannelIngest requests", (): void => {
     expect(rest[0]).toMatchObject({ type: "alerts", muted: false, current: null, waiting: 0, goal: null });
     for (let index = 1; index < MAX_SOCKETS; index++) await listen();
     expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(429);
+    // The runtime still lists a closing socket; it holds no seat.
+    state().getWebSockets("activity")[1].close(1000, "Gone");
+    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(101);
   });
 
   it("serves the two outputs from one ingestion: a second output makes no provider call", async (): Promise<void> => {
@@ -1589,6 +1592,18 @@ describe("ChannelIngest tokens", (): void => {
     expect(await (await post("connect", "kick")).json()).toEqual({ status: "needs_reauth", code: "authorization_revoked" });
     await env.DB.prepare("UPDATE channel_tokens SET key_id='k1', access_token='broken.value'").run();
     expect(await (await post("connect", "kick")).json()).toEqual({ status: "needs_reauth", code: "authorization_revoked" });
+  });
+
+  it("keeps the authorization when the token read fails in the database", async (): Promise<void> => {
+    await addConnection("kick");
+    vi.spyOn(console, "error").mockImplementation((): void => undefined);
+    await env.DB.prepare("ALTER TABLE channel_tokens RENAME TO channel_tokens_away").run();
+    try {
+      expect(await (await post("connect", "kick")).json()).toEqual({ status: "error", code: "subscribe_failed" });
+    } finally {
+      await env.DB.prepare("ALTER TABLE channel_tokens_away RENAME TO channel_tokens").run();
+    }
+    expect(await connectionRow("kick")).toMatchObject({ status: "error", status_code: "subscribe_failed" });
   });
 
   it("marks a refused refresh as needing a reconnect", async (): Promise<void> => {
