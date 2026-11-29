@@ -285,7 +285,7 @@ export function ReportsSection(): ReactNode {
   function older(before: number): void {
     requestJson<ReportList>(`/api/stream-reports?before=${before}`).then(
       (list: ReportList): void => show(list, false),
-      (failure: unknown): void => setError(errorMessage(failure)),
+      (error_: unknown): void => setError(errorMessage(error_)),
     );
   }
 
@@ -295,8 +295,8 @@ export function ReportsSection(): ReactNode {
       (list: ReportList): void => {
         if (current) show(list, true);
       },
-      (failure: unknown): void => {
-        if (current) setError(errorMessage(failure));
+      (error_: unknown): void => {
+        if (current) setError(errorMessage(error_));
       },
     );
     return (): void => {
@@ -312,8 +312,8 @@ export function ReportsSection(): ReactNode {
         (value: ReportDetail): void => {
           if (current) setDetail(value);
         },
-        (failure: unknown): void => {
-          if (current) setError(errorMessage(failure));
+        (error_: unknown): void => {
+          if (current) setError(errorMessage(error_));
         },
       );
     return (): void => {
@@ -321,23 +321,23 @@ export function ReportsSection(): ReactNode {
     };
   }, [selected]);
 
+  /** A newer read of a live report: it replaces the report that shows, and its end goes to the list. */
+  function refreshed(value: ReportDetail): void {
+    setDetail((current: ReportDetail | null) => (current?.id === value.id ? value : current));
+    setReports((list: ReportListItem[] | null) =>
+      (list ?? []).map((item: ReportListItem) =>
+        item.id === value.id ? { ...item, status: value.status, endedAt: value.endedAt, endedBy: value.endedBy } : item,
+      ),
+    );
+  }
+
   // A live report reads its newest checkpoint each minute. Its end updates the list too.
   const live: boolean = detail !== null && detail.id === selected && detail.status === "live";
   useEffect((): (() => void) | undefined => {
     if (!live || selected === null) return undefined;
     const timer = setInterval((): void => {
-      requestJson<ReportDetail>(`/api/stream-reports/${selected}`).then(
-        (value: ReportDetail): void => {
-          setDetail((current: ReportDetail | null) => (current?.id === value.id ? value : current));
-          setReports((list: ReportListItem[] | null) =>
-            (list ?? []).map((item: ReportListItem) =>
-              item.id === value.id
-                ? { ...item, status: value.status, endedAt: value.endedAt, endedBy: value.endedBy }
-                : item,
-            ),
-          );
-        },
-        (failure: unknown): void => setError(errorMessage(failure)),
+      requestJson<ReportDetail>(`/api/stream-reports/${selected}`).then(refreshed, (error_: unknown): void =>
+        setError(errorMessage(error_)),
       );
     }, LIVE_REFRESH_MS);
     return (): void => clearInterval(timer);
@@ -353,8 +353,8 @@ export function ReportsSection(): ReactNode {
       setSelected(rest[0]?.id ?? null);
       setConfirming(false);
       toast(t("tools.reports.deleted"));
-    } catch (failure: unknown) {
-      toast(errorMessage(failure), { tone: "error" });
+    } catch (error_: unknown) {
+      toast(errorMessage(error_), { tone: "error" });
     } finally {
       setDeleting(false);
     }
