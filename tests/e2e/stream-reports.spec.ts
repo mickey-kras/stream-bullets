@@ -13,20 +13,21 @@ const start: number = Date.now() - 3 * 60 * MINUTE;
 const ids = {
   newer: "7a000000-0000-4000-8000-000000000001",
   older: "7a000000-0000-4000-8000-000000000002",
+  live: "7a000000-0000-4000-8000-000000000003",
   poll: "7a000000-0000-4000-8000-0000000000a1",
 };
 
-function summary(startedAt: number, endedAt: number, title: string): string {
+function summary(startedAt: number, endedAt: number | null, title: string, chat = 1234): string {
   return JSON.stringify({
     v: 1,
     startedAt,
     endedAt,
     startedBy: "twitch",
-    endedBy: "provider",
+    endedBy: endedAt === null ? null : "provider",
     title,
     platforms: {
       twitch: {
-        chatMessages: 1234,
+        chatMessages: chat,
         removedMessages: 2,
         peopleInChat: 56,
         atLeast: false,
@@ -71,7 +72,7 @@ function session(id: string, startedAt: number, title: string): string {
 }
 
 const cleanup: string[] = [
-  `DELETE FROM stream_sessions WHERE id IN ('${ids.newer}','${ids.older}');`,
+  `DELETE FROM stream_sessions WHERE id IN ('${ids.newer}','${ids.older}','${ids.live}');`,
   `DELETE FROM stream_report_deletions WHERE streamer_id=${FEATURE_HOST} AND started_at IN (${start},${start - 24 * 60 * MINUTE});`,
   `DELETE FROM entries WHERE id='${ids.poll}';`,
 ];
@@ -147,5 +148,31 @@ test("the report reads on a phone without a page that scrolls sideways", async (
     await page.setViewportSize({ width: 390, height: 2600 });
     await page.screenshot({ path: `${shots}/reports-phone.png` });
   }
+  await close(owner);
+});
+
+test("a live report reads its newest checkpoint each minute, and its end", async ({ browser }) => {
+  const liveStart: number = Date.now() - 20 * MINUTE;
+  await runSql("stream-reports-live", [
+    `INSERT INTO stream_sessions (id,streamer_id,status,started_at,started_by,title,summary,timeline,created_at,updated_at)
+      SELECT '${ids.live}',id,'live',${liveStart},'twitch','Live now','${summary(liveStart, null, "Live now", 10)}','${timeline(liveStart, liveStart + 20 * MINUTE)}',${liveStart},${liveStart} FROM streamers WHERE handle='feature_host';`,
+  ]);
+  const owner = await signedIn(browser, "featureowner", READ_IP);
+  const page = await newPage(owner);
+  await page.clock.install({ time: Date.now() });
+  await page.goto("/tools?view=reports");
+  const audience = page.getByRole("region", { name: "Audience" });
+  await expect(page.getByRole("combobox", { name: /Stream/ })).toContainText("Live now");
+  await expect(audience).toContainText("Twitch 10");
+  await expect(page.getByRole("button", { name: "Delete report" })).toBeDisabled();
+  // The recorder writes a checkpoint, then the end of the stream.
+  const endedAt: number = Date.now();
+  await runSql("stream-reports-live-end", [
+    `UPDATE stream_sessions SET status='ended', ended_at=${endedAt}, ended_by='provider', summary='${summary(liveStart, endedAt, "Live now", 25)}' WHERE id='${ids.live}';`,
+  ]);
+  await page.clock.runFor(60_001);
+  await expect(audience).toContainText("Twitch 25");
+  await expect(page.getByRole("button", { name: "Delete report" })).toBeEnabled();
+  await expect(page.getByText("This stream is live. Its counts update every few minutes.")).toHaveCount(0);
   await close(owner);
 });

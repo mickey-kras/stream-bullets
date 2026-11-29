@@ -94,6 +94,20 @@ describe("the tiles of the audience", (): void => {
     });
   });
 
+  it("say at least, and why, when one platform has no history and another has an estimate", (): void => {
+    const tiles: Tile[] = audienceTiles(
+      report({
+        twitch: platform({ contributors: { total: 5, seenBefore: 2 } }),
+        kick: platform({ contributors: null }),
+      }),
+    );
+    expect(value(tiles, "firstTime")).toMatchObject({
+      value: 3,
+      atLeast: true,
+      unavailable: { notAvailable: "kick", why: "no_history" },
+    });
+  });
+
   it("say where the history starts while it does not cover the look-back time", (): void => {
     const young: SessionReport = report({ twitch: platform() });
     young.summary.historySince = T0 - 10 * DAY;
@@ -159,6 +173,29 @@ describe("the timeline", (): void => {
       { at: T0 + 30 * MINUTE, kind: "topic" },
       { at: T0 + 60 * MINUTE, kind: "offline", platform: "kick" },
       { at: T0 + 90 * MINUTE, kind: "end", by: "provider" },
+    ]);
+  });
+
+  it("shows a channel that stopped while the stream is still live, and not the open ones", (): void => {
+    const detail = {
+      endedAt: null,
+      endedBy: null,
+      report: report(
+        { twitch: platform(), kick: platform() },
+        {
+          // The checkpoint at 50 min: Kick is still live, Twitch stopped at 20 min and is live again from 30 min.
+          intervals: [
+            { platform: "twitch", from: T0, to: T0 + 20 * MINUTE, endedBy: "provider" },
+            { platform: "kick", from: T0, to: T0 + 50 * MINUTE, endedBy: "provider" },
+            { platform: "twitch", from: T0 + 30 * MINUTE, to: T0 + 50 * MINUTE, endedBy: "provider" },
+          ],
+        },
+      ),
+    };
+    expect(timelineEvents(detail)).toEqual([
+      { at: T0, kind: "start", platforms: ["twitch", "kick"], by: "twitch" },
+      { at: T0 + 20 * MINUTE, kind: "offline", platform: "twitch" },
+      { at: T0 + 30 * MINUTE, kind: "live", platform: "twitch" },
     ]);
   });
 

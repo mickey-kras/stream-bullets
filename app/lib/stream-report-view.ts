@@ -73,7 +73,10 @@ function counts(report: SessionReport): [ActivityPlatform, PlatformSummary][] {
 
 export type TileKind = "chat" | "people" | "votes" | "topics" | "firstTime" | "returning";
 
-/** A tile of the Audience part. A null value has no platform that gives it: `unavailable` says why. */
+/**
+ * A tile of the Audience part. `unavailable` names a platform without the value and says why. The value is then
+ * null when no platform gives it, else a total that is "at least".
+ */
 export interface Tile {
   kind: TileKind;
   value: number | null;
@@ -103,7 +106,8 @@ function estimateTile(kind: "firstTime" | "returning", report: SessionReport): T
     value = (value ?? 0) + cell.value;
     atLeast ||= cell.atLeast;
   }
-  return { ...tile(kind, value, atLeast), estimate: true, unavailable: value === null ? unavailable : null };
+  // A total without a platform is low: it says "at least", and why the platform is missing.
+  return { ...tile(kind, value, atLeast || (value !== null && unavailable !== null)), estimate: true, unavailable };
 }
 
 /** The tiles of the Audience part, in their order. */
@@ -212,12 +216,13 @@ export function timelineEvents(detail: Pick<ReportDetail, "report" | "endedAt" |
   const end: number | null = detail.endedAt;
   const events: TimelineEvent[] = [];
   const first: ActivityPlatform[] = [];
+  // In a live report, an interval that did not end yet ends at the checkpoint: the latest end of the intervals.
+  const last: number = end ?? Math.max(start, ...timeline.intervals.map((interval) => interval.to));
   for (const interval of timeline.intervals) {
     if (interval.from <= start) {
       if (!first.includes(interval.platform)) first.push(interval.platform);
     } else events.push({ at: interval.from, kind: "live", platform: interval.platform });
-    if (end !== null && interval.to < end)
-      events.push({ at: interval.to, kind: "offline", platform: interval.platform });
+    if (interval.to < last) events.push({ at: interval.to, kind: "offline", platform: interval.platform });
   }
   events.push({ at: start, kind: "start", platforms: first, by: summary.startedBy });
   for (const gap of timeline.gaps)

@@ -56,6 +56,9 @@ const WHY: Readonly<Record<NotAvailableCell["why"], MessageId>> = {
   no_history: "tools.reports.why.no_history",
 };
 
+/** How often a live report reads its newest checkpoint. The recorder writes one at most each 5 minutes. */
+const LIVE_REFRESH_MS = 60_000;
+
 const number = (value: number): string => new Intl.NumberFormat(intlLocale()).format(value);
 
 const date = (at: number): string =>
@@ -317,6 +320,28 @@ export function ReportsSection(): ReactNode {
       current = false;
     };
   }, [selected]);
+
+  // A live report reads its newest checkpoint each minute. Its end updates the list too.
+  const live: boolean = detail !== null && detail.id === selected && detail.status === "live";
+  useEffect((): (() => void) | undefined => {
+    if (!live || selected === null) return undefined;
+    const timer = setInterval((): void => {
+      requestJson<ReportDetail>(`/api/stream-reports/${selected}`).then(
+        (value: ReportDetail): void => {
+          setDetail((current: ReportDetail | null) => (current?.id === value.id ? value : current));
+          setReports((list: ReportListItem[] | null) =>
+            (list ?? []).map((item: ReportListItem) =>
+              item.id === value.id
+                ? { ...item, status: value.status, endedAt: value.endedAt, endedBy: value.endedBy }
+                : item,
+            ),
+          );
+        },
+        (failure: unknown): void => setError(errorMessage(failure)),
+      );
+    }, LIVE_REFRESH_MS);
+    return (): void => clearInterval(timer);
+  }, [live, selected]);
 
   async function remove(): Promise<void> {
     if (detail === null) return;
