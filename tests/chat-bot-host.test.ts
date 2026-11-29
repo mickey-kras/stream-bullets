@@ -612,6 +612,47 @@ describe("the answers in live chat", (): void => {
     expect(posts()).toHaveLength(1);
   });
 
+  it("sends no waiting answer after an admin suspends the page", async (): Promise<void> => {
+    await addConnection("kick", [...READ_SCOPES.kick, "chat:write"]);
+    await env.DB.batch([
+      await tokenStatement(
+        env,
+        "conn-kick",
+        "kick",
+        { accessToken: "kick-old-access", refreshToken: "kick-stored-refresh", expiresAt: Date.now() - 1_000 },
+        100,
+      ),
+    ]);
+    await on("kick");
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve): void => {
+      release = resolve;
+    });
+    fake.duringRefresh = (): Promise<void> => held;
+    const stub = ingest.get(ingest.idFromName(page));
+    const query = (platform: ActivityPlatform): string =>
+      new URLSearchParams({ streamerId: page, platform }).toString();
+    const response = await stub.fetch(`https://channel-ingest.internal/event?${query("kick")}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deliveryId: crypto.randomUUID(),
+        channelId: "111",
+        events: [chat("!poll", { platform: "kick" })],
+      }),
+    });
+    expect(response.status).toBeLessThan(300);
+    // The answer waits for the token refresh while an admin suspends the page.
+    await env.DB.prepare("UPDATE streamers SET status='suspended' WHERE id=?").bind(page).run();
+    const changed = await stub.fetch(`https://channel-ingest.internal/page-status?${query("kick")}`, {
+      method: "POST",
+    });
+    expect(changed.status).toBeLessThan(300);
+    release();
+    await state().drain();
+    expect(posts()).toHaveLength(0);
+  });
+
   it("sends no answer that waited while the owner turned posting off", async (): Promise<void> => {
     await addConnection("kick", [...READ_SCOPES.kick, "chat:write"]);
     await env.DB.batch([

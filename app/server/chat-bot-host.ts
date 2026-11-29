@@ -161,12 +161,24 @@ export class ChatBotHost {
   }
 
   /**
-   * Whether the answer still goes out. A change of the settings or of a connection while the answer waited (for a
-   * token refresh, a database read, or the post before it) is read again: posting that the owner turned off stops.
+   * Whether the answer still goes out, just before its send. The answer can wait for a token refresh, a database
+   * read, or the post before it. In that time the owner can turn posting off, a reconnect or a disconnect can change
+   * the connection, an admin can suspend the page, and the platform can ask to wait after a 429. Each of them stops
+   * the answer.
    */
-  private async stillAllowed(epoch: number, platform: ActivityPlatform, command: ChatBotCommand): Promise<boolean> {
-    if (this.epoch === epoch) return true;
-    return this.allowed(await this.load(Date.now()), platform, command);
+  private async readyToSend(
+    epoch: number,
+    platform: ActivityPlatform,
+    command: ChatBotCommand,
+    connectionId: string,
+  ): Promise<boolean> {
+    if ((this.blockedUntil.get(platform) ?? 0) > Date.now()) {
+      this.dropped(platform, "rate", Date.now());
+      return false;
+    }
+    if (this.epoch !== epoch && !this.allowed(await this.load(Date.now()), platform, command)) return false;
+    const current: Connection | null = await this.deps.connection(platform);
+    return current?.id === connectionId && current.status !== "needs_reauth" && !current.suspended;
   }
 
   private async answer(event: ActivityChat, command: ChatBotCommand, now: number): Promise<void> {
@@ -202,9 +214,7 @@ export class ChatBotHost {
       used = { connectionId: connection.id, updatedAt: tokens.updatedAt };
       const liveChatId: string | null = platform === "youtube" ? await this.deps.liveChatId() : null;
       await this.inTurn(platform, async (): Promise<void> => {
-        if (!(await this.stillAllowed(epoch, platform, command))) return;
-        // A 429 for the post before this one: the platform gets no post until the wait ends.
-        if ((this.blockedUntil.get(platform) ?? 0) > Date.now()) return this.dropped(platform, "rate", Date.now());
+        if (!(await this.readyToSend(epoch, platform, command, connection.id))) return;
         await postChat(this.deps.env, {
           platform,
           channelId: connection.externalId,
