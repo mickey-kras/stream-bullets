@@ -106,7 +106,7 @@ describe("Kick live signals", (): void => {
   });
 
   it("cuts the title to the contract length without control characters, and leaves out an empty title", (): void => {
-    const [long] = valid(kickLiveSignal("livestream.status.updated", kickBody({ title: `‮${"a".repeat(300)}` }), receivedAt));
+    const [long] = valid(kickLiveSignal("livestream.status.updated", kickBody({ title: `\u202E${"a".repeat(300)}` }), receivedAt));
     expect(long.title).toBe("a".repeat(STREAM_TITLE_LENGTH));
     const [empty] = valid(kickLiveSignal("livestream.status.updated", kickBody({ title: "" }), receivedAt));
     expect(empty).not.toHaveProperty("title");
