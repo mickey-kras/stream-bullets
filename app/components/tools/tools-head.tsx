@@ -9,6 +9,7 @@ const sections: Readonly<Record<ToolsView, Readonly<{ label: MessageId; icon: Ic
   live: { label: "tools.tab.live", icon: "live" },
   overlay: { label: "tools.tab.overlay", icon: "layers" },
   channels: { label: "tools.tab.channels", icon: "channels" },
+  reports: { label: "tools.tab.reports", icon: "reports" },
 };
 
 /**

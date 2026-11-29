@@ -6,7 +6,7 @@ The report has the chat, the people, the poll votes, the topics, and the support
 
 This document gives the rules of a session, the metrics, the estimate, the storage, and the CSV format.
 The rules, the metrics, and the CSV format are pure modules. The recorder applies them in the ingest object.
-The **Reports** section comes in a later change.
+The owner reads the reports in the **Reports** section of Streamer tools.
 
 | Part | File |
 | --- | --- |
@@ -17,6 +17,7 @@ The **Reports** section comes in a later change.
 | Recorder | `app/server/session-host.ts`, `app/server/session-sql.ts`, `app/server/session-store.server.ts` |
 | Hourly jobs | `app/server/stream-report-jobs.server.ts` |
 | API, export, and forget | `app/server/stream-reports.server.ts`, `app/server/api/stream-reports.ts` |
+| Reports section | `app/lib/stream-report-view.ts`, `app/components/tools/reports-section.tsx` |
 | Tables | `db/stream-sessions-schema.ts`, migrations `0052` and `0053` |
 
 ## Current values
@@ -458,6 +459,27 @@ The administrator then sends the handle of the page, the platform, and the platf
 The page object makes the key again from the ID and deletes it. It does not store the ID.
 
 The counts of the reports stay. If a session is open, it then counts one person less. Its counts of that platform then say "At least this many".
+
+## Reports section
+
+The **Reports** section of Streamer tools (`/tools?view=reports`) shows one report at a time.
+The owner picks the stream in a list, the newest first. A live stream shows its last checkpoint.
+
+| Part | Content |
+| --- | --- |
+| Actions | **Download CSV** and **Delete report**. The owner cannot delete a live report. |
+| Audience | Chat messages with the count of each platform, people in chat, poll votes, topics featured, and the first-time and returning contributors |
+| Support | The support of each platform, its money in each currency, and the anonymous count |
+| Polls and Topics | The polls with their votes, and the topics with the number of times on stream |
+| Timeline | The start, each channel that goes live or stops, each gap, each topic on stream, and the end |
+
+- A value that a limit or a gap can make low has the tag "At least this many".
+- The section marks the first-time and the returning contributors as an estimate.
+  While the history does not cover the look-back time, the section says "History starts" and the date.
+- A metric without a value says why, for example that the connection does not read support events.
+- The section has no PDF button, no names of people, and no peak viewers.
+
+`app/lib/stream-report-view.ts` makes the tiles, the support, and the timeline from a report. It is pure.
 
 ## Privacy
 

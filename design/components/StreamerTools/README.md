@@ -3,7 +3,7 @@
 Streamer tools is the page where a streamer runs the stream, at `/tools`.
 This page gives the design that the owner approved for its sections: Live, Overlay, Channels, and Reports.
 The app has the **Overlay** section of this design, with the **Alerts** and **Goal** layers. See [Overlay](#overlay).
-The app does not have all of the other sections yet: **Live** and the dock have no **Activity** part, and there is no **Reports** section.
+The app does not have all of the other sections yet: **Live** and the dock have no **Activity** part.
 Build each section to this page, then replace this note with screenshots of the app.
 
 The mockup has each screen: <https://claude.ai/artifact/VP62UitqK7mL6hANMbq32W>.
@@ -86,6 +86,11 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
 
 - The title row has two buttons: one downloads the CSV file and one downloads the PDF file. The PDF arrives as a file. The browser does not show a print dialog.
 - Direct tips show only after the owner connects a payment provider.
+
+The app has the **Reports** section with the CSV button and a button to delete one report.
+It does not have the PDF button: PDF is for a later change.
+It does not have the list of named people ("Who shaped the show"). A report has counts only, and the owner chose no list of names.
+It does not have peak viewers: no platform gives this count to StreamBullets.
 
 ## Dock
 

@@ -6,12 +6,8 @@ import { BUCKET_MS } from "../app/lib/stream-session";
 import type { SessionSummary, SessionTimeline } from "../app/lib/stream-report";
 import { exportAccount } from "../app/server/account.server";
 import { ChannelIngest } from "../app/server/channel-ingest";
-import {
-  forgetViewer,
-  REPORT_PAGE_SIZE,
-  type ReportDetail,
-  type ReportListItem,
-} from "../app/server/stream-reports.server";
+import type { ReportDetail, ReportListItem } from "../app/lib/stream-report-view";
+import { forgetViewer, REPORT_PAGE_SIZE } from "../app/server/stream-reports.server";
 import { apiCaller } from "./helpers/api";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 import { installWorkersRuntime, RoomNamespace, type RoomState } from "./helpers/room";

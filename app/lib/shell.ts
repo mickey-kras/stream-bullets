@@ -67,7 +67,7 @@ export const paths = {
 } as const;
 
 /** The sections of Streamer tools. A section is listed when its work has shipped. */
-export const toolsViews = ["live", "overlay", "channels"] as const;
+export const toolsViews = ["live", "overlay", "channels", "reports"] as const;
 export type ToolsView = (typeof toolsViews)[number];
 
 export function toolsView(value: string | null | undefined): ToolsView {
