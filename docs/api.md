@@ -97,10 +97,12 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 
 | Endpoint | Body | Response |
 |---|---|---|
-| `GET /api/channels` | none | `{channels: [{platform, available, connection, capabilities, support}]}` for the owner's page. `connection` is null or `{displayName, status, code, connectedAt, lastEventAt, updatedAt}`. `updatedAt` is when the status or its code last changed. `support` is true when the connection reads support events. It is false without a connection, without the scopes for the support events, and after the provider refused them. The answer never holds tokens or the scopes that a connection has. |
-| `POST /api/channels/:platform/connect` | `{}` | `{authorizeUrl}`. The browser then goes to the provider. The address asks for the scopes of chat and of support events: for Twitch, three more scopes. |
+| `GET /api/channels` | none | `{channels: [{platform, available, connection, capabilities, support, posting}]}` for the owner's page. `posting` is the [chatbot](chat-bot.md#permissions) state: `off`, `ready`, `reconnect`, or `paused`. `connection` is null or `{displayName, status, code, connectedAt, lastEventAt, updatedAt}`. `updatedAt` is when the status or its code last changed. `support` is true when the connection reads support events. It is false without a connection, without the scopes for the support events, and after the provider refused them. The answer never holds tokens or the scopes that a connection has. |
+| `POST /api/channels/:platform/connect` | `{}` | `{authorizeUrl}`. The browser then goes to the provider. The address asks for the scopes of chat and of support events: for Twitch, three more scopes. When the chatbot posts on the platform, it also asks for the scope to post. |
 | `POST /api/channels/:platform/reconnect` | `{}` | `{authorizeUrl}`. The connection row stays. The address asks for the same scopes as a connect. |
 | `DELETE /api/channels/:platform` | none, or `{}` | `{revoked}`: true when the provider confirmed the revoke. `404` when the page has no connection for the platform. `409` (`channel_conflict`) when the row changed during the disconnect. A reconnect replaced it, or another disconnect or the expiry job removed it. |
+| `GET /api/chat-bot` | none | The [chatbot settings](chat-bot.md) of the owner's page: `{v, platforms: {twitch, youtube, kick}, builtins: {topic, poll, schedule}}`. Each command is `{enabled, cooldownSec}`. No row gives the defaults: posting off. |
+| `PUT /api/chat-bot` | settings | The saved settings. `cooldownSec` is a whole number from 5 to 600. Unknown fields give `400`. A frozen page gives `423`. The ingest object of the page reads the settings again at once. |
 | `GET /channels/callback/:platform` | provider query | A redirect to `/tools?view=channels&channel=<platform>&result=<code>`. |
 | `GET /api/activity/:handle` | WebSocket upgrade, optional `key`, optional `characters=1` | The activity feed. Only the current overlay key or the signed-in owner can connect. With `characters=1` the socket also gets the character playground frames. `400` for another `characters` value or another parameter. `426` without a WebSocket upgrade, `403` without a key or owner session. A wrong or revoked key gets a socket that the server closes at once with the code `4403`. `404` for a missing or suspended page, `503` while the `CHANNELS_OFF` secret exists. |
 | `POST /hooks/twitch`, `POST /hooks/kick` | signed provider webhook | `204`, or `200` with the challenge for a Twitch subscription check. `410` for a signed Twitch notification of an unknown channel. Twitch counts it as a failed delivery. It revokes the subscription after repeated failures. `403` for a bad signature or an old timestamp. `413` for a large body. `429` when an address with too many forged webhooks reaches the per-address limit. `503` when the server cannot check the webhook. |
@@ -111,9 +113,11 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 - A connect and a reconnect answer `423` for a frozen or suspended page. A disconnect works on a frozen page too.
 - A platform without credentials answers `503` with the code `platform_unavailable`.
 - The callback result is `connected`, `denied`, `state_invalid`, `session_mismatch`, `channel_taken`,
-  `disconnect_first`, `scope_missing`, `support_denied` or `failed`.
+  `disconnect_first`, `scope_missing`, `support_denied`, `chat_denied` or `failed`.
 - `support_denied` means that the channel reads chat. The provider did not give the permissions for
   support events, or it refused their subscriptions. A reconnect tries again.
+- `chat_denied` means that the channel reads chat, but the provider did not give the permission to post that the
+  chatbot asked for. A reconnect tries again.
 - No route turns support events on or off. Each connected channel reads them.
 - See [Channel connections and activity](channel-connections.md) for the event contract and the limits.
 

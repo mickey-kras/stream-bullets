@@ -26,6 +26,7 @@ import { EVENTS, ID_SQL, SUPPORT, nextExpiry, type IdTable } from "./channel-ing
 import { type PlaygroundHost, playgroundOf } from "./playground-host";
 import { type AlertHost, alertsOf, earliestAt } from "./alert-host";
 import { type SessionHost, sessionsOf } from "./session-host";
+import { ChatBotHost } from "./chat-bot-host";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
 import { pageSuspended, readConnection, type Connection } from "./channel-ingest-state";
@@ -75,6 +76,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/test-chat": "POST",
   "/upcoming": "POST",
   "/session-forget": "POST",
+  "/chat-bot-config": "POST",
 };
 
 function reply(message: string, status: number): Response {
@@ -107,6 +109,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   private readonly alerts: AlertHost;
   /** The stream session recorder (docs/stream-reports.md). */
   private readonly sessions: SessionHost;
+  /** The chatbot (docs/chat-bot.md). */
+  private readonly chatBot: ChatBotHost;
 
   constructor(ctx: DurableObjectState, env: AppEnv) {
     super(ctx, env);
@@ -138,6 +142,15 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       touch: this.touch.bind(this),
       alertsReady: (since: number) => this.alerts.ready(since),
       ingest: (events: readonly IngestEvent[], now: number): void => this.ingest(this.admitEvents(events, now), now),
+    });
+    this.chatBot = new ChatBotHost({
+      env,
+      streamerId: () => this.streamerId,
+      connection: this.connection.bind(this),
+      freshTokens: this.freshTokens.bind(this),
+      setStatus: this.setStatus.bind(this),
+      liveChatId: () => this.youtube.liveChatId(),
+      waitUntil: (work: Promise<unknown>): void => ctx.waitUntil(work),
     });
     this.sessions = sessionsOf(
       ctx,
@@ -185,8 +198,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       await this.ctx.storage.put("streamerId", streamerId);
     }
     // These requests change a connection or the page: read them from D1 again afterwards.
-    if (/^\/(connect|disconnect|status|page-status|close|refresh|reconcile)$/.test(url.pathname))
+    if (/^\/(connect|disconnect|status|page-status|close|refresh|reconcile|chat-bot-config)$/.test(url.pathname))
       this.forgetConnections();
+    if (url.pathname === "/chat-bot-config") return new Response(null, { status: 204 });
     // Ingestion is off: consumers get `unavailable` and reconnect once it is on again.
     if (channelsOff(this.env)) this.closeSockets("Channels off");
     if (url.pathname === "/subscribe") return this.subscribe(request);
@@ -310,6 +324,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     this.createTables();
     this.alerts.wipe();
     this.sessions.wipe();
+    this.chatBot.wipe();
     return new Response(null, { status: 204 });
   }
 
@@ -364,6 +379,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     this.playground.receive(event);
     this.alerts.receive(event);
     this.sessions.receive(event, Date.now());
+    this.chatBot.receive(event);
   }
 
   // Ingestion -----------------------------------------------------------------------------------------------------
@@ -554,6 +570,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     this.subscriptions.forget();
     this.connections.clear();
     this.connectionEpoch += 1;
+    // A connect writes new scopes, and a disconnect removes them: the chatbot reads them again.
+    this.chatBot.configChanged();
   }
 
   /**

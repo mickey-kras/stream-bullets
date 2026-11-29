@@ -379,6 +379,13 @@
       "when": 1795905597092,
       "tag": "0053_stream_report_deletions",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "6",
+      "when": 1795988898873,
+      "tag": "0054_chat_bot_settings",
+      "breakpoints": true
     }
   ]
 }
