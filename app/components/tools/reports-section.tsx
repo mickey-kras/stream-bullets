@@ -321,7 +321,6 @@ export function ReportsSection(): ReactNode {
     };
   }, [selected]);
 
-  /** A newer read of a live report: it replaces the report that shows, and its end goes to the list. */
   function refreshed(value: ReportDetail): void {
     setDetail((current: ReportDetail | null) => (current?.id === value.id ? value : current));
     setReports((list: ReportListItem[] | null) =>
