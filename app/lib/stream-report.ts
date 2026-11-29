@@ -45,8 +45,11 @@ export const ESTIMATE_METHOD = "page_hmac_keys" as const;
 /** How long a person key stays after the person's last session, in days, for each platform. The current values. */
 export const PEOPLE_LOOKBACK_DAYS: Readonly<Record<ActivityPlatform, number>> = { twitch: 90, youtube: 30, kick: 90 };
 
-/** The download formats of a report. The current value: CSV only. */
-export const REPORT_FORMATS = ["csv"] as const;
+/**
+ * The download formats of a report. The current value: CSV, and PDF from the print page of the report, which the
+ * browser saves (docs/stream-reports.md#pdf).
+ */
+export const REPORT_FORMATS = ["csv", "pdf"] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];
 
 /**

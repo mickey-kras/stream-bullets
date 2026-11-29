@@ -78,6 +78,11 @@ export function toolsPath(view: ToolsView): string {
   return `${paths.tools}?view=${view}`;
 }
 
+/** The print page of one stream report: the owner saves it as a PDF (docs/stream-reports.md#pdf). */
+export function reportPrintPath(id: string): string {
+  return `${paths.tools}/reports/${encodeURIComponent(id)}/print`;
+}
+
 /** The channel cards of Streamer tools, for links from the overlay studio. */
 export const channelsSectionPath: string = `${toolsPath("channels")}#channels-title`;
 

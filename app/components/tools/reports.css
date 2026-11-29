@@ -140,3 +140,63 @@
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
+
+/* The print page of a report (app/routes/report-print.tsx): the owner saves it as a PDF. The print shows dark text on
+   white paper, without the buttons, and keeps each panel, tile and timeline row on one page. */
+/* The body of the app has the height of the window and does not scroll: the page scrolls inside it. */
+.report-print {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  padding: 24px max(16px, calc((100% - 960px) / 2));
+  overflow-y: auto;
+}
+.report-print-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.report-print-actions .button-link {
+  margin: 0;
+}
+.report-print-title {
+  margin: 0;
+  color: var(--cream);
+  font: 600 2rem / 1.2 var(--heading);
+  overflow-wrap: anywhere;
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  /* On paper the report flows over as many pages as it needs. */
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+    color: #000;
+  }
+  .report-print {
+    overflow: visible;
+    --cream: #000;
+    --gold: #000;
+    --muted: #444;
+    --card: #fff;
+    --line: #bbb;
+    --btn-border: #888;
+    padding: 0;
+    color: #000;
+  }
+  .report-print-actions {
+    display: none;
+  }
+  .report-print .report-panel,
+  .report-print .report-tile,
+  .report-print .report-timeline > li {
+    break-inside: avoid;
+  }
+}

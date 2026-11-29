@@ -87,8 +87,10 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
 - The title row has two buttons: one downloads the CSV file and one downloads the PDF file. The PDF arrives as a file. The browser does not show a print dialog.
 - Direct tips show only after the owner connects a payment provider.
 
-The app has the **Reports** section with the CSV button and a button to delete one report.
-It does not have the PDF button: PDF is for a later change.
+The app has the **Reports** section with the CSV button, the PDF button, and a button to delete one report.
+The PDF does not arrive as a file. The PDF button opens a print page, and the owner saves it with the print window of the browser.
+The owner chose this in issue #1158: a PDF library in JavaScript cannot lay out each script of the titles and the topics.
+
 It does not have the list of named people ("Who shaped the show"). A report has counts only, and the owner chose no list of names.
 It does not have peak viewers: no platform gives this count to StreamBullets.
 
