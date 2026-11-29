@@ -80,8 +80,8 @@ export default function ReportPrint(): ReactNode {
       (value: ReportDetail): void => {
         if (current) setDetail(value);
       },
-      (failure: unknown): void => {
-        if (current) setError(errorMessage(failure));
+      (error_: unknown): void => {
+        if (current) setError(errorMessage(error_));
       },
     );
     return (): void => {
@@ -94,7 +94,7 @@ export default function ReportPrint(): ReactNode {
     if (detail === null || detail.status === "live" || printed.current) return;
     printed.current = true;
     document.title = `${detail.title ?? t("tools.reports.untitled")} · ${t("tools.reports.printTitle")}`;
-    window.print();
+    globalThis.print();
   }, [detail]);
 
   return (
@@ -105,7 +105,7 @@ export default function ReportPrint(): ReactNode {
         </a>
         {detail !== null && detail.status !== "live" && (
           <>
-            <button type="button" onClick={(): void => window.print()}>
+            <button type="button" onClick={(): void => globalThis.print()}>
               {t("tools.reports.print")}
             </button>
             <span className="report-meta">{t("tools.reports.printHint")}</span>
