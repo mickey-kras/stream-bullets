@@ -203,6 +203,8 @@ export class ChatBotHost {
       const liveChatId: string | null = platform === "youtube" ? await this.deps.liveChatId() : null;
       await this.inTurn(platform, async (): Promise<void> => {
         if (!(await this.stillAllowed(epoch, platform, command))) return;
+        // A 429 for the post before this one: the platform gets no post until the wait ends.
+        if ((this.blockedUntil.get(platform) ?? 0) > Date.now()) return this.dropped(platform, "rate", Date.now());
         await postChat(this.deps.env, {
           platform,
           channelId: connection.externalId,

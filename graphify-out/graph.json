@@ -55173,7 +55173,7 @@
       "relation": "calls",
       "source": "app_server_chat_bot_host_chatbothost_answer",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L206",
+      "source_location": "L208",
       "target": "app_server_chat_bot_send_server_postchat",
       "weight": 1.0
     },
@@ -55185,7 +55185,7 @@
       "relation": "calls",
       "source": "app_server_chat_bot_host_chatbothost_answer",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L216",
+      "source_location": "L218",
       "target": "app_server_chat_bot_host_chatbothost_failed",
       "weight": 1.0
     },
@@ -55197,7 +55197,7 @@
       "relation": "calls",
       "source": "app_server_chat_bot_host_chatbothost_failed",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L269",
+      "source_location": "L271",
       "target": "app_server_chat_bot_host_chatbothost_superseded",
       "weight": 1.0
     },
@@ -55209,7 +55209,7 @@
       "relation": "calls",
       "source": "app_server_chat_bot_host_chatbothost_failed",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L276",
+      "source_location": "L278",
       "target": "app_server_chat_bot_host_chatbothost_forgetpostscopes",
       "weight": 1.0
     },
@@ -55221,7 +55221,7 @@
       "relation": "calls",
       "source": "app_server_chat_bot_host_chatbothost_failed",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L277",
+      "source_location": "L279",
       "target": "app_server_chat_bot_host_errorname",
       "weight": 1.0
     },
@@ -55233,7 +55233,7 @@
       "relation": "calls",
       "source": "app_server_chat_bot_host_chatbothost_failed",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L278",
+      "source_location": "L280",
       "target": "app_server_chat_bot_host_chatbothost_dropped",
       "weight": 1.0
     },
@@ -55245,7 +55245,7 @@
       "relation": "calls",
       "source": "app_server_chat_bot_host_chatbothost_forgetpostscopes",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L309",
+      "source_location": "L311",
       "target": "app_server_chat_bot_host_chatbothost_configchanged",
       "weight": 1.0
     },
@@ -226571,7 +226571,7 @@
       "relation": "references",
       "source": "app_server_chat_bot_host_chatbothost_dropped",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L313",
+      "source_location": "L315",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -226583,7 +226583,7 @@
       "relation": "references",
       "source": "app_server_chat_bot_host_chatbothost_failed",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L261",
+      "source_location": "L263",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -226595,7 +226595,7 @@
       "relation": "references",
       "source": "app_server_chat_bot_host_chatbothost_forgetpostscopes",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L301",
+      "source_location": "L303",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -226607,7 +226607,7 @@
       "relation": "references",
       "source": "app_server_chat_bot_host_chatbothost_inturn",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L224",
+      "source_location": "L226",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -226619,7 +226619,7 @@
       "relation": "references",
       "source": "app_server_chat_bot_host_chatbothost_postallowed",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L244",
+      "source_location": "L246",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -226667,7 +226667,7 @@
       "relation": "references",
       "source": "app_server_chat_bot_host_chatbothost_superseded",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L285",
+      "source_location": "L287",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -226679,7 +226679,7 @@
       "relation": "references",
       "source": "app_server_chat_bot_host_chatbothost_superseded",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L285",
+      "source_location": "L287",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -265241,7 +265241,7 @@
       "relation": "contains",
       "source": "app_server_chat_bot_host",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L321",
+      "source_location": "L323",
       "target": "app_server_chat_bot_host_errorname",
       "weight": 1.0
     },
@@ -296513,7 +296513,7 @@
       "relation": "method",
       "source": "app_server_chat_bot_host_chatbothost",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L224",
+      "source_location": "L226",
       "target": "app_server_chat_bot_host_chatbothost_inturn",
       "weight": 1.0
     },
@@ -296524,7 +296524,7 @@
       "relation": "method",
       "source": "app_server_chat_bot_host_chatbothost",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L244",
+      "source_location": "L246",
       "target": "app_server_chat_bot_host_chatbothost_postallowed",
       "weight": 1.0
     },
@@ -296535,7 +296535,7 @@
       "relation": "method",
       "source": "app_server_chat_bot_host_chatbothost",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L249",
+      "source_location": "L251",
       "target": "app_server_chat_bot_host_chatbothost_markviewer",
       "weight": 1.0
     },
@@ -296546,7 +296546,7 @@
       "relation": "method",
       "source": "app_server_chat_bot_host_chatbothost",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L261",
+      "source_location": "L263",
       "target": "app_server_chat_bot_host_chatbothost_failed",
       "weight": 1.0
     },
@@ -296557,7 +296557,7 @@
       "relation": "method",
       "source": "app_server_chat_bot_host_chatbothost",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L285",
+      "source_location": "L287",
       "target": "app_server_chat_bot_host_chatbothost_superseded",
       "weight": 1.0
     },
@@ -296568,7 +296568,7 @@
       "relation": "method",
       "source": "app_server_chat_bot_host_chatbothost",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L301",
+      "source_location": "L303",
       "target": "app_server_chat_bot_host_chatbothost_forgetpostscopes",
       "weight": 1.0
     },
@@ -296579,7 +296579,7 @@
       "relation": "method",
       "source": "app_server_chat_bot_host_chatbothost",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L313",
+      "source_location": "L315",
       "target": "app_server_chat_bot_host_chatbothost_dropped",
       "weight": 1.0
     },
@@ -342745,7 +342745,7 @@
       "label": ".dropped()",
       "norm_label": ".dropped()",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L313"
+      "source_location": "L315"
     },
     {
       "_callable": true,
@@ -342756,7 +342756,7 @@
       "label": ".failed()",
       "norm_label": ".failed()",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L261"
+      "source_location": "L263"
     },
     {
       "_callable": true,
@@ -342767,7 +342767,7 @@
       "label": ".forgetPostScopes()",
       "norm_label": ".forgetpostscopes()",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L301"
+      "source_location": "L303"
     },
     {
       "_callable": true,
@@ -342778,7 +342778,7 @@
       "label": ".inTurn()",
       "norm_label": ".inturn()",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L224"
+      "source_location": "L226"
     },
     {
       "_callable": true,
@@ -342800,7 +342800,7 @@
       "label": ".markViewer()",
       "norm_label": ".markviewer()",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L249"
+      "source_location": "L251"
     },
     {
       "_callable": true,
@@ -342811,7 +342811,7 @@
       "label": ".postAllowed()",
       "norm_label": ".postallowed()",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L244"
+      "source_location": "L246"
     },
     {
       "_callable": true,
@@ -342855,7 +342855,7 @@
       "label": ".superseded()",
       "norm_label": ".superseded()",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L285"
+      "source_location": "L287"
     },
     {
       "_callable": true,
@@ -342877,7 +342877,7 @@
       "label": "errorName()",
       "norm_label": "errorname()",
       "source_file": "app/server/chat-bot-host.ts",
-      "source_location": "L321"
+      "source_location": "L323"
     },
     {
       "_callable": true,

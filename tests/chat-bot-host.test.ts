@@ -567,6 +567,51 @@ describe("the answers in live chat", (): void => {
     expect(sentAt[1] - sentAt[0]).toBeGreaterThanOrEqual(POST_GAP_MS - 20);
   });
 
+  it("sends no waiting answer while the platform asks to wait after a 429", async (): Promise<void> => {
+    await addConnection("kick", [...READ_SCOPES.kick, "chat:write"]);
+    await env.DB.batch([
+      await tokenStatement(
+        env,
+        "conn-kick",
+        "kick",
+        { accessToken: "kick-old-access", refreshToken: "kick-stored-refresh", expiresAt: Date.now() - 1_000 },
+        100,
+      ),
+    ]);
+    await on("kick");
+    vi.spyOn(console, "warn").mockImplementation((): void => undefined);
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve): void => {
+      release = resolve;
+    });
+    fake.duringRefresh = (): Promise<void> => held;
+    fake.chatPostStatus = 429;
+    const send = (text: string): Promise<Response> =>
+      ingest
+        .get(ingest.idFromName(page))
+        .fetch(`https://channel-ingest.internal/event?${new URLSearchParams({ streamerId: page, platform: "kick" })}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            deliveryId: crypto.randomUUID(),
+            channelId: "111",
+            events: [chat(text, { platform: "kick" })],
+          }),
+        });
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+    try {
+      expect((await send("!poll")).status).toBeLessThan(300);
+      vi.advanceTimersByTime(POST_GAP_MS);
+      expect((await send("!topic")).status).toBeLessThan(300);
+      // Both answers wait for one refresh. The first post gets a 429, so the second one is not sent.
+      release();
+      await state().drain();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(posts()).toHaveLength(1);
+  });
+
   it("sends no answer that waited while the owner turned posting off", async (): Promise<void> => {
     await addConnection("kick", [...READ_SCOPES.kick, "chat:write"]);
     await env.DB.batch([
