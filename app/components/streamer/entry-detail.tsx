@@ -10,6 +10,8 @@ import { IdeaCategoryTag, IdeaOutcome, IdeaStatus } from "../ideas/ideas";
 import { ReportButton } from "../report";
 import { TopicIcon, topicCategoryLabel } from "../topic-icon";
 import { Icon } from "../ui/icon";
+import { YoutubeEmbeds } from "../youtube-embeds";
+import { textLinks } from "../../lib/youtube";
 import { VoteButtons } from "./vote-buttons";
 
 // Authors may delete ideas only under review. Owners/admins may delete; others report or see Reported.
@@ -126,6 +128,7 @@ export function EntryDetail({
         </span>
       </div>
       <p className="description">{entry.body}</p>
+      <YoutubeEmbeds links={textLinks(entry.body)} />
       <EntryTranslationControl entry={entry} />
       <IdeaOutcome entry={entry} />
       <div className="detail-actions">
