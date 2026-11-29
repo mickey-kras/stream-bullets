@@ -61,6 +61,36 @@ The dock is optional. It puts the live controls in a panel of OBS.
 
 See [OBS dock](streamer-tools.md#obs-dock).
 
+## Stream Deck
+
+The StreamBullets plugin for Stream Deck is optional. It puts six live controls on the keys of an Elgato Stream Deck (issue #1037).
+The plugin uses the dock link. It has no other password or account.
+It needs Stream Deck 7.1 or newer, on macOS 13 or newer, or on Windows 10 or newer.
+
+1. Install the StreamBullets plugin from the Elgato Marketplace.
+2. Make the dock link, as in [Add the dock](#add-the-dock), and copy it.
+3. In the Stream Deck app, open the category `StreamBullets`. Drag a key onto your Stream Deck.
+4. Select the key. Paste the dock link into `Dock link`. Each StreamBullets key uses this one link.
+
+| Key | Action |
+| --- | --- |
+| `Next topic` | Puts a topic of your viewers on stream: the oldest new topic that was not on stream. |
+| `Reveal results` | Shows the results of the poll on stream, or hides them. The key has a gold background while the results show. |
+| `Close voting` | Ends the voting of the poll on stream. |
+| `Take off air` | Takes a layer off air: the poll, the topic, the message banner, or the three layers. Select the layer in `Layer`. |
+| `Mute alerts` | Stops the alerts on stream, or lets them play again. The key has a gold background while the alerts do not play. |
+| `Replay alert` | Plays the newest alert again. |
+
+- A key does the same action as the button in the dock. The action shows in **Live** and in the dock at once.
+- After a press, the key shows a check mark. When the action did nothing, the key shows a warning mark.
+  For example, each new topic was on stream, the topic layer has no place on a grid, or the poll takes no votes.
+- `Reveal results` and `Mute alerts` read the state of the stream when they appear, and after each press of a StreamBullets key.
+  A change in **Live** or in the dock shows on the key after the next press.
+- **Regenerate dock link** stops the keys at once. Each key then shows the warning mark. Paste the new link into `Dock link`.
+- The Stream Deck app keeps the dock link on your computer, as a setting of the plugin. A key setting does not hold it.
+
+For the API of the keys, see [OBS dock](api.md#obs-dock).
+
 ## Related sections
 
 - The rule of Twitch about chat from other platforms has its own closed section in **Add to OBS**.

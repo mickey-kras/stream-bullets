@@ -217011,6 +217011,42 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_stream_deck_plugin_test",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L1",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_deck_plugin_test",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L2",
+      "target": "ref_streamdeck_src_deck_client",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_deck_plugin_test",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L3",
+      "target": "ref_streamdeck_src_dock_link",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
       "source_location": "L1",
@@ -271146,6 +271182,17 @@
       "source": "docs_obs_setup_obs_setup_for_the_overlay",
       "source_file": "docs/obs-setup.md",
       "source_location": "L64",
+      "target": "docs_obs_setup_stream_deck",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "docs_obs_setup_obs_setup_for_the_overlay",
+      "source_file": "docs/obs-setup.md",
+      "source_location": "L94",
       "target": "docs_obs_setup_related_sections",
       "weight": 1.0
     },
@@ -284860,6 +284907,17 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "tests_stream_deck_plugin_test",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L7",
+      "target": "tests_stream_deck_plugin_test_link",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
       "source_location": "L109",
@@ -292317,6 +292375,17 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "references",
+      "source": "docs_obs_setup",
+      "source_file": "docs/obs-setup.md",
+      "source_location": "L92",
+      "target": "docs_api",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "references",
       "source": "docs_overlay_composition",
       "source_file": "docs/overlay-composition.md",
       "source_location": "L39",
@@ -297614,30 +297683,6 @@
       "source_file": "app/server/stream-report-jobs.server.ts",
       "source_location": "L183",
       "target": "app_server_stream_report_jobs_server_deleteoldreports",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "collection",
-      "relation": "indirect_call",
-      "source": "tests_access_test",
-      "source_file": "tests/access.test.ts",
-      "source_location": "L169",
-      "target": "app_server_alert_host_alerthost_link",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "collection",
-      "relation": "indirect_call",
-      "source": "tests_access_test_seedapplication",
-      "source_file": "tests/access.test.ts",
-      "source_location": "L59",
-      "target": "app_server_alert_host_alerthost_link",
       "weight": 1.0
     },
     {
@@ -373762,6 +373807,26 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_stream_deck_plugin_test",
+      "label": "stream-deck-plugin.test.ts",
+      "norm_label": "stream-deck-plugin.test.ts",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_stream_deck_plugin_test_link",
+      "label": "link",
+      "norm_label": "link",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L7"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_stream_report_jobs_test",
       "label": "stream-report-jobs.test.ts",
       "norm_label": "stream-report-jobs.test.ts",
@@ -376103,6 +376168,17 @@
       "node_kind": "heading",
       "norm_label": "related sections",
       "source_file": "docs/obs-setup.md",
+      "source_location": "L94"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "document",
+      "id": "docs_obs_setup_stream_deck",
+      "label": "Stream Deck",
+      "node_kind": "heading",
+      "norm_label": "stream deck",
+      "source_file": "docs/obs-setup.md",
       "source_location": "L64"
     },
     {
@@ -377882,6 +377958,26 @@
       "id": "ref_simplewebauthn_server",
       "label": "ref_simplewebauthn_server",
       "norm_label": "ref_simplewebauthn_server",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "community": null,
+      "external": true,
+      "file_type": "concept",
+      "id": "ref_streamdeck_src_deck_client",
+      "label": "ref_streamdeck_src_deck_client",
+      "norm_label": "ref_streamdeck_src_deck_client",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "community": null,
+      "external": true,
+      "file_type": "concept",
+      "id": "ref_streamdeck_src_dock_link",
+      "label": "ref_streamdeck_src_dock_link",
+      "norm_label": "ref_streamdeck_src_dock_link",
       "source_file": "",
       "type": "external"
     },

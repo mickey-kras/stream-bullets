@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script src="sdpi-components.js"></script>
+  </head>
+  <body>
+    <sdpi-item label="Dock link">
+      <sdpi-password setting="dockLink" global placeholder="https://streambullets.com/@your_page/dock?key=…"></sdpi-password>
+    </sdpi-item>
+    <sdpi-item label="Layer">
+      <sdpi-select setting="layer" default="all">
+        <option value="all">All three layers</option>
+        <option value="poll">Poll</option>
+        <option value="topic">Topic</option>
+        <option value="message">Message banner</option>
+      </sdpi-select>
+    </sdpi-item>
+  </body>
+</html>
