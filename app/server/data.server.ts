@@ -766,14 +766,17 @@ export async function adminRemoval(
   gate: AdminRemovalGate | undefined,
   audit: RemovalAudit,
 ): Promise<{ admin: boolean; audit: D1PreparedStatement | null; after: D1PreparedStatement[] }> {
-  if (owners.authorId === viewerId || owners.ownerId === viewerId) return { admin: false, audit: null, after: [] };
-  if (!gate || !(await isAdmin(env, viewerId))) throw new HttpError(403, owners.denied);
-  if (typeof gate === "object")
+  // A checked removal keeps its statements even when the admin also wrote the item or owns the page.
+  if (typeof gate === "object") {
+    if (!(await isAdmin(env, viewerId))) throw new HttpError(403, owners.denied);
     return {
       admin: true,
       audit: gate.audit ? auditStatement(env, gate.audit, { afterChange: true }) : null,
       after: gate.after,
     };
+  }
+  if (owners.authorId === viewerId || owners.ownerId === viewerId) return { admin: false, audit: null, after: [] };
+  if (!gate || !(await isAdmin(env, viewerId))) throw new HttpError(403, owners.denied);
   const { stepUp } = await gate();
   const entry = { ...audit, actorId: viewerId, metadata: { ...audit.metadata, stepUp } };
   return { admin: true, audit: auditStatement(env, entry, { afterChange: true }), after: [] };

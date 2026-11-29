@@ -367,6 +367,29 @@ describe("reviewing reports", (): void => {
     expect(await statuses(topic)).toEqual(["open"]);
   });
 
+  it("closes the reports and logs the removal when the admin wrote the content", async (): Promise<void> => {
+    const topic = await seedEntry("topic", "admin");
+    const comment = await seedComment(topic, "admin");
+    const commentReport = await report("reporter", { targetKind: "comment", targetId: comment });
+    const entryReport = await report("reporter", { targetKind: "entry", targetId: topic });
+    for (const id of [commentReport.id, entryReport.id])
+      expect(await resolveReport(env, "admin", { id, action: "remove" })).toEqual({
+        status: "actioned",
+        resolved: 1,
+        streamerId: streamer.id,
+      });
+    expect(await statuses(topic)).toEqual(["actioned"]);
+    const audits = await env.DB.prepare(
+      "SELECT action FROM moderation_actions WHERE target_id IN (?, ?) ORDER BY target_id",
+    )
+      .bind(`comment:${comment}`, `entry:${topic}`)
+      .all<{ action: string }>();
+    expect(audits.results.map((row: { action: string }): string => row.action)).toEqual([
+      "report_removed",
+      "report_removed",
+    ]);
+  });
+
   it("keeps the content and the open report when the audit row fails", async (): Promise<void> => {
     const topic = await seedEntry();
     const { id } = await report("reporter", { targetKind: "entry", targetId: topic });

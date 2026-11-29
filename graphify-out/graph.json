@@ -55317,7 +55317,7 @@
       "relation": "calls",
       "source": "app_server_data_server_adminremoval",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L770",
+      "source_location": "L771",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -55329,7 +55329,7 @@
       "relation": "calls",
       "source": "app_server_data_server_adminremoval",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L770",
+      "source_location": "L771",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -55401,7 +55401,7 @@
       "relation": "calls",
       "source": "app_server_data_server_createentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L893",
+      "source_location": "L896",
       "target": "app_server_data_server_newentrystatus",
       "weight": 1.0
     },
@@ -55413,7 +55413,7 @@
       "relation": "calls",
       "source": "app_server_data_server_createentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L894",
+      "source_location": "L897",
       "target": "app_server_data_server_applymutation",
       "weight": 1.0
     },
@@ -55425,7 +55425,7 @@
       "relation": "calls",
       "source": "app_server_data_server_createentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L909",
+      "source_location": "L912",
       "target": "app_server_data_server_custombinarylabels",
       "weight": 1.0
     },
@@ -55461,7 +55461,7 @@
       "relation": "calls",
       "source": "app_server_data_server_deleteentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L843",
+      "source_location": "L846",
       "target": "app_server_data_server_entrypermission",
       "weight": 1.0
     },
@@ -55473,7 +55473,7 @@
       "relation": "calls",
       "source": "app_server_data_server_deleteentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L843",
+      "source_location": "L846",
       "target": "app_server_data_server_removeentry",
       "weight": 1.0
     },
@@ -55881,7 +55881,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L1016",
+      "source_location": "L1019",
       "target": "app_server_discussion_notifications_server_mentionstatements",
       "weight": 1.0
     },
@@ -55893,7 +55893,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L1016",
+      "source_location": "L1019",
       "target": "app_server_discussion_notifications_server_notificationstatements",
       "weight": 1.0
     },
@@ -55905,7 +55905,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L929",
+      "source_location": "L932",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -55917,7 +55917,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L930",
+      "source_location": "L933",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -55929,7 +55929,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L931",
+      "source_location": "L934",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -55941,7 +55941,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L933",
+      "source_location": "L936",
       "target": "app_server_data_server_createentry",
       "weight": 1.0
     },
@@ -55953,7 +55953,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L934",
+      "source_location": "L937",
       "target": "app_server_data_server_entrypermission",
       "weight": 1.0
     },
@@ -55965,7 +55965,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L938",
+      "source_location": "L941",
       "target": "app_server_data_server_applymutation",
       "weight": 1.0
     },
@@ -55977,7 +55977,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L971",
+      "source_location": "L974",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -55989,7 +55989,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L987",
+      "source_location": "L990",
       "target": "app_server_data_server_removeentry",
       "weight": 1.0
     },
@@ -56001,7 +56001,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L991",
+      "source_location": "L994",
       "target": "app_server_discussion_notifications_server_validatementions",
       "weight": 1.0
     },
@@ -56013,7 +56013,7 @@
       "relation": "calls",
       "source": "app_server_data_server_newentrystatus",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L861",
+      "source_location": "L864",
       "target": "app_server_data_server_newpollstatus",
       "weight": 1.0
     },
@@ -56025,7 +56025,7 @@
       "relation": "calls",
       "source": "app_server_data_server_newentrystatus",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L869",
+      "source_location": "L872",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -56037,7 +56037,7 @@
       "relation": "calls",
       "source": "app_server_data_server_newentrystatus",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L870",
+      "source_location": "L873",
       "target": "app_lib_ideas_isuntouchedtemplate",
       "weight": 1.0
     },
@@ -56061,7 +56061,7 @@
       "relation": "calls",
       "source": "app_server_data_server_removeentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L788",
+      "source_location": "L791",
       "target": "app_server_data_server_adminremoval",
       "weight": 1.0
     },
@@ -56073,7 +56073,7 @@
       "relation": "calls",
       "source": "app_server_data_server_removeentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L814",
+      "source_location": "L817",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -79641,7 +79641,7 @@
       "relation": "calls",
       "source": "tests_reports_test",
       "source_file": "tests/reports.test.ts",
-      "source_location": "L418",
+      "source_location": "L441",
       "target": "tests_reports_test_auditrows",
       "weight": 1.0
     },
@@ -261405,7 +261405,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L782",
+      "source_location": "L785",
       "target": "app_server_data_server_removeentry",
       "weight": 1.0
     },
@@ -261416,7 +261416,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L836",
+      "source_location": "L839",
       "target": "app_server_data_server_deleteentry",
       "weight": 1.0
     },
@@ -261427,7 +261427,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L848",
+      "source_location": "L851",
       "target": "app_server_data_server_newpollstatus",
       "weight": 1.0
     },
@@ -261438,7 +261438,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L855",
+      "source_location": "L858",
       "target": "app_server_data_server_newentrystatus",
       "weight": 1.0
     },
@@ -261449,7 +261449,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L876",
+      "source_location": "L879",
       "target": "app_server_data_server_custombinarylabels",
       "weight": 1.0
     },
@@ -261460,7 +261460,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L884",
+      "source_location": "L887",
       "target": "app_server_data_server_createentry",
       "weight": 1.0
     },
@@ -261471,7 +261471,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L922",
+      "source_location": "L925",
       "target": "app_server_data_server_mutateentry",
       "weight": 1.0
     },
@@ -285154,7 +285154,7 @@
       "relation": "contains",
       "source": "tests_reports_test",
       "source_file": "tests/reports.test.ts",
-      "source_location": "L391",
+      "source_location": "L414",
       "target": "tests_reports_test_auditrows",
       "weight": 1.0
     },
@@ -337020,7 +337020,7 @@
       "label": "createEntry()",
       "norm_label": "createentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L884"
+      "source_location": "L887"
     },
     {
       "_callable": true,
@@ -337031,7 +337031,7 @@
       "label": "customBinaryLabels()",
       "norm_label": "custombinarylabels()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L876"
+      "source_location": "L879"
     },
     {
       "_callable": true,
@@ -337053,7 +337053,7 @@
       "label": "deleteEntry()",
       "norm_label": "deleteentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L836"
+      "source_location": "L839"
     },
     {
       "_callable": true,
@@ -337262,7 +337262,7 @@
       "label": "mutateEntry()",
       "norm_label": "mutateentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L922"
+      "source_location": "L925"
     },
     {
       "_callable": true,
@@ -337273,7 +337273,7 @@
       "label": "newEntryStatus()",
       "norm_label": "newentrystatus()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L855"
+      "source_location": "L858"
     },
     {
       "_callable": true,
@@ -337284,7 +337284,7 @@
       "label": "newPollStatus()",
       "norm_label": "newpollstatus()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L848"
+      "source_location": "L851"
     },
     {
       "_callable": true,
@@ -337350,7 +337350,7 @@
       "label": "removeEntry()",
       "norm_label": "removeentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L782"
+      "source_location": "L785"
     },
     {
       "_callable": true,
@@ -352744,7 +352744,7 @@
       "label": "auditRows()",
       "norm_label": "auditrows()",
       "source_file": "tests/reports.test.ts",
-      "source_location": "L391"
+      "source_location": "L414"
     },
     {
       "_callable": true,
