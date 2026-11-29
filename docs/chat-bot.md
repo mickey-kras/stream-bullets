@@ -108,7 +108,7 @@ The official documentation does not give these facts. Check them before a change
 | Part | File |
 | --- | --- |
 | Settings, scopes, and safe answers | `app/lib/chat-bot.ts` |
-| Settings storage and API | `db/chat-bot-schema.ts`, `app/server/chat-bot.server.ts`, `app/server/api/chat-bot.ts` |
+| Settings storage and API | `db/channel-schema.ts`, `app/server/chat-bot.server.ts`, `app/server/api/chat-bot.ts` |
 | The chatbot in the ingest object | `app/server/chat-bot-host.ts` |
 | Answers | `app/server/chat-bot-answers.server.ts` |
 | Posts to the platforms | `app/server/chat-bot-send.server.ts` |
