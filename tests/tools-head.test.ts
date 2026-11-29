@@ -20,8 +20,18 @@ function tabs(html: string): string[] {
   return html.split("</nav>")[0].split("<a ").slice(1);
 }
 
-const ICONS: Readonly<Record<ToolsView, string>> = { live: "live", overlay: "layers", channels: "channels" };
-const NAMES: Readonly<Record<ToolsView, string>> = { live: "Live", overlay: "Overlay", channels: "Channels" };
+const ICONS: Readonly<Record<ToolsView, string>> = {
+  live: "live",
+  overlay: "layers",
+  channels: "channels",
+  reports: "reports",
+};
+const NAMES: Readonly<Record<ToolsView, string>> = {
+  live: "Live",
+  overlay: "Overlay",
+  channels: "Channels",
+  reports: "Reports",
+};
 
 describe("head of Streamer tools", (): void => {
   afterEach((): void => {

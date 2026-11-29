@@ -31399,9 +31399,585 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_tools_tools_head_toolshead",
-      "source_file": "app/components/tools/tools-head.tsx",
-      "source_location": "L23",
+      "source": "app_components_tools_reports_section_date",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L62",
+      "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_day",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L64",
+      "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_duration",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L71",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_eventtext",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L142",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_money",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L67",
+      "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_number",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L59",
+      "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_option",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L79",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_option",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L81",
+      "target": "app_components_tools_reports_section_date",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_option",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L82",
+      "target": "app_components_tools_reports_section_duration",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_option",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L82",
+      "target": "app_lib_stream_report_view_streamminutes",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L270",
+      "target": "app_components_ui_toast_usetoast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L283",
+      "target": "app_components_api_requestjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L285",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L293",
+      "target": "app_components_tools_reports_section_reportssection_show",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L330",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L346",
+      "target": "app_components_ui_select_select",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L349",
+      "target": "app_components_tools_reports_section_option",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L354",
+      "target": "app_components_tools_reports_section_reportssection_older",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L363",
+      "target": "app_components_tools_reports_section_reportview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L365",
+      "target": "app_components_ui_dialog_dialog",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L371",
+      "target": "app_components_ui_dialog_dialogactions",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L372",
+      "target": "app_components_tools_reports_section_reportssection_remove",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection_older",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L283",
+      "target": "app_components_api_requestjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection_older",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L284",
+      "target": "app_components_tools_reports_section_reportssection_show",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection_older",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L285",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection_remove",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L330",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportssection_remove",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L332",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L167",
+      "target": "app_lib_stream_report_view_audiencetiles",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L168",
+      "target": "app_lib_stream_report_view_historystart",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L169",
+      "target": "app_lib_stream_report_view_supportrows",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L170",
+      "target": "app_lib_stream_report_view_timelineevents",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L175",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L176",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L190",
+      "target": "app_components_tools_reports_section_tileview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L193",
+      "target": "app_components_tools_reports_section_day",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L203",
+      "target": "app_components_tools_reports_section_supportview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L221",
+      "target": "app_components_tools_reports_section_number",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L251",
+      "target": "app_lib_stream_report_view_streamclock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_reportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L253",
+      "target": "app_components_tools_reports_section_eventtext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_supportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L116",
+      "target": "app_components_tools_reports_section_number",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_supportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L116",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_supportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L118",
+      "target": "app_components_tools_reports_section_money",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_supportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L123",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_supportview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L127",
+      "target": "app_components_tools_reports_section_why_10cff4034ced",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_tileview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L91",
+      "target": "app_components_tools_reports_section_number",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_tileview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L93",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_tileview",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L97",
+      "target": "app_components_tools_reports_section_why_10cff4034ced",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_why",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L75",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_reports_section_why_10cff4034ced",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L75",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -31413,7 +31989,19 @@
       "relation": "calls",
       "source": "app_components_tools_tools_head_toolshead",
       "source_file": "app/components/tools/tools-head.tsx",
-      "source_location": "L29",
+      "source_location": "L24",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_tools_head_toolshead",
+      "source_file": "app/components/tools/tools-head.tsx",
+      "source_location": "L30",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -31425,7 +32013,7 @@
       "relation": "calls",
       "source": "app_components_tools_tools_head_toolshead",
       "source_file": "app/components/tools/tools-head.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -39199,6 +39787,162 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "app_lib_stream_report_view_audiencetiles",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L111",
+      "target": "app_lib_stream_report_view_counts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_audiencetiles",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L115",
+      "target": "app_lib_stream_report_view_tile_fad7abc8664a",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_audiencetiles",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L133",
+      "target": "app_lib_stream_report_view_estimatetile",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_counts",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L66",
+      "target": "app_lib_stream_report_view_reportplatforms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_estimatetile",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L106",
+      "target": "app_lib_stream_report_view_tile_fad7abc8664a",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_estimatetile",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L97",
+      "target": "app_lib_stream_report_view_reportplatforms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_estimatetile",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L98",
+      "target": "app_lib_stream_report_metriccell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_estimatetile",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L99",
+      "target": "app_lib_stream_report_isnotavailable",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_historystart",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L144",
+      "target": "app_lib_stream_report_view_counts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_historystart",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L146",
+      "target": "app_lib_stream_report_contributorestimate_b0c3357f0fad",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_supportrows",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L172",
+      "target": "app_lib_stream_report_view_counts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_supportrows",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L177",
+      "target": "app_lib_stream_report_metriccell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_stream_report_view_supportrows",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L178",
+      "target": "app_lib_stream_report_isnotavailable",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "app_lib_stream_session_activity",
       "source_file": "app/lib/stream-session.ts",
       "source_location": "L607",
@@ -44757,7 +45501,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L45",
+      "source_location": "L46",
       "target": "app_lib_shell_server_requestviewer",
       "weight": 1.0
     },
@@ -44769,7 +45513,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L47",
+      "source_location": "L48",
       "target": "app_server_data_server_getownstreamer",
       "weight": 1.0
     },
@@ -44781,7 +45525,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L49",
+      "source_location": "L50",
       "target": "app_server_overlay_server_getoverlaystate",
       "weight": 1.0
     },
@@ -44793,7 +45537,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L55",
+      "source_location": "L56",
       "target": "app_server_overlay_server_getoverlaydata",
       "weight": 1.0
     },
@@ -44805,7 +45549,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L56",
+      "source_location": "L57",
       "target": "app_server_data_server_getoverlaysnapshot",
       "weight": 1.0
     },
@@ -44817,7 +45561,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L75",
+      "source_location": "L76",
       "target": "app_server_overlay_key_server_overlaykeyoutputs",
       "weight": 1.0
     },
@@ -44829,7 +45573,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L76",
+      "source_location": "L77",
       "target": "app_server_dock_key_server_hasdockkey",
       "weight": 1.0
     },
@@ -44841,7 +45585,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L77",
+      "source_location": "L78",
       "target": "app_server_overlay_layouts_server_getlayouts",
       "weight": 1.0
     },
@@ -44853,7 +45597,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L78",
+      "source_location": "L79",
       "target": "app_server_channels_server_listconnections",
       "weight": 1.0
     },
@@ -44865,7 +45609,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L79",
+      "source_location": "L80",
       "target": "app_server_auth_server_configuredproviders",
       "weight": 1.0
     },
@@ -44877,7 +45621,7 @@
       "relation": "calls",
       "source": "app_routes_tools_loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L80",
+      "source_location": "L81",
       "target": "app_server_api_account_signinprovider",
       "weight": 1.0
     },
@@ -44889,7 +45633,7 @@
       "relation": "calls",
       "source": "app_routes_tools_meta",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L40",
+      "source_location": "L41",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -44901,7 +45645,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L106",
+      "source_location": "L107",
       "target": "app_components_live_useservertime",
       "weight": 1.0
     },
@@ -44913,7 +45657,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L108",
+      "source_location": "L109",
       "target": "app_lib_clock_serveroffset",
       "weight": 1.0
     },
@@ -44925,7 +45669,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L111",
+      "source_location": "L112",
       "target": "app_components_use_clock_userevalidateat",
       "weight": 1.0
     },
@@ -44937,7 +45681,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L145",
+      "source_location": "L146",
       "target": "app_components_shell_streamer_header_streamerheader",
       "weight": 1.0
     },
@@ -44949,7 +45693,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L150",
+      "source_location": "L151",
       "target": "app_components_shell_streamer_header_streamerheaderappearance",
       "weight": 1.0
     },
@@ -44961,7 +45705,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L153",
+      "source_location": "L154",
       "target": "app_components_tools_tools_head_toolshead",
       "weight": 1.0
     },
@@ -44973,7 +45717,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L154",
+      "source_location": "L155",
       "target": "app_lib_channel_health_deliverschat",
       "weight": 1.0
     },
@@ -44985,7 +45729,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L156",
+      "source_location": "L157",
       "target": "app_components_tools_live_section_livesection",
       "weight": 1.0
     },
@@ -44997,7 +45741,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L165",
+      "source_location": "L166",
       "target": "app_components_overlay_overlay_control_overlaycontrol",
       "weight": 1.0
     },
@@ -45009,7 +45753,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L173",
+      "source_location": "L174",
       "target": "app_components_channels_channels_step_channelsstep",
       "weight": 1.0
     },
@@ -45021,7 +45765,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L178",
+      "source_location": "L179",
       "target": "app_components_channels_channel_panel_resultmessage",
       "weight": 1.0
     },
@@ -45033,7 +45777,19 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L89",
+      "source_location": "L182",
+      "target": "app_components_tools_reports_section_reportssection",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_tools_toolspage",
+      "source_file": "app/routes/tools.tsx",
+      "source_location": "L90",
       "target": "app_components_live_uselivepolls",
       "weight": 1.0
     },
@@ -45045,7 +45801,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L92",
+      "source_location": "L93",
       "target": "app_components_channels_use_live_channels_uselivechannels",
       "weight": 1.0
     },
@@ -45057,7 +45813,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L93",
+      "source_location": "L94",
       "target": "app_components_channels_channels_step_usechannelnews",
       "weight": 1.0
     },
@@ -45069,7 +45825,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L95",
+      "source_location": "L96",
       "target": "app_lib_shell_toolsview_2f3e06e9a693",
       "weight": 1.0
     },
@@ -45081,7 +45837,7 @@
       "relation": "calls",
       "source": "app_routes_tools_toolspage",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L96",
+      "source_location": "L97",
       "target": "app_components_live_useliverevalidation",
       "weight": 1.0
     },
@@ -64689,7 +65445,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_deletestreamreport",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L176",
+      "source_location": "L145",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -64701,7 +65457,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_exportstreamreports",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L221",
+      "source_location": "L190",
       "target": "app_server_stream_reports_server_bysession",
       "weight": 1.0
     },
@@ -64713,7 +65469,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_exportstreamreports",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L240",
+      "source_location": "L209",
       "target": "app_server_stream_reports_server_parsedreport",
       "weight": 1.0
     },
@@ -64725,7 +65481,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_exportstreamreports",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L245",
+      "source_location": "L214",
       "target": "app_server_stream_reports_server_isoof",
       "weight": 1.0
     },
@@ -64737,7 +65493,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_forgetviewer",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L279",
+      "source_location": "L248",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -64749,7 +65505,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_forgetviewer",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L283",
+      "source_location": "L252",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -64761,7 +65517,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_readstreamreport",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L140",
+      "source_location": "L109",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -64773,7 +65529,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_readstreamreport",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L142",
+      "source_location": "L111",
       "target": "app_server_stream_reports_server_listitem",
       "weight": 1.0
     },
@@ -64785,7 +65541,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_readstreamreport",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L143",
+      "source_location": "L112",
       "target": "app_server_stream_reports_server_storedreport",
       "weight": 1.0
     },
@@ -64797,7 +65553,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_storedreport",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L114",
+      "source_location": "L83",
       "target": "app_server_stream_reports_server_parsedreport",
       "weight": 1.0
     },
@@ -64809,7 +65565,7 @@
       "relation": "calls",
       "source": "app_server_stream_reports_server_storedreport",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L117",
+      "source_location": "L86",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -66599,18 +67355,6 @@
       "source_file": "tests/account.test.ts",
       "source_location": "L335",
       "target": "tests_account_test_routecontext",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "tests_activity_capacity_test",
-      "source_file": "tests/activity-capacity.test.ts",
-      "source_location": "L195",
-      "target": "app_lib_activity_platform",
       "weight": 1.0
     },
     {
@@ -71361,7 +72105,7 @@
       "relation": "calls",
       "source": "tests_e2e_client_ips_checkallocations",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L72",
+      "source_location": "L73",
       "target": "tests_e2e_client_ips_allocations",
       "weight": 1.0
     },
@@ -71373,7 +72117,7 @@
       "relation": "calls",
       "source": "tests_e2e_client_ips_clientaddress",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L94",
+      "source_location": "L95",
       "target": "tests_e2e_client_ips_clientip",
       "weight": 1.0
     },
@@ -72539,6 +73283,42 @@
       "source_file": "tests/e2e/shell.spec.ts",
       "source_location": "L17",
       "target": "tests_e2e_client_ips_clientaddress",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L82",
+      "target": "tests_e2e_stream_reports_spec_session",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_stream_reports_spec_session",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L70",
+      "target": "tests_e2e_stream_reports_spec_summary",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_stream_reports_spec_session",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L70",
+      "target": "tests_e2e_stream_reports_spec_timeline",
       "weight": 1.0
     },
     {
@@ -79003,9 +79783,45 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L69",
+      "target": "tests_stream_report_view_test_report",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L70",
+      "target": "tests_stream_report_view_test_platform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L74",
+      "target": "tests_stream_report_view_test_value",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L151",
+      "source_location": "L147",
       "target": "tests_stream_reports_api_test_seed",
       "weight": 1.0
     },
@@ -79017,7 +79833,7 @@
       "relation": "calls",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L174",
+      "source_location": "L170",
       "target": "tests_stream_reports_api_test_sessionrow",
       "weight": 1.0
     },
@@ -79029,7 +79845,7 @@
       "relation": "calls",
       "source": "tests_stream_reports_api_test_seed",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L116",
+      "source_location": "L112",
       "target": "tests_stream_reports_api_test_sessionrow",
       "weight": 1.0
     },
@@ -79041,7 +79857,7 @@
       "relation": "calls",
       "source": "tests_stream_reports_api_test_sessionrow",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L90",
+      "source_location": "L86",
       "target": "tests_stream_reports_api_test_summary",
       "weight": 1.0
     },
@@ -79053,7 +79869,7 @@
       "relation": "calls",
       "source": "tests_stream_reports_api_test_sessionrow",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L91",
+      "source_location": "L87",
       "target": "tests_stream_reports_api_test_timeline",
       "weight": 1.0
     },
@@ -79377,7 +80193,7 @@
       "relation": "calls",
       "source": "tests_tools_head_test",
       "source_file": "tests/tools-head.test.ts",
-      "source_location": "L32",
+      "source_location": "L42",
       "target": "tests_tools_head_test_head",
       "weight": 1.0
     },
@@ -79389,7 +80205,7 @@
       "relation": "calls",
       "source": "tests_tools_head_test",
       "source_file": "tests/tools-head.test.ts",
-      "source_location": "L32",
+      "source_location": "L42",
       "target": "tests_tools_head_test_tabs",
       "weight": 1.0
     },
@@ -83506,6 +84322,114 @@
       "confidence_score": 1.0,
       "context": "field",
       "relation": "references",
+      "source": "app_lib_stream_report_view_reportdetail",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L50",
+      "target": "app_lib_stream_report_sessionreport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_lib_stream_report_view_reportlistitem",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L26",
+      "target": "app_lib_stream_session_sessionstatus",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_lib_stream_report_view_reportlistitem",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L29",
+      "target": "app_lib_stream_session_sessionstart",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_lib_stream_report_view_reportlistitem",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L30",
+      "target": "app_lib_stream_session_sessionend",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_lib_stream_report_view_supportrow",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L161",
+      "target": "app_lib_activity_activityplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_lib_stream_report_view_supportrow",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L162",
+      "target": "app_lib_stream_report_supportmetric",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_lib_stream_report_view_supportrow",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L167",
+      "target": "app_lib_stream_report_notavailablecell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_lib_stream_report_view_tile",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L83",
+      "target": "app_lib_activity_activityplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_lib_stream_report_view_tile",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L84",
+      "target": "app_lib_stream_report_notavailablecell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
       "source": "app_lib_stream_session_liveinterval",
       "source_file": "app/lib/stream-session.ts",
       "source_location": "L72",
@@ -84598,21 +85522,9 @@
       "confidence_score": 1.0,
       "context": "field",
       "relation": "references",
-      "source": "app_server_stream_reports_server_reportdetail",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L58",
-      "target": "app_lib_stream_report_sessionreport",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "field",
-      "relation": "references",
       "source": "app_server_stream_reports_server_streamreportexport",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L190",
+      "source_location": "L159",
       "target": "app_lib_stream_report_sessionreport",
       "weight": 1.0
     },
@@ -107920,6 +108832,354 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L18",
+      "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L18",
+      "target": "app_i18n_index_messageid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L18",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L19",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L19",
+      "target": "app_components_api_requestjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L19",
+      "target": "app_components_api_sendjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L2",
+      "target": "app_lib_activity_activityplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L20",
+      "target": "app_components_ui_dialog_dialog",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L20",
+      "target": "app_components_ui_dialog_dialogactions",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L21",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L21",
+      "target": "app_components_ui_icon_iconname",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L22",
+      "target": "app_components_ui_select_select",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L22",
+      "target": "app_components_ui_select_selectoption",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L23",
+      "target": "app_components_ui_toast_usetoast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_notavailablecell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_report_platform_names",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_supportmetric",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_audiencetiles",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_historystart",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_reportdetail",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_reportlist",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_reportlistitem",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_streamclock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_streamminutes",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_supportrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_supportrows",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_tile",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_timelineevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_timelineevents",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "app_components_tools_tools_head",
       "source_file": "app/components/tools/tools-head.tsx",
       "source_location": "L3",
@@ -114616,6 +115876,222 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L1",
+      "target": "db_enums_channel_platforms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L16",
+      "target": "app_lib_stream_session_gapreason",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L16",
+      "target": "app_lib_stream_session_sessionend",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L16",
+      "target": "app_lib_stream_session_sessionstart",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L16",
+      "target": "app_lib_stream_session_sessionstatus",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L2",
+      "target": "app_lib_activity_activityplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_contributorestimate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_contributorestimate_b0c3357f0fad",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_isnotavailable",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_max_session_people",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_metriccell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_notavailablecell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_platformsummary",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_report_capabilities",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_reportcell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_sessionreport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_support_metrics",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report_supportmetric",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "app_lib_stream_session",
       "source_file": "app/lib/stream-session.ts",
       "source_location": "L2",
@@ -119575,6 +121051,18 @@
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
       "source_location": "L24",
+      "target": "app_components_tools_reports_section_reportssection",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_routes_tools",
+      "source_file": "app/routes/tools.tsx",
+      "source_location": "L25",
       "target": "app_components_tools_tools_head_toolshead",
       "weight": 1.0
     },
@@ -119586,7 +121074,7 @@
       "relation": "imports",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L25",
+      "source_location": "L26",
       "target": "app_components_overlay_overlay_stage_overlaypoll",
       "weight": 1.0
     },
@@ -119598,7 +121086,7 @@
       "relation": "imports",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L25",
+      "source_location": "L26",
       "target": "app_components_overlay_overlay_stage_overlayscene",
       "weight": 1.0
     },
@@ -119610,7 +121098,7 @@
       "relation": "imports",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L26",
+      "source_location": "L27",
       "target": "app_components_shell_streamer_header_streamerheader",
       "weight": 1.0
     },
@@ -119622,7 +121110,7 @@
       "relation": "imports",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L26",
+      "source_location": "L27",
       "target": "app_components_shell_streamer_header_streamerheaderappearance",
       "weight": 1.0
     },
@@ -119634,7 +121122,7 @@
       "relation": "imports",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L26",
+      "source_location": "L27",
       "target": "app_components_shell_streamer_header_streamerview",
       "weight": 1.0
     },
@@ -119646,7 +121134,7 @@
       "relation": "imports",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L27",
+      "source_location": "L28",
       "target": "app_components_use_clock_userevalidateat",
       "weight": 1.0
     },
@@ -119658,7 +121146,7 @@
       "relation": "imports",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L28",
+      "source_location": "L29",
       "target": "app_lib_clock_serveroffset",
       "weight": 1.0
     },
@@ -119670,7 +121158,7 @@
       "relation": "imports",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L29",
+      "source_location": "L30",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -135439,7 +136927,19 @@
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
       "source_location": "L7",
-      "target": "app_server_http_server_httperror",
+      "target": "app_lib_stream_report_view_reportdetail",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_stream_reports_server",
+      "source_file": "app/server/stream-reports.server.ts",
+      "source_location": "L7",
+      "target": "app_lib_stream_report_view_reportlistitem",
       "weight": 1.0
     },
     {
@@ -135451,6 +136951,18 @@
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
       "source_location": "L8",
+      "target": "app_server_http_server_httperror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_stream_reports_server",
+      "source_file": "app/server/stream-reports.server.ts",
+      "source_location": "L9",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -151924,6 +153436,114 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L1",
+      "target": "tests_e2e_coverage_close",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L1",
+      "target": "tests_e2e_coverage_expect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L1",
+      "target": "tests_e2e_coverage_newpage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L1",
+      "target": "tests_e2e_coverage_ts_tests_e2e_coverage_test",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_fixtures_runsql",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_live_helpers_shots",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_live_helpers_signedin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_client_ips_clientip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L5",
+      "target": "tests_e2e_grid_helpers_feature_host",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "tests_e2e_threads_spec",
       "source_file": "tests/e2e/threads.spec.ts",
       "source_location": "L1",
@@ -166816,9 +168436,165 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L2",
+      "target": "app_lib_stream_report_platformsummary",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L2",
+      "target": "app_lib_stream_report_sessionreport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_session_bucket_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_audiencetiles",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_historystart",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_reportplatforms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_streamclock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_streamminutes",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_supportrows",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_tile",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view_timelineevents",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L15",
+      "source_location": "L10",
+      "target": "app_server_stream_reports_server_forgetviewer",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_reports_api_test",
+      "source_file": "tests/stream-reports-api.test.ts",
+      "source_location": "L10",
+      "target": "app_server_stream_reports_server_report_page_size",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_stream_reports_api_test",
+      "source_file": "tests/stream-reports-api.test.ts",
+      "source_location": "L11",
       "target": "tests_helpers_api_apicaller",
       "weight": 1.0
     },
@@ -166830,7 +168606,7 @@
       "relation": "imports",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L16",
+      "source_location": "L12",
       "target": "tests_helpers_database_createtestdatabase",
       "weight": 1.0
     },
@@ -166842,7 +168618,7 @@
       "relation": "imports",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L16",
+      "source_location": "L12",
       "target": "tests_helpers_database_testdatabase",
       "weight": 1.0
     },
@@ -166854,7 +168630,7 @@
       "relation": "imports",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L17",
+      "source_location": "L13",
       "target": "tests_helpers_room_installworkersruntime",
       "weight": 1.0
     },
@@ -166866,7 +168642,7 @@
       "relation": "imports",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L17",
+      "source_location": "L13",
       "target": "tests_helpers_room_roomnamespace",
       "weight": 1.0
     },
@@ -166878,7 +168654,7 @@
       "relation": "imports",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L17",
+      "source_location": "L13",
       "target": "tests_helpers_room_roomstate",
       "weight": 1.0
     },
@@ -166999,7 +168775,7 @@
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
       "source_location": "L9",
-      "target": "app_server_stream_reports_server_forgetviewer",
+      "target": "app_lib_stream_report_view_reportdetail",
       "weight": 1.0
     },
     {
@@ -167011,31 +168787,7 @@
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
       "source_location": "L9",
-      "target": "app_server_stream_reports_server_report_page_size",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_stream_reports_api_test",
-      "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L9",
-      "target": "app_server_stream_reports_server_reportdetail",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_stream_reports_api_test",
-      "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L9",
-      "target": "app_server_stream_reports_server_reportlistitem",
+      "target": "app_lib_stream_report_view_reportlistitem",
       "weight": 1.0
     },
     {
@@ -184492,6 +186244,139 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L1",
+      "target": "ref_react",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L18",
+      "target": "app_i18n_index",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L19",
+      "target": "app_components_api",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L2",
+      "target": "app_lib_activity",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L20",
+      "target": "app_components_ui_dialog",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L21",
+      "target": "app_components_ui_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L22",
+      "target": "app_components_ui_select",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L23",
+      "target": "app_components_ui_toast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L24",
+      "target": "ref_reports_css",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L3",
+      "target": "app_lib_stream_report",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "app_components_tools_tools_head",
       "source_file": "app/components/tools/tools-head.tsx",
       "source_location": "L1",
@@ -187075,6 +188960,56 @@
       "source_file": "app/lib/stream-report.ts",
       "source_location": "L3",
       "target": "app_lib_activity",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L1",
+      "target": "db_enums",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L16",
+      "target": "app_lib_stream_session",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L2",
+      "target": "app_lib_activity",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_report",
       "weight": 1.0
     },
     {
@@ -190639,7 +192574,7 @@
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
       "source_location": "L24",
-      "target": "app_components_tools_tools_head",
+      "target": "app_components_tools_reports_section",
       "weight": 1.0
     },
     {
@@ -190651,6 +192586,18 @@
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
       "source_location": "L25",
+      "target": "app_components_tools_tools_head",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_routes_tools",
+      "source_file": "app/routes/tools.tsx",
+      "source_location": "L26",
       "target": "app_components_overlay_overlay_stage",
       "type_only": true,
       "weight": 1.0
@@ -190663,7 +192610,7 @@
       "relation": "imports_from",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L26",
+      "source_location": "L27",
       "target": "app_components_shell_streamer_header",
       "weight": 1.0
     },
@@ -190675,7 +192622,7 @@
       "relation": "imports_from",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L27",
+      "source_location": "L28",
       "target": "app_components_use_clock",
       "weight": 1.0
     },
@@ -190687,21 +192634,8 @@
       "relation": "imports_from",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L28",
-      "target": "app_lib_clock",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_routes_tools",
-      "source_file": "app/routes/tools.tsx",
       "source_location": "L29",
-      "target": "app_types",
-      "type_only": true,
+      "target": "app_lib_clock",
       "weight": 1.0
     },
     {
@@ -190725,7 +192659,8 @@
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
       "source_location": "L30",
-      "target": "ref_components_overlay_wasteland_wasteland_css",
+      "target": "app_types",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -190737,7 +192672,7 @@
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
       "source_location": "L31",
-      "target": "ref_components_overlay_composition_css",
+      "target": "ref_components_overlay_wasteland_wasteland_css",
       "weight": 1.0
     },
     {
@@ -190749,6 +192684,18 @@
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
       "source_location": "L32",
+      "target": "ref_components_overlay_composition_css",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_routes_tools",
+      "source_file": "app/routes/tools.tsx",
+      "source_location": "L33",
       "target": "ref_components_tools_live_css",
       "weight": 1.0
     },
@@ -198284,7 +200231,8 @@
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
       "source_location": "L7",
-      "target": "app_server_http_server",
+      "target": "app_lib_stream_report_view",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -198296,6 +200244,18 @@
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
       "source_location": "L8",
+      "target": "app_server_http_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_stream_reports_server",
+      "source_file": "app/server/stream-reports.server.ts",
+      "source_location": "L9",
       "target": "app_server_ingest_call_server",
       "weight": 1.0
     },
@@ -206305,6 +208265,66 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L1",
+      "target": "tests_e2e_coverage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_fixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_live_helpers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_client_ips",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L5",
+      "target": "tests_e2e_grid_helpers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_e2e_threads_spec",
       "source_file": "tests/e2e/threads.spec.ts",
       "source_location": "L1",
@@ -213307,6 +215327,55 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L1",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L2",
+      "target": "app_lib_stream_report",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_stream_session",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_view",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
       "source_location": "L1",
@@ -213321,7 +215390,19 @@
       "relation": "imports_from",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L15",
+      "source_location": "L10",
+      "target": "app_server_stream_reports_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_reports_api_test",
+      "source_file": "tests/stream-reports-api.test.ts",
+      "source_location": "L11",
       "target": "tests_helpers_api",
       "weight": 1.0
     },
@@ -213333,7 +215414,7 @@
       "relation": "imports_from",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L16",
+      "source_location": "L12",
       "target": "tests_helpers_database",
       "weight": 1.0
     },
@@ -213345,7 +215426,7 @@
       "relation": "imports_from",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L17",
+      "source_location": "L13",
       "target": "tests_helpers_room",
       "weight": 1.0
     },
@@ -213445,7 +215526,8 @@
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
       "source_location": "L9",
-      "target": "app_server_stream_reports_server",
+      "target": "app_lib_stream_report_view",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -218815,6 +220897,18 @@
       "confidence_score": 1.0,
       "context": "type",
       "relation": "inherits",
+      "source": "app_lib_stream_report_view_reportdetail",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L49",
+      "target": "app_lib_stream_report_view_reportlistitem",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "type",
+      "relation": "inherits",
       "source": "app_lib_stream_session_sessionclosing",
       "source_file": "app/lib/stream-session.ts",
       "source_location": "L157",
@@ -219131,18 +221225,6 @@
       "source_file": "app/server/schedule.server.ts",
       "source_location": "L40",
       "target": "app_server_schedule_server_eventrow",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "type",
-      "relation": "inherits",
-      "source": "app_server_stream_reports_server_reportdetail",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L57",
-      "target": "app_server_stream_reports_server_reportlistitem",
       "weight": 1.0
     },
     {
@@ -234226,9 +236308,218 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L113",
+      "target": "app_components_tools_reports_section_supportview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L137",
+      "target": "app_components_tools_reports_section_eventtext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L157",
+      "target": "app_components_tools_reports_section_event_icons",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L166",
+      "target": "app_components_tools_reports_section_reportview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L262",
+      "target": "app_components_tools_reports_section_reportssection",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L31",
+      "target": "app_components_tools_reports_section_tile_labels",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L40",
+      "target": "app_components_tools_reports_section_metric_labels",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L52",
+      "target": "app_components_tools_reports_section_why",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L59",
+      "target": "app_components_tools_reports_section_number",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L61",
+      "target": "app_components_tools_reports_section_date",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L64",
+      "target": "app_components_tools_reports_section_day",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L66",
+      "target": "app_components_tools_reports_section_money",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L70",
+      "target": "app_components_tools_reports_section_duration",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L74",
+      "target": "app_components_tools_reports_section_why_10cff4034ced",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L78",
+      "target": "app_components_tools_reports_section_option",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L87",
+      "target": "app_components_tools_reports_section_tileview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L275",
+      "target": "app_components_tools_reports_section_reportssection_show",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L282",
+      "target": "app_components_tools_reports_section_reportssection_older",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L321",
+      "target": "app_components_tools_reports_section_reportssection_remove",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "app_components_tools_tools_head",
       "source_file": "app/components/tools/tools-head.tsx",
-      "source_location": "L20",
+      "source_location": "L21",
       "target": "app_components_tools_tools_head_toolshead",
       "weight": 1.0
     },
@@ -245787,6 +248078,226 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L110",
+      "target": "app_lib_stream_report_view_audiencetiles",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L142",
+      "target": "app_lib_stream_report_view_historystart",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L160",
+      "target": "app_lib_stream_report_view_supportrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L171",
+      "target": "app_lib_stream_report_view_supportrows",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L191",
+      "target": "app_lib_stream_report_view_timelineevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L199",
+      "target": "app_lib_stream_report_view_order",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L209",
+      "target": "app_lib_stream_report_view_timelineevents",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L237",
+      "target": "app_lib_stream_report_view_streamclock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L24",
+      "target": "app_lib_stream_report_view_reportlistitem",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L243",
+      "target": "app_lib_stream_report_view_streamminutes",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L35",
+      "target": "app_lib_stream_report_view_reportpoll",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L41",
+      "target": "app_lib_stream_report_view_reporttopic",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L49",
+      "target": "app_lib_stream_report_view_reportdetail",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L55",
+      "target": "app_lib_stream_report_view_reportlist",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L61",
+      "target": "app_lib_stream_report_view_reportplatforms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L65",
+      "target": "app_lib_stream_report_view_counts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L74",
+      "target": "app_lib_stream_report_view_tilekind",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L77",
+      "target": "app_lib_stream_report_view_tile",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L87",
+      "target": "app_lib_stream_report_view_tile_fad7abc8664a",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stream_report_view",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L92",
+      "target": "app_lib_stream_report_view_estimatetile",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "app_lib_stream_session",
       "source_file": "app/lib/stream-session.ts",
       "source_location": "L106",
@@ -248935,7 +251446,7 @@
       "relation": "contains",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L35",
+      "source_location": "L36",
       "target": "app_routes_tools_links",
       "weight": 1.0
     },
@@ -248946,7 +251457,7 @@
       "relation": "contains",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L39",
+      "source_location": "L40",
       "target": "app_routes_tools_meta",
       "weight": 1.0
     },
@@ -248957,7 +251468,7 @@
       "relation": "contains",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L43",
+      "source_location": "L44",
       "target": "app_routes_tools_loader",
       "weight": 1.0
     },
@@ -248968,7 +251479,7 @@
       "relation": "contains",
       "source": "app_routes_tools",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L87",
+      "source_location": "L88",
       "target": "app_routes_tools_toolspage",
       "weight": 1.0
     },
@@ -261134,40 +263645,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L101",
-      "target": "app_server_stream_reports_server_parsedreport",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L113",
-      "target": "app_server_stream_reports_server_storedreport",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L121",
-      "target": "app_server_stream_reports_server_readstreamreport",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L160",
+      "source_location": "L129",
       "target": "app_server_stream_reports_server_deletestreamreport",
       "weight": 1.0
     },
@@ -261178,18 +263656,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L17",
-      "target": "app_server_stream_reports_server_report_page_size",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L181",
+      "source_location": "L150",
       "target": "app_server_stream_reports_server_streamreportexport",
       "weight": 1.0
     },
@@ -261200,18 +263667,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L19",
-      "target": "app_server_stream_reports_server_rowschema",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L196",
+      "source_location": "L165",
       "target": "app_server_stream_reports_server_isoof",
       "weight": 1.0
     },
@@ -261222,7 +263678,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L200",
+      "source_location": "L169",
       "target": "app_server_stream_reports_server_bysession",
       "weight": 1.0
     },
@@ -261233,7 +263689,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L207",
+      "source_location": "L176",
       "target": "app_server_stream_reports_server_exportstreamreports",
       "weight": 1.0
     },
@@ -261244,7 +263700,29 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L263",
+      "source_location": "L18",
+      "target": "app_server_stream_reports_server_report_page_size",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_stream_reports_server",
+      "source_file": "app/server/stream-reports.server.ts",
+      "source_location": "L20",
+      "target": "app_server_stream_reports_server_rowschema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_stream_reports_server",
+      "source_file": "app/server/stream-reports.server.ts",
+      "source_location": "L232",
       "target": "app_server_stream_reports_server_forgetviewerschema",
       "weight": 1.0
     },
@@ -261255,7 +263733,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L273",
+      "source_location": "L242",
       "target": "app_server_stream_reports_server_forgetviewer",
       "weight": 1.0
     },
@@ -261266,7 +263744,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "target": "app_server_stream_reports_server_reportrow",
       "weight": 1.0
     },
@@ -261277,51 +263755,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L32",
-      "target": "app_server_stream_reports_server_reportlistitem",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L43",
-      "target": "app_server_stream_reports_server_reportpoll",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L49",
-      "target": "app_server_stream_reports_server_reporttopic",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L57",
-      "target": "app_server_stream_reports_server_reportdetail",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_stream_reports_server",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L65",
+      "source_location": "L34",
       "target": "app_server_stream_reports_server_listitem",
       "weight": 1.0
     },
@@ -261332,7 +263766,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L79",
+      "source_location": "L48",
       "target": "app_server_stream_reports_server_liststreamreports",
       "weight": 1.0
     },
@@ -261343,7 +263777,7 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L95",
+      "source_location": "L64",
       "target": "app_server_stream_reports_server_pollrows",
       "weight": 1.0
     },
@@ -261354,8 +263788,41 @@
       "relation": "contains",
       "source": "app_server_stream_reports_server",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L96",
+      "source_location": "L65",
       "target": "app_server_stream_reports_server_topicrows",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_stream_reports_server",
+      "source_file": "app/server/stream-reports.server.ts",
+      "source_location": "L70",
+      "target": "app_server_stream_reports_server_parsedreport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_stream_reports_server",
+      "source_file": "app/server/stream-reports.server.ts",
+      "source_location": "L82",
+      "target": "app_server_stream_reports_server_storedreport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_stream_reports_server",
+      "source_file": "app/server/stream-reports.server.ts",
+      "source_location": "L90",
+      "target": "app_server_stream_reports_server_readstreamreport",
       "weight": 1.0
     },
     {
@@ -266403,7 +268870,18 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1017",
+      "source_location": "L1000",
+      "target": "docs_overlay_composition_message_background",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "docs_overlay_composition_chat_behavior",
+      "source_file": "docs/overlay-composition.md",
+      "source_location": "L1018",
       "target": "docs_overlay_composition_moderation",
       "weight": 1.0
     },
@@ -266414,7 +268892,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1028",
+      "source_location": "L1029",
       "target": "docs_overlay_composition_commands",
       "weight": 1.0
     },
@@ -266425,7 +268903,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1048",
+      "source_location": "L1049",
       "target": "docs_overlay_composition_reconnection",
       "weight": 1.0
     },
@@ -266436,19 +268914,8 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L970",
+      "source_location": "L971",
       "target": "docs_overlay_composition_chat_appearance",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "docs_overlay_composition_chat_behavior",
-      "source_file": "docs/overlay-composition.md",
-      "source_location": "L999",
-      "target": "docs_overlay_composition_message_background",
       "weight": 1.0
     },
     {
@@ -266458,7 +268925,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L674",
+      "source_location": "L675",
       "target": "docs_overlay_composition_add_and_remove_a_layer",
       "weight": 1.0
     },
@@ -266469,7 +268936,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L715",
+      "source_location": "L716",
       "target": "docs_overlay_composition_settings_of_the_selected_layer",
       "weight": 1.0
     },
@@ -266480,7 +268947,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L820",
+      "source_location": "L821",
       "target": "docs_overlay_composition_keyboard",
       "weight": 1.0
     },
@@ -266491,7 +268958,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L854",
+      "source_location": "L855",
       "target": "docs_overlay_composition_how_the_content_follows_the_size",
       "weight": 1.0
     },
@@ -266502,7 +268969,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L875",
+      "source_location": "L876",
       "target": "docs_overlay_composition_saves",
       "weight": 1.0
     },
@@ -266656,7 +269123,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1066",
+      "source_location": "L1067",
       "target": "docs_overlay_composition_youtube_quota_and_sockets",
       "weight": 1.0
     },
@@ -266667,7 +269134,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1083",
+      "source_location": "L1084",
       "target": "docs_overlay_composition_security",
       "weight": 1.0
     },
@@ -266678,7 +269145,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1099",
+      "source_location": "L1100",
       "target": "docs_overlay_composition_limits_and_known_gaps",
       "weight": 1.0
     },
@@ -266777,7 +269244,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L899",
+      "source_location": "L900",
       "target": "docs_overlay_composition_test",
       "weight": 1.0
     },
@@ -266788,7 +269255,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L946",
+      "source_location": "L947",
       "target": "docs_overlay_composition_chat_behavior",
       "weight": 1.0
     },
@@ -266799,7 +269266,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_settings_of_the_selected_layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L748",
+      "source_location": "L749",
       "target": "docs_overlay_composition_alerts_settings",
       "weight": 1.0
     },
@@ -266810,7 +269277,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_settings_of_the_selected_layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L802",
+      "source_location": "L803",
       "target": "docs_overlay_composition_goal_settings",
       "weight": 1.0
     },
@@ -266975,7 +269442,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_hourly_jobs",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L281",
+      "source_location": "L282",
       "target": "docs_stream_reports_expiry_of_person_keys",
       "weight": 1.0
     },
@@ -266986,7 +269453,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_live_signals",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L57",
+      "source_location": "L58",
       "target": "docs_stream_reports_sources_of_the_live_signals",
       "weight": 1.0
     },
@@ -266997,7 +269464,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_live_signals",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L77",
+      "source_location": "L78",
       "target": "docs_stream_reports_signals_in_the_ingest_object",
       "weight": 1.0
     },
@@ -267008,7 +269475,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_recorder",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L187",
+      "source_location": "L188",
       "target": "docs_stream_reports_counts",
       "weight": 1.0
     },
@@ -267019,7 +269486,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_recorder",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L212",
+      "source_location": "L213",
       "target": "docs_stream_reports_person_keys",
       "weight": 1.0
     },
@@ -267030,7 +269497,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_recorder",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L227",
+      "source_location": "L228",
       "target": "docs_stream_reports_reports_in_d1",
       "weight": 1.0
     },
@@ -267041,7 +269508,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_storage",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L386",
+      "source_location": "L387",
       "target": "docs_stream_reports_facts_for_a_report",
       "weight": 1.0
     },
@@ -267052,7 +269519,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L164",
+      "source_location": "L165",
       "target": "docs_stream_reports_recorder",
       "weight": 1.0
     },
@@ -267063,7 +269530,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L22",
+      "source_location": "L23",
       "target": "docs_stream_reports_current_values",
       "weight": 1.0
     },
@@ -267074,7 +269541,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L250",
+      "source_location": "L251",
       "target": "docs_stream_reports_hourly_jobs",
       "weight": 1.0
     },
@@ -267085,7 +269552,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L290",
+      "source_location": "L291",
       "target": "docs_stream_reports_metrics",
       "weight": 1.0
     },
@@ -267096,7 +269563,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L347",
+      "source_location": "L348",
       "target": "docs_stream_reports_estimate",
       "weight": 1.0
     },
@@ -267107,7 +269574,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L360",
+      "source_location": "L361",
       "target": "docs_stream_reports_storage",
       "weight": 1.0
     },
@@ -267118,7 +269585,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L38",
+      "source_location": "L39",
       "target": "docs_stream_reports_live_signals",
       "weight": 1.0
     },
@@ -267129,7 +269596,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L411",
+      "source_location": "L412",
       "target": "docs_stream_reports_csv",
       "weight": 1.0
     },
@@ -267140,7 +269607,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L438",
+      "source_location": "L439",
       "target": "docs_stream_reports_api",
       "weight": 1.0
     },
@@ -267151,7 +269618,18 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L462",
+      "source_location": "L463",
+      "target": "docs_stream_reports_reports_section",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "docs_stream_reports_stream_reports",
+      "source_file": "docs/stream-reports.md",
+      "source_location": "L484",
       "target": "docs_stream_reports_privacy",
       "weight": 1.0
     },
@@ -267162,7 +269640,7 @@
       "relation": "contains",
       "source": "docs_stream_reports_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L82",
+      "source_location": "L83",
       "target": "docs_stream_reports_session_rules",
       "weight": 1.0
     },
@@ -271573,7 +274051,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L61",
+      "source_location": "L62",
       "target": "tests_e2e_client_ips_spec",
       "weight": 1.0
     },
@@ -271584,7 +274062,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L63",
+      "source_location": "L64",
       "target": "tests_e2e_client_ips_allocations",
       "weight": 1.0
     },
@@ -271595,7 +274073,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L70",
+      "source_location": "L71",
       "target": "tests_e2e_client_ips_checkallocations",
       "weight": 1.0
     },
@@ -271606,7 +274084,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L86",
+      "source_location": "L87",
       "target": "tests_e2e_client_ips_clientip",
       "weight": 1.0
     },
@@ -271617,7 +274095,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L93",
+      "source_location": "L94",
       "target": "tests_e2e_client_ips_clientaddress",
       "weight": 1.0
     },
@@ -273797,6 +276275,83 @@
       "source_file": "tests/e2e/shell.spec.ts",
       "source_location": "L8",
       "target": "tests_e2e_shell_spec_sessionschema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L13",
+      "target": "tests_e2e_stream_reports_spec_ids",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L19",
+      "target": "tests_e2e_stream_reports_spec_summary",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L50",
+      "target": "tests_e2e_stream_reports_spec_timeline",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L67",
+      "target": "tests_e2e_stream_reports_spec_session",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L73",
+      "target": "tests_e2e_stream_reports_spec_cleanup",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L8",
+      "target": "tests_e2e_stream_reports_spec_read_ip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L9",
+      "target": "tests_e2e_stream_reports_spec_phone_ip",
       "weight": 1.0
     },
     {
@@ -280041,9 +282596,42 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L21",
+      "target": "tests_stream_report_view_test_platform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L33",
+      "target": "tests_stream_report_view_test_report",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_stream_report_view_test",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L64",
+      "target": "tests_stream_report_view_test_value",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L128",
+      "source_location": "L124",
       "target": "tests_stream_reports_api_test_body",
       "weight": 1.0
     },
@@ -280054,7 +282642,7 @@
       "relation": "contains",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L29",
+      "source_location": "L25",
       "target": "tests_stream_reports_api_test_ids",
       "weight": 1.0
     },
@@ -280065,7 +282653,7 @@
       "relation": "contains",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L39",
+      "source_location": "L35",
       "target": "tests_stream_reports_api_test_call",
       "weight": 1.0
     },
@@ -280076,7 +282664,7 @@
       "relation": "contains",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L41",
+      "source_location": "L37",
       "target": "tests_stream_reports_api_test_summary",
       "weight": 1.0
     },
@@ -280087,7 +282675,7 @@
       "relation": "contains",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L64",
+      "source_location": "L60",
       "target": "tests_stream_reports_api_test_timeline",
       "weight": 1.0
     },
@@ -280098,7 +282686,7 @@
       "relation": "contains",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L78",
+      "source_location": "L74",
       "target": "tests_stream_reports_api_test_sessionrow",
       "weight": 1.0
     },
@@ -280109,7 +282697,7 @@
       "relation": "contains",
       "source": "tests_stream_reports_api_test",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L95",
+      "source_location": "L91",
       "target": "tests_stream_reports_api_test_seed",
       "weight": 1.0
     },
@@ -280406,7 +282994,7 @@
       "relation": "contains",
       "source": "tests_tools_head_test",
       "source_file": "tests/tools-head.test.ts",
-      "source_location": "L24",
+      "source_location": "L29",
       "target": "tests_tools_head_test_names",
       "weight": 1.0
     },
@@ -287258,6 +289846,17 @@
       "relation": "references",
       "source": "docs_overlay_composition",
       "source_file": "docs/overlay-composition.md",
+      "source_location": "L604",
+      "target": "docs_stream_reports",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "references",
+      "source": "docs_overlay_composition",
+      "source_file": "docs/overlay-composition.md",
       "source_location": "L8",
       "target": "docs_channel_connections",
       "weight": 1.0
@@ -287269,7 +289868,7 @@
       "relation": "references",
       "source": "docs_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L440",
+      "source_location": "L441",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -287280,7 +289879,7 @@
       "relation": "references",
       "source": "docs_stream_reports",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L65",
+      "source_location": "L66",
       "target": "docs_channel_connections",
       "weight": 1.0
     },
@@ -287603,18 +290202,6 @@
       "source_file": "app/components/overlay/characters/adapter.ts",
       "source_location": "L94",
       "target": "app_components_overlay_characters_adapter_tile",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "argument",
-      "relation": "indirect_call",
-      "source": "app_components_overlay_copy_field_copyfield_copy",
-      "source_file": "app/components/overlay/copy-field.tsx",
-      "source_location": "L22",
-      "target": "tests_stream_report_test_value",
       "weight": 1.0
     },
     {
@@ -288309,7 +290896,7 @@
       "relation": "indirect_call",
       "source": "app_server_stream_reports_server_liststreamreports",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L92",
+      "source_location": "L61",
       "target": "app_server_stream_reports_server_listitem",
       "weight": 1.0
     },
@@ -288719,6 +291306,18 @@
       "source_file": "tests/e2e-server.ts",
       "source_location": "L212",
       "target": "tests_channel_live_test_signal",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
+      "source": "tests_e2e_stream_reports_spec",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L82",
+      "target": "tests_e2e_coverage_start",
       "weight": 1.0
     },
     {
@@ -289483,6 +292082,18 @@
       "confidence_score": 0.85,
       "context": "argument",
       "relation": "indirect_call",
+      "source": "tests_stream_session_test",
+      "source_file": "tests/stream-session.test.ts",
+      "source_location": "L517",
+      "target": "app_components_tools_reports_section_day",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
       "source": "tests_text_language_test",
       "source_file": "tests/text-language.test.ts",
       "source_location": "L4",
@@ -289497,7 +292108,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_head_test",
       "source_file": "tests/tools-head.test.ts",
-      "source_location": "L90",
+      "source_location": "L100",
       "target": "app_components_ui_icon_button_iconlink",
       "weight": 1.0
     },
@@ -292135,18 +294746,6 @@
       "confidence_score": 0.85,
       "context": "collection",
       "relation": "indirect_call",
-      "source": "app_components_mention_input_mentioninput_remember",
-      "source_file": "app/components/mention-input.tsx",
-      "source_location": "L64",
-      "target": "tests_stream_report_test_value",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "collection",
-      "relation": "indirect_call",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
       "source_location": "L287",
@@ -292857,7 +295456,7 @@
       "relation": "references",
       "source": "docs_stream_reports_live_signals",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L50",
+      "source_location": "L51",
       "target": "app_lib_activity_activityevent",
       "weight": 1.0
     },
@@ -293073,7 +295672,7 @@
       "relation": "references",
       "source": "docs_stream_reports_recorder",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L166",
+      "source_location": "L167",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -293085,7 +295684,7 @@
       "relation": "references",
       "source": "docs_stream_reports_signals_in_the_ingest_object",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L79",
+      "source_location": "L80",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -293145,7 +295744,7 @@
       "relation": "references",
       "source": "docs_stream_reports_live_signals",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L51",
+      "source_location": "L52",
       "target": "app_lib_activity_ingestevent",
       "weight": 1.0
     },
@@ -293265,7 +295864,7 @@
       "relation": "references",
       "source": "docs_stream_reports_recorder",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L166",
+      "source_location": "L167",
       "target": "app_server_session_host_sessionhost",
       "weight": 1.0
     },
@@ -293409,7 +296008,7 @@
       "relation": "references",
       "source": "docs_stream_reports_facts_for_a_report",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L397",
+      "source_location": "L398",
       "target": "app_lib_topic_credit_featuredtopic",
       "weight": 1.0
     },
@@ -293421,7 +296020,7 @@
       "relation": "references",
       "source": "docs_stream_reports_live_signals",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L52",
+      "source_location": "L53",
       "target": "app_lib_activity_feedevents",
       "weight": 1.0
     },
@@ -293445,7 +296044,7 @@
       "relation": "references",
       "source": "docs_stream_reports_signals_in_the_ingest_object",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L79",
+      "source_location": "L80",
       "target": "app_server_channel_ingest_channelingest_ingest",
       "weight": 1.0
     },
@@ -293493,7 +296092,7 @@
       "relation": "references",
       "source": "docs_stream_reports_recorder",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L175",
+      "source_location": "L176",
       "target": "app_lib_stream_session_schedulelive",
       "weight": 1.0
     },
@@ -293505,7 +296104,7 @@
       "relation": "references",
       "source": "docs_stream_reports_session_rules",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L95",
+      "source_location": "L96",
       "target": "app_lib_stream_session_schedulelive",
       "weight": 1.0
     },
@@ -293517,7 +296116,7 @@
       "relation": "references",
       "source": "docs_stream_reports_counts",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L202",
+      "source_location": "L203",
       "target": "app_lib_stream_session_sessioncounts",
       "weight": 1.0
     },
@@ -293529,7 +296128,7 @@
       "relation": "references",
       "source": "docs_stream_reports_recorder",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L167",
+      "source_location": "L168",
       "target": "app_lib_stream_session_sessionstep",
       "weight": 1.0
     },
@@ -298906,6 +301505,114 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_stream_report_view_reportdetail",
+      "label": "ReportDetail",
+      "norm_label": "reportdetail",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L49"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_reportlist",
+      "label": "ReportList",
+      "norm_label": "reportlist",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L55"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_reportlistitem",
+      "label": "ReportListItem",
+      "norm_label": "reportlistitem",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L24"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_reportpoll",
+      "label": "ReportPoll",
+      "norm_label": "reportpoll",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L35"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_reporttopic",
+      "label": "ReportTopic",
+      "norm_label": "reporttopic",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L41"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_supportrow",
+      "label": "SupportRow",
+      "norm_label": "supportrow",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L160"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_tile",
+      "label": "Tile",
+      "norm_label": "tile",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L77"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_tilekind",
+      "label": "TileKind",
+      "norm_label": "tilekind",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L74"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_timelineevent",
+      "label": "TimelineEvent",
+      "norm_label": "timelineevent",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L191"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_stream_session_carried",
       "label": "Carried",
       "norm_label": "carried",
@@ -301474,59 +304181,11 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_server_stream_reports_server_reportdetail",
-      "label": "ReportDetail",
-      "norm_label": "reportdetail",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L57"
-    },
-    {
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_stream_reports_server_reportlistitem",
-      "label": "ReportListItem",
-      "norm_label": "reportlistitem",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L32"
-    },
-    {
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_stream_reports_server_reportpoll",
-      "label": "ReportPoll",
-      "norm_label": "reportpoll",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L43"
-    },
-    {
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "app_server_stream_reports_server_reportrow",
       "label": "ReportRow",
       "norm_label": "reportrow",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L29"
-    },
-    {
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_stream_reports_server_reporttopic",
-      "label": "ReportTopic",
-      "norm_label": "reporttopic",
-      "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L49"
+      "source_location": "L30"
     },
     {
       "_callable": true,
@@ -301538,7 +304197,7 @@
       "label": "StreamReportExport",
       "norm_label": "streamreportexport",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L181"
+      "source_location": "L150"
     },
     {
       "_callable": true,
@@ -303062,7 +305721,7 @@
       "label": "Spec",
       "norm_label": "spec",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L61"
+      "source_location": "L62"
     },
     {
       "_callable": true,
@@ -316291,11 +318950,176 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_components_tools_reports_section_date",
+      "label": "date()",
+      "norm_label": "date()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L61"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_day",
+      "label": "day()",
+      "norm_label": "day()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L64"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_duration",
+      "label": "duration()",
+      "norm_label": "duration()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L70"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_eventtext",
+      "label": "eventText()",
+      "norm_label": "eventtext()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L137"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_money",
+      "label": "money()",
+      "norm_label": "money()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L66"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_number",
+      "label": "number()",
+      "norm_label": "number()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L59"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_option",
+      "label": "option()",
+      "norm_label": "option()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L78"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_reportssection",
+      "label": "ReportsSection()",
+      "norm_label": "reportssection()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L262"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_reportssection_older",
+      "label": "older()",
+      "norm_label": "older()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L282"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_reportssection_remove",
+      "label": "remove()",
+      "norm_label": "remove()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L321"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_reportssection_show",
+      "label": "show()",
+      "norm_label": "show()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L275"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_reportview",
+      "label": "ReportView()",
+      "norm_label": "reportview()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L166"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_supportview",
+      "label": "SupportView()",
+      "norm_label": "supportview()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L113"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_tileview",
+      "label": "TileView()",
+      "norm_label": "tileview()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L87"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_why_10cff4034ced",
+      "label": "why()",
+      "norm_label": "why()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L74"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_components_tools_tools_head_toolshead",
       "label": "ToolsHead()",
       "norm_label": "toolshead()",
       "source_file": "app/components/tools/tools-head.tsx",
-      "source_location": "L20"
+      "source_location": "L21"
     },
     {
       "_callable": true,
@@ -322905,6 +325729,116 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_stream_report_view_audiencetiles",
+      "label": "audienceTiles()",
+      "norm_label": "audiencetiles()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L110"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_counts",
+      "label": "counts()",
+      "norm_label": "counts()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L65"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_estimatetile",
+      "label": "estimateTile()",
+      "norm_label": "estimatetile()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L92"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_historystart",
+      "label": "historyStart()",
+      "norm_label": "historystart()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L142"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_reportplatforms",
+      "label": "reportPlatforms()",
+      "norm_label": "reportplatforms()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L61"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_streamclock",
+      "label": "streamClock()",
+      "norm_label": "streamclock()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L237"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_streamminutes",
+      "label": "streamMinutes()",
+      "norm_label": "streamminutes()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L243"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_supportrows",
+      "label": "supportRows()",
+      "norm_label": "supportrows()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L171"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_tile_fad7abc8664a",
+      "label": "tile()",
+      "norm_label": "tile()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L87"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_timelineevents",
+      "label": "timelineEvents()",
+      "norm_label": "timelineevents()",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L209"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_stream_session_activity",
       "label": "activity()",
       "norm_label": "activity()",
@@ -324999,7 +327933,7 @@
       "label": "links()",
       "norm_label": "links()",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L35"
+      "source_location": "L36"
     },
     {
       "_callable": true,
@@ -325010,7 +327944,7 @@
       "label": "meta()",
       "norm_label": "meta()",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L39"
+      "source_location": "L40"
     },
     {
       "_callable": true,
@@ -325021,7 +327955,7 @@
       "label": "ToolsPage()",
       "norm_label": "toolspage()",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L87"
+      "source_location": "L88"
     },
     {
       "_callable": true,
@@ -335344,7 +338278,7 @@
       "label": "bySession()",
       "norm_label": "bysession()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L200"
+      "source_location": "L169"
     },
     {
       "_callable": true,
@@ -335355,7 +338289,7 @@
       "label": "deleteStreamReport()",
       "norm_label": "deletestreamreport()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L160"
+      "source_location": "L129"
     },
     {
       "_callable": true,
@@ -335366,7 +338300,7 @@
       "label": "exportStreamReports()",
       "norm_label": "exportstreamreports()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L207"
+      "source_location": "L176"
     },
     {
       "_callable": true,
@@ -335377,7 +338311,7 @@
       "label": "forgetViewer()",
       "norm_label": "forgetviewer()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L273"
+      "source_location": "L242"
     },
     {
       "_callable": true,
@@ -335388,7 +338322,7 @@
       "label": "isoOf()",
       "norm_label": "isoof()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L196"
+      "source_location": "L165"
     },
     {
       "_callable": true,
@@ -335399,7 +338333,7 @@
       "label": "listItem()",
       "norm_label": "listitem()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L65"
+      "source_location": "L34"
     },
     {
       "_callable": true,
@@ -335410,7 +338344,7 @@
       "label": "listStreamReports()",
       "norm_label": "liststreamreports()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L79"
+      "source_location": "L48"
     },
     {
       "_callable": true,
@@ -335421,7 +338355,7 @@
       "label": "parsedReport()",
       "norm_label": "parsedreport()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L101"
+      "source_location": "L70"
     },
     {
       "_callable": true,
@@ -335432,7 +338366,7 @@
       "label": "readStreamReport()",
       "norm_label": "readstreamreport()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L121"
+      "source_location": "L90"
     },
     {
       "_callable": true,
@@ -335443,7 +338377,7 @@
       "label": "storedReport()",
       "norm_label": "storedreport()",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L113"
+      "source_location": "L82"
     },
     {
       "_callable": true,
@@ -339543,7 +342477,7 @@
       "label": "allocations()",
       "norm_label": "allocations()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L63"
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -339554,7 +342488,7 @@
       "label": "checkAllocations()",
       "norm_label": "checkallocations()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L70"
+      "source_location": "L71"
     },
     {
       "_callable": true,
@@ -339565,7 +342499,7 @@
       "label": "clientAddress()",
       "norm_label": "clientaddress()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L93"
+      "source_location": "L94"
     },
     {
       "_callable": true,
@@ -339576,7 +342510,7 @@
       "label": "clientIp()",
       "norm_label": "clientip()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L86"
+      "source_location": "L87"
     },
     {
       "_callable": true,
@@ -340892,6 +343826,39 @@
       "norm_label": "signedin()",
       "source_file": "tests/e2e/shell.spec.ts",
       "source_location": "L10"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_stream_reports_spec_session",
+      "label": "session()",
+      "norm_label": "session()",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L67"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_stream_reports_spec_summary",
+      "label": "summary()",
+      "norm_label": "summary()",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L19"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_stream_reports_spec_timeline",
+      "label": "timeline()",
+      "norm_label": "timeline()",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L50"
     },
     {
       "_callable": true,
@@ -346057,11 +349024,44 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_stream_report_view_test_platform",
+      "label": "platform()",
+      "norm_label": "platform()",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L21"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_stream_report_view_test_report",
+      "label": "report()",
+      "norm_label": "report()",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L33"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_stream_report_view_test_value",
+      "label": "value()",
+      "norm_label": "value()",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L64"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_stream_reports_api_test_body",
       "label": "body()",
       "norm_label": "body()",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L128"
+      "source_location": "L124"
     },
     {
       "_callable": true,
@@ -346072,7 +349072,7 @@
       "label": "seed()",
       "norm_label": "seed()",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L95"
+      "source_location": "L91"
     },
     {
       "_callable": true,
@@ -346083,7 +349083,7 @@
       "label": "sessionRow()",
       "norm_label": "sessionrow()",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L78"
+      "source_location": "L74"
     },
     {
       "_callable": true,
@@ -346094,7 +349094,7 @@
       "label": "summary()",
       "norm_label": "summary()",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L41"
+      "source_location": "L37"
     },
     {
       "_callable": true,
@@ -346105,7 +349105,7 @@
       "label": "timeline()",
       "norm_label": "timeline()",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L64"
+      "source_location": "L60"
     },
     {
       "_callable": true,
@@ -350798,6 +353798,56 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_components_tools_reports_section",
+      "label": "reports-section.tsx",
+      "norm_label": "reports-section.tsx",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_event_icons",
+      "label": "EVENT_ICONS",
+      "norm_label": "event_icons",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L157"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_metric_labels",
+      "label": "METRIC_LABELS",
+      "norm_label": "metric_labels",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L40"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_tile_labels",
+      "label": "TILE_LABELS",
+      "norm_label": "tile_labels",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L31"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_reports_section_why",
+      "label": "WHY",
+      "norm_label": "why",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L52"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_components_tools_tools_head",
       "label": "tools-head.tsx",
       "norm_label": "tools-head.tsx",
@@ -355199,6 +358249,26 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_stream_report_view",
+      "label": "stream-report-view.ts",
+      "norm_label": "stream-report-view.ts",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_stream_report_view_order",
+      "label": "ORDER",
+      "norm_label": "order",
+      "source_file": "app/lib/stream-report-view.ts",
+      "source_location": "L199"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_stream_session",
       "label": "stream-session.ts",
       "norm_label": "stream-session.ts",
@@ -356123,7 +359193,7 @@
       "label": "loader",
       "norm_label": "loader",
       "source_file": "app/routes/tools.tsx",
-      "source_location": "L43"
+      "source_location": "L44"
     },
     {
       "_origin": "ast",
@@ -360033,7 +363103,7 @@
       "label": "forgetViewerSchema",
       "norm_label": "forgetviewerschema",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L263"
+      "source_location": "L232"
     },
     {
       "_origin": "ast",
@@ -360043,7 +363113,7 @@
       "label": "pollRows",
       "norm_label": "pollrows",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L95"
+      "source_location": "L64"
     },
     {
       "_origin": "ast",
@@ -360053,7 +363123,7 @@
       "label": "REPORT_PAGE_SIZE",
       "norm_label": "report_page_size",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L17"
+      "source_location": "L18"
     },
     {
       "_origin": "ast",
@@ -360063,7 +363133,7 @@
       "label": "rowSchema",
       "norm_label": "rowschema",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L19"
+      "source_location": "L20"
     },
     {
       "_origin": "ast",
@@ -360073,7 +363143,7 @@
       "label": "topicRows",
       "norm_label": "topicrows",
       "source_file": "app/server/stream-reports.server.ts",
-      "source_location": "L96"
+      "source_location": "L65"
     },
     {
       "_origin": "ast",
@@ -364854,6 +367924,56 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_e2e_stream_reports_spec",
+      "label": "stream-reports.spec.ts",
+      "norm_label": "stream-reports.spec.ts",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_stream_reports_spec_cleanup",
+      "label": "cleanup",
+      "norm_label": "cleanup",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L73"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_stream_reports_spec_ids",
+      "label": "ids",
+      "norm_label": "ids",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L13"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_stream_reports_spec_phone_ip",
+      "label": "PHONE_IP",
+      "norm_label": "phone_ip",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L9"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_stream_reports_spec_read_ip",
+      "label": "READ_IP",
+      "norm_label": "read_ip",
+      "source_file": "tests/e2e/stream-reports.spec.ts",
+      "source_location": "L8"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_e2e_threads_spec",
       "label": "threads.spec.ts",
       "metadata": {
@@ -367279,6 +370399,16 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_stream_report_view_test",
+      "label": "stream-report-view.test.ts",
+      "norm_label": "stream-report-view.test.ts",
+      "source_file": "tests/stream-report-view.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_stream_reports_api_test",
       "label": "stream-reports-api.test.ts",
       "norm_label": "stream-reports-api.test.ts",
@@ -367293,7 +370423,7 @@
       "label": "{ call }",
       "norm_label": "{ call }",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L39"
+      "source_location": "L35"
     },
     {
       "_origin": "ast",
@@ -367303,7 +370433,7 @@
       "label": "ids",
       "norm_label": "ids",
       "source_file": "tests/stream-reports-api.test.ts",
-      "source_location": "L29"
+      "source_location": "L25"
     },
     {
       "_origin": "ast",
@@ -367403,7 +370533,7 @@
       "label": "NAMES",
       "norm_label": "names",
       "source_file": "tests/tools-head.test.ts",
-      "source_location": "L24"
+      "source_location": "L29"
     },
     {
       "_origin": "ast",
@@ -369581,7 +372711,7 @@
       "node_kind": "heading",
       "norm_label": "add and remove a layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L674"
+      "source_location": "L675"
     },
     {
       "_origin": "ast",
@@ -369603,7 +372733,7 @@
       "node_kind": "heading",
       "norm_label": "alerts settings",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L748"
+      "source_location": "L749"
     },
     {
       "_origin": "ast",
@@ -369647,7 +372777,7 @@
       "node_kind": "heading",
       "norm_label": "chat appearance",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L970"
+      "source_location": "L971"
     },
     {
       "_origin": "ast",
@@ -369658,7 +372788,7 @@
       "node_kind": "heading",
       "norm_label": "chat behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L946"
+      "source_location": "L947"
     },
     {
       "_origin": "ast",
@@ -369669,7 +372799,7 @@
       "node_kind": "heading",
       "norm_label": "commands",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1028"
+      "source_location": "L1029"
     },
     {
       "_origin": "ast",
@@ -369713,7 +372843,7 @@
       "node_kind": "heading",
       "norm_label": "goal settings",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L802"
+      "source_location": "L803"
     },
     {
       "_origin": "ast",
@@ -369735,7 +372865,7 @@
       "node_kind": "heading",
       "norm_label": "how the content follows the size",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L854"
+      "source_location": "L855"
     },
     {
       "_origin": "ast",
@@ -369757,7 +372887,7 @@
       "node_kind": "heading",
       "norm_label": "keyboard",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L820"
+      "source_location": "L821"
     },
     {
       "_origin": "ast",
@@ -369801,7 +372931,7 @@
       "node_kind": "heading",
       "norm_label": "limits and known gaps",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1099"
+      "source_location": "L1100"
     },
     {
       "_origin": "ast",
@@ -369823,7 +372953,7 @@
       "node_kind": "heading",
       "norm_label": "message background",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L999"
+      "source_location": "L1000"
     },
     {
       "_origin": "ast",
@@ -369834,7 +372964,7 @@
       "node_kind": "heading",
       "norm_label": "moderation",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1017"
+      "source_location": "L1018"
     },
     {
       "_origin": "ast",
@@ -369889,7 +373019,7 @@
       "node_kind": "heading",
       "norm_label": "reconnection",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1048"
+      "source_location": "L1049"
     },
     {
       "_origin": "ast",
@@ -369900,7 +373030,7 @@
       "node_kind": "heading",
       "norm_label": "saves",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L875"
+      "source_location": "L876"
     },
     {
       "_origin": "ast",
@@ -369911,7 +373041,7 @@
       "node_kind": "heading",
       "norm_label": "security",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1083"
+      "source_location": "L1084"
     },
     {
       "_origin": "ast",
@@ -369922,7 +373052,7 @@
       "node_kind": "heading",
       "norm_label": "settings of the selected layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L715"
+      "source_location": "L716"
     },
     {
       "_origin": "ast",
@@ -369966,7 +373096,7 @@
       "node_kind": "heading",
       "norm_label": "test",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L899"
+      "source_location": "L900"
     },
     {
       "_origin": "ast",
@@ -369999,7 +373129,7 @@
       "node_kind": "heading",
       "norm_label": "youtube quota and sockets",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1066"
+      "source_location": "L1067"
     },
     {
       "_origin": "ast",
@@ -370186,7 +373316,7 @@
       "node_kind": "heading",
       "norm_label": "api",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L438"
+      "source_location": "L439"
     },
     {
       "_origin": "ast",
@@ -370197,7 +373327,7 @@
       "node_kind": "heading",
       "norm_label": "counts",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L187"
+      "source_location": "L188"
     },
     {
       "_origin": "ast",
@@ -370208,7 +373338,7 @@
       "node_kind": "heading",
       "norm_label": "csv",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L411"
+      "source_location": "L412"
     },
     {
       "_origin": "ast",
@@ -370219,7 +373349,7 @@
       "node_kind": "heading",
       "norm_label": "current values",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L22"
+      "source_location": "L23"
     },
     {
       "_origin": "ast",
@@ -370230,7 +373360,7 @@
       "node_kind": "heading",
       "norm_label": "estimate",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L347"
+      "source_location": "L348"
     },
     {
       "_origin": "ast",
@@ -370241,7 +373371,7 @@
       "node_kind": "heading",
       "norm_label": "expiry of person keys",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L281"
+      "source_location": "L282"
     },
     {
       "_origin": "ast",
@@ -370252,7 +373382,7 @@
       "node_kind": "heading",
       "norm_label": "facts for a report",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L386"
+      "source_location": "L387"
     },
     {
       "_origin": "ast",
@@ -370263,7 +373393,7 @@
       "node_kind": "heading",
       "norm_label": "hourly jobs",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L250"
+      "source_location": "L251"
     },
     {
       "_origin": "ast",
@@ -370274,7 +373404,7 @@
       "node_kind": "heading",
       "norm_label": "live signals",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L38"
+      "source_location": "L39"
     },
     {
       "_origin": "ast",
@@ -370285,7 +373415,7 @@
       "node_kind": "heading",
       "norm_label": "metrics",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L290"
+      "source_location": "L291"
     },
     {
       "_origin": "ast",
@@ -370296,7 +373426,7 @@
       "node_kind": "heading",
       "norm_label": "person keys",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L212"
+      "source_location": "L213"
     },
     {
       "_origin": "ast",
@@ -370307,7 +373437,7 @@
       "node_kind": "heading",
       "norm_label": "privacy",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L462"
+      "source_location": "L484"
     },
     {
       "_origin": "ast",
@@ -370318,7 +373448,7 @@
       "node_kind": "heading",
       "norm_label": "recorder",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L164"
+      "source_location": "L165"
     },
     {
       "_origin": "ast",
@@ -370329,7 +373459,18 @@
       "node_kind": "heading",
       "norm_label": "reports in d1",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L227"
+      "source_location": "L228"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "document",
+      "id": "docs_stream_reports_reports_section",
+      "label": "Reports section",
+      "node_kind": "heading",
+      "norm_label": "reports section",
+      "source_file": "docs/stream-reports.md",
+      "source_location": "L463"
     },
     {
       "_origin": "ast",
@@ -370340,7 +373481,7 @@
       "node_kind": "heading",
       "norm_label": "session rules",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L82"
+      "source_location": "L83"
     },
     {
       "_origin": "ast",
@@ -370351,7 +373492,7 @@
       "node_kind": "heading",
       "norm_label": "signals in the ingest object",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L77"
+      "source_location": "L78"
     },
     {
       "_origin": "ast",
@@ -370362,7 +373503,7 @@
       "node_kind": "heading",
       "norm_label": "sources of the live signals",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L57"
+      "source_location": "L58"
     },
     {
       "_origin": "ast",
@@ -370373,7 +373514,7 @@
       "node_kind": "heading",
       "norm_label": "storage",
       "source_file": "docs/stream-reports.md",
-      "source_location": "L360"
+      "source_location": "L361"
     },
     {
       "_origin": "ast",
@@ -371307,6 +374448,16 @@
       "id": "ref_react_router_dev",
       "label": "ref_react_router_dev",
       "norm_label": "ref_react_router_dev",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "community": null,
+      "external": true,
+      "file_type": "concept",
+      "id": "ref_reports_css",
+      "label": "ref_reports_css",
+      "norm_label": "ref_reports_css",
       "source_file": "",
       "type": "external"
     },

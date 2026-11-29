@@ -593,7 +593,7 @@ See [live capacity](live-room-capacity.md).
 ## Editor
 
 **Streamer tools** is the page of the owner at `/tools`. The header of a streamer page has its **Tools** tab.
-The old address `/overlay-control` redirects to it. The page has three sections:
+The old address `/overlay-control` redirects to it. The page has four sections:
 
 - **Live** (`/tools`) has the controls for a stream. See [Streamer tools](streamer-tools.md#live).
 - **Overlay** (`/tools?view=overlay`) has two numbered steps:
@@ -601,6 +601,7 @@ The old address `/overlay-control` redirects to it. The page has three sections:
   2. **Add to OBS**: the overlay links.
 - **Channels** (`/tools?view=channels`) has the channel connections: one card for each platform.
   The cards follow the channel health while the page is open.
+- **Reports** (`/tools?view=reports`) has the report of each stream. See [Stream reports](stream-reports.md#reports-section).
 
 When an output has a link, its card in step 2 shows the OBS connection.
 It shows the number of connected sources. Without a source, it shows when the last one connected or went away.

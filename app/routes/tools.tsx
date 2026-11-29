@@ -21,6 +21,7 @@ import { ChatDeliveryContext, useLiveChannels } from "../components/channels/use
 import { deliversChat } from "../lib/channel-health";
 import { OverlayControl } from "../components/overlay/overlay-control";
 import { LiveSection } from "../components/tools/live-section";
+import { ReportsSection } from "../components/tools/reports-section";
 import { ToolsHead } from "../components/tools/tools-head";
 import type { OverlayPoll, OverlayScene } from "../components/overlay/overlay-stage";
 import { StreamerHeader, streamerHeaderAppearance, type StreamerView } from "../components/shell/streamer-header";
@@ -178,6 +179,7 @@ export default function ToolsPage(): ReactNode {
               result={resultMessage(search.get("channel"), search.get("result"))}
             />
           )}
+          {view === "reports" && <ReportsSection />}
         </ChatDeliveryContext.Provider>
       </main>
     </>

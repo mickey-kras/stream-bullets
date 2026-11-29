@@ -4,6 +4,7 @@ import type { AppEnv } from "../env";
 import type { ActivityPlatform } from "../lib/activity";
 import { sessionReportSchema, type SessionReport } from "../lib/stream-report";
 import { SESSION_ENDS, SESSION_STARTS, SESSION_STATUSES } from "../lib/stream-session";
+import type { ReportDetail, ReportListItem } from "../lib/stream-report-view";
 import { HttpError } from "./http.server";
 import { callIngest } from "./ingest-call.server";
 
@@ -27,38 +28,6 @@ const rowSchema = z.object({
   title: z.string().nullable(),
 });
 type ReportRow = z.infer<typeof rowSchema>;
-
-/** One report in the list of a page. */
-export interface ReportListItem {
-  id: string;
-  status: ReportRow["status"];
-  startedAt: number;
-  endedAt: number | null;
-  startedBy: ReportRow["started_by"];
-  endedBy: ReportRow["ended_by"];
-  eventId: string | null;
-  title: string | null;
-}
-
-export interface ReportPoll {
-  entryId: string;
-  title: string;
-  votes: number;
-}
-
-export interface ReportTopic {
-  entryId: string;
-  title: string;
-  firstFeaturedAt: number;
-  times: number;
-}
-
-/** One report: the stored summary and timeline, with the polls and the topics of its time. */
-export interface ReportDetail extends ReportListItem {
-  report: SessionReport;
-  polls: ReportPoll[];
-  topics: ReportTopic[];
-}
 
 const COLUMNS = "id, status, started_at, ended_at, started_by, ended_by, event_id, title";
 
