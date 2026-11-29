@@ -20661,7 +20661,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L121",
+      "source_location": "L125",
       "target": "app_components_shell_sign_in_dialog_signinbutton",
       "weight": 1.0
     },
@@ -20673,7 +20673,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L133",
+      "source_location": "L137",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -20685,7 +20685,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L140",
+      "source_location": "L144",
       "target": "app_components_notifications_notificationlink",
       "weight": 1.0
     },
@@ -20697,7 +20697,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L151",
+      "source_location": "L155",
       "target": "app_components_ui_avatar_avatar",
       "weight": 1.0
     },
@@ -20709,7 +20709,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L163",
+      "source_location": "L167",
       "target": "app_components_streamer_page_banner_ownernotice",
       "weight": 1.0
     },
@@ -20721,7 +20721,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L171",
+      "source_location": "L175",
       "target": "app_components_shell_account_menu_accountmenurows",
       "weight": 1.0
     },
@@ -20733,7 +20733,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L193",
+      "source_location": "L197",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -20745,7 +20745,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L207",
+      "source_location": "L211",
       "target": "app_components_shell_account_menu_accountmenu_signout",
       "weight": 1.0
     },
@@ -20757,7 +20757,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L71",
+      "source_location": "L75",
       "target": "app_lib_shell_useshell",
       "weight": 1.0
     },
@@ -20769,7 +20769,7 @@
       "relation": "calls",
       "source": "app_components_shell_account_menu_accountmenurows",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_components_account_dialog_route_dialoghref",
       "weight": 1.0
     },
@@ -28305,43 +28305,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L123",
-      "target": "app_components_ui_avatar_avatar",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_streamer_entry_detail_entrydetail",
-      "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L129",
-      "target": "app_components_entry_translation_entrytranslationcontrol",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_streamer_entry_detail_entrydetail",
-      "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L130",
-      "target": "app_components_ideas_ideas_ideaoutcome",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_streamer_entry_detail_entrydetail",
-      "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L136",
+      "source_location": "L117",
       "target": "app_components_streamer_entry_detail_entryactions",
       "weight": 1.0
     },
@@ -28353,7 +28317,43 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L147",
+      "source_location": "L134",
+      "target": "app_components_ui_avatar_avatar",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_streamer_entry_detail_entrydetail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L140",
+      "target": "app_components_entry_translation_entrytranslationcontrol",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_streamer_entry_detail_entrydetail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L141",
+      "target": "app_components_ideas_ideas_ideaoutcome",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_streamer_entry_detail_entrydetail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L160",
       "target": "app_components_streamer_vote_buttons_votebuttons",
       "weight": 1.0
     },
@@ -28365,7 +28365,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L157",
+      "source_location": "L170",
       "target": "app_components_ideas_idea_status_control_ideastatuscontrol",
       "weight": 1.0
     },
@@ -234590,7 +234590,7 @@
       "relation": "contains",
       "source": "app_components_shell_account_menu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L24",
+      "source_location": "L25",
       "target": "app_components_shell_account_menu_accountmenurows",
       "weight": 1.0
     },
@@ -234601,7 +234601,7 @@
       "relation": "contains",
       "source": "app_components_shell_account_menu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L70",
+      "source_location": "L74",
       "target": "app_components_shell_account_menu_accountmenu",
       "weight": 1.0
     },
@@ -234612,7 +234612,7 @@
       "relation": "contains",
       "source": "app_components_shell_account_menu_accountmenu",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L124",
+      "source_location": "L128",
       "target": "app_components_shell_account_menu_accountmenu_signout",
       "weight": 1.0
     },
@@ -318621,14 +318621,14 @@
             "callee": "stopPropagation",
             "file": "app/components/shell/account-menu.tsx",
             "lang": "typescript",
-            "line": "L102",
+            "line": "L106",
             "receiver_type": "FocusEvent"
           }
         ]
       },
       "norm_label": "accountmenu()",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L70"
+      "source_location": "L74"
     },
     {
       "_callable": true,
@@ -318639,7 +318639,7 @@
       "label": "signOut()",
       "norm_label": "signout()",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L124"
+      "source_location": "L128"
     },
     {
       "_callable": true,
@@ -318650,7 +318650,7 @@
       "label": "accountMenuRows()",
       "norm_label": "accountmenurows()",
       "source_file": "app/components/shell/account-menu.tsx",
-      "source_location": "L24"
+      "source_location": "L25"
     },
     {
       "_callable": true,

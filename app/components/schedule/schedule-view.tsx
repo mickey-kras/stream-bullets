@@ -250,7 +250,7 @@ export function ScheduleView({
         </div>
       </div>
       <div className="sched-toolbar">
-        <fieldset className="tabs sched-switch">
+        <fieldset className="tabs segmented sched-switch">
           <legend className="sr-only">{t("schedule.viewLabel")}</legend>
           {scheduleModes.map((value: ScheduleMode) => (
             <button

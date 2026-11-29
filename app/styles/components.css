@@ -1566,7 +1566,7 @@ output.intent-prompt, output.handle-warn { color: inherit; }
   .polls-page .page-title h1 { margin: 4px 0 8px; }
   .polls-page .connection-status { display: inline-flex; gap: 8px; font-size: 0.8125rem; }
   .polls-page .poll-toolbar { margin: 10px 0; gap: 8px 12px; }
-  .polls-page .poll-toolbar .tabs button { padding: 6px 16px; min-height: 36px; }
+  .polls-page .poll-toolbar .tabs button { padding: 6px 16px; }
   body.battle-focus { padding-bottom: 8px; }
   body.battle-focus .mash-card { margin-top: 0; }
   body.battle-focus .mash-card h2 { font-size: 1.5rem; margin: 8px 0; }
@@ -1811,10 +1811,10 @@ html[data-reduced="true"] .ch-turn { animation: none; }
 @media (max-width: 43.75em) {
   .detail-actions { margin-block: 8px; }
   .detail-actions > button.open-discussion { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; font-size: 1rem; }
-  .detail-actions > .content-actions { flex-wrap: nowrap; gap: 8px; }
+  :is(.detail-actions, .detail-top-end) > .content-actions { flex-wrap: nowrap; gap: 8px; }
   /* The text stays as the accessible name. Only the icon shows. */
-  .detail-actions > .content-actions > button { justify-content: center; width: 44px; min-height: 44px; padding: 0; font-size: 0; }
-  .detail-actions > .content-actions > button svg.ico { width: 20px; height: 20px; }
+  :is(.detail-actions, .detail-top-end) > .content-actions > button { justify-content: center; width: 44px; min-height: 44px; padding: 0; font-size: 0; }
+  :is(.detail-actions, .detail-top-end) > .content-actions > button svg.ico { width: 20px; height: 20px; }
   .discussion { padding-inline: 12px; }
   .comment { gap: 8px; }
   .comment .user-avatar, .comment .removed-avatar { width: 30px; height: 30px; flex: 0 0 30px; }
@@ -1843,3 +1843,29 @@ html[data-reduced="true"] .ch-turn { animation: none; }
 .notification-head > .icon-button { margin-left: auto; }
 
 .mention-options ul { list-style: none; margin: 0; padding: 0; }
+
+/* A topic's link and its delete or report control share the category row. */
+.detail-top { flex-wrap: wrap; gap: 10px 16px; }
+.detail-top-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; margin-left: auto; }
+.detail-top-end > .content-actions { margin-top: 0; }
+/* Without its controls, the action row holds only Open discussion, which a wide page hides. */
+.detail-actions:not(:has(> .content-actions)) { display: none; }
+@media (max-width: 43.75em) {
+  .detail-actions:not(:has(> .content-actions)) { display: flex; }
+}
+
+/* Sort and view switches (topics, polls, schedule) match the section tabs of Streamer tools (.status-tabs a). */
+fieldset.tabs.segmented > button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 32px; border: 1px solid var(--tab-border); border-radius: 0; background: var(--tab); font: 600 1.188rem/1 var(--heading); text-transform: uppercase; letter-spacing: normal; white-space: nowrap; overflow-wrap: normal; }
+fieldset.tabs.segmented > button:first-of-type { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+fieldset.tabs.segmented > button:last-of-type { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+fieldset.tabs.segmented > button:hover { border-color: var(--gold); background: var(--tab); }
+fieldset.tabs.segmented > button.active { background: linear-gradient(110deg, var(--gold-hi), var(--gold-lo)); color: var(--on-gold-2); border-color: var(--gold-lo); }
+:root:lang(hi) fieldset.tabs.segmented > button { line-height: 1.35; }
+@media (max-width: 43.75em) {
+  /* Week and Month are hidden, so Day ends the switch. */
+  fieldset.tabs.sched-switch > button.wide-only { display: none; }
+  fieldset.tabs.sched-switch > button:nth-of-type(2) { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+}
+@media (max-width: 560px) {
+  fieldset.tabs.segmented > button { padding: 8px 10px; font-size: 1rem; }
+}
