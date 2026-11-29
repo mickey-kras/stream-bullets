@@ -17,6 +17,14 @@ import type { ActivityFeed } from "./activity-feed";
 import { type PlaygroundSummary, usePlaygroundSummary } from "./characters/use-playground";
 import { PLATFORM_NAMES } from "./wasteland/theme";
 
+/** The line under the round buttons: how far a running round is, or how it ended. */
+function roundText(round: RoundView): string {
+  if (round.result === null)
+    return t("overlay.characters.roundRunning", { laid: round.laid, need: round.need, seconds: round.seconds });
+  const id: MessageId = round.result === "won" ? "overlay.characters.roundWon" : "overlay.characters.roundLost";
+  return t(id, { laid: round.laid, need: round.need });
+}
+
 async function control(body: PlaygroundControl): Promise<PlaygroundStatus> {
   return playgroundStatusSchema.parse(await postJson<unknown>("/api/overlay/characters", body));
 }
@@ -431,12 +439,7 @@ export function CharactersControls({
       </div>
       {round && (
         <p className="muted ov-comp-note" data-characters-round-state>
-          {round.result === null
-            ? t("overlay.characters.roundRunning", { laid: round.laid, need: round.need, seconds: round.seconds })
-            : t(round.result === "won" ? "overlay.characters.roundWon" : "overlay.characters.roundLost", {
-                laid: round.laid,
-                need: round.need,
-              })}
+          {roundText(round)}
         </p>
       )}
       {!enabled && (

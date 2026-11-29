@@ -11217,7 +11217,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L329",
+      "source_location": "L337",
       "target": "app_i18n_index_taround",
       "weight": 1.0
     },
@@ -11229,7 +11229,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L332",
+      "source_location": "L340",
       "target": "app_components_overlay_characters_controls_useremovedfocus",
       "weight": 1.0
     },
@@ -11241,7 +11241,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L343",
+      "source_location": "L351",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -11253,7 +11253,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L365",
+      "source_location": "L373",
       "target": "app_components_overlay_characters_controls_numberfield",
       "weight": 1.0
     },
@@ -11265,7 +11265,19 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L476",
+      "source_location": "L442",
+      "target": "app_components_overlay_characters_controls_roundtext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_overlay_characters_controls_characterscontrols",
+      "source_file": "app/components/overlay/characters-controls.tsx",
+      "source_location": "L479",
       "target": "app_components_overlay_characters_controls_characterscontrols_remove",
       "weight": 1.0
     },
@@ -11277,7 +11289,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L501",
+      "source_location": "L504",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -11289,7 +11301,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L507",
+      "source_location": "L510",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -11301,7 +11313,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_characterscontrols_togglepause",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L343",
+      "source_location": "L351",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -11313,7 +11325,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_numberfield",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L104",
+      "source_location": "L112",
       "target": "app_components_overlay_characters_controls_parsenumber",
       "weight": 1.0
     },
@@ -11325,20 +11337,8 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_numberfield",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L122",
+      "source_location": "L130",
       "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_overlay_characters_controls_readstatus",
-      "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L38",
-      "target": "app_components_overlay_characters_controls_control",
       "weight": 1.0
     },
     {
@@ -11350,6 +11350,18 @@
       "source": "app_components_overlay_characters_controls_readstatus",
       "source_file": "app/components/overlay/characters-controls.tsx",
       "source_location": "L46",
+      "target": "app_components_overlay_characters_controls_control",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_overlay_characters_controls_readstatus",
+      "source_file": "app/components/overlay/characters-controls.tsx",
+      "source_location": "L54",
       "target": "app_components_overlay_characters_controls_serveroff",
       "weight": 1.0
     },
@@ -11361,8 +11373,20 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_readstatus",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L47",
+      "source_location": "L55",
       "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_overlay_characters_controls_roundtext",
+      "source_file": "app/components/overlay/characters-controls.tsx",
+      "source_location": "L23",
+      "target": "app_i18n_index_t",
       "weight": 1.0
     },
     {
@@ -11373,7 +11397,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L245",
+      "source_location": "L253",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -11385,7 +11409,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L246",
+      "source_location": "L254",
       "target": "app_components_overlay_characters_use_playground_useplaygroundsummary",
       "weight": 1.0
     },
@@ -11397,7 +11421,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L255",
+      "source_location": "L263",
       "target": "app_components_overlay_characters_controls_readstatus",
       "weight": 1.0
     },
@@ -11409,7 +11433,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L258",
+      "source_location": "L266",
       "target": "app_components_overlay_characters_controls_useframemode",
       "weight": 1.0
     },
@@ -11421,7 +11445,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L259",
+      "source_location": "L267",
       "target": "app_components_overlay_characters_controls_testtime",
       "weight": 1.0
     },
@@ -11433,7 +11457,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L271",
+      "source_location": "L279",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -11445,7 +11469,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L275",
+      "source_location": "L283",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -11457,7 +11481,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol_send",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L268",
+      "source_location": "L276",
       "target": "app_components_overlay_characters_controls_control",
       "weight": 1.0
     },
@@ -11469,7 +11493,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol_send",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L271",
+      "source_location": "L279",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -11481,7 +11505,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol_send",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L274",
+      "source_location": "L282",
       "target": "app_components_overlay_characters_controls_serveroff",
       "weight": 1.0
     },
@@ -11493,7 +11517,7 @@
       "relation": "calls",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol_send",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L275",
+      "source_location": "L283",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -31593,7 +31617,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L355",
+      "source_location": "L354",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -31605,7 +31629,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L371",
+      "source_location": "L370",
       "target": "app_components_ui_select_select",
       "weight": 1.0
     },
@@ -31617,7 +31641,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L374",
+      "source_location": "L373",
       "target": "app_components_tools_reports_section_option",
       "weight": 1.0
     },
@@ -31629,7 +31653,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L379",
+      "source_location": "L378",
       "target": "app_components_tools_reports_section_reportssection_older",
       "weight": 1.0
     },
@@ -31641,7 +31665,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L388",
+      "source_location": "L387",
       "target": "app_components_tools_reports_section_reportview",
       "weight": 1.0
     },
@@ -31653,7 +31677,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L390",
+      "source_location": "L389",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -31665,7 +31689,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L396",
+      "source_location": "L395",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -31677,7 +31701,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L397",
+      "source_location": "L396",
       "target": "app_components_tools_reports_section_reportssection_remove",
       "weight": 1.0
     },
@@ -31725,7 +31749,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection_remove",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L355",
+      "source_location": "L354",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -31737,7 +31761,7 @@
       "relation": "calls",
       "source": "app_components_tools_reports_section_reportssection_remove",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L357",
+      "source_location": "L356",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -69511,6 +69535,18 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "tests_bidi_characters_test",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L26",
+      "target": "tests_bidi_characters_test_bidicharacters",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "tests_board_states_test",
       "source_file": "tests/board-states.test.ts",
       "source_location": "L100",
@@ -83532,7 +83568,7 @@
       "relation": "references",
       "source": "app_components_overlay_characters_controls_characterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L218",
+      "source_location": "L226",
       "target": "app_components_overlay_activity_feed_activityfeed",
       "weight": 1.0
     },
@@ -83544,7 +83580,7 @@
       "relation": "references",
       "source": "app_components_overlay_characters_controls_characterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L221",
+      "source_location": "L229",
       "target": "app_lib_playground_protocol_rosterentry",
       "weight": 1.0
     },
@@ -83556,7 +83592,7 @@
       "relation": "references",
       "source": "app_components_overlay_characters_controls_characterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L229",
+      "source_location": "L237",
       "target": "app_lib_playground_protocol_roundview",
       "weight": 1.0
     },
@@ -83568,7 +83604,7 @@
       "relation": "references",
       "source": "app_components_overlay_characters_controls_characterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L237",
+      "source_location": "L245",
       "target": "app_lib_playground_protocol_playgroundcontrol",
       "weight": 1.0
     },
@@ -83580,7 +83616,7 @@
       "relation": "references",
       "source": "app_components_overlay_characters_controls_numbersetting",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L58",
+      "source_location": "L66",
       "target": "app_i18n_index_messageid",
       "weight": 1.0
     },
@@ -83592,7 +83628,7 @@
       "relation": "references",
       "source": "app_components_overlay_characters_controls_sendoptions",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L208",
+      "source_location": "L216",
       "target": "app_i18n_index_messageid",
       "weight": 1.0
     },
@@ -83604,7 +83640,7 @@
       "relation": "references",
       "source": "app_components_overlay_characters_controls_sendoptions",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L209",
+      "source_location": "L217",
       "target": "app_i18n_index_messagevars",
       "weight": 1.0
     },
@@ -83616,7 +83652,7 @@
       "relation": "references",
       "source": "app_components_overlay_characters_controls_sendoptions",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L210",
+      "source_location": "L218",
       "target": "app_lib_playground_protocol_playgroundstatus",
       "weight": 1.0
     },
@@ -204409,6 +204445,66 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_bidi_characters_test",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L1",
+      "target": "ref_node_child_process",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_bidi_characters_test",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L2",
+      "target": "ref_node_fs",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_bidi_characters_test",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L3",
+      "target": "ref_node_path",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_bidi_characters_test",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L4",
+      "target": "ref_node_url",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_bidi_characters_test",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L5",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_binary_label_reader_compatibility_test",
       "source_file": "tests/binary-label-reader-compatibility.test.ts",
       "source_location": "L1",
@@ -228460,7 +228556,18 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L152",
+      "source_location": "L100",
+      "target": "app_components_overlay_characters_controls_numberfield",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_overlay_characters_controls",
+      "source_file": "app/components/overlay/characters-controls.tsx",
+      "source_location": "L160",
       "target": "app_components_overlay_characters_controls_useframemode",
       "weight": 1.0
     },
@@ -228471,7 +228578,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L175",
+      "source_location": "L183",
       "target": "app_components_overlay_characters_controls_testtime",
       "weight": 1.0
     },
@@ -228482,7 +228589,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L189",
+      "source_location": "L197",
       "target": "app_components_overlay_characters_controls_useremovedfocus",
       "weight": 1.0
     },
@@ -228493,8 +228600,8 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L20",
-      "target": "app_components_overlay_characters_controls_control",
+      "source_location": "L21",
+      "target": "app_components_overlay_characters_controls_roundtext",
       "weight": 1.0
     },
     {
@@ -228504,7 +228611,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L206",
+      "source_location": "L214",
       "target": "app_components_overlay_characters_controls_sendoptions",
       "weight": 1.0
     },
@@ -228515,7 +228622,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L216",
+      "source_location": "L224",
       "target": "app_components_overlay_characters_controls_characterscontrol",
       "weight": 1.0
     },
@@ -228526,7 +228633,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L244",
+      "source_location": "L252",
       "target": "app_components_overlay_characters_controls_usecharacterscontrol",
       "weight": 1.0
     },
@@ -228537,8 +228644,8 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L25",
-      "target": "app_components_overlay_characters_controls_serveroff",
+      "source_location": "L28",
+      "target": "app_components_overlay_characters_controls_control",
       "weight": 1.0
     },
     {
@@ -228548,18 +228655,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L29",
-      "target": "app_components_overlay_characters_controls_no_roster",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_overlay_characters_controls",
-      "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L304",
+      "source_location": "L312",
       "target": "app_components_overlay_characters_controls_characterscontrols",
       "weight": 1.0
     },
@@ -228570,7 +228666,29 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L32",
+      "source_location": "L33",
+      "target": "app_components_overlay_characters_controls_serveroff",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_overlay_characters_controls",
+      "source_file": "app/components/overlay/characters-controls.tsx",
+      "source_location": "L37",
+      "target": "app_components_overlay_characters_controls_no_roster",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_overlay_characters_controls",
+      "source_file": "app/components/overlay/characters-controls.tsx",
+      "source_location": "L40",
       "target": "app_components_overlay_characters_controls_readstatus",
       "weight": 1.0
     },
@@ -228581,7 +228699,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L56",
+      "source_location": "L64",
       "target": "app_components_overlay_characters_controls_numbersetting",
       "weight": 1.0
     },
@@ -228592,7 +228710,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L66",
+      "source_location": "L74",
       "target": "app_components_overlay_characters_controls_timeout_setting",
       "weight": 1.0
     },
@@ -228603,7 +228721,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L75",
+      "source_location": "L83",
       "target": "app_components_overlay_characters_controls_max_setting",
       "weight": 1.0
     },
@@ -228614,19 +228732,8 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L85",
+      "source_location": "L93",
       "target": "app_components_overlay_characters_controls_parsenumber",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_overlay_characters_controls",
-      "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L92",
-      "target": "app_components_overlay_characters_controls_numberfield",
       "weight": 1.0
     },
     {
@@ -228636,7 +228743,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L335",
+      "source_location": "L343",
       "target": "app_components_overlay_characters_controls_characterscontrols_togglepause",
       "weight": 1.0
     },
@@ -228647,7 +228754,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls_characterscontrols",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L349",
+      "source_location": "L357",
       "target": "app_components_overlay_characters_controls_characterscontrols_remove",
       "weight": 1.0
     },
@@ -228658,7 +228765,7 @@
       "relation": "contains",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L264",
+      "source_location": "L272",
       "target": "app_components_overlay_characters_controls_usecharacterscontrol_send",
       "weight": 1.0
     },
@@ -238360,7 +238467,18 @@
       "relation": "contains",
       "source": "app_components_tools_reports_section_reportssection",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L346",
+      "source_location": "L324",
+      "target": "app_components_tools_reports_section_reportssection_refreshed",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L345",
       "target": "app_components_tools_reports_section_reportssection_remove",
       "weight": 1.0
     },
@@ -273745,6 +273863,28 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "tests_bidi_characters_test",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L10",
+      "target": "tests_bidi_characters_test_root",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_bidi_characters_test",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L13",
+      "target": "tests_bidi_characters_test_bidicharacters",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "tests_board_states_test",
       "source_file": "tests/board-states.test.ts",
       "source_location": "L11",
@@ -292919,6 +293059,18 @@
       "confidence_score": 0.85,
       "context": "argument",
       "relation": "indirect_call",
+      "source": "app_components_tools_reports_section_reportssection",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L338",
+      "target": "app_components_tools_reports_section_reportssection_refreshed",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
       "source": "app_components_tools_use_wake_lock_usewakelock",
       "source_file": "app/components/tools/use-wake-lock.ts",
       "source_location": "L20",
@@ -297349,7 +297501,7 @@
       "relation": "indirect_call",
       "source": "app_components_overlay_characters_controls_usecharacterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L295",
+      "source_location": "L303",
       "target": "app_components_overlay_characters_controls_usecharacterscontrol_send",
       "weight": 1.0
     },
@@ -300059,7 +300211,7 @@
       "label": "CharactersControl",
       "norm_label": "characterscontrol",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L216"
+      "source_location": "L224"
     },
     {
       "_callable": true,
@@ -300071,7 +300223,7 @@
       "label": "NumberSetting",
       "norm_label": "numbersetting",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L56"
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -300083,7 +300235,7 @@
       "label": "SendOptions",
       "norm_label": "sendoptions",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L206"
+      "source_location": "L214"
     },
     {
       "_callable": true,
@@ -313341,7 +313493,7 @@
       "label": "CharactersControls()",
       "norm_label": "characterscontrols()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L304"
+      "source_location": "L312"
     },
     {
       "_callable": true,
@@ -313352,7 +313504,7 @@
       "label": "remove()",
       "norm_label": "remove()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L349"
+      "source_location": "L357"
     },
     {
       "_callable": true,
@@ -313363,7 +313515,7 @@
       "label": "togglePause()",
       "norm_label": "togglepause()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L335"
+      "source_location": "L343"
     },
     {
       "_callable": true,
@@ -313374,7 +313526,7 @@
       "label": "control()",
       "norm_label": "control()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L20"
+      "source_location": "L28"
     },
     {
       "_callable": true,
@@ -313385,7 +313537,7 @@
       "label": "NumberField()",
       "norm_label": "numberfield()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L92"
+      "source_location": "L100"
     },
     {
       "_callable": true,
@@ -313396,7 +313548,7 @@
       "label": "parseNumber()",
       "norm_label": "parsenumber()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L85"
+      "source_location": "L93"
     },
     {
       "_callable": true,
@@ -313407,7 +313559,18 @@
       "label": "readStatus()",
       "norm_label": "readstatus()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L32"
+      "source_location": "L40"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_overlay_characters_controls_roundtext",
+      "label": "roundText()",
+      "norm_label": "roundtext()",
+      "source_file": "app/components/overlay/characters-controls.tsx",
+      "source_location": "L21"
     },
     {
       "_callable": true,
@@ -313418,7 +313581,7 @@
       "label": "serverOff()",
       "norm_label": "serveroff()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L25"
+      "source_location": "L33"
     },
     {
       "_callable": true,
@@ -313429,7 +313592,7 @@
       "label": "testTime()",
       "norm_label": "testtime()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L175"
+      "source_location": "L183"
     },
     {
       "_callable": true,
@@ -313440,7 +313603,7 @@
       "label": "useCharactersControl()",
       "norm_label": "usecharacterscontrol()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L244"
+      "source_location": "L252"
     },
     {
       "_callable": true,
@@ -313451,7 +313614,7 @@
       "label": "send()",
       "norm_label": "send()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L264"
+      "source_location": "L272"
     },
     {
       "_callable": true,
@@ -313462,7 +313625,7 @@
       "label": "useFrameMode()",
       "norm_label": "useframemode()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L152"
+      "source_location": "L160"
     },
     {
       "_callable": true,
@@ -313473,7 +313636,7 @@
       "label": "useRemovedFocus()",
       "norm_label": "useremovedfocus()",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L189"
+      "source_location": "L197"
     },
     {
       "_callable": true,
@@ -321833,11 +321996,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_components_tools_reports_section_reportssection_refreshed",
+      "label": "refreshed()",
+      "norm_label": "refreshed()",
+      "source_file": "app/components/tools/reports-section.tsx",
+      "source_location": "L324"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_components_tools_reports_section_reportssection_remove",
       "label": "remove()",
       "norm_label": "remove()",
       "source_file": "app/components/tools/reports-section.tsx",
-      "source_location": "L346"
+      "source_location": "L345"
     },
     {
       "_callable": true,
@@ -343291,6 +343465,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_bidi_characters_test_bidicharacters",
+      "label": "bidiCharacters()",
+      "norm_label": "bidicharacters()",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L13"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_board_states_test_card",
       "label": "card()",
       "norm_label": "card()",
@@ -354815,7 +355000,7 @@
       "label": "MAX_SETTING",
       "norm_label": "max_setting",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L75"
+      "source_location": "L83"
     },
     {
       "_origin": "ast",
@@ -354825,7 +355010,7 @@
       "label": "NO_ROSTER",
       "norm_label": "no_roster",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L29"
+      "source_location": "L37"
     },
     {
       "_origin": "ast",
@@ -354835,7 +355020,7 @@
       "label": "TIMEOUT_SETTING",
       "norm_label": "timeout_setting",
       "source_file": "app/components/overlay/characters-controls.tsx",
-      "source_location": "L66"
+      "source_location": "L74"
     },
     {
       "_origin": "ast",
@@ -368308,6 +368493,26 @@
       "norm_label": "buffer",
       "source_file": "tests/auth.test.ts",
       "source_location": "L22"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_bidi_characters_test",
+      "label": "bidi-characters.test.ts",
+      "norm_label": "bidi-characters.test.ts",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_bidi_characters_test_root",
+      "label": "ROOT",
+      "norm_label": "root",
+      "source_file": "tests/bidi-characters.test.ts",
+      "source_location": "L10"
     },
     {
       "_origin": "ast",
