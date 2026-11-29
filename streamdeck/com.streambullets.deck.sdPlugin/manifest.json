@@ -1,0 +1,129 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.streambullets.deck",
+  "Name": "StreamBullets",
+  "Version": "1.0.0.0",
+  "Author": "StreamBullets",
+  "Description": "Run the live controls of your StreamBullets page: feature the next topic, reveal results, close voting, take a layer off air, mute alerts, and replay the last alert.",
+  "Icon": "imgs/plugin/icon",
+  "Category": "StreamBullets",
+  "CategoryIcon": "imgs/plugin/category",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/link.html",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "Nodejs": {
+    "Version": "24"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.streambullets.deck.next-topic",
+      "Name": "Next topic",
+      "Tooltip": "Puts the oldest new topic of your viewers on stream.",
+      "Icon": "imgs/actions/next-topic/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/next-topic/key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.streambullets.deck.results",
+      "Name": "Reveal results",
+      "Tooltip": "Shows or hides the results of the poll on stream.",
+      "Icon": "imgs/actions/results/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/actions/results/key",
+          "Name": "Results hidden"
+        },
+        {
+          "Image": "imgs/actions/results/key-on",
+          "Name": "Results on stream"
+        }
+      ]
+    },
+    {
+      "UUID": "com.streambullets.deck.close-voting",
+      "Name": "Close voting",
+      "Tooltip": "Ends the voting of the poll on stream.",
+      "Icon": "imgs/actions/close-voting/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/close-voting/key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.streambullets.deck.off-air",
+      "Name": "Take off air",
+      "Tooltip": "Takes the poll, the topic, or the message banner off air, or all three.",
+      "Icon": "imgs/actions/off-air/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/off-air.html",
+      "States": [
+        {
+          "Image": "imgs/actions/off-air/key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.streambullets.deck.mute",
+      "Name": "Mute alerts",
+      "Tooltip": "Mutes the alerts on stream, or lets them play again.",
+      "Icon": "imgs/actions/mute/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/actions/mute/key",
+          "Name": "Alerts play"
+        },
+        {
+          "Image": "imgs/actions/mute/key-on",
+          "Name": "Alerts muted"
+        }
+      ]
+    },
+    {
+      "UUID": "com.streambullets.deck.replay",
+      "Name": "Replay alert",
+      "Tooltip": "Plays the newest alert again.",
+      "Icon": "imgs/actions/replay/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/replay/key"
+        }
+      ]
+    }
+  ]
+}

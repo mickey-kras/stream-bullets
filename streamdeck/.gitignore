@@ -1,0 +1,5 @@
+node_modules/
+dist/
+com.streambullets.deck.sdPlugin/bin/
+com.streambullets.deck.sdPlugin/logs/
+com.streambullets.deck.sdPlugin/ui/sdpi-components.js
