@@ -148,12 +148,32 @@ export class ChatBotHost {
     return config;
   }
 
+  /** The owner turned posting and the command on for the platform, and the authorization allows posting. */
+  private allowed(
+    config: Config | null,
+    platform: ActivityPlatform,
+    command: ChatBotCommand,
+  ): config is Config & { handle: string } {
+    const scopes: string[] | undefined = config?.scopes[platform];
+    if (!config?.handle || !config.settings.platforms[platform] || !scopes || !postGranted(platform, scopes))
+      return false;
+    return config.settings.builtins[command].enabled;
+  }
+
+  /**
+   * Whether the answer still goes out. A change of the settings or of a connection while the answer waited (for a
+   * token refresh, a database read, or the post before it) is read again: posting that the owner turned off stops.
+   */
+  private async stillAllowed(epoch: number, platform: ActivityPlatform, command: ChatBotCommand): Promise<boolean> {
+    if (this.epoch === epoch) return true;
+    return this.allowed(await this.load(Date.now()), platform, command);
+  }
+
   private async answer(event: ActivityChat, command: ChatBotCommand, now: number): Promise<void> {
+    const epoch: number = this.epoch;
     const config: Config | null = await this.load(now);
     const platform: ActivityPlatform = event.platform;
-    const scopes: string[] | undefined = config?.scopes[platform];
-    if (!config?.handle || !config.settings.platforms[platform] || !scopes || !postGranted(platform, scopes)) return;
-    if (!config.settings.builtins[command].enabled) return;
+    if (!this.allowed(config, platform, command)) return;
     // No await between the checks and the marks: two messages at one time cannot both pass.
     const commandKey = `${platform}:${command}`;
     const viewerKey = `${platform}:${event.user.id}:${command}`;
@@ -181,16 +201,17 @@ export class ChatBotHost {
       const tokens: StoredTokens = await this.deps.freshTokens(platform, connection);
       used = { connectionId: connection.id, updatedAt: tokens.updatedAt };
       const liveChatId: string | null = platform === "youtube" ? await this.deps.liveChatId() : null;
-      await this.inTurn(platform, () =>
-        postChat(this.deps.env, {
+      await this.inTurn(platform, async (): Promise<void> => {
+        if (!(await this.stillAllowed(epoch, platform, command))) return;
+        await postChat(this.deps.env, {
           platform,
           channelId: connection.externalId,
           accessToken: tokens.accessToken,
           text,
           replyTo: platform === "youtube" ? null : event.messageId,
           liveChatId,
-        }),
-      );
+        });
+      });
     } catch (error: unknown) {
       await this.failed(platform, error, used, now);
     }

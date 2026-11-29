@@ -567,6 +567,42 @@ describe("the answers in live chat", (): void => {
     expect(sentAt[1] - sentAt[0]).toBeGreaterThanOrEqual(POST_GAP_MS - 20);
   });
 
+  it("sends no answer that waited while the owner turned posting off", async (): Promise<void> => {
+    await addConnection("kick", [...READ_SCOPES.kick, "chat:write"]);
+    await env.DB.batch([
+      await tokenStatement(
+        env,
+        "conn-kick",
+        "kick",
+        { accessToken: "kick-old-access", refreshToken: "kick-stored-refresh", expiresAt: Date.now() - 1_000 },
+        100,
+      ),
+    ]);
+    await on("kick");
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve): void => {
+      release = resolve;
+    });
+    fake.duringRefresh = (): Promise<void> => held;
+    const response = await ingest
+      .get(ingest.idFromName(page))
+      .fetch(`https://channel-ingest.internal/event?${new URLSearchParams({ streamerId: page, platform: "kick" })}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          deliveryId: crypto.randomUUID(),
+          channelId: "111",
+          events: [chat("!poll", { platform: "kick" })],
+        }),
+      });
+    expect(response.status).toBeLessThan(300);
+    // The answer waits for the token refresh while the owner turns posting off.
+    expect((await saveSettings({ platforms: { twitch: false, youtube: false, kick: false } })).status).toBe(200);
+    release();
+    await state().drain();
+    expect(posts()).toHaveLength(0);
+  });
+
   it("asks for a reconnect after the platform refuses a post, and logs no text or ID", async (): Promise<void> => {
     await addConnection("twitch", [...READ_SCOPES.twitch, "user:write:chat"]);
     await on("twitch");
