@@ -18,12 +18,13 @@ For the API of the keys, see [OBS dock](../docs/api.md#obs-dock).
 The plugin needs Node.js 24. The build reads `app/lib/stream-deck.ts` and its `zod` from the repository root.
 
 1. Install the packages at the repository root: `pnpm install`.
-2. Install the packages of the plugin: `cd streamdeck`, then `npm ci`.
-3. Build the plugin: `npm run build`. Rollup writes `com.streambullets.deck.sdPlugin/bin/plugin.js`.
-4. Check the manifest: `npm run validate`.
-5. Make the file for the Marketplace: `npm run pack`. The CLI writes `dist/com.streambullets.deck.streamDeckPlugin`.
+2. Go to the folder of the plugin: `cd streamdeck`.
+3. Install the packages of the plugin: `npm ci`.
+4. Build the plugin: `npm run build`. Rollup writes `com.streambullets.deck.sdPlugin/bin/plugin.js`.
+5. Check the manifest: `npm run validate`.
+6. Make the file for the Marketplace: `npm run pack`. The CLI writes `dist/com.streambullets.deck.streamDeckPlugin`.
 
-To try the plugin on your computer, run `npx streamdeck link com.streambullets.deck.sdPlugin`, then restart the Stream Deck app.
+To try the plugin on your computer, run `npx streamdeck link com.streambullets.deck.sdPlugin`. Restart the Stream Deck app.
 
 ## Rules
 

@@ -12,7 +12,7 @@ The Marketplace guidelines ask for the pictures in this folder: read 2026-11-29 
 | App icon | `app-icon.png`, 288 × 288 px |
 | Thumbnail | `thumbnail.png`, 1920 × 960 px |
 | Gallery | `gallery-1-keys.png`, `gallery-2-toggles.png`, `gallery-3-setup.png`, each 1920 × 960 px |
-| Links | Website: https://streambullets.com. Privacy: https://streambullets.com/privacy. Setup: the section "Stream Deck" of `docs/obs-setup.md`. |
+| Links | Website: https://streambullets.com. Privacy: https://streambullets.com/privacy. Setup: `docs/obs-setup.md#stream-deck`. |
 
 ## Description
 
@@ -35,7 +35,7 @@ Setup: in StreamBullets, open Streamer tools, then Overlay, then Add to OBS. Mak
 You need a StreamBullets streamer page and Stream Deck 7.1 or newer.
 ```
 
-## Release notes 1.0.0
+## The release notes of version 1.0.0
 
 ```text
 First release: Next topic, Reveal results, Close voting, Take off air, Mute alerts, and Replay alert.
