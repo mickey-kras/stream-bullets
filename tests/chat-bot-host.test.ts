@@ -653,6 +653,133 @@ describe("the answers in live chat", (): void => {
     expect(posts()).toHaveLength(0);
   });
 
+  it("starts the wait after a 429 when the 429 arrives, also after a slow answer", async (): Promise<void> => {
+    await addConnection("kick", [...READ_SCOPES.kick, "chat:write"]);
+    await env.DB.batch([
+      await tokenStatement(
+        env,
+        "conn-kick",
+        "kick",
+        { accessToken: "kick-old-access", refreshToken: "kick-stored-refresh", expiresAt: Date.now() - 1_000 },
+        100,
+      ),
+    ]);
+    await on("kick");
+    vi.spyOn(console, "warn").mockImplementation((): void => undefined);
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve): void => {
+      release = resolve;
+    });
+    fake.duringRefresh = (): Promise<void> => held;
+    fake.chatPostStatus = 429;
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+    try {
+      const response = await ingest
+        .get(ingest.idFromName(page))
+        .fetch(`https://channel-ingest.internal/event?${new URLSearchParams({ streamerId: page, platform: "kick" })}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            deliveryId: crypto.randomUUID(),
+            channelId: "111",
+            events: [chat("!poll", { platform: "kick" })],
+          }),
+        });
+      expect(response.status).toBeLessThan(300);
+      // The refresh takes longer than the wait after a 429. The post then gets a 429.
+      vi.advanceTimersByTime(RATE_LIMIT_WAIT_MS + 1_000);
+      release();
+      await state().drain();
+      expect(posts()).toHaveLength(1);
+      fake.chatPostStatus = 200;
+      vi.advanceTimersByTime(POST_GAP_MS);
+      await deliver([chat("!topic", { platform: "kick" })], "kick");
+      expect(posts()).toHaveLength(1);
+      vi.advanceTimersByTime(RATE_LIMIT_WAIT_MS);
+      await deliver([chat("!schedule", { platform: "kick" })], "kick");
+      expect(posts()).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the posting permission of a reconnect when the old token of a post gets a 403", async (): Promise<void> => {
+    await addConnection("twitch", [...READ_SCOPES.twitch, "user:write:chat"]);
+    await on("twitch");
+    vi.spyOn(console, "warn").mockImplementation((): void => undefined);
+    // A reconnect stores new tokens with the posting scope while the post is in flight. The old token gets a 403.
+    const inner: typeof fetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      if (new URL(input instanceof Request ? input.url : input.toString()).pathname === "/helix/chat/messages") {
+        await env.DB.batch([
+          await tokenStatement(
+            env,
+            "conn-twitch",
+            "twitch",
+            { accessToken: "twitch-new-access", refreshToken: "twitch-new-refresh", expiresAt: Date.now() + 3_600_000 },
+            Date.now(),
+          ),
+        ]);
+        fake.chatPostStatus = 403;
+      }
+      return inner(input, init);
+    });
+    await deliver([chat("!poll")]);
+    expect(posts()).toHaveLength(1);
+    expect((await channelList()).twitch).toBe("ready");
+  });
+
+  it("spends no YouTube units for an answer that is dropped before its send", async (): Promise<void> => {
+    await addConnection("youtube", [...READ_SCOPES.youtube, ...POST_SCOPES.youtube]);
+    await env.DB.batch([
+      await tokenStatement(
+        env,
+        "conn-youtube",
+        "youtube",
+        { accessToken: "youtube-old-access", refreshToken: "youtube-stored-refresh", expiresAt: Date.now() - 1_000 },
+        100,
+      ),
+    ]);
+    await state().storage.put("youtube", {
+      liveChatId: "chat-1",
+      pageToken: null,
+      backoffMs: 0,
+      nextPollAt: Date.now() + day,
+      nameAt: Date.now(),
+      live: true,
+    });
+    await on("youtube");
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve): void => {
+      release = resolve;
+    });
+    fake.duringRefresh = (): Promise<void> => held;
+    const response = await ingest
+      .get(ingest.idFromName(page))
+      .fetch(
+        `https://channel-ingest.internal/event?${new URLSearchParams({ streamerId: page, platform: "youtube" })}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            deliveryId: crypto.randomUUID(),
+            channelId: "UCchannel1",
+            events: [chat("!poll", { platform: "youtube" })],
+          }),
+        },
+      );
+    expect(response.status).toBeLessThan(300);
+    expect((await saveSettings({ platforms: { twitch: false, youtube: false, kick: false } })).status).toBe(200);
+    release();
+    await state().drain();
+    expect(posts()).toHaveLength(0);
+    const { day: quota } = quotaDay(Date.now());
+    const row = await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key=?")
+      .bind(`youtube-quota:${quota}:${page}`)
+      .first<{ count: number }>();
+    expect(row?.count ?? 0).toBe(0);
+  });
+
   it("sends no answer that waited while the owner turned posting off", async (): Promise<void> => {
     await addConnection("kick", [...READ_SCOPES.kick, "chat:write"]);
     await env.DB.batch([

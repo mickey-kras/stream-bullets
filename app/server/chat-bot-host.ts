@@ -199,22 +199,24 @@ export class ChatBotHost {
     try {
       const connection: Connection | null = await this.deps.connection(platform);
       if (!connection || connection.status === "needs_reauth" || connection.suspended) return;
-      if (platform === "youtube") {
-        const spent = await spendYoutubeQuota(
-          this.deps.env.DB,
-          streamerId,
-          YOUTUBE_POST_UNITS,
-          now,
-          YOUTUBE_LOW_BUDGET_SHARE,
-        );
-        if (spent === null) return this.dropped(platform, "quota", now);
-      }
       const text: string = await commandAnswer(this.deps.env, command, { streamerId, handle: config.handle }, now);
       const tokens: StoredTokens = await this.deps.freshTokens(platform, connection);
       used = { connectionId: connection.id, updatedAt: tokens.updatedAt };
       const liveChatId: string | null = platform === "youtube" ? await this.deps.liveChatId() : null;
       await this.inTurn(platform, async (): Promise<void> => {
         if (!(await this.readyToSend(epoch, platform, command, connection.id))) return;
+        // The units go only for a post that is sent: an answer dropped before its send costs nothing.
+        if (platform === "youtube" && liveChatId !== null) {
+          const at: number = Date.now();
+          const spent = await spendYoutubeQuota(
+            this.deps.env.DB,
+            streamerId,
+            YOUTUBE_POST_UNITS,
+            at,
+            YOUTUBE_LOW_BUDGET_SHARE,
+          );
+          if (spent === null) return this.dropped(platform, "quota", at);
+        }
         await postChat(this.deps.env, {
           platform,
           channelId: connection.externalId,
@@ -225,7 +227,7 @@ export class ChatBotHost {
         });
       });
     } catch (error: unknown) {
-      await this.failed(platform, error, used, now);
+      await this.failed(platform, error, used);
     }
   }
 
@@ -270,12 +272,13 @@ export class ChatBotHost {
     }
   }
 
+  /** Handles a failed answer. Each wait starts when the failure arrives: the answer can take long before its post. */
   private async failed(
     platform: ActivityPlatform,
     error: unknown,
     used: { connectionId: string; updatedAt: number } | null,
-    now: number,
   ): Promise<void> {
+    const now: number = Date.now();
     if (error instanceof ReauthRequired) {
       const connection: Connection | null = await this.deps.connection(platform);
       if (!connection || (used !== null && (await this.superseded(platform, connection, used)))) return;
@@ -285,14 +288,15 @@ export class ChatBotHost {
     const status: number | null = error instanceof ProviderError ? error.status : null;
     if (status === 429) this.blockedUntil.set(platform, now + RATE_LIMIT_WAIT_MS);
     // The platform refuses posts with this authorization: the card asks for a reconnect, which asks again.
-    if (status === 403 && platform !== "youtube") await this.forgetPostScopes(platform);
+    if (status === 403 && platform !== "youtube" && used !== null) await this.forgetPostScopes(platform, used);
     console.warn("chat_bot_post_failed", { platform, status, cause: status === null ? errorName(error) : null });
     if (status !== 429 && status !== 403) this.dropped(platform, "failed", now);
   }
 
   /**
    * True when a reconnect or a refresh stored other tokens while the post was in flight. The platform refused the
-   * token of the post, which is no longer the token of the connection: the current authorization stays.
+   * token of the post, which is no longer the token of the connection: the current authorization stays. When the
+   * check itself fails, the current authorization also stays: a later post that fails checks again.
    */
   private async superseded(
     platform: ActivityPlatform,
@@ -305,18 +309,33 @@ export class ChatBotHost {
     } catch (error: unknown) {
       // The stored tokens are refused too: the connection needs a new authorization.
       if (error instanceof ReauthRequired) return false;
-      throw error;
+      console.warn("chat_bot_check_failed", { platform, cause: errorName(error) });
+      return true;
     }
   }
 
-  /** Takes the scopes of posting out of the stored connection, so its posting state is `reconnect`. */
-  private async forgetPostScopes(platform: ActivityPlatform): Promise<void> {
+  /**
+   * Takes the scopes of posting out of the stored connection, so its posting state is `reconnect`. A reconnect during
+   * the post stored a new authorization with its own scopes: the refusal of the old token changes nothing. The update
+   * also needs the scopes that it read, so a reconnect between the read and the write keeps its scopes.
+   */
+  private async forgetPostScopes(
+    platform: ActivityPlatform,
+    used: { connectionId: string; updatedAt: number },
+  ): Promise<void> {
     const connection: Connection | null = await this.deps.connection(platform);
-    const scopes: string[] | undefined = this.config?.scopes[platform];
-    if (!connection || !scopes) return;
-    const kept: string = scopes.filter((scope: string): boolean => !POST_SCOPES[platform].includes(scope)).join(" ");
-    await this.deps.env.DB.prepare("UPDATE channel_connections SET scopes=? WHERE id=?")
-      .bind(kept, connection.id)
+    if (!connection || (await this.superseded(platform, connection, used))) return;
+    const { DB } = this.deps.env;
+    const row = await DB.prepare("SELECT scopes FROM channel_connections WHERE id=?")
+      .bind(connection.id)
+      .first<{ scopes: string }>();
+    if (!row) return;
+    const kept: string = row.scopes
+      .split(" ")
+      .filter((scope: string): boolean => !POST_SCOPES[platform].includes(scope))
+      .join(" ");
+    await DB.prepare("UPDATE channel_connections SET scopes=? WHERE id=? AND scopes=?")
+      .bind(kept, connection.id, row.scopes)
       .run();
     this.configChanged();
   }
