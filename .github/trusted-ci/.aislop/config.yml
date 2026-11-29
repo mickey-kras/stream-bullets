@@ -22,10 +22,11 @@ quality:
 telemetry:
   enabled: false
 
-# The Workers runtime supplies this module. It is not an npm dependency.
+# The Workers runtime supplies these modules. They are not npm dependencies.
 imports:
   provided:
     - cloudflare:workers
+    - cloudflare:sockets
     # The pinned graphifyy distribution provides the graphify Python package.
     - graphify
 
