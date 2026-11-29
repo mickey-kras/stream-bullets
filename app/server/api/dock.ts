@@ -1,14 +1,25 @@
 import { z } from "zod";
 import type { AppEnv } from "../../env";
-import type { Streamer } from "../../types";
-import { alertControlSchema } from "../../lib/alert-control";
+import type { LiveSnapshot, Streamer } from "../../types";
+import { alertControlSchema, type AlertsReply } from "../../lib/alert-control";
+import { ORIENTATIONS, type Orientation } from "../../lib/overlay-layers";
+import { deckActionSchema, type DeckAction, type DeckLayer, type DeckState } from "../../lib/stream-deck";
 import { isStreamerListed } from "../access.server";
 import { controlAlerts } from "../alert-control.server";
-import { consumeMutationQuota, getOwnStreamer, getStreamer, mutateEntry } from "../data.server";
+import { activityAvailable } from "../channel-tokens.server";
+import { consumeMutationQuota, getOverlaySnapshot, getOwnStreamer, getStreamer, mutateEntry } from "../data.server";
 import { dockKeyMatches, regenerateDockKey } from "../dock-key.server";
 import { HttpError, getOrigin, json, readJson } from "../http.server";
+import { callIngest } from "../ingest-call.server";
 import { notifyDockKey, notifyOverlay, notifyRoom } from "../live.server";
-import { overlayActionSchema, updateOverlay, type OverlayAction, type OverlayUpdate } from "../overlay.server";
+import {
+  getOverlayState,
+  overlayActionSchema,
+  updateOverlay,
+  type OverlayAction,
+  type OverlayUpdate,
+} from "../overlay.server";
+import { notHeld } from "../poll-sql";
 import { notifyTopicCredit } from "../topic-credit.server";
 import { openWrite, write, type ApiRoute } from "./router";
 
@@ -60,6 +71,111 @@ export function dockAction(action: OverlayAction): OverlayAction {
   return action;
 }
 
+/** A change of the overlay for the owner, as from the dock: the write quota, the update, and the topic credit. */
+async function dockOverlay(env: AppEnv, streamer: Streamer, action: OverlayAction): Promise<OverlayUpdate> {
+  await consumeMutationQuota(env, streamer.ownerId);
+  const update: OverlayUpdate = await updateOverlay(env, streamer.ownerId, streamer.id, action);
+  if (update.changed) notifyOverlay(env, streamer.id);
+  // A topic that the dock put on stream credits its author, as from Streamer tools.
+  notifyTopicCredit(env, streamer.id, update);
+  return update;
+}
+
+/** The topics that "next topic" reads: the newest topics of the page, as many as the overlay lists. */
+const DECK_TOPICS = 50;
+
+/** The oldest of the newest topics that was never on stream (no row in `stream_features`), or null. */
+async function nextTopic(env: AppEnv, streamerId: string): Promise<string | null> {
+  const row = await env.DB.prepare(
+    `SELECT e.id FROM entries e WHERE e.id IN (SELECT id FROM entries WHERE streamer_id=?1 AND kind='topic'
+        ORDER BY created_at DESC, id DESC LIMIT ${DECK_TOPICS})
+      AND ${notHeld("e")}
+      AND NOT EXISTS (SELECT 1 FROM stream_features f WHERE f.streamer_id=?1 AND f.entry_id=e.id)
+      ORDER BY e.created_at, e.id LIMIT 1`,
+  )
+    .bind(streamerId)
+    .first<{ id: string }>();
+  return row?.id ?? null;
+}
+
+/** The poll of the poll layer when it takes votes: the picked poll, or the automatic one. Null for a Mash Battle. */
+async function votingPoll(env: AppEnv, streamerId: string): Promise<string | null> {
+  const { layers } = await getOverlayState(env, streamerId);
+  const snapshot: LiveSnapshot = await getOverlaySnapshot(env, streamerId, layers.items.poll.ref);
+  const poll = snapshot.polls[0];
+  if (!poll || poll.mash || poll.revealed || (poll.endsAt !== null && poll.endsAt <= Date.now())) return null;
+  return poll.id;
+}
+
+/** The ID of the newest alert that a replay can still play, or null. */
+async function latestAlert(env: AppEnv, streamerId: string): Promise<string | null> {
+  const response: Response = await callIngest(env, streamerId, "alert-latest");
+  const body = z
+    .object({ id: z.string().min(1).max(160).nullable() })
+    .safeParse(await response.json().catch(() => null));
+  if (!response.ok || !body.success) throw new HttpError(503, "The alerts are not available. Try again.");
+  return body.data.id;
+}
+
+/** The items patch of "Take off air". */
+function offAirItems(layer: DeckLayer): Record<string, { enabled: false }> {
+  const layers: string[] = layer === "all" ? ["poll", "topic", "message"] : [layer];
+  return Object.fromEntries(layers.map((name: string) => [name, { enabled: false }]));
+}
+
+/** The state of the two toggle keys. `muted` is null on a server without the activity feed. */
+async function deckState(env: AppEnv, streamer: Streamer): Promise<DeckState> {
+  const { showResults } = await getOverlayState(env, streamer.id);
+  if (!activityAvailable(env)) return { results: showResults, muted: null };
+  const alerts: AlertsReply = await controlAlerts(env, streamer.id, streamer.ownerId, { op: "status" });
+  return { results: showResults, muted: alerts.muted };
+}
+
+/** Runs one key action of the Stream Deck plugin. The refusals of the dock and of the alerts apply. */
+async function runDeckAction(env: AppEnv, streamer: Streamer, action: DeckAction): Promise<void> {
+  switch (action.action) {
+    case "state":
+      return;
+    case "nextTopic": {
+      // Only a topic layer with a place on a grid shows the topic and records its feature, so the next press moves on.
+      const { layers } = await getOverlayState(env, streamer.id);
+      if (!ORIENTATIONS.some((output: Orientation): boolean => layers.cells[output].topic !== null))
+        throw new HttpError(409, "Put the topic layer on a grid first.", "deck_topic_off_grid");
+      const id: string | null = await nextTopic(env, streamer.id);
+      if (id === null) throw new HttpError(409, "Each new topic was on stream.", "deck_no_topic");
+      await dockOverlay(env, streamer, { action: "layers", items: { topic: { enabled: true, ref: id } } });
+      return;
+    }
+    case "results": {
+      const { showResults } = await getOverlayState(env, streamer.id);
+      await dockOverlay(env, streamer, { action: "showResults", on: !showResults });
+      return;
+    }
+    case "closePoll": {
+      const id: string | null = await votingPoll(env, streamer.id);
+      if (id === null) throw new HttpError(409, "The poll on stream takes no votes.", "deck_no_poll");
+      await mutateEntry(env, streamer.ownerId, streamer.id, { action: "reveal", id });
+      notifyRoom(env, streamer.id);
+      return;
+    }
+    case "offAir":
+      await dockOverlay(env, streamer, { action: "layers", items: offAirItems(action.layer) });
+      return;
+    case "mute": {
+      const { muted } = await controlAlerts(env, streamer.id, streamer.ownerId, { op: "status" });
+      await controlAlerts(env, streamer.id, streamer.ownerId, { op: "mute", on: !muted });
+      return;
+    }
+    case "replayLast": {
+      if (!activityAvailable(env)) throw new HttpError(503, "Alerts are off on this server.");
+      const id: string | null = await latestAlert(env, streamer.id);
+      if (id === null) throw new HttpError(404, "No alert to replay.", "alert_gone");
+      await controlAlerts(env, streamer.id, streamer.ownerId, { op: "replay", id });
+      return;
+    }
+  }
+}
+
 export const dockRoutes: ApiRoute[] = [
   // POST /api/dock/key {} → {url}: a new dock link for the page of the signed-in owner. The link shows one time.
   // The old link stops at once.
@@ -78,11 +194,7 @@ export const dockRoutes: ApiRoute[] = [
     const streamer: Streamer = await dockPage(env, match[1], request);
     const action: OverlayAction = dockAction(await readJson(request, overlayActionSchema));
     // The dock acts for the owner: its changes use the write quota of the owner.
-    await consumeMutationQuota(env, streamer.ownerId);
-    const update: OverlayUpdate = await updateOverlay(env, streamer.ownerId, streamer.id, action);
-    if (update.changed) notifyOverlay(env, streamer.id);
-    // A topic that the dock put on stream credits its author, as from Streamer tools.
-    notifyTopicCredit(env, streamer.id, update);
+    const update: OverlayUpdate = await dockOverlay(env, streamer, action);
     return json({ overlay: update.overlay });
   }),
   // POST /api/dock/:handle/alerts {op: status|test|mute|skip|replay, kind?, on?, id?} → {at, muted, current,
@@ -94,6 +206,14 @@ export const dockRoutes: ApiRoute[] = [
     const control = await readJson(request, alertControlSchema);
     if (control.op === "goalReset") throw dockRefusal();
     return json(await controlAlerts(env, streamer.id, streamer.ownerId, control));
+  }),
+  // POST /api/dock/:handle/deck {action, layer?} → {results, muted}: a key of the Stream Deck plugin, with the dock
+  // key in the header. The server finds the topic, the poll or the alert of the key and runs the controls of the
+  // dock. The answer is the state of the toggle keys after the action.
+  openWrite("POST", /dock\/([a-z0-9_]{3,30})\/deck/, async ({ request, env, match }) => {
+    const streamer: Streamer = await dockPage(env, match[1], request);
+    await runDeckAction(env, streamer, await readJson(request, deckActionSchema));
+    return json(await deckState(env, streamer));
   }),
   // POST /api/dock/:handle/poll {id} → {id}: closes the voting of a poll of the page.
   openWrite("POST", /dock\/([a-z0-9_]{3,30})\/poll/, async ({ request, env, match }) => {

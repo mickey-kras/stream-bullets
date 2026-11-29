@@ -70,6 +70,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/playground-config": "POST",
   "/alerts": "POST",
   "/alert-credit": "POST",
+  "/alert-latest": "POST",
   "/goal-count": "POST",
   "/test-chat": "POST",
   "/upcoming": "POST",
