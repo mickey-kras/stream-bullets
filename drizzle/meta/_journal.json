@@ -379,6 +379,13 @@
       "when": 1795905597092,
       "tag": "0053_stream_report_deletions",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "6",
+      "when": 1795993194331,
+      "tag": "0054_assistant_oauth",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,48 @@
+// The assistant integration (docs/assistant-integration.md): the MCP endpoint, its scopes, and the assistants that
+// may connect. Claude and ChatGPT identify with a Client ID Metadata Document (CIMD) at a fixed URL.
+
+export const MCP_PATH: string = "/mcp";
+
+// `read` is the only resource scope in this step. `offline_access` asks for a refresh token.
+export const READ_SCOPE: string = "read";
+export const ASSISTANT_SCOPES: readonly string[] = [READ_SCOPE, "offline_access"];
+
+export type AssistantName = "Claude" | "ChatGPT";
+
+const CLAUDE_CLIENT_IDS: ReadonlySet<string> = new Set([
+  "https://claude.ai/oauth/mcp-oauth-client-metadata",
+  "https://claude.ai/oauth/claude-code-client-metadata",
+]);
+// The stable document, or the one of a single connection when the server does not meet the RFC 9207 requirements.
+const CHATGPT_CLIENT_ID: RegExp = /^https:\/\/chatgpt\.com\/oauth\/(?:[A-Za-z0-9_-]{1,128}\/)?client\.json$/u;
+
+export function assistantName(clientId: string): AssistantName | null {
+  if (CLAUDE_CLIENT_IDS.has(clientId)) return "Claude";
+  if (CHATGPT_CLIENT_ID.test(clientId)) return "ChatGPT";
+  return null;
+}
+
+export function isAssistantClientId(clientId: string): boolean {
+  return assistantName(clientId) !== null;
+}
+
+// Discovery documents at the root (RFC 9728 and RFC 8414 with path insertion). The issuer is `${origin}/api/auth`.
+export const RESOURCE_METADATA_PATHS: readonly string[] = [
+  "/.well-known/oauth-protected-resource",
+  `/.well-known/oauth-protected-resource${MCP_PATH}`,
+];
+export const SERVER_METADATA_PATHS: readonly string[] = [
+  "/.well-known/oauth-authorization-server",
+  "/.well-known/oauth-authorization-server/api/auth",
+];
+// OAuth endpoints that the servers of the assistants call without a browser: no Origin, no cookies.
+export const MACHINE_OAUTH_PATHS: readonly string[] = ["/api/auth/oauth2/token", "/api/auth/oauth2/revoke"];
+// The test deployment admits these paths without its access cookie, so that the assistants can reach it. Each one
+// needs a bearer token, an authorization code or nothing secret. Authorization and consent stay behind the cookie.
+export const ASSISTANT_MACHINE_PATHS: ReadonlySet<string> = new Set([
+  MCP_PATH,
+  ...RESOURCE_METADATA_PATHS,
+  ...SERVER_METADATA_PATHS,
+  "/api/auth/.well-known/oauth-authorization-server",
+  ...MACHINE_OAUTH_PATHS,
+]);

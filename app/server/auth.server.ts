@@ -3,9 +3,14 @@ import { APIError, betterAuth, type BetterAuthOptions, type User } from "better-
 import { addOAuthServerContext, createAuthMiddleware, getOAuthState, getSessionFromCtx } from "better-auth/api";
 import { signupPolicy } from "../signup-policy";
 import { importProviderPhoto } from "./provider-avatar.server";
-import { genericOAuth } from "better-auth/plugins";
+import { genericOAuth, jwt } from "better-auth/plugins";
+import { cimd } from "@better-auth/cimd";
+import { mcp } from "@better-auth/mcp";
+import { ASSISTANT_SCOPES, isAssistantClientId, MCP_PATH } from "../lib/assistant";
+import { clientMetadataFetch } from "./client-metadata-fetch.server";
 import { drizzle } from "drizzle-orm/d1";
-import * as schema from "../../db/auth-schema";
+import * as authSchema from "../../db/auth-schema";
+import * as oauthSchema from "../../db/oauth-schema";
 import type { AppContext, AppEnv } from "../env";
 import { LOCALES } from "../../db/enums";
 import type { Locale } from "../i18n";
@@ -375,6 +380,56 @@ function authDatabaseHooks(env: AppEnv): NonNullable<BetterAuthOptions["database
   };
 }
 
+// Endpoints of the OAuth provider that the integration does not use. Assistants register through CIMD only, and
+// streamers revoke a grant with the application endpoint, which also deletes its tokens.
+const UNUSED_OAUTH_PATHS: readonly string[] = [
+  "/token",
+  "/oauth2/create-client",
+  "/oauth2/get-client",
+  "/oauth2/get-clients",
+  "/oauth2/update-client",
+  "/oauth2/delete-client",
+  "/oauth2/client/rotate-secret",
+  "/oauth2/client/rotate-keys",
+  "/oauth2/public-client",
+  "/oauth2/public-client-prelogin",
+  "/oauth2/get-consent",
+  "/oauth2/get-consents",
+  "/oauth2/update-consent",
+  "/oauth2/delete-consent",
+  "/oauth2/register",
+  "/oauth2/introspect",
+  "/oauth2/userinfo",
+  "/oauth2/end-session",
+  "/oauth2/end-session/confirm",
+  "/admin/oauth2/create-client",
+  "/admin/oauth2/update-client",
+  "/admin/oauth2/resources",
+  "/admin/oauth2/resources/:identifier",
+  "/admin/oauth2/resources/:identifier/clients/:client_id",
+];
+
+// The OAuth 2.1 authorization server of the MCP endpoint (docs/assistant-integration.md). Access tokens are JWTs for
+// the MCP resource only. Dynamic client registration stays off: Claude and ChatGPT identify with a CIMD.
+function assistantPlugins(origin: string): NonNullable<BetterAuthOptions["plugins"]> {
+  return [
+    jwt({ disableSettingJwtHeader: true }),
+    mcp({
+      loginPage: "/sign-in",
+      consentPage: "/assistants/consent",
+      resource: `${origin}${MCP_PATH}`,
+      scopes: [...ASSISTANT_SCOPES],
+    }),
+    // A new plugin instance for each request has an empty metadata cache, so each authorization and token request
+    // fetches the document again. A shared instance would share promises across requests, which Workers forbids.
+    cimd({
+      fetchClientMetadataResource: clientMetadataFetch(),
+      metadataProfile: "mcp-2026-07-28",
+      isMetadataDocumentUrlAllowed: isAssistantClientId,
+    }),
+  ];
+}
+
 export function createAuth(env: AppEnv): ReturnType<typeof betterAuth> {
   const origin: string = getOrigin(env);
   const secure: boolean = origin.startsWith("https:");
@@ -388,7 +443,11 @@ export function createAuth(env: AppEnv): ReturnType<typeof betterAuth> {
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [origin],
-    database: drizzleAdapter(drizzle(env.DB), { provider: "sqlite", schema, transaction: false }),
+    database: drizzleAdapter(drizzle(env.DB), {
+      provider: "sqlite",
+      schema: { ...authSchema, ...oauthSchema },
+      transaction: false,
+    }),
     onAPIError: { errorURL: `${origin}/sign-in` },
     hooks: authRequestHooks(env, origin),
     user: authUserOptions(env),
@@ -427,10 +486,12 @@ export function createAuth(env: AppEnv): ReturnType<typeof betterAuth> {
           }
         : {}),
     },
-    plugins:
-      env.INSTAGRAM_CLIENT_ID && env.INSTAGRAM_CLIENT_SECRET
+    plugins: [
+      ...(env.INSTAGRAM_CLIENT_ID && env.INSTAGRAM_CLIENT_SECRET
         ? [genericOAuth({ config: [instagramProvider(env.INSTAGRAM_CLIENT_ID, env.INSTAGRAM_CLIENT_SECRET)] })]
-        : [],
+        : []),
+      ...assistantPlugins(origin),
+    ],
     account: {
       encryptOAuthTokens: true,
       accountLinking: {
@@ -443,7 +504,7 @@ export function createAuth(env: AppEnv): ReturnType<typeof betterAuth> {
         updateUserInfoOnLink: false,
       },
     },
-    disabledPaths: ["/update-user", "/oauth2/link"],
+    disabledPaths: ["/update-user", "/oauth2/link", ...UNUSED_OAUTH_PATHS],
     session: {
       cookieCache: { enabled: false },
     },

@@ -174,6 +174,11 @@ Test login requires the exact test environment, origin, secret, and database mar
 Missing or incorrect settings reject access.
 Production rejects test secrets and test login requests.
 
+The servers of Claude and ChatGPT have no access cookie. The MCP endpoint, the OAuth discovery documents, and the
+token and revocation endpoints answer them without it ([assistant integration](assistant-integration.md)).
+Each of them needs a token, an authorization code, or gives nothing secret.
+Authorization and consent stay behind the cookie: sign in with a fixture account before you connect an assistant.
+
 OAuth credentials, channel webhook secrets, channel token keys, email bindings, and heartbeat URLs must stay outside test.
 The check rejects each of them, so a test deployment with one of them answers 503.
 Test deployments disable cron. Tests use synthetic channels, viewers, and email recipients.

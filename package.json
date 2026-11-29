@@ -23,7 +23,11 @@
     "deploy": "pnpm build:production && wrangler deploy --config build/server/wrangler.json"
   },
   "dependencies": {
+    "@better-auth/cimd": "1.7.26",
+    "@better-auth/core": "1.7.26",
     "@better-auth/drizzle-adapter": "1.7.26",
+    "@better-auth/mcp": "1.7.26",
+    "@better-auth/oauth-provider": "1.7.26",
     "@lexical/code-core": "0.53.0",
     "@lexical/history": "0.53.0",
     "@lexical/link": "0.53.0",
@@ -31,6 +35,7 @@
     "@lexical/markdown": "0.53.0",
     "@lexical/rich-text": "0.53.0",
     "@lexical/selection": "0.53.0",
+    "@modelcontextprotocol/server": "2.4.0",
     "@simplewebauthn/server": "14.1.0",
     "better-auth": "1.7.26",
     "drizzle-orm": "0.45.4",
@@ -52,6 +57,7 @@
     "@cloudflare/vite-plugin": "1.70.0",
     "@cloudflare/workers-types": "5.20261120.1",
     "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.4.0",
     "@playwright/test": "1.65.1",
     "@react-router/dev": "8.5.1",
     "@tailwindcss/vite": "4.3.5",
