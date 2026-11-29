@@ -32,6 +32,8 @@ export type DeckState = z.infer<typeof deckStateSchema>;
 export const DECK_REFUSALS = {
   /** Each of the newest topics was on stream. */
   deck_no_topic: 409,
+  /** The topic layer has no place on the grid of an output, so a topic cannot go on stream. */
+  deck_topic_off_grid: 409,
   /** The poll layer shows no poll that takes votes, or it shows a Mash Battle. */
   deck_no_poll: 409,
 } as const;

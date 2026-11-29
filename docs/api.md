@@ -347,6 +347,7 @@ See [OBS dock](streamer-tools.md#obs-dock).
     `mute` mutes the alerts, or lets them play again.
   - `nextTopic` puts a topic on stream: the oldest of the 50 newest topics of the page that was never on stream.
     The overlay keeps the time of each feature for 3 days. When each of these topics was already on stream, the server answers `409` with the code `deck_no_topic`.
+    When the topic layer has no place on the grid of an output, no topic can go on stream. The server then answers `409` with the code `deck_topic_off_grid`.
   - `closePoll` ends the voting of the poll that the poll layer shows. When that poll takes no votes, or when it is a Mash Battle, the server answers `409` with the code `deck_no_poll`.
   - `offAir` takes the layer `poll`, `topic`, or `message` off air, or the three layers with `all`.
   - `replayLast` plays the newest alert again: the newest support event or topic credit that a replay can still play.

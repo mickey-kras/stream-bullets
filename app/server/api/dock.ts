@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AppEnv } from "../../env";
 import type { LiveSnapshot, Streamer } from "../../types";
 import { alertControlSchema, type AlertsReply } from "../../lib/alert-control";
+import { ORIENTATIONS, type Orientation } from "../../lib/overlay-layers";
 import { deckActionSchema, type DeckAction, type DeckLayer, type DeckState } from "../../lib/stream-deck";
 import { isStreamerListed } from "../access.server";
 import { controlAlerts } from "../alert-control.server";
@@ -136,6 +137,10 @@ async function runDeckAction(env: AppEnv, streamer: Streamer, action: DeckAction
     case "state":
       return;
     case "nextTopic": {
+      // Only a topic layer with a place on a grid shows the topic and records its feature, so the next press moves on.
+      const { layers } = await getOverlayState(env, streamer.id);
+      if (!ORIENTATIONS.some((output: Orientation): boolean => layers.cells[output].topic !== null))
+        throw new HttpError(409, "Put the topic layer on a grid first.", "deck_topic_off_grid");
       const id: string | null = await nextTopic(env, streamer.id);
       if (id === null) throw new HttpError(409, "Each new topic was on stream.", "deck_no_topic");
       await dockOverlay(env, streamer, { action: "layers", items: { topic: { enabled: true, ref: id } } });

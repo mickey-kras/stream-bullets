@@ -802,17 +802,26 @@ describe("the key of the OBS dock", (): void => {
       )
         .bind(second, third, page)
         .run();
-      expect((await dock("deck", { action: "nextTopic" }, key)).status).toBe(200);
-      expect((await layers()).items.topic).toMatchObject({ enabled: true, ref: topic });
-      // The overlay writes a feature row for each topic that it puts on stream.
-      await feature(topic, Date.now());
-      await dock("deck", { action: "nextTopic" }, key);
-      expect((await layers()).items.topic).toMatchObject({ enabled: true, ref: second });
-      await feature(second, Date.now());
-      await feature(third, Date.now());
+      // Without a place on a grid, no topic can go on stream: the key says so, and changes nothing.
+      const offGrid = await dock("deck", { action: "nextTopic" }, key);
+      expect(offGrid.status).toBe(409);
+      expect(await code(offGrid)).toBe("deck_topic_off_grid");
+      expect((await layers()).items.topic.ref).toBeNull();
+      const cells = { horizontal: { topic: { c: 0, r: 14, w: 12, h: 4 } } };
+      expect((await call("POST", "overlay", { user: "owner", body: { action: "layers", cells } })).status).toBe(200);
+      // Each press puts the next topic on stream: the overlay records the feature of the one before.
+      for (const expected of [topic, second, third]) {
+        expect((await dock("deck", { action: "nextTopic" }, key)).status).toBe(200);
+        expect((await layers()).items.topic).toMatchObject({ enabled: true, ref: expected });
+      }
       const refused = await dock("deck", { action: "nextTopic" }, key);
       expect(refused.status).toBe(409);
       expect(await code(refused)).toBe("deck_no_topic");
+      // A feature older than the 3 days of the feature rows does not count: that topic is next again.
+      await env.DB.prepare("DELETE FROM stream_features WHERE entry_id=?").bind(topic).run();
+      await feature(second, Date.now());
+      await dock("deck", { action: "nextTopic" }, key);
+      expect((await layers()).items.topic.ref).toBe(topic);
     });
 
     it("closes the voting of the poll on stream, and refuses when it takes no votes", async (): Promise<void> => {
