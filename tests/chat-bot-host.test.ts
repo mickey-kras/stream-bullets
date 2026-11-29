@@ -487,6 +487,86 @@ describe("the answers in live chat", (): void => {
     }
   });
 
+  it("keeps a new authorization when the token of a post in flight is refused", async (): Promise<void> => {
+    await addConnection("twitch", [...READ_SCOPES.twitch, "user:write:chat"]);
+    await on("twitch");
+    vi.spyOn(console, "warn").mockImplementation((): void => undefined);
+    // A reconnect stores new tokens while the post is in flight. The platform then refuses the old token.
+    const inner: typeof fetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      if (new URL(input instanceof Request ? input.url : input.toString()).pathname === "/helix/chat/messages") {
+        await env.DB.batch([
+          await tokenStatement(
+            env,
+            "conn-twitch",
+            "twitch",
+            { accessToken: "twitch-new-access", refreshToken: "twitch-new-refresh", expiresAt: Date.now() + 3_600_000 },
+            Date.now(),
+          ),
+        ]);
+        fake.chatPostStatus = 401;
+      }
+      return inner(input, init);
+    });
+    await deliver([chat("!poll")]);
+    expect(posts()).toHaveLength(1);
+    const row = await env.DB.prepare("SELECT status FROM channel_connections WHERE platform='twitch'").first<{
+      status: string;
+    }>();
+    expect(row?.status).toBe("active");
+  });
+
+  it("posts one second apart also when two commands wait for one token refresh", async (): Promise<void> => {
+    await addConnection("kick", [...READ_SCOPES.kick, "chat:write"]);
+    await env.DB.batch([
+      await tokenStatement(
+        env,
+        "conn-kick",
+        "kick",
+        { accessToken: "kick-old-access", refreshToken: "kick-stored-refresh", expiresAt: Date.now() - 1_000 },
+        100,
+      ),
+    ]);
+    await on("kick");
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve): void => {
+      release = resolve;
+    });
+    fake.duringRefresh = (): Promise<void> => held;
+    const sentAt: number[] = [];
+    const inner: typeof fetch = globalThis.fetch;
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = new URL(input instanceof Request ? input.url : input.toString());
+      if (url.hostname === "api.kick.com" && url.pathname === "/public/v1/chat") sentAt.push(performance.now());
+      return inner(input, init);
+    });
+    const send = (text: string): Promise<Response> =>
+      ingest
+        .get(ingest.idFromName(page))
+        .fetch(`https://channel-ingest.internal/event?${new URLSearchParams({ streamerId: page, platform: "kick" })}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            deliveryId: crypto.randomUUID(),
+            channelId: "111",
+            events: [chat(text, { platform: "kick" })],
+          }),
+        });
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+    try {
+      expect((await send("!poll")).status).toBeLessThan(300);
+      // The second command arrives one second later: both wait for the refresh that the first one started.
+      vi.advanceTimersByTime(POST_GAP_MS);
+      expect((await send("!topic")).status).toBeLessThan(300);
+      release();
+      await state().drain();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(sentAt).toHaveLength(2);
+    expect(sentAt[1] - sentAt[0]).toBeGreaterThanOrEqual(POST_GAP_MS - 20);
+  });
+
   it("asks for a reconnect after the platform refuses a post, and logs no text or ID", async (): Promise<void> => {
     await addConnection("twitch", [...READ_SCOPES.twitch, "user:write:chat"]);
     await on("twitch");

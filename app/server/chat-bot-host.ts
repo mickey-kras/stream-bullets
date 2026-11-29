@@ -79,6 +79,10 @@ export class ChatBotHost {
   private readonly viewers = new Map<string, number>();
   /** When each platform got its last post. */
   private readonly postedAt = new Map<ActivityPlatform, number>();
+  /** The last post of each platform in flight: the next post of the platform waits for it. */
+  private readonly sending = new Map<ActivityPlatform, Promise<void>>();
+  /** When each platform last sent a post. The gap counts from here, not from the arrival of the command. */
+  private readonly sentAt = new Map<ActivityPlatform, number>();
   private readonly blockedUntil = new Map<ActivityPlatform, number>();
   private readonly loggedAt = new Map<string, number>();
   private readonly work = new Set<Promise<void>>();
@@ -116,6 +120,7 @@ export class ChatBotHost {
     this.cooldowns.clear();
     this.viewers.clear();
     this.postedAt.clear();
+    this.sentAt.clear();
     this.blockedUntil.clear();
   }
 
@@ -158,6 +163,7 @@ export class ChatBotHost {
     this.markViewer(viewerKey, now);
     this.postedAt.set(platform, now);
     const { streamerId } = config;
+    let used: { connectionId: string; updatedAt: number } | null = null;
     try {
       const connection: Connection | null = await this.deps.connection(platform);
       if (!connection || connection.status === "needs_reauth" || connection.suspended) return;
@@ -173,17 +179,45 @@ export class ChatBotHost {
       }
       const text: string = await commandAnswer(this.deps.env, command, { streamerId, handle: config.handle }, now);
       const tokens: StoredTokens = await this.deps.freshTokens(platform, connection);
-      await postChat(this.deps.env, {
-        platform,
-        channelId: connection.externalId,
-        accessToken: tokens.accessToken,
-        text,
-        replyTo: platform === "youtube" ? null : event.messageId,
-        liveChatId: platform === "youtube" ? await this.deps.liveChatId() : null,
-      });
+      used = { connectionId: connection.id, updatedAt: tokens.updatedAt };
+      const liveChatId: string | null = platform === "youtube" ? await this.deps.liveChatId() : null;
+      await this.inTurn(platform, () =>
+        postChat(this.deps.env, {
+          platform,
+          channelId: connection.externalId,
+          accessToken: tokens.accessToken,
+          text,
+          replyTo: platform === "youtube" ? null : event.messageId,
+          liveChatId,
+        }),
+      );
     } catch (error: unknown) {
-      await this.failed(platform, error, now);
+      await this.failed(platform, error, used, now);
     }
+  }
+
+  /**
+   * Runs the post after the posts of the platform that wait before it, and at least POST_GAP_MS after the last one
+   * that the platform got. Two commands that waited for one token refresh thus still post one second apart.
+   */
+  private inTurn(platform: ActivityPlatform, post: () => Promise<void>): Promise<void> {
+    const before: Promise<void> = this.sending.get(platform) ?? Promise.resolve();
+    const turn: Promise<void> = before.then(async (): Promise<void> => {
+      const wait: number = (this.sentAt.get(platform) ?? -Infinity) + POST_GAP_MS - Date.now();
+      if (wait > 0) await new Promise<void>((resolve): void => void setTimeout(resolve, wait));
+      this.sentAt.set(platform, Date.now());
+      await post();
+    });
+    // The next post waits for this one to end, also when it fails: its own caller handles the failure.
+    const settled: Promise<void> = turn.then(
+      (): void => undefined,
+      (): void => undefined,
+    );
+    this.sending.set(platform, settled);
+    void settled.then((): void => {
+      if (this.sending.get(platform) === settled) this.sending.delete(platform);
+    });
+    return turn;
   }
 
   private postAllowed(platform: ActivityPlatform, now: number): boolean {
@@ -203,10 +237,16 @@ export class ChatBotHost {
     }
   }
 
-  private async failed(platform: ActivityPlatform, error: unknown, now: number): Promise<void> {
+  private async failed(
+    platform: ActivityPlatform,
+    error: unknown,
+    used: { connectionId: string; updatedAt: number } | null,
+    now: number,
+  ): Promise<void> {
     if (error instanceof ReauthRequired) {
       const connection: Connection | null = await this.deps.connection(platform);
-      if (connection) await this.deps.setStatus(platform, connection, "needs_reauth", "authorization_revoked");
+      if (!connection || (used !== null && (await this.superseded(platform, connection, used)))) return;
+      await this.deps.setStatus(platform, connection, "needs_reauth", "authorization_revoked");
       return;
     }
     const status: number | null = error instanceof ProviderError ? error.status : null;
@@ -215,6 +255,25 @@ export class ChatBotHost {
     if (status === 403 && platform !== "youtube") await this.forgetPostScopes(platform);
     console.warn("chat_bot_post_failed", { platform, status, cause: status === null ? errorName(error) : null });
     if (status !== 429 && status !== 403) this.dropped(platform, "failed", now);
+  }
+
+  /**
+   * True when a reconnect or a refresh stored other tokens while the post was in flight. The platform refused the
+   * token of the post, which is no longer the token of the connection: the current authorization stays.
+   */
+  private async superseded(
+    platform: ActivityPlatform,
+    connection: Connection,
+    used: { connectionId: string; updatedAt: number },
+  ): Promise<boolean> {
+    if (connection.id !== used.connectionId) return true;
+    try {
+      return (await this.deps.freshTokens(platform, connection)).updatedAt !== used.updatedAt;
+    } catch (error: unknown) {
+      // The stored tokens are refused too: the connection needs a new authorization.
+      if (error instanceof ReauthRequired) return false;
+      throw error;
+    }
   }
 
   /** Takes the scopes of posting out of the stored connection, so its posting state is `reconnect`. */
