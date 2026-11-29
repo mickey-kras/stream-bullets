@@ -10,7 +10,7 @@ defaults:
   run:
     shell: bash
 env:
-  PINNED: 3e41f00d5be546121b06933f0f4d4777fa6f40d6
+  PINNED: a6d613240a4b759910be1d5197e4bca2e53c49a8
 jobs:
   policy:
     runs-on: ubuntu-latest
