@@ -274196,7 +274196,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L109",
+      "source_location": "L111",
       "target": "docs_assistant_integration_step_1",
       "weight": 1.0
     },
@@ -274207,7 +274207,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L174",
+      "source_location": "L177",
       "target": "docs_assistant_integration_checks_on_the_test_deployment",
       "weight": 1.0
     },
@@ -274218,7 +274218,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L185",
+      "source_location": "L188",
       "target": "docs_assistant_integration_next_steps",
       "weight": 1.0
     },
@@ -274229,7 +274229,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L19",
+      "source_location": "L20",
       "target": "docs_assistant_integration_decisions_of_the_owner",
       "weight": 1.0
     },
@@ -274240,7 +274240,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L197",
+      "source_location": "L200",
       "target": "docs_assistant_integration_sources",
       "weight": 1.0
     },
@@ -274251,7 +274251,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L70",
+      "source_location": "L72",
       "target": "docs_assistant_integration_facts_from_the_vendor_documents",
       "weight": 1.0
     },
@@ -274273,7 +274273,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_decisions_of_the_owner",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L28",
+      "source_location": "L29",
       "target": "docs_assistant_integration_revision_1_protocol_revisions",
       "weight": 1.0
     },
@@ -274284,7 +274284,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_decisions_of_the_owner",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L42",
+      "source_location": "L43",
       "target": "docs_assistant_integration_revision_2_cimd_transport_on_workers",
       "weight": 1.0
     },
@@ -274295,7 +274295,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_facts_from_the_vendor_documents",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L103",
+      "source_location": "L105",
       "target": "docs_assistant_integration_mcp_specification",
       "weight": 1.0
     },
@@ -274306,7 +274306,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_facts_from_the_vendor_documents",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L74",
+      "source_location": "L76",
       "target": "docs_assistant_integration_claude",
       "weight": 1.0
     },
@@ -274317,7 +274317,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_facts_from_the_vendor_documents",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L90",
+      "source_location": "L92",
       "target": "docs_assistant_integration_chatgpt",
       "weight": 1.0
     },
@@ -274328,7 +274328,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L111",
+      "source_location": "L113",
       "target": "docs_assistant_integration_endpoints",
       "weight": 1.0
     },
@@ -274339,7 +274339,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L125",
+      "source_location": "L127",
       "target": "docs_assistant_integration_connection_and_revocation",
       "weight": 1.0
     },
@@ -274350,7 +274350,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L142",
+      "source_location": "L144",
       "target": "docs_assistant_integration_tools",
       "weight": 1.0
     },
@@ -274361,7 +274361,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L163",
+      "source_location": "L165",
       "target": "docs_assistant_integration_limits_of_live_help",
       "weight": 1.0
     },
@@ -274372,7 +274372,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L168",
+      "source_location": "L170",
       "target": "docs_assistant_integration_test_deployment",
       "weight": 1.0
     },
@@ -297051,6 +297051,17 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "references",
+      "source": "docs_assistant_integration",
+      "source_file": "docs/assistant-integration.md",
+      "source_location": "L173",
+      "target": "docs_test_environment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "references",
       "source": "docs_auth_setup",
       "source_file": "docs/auth-setup.md",
       "source_location": "L61",
@@ -303938,7 +303949,7 @@
       "relation": "references",
       "source": "docs_assistant_integration_tools",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L156",
+      "source_location": "L158",
       "target": "app_server_mcp_server_viewertext",
       "weight": 1.0
     }
@@ -380873,7 +380884,7 @@
       "node_kind": "heading",
       "norm_label": "chatgpt",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L90"
+      "source_location": "L92"
     },
     {
       "_origin": "ast",
@@ -380884,7 +380895,7 @@
       "node_kind": "heading",
       "norm_label": "checks on the test deployment",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L174"
+      "source_location": "L177"
     },
     {
       "_origin": "ast",
@@ -380895,7 +380906,7 @@
       "node_kind": "heading",
       "norm_label": "claude",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L74"
+      "source_location": "L76"
     },
     {
       "_origin": "ast",
@@ -380906,7 +380917,7 @@
       "node_kind": "heading",
       "norm_label": "connection and revocation",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L125"
+      "source_location": "L127"
     },
     {
       "_origin": "ast",
@@ -380917,7 +380928,7 @@
       "node_kind": "heading",
       "norm_label": "decisions of the owner",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L19"
+      "source_location": "L20"
     },
     {
       "_origin": "ast",
@@ -380928,7 +380939,7 @@
       "node_kind": "heading",
       "norm_label": "endpoints",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L111"
+      "source_location": "L113"
     },
     {
       "_origin": "ast",
@@ -380939,7 +380950,7 @@
       "node_kind": "heading",
       "norm_label": "facts from the vendor documents",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L70"
+      "source_location": "L72"
     },
     {
       "_origin": "ast",
@@ -380950,7 +380961,7 @@
       "node_kind": "heading",
       "norm_label": "limits of live help",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L163"
+      "source_location": "L165"
     },
     {
       "_origin": "ast",
@@ -380961,7 +380972,7 @@
       "node_kind": "heading",
       "norm_label": "mcp specification",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L103"
+      "source_location": "L105"
     },
     {
       "_origin": "ast",
@@ -380972,7 +380983,7 @@
       "node_kind": "heading",
       "norm_label": "next steps",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L185"
+      "source_location": "L188"
     },
     {
       "_origin": "ast",
@@ -380983,7 +380994,7 @@
       "node_kind": "heading",
       "norm_label": "revision 1: protocol revisions",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L28"
+      "source_location": "L29"
     },
     {
       "_origin": "ast",
@@ -380994,7 +381005,7 @@
       "node_kind": "heading",
       "norm_label": "revision 2: cimd transport on workers",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L42"
+      "source_location": "L43"
     },
     {
       "_origin": "ast",
@@ -381005,7 +381016,7 @@
       "node_kind": "heading",
       "norm_label": "sources",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L197"
+      "source_location": "L200"
     },
     {
       "_origin": "ast",
@@ -381016,7 +381027,7 @@
       "node_kind": "heading",
       "norm_label": "step 1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L109"
+      "source_location": "L111"
     },
     {
       "_origin": "ast",
@@ -381038,7 +381049,7 @@
       "node_kind": "heading",
       "norm_label": "test deployment",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L168"
+      "source_location": "L170"
     },
     {
       "_origin": "ast",
@@ -381049,7 +381060,7 @@
       "node_kind": "heading",
       "norm_label": "tools",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L142"
+      "source_location": "L144"
     },
     {
       "_origin": "ast",

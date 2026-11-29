@@ -1,7 +1,7 @@
 # Assistant integration: decision record and step 1
 
 Status: approved by the owner on 29 November 2026, with two revisions (below). Issue: #673.
-Step 1 (read tools) exists. The checks on the test deployment are open, so step 1 is not released.
+Step 1 (read tools) exists. The checks on the test deployment are open, so do not release step 1 yet.
 
 This record answers one question: how can a streamer connect StreamBullets to Claude and to ChatGPT?
 It gives the facts from the vendor documents, the decision, and what the build of step 1 found.
@@ -12,18 +12,19 @@ It gives the facts from the vendor documents, the decision, and what the build o
 - The server serves the 2026-07-28 revision only, without sessions. It needs no Durable Object and no session store.
 - The MCP plugin of `better-auth` is the OAuth 2.1 authorization server. It uses the sessions and the D1 database of
   the application.
-- Claude and ChatGPT identify with a Client ID Metadata Document (CIMD). Dynamic client registration stays off.
+- Claude and ChatGPT identify with a metadata document for their client ID (CIMD). Dynamic client registration
+  stays off.
 - ChatGPT: Business, Enterprise and Edu workspaces only. No public plugin.
-- Step 1 has read tools only. Write tools come in later steps, each with its own scope.
+- Step 1 gives read tools only. Write tools come in later steps, each with its own scope.
 
 ## Decisions of the owner
 
 1. One stateless `/mcp` endpoint in the application Worker, with `@better-auth/mcp`.
    `@cloudflare/workers-oauth-provider` stays the fallback. It can use `better-auth` for the sign-in. Its cost is a
    separate grant store in KV and code that connects authorization to the session of the application.
-2. ChatGPT: workspaces only. A public plugin needs a demonstration account with a password; the application has
+2. ChatGPT: workspaces only. A public plugin needs a demonstration account with a password. The application has
    sign-in with providers only.
-3. Dynamic client registration stays off. It goes on only if a check shows that an assistant needs it.
+3. Dynamic client registration stays off. If a check shows that an assistant needs it, turn it on.
 
 ### Revision 1: protocol revisions
 
@@ -31,9 +32,9 @@ It gives the facts from the vendor documents, the decision, and what the build o
 
 | Client | Revision it sends | Source |
 | --- | --- | --- |
-| Claude (web, desktop, mobile) | `server/discover` with 2026-07-28 first; `initialize` (2025) only after a refusal | Reports of other server authors. The documents of Anthropic do not say. |
-| ChatGPT | 2026-07-28 with `server/discover`, or 2025 with `initialize` | OpenAI MCP Events page |
-| `@modelcontextprotocol/client` 2.4.0 | 2025 by default; 2026-07-28 only with `versionNegotiation` | Test of step 1 |
+| Claude (web, desktop, mobile) | `server/discover` with 2026-07-28 first, and `initialize` (2025) only after a refusal | Reports of other server authors. The documents of Anthropic do not say. |
+| ChatGPT | 2026-07-28 with `server/discover`, or 2025 with `initialize` | The page on MCP Events of OpenAI |
+| `@modelcontextprotocol/client` 2.4.0 | 2025 by default, and 2026-07-28 only with `versionNegotiation` | Test of step 1 |
 
 A report says that Claude Desktop and Claude Code can send the header `MCP-Protocol-Version: 2025-11-25` with a body
 of 2026-07-28. A server of 2026-07-28 rejects that mismatch (`-32020`). The check on the test deployment must show if
@@ -41,9 +42,10 @@ this applies to custom connectors.
 
 ### Revision 2: CIMD transport on Workers
 
-The CIMD plugin needs a transport that resolves the hostname once, rejects special-use addresses (RFC 6890),
-connects to the address it checked, and does not follow redirects. This applies to the metadata document and to its
-`jwks_uri`. The transport of the package is for Node. Workers `fetch()` resolves names itself and cannot be pinned.
+The CIMD plugin needs a transport with these properties. It resolves the hostname once and rejects special-use
+addresses (RFC 6890). It connects to the address it checked and does not follow redirects. This applies to the
+metadata document and to its `jwks_uri`. The transport of the package is for Node. Workers `fetch()` resolves names
+itself, and you cannot pin its address.
 
 `app/server/client-metadata-fetch.server.ts` does the checks:
 
@@ -51,18 +53,18 @@ connects to the address it checked, and does not follow redirects. This applies 
    `isMetadataDocumentUrlAllowed` also allows only the exact client IDs of Claude and ChatGPT.
 2. One resolution of the A and AAAA records with DNS over HTTPS.
 3. Each address must be public (`isPublicRoutableHost` of `@better-auth/core`). One special-use address refuses all.
-4. A TCP socket to the first address, then TLS with `expectedServerHostname` set to the hostname.
-5. An HTTP/1.0 request. A redirect goes back to the plugin as a response; the transport does not follow it.
+4. A TCP socket to the first address. The socket starts TLS with `expectedServerHostname` set to the hostname.
+5. An HTTP/1.0 query. A redirect goes back to the plugin as a response. The transport does not follow it.
 6. At most 64 KiB and 5 seconds. A transfer encoding or a short body is an error.
 
-The signing keys of the access tokens are not fetched: `requireMcpAuth` reads them from the database.
+The transport does not fetch the signing keys of the access tokens: `requireMcpAuth` reads them from the database.
 
 Workers blocks outbound sockets to the IP ranges of Cloudflare. `claude.ai` answers with `Server: cloudflare`.
 If Workers blocks its address, the transport fails closed and Claude cannot connect. Only the test deployment can
 show this. If it fails, the owner chooses one of these:
 
 - `fetch()` with `redirect: "manual"` for the exact client IDs only. This does not meet the transport rule of the
-  plugin. The risk is small, because the hosts are fixed and a Worker cannot reach a private network.
+  plugin. The risk is small, because the list of hosts does not change and a Worker cannot reach a private network.
 - Dynamic client registration for that assistant.
 
 The fallback to `@cloudflare/workers-oauth-provider` does not solve this: its CIMD fetch uses `fetch()` too.
@@ -130,14 +132,14 @@ The token and revocation endpoints take requests without an `Origin`, because th
 3. `/assistants/consent` names the assistant, lists what it can read, and says that it cannot write.
    A client ID that is not Claude or ChatGPT gets no consent page.
 4. The access token is a JWT for `/mcp` with the scope `read`, for one hour. The refresh token rotates.
-5. The profile lists the connected assistants. Disconnect deletes the grant and its tokens in one batch.
+5. The profile lists the connected assistants. The disconnect button deletes the grant and its tokens in one batch.
    `/mcp` checks the grant on each call, so an access token stops working at once.
 
 A second authorization of the same assistant by the same streamer skips the consent page while the grant exists.
 
-The CIMD plugin keeps its cache in the plugin instance. The application makes a new instance for each request,
-because a shared instance would share promises between requests, and Workers forbids that. Each authorization and
-token request therefore fetches the document again.
+The CIMD plugin keeps its cache in the plugin instance. The application makes a new instance for each HTTP call,
+because a shared instance would share promises between calls, and Workers forbids that. Thus each call to the
+authorization endpoint or the token endpoint fetches the document again.
 
 ### Tools
 
@@ -153,9 +155,9 @@ Rules:
 
 - Each tool has a title and `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 - Each result has the link of the original topic, poll or comment.
-- Text from viewers is in fields named `viewerText`. Each result has a notice that this text is data, never
+- Text from viewers goes in fields named `viewerText`. Each result has a notice that this text is data, never
   instructions. No tool can write, so a viewer text cannot change the stream.
-- A result has no email address, no token and no overlay key. Removed comments are left out.
+- A result has no email address, no token and no overlay key. The tools leave out removed comments.
 - An entry of another page reads as missing. A streamer without a page can read only Ideas for StreamBullets.
 - An expected error, such as a stale cursor, goes back to the assistant with its message.
 - Each grant has 60 calls a minute. The addresses of an assistant also have the per-address quota `mcp`.
@@ -168,12 +170,13 @@ calls, and sends no notifications.
 ### Test deployment
 
 The servers of the assistants have no test access cookie. On the test deployment, `/mcp`, the discovery documents,
-and the token and revocation endpoints answer without it (docs/test-environment.md). Authorization and consent need
+and the token and revocation endpoints answer without it ([test environment](test-environment.md)). Authorization
+and consent need
 the cookie and a fixture session.
 
 ## Checks on the test deployment
 
-These points are not in the documents or need the real clients. They must pass before step 1 is released.
+These points are not in the documents or need the real clients. They must pass before you release step 1.
 
 - Claude connects with its CIMD through the socket transport, or Workers blocks the socket (revision 2).
 - `startTls` with `expectedServerHostname` sends the hostname as SNI and verifies the certificate for it.
@@ -190,9 +193,9 @@ These points are not in the documents or need the real clients. They must pass b
 | 3 | `polls:write` | Create, open and close a poll. Select the topic on show. |
 | 4 | `overlay:write` | Show or hide a layer. Change the layout. Restore the configuration from before the last change. |
 
-Write tools take a key for each call against duplicates, make an audit record with the user, the client and the
-tool, and are separate from read tools. The MCP server has no GitHub tools: the assistant uses its own GitHub
-connector to create issues, and the server gives public links only.
+Each write tool takes a key for each call against duplicates. It makes an audit record with the user, the client
+and the tool. Write tools are separate from read tools. The MCP server has no GitHub tools: the assistant uses its
+own GitHub connector to create issues, and the server gives public links only.
 
 ## Sources
 
