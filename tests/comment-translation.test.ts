@@ -168,7 +168,9 @@ describe("comment translation", (): void => {
 
   it("stops an account at ACCOUNT_DAILY_STARTS model starts in a UTC day, and opens again the next day", async (): Promise<void> => {
     const day: number = NOW - (NOW % 86_400_000);
-    await env.DB.prepare("INSERT OR REPLACE INTO app_rate_limits (key, count, window_start) VALUES ('translation-day:fan', ?, ?)")
+    await env.DB.prepare(
+      "INSERT OR REPLACE INTO app_rate_limits (key, count, window_start) VALUES ('translation-day:fan', ?, ?)",
+    )
       .bind(ACCOUNT_DAILY_STARTS, day)
       .run();
     try {
@@ -179,6 +181,32 @@ describe("comment translation", (): void => {
       expect(await translateComment(env, id, "fan", "de", day + 86_400_000)).not.toBeNull();
       const row = await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key='translation-day:fan'").first();
       expect(row).toEqual({ count: 1 });
+    } finally {
+      await env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'translation%'").run();
+    }
+  });
+
+  it("keeps an account at ACCOUNT_DAILY_STARTS when requests for different comments come at the same time", async (): Promise<void> => {
+    const day: number = NOW - (NOW % 86_400_000);
+    await env.DB.prepare(
+      "INSERT OR REPLACE INTO app_rate_limits (key, count, window_start) VALUES ('translation-day:fan', ?, ?)",
+    )
+      .bind(ACCOUNT_DAILY_STARTS - 1, day)
+      .run();
+    try {
+      run.mockResolvedValue(answer("**Hallo** @Bob Lee, siehe `x`"));
+      const ids: string[] = [await seedComment(), await seedComment(), await seedComment()];
+      const results = await Promise.allSettled(ids.map((id: string) => translateComment(env, id, "fan", "de", NOW)));
+      expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+      const refused: PromiseRejectedResult[] = results.filter(
+        (result): result is PromiseRejectedResult => result.status === "rejected",
+      );
+      expect(refused.map((result: PromiseRejectedResult): unknown => result.reason)).toEqual([
+        expect.objectContaining({ status: 429 }),
+        expect.objectContaining({ status: 429 }),
+      ]);
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(await startsToday(env, "translation-day:fan", NOW)).toBe(ACCOUNT_DAILY_STARTS);
     } finally {
       await env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'translation%'").run();
     }
