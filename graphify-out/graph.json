@@ -41553,31 +41553,31 @@
       "relation": "calls",
       "source": "app_lib_youtube_inlinelinks",
       "source_file": "app/lib/youtube.ts",
-      "source_location": "L70",
-      "target": "app_lib_youtube_inlinelinks",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_lib_youtube_markdownlinks",
-      "source_file": "app/lib/youtube.ts",
-      "source_location": "L77",
-      "target": "app_lib_youtube_inlinelinks",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_lib_youtube_markdownlinks",
-      "source_file": "app/lib/youtube.ts",
       "source_location": "L78",
+      "target": "app_lib_youtube_inlinelinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_youtube_markdownlinks",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L85",
+      "target": "app_lib_youtube_inlinelinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_youtube_markdownlinks",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L86",
       "target": "app_lib_youtube_markdownlinks",
       "weight": 1.0
     },
@@ -259030,6 +259030,17 @@
       "relation": "contains",
       "source": "app_lib_youtube",
       "source_file": "app/lib/youtube.ts",
+      "source_location": "L20",
+      "target": "app_lib_youtube_trailing_punctuation",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
       "source_location": "L22",
       "target": "app_lib_youtube_startseconds",
       "weight": 1.0
@@ -259085,7 +259096,18 @@
       "relation": "contains",
       "source": "app_lib_youtube",
       "source_file": "app/lib/youtube.ts",
-      "source_location": "L63",
+      "source_location": "L64",
+      "target": "app_lib_youtube_withouttrailingpunctuation",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L71",
       "target": "app_lib_youtube_textlinks",
       "weight": 1.0
     },
@@ -259096,7 +259118,7 @@
       "relation": "contains",
       "source": "app_lib_youtube",
       "source_file": "app/lib/youtube.ts",
-      "source_location": "L67",
+      "source_location": "L75",
       "target": "app_lib_youtube_inlinelinks",
       "weight": 1.0
     },
@@ -259107,7 +259129,7 @@
       "relation": "contains",
       "source": "app_lib_youtube",
       "source_file": "app/lib/youtube.ts",
-      "source_location": "L75",
+      "source_location": "L83",
       "target": "app_lib_youtube_markdownlinks",
       "weight": 1.0
     },
@@ -301458,6 +301480,18 @@
       "confidence_score": 0.85,
       "context": "argument",
       "relation": "indirect_call",
+      "source": "app_lib_youtube_textlinks",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L72",
+      "target": "app_lib_youtube_withouttrailingpunctuation",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
       "source": "app_routes_overlay_errorboundary",
       "source_file": "app/routes/overlay.tsx",
       "source_location": "L198",
@@ -338383,7 +338417,7 @@
       "label": "inlineLinks()",
       "norm_label": "inlinelinks()",
       "source_file": "app/lib/youtube.ts",
-      "source_location": "L67"
+      "source_location": "L75"
     },
     {
       "_callable": true,
@@ -338394,7 +338428,7 @@
       "label": "markdownLinks()",
       "norm_label": "markdownlinks()",
       "source_file": "app/lib/youtube.ts",
-      "source_location": "L75"
+      "source_location": "L83"
     },
     {
       "_callable": true,
@@ -338416,7 +338450,18 @@
       "label": "textLinks()",
       "norm_label": "textlinks()",
       "source_file": "app/lib/youtube.ts",
-      "source_location": "L63"
+      "source_location": "L71"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_withouttrailingpunctuation",
+      "label": "withoutTrailingPunctuation()",
+      "norm_label": "withouttrailingpunctuation()",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -371782,6 +371827,16 @@
       "norm_label": "max_youtube_embeds",
       "source_file": "app/lib/youtube.ts",
       "source_location": "L10"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_trailing_punctuation",
+      "label": "TRAILING_PUNCTUATION",
+      "norm_label": "trailing_punctuation",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L20"
     },
     {
       "_origin": "ast",
