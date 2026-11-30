@@ -29,6 +29,7 @@ import { LivePoll } from "../components/tools/live-poll";
 import { onAirTitle } from "../components/tools/live-section";
 import { LiveTopics } from "../components/tools/live-topics";
 import { useRevalidateAt } from "../components/use-clock";
+import { useLoadRetry } from "../components/use-load-retry";
 import { ServerOffset } from "../lib/clock";
 import type { LiveSnapshot, OverlayPublic, OverlayState } from "../types";
 import "../components/overlay/wasteland/wasteland.css";
@@ -76,11 +77,13 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
 
 /**
  * The dock without its controls. A dock link that does not work gets the answer 404: the key is wrong, or the owner
- * made a new link. An open dock comes here too, when it loads its data again after the server closed its sockets.
+ * made a new link. An open dock comes here too, when it loads its data again after the server closed its sockets. A
+ * dock runs unattended in OBS: any other failure (a network change, a deploy, a 5xx) retries until the dock loads again.
  */
 export function ErrorBoundary(): ReactNode {
   const error: unknown = useRouteError();
   const closed: boolean = isRouteErrorResponse(error) && error.status === 404;
+  useLoadRetry(!closed);
   return (
     <main className="dock-page" id="main-content" aria-label={t("dock.title")} data-dock-closed={closed}>
       <h1 className="dock-title">{t(closed ? "dock.closed.title" : "common.failed")}</h1>

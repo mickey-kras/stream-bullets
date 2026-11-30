@@ -1021,6 +1021,13 @@ describe("route revalidation contracts", (): void => {
     expect(streamerRoute.shouldRevalidate(navigation("/@zed", "/@zed?view=polls", true))).toBe(true);
     expect(streamerRoute.shouldRevalidate(navigation("/@zed", "/@other", false))).toBe(false);
   });
+
+  it("leaves the shell out of the data reloads of the OBS overlay and dock", (): void => {
+    for (const path of ["/@zed/overlay?key=k", "/@zed/dock?key=k", "/@zed/overlay/"])
+      expect(rootRoute.shouldRevalidate(navigation(path, path, true)), path).toBe(false);
+    expect(rootRoute.shouldRevalidate(navigation("/tools?view=overlay", "/tools?view=overlay", true))).toBe(true);
+    expect(rootRoute.shouldRevalidate(navigation("/@overlay", "/@overlay", true))).toBe(true);
+  });
 });
 
 describe("public route metadata", (): void => {
