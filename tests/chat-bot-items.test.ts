@@ -74,11 +74,11 @@ describe("PATCH /api/chat-bot with custom commands and timers", (): void => {
     expect((await saveSettings({ custom: { a1: null }, timersOnYoutube: true })).status).toBe(200);
     const settings: ChatBotSettings = await read();
     expect(settings.custom).toEqual({});
-    expect(settings.timers).toEqual({
-      t1: { message: "Follow the page", intervalMin: 10, enabled: true, startedAt: expect.any(Number) },
-    });
+    expect(Object.keys(settings.timers)).toEqual(["t1"]);
+    const { startedAt, ...timer } = settings.timers.t1;
+    expect(timer).toEqual({ message: "Follow the page", intervalMin: 10, enabled: true });
     // The server sets when a timer started. A patch cannot set it.
-    expect(settings.timers.t1.startedAt).toBeGreaterThan(0);
+    expect(startedAt).toBeGreaterThan(0);
     expect(
       (await call("PATCH", "chat-bot", { user: "owner", body: { timers: { t1: { startedAt: 1 } } } })).status,
     ).toBe(400);

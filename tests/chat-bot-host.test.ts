@@ -1,7 +1,6 @@
-import { z } from "zod";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { POST_SCOPES, type ChatBotSettings } from "../app/lib/chat-bot";
-import { DEFAULT_LAYERS, emptyCells, type OverlayLayers } from "../app/lib/overlay-layers";
+import { DEFAULT_LAYERS, emptyCells } from "../app/lib/overlay-layers";
 import { quotaDay, type ActivityChat, type ActivityPlatform } from "../app/lib/activity";
 import {
   YOUTUBE_DAILY_BUDGET,

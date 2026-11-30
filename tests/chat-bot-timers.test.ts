@@ -52,7 +52,7 @@ function viewers(count: number, platform: ActivityPlatform = "kick", user = "vie
 }
 
 function room(): ChannelIngest {
-  return h.ingest.entry(page).room as unknown as ChannelIngest;
+  return h.ingest.entry(page).room;
 }
 
 /** Delivers without waiting for the posts, which a held refresh keeps waiting. */

@@ -92,6 +92,25 @@ interface TimerMark {
   heard: number;
 }
 
+/** What one run of the timers found: the next timer, a timer that waits for messages, and the marks it kept. */
+interface TimerPlan {
+  next: number;
+  waiting: boolean;
+  changed: boolean;
+  seen: Set<string>;
+}
+
+/** One timer on one platform, in one run. */
+interface TimerStep {
+  config: Config;
+  epoch: number;
+  id: string;
+  timer: ChatBotTimer;
+  platform: ActivityPlatform;
+  marks: Map<string, TimerMark>;
+  now: number;
+}
+
 interface Config {
   streamerId: string;
   settings: ChatBotSettings;
@@ -322,7 +341,7 @@ export class ChatBotHost {
       streamerId,
       still: (current: Config): boolean =>
         this.allowed(current, platform, job) && current.settings.custom[job.id]?.reply === reply,
-      text: async (): Promise<string> => safeReply(reply),
+      text: (): Promise<string> => Promise.resolve(safeReply(reply)),
       replyTo: platform === "youtube" ? null : event.messageId,
     });
   }
@@ -404,75 +423,88 @@ export class ChatBotHost {
     const config: Config | null = await this.load(now);
     const marks: Map<string, TimerMark> = await this.readMarks();
     if (wipes !== this.wipes || !config) return;
-    let next: number = Number.POSITIVE_INFINITY;
-    let waiting = false;
-    let changed = false;
-    const seen = new Set<string>();
-    for (const [id, timer] of Object.entries(config.settings.timers)) {
-      for (const platform of CHANNEL_PLATFORMS) {
-        if (!this.timerAllowed(config, platform, id, timer.message)) continue;
-        const key = `${id}:${platform}`;
-        seen.add(key);
-        const heard: number = this.heard.get(platform) ?? 0;
-        const stored: TimerMark | undefined = marks.get(key);
-        // A mark from before the timer started (the owner turned it off and on again) does not count.
-        const mark: TimerMark | undefined = stored && stored.at >= timer.startedAt ? stored : undefined;
-        if (!mark) {
-          marks.set(key, { at: now, heard });
-          changed = true;
-          next = Math.min(next, now + timer.intervalMin * 60_000);
-          continue;
-        }
-        const due: number = mark.at + timer.intervalMin * 60_000;
-        if (now < due) {
-          next = Math.min(next, due);
-          continue;
-        }
-        if (heard - mark.heard < TIMER_MESSAGES_MIN) {
-          waiting = true;
-          continue;
-        }
-        marks.set(key, { at: now, heard });
-        changed = true;
-        next = Math.min(next, now + timer.intervalMin * 60_000);
-        const { message, intervalMin, startedAt } = timer;
-        this.track(
-          this.deliver({
-            platform,
-            epoch,
-            streamerId: config.streamerId,
-            // The timer must be the same when the post goes out: a new message, interval or start (the owner turned it
-            // off and on again) while the post waited drops the post, and the timer waits its interval again.
-            still: (current: Config): boolean => {
-              const latest: ChatBotTimer | undefined = current.settings.timers[id];
-              return (
-                this.timerAllowed(current, platform, id, message) &&
-                latest?.intervalMin === intervalMin &&
-                latest.startedAt === startedAt
-              );
-            },
-            text: async (): Promise<string> => safeReply(message),
-            replyTo: null,
-          }),
-        );
-      }
-    }
-    // A timer that the owner removed or turned off, or a platform where it may not post, starts again later.
-    for (const key of marks.keys()) {
-      if (seen.has(key)) continue;
-      marks.delete(key);
-      changed = true;
-    }
-    if (changed) {
-      const stored: Record<string, number> = Object.fromEntries([...marks].map(([key, mark]) => [key, mark.at]));
-      if (wipes !== this.wipes) return;
-      await this.deps.storage.put(TIMER_MARKS_KEY, stored);
-    }
+    const plan: TimerPlan = { next: Number.POSITIVE_INFINITY, waiting: false, changed: false, seen: new Set<string>() };
+    for (const [id, timer] of Object.entries(config.settings.timers))
+      for (const platform of CHANNEL_PLATFORMS)
+        this.planTimer({ config, epoch, id, timer, platform, marks, now }, plan);
+    if (!(await this.saveMarks(marks, plan, wipes))) return;
     // A change of the settings during the run plans again at the next message or alarm.
     if (epoch !== this.epoch) return;
-    this.nextDueAt = next;
-    this.waiting = waiting;
-    if (Number.isFinite(next)) await this.deps.schedule(next);
+    this.nextDueAt = plan.next;
+    this.waiting = plan.waiting;
+    if (Number.isFinite(plan.next)) await this.deps.schedule(plan.next);
+  }
+
+  /** Plans one timer on one platform: it starts, waits for its interval or for messages, or posts now. */
+  private planTimer(step: TimerStep, plan: TimerPlan): void {
+    const { config, id, timer, platform, marks, now } = step;
+    if (!this.timerAllowed(config, platform, id, timer.message)) return;
+    const key = `${id}:${platform}`;
+    plan.seen.add(key);
+    const heard: number = this.heard.get(platform) ?? 0;
+    const stored: TimerMark | undefined = marks.get(key);
+    const interval: number = timer.intervalMin * 60_000;
+    // A mark from before the timer started (the owner turned it off and on again) does not count.
+    if (!stored || stored.at < timer.startedAt) {
+      marks.set(key, { at: now, heard });
+      plan.changed = true;
+      plan.next = Math.min(plan.next, now + interval);
+      return;
+    }
+    if (now < stored.at + interval) {
+      plan.next = Math.min(plan.next, stored.at + interval);
+      return;
+    }
+    if (heard - stored.heard < TIMER_MESSAGES_MIN) {
+      plan.waiting = true;
+      return;
+    }
+    marks.set(key, { at: now, heard });
+    plan.changed = true;
+    plan.next = Math.min(plan.next, now + interval);
+    this.postTimer(step);
+  }
+
+  /**
+   * Starts the post of a timer. The timer must be the same when the post goes out: a new message, interval or start
+   * (the owner turned it off and on again) while the post waited drops the post, and the timer waits its interval.
+   */
+  private postTimer({ config, epoch, id, timer, platform }: TimerStep): void {
+    const { message, intervalMin, startedAt } = timer;
+    this.track(
+      this.deliver({
+        platform,
+        epoch,
+        streamerId: config.streamerId,
+        still: (current: Config): boolean => {
+          const latest: ChatBotTimer | undefined = current.settings.timers[id];
+          return (
+            this.timerAllowed(current, platform, id, message) &&
+            latest?.intervalMin === intervalMin &&
+            latest.startedAt === startedAt
+          );
+        },
+        text: (): Promise<string> => Promise.resolve(safeReply(message)),
+        replyTo: null,
+      }),
+    );
+  }
+
+  /**
+   * Drops the marks of a timer that the owner removed or turned off, and of a platform where it may not post: they
+   * start again later. Then stores the marks when they changed. False when a wipe overtook the run.
+   */
+  private async saveMarks(marks: Map<string, TimerMark>, plan: TimerPlan, wipes: number): Promise<boolean> {
+    for (const key of marks.keys()) {
+      if (plan.seen.has(key)) continue;
+      marks.delete(key);
+      plan.changed = true;
+    }
+    if (!plan.changed) return true;
+    const stored: Record<string, number> = Object.fromEntries([...marks].map(([key, mark]) => [key, mark.at]));
+    if (wipes !== this.wipes) return false;
+    await this.deps.storage.put(TIMER_MARKS_KEY, stored);
+    return true;
   }
 
   /**

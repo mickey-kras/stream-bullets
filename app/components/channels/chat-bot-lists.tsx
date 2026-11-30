@@ -50,13 +50,12 @@ export function wholeIn(value: string, min: number, max: number): boolean {
   return value.trim() !== "" && Number.isInteger(number) && number >= min && number <= max;
 }
 
-/** A new id for an item: a letter, then 9 letters or digits. */
+/**
+ * A new id for an item: `i`, then 15 hex digits of a random UUID. The id starts with a letter, so the order of the
+ * items stays. The digits come straight from the UUID, so they are even: no modulo of random bytes.
+ */
 function newId(): string {
-  const letters = "abcdefghijklmnopqrstuvwxyz";
-  const digits: string[] = Array.from(crypto.getRandomValues(new Uint8Array(9)), (byte: number): string =>
-    (byte % 36).toString(36),
-  );
-  return `${letters[(crypto.getRandomValues(new Uint8Array(1))[0] ?? 0) % 26]}${digits.join("")}`;
+  return `i${crypto.randomUUID().replaceAll("-", "").slice(0, 15)}`;
 }
 
 /** The name as a command takes it: no `!` before it, no spaces around it, in lowercase. */
