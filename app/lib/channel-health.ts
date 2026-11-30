@@ -1,7 +1,7 @@
 import { catch as withFallback, z } from "zod";
 import { CHANNEL_PLATFORMS, CHANNEL_STATUSES } from "../../db/enums";
 import type { ActivityPlatform, ChannelStatus } from "./activity";
-import { POSTING_STATES, type ModerationState, type PostingState } from "./chat-bot";
+import { POSTING_STATES, type PostingState } from "./chat-bot";
 
 /** One platform as GET /api/channels and the Streamer tools loader list it. */
 export interface ChannelView {
@@ -23,7 +23,7 @@ export interface ChannelView {
   /** Whether the chatbot can post on the platform (docs/chat-bot.md). */
   posting: PostingState;
   /** Whether the owner can moderate the chat of the platform in Live (docs/chat-bot.md#moderation). */
-  moderation: ModerationState;
+  moderation: PostingState;
 }
 
 /** The body of GET /api/channels. Fields that the panel does not read are dropped. */
