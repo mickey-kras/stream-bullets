@@ -239,7 +239,10 @@ export class ChatBotHost {
     const before: Promise<void> = this.sending.get(platform) ?? Promise.resolve();
     const turn: Promise<void> = before.then(async (): Promise<void> => {
       const wait: number = (this.sentAt.get(platform) ?? -Infinity) + POST_GAP_MS - Date.now();
-      if (wait > 0) await new Promise<void>((resolve): void => void setTimeout(resolve, wait));
+      if (wait > 0)
+        await new Promise<void>((resolve): void => {
+          setTimeout(resolve, wait);
+        });
       this.sentAt.set(platform, Date.now());
       await post();
     });
