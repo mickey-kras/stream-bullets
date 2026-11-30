@@ -339,12 +339,16 @@ describe("migrations 0006 onwards", (): void => {
     ]);
   });
 
-  it("keeps each old stream source as listed (0058)", async (): Promise<void> => {
-    const row = await db
-      .prepare("SELECT count(*) AS n, COALESCE(SUM(unlisted), -1) AS unlisted FROM stream_event_sources")
-      .first<{ n: number; unlisted: number }>();
-    expect(row?.n).toBeGreaterThan(0);
-    expect(row?.unlisted).toBe(0);
+  it("marks each old YouTube source as unlisted until the next read, and keeps the others listed (0058)", async (): Promise<void> => {
+    const { results } = await db
+      .prepare("SELECT platform, MIN(unlisted) AS low, MAX(unlisted) AS high FROM stream_event_sources GROUP BY platform")
+      .all<{ platform: string; low: number; high: number }>();
+    expect(results).toEqual(
+      expect.arrayContaining([
+        { platform: "youtube", low: 1, high: 1 },
+        { platform: "twitch", low: 0, high: 0 },
+      ]),
+    );
   });
 
   it("keeps each old vote and its count, without a time (0052)", async (): Promise<void> => {
