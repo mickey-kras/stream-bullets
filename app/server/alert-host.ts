@@ -82,6 +82,8 @@ export const ALERT_LINE_MAX: number = ALERT_QUEUE_MAX ?? Math.floor(SNAPSHOT_MAX
  * counts. The host keeps one key for each of them, so the storage of a goal has a limit.
  */
 export const GOAL_PEOPLE_MAX = 100_000;
+/** The people of a goal go after this long with no new person: the privacy policy promises it. */
+export const GOAL_PEOPLE_IDLE_MS = 30 * 86_400_000;
 
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 
@@ -120,6 +122,8 @@ interface StoredGoal {
   v: 1;
   progress: GoalProgress;
   salt: string;
+  /** When the goal last stored a person. Absent: it stores no person. */
+  peopleAt?: number;
 }
 
 interface StoredState {
@@ -154,6 +158,7 @@ const goalSchema: z.ZodType<StoredGoal> = z.object({
   v: z.literal(1),
   progress: goalProgressSchema,
   salt: z.string().min(1).max(64),
+  peopleAt: z.number().int().nonnegative().optional(),
 });
 
 /** Only the error class: a message can carry stored text. */
@@ -277,6 +282,11 @@ export class AlertHost {
     };
     this.config = config.success ? config.data : null;
     this.goal = goal.success ? goal.data : null;
+    // People stored before the goal kept their time get the full idle time from now.
+    if (this.goal !== null && this.goal.peopleAt === undefined && ALERTS.hasPeople(sql)) {
+      this.goal = { ...this.goal, peopleAt: Date.now() };
+      ALERTS.write(sql, "goal", this.goal);
+    }
     // A new instance must not find the damage again.
     if (!valid) this.save();
   }
@@ -441,6 +451,7 @@ export class AlertHost {
    * the alert on stream when its time is over, and starts the next one.
    */
   async alarm(): Promise<void> {
+    this.forgetIdlePeople(Date.now());
     const used: boolean =
       this.options.sockets().length > 0 || this.config === null || this.counts() !== null || this.checks();
     if (used && this.old(Date.now())) await this.refresh();
@@ -459,7 +470,8 @@ export class AlertHost {
   async wake(): Promise<void> {
     const ends: number = this.line.current?.endsAt ?? Infinity;
     const check: number = this.checks() ? this.triedAt + LAYER_CHECK_MS : Infinity;
-    const at: number = Math.min(ends, check);
+    const forget: number = this.goal?.peopleAt === undefined ? Infinity : this.goal.peopleAt + GOAL_PEOPLE_IDLE_MS;
+    const at: number = Math.min(ends, check, forget);
     if (at !== Infinity) await this.options.schedule(at);
   }
 
@@ -548,7 +560,7 @@ export class AlertHost {
     const { value, startedAt } = goal.progress;
     if ((event.sentAt ?? event.receivedAt) < startedAt || value >= GOAL_PEOPLE_MAX) return;
     if (!ALERTS.person(this.options.sql, goalKey(goal.salt, `${event.platform}:${event.user.id}`))) return;
-    this.progress(goal, { ...goal.progress, value: value + 1 });
+    this.progress({ ...goal, peopleAt: Date.now() }, { ...goal.progress, value: value + 1 });
   }
 
   /** Counts a poll vote or a new topic for a goal that counts votes, up to GOAL_PEOPLE_MAX keys. */
@@ -556,7 +568,7 @@ export class AlertHost {
     const goal: StoredGoal | null = this.counting();
     if (goal?.progress.counts !== "votes" || goal.progress.value >= GOAL_PEOPLE_MAX) return;
     if (!ALERTS.person(this.options.sql, goalKey(goal.salt, key))) return;
-    this.progress(goal, { ...goal.progress, value: goal.progress.value + 1 });
+    this.progress({ ...goal, peopleAt: Date.now() }, { ...goal.progress, value: goal.progress.value + 1 });
   }
 
   private progress(goal: StoredGoal, next: GoalProgress): void {
@@ -565,6 +577,18 @@ export class AlertHost {
     this.usedAt = Date.now();
     ALERTS.write(this.options.sql, "goal", this.goal);
     this.unsent = true;
+  }
+
+  /**
+   * Forgets the people of the goal when it stored none for GOAL_PEOPLE_IDLE_MS. The count stays, so a person who
+   * comes back after that counts again.
+   */
+  private forgetIdlePeople(now: number): void {
+    const goal: StoredGoal | null = this.goal;
+    if (goal?.peopleAt === undefined || now < goal.peopleAt + GOAL_PEOPLE_IDLE_MS) return;
+    ALERTS.forgetPeople(this.options.sql);
+    this.goal = { v: goal.v, progress: goal.progress, salt: goal.salt };
+    ALERTS.write(this.options.sql, "goal", this.goal);
   }
 
   /** Starts a new count at 0, from now. The people of the count before are forgotten. */

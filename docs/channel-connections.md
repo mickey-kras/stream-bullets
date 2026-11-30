@@ -1098,17 +1098,16 @@ these conditions are true:
 
 - A consumer listened for 10 minutes, and the channel accepted no delivery in that time.
 - At least 3 sampled refusals arrived, each less than 10 minutes after the one before.
-- The refusals are for this channel. Or the platform accepted no delivery for any channel in the last
-  10 minutes.
+- The refusals are for this channel: the provider signed each delivery, and the webhook refused its body.
 - The object did not report this channel in the last hour.
 
 The object then writes one `channel_webhooks_all_rejected` warning. The warning holds only the platform. The
 object sets `error` with `webhooks_rejected`. The usual check follows. While the provider list is healthy, later
 checks keep this code and change no subscription. An accepted delivery ends the code.
 
-A sender that does not have the key of the provider cannot name a channel in these counts. Forged deliveries cannot change a
-channel that accepts deliveries. They cannot change any channel while the platform accepts deliveries for other
-channels. They never cause a delete or a create at the provider. See the residual risks for the case that stays.
+A refusal without a valid signature counts for nothing. Thus forged deliveries cannot change any channel. They never
+cause a delete or a create at the provider. The cost: a wrong webhook secret refuses every delivery without a
+valid signature, so the watchdog does not report it. It shows as a channel that gets no chat or events.
 
 ### Account deletion
 
@@ -1207,7 +1206,8 @@ Twitch accepts only HTTPS on port 443, so local development cannot receive Twitc
 
 8. The terms and the privacy policy changed with this feature. At merge time, set `termsVersion` and
    `privacyVersion` in `app/signup-policy.ts` to the merge date.
-9. Before you deploy, set `policyEffectiveDate` in the `LEGAL_DETAILS` Worker secret to the deploy date.
+9. The pages take their dates from the versions in step 8. `policyEffectiveDate` in `LEGAL_DETAILS` no longer
+   changes them.
 
 ## Runbook
 
@@ -1334,8 +1334,6 @@ The D1 migrations `0027` and `0028` only add tables and a column. An older Worke
 
 - The overlay key is a bearer secret in the OBS URL. A person who has the URL can read the feed until the owner makes a new key.
 - A forged webhook costs a body read and a signature check before the per-address limit applies. The Worker logs refused webhooks at most once a minute for each platform (`channel_webhook_rejected`).
-- A forged webhook also costs one D1 write a minute for each platform and isolate.
-- Forged webhooks can set `webhooks_rejected` on a quiet channel with an open overlay. This needs 10 minutes in which the platform accepts no delivery for any channel. It changes no subscription. The next accepted delivery clears the status.
 - The `Twitch-Eventsub-Message-Type` header is not part of the Twitch signature. Thus the Worker trusts it only together with a signed body.
 - All pages share the YouTube quota. The budget for each page limits one page. But three busy pages can still use up the shared budget.
 - Account deletion waits at most 5 seconds for each provider. If a provider is down, its subscription or grant can stay. The Worker drops the later webhooks because no connection matches them.
