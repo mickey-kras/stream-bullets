@@ -46,7 +46,9 @@ const CONNECTION_LEASE_MS = 60 * 60 * 1_000;
 const IDLE_TIMEOUT_MS = 60_000;
 const CLIENT_KEY = /^[0-9a-f]{64}$/;
 const USER_ID = /^[\w-]{1,100}$/;
-const RESYNC_INTERVAL_MS = 15_000;
+// Resync while a Mash Battle or a timed poll runs; a quiet room resyncs each minute, so it can hibernate.
+export const RESYNC_INTERVAL_MS = 15_000;
+export const IDLE_RESYNC_MS = 60_000;
 const STREAMER_ID = ENTRY_ID;
 // Cache non-live battle lookups for this interval.
 const NOT_LIVE_CACHE_MS = 2_000;
@@ -965,18 +967,18 @@ export class PollRoom extends DurableObject<AppEnv> {
   private async scheduleResync(retry = false): Promise<void> {
     const sockets = this.activeSockets();
     const now = Date.now();
-    let deadline = retry || sockets.length > 0 ? now + RESYNC_INTERVAL_MS : Number.POSITIVE_INFINITY;
+    const timed = (this.latestSnapshot?.polls ?? []).filter((poll) => poll.endsAt !== null && poll.endsAt > now);
+    const live: boolean = retry || this.battles.size > 0 || timed.length > 0;
+    let deadline = retry || sockets.length > 0 ? now + (live ? RESYNC_INTERVAL_MS : IDLE_RESYNC_MS) : Infinity;
     for (const socket of sockets) deadline = Math.min(deadline, leaseOf(socket).expiresAt);
     if (sockets.length > 0) {
-      for (const poll of this.latestSnapshot?.polls ?? []) {
-        if (!poll.revealed && poll.endsAt !== null && poll.endsAt > now) deadline = Math.min(deadline, poll.endsAt);
-      }
+      for (const poll of timed) if (!poll.revealed) deadline = Math.min(deadline, poll.endsAt ?? Infinity);
     }
     // End unwatched battles after eviction too.
     for (const battle of this.battles.values()) {
       if (battle.endsAt !== null) deadline = Math.min(deadline, Math.max(battle.endsAt, now + MASH_TICK_MS));
     }
-    if (deadline === Number.POSITIVE_INFINITY) {
+    if (deadline === Infinity) {
       await this.ctx.storage.deleteAlarm();
       return;
     }
