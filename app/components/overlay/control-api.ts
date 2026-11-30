@@ -1,5 +1,6 @@
 import { createContext } from "react";
 import type { AlertControl, AlertsReply } from "../../lib/alert-control";
+import type { ChatModeration } from "../../lib/chat-moderation";
 import type { OverlayState } from "../../types";
 import { postJson, requestJson } from "../api";
 import type { ControlAction } from "./use-overlay-state";
@@ -17,6 +18,8 @@ export interface ControlApi {
   closePoll: (handle: string, id: string) => Promise<void>;
   /** Sends one alert control: test, mute, skip, replay, status, or a goal reset. */
   alerts(control: AlertControl): Promise<AlertsReply>;
+  /** Deletes a chat message, or times out or bans its sender, as the owner's account. */
+  moderate(moderation: ChatModeration): Promise<void>;
 }
 
 export const SESSION_API: ControlApi = {
@@ -27,6 +30,9 @@ export const SESSION_API: ControlApi = {
   },
   /** Sends one alert control: test, mute, skip, replay, status, or a goal reset. */
   alerts: (control: AlertControl): Promise<AlertsReply> => postJson<AlertsReply>("/api/overlay/alerts", control),
+  moderate: async (moderation: ChatModeration): Promise<void> => {
+    await postJson<{ result: "done" }>("/api/chat-bot/moderate", moderation);
+  },
 };
 
 /** The control API of the OBS dock of the page `handle`. The key goes in a header, never in the address. */
@@ -45,6 +51,9 @@ export function dockApi(handle: string, key: string): ControlApi {
     },
     /** Sends one alert control: test, mute, skip, replay, status, or a goal reset. */
     alerts: (control: AlertControl): Promise<AlertsReply> => post<AlertsReply>("alerts", control),
+    moderate: async (moderation: ChatModeration): Promise<void> => {
+      await post<{ result: "done" }>("moderate", moderation);
+    },
   };
 }
 

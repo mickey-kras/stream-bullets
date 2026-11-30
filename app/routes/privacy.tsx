@@ -73,7 +73,7 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             to identify your channel and receive chat and moderation events for your overlay. On Kick, these are chat
             messages and ban events. On Twitch, they include deleted messages, chat clears and moderation actions. We
             also import upcoming streams from Twitch and YouTube. Access is read-only for your channel, unless you turn
-            on the chatbot for it.
+            on the chatbot or moderation for it.
           </li>
           <li>
             The chatbot is off for each channel until you turn it on in Streamer tools. When it is on, the platform asks
@@ -83,6 +83,13 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             also posts the replies of your own commands and the messages of your timers. We keep these texts with the
             settings of your page until you delete them or the page. To stop it, turn it off in Streamer tools. To
             remove the permission, also remove StreamBullets in the settings of the platform.
+          </li>
+          <li>
+            Moderation in Live chat is also off for each channel until you turn it on. When it is on, the platform asks
+            you for the permission to delete chat messages and to time out and ban viewers as your account. On YouTube
+            this is the same permission as for posting. We use it only when you delete a message, or time out or ban its
+            sender, in Live or in the OBS dock. For each action we keep a moderation record with the platform, the
+            action and the length of a timeout. It has no message text and no viewer ID.
           </li>
         </ul>
         <p>

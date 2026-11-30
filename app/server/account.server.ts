@@ -556,11 +556,13 @@ async function readHistory(env: AppEnv, userId: string, now: number) {
     `SELECT x.rowid AS row_cursor,x.position,x.kind,x.label,x.url FROM streamer_links x ${ownPage} AND ${page}`,
     userId,
   );
-  // Export the owner-visible reason, not internal admin notes or identity.
+  // Export the owner-visible reason, not internal admin notes or identity. The owner's own chat moderation
+  // (chat-moderation.server.ts) is in the actions that the owner took, not here.
   const pageModeration = await readAll<PageModerationRow>(
     env,
     `SELECT x.rowid AS row_cursor,x.action,x.reason,x.created_at
-      FROM moderation_actions x ${ownPage} AND x.target_kind='streamer' AND ${page}`,
+      FROM moderation_actions x ${ownPage} AND x.target_kind='streamer'
+        AND x.action NOT IN ('chat_delete','chat_timeout','chat_ban') AND ${page}`,
     userId,
   );
   return {

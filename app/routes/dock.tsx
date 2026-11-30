@@ -10,7 +10,8 @@ import {
 } from "react-router";
 import { appContext } from "../env";
 import { t } from "../i18n";
-import { deliversChat } from "../lib/channel-health";
+import { deliversChat, moderatedPlatforms } from "../lib/channel-health";
+import type { ActivityPlatform } from "../lib/activity";
 import { listConnections } from "../server/channels.server";
 import { getOverlaySnapshot, getStreamer } from "../server/data.server";
 import { dockKeyMatches } from "../server/dock-key.server";
@@ -58,12 +59,15 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
   for (const snapshot of snapshots)
     for (const item of snapshot.polls) if (!polls.some((other) => other.id === item.id)) polls.push(item);
   const origin: URL = new URL(app.env.APP_ORIGIN);
+  const channels = await listConnections(app.env, streamer.id);
   return {
     handle: streamer.handle,
     name: streamer.name,
     host: origin.host,
     origin: origin.origin,
-    delivers: deliversChat(await listConnections(app.env, streamer.id)),
+    delivers: deliversChat(channels),
+    // The platforms whose chat the dock can moderate. The dock never gets the states of the other parts.
+    moderated: [...moderatedPlatforms(channels)],
     state,
     data,
     initial: { ...snapshots[0], polls } satisfies LiveSnapshot,
@@ -91,6 +95,7 @@ function DockControls({
   live,
   scene,
   delivers,
+  moderated,
   connected,
   reconnect,
   dockKey,
@@ -100,6 +105,7 @@ function DockControls({
   live: OverlayPublic | null;
   scene: Omit<OverlayScene, "overlay">;
   delivers: boolean;
+  moderated: ReadonlySet<ActivityPlatform>;
   connected: boolean;
   reconnect?: () => void;
   dockKey: string;
@@ -118,6 +124,7 @@ function DockControls({
       <LiveChat
         feed={feed}
         delivers={delivers}
+        moderated={moderated}
         hideCommands={state.layers.chat.hideCommands}
         onAir={onAirTitle(view, state.layers)}
       />
@@ -131,6 +138,10 @@ export default function DockPage(): ReactNode {
   const [search] = useSearchParams();
   const key: string = search.get("key") ?? "";
   const api: ControlApi = useMemo(() => dockApi(loaded.handle, key), [loaded.handle, key]);
+  const moderated: ReadonlySet<ActivityPlatform> = useMemo(
+    () => new Set<ActivityPlatform>(loaded.moderated),
+    [loaded.moderated],
+  );
   // The dock key gets the seat and the snapshot of the owner in the live room.
   const { snapshot, status, reconnect } = useLivePolls(loaded.handle, true, key);
   const revalidator = useRevalidator();
@@ -169,6 +180,7 @@ export default function DockPage(): ReactNode {
           live={liveOverlay}
           scene={scene}
           delivers={loaded.delivers}
+          moderated={moderated}
           connected={status === "live" || status === "connecting"}
           reconnect={status === "offline" ? reconnect : undefined}
           dockKey={key}

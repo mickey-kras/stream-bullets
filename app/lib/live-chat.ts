@@ -41,7 +41,11 @@ interface RowBase {
 export interface LiveChatRow extends RowBase {
   kind: "chat";
   platform: ActivityPlatform;
+  /** The id of the message on the platform, for a moderation. `id` has the platform before it. */
+  messageId: string;
   userId: string;
+  /** The streamer sent the message: the owner cannot moderate it. */
+  own: boolean;
   name: string;
   badges: { id: string; label: string }[];
   fragments: ActivityFragment[];
@@ -101,7 +105,9 @@ function toRow(chat: ActivityChat, seq: number): LiveChatRow {
     id: chat.id,
     seq,
     platform: chat.platform,
+    messageId: chat.messageId,
     userId: chat.user.id,
+    own: chat.user.id === chat.channelId,
     name: chat.user.displayName || chat.user.login || "",
     badges: chat.badges.slice(0, LIVE_CHAT_LIMITS.maxBadges).map((badge) => ({ id: badge.id, label: badge.label })),
     fragments,

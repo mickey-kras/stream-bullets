@@ -26,9 +26,19 @@ const COMMAND_TEXT: Readonly<Record<ChatBotCommand, MessageId>> = {
   schedule: "chatBot.command.schedule",
 };
 
+/** What the card says when the authorization lacks the scopes of posting, of moderation, or of both. */
+function reconnectText(channel: ChannelView): MessageId | null {
+  const posting: boolean = channel.posting === "reconnect";
+  const moderation: boolean = channel.moderation === "reconnect";
+  if (posting && moderation) return "chatBot.reconnectBoth";
+  if (moderation) return "chatBot.reconnectModeration";
+  return posting ? "chatBot.reconnect" : null;
+}
+
 /**
  * The chatbot of the page (docs/chat-bot.md), below the channel cards. A switch for each connected platform turns
- * posting on; the platform then needs one reconnect, which asks for the permission to post. Each built-in command
+ * posting on, and another one turns moderation in Live chat on; the platform then needs one reconnect, which asks for
+ * the permission. Each built-in command
  * has its own switch and wait; the custom commands and the timers follow. Each change saves at once. A field keeps
  * what the owner types (a draft) until Enter or leaving the field saves it.
  */
@@ -125,6 +135,7 @@ export function ChatBotPanel({
       <ul className="ch-bot-list">
         {connected.map((channel: ChannelView) => {
           const name: string = names[channel.platform];
+          const reconnect: MessageId | null = reconnectText(channel);
           return (
             <li key={channel.platform} data-chat-bot-platform={channel.platform}>
               <label className="choice">
@@ -141,9 +152,23 @@ export function ChatBotPanel({
                 />
                 <span>{t("chatBot.post", { platform: name })}</span>
               </label>
-              {channel.posting === "reconnect" && (
+              <label className="choice">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={settings.moderation[channel.platform]}
+                  aria-checked={settings.moderation[channel.platform]}
+                  disabled={saving}
+                  onChange={(event) => {
+                    const on: boolean = event.currentTarget.checked;
+                    detached(save({ moderation: { [channel.platform]: on } }));
+                  }}
+                />
+                <span>{t("chatBot.moderate", { platform: name })}</span>
+              </label>
+              {reconnect !== null && (
                 <div className="ch-bot-state">
-                  <p>{t("chatBot.reconnect", { platform: name })}</p>
+                  <p>{t(reconnect, { platform: name })}</p>
                   <button
                     type="button"
                     className="small-button"
@@ -155,6 +180,7 @@ export function ChatBotPanel({
                 </div>
               )}
               {channel.posting === "paused" && <p className="muted">{t("chatBot.paused")}</p>}
+              {channel.moderation === "paused" && <p className="muted">{t("chatBot.moderationPaused")}</p>}
             </li>
           );
         })}
@@ -211,6 +237,7 @@ export function ChatBotPanel({
           <li>{t("chatBot.notes.custom")}</li>
           <li>{t("chatBot.notes.timers", { count: TIMER_MESSAGES_MIN })}</li>
           <li>{t("chatBot.notes.youtube")}</li>
+          <li>{t("chatBot.notes.moderation")}</li>
           <li>{t("chatBot.notes.revoke")}</li>
         </ul>
       </details>

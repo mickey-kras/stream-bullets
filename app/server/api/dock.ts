@@ -2,10 +2,12 @@ import { z } from "zod";
 import type { AppEnv } from "../../env";
 import type { LiveSnapshot, Streamer } from "../../types";
 import { alertControlSchema, type AlertsReply } from "../../lib/alert-control";
+import { chatModerationSchema } from "../../lib/chat-moderation";
 import { ORIENTATIONS, type Orientation } from "../../lib/overlay-layers";
 import { deckActionSchema, type DeckAction, type DeckLayer, type DeckState } from "../../lib/stream-deck";
 import { isStreamerListed } from "../access.server";
 import { controlAlerts } from "../alert-control.server";
+import { moderateLiveChat } from "../chat-moderation.server";
 import { activityAvailable } from "../channel-tokens.server";
 import { consumeMutationQuota, getOverlaySnapshot, getOwnStreamer, getStreamer, mutateEntry } from "../data.server";
 import { dockKeyMatches, regenerateDockKey } from "../dock-key.server";
@@ -214,6 +216,13 @@ export const dockRoutes: ApiRoute[] = [
     const streamer: Streamer = await dockPage(env, match[1], request);
     await runDeckAction(env, streamer, await readJson(request, deckActionSchema));
     return json(await deckState(env, streamer));
+  }),
+  // POST /api/dock/:handle/moderate {platform, action, messageId, userId, durationSec?} → {result}: a moderation in the
+  // chat of the dock, with the dock key in the header. The dock acts for the owner, with the write quota of the owner.
+  openWrite("POST", /dock\/([a-z0-9_]{3,30})\/moderate/, async ({ request, env, match }) => {
+    const streamer: Streamer = await dockPage(env, match[1], request);
+    await moderateLiveChat(env, streamer, await readJson(request, chatModerationSchema), "dock");
+    return json({ result: "done" });
   }),
   // POST /api/dock/:handle/poll {id} → {id}: closes the voting of a poll of the page.
   openWrite("POST", /dock\/([a-z0-9_]{3,30})\/poll/, async ({ request, env, match }) => {
