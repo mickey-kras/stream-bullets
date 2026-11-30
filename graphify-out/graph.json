@@ -53409,7 +53409,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_kickevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L245",
+      "source_location": "L250",
       "target": "app_server_channel_normalize_boundfragments",
       "weight": 1.0
     },
@@ -53421,7 +53421,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_kickevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L245",
+      "source_location": "L250",
       "target": "app_server_channel_normalize_kickfragments",
       "weight": 1.0
     },
@@ -53433,7 +53433,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_kickevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L256",
+      "source_location": "L261",
       "target": "app_server_channel_normalize_cleantext",
       "weight": 1.0
     },
@@ -53445,7 +53445,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_kickevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L265",
+      "source_location": "L270",
       "target": "app_server_channel_normalize_parsetime",
       "weight": 1.0
     },
@@ -53457,7 +53457,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_kickevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L267",
+      "source_location": "L272",
       "target": "app_lib_activity_islivemessage",
       "weight": 1.0
     },
@@ -53565,7 +53565,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_youtubeevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L306",
+      "source_location": "L311",
       "target": "app_server_channel_normalize_boundfragments",
       "weight": 1.0
     },
@@ -53577,7 +53577,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_youtubeevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L315",
+      "source_location": "L320",
       "target": "app_server_channel_normalize_cleantext",
       "weight": 1.0
     },
@@ -53589,7 +53589,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_youtubeevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L322",
+      "source_location": "L327",
       "target": "app_server_channel_normalize_parsetime",
       "weight": 1.0
     },
@@ -53601,7 +53601,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_youtubeevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L324",
+      "source_location": "L329",
       "target": "app_lib_activity_islivemessage",
       "weight": 1.0
     },
@@ -158511,6 +158511,18 @@
       "source_file": "tests/chat-filters.test.ts",
       "source_location": "L2",
       "target": "app_lib_activity_activityplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_chat_filters_test",
+      "source_file": "tests/chat-filters.test.ts",
+      "source_location": "L2",
+      "target": "app_lib_activity_max_fragments",
       "weight": 1.0
     },
     {
@@ -275399,7 +275411,7 @@
       "relation": "contains",
       "source": "app_server_channel_normalize",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L227",
+      "source_location": "L231",
       "target": "app_server_channel_normalize_kickfragments",
       "weight": 1.0
     },
@@ -275410,7 +275422,7 @@
       "relation": "contains",
       "source": "app_server_channel_normalize",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L240",
+      "source_location": "L245",
       "target": "app_server_channel_normalize_kickevents",
       "weight": 1.0
     },
@@ -275432,7 +275444,7 @@
       "relation": "contains",
       "source": "app_server_channel_normalize",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L289",
+      "source_location": "L294",
       "target": "app_server_channel_normalize_youtube_badges",
       "weight": 1.0
     },
@@ -275443,7 +275455,7 @@
       "relation": "contains",
       "source": "app_server_channel_normalize",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L297",
+      "source_location": "L302",
       "target": "app_server_channel_normalize_youtubeevents",
       "weight": 1.0
     },
@@ -357788,7 +357800,7 @@
       "label": "kickEvents()",
       "norm_label": "kickevents()",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L240"
+      "source_location": "L245"
     },
     {
       "_callable": true,
@@ -357799,7 +357811,7 @@
       "label": "kickFragments()",
       "norm_label": "kickfragments()",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L227"
+      "source_location": "L231"
     },
     {
       "_callable": true,
@@ -357865,7 +357877,7 @@
       "label": "youtubeEvents()",
       "norm_label": "youtubeevents()",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L297"
+      "source_location": "L302"
     },
     {
       "_callable": true,
@@ -390767,7 +390779,7 @@
       "label": "YOUTUBE_BADGES",
       "norm_label": "youtube_badges",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L289"
+      "source_location": "L294"
     },
     {
       "_origin": "ast",

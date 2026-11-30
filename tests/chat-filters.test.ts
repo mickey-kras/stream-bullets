@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { activityEventSchema, type ActivityChat, type ActivityPlatform } from "../app/lib/activity";
+import { MAX_FRAGMENTS, activityEventSchema, type ActivityChat, type ActivityPlatform } from "../app/lib/activity";
 import {
   CAPS_MIN_LETTERS,
   REPEAT_MEMORY,
@@ -129,6 +129,25 @@ describe("the caps filter", (): void => {
     });
     expect(messageText(event)).toBe("  lol");
     expect(brokenFilter(event, on("caps"), [], new RepeatTracker(), 0)).toBe(null);
+  });
+
+  it("keeps the text of a Kick message after many emotes, so the filters still read it", (): void => {
+    const [event] = kickEvents(
+      "chat.message.sent",
+      {
+        message_id: "k-2",
+        broadcaster: { user_id: 111 },
+        sender: { user_id: 222, username: "fan" },
+        content: `${"[emote:1:Hi] ".repeat(40)}see example.com`,
+      },
+      0,
+    );
+    expect(event?.kind).toBe("chat");
+    if (event?.kind !== "chat") return;
+    expect(event.fragments.length).toBeLessThanOrEqual(MAX_FRAGMENTS);
+    expect(event.text.endsWith("see example.com")).toBe(true);
+    expect(activityEventSchema.parse(event)).toEqual(event);
+    expect(brokenFilter({ ...event, live: true }, on("links"), [], new RepeatTracker(), 0)).toBe("links");
   });
 
   it("does not count Kick emote names, which the feed shows as text", (): void => {
