@@ -43,7 +43,7 @@ export default function AssistantConsentPage(): ReactNode {
         accept,
         oauth_query: search.slice(1),
       });
-      window.location.assign(url);
+      globalThis.location.assign(url);
     } catch {
       setError(t("common.failed"));
       setPending(false);
