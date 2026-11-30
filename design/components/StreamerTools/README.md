@@ -85,6 +85,7 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
 - Alerts and goals read the support events from each connected channel. There is no switch.
   Twitch asks for three more permissions at the connection. A Twitch channel from before this change must connect again one time.
 - The **Chatbot** panel is below the cards. For each connected platform, it has a switch to post in chat and a switch to moderate in Live.
+  Under the platforms, **Automatic filters** has a switch and an action list (delete, or a timeout length) for each filter, and the list of blocked words.
   Each command (`!topic`, `!poll`, `!schedule`) has a switch and a wait in seconds.
   A platform that needs a new permission shows a short line and a **Reconnect** button. A closed `details` element explains the chatbot.
 - Below the built-in commands, **Custom commands** and **Timers** are lists. Each list shows its count, for example "3 of 20".

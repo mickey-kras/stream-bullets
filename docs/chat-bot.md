@@ -120,6 +120,40 @@ Each moderation that the platform took writes a row in `moderation_actions`: `ch
 The owner is the actor, and the page is the target. The metadata has the platform, the source (`tools` or `dock`), and the length of a timeout.
 The row has no message text, no message ID, no viewer ID, and no token. The data export lists the rows with the actions of the owner, not with the moderation of the page.
 
+## Automatic filters
+
+The filters act on chat without a click of the owner. There are four filters, and each one has its own switch in the **Automatic filters** part of the Chatbot panel.
+Each filter is off by default. A filter acts only on a platform where moderation is on and the authorization has the moderation scopes.
+Each filter deletes the message, or times out its sender for one of the lengths of `TIMEOUT_CHOICES`. The owner picks the action for each filter.
+
+| Filter | A message breaks it when | Constants |
+| --- | --- | --- |
+| Blocked words | It has a word or a phrase of the list, as whole words. Capitals do not matter. | `BLOCKED_WORDS_MAX`, `BLOCKED_WORD_MAX` |
+| Links | It has an address with a scheme (`https://`), an address that starts with `www.`, or a domain such as `example.com`. | none |
+| Repeats | Its sender sent the same text 3 times in 60 seconds. The third message and each later one break it. | `REPEAT_COUNT`, `REPEAT_WINDOW_MS` |
+| Capitals | It has at least 15 letters, and at least 70% of them are capitals. | `CAPS_MIN_LETTERS`, `CAPS_MIN_SHARE` |
+
+The object checks the filters in the order of the table. One message gets one action: the action of the first filter that it breaks.
+The text of a message for the filters has no emotes, so an emote name such as `KEKW` is not a capital or a word.
+The repeat filter counts each message also when an earlier filter acts on it.
+
+The checks use letters of all scripts. The text is changed to NFKC and to lowercase first, so `ＢＡＤ` and `bad` are the same word.
+A word is a run of letters, digits, and marks. Other characters, for example `-` or `'`, divide words.
+The list keeps each entry in this form, under the entry itself, so an entry is on the list one time only. An entry has 1 to 40 characters, and the list has up to 50 entries.
+The domain check finds a domain of letters, digits, and `-`, with a last part of 2 to 24 letters. Thus a file name such as `notes.txt` also counts as a link. A number such as `3.14` and an email address do not.
+
+These messages break no filter:
+
+- A message of the streamer.
+- A message with the badge of the broadcaster, the channel owner, or a moderator (`EXEMPT_BADGES`).
+- A message that is not live, for example from a reconnect snapshot.
+
+An action takes the path of a moderation from Live chat, with all of its [checks](#checks-of-a-moderation). The object reads the settings from D1 again just before the action. Thus a filter that the owner just turned off does not act.
+Each platform takes at most 20 automatic actions each minute (`AUTO_ACTIONS_MAX`, `AUTO_ACTION_WINDOW_MS`). Messages past this limit stay, and the log gets `filter_cap` one time each minute. Thus a raid of spam cannot use up the YouTube budget or cause a 429 again and again.
+An action that the platform took writes an audit row, as a moderation does. The source is `filter`, and the metadata also has the name of the filter.
+
+The repeat filter keeps the recent messages of each viewer in memory only: at most 5 messages of each viewer, for at most 60 seconds, and at most 5,000 viewers. When the platform evicts the object, the memory starts again.
+
 ## Limits
 
 | Limit | Value | Constant |
@@ -134,6 +168,8 @@ The row has no message text, no message ID, no viewer ID, and no token. The data
 | Interval of a timer | 15 minutes by default, 5 to 240 minutes | `TIMER_INTERVAL_DEFAULT`, `TIMER_INTERVAL_MIN`, `TIMER_INTERVAL_MAX` |
 | Messages of viewers before a timer posts | 10 | `TIMER_MESSAGES_MIN` |
 | Settings refresh in the object | 60 seconds, or at once after a save | `CONFIG_TTL_MS` |
+| Blocked words | 50, each 1 to 40 characters | `BLOCKED_WORDS_MAX`, `BLOCKED_WORD_MAX` |
+| Automatic actions on one platform | 20 each minute | `AUTO_ACTIONS_MAX` |
 
 One post each second gives a maximum of 30 posts in 30 seconds on one platform.
 The sender is the broadcaster, and Twitch allows 100 posts in 30 seconds for the broadcaster.
@@ -154,13 +190,17 @@ A result that breaks a rule changes nothing and gives 400. Examples are a 21st c
 
 The table keeps up to 16,000 characters of settings (`SETTINGS_TEXT_MAX`).
 Migration 0056 makes the table again for this limit, because SQLite cannot change a CHECK.
-The longest settings take about 13,000 characters:
+The longest settings take about 15,600 characters:
 
 | Part | Characters |
 | --- | ---: |
 | 20 custom commands: 16 for the id, 32 for the name, 400 for a reply of 200 escaped characters, and 60 for the keys | 10,160 |
 | 5 timers: 16 for the id, 400 for the message, 52 for the keys, and 29 for `startedAt` | 2,485 |
 | Platforms, moderation, built-in commands, and the YouTube switch | 360 |
+| 4 filters, each with a timeout of 86,400 seconds | 268 |
+| 50 blocked words of 40 characters, with their keys | 2,416 |
+
+A blocked word has only letters, digits, marks, and spaces. Thus JSON escapes none of its characters.
 
 A test builds these settings and checks the limit.
 
@@ -210,6 +250,7 @@ The state is then `paused` until the quota day ends at midnight Pacific Time.
 A moderation counts against the same budgets and stops at the same 80%. A delete costs 20 units (`YOUTUBE_DELETE_UNITS`).
 A timeout or a ban costs 200 units (`YOUTUBE_BAN_UNITS`). The units go only for a call that goes out after its checks.
 The moderation state is `paused` when a delete would pass 80%. A ban can stop earlier, because it costs more.
+An automatic action of a filter costs the same units as a moderation. At most 20 actions each minute cost 400 units for deletes and 4,000 units for timeouts.
 
 Answers on YouTube cost a maximum of one post each second: 72,000 units each hour.
 Five timers at the shortest interval cost 60 posts each hour: 1,200 units.
@@ -229,6 +270,8 @@ The [load model](live-room-capacity.md#load-model) has the effect on the targets
   - The platform answered 429.
 - The logs have the platform, a fixed code, the action of a moderation, and an HTTP status. They never have a message, a user ID, a title, or a token.
 - The viewer waits hold the platform user ID of a viewer who used a command, for one minute, in memory only. They hold no message text.
+- The repeat filter holds the platform user ID and the recent text of a viewer, for 60 seconds, in memory only. Nothing of it goes to storage or to a log.
+- A blocked word is not a pattern. The filter compares words, so an entry cannot run as a regular expression.
 - The chatbot posts and moderates nothing in the test deployment (`APP_ENV=test`) and nothing while `CHANNELS_OFF` turns the feed off.
 - The body of a moderation takes only the fixed actions and timeout lengths. The ids have the form of each platform: a number for Twitch and Kick users, and a channel ID for YouTube users. Other fields give 400.
 
@@ -248,6 +291,7 @@ The official documentation does not give these facts. Check them before a change
 | Part | File |
 | --- | --- |
 | Settings, scopes, and safe answers | `app/lib/chat-bot.ts` |
+| Automatic filters | `app/lib/chat-filters.ts` |
 | Settings storage and API | `db/channel-schema.ts`, `app/server/chat-bot.server.ts`, `app/server/api/chat-bot.ts` |
 | The chatbot in the ingest object | `app/server/chat-bot-host.ts` |
 | Answers | `app/server/chat-bot-answers.server.ts` |

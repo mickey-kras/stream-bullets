@@ -163,6 +163,42 @@ test("the owner adds, changes and deletes a custom command and a timer", async (
   }
 });
 
+test("the owner turns a filter on, picks its action, and adds and deletes a blocked word", async ({ browser }) => {
+  const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 158));
+  try {
+    const page = await newPage(owner);
+    await page.goto("/tools?view=channels");
+    const bot = page.getByRole("region", { name: "Chatbot" });
+    const filters = bot.getByRole("group", { name: "Automatic filters" });
+    // Each filter is off until the owner turns it on.
+    for (const name of ["Blocked words", "Links", "The same message 3 times in one minute"])
+      await expect(filters.getByRole("switch", { name })).not.toBeChecked();
+    await filters.getByRole("switch", { name: "Links" }).check();
+    await expect(filters.getByRole("switch", { name: "Links" })).toBeChecked();
+    await filters.getByRole("combobox", { name: "Action of the filter Links" }).selectOption("timeout:600");
+    await expect(filters.getByRole("combobox", { name: "Action of the filter Links" })).toHaveValue("timeout:600");
+    const words = bot.getByRole("group", { name: /^Blocked words/ });
+    await expect(words.getByText("No blocked words yet.")).toBeVisible();
+    // The list keeps the stored form: lowercase, one space between words.
+    await words.getByRole("textbox", { name: "New blocked word or phrase" }).fill("  Bad   WORD ");
+    await words.getByRole("button", { name: "Add word" }).click();
+    await expect(words.getByText("bad word", { exact: true })).toBeVisible();
+    await expect(words.getByText("1 of 50")).toBeVisible();
+    await words.getByRole("textbox", { name: "New blocked word or phrase" }).fill("bad word");
+    await words.getByRole("button", { name: "Add word" }).click();
+    await expect(page.locator(".sb-toast").last()).toContainText("bad word is on the list already.");
+    await page.reload();
+    await expect(filters.getByRole("switch", { name: "Links" })).toBeChecked();
+    await expect(filters.getByRole("combobox", { name: "Action of the filter Links" })).toHaveValue("timeout:600");
+    // Delete asks one time.
+    await words.getByRole("button", { name: "Delete bad word" }).click();
+    await words.getByRole("group", { name: "Delete bad word?" }).getByRole("button", { name: "Delete" }).click();
+    await expect(words.getByText("No blocked words yet.")).toBeVisible();
+  } finally {
+    await close(owner);
+  }
+});
+
 test("the panel fits a phone without sideways scroll", async ({ browser }) => {
   const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 39));
   try {

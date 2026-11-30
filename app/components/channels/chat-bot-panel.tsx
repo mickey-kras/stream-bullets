@@ -13,9 +13,11 @@ import {
   type ChatBotPatch,
   type ChatBotSettings,
 } from "../../lib/chat-bot";
+import { AUTO_ACTIONS_MAX } from "../../lib/chat-filters";
 import { detached } from "../../lib/detached";
 import { errorMessage, sendJson } from "../api";
 import { useToast } from "../ui/toast";
+import { ChatFilters } from "./chat-bot-filters";
 import { CustomCommands, Timers, cooldownCheck, type ChatBotEditor } from "./chat-bot-lists";
 import "./chat-bot.css";
 
@@ -185,6 +187,7 @@ export function ChatBotPanel({
           );
         })}
       </ul>
+      <ChatFilters editor={editor} />
       <fieldset className="ch-bot-commands">
         <legend>{t("chatBot.commands")}</legend>
         {CHAT_BOT_COMMANDS.map((command: ChatBotCommand) => (
@@ -238,6 +241,7 @@ export function ChatBotPanel({
           <li>{t("chatBot.notes.timers", { count: TIMER_MESSAGES_MIN })}</li>
           <li>{t("chatBot.notes.youtube")}</li>
           <li>{t("chatBot.notes.moderation")}</li>
+          <li>{t("chatBot.notes.filters", { count: AUTO_ACTIONS_MAX })}</li>
           <li>{t("chatBot.notes.revoke")}</li>
         </ul>
       </details>

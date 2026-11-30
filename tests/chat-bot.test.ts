@@ -1,3 +1,4 @@
+import { BLOCKED_WORDS_MAX, BLOCKED_WORD_MAX, CHAT_FILTERS } from "../app/lib/chat-filters";
 import { describe, expect, it } from "vitest";
 import {
   CUSTOM_MAX,
@@ -40,6 +41,13 @@ describe("chatBotSettingsSchema", (): void => {
       timers: {},
       timersOnYoutube: false,
       moderation: { twitch: false, youtube: false, kick: false },
+      filters: {
+        words: { enabled: false, action: "delete", durationSec: 60 },
+        links: { enabled: false, action: "delete", durationSec: 60 },
+        repeats: { enabled: false, action: "delete", durationSec: 60 },
+        caps: { enabled: false, action: "delete", durationSec: 60 },
+      },
+      blockedWords: {},
     });
     expect(chatBotSettingsSchema.parse({ platforms: { kick: true } }).platforms).toEqual({
       twitch: false,
@@ -243,9 +251,20 @@ describe("custom commands and timers in the settings", (): void => {
         ]),
       ),
       timersOnYoutube: true,
+      moderation: { twitch: true, youtube: true, kick: true },
+      filters: Object.fromEntries(
+        CHAT_FILTERS.map((filter) => [filter, { enabled: true, action: "timeout", durationSec: 86_400 }]),
+      ),
+      blockedWords: Object.fromEntries(
+        Array.from({ length: BLOCKED_WORDS_MAX }, (_, index: number) => [
+          `${"x".repeat(BLOCKED_WORD_MAX - 2)}${String(index).padStart(2, "0")}`,
+          true,
+        ]),
+      ),
     });
     const size: number = JSON.stringify(longest).length;
     expect(size).toBeLessThanOrEqual(SETTINGS_TEXT_MAX);
-    expect(size).toBeGreaterThan(12_000);
+    expect(Object.keys(longest.blockedWords)).toHaveLength(BLOCKED_WORDS_MAX);
+    expect(size).toBeGreaterThan(15_000);
   });
 });

@@ -1,12 +1,14 @@
 import { z } from "zod";
 import type { ActivityPlatform } from "./activity";
+import { BLOCKED_WORDS_MAX, blockedWordKeySchema, filtersPatchSchema, filtersSchema } from "./chat-filters";
 import { COMMAND_ALIASES, COMMANDS } from "./playground/crowd";
 
 /**
  * The chatbot of a page (issue #1044, docs/chat-bot.md). It posts in chat as the streamer's own account, and only
  * on a platform where the owner turns posting on. Each part has its own switch. A later part adds fields with
  * defaults, so a stored value of an earlier version stays valid. Moderation in Live chat (`moderation`) is such a
- * part: it acts as the streamer's account too, and only on a platform where the owner turns it on.
+ * part: it acts as the streamer's account too, and only on a platform where the owner turns it on. The automatic
+ * filters (`filters`, `blockedWords`) use the same moderation, so they act only where moderation is on.
  */
 
 /** The commands that the chatbot answers without setup. */
@@ -32,7 +34,9 @@ export const TIMER_INTERVAL_DEFAULT = 15;
 export const TIMER_MESSAGES_MIN = 10;
 /**
  * The longest stored settings text. 20 commands and 5 timers at their longest, with each `"` or `\` of a text
- * escaped, take about 12,800 characters (docs/chat-bot.md#storage). The table checks the same limit.
+ * escaped, the filters, and 50 blocked words of 40 characters take about 15,600 characters (docs/chat-bot.md#storage).
+ * A blocked word has only letters, digits, marks and spaces, so JSON escapes none of it. The table checks the same
+ * limit.
  */
 export const SETTINGS_TEXT_MAX = 16_000;
 
@@ -180,6 +184,10 @@ export const chatBotSettingsSchema = z
     timersOnYoutube: z.boolean().default(false),
     /** Moderation in Live chat on for each platform: delete, time out and ban. Off by default. */
     moderation: platformsSchema.prefault({}),
+    /** The automatic filters (chat-filters.ts). Each one is off by default. */
+    filters: filtersSchema.prefault({}),
+    /** The blocked words and phrases, each under its own stored form, so a merge patch adds or removes one. */
+    blockedWords: z.record(blockedWordKeySchema, z.literal(true)).prefault({}),
   })
   .strict()
   .superRefine((settings, context): void => {
@@ -188,6 +196,12 @@ export const chatBotSettingsSchema = z
       context.addIssue({ code: "custom", message: `Use at most ${CUSTOM_MAX} commands.`, path: ["custom"] });
     if (Object.keys(settings.timers).length > TIMER_MAX)
       context.addIssue({ code: "custom", message: `Use at most ${TIMER_MAX} timers.`, path: ["timers"] });
+    if (Object.keys(settings.blockedWords).length > BLOCKED_WORDS_MAX)
+      context.addIssue({
+        code: "custom",
+        message: `Use at most ${BLOCKED_WORDS_MAX} blocked words.`,
+        path: ["blockedWords"],
+      });
     const names = new Set<string>();
     for (const item of custom) {
       if (RESERVED_NAMES.has(item.name))
@@ -249,6 +263,9 @@ export const chatBotPatchSchema = z
       .object({ twitch: z.boolean().optional(), youtube: z.boolean().optional(), kick: z.boolean().optional() })
       .strict()
       .optional(),
+    filters: filtersPatchSchema.optional(),
+    /** `true` adds a blocked word under its stored form (`blockedWordKey`), and `null` removes it. */
+    blockedWords: z.record(blockedWordKeySchema, z.literal(true).nullable()).optional(),
   })
   .strict();
 export type ChatBotPatch = z.infer<typeof chatBotPatchSchema>;
