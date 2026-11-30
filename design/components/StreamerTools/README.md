@@ -2,13 +2,12 @@
 
 Streamer tools is the page where a streamer runs the stream, at `/tools`.
 This page gives the design that the owner approved for its sections: Live, Overlay, Channels, and Reports.
-The app has the **Overlay** section of this design, with the **Alerts** and **Goal** layers. See [Overlay](#overlay).
-The app does not have all of the other sections yet: **Live** and the dock have no **Activity** part.
-Build each section to this page, then replace this note with screenshots of the app.
+The app has each section of this design. Where the app differs, the section on this page says so. See [Reports](#reports).
 
-The mockup has each screen: <https://claude.ai/artifact/VP62UitqK7mL6hANMbq32W>.
+StreamerToolsMockup shows each screen of the approved mockup: <https://claude.ai/artifact/VP62UitqK7mL6hANMbq32W>.
 The link opens only for accounts that have access to it.
 The preview on this page shows the patterns with the parts and the tokens of the design system.
+The toggles of Streamer tools, such as Horizontal and Vertical, use `.seg`: a row of `aria-pressed` buttons. The pressed button has the gold fill.
 
 ## Principle
 
