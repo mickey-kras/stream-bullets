@@ -240,6 +240,18 @@ describe("Worker request checks", (): void => {
     );
   });
 
+  it("counts an Upgrade header outside a live socket against the request's own quota", async (): Promise<void> => {
+    const upgrade = { Upgrade: "websocket" };
+    await fetchPath("/api/topics", { method: "POST", headers: upgrade });
+    await fetchPath("/api/live/zed_page", { method: "POST", headers: upgrade });
+    await fetchPath("/api/account/export", { headers: upgrade });
+    await fetchPath("/api/streamers", { headers: upgrade });
+    const address: string = await sha256("local");
+    expect(limiter.keys).toEqual(
+      ["write", "write", "private-read"].map((scope: string): string => `${scope}:${address}`),
+    );
+  });
+
   it("refuses one exhausted quota and still admits the other request kinds", async (): Promise<void> => {
     limiter.refused = "write:";
     expect((await fetchPath("/api/topics", { method: "POST" })).status).toBe(429);

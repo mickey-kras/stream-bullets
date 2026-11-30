@@ -851,7 +851,18 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     const cleanup = expiry === null ? null : Math.max(expiry, now + CLEANUP_INTERVAL_MS);
     // The cleanup alarm and the alerts come before the poll: a failed or slow poll holds neither of them.
     if (cleanup !== null) await this.ctx.storage.setAlarm(cleanup);
-    await this.alerts.alarm();
+    // Each host runs on its own: one that fails does not hold the others, and the alarm comes back for it soon. A
+    // thrown alarm would run each host again, the poll too.
+    const failed: string[] = [];
+    const step = async (name: string, run: () => Promise<unknown>): Promise<void> => {
+      try {
+        await run();
+      } catch (error: unknown) {
+        failed.push(name);
+        console.error("channel_alarm_step_failed", { step: name, cause: error instanceof Error ? error.name : "unknown" });
+      }
+    };
+    await step("alerts", () => this.alerts.alarm());
     let wait: number | null;
     try {
       wait = await this.youtube.poll(now);
@@ -862,15 +873,18 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       });
       wait = CLEANUP_INTERVAL_MS;
     }
-    const repair = await this.subscriptions.due(now);
-    if (repair !== null) wait = Math.min(wait ?? Infinity, repair);
+    await step("subscriptions", async (): Promise<void> => {
+      const repair = await this.subscriptions.due(now);
+      if (repair !== null) wait = Math.min(wait ?? Infinity, repair);
+    });
     if (wait !== null) await this.ctx.storage.setAlarm(cleanup === null ? now + wait : Math.min(cleanup, now + wait));
     // The playground restarts after an eviction and sets its watchdog, or saves a pending checkpoint.
-    await this.playground.alarm();
-    await this.alerts.wake();
+    await step("playground", () => this.playground.alarm());
+    await step("alerts_wake", () => this.alerts.wake());
     // The timers of the chatbot set the alarm only earlier, as the sessions do.
-    await this.chatBot.alarm();
+    await step("chat_bot", () => this.chatBot.alarm());
     // Last: it sets the alarm only earlier, so the waits above stand.
-    await this.sessions.alarm(Date.now());
+    await step("sessions", () => this.sessions.alarm(Date.now()));
+    if (failed.length > 0) await this.scheduleAlarm(Date.now() + CLEANUP_INTERVAL_MS);
   }
 }

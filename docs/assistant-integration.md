@@ -137,6 +137,8 @@ The token and revocation endpoints take requests without an `Origin`, because th
    A token from before the grant does not work. Thus a new connection refuses the tokens of an old one.
 
 A second authorization of the same assistant by the same streamer skips the consent page while the grant exists.
+The hourly job deletes expired refresh tokens, access tokens and client assertions.
+The data export of the streamer has the grants in `assistantGrants`, without tokens.
 
 The CIMD plugin keeps its cache in the plugin instance. The application makes a new instance for each HTTP call,
 because a shared instance would share promises between calls, and Workers forbids that. Thus each call to the

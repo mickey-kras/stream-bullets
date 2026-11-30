@@ -71,6 +71,7 @@ type QuotaScope = "auth" | "connect" | "write" | "private-read" | "mcp";
 
 const READ_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 const PRIVATE_READ_PATH: RegExp = /^\/api\/(admin(?:\/|$)|account\/export$|stream-reports(?:\/|$))/;
+const LIVE_SOCKET_PATH: RegExp = /^\/api\/(live|activity)\//;
 
 // The router decodes and ignores letter case, and its data URLs reach the same loader as the document path.
 // Apply the same rules, so that an encoded, upper-case, or `.data` URL cannot select a different quota.
@@ -96,7 +97,14 @@ function quotaScope(request: Request, path: string): QuotaScope | null {
   if (normalized.startsWith("/api/auth/")) return "auth";
   // The servers of an assistant share addresses across streamers; the MCP endpoint also limits each grant.
   if (normalized === MCP_PATH) return "mcp";
-  if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") return "connect";
+  // Only a real live socket counts as a connection. An `Upgrade` header on any other request cannot move it out of
+  // the write quota.
+  if (
+    request.method === "GET" &&
+    LIVE_SOCKET_PATH.test(normalized) &&
+    request.headers.get("Upgrade")?.toLowerCase() === "websocket"
+  )
+    return "connect";
   if (!READ_METHODS.has(request.method)) return "write";
   if (PRIVATE_READ_PATH.test(normalized)) return "private-read";
   return null;

@@ -637,7 +637,7 @@ svg.icon-40 { width: 40px; height: 40px; }
 .live-pulse { width: 8px; height: 8px; border-radius: 50%; animation: sb-pulse 1.4s ease-in-out infinite; background: currentColor; }
 @keyframes sb-pulse { 50% { opacity: .35; transform: scale(.7); } }
 @media (prefers-reduced-motion: reduce) {
-  .live-pulse { animation: none; }
+  html:not([data-motion="full"]) .live-pulse { animation: none; }
 }
 .topic-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
 .topic-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--c-5b7071); border-radius: 999px; background: var(--c-18313677); color: var(--cream); font: 600 15px/1.2 var(--body); max-width: 100%; min-width: 0; }
@@ -835,7 +835,7 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .key-wait { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--gold); font-weight: 600; }
 .key-pulse { display: inline-grid; place-items: center; animation: sb-pulse 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .key-pulse { animation: none; }
+  html:not([data-motion="full"]) .key-pulse { animation: none; }
 }
 .key-error { display: inline-flex; align-items: center; gap: 8px; }
 .key-foot { font-size: 13px; max-width: 44ch; }
@@ -911,9 +911,9 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 @keyframes mash-burst { 0% { opacity: 1; transform: rotate(calc(var(--i) * 25.7deg)) translateY(0); } 100% { opacity: 0; transform: rotate(calc(var(--i) * 25.7deg)) translateY(-160px) rotate(200deg); } }
 .mash-overlay.phase-finished .mash-burst i { animation-iteration-count: 4; }
 @media (prefers-reduced-motion: reduce) {
-  .mash-burst, .mash-plus { display: none; }
-  .mash-button.punch, .mash-countdown span { animation: none; }
-  .mash-seg { transition: none; }
+  html:not([data-motion="full"]) .mash-burst, html:not([data-motion="full"]) .mash-plus { display: none; }
+  html:not([data-motion="full"]) .mash-button.punch, html:not([data-motion="full"]) .mash-countdown span { animation: none; }
+  html:not([data-motion="full"]) .mash-seg { transition: none; }
 }
 .mash-signin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: var(--radius-control); }
 .mash-signin p { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
@@ -1740,7 +1740,7 @@ body.battle-focus .polls-page .poll-toolbar.owner-tools { display: flex; }
 .ch-state:is([data-state="problem"], [data-state="support_missing"]) { color: var(--status-live); }
 .ch-turn { animation: sb-spin 1.4s linear infinite; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) {
-  .ch-turn { animation: none; }
+  html:not([data-motion="full"]) .ch-turn { animation: none; }
 }
 html[data-reduced="true"] .ch-turn { animation: none; }
 /* Line 2: Reconnect and Disconnect in two equal columns that fill the card. */
