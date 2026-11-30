@@ -34,6 +34,8 @@ let ingestPaths: string[];
 let tipBodies: ActivitySupport[];
 /** How the next calls to `/tip` fail: a status, `throw`, or null for no failure. */
 let tipFailures: (number | "throw")[];
+/** The delivery IDs whose send always fails, as for a page whose alert host cannot read its layers. */
+let failingTips: Set<string>;
 const limiter = { keys: [] as string[], refused: null as string | null };
 let keys: Record<TipService, string>;
 
@@ -234,6 +236,7 @@ beforeEach(async (): Promise<void> => {
   ingestPaths = [];
   tipBodies = [];
   tipFailures = [];
+  failingTips = new Set<string>();
   limiter.keys = [];
   limiter.refused = null;
   const namespace = new RoomNamespace((state) => new ChannelIngest(state as unknown as DurableObjectState, env));
@@ -249,7 +252,9 @@ beforeEach(async (): Promise<void> => {
           const path: string = new URL(input).pathname;
           ingestPaths.push(path);
           if (path === "/tip") {
-            tipBodies.push(JSON.parse(init?.body as string) as ActivitySupport);
+            const body = JSON.parse(init?.body as string) as ActivitySupport;
+            tipBodies.push(body);
+            if (failingTips.has(body.deliveryId)) return new Response(null, { status: 503 });
             const failure = tipFailures.shift();
             if (failure === "throw") throw new TypeError("object unreachable");
             if (failure !== undefined) return new Response(null, { status: failure });
@@ -785,6 +790,27 @@ describe("the scheduled repair", (): void => {
     expect(error.mock.calls).toEqual([["tip_repair_failed", { service: "kofi", code: "ingest_refused", status: 500 }]]);
     await repairTips(env, T0 + 60_000);
     expect(await ledger()).toMatchObject([{ delivered_at: T0 + 60_000 }]);
+  });
+
+  it("tries an entry that never failed before entries that keep failing, so they cannot fill each batch", async (): Promise<void> => {
+    vi.spyOn(console, "error").mockImplementation((): void => undefined);
+    const now = T0 + 20 * 60_000;
+    // More entries than one batch that always fail, all older than one tip of a working page.
+    for (let index = 0; index < 60; index += 1) {
+      const id = `stuck-${String(index).padStart(2, "0")}`;
+      failingTips.add(`tip:kofi:${id}`);
+      await entry(id, now - 8 * 60_000 + index, null);
+    }
+    await entry("healthy", now - 2 * 60_000, null);
+    await repairTips(env, now);
+    await repairTips(env, now + 60_000);
+    const healthy = await env.DB.prepare("SELECT delivered_at FROM tip_ledger WHERE external_id='healthy'").first<{
+      delivered_at: number | null;
+    }>();
+    expect(healthy?.delivered_at).toBe(now + 60_000);
+    // Each stuck entry was tried at least once in the two runs.
+    const tried = new Set(tipBodies.map((body) => body.deliveryId));
+    expect([...failingTips].every((id) => tried.has(id))).toBe(true);
   });
 });
 

@@ -61,6 +61,8 @@ export const tipLedger = sqliteTable(
     occurredAt: integer("occurred_at").notNull(),
     createdAt: integer("created_at").notNull(),
     deliveredAt: integer("delivered_at"),
+    /** When the last send of the event failed, or null. The scheduled repair tries the oldest failure last. */
+    attemptedAt: integer("attempted_at"),
   },
   (table) => [
     primaryKey({ columns: [table.streamerId, table.service, table.externalId, table.kind] }),

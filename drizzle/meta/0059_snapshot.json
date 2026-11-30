@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "5a5bd43b-70bc-4b0b-bfa7-d4a3e09cd58f",
+  "id": "daf939d3-6450-48c0-9b79-212fd0c681a0",
   "prevId": "5e5092d9-50b5-473f-b070-f82cb27b134a",
   "tables": {
     "ai_interest": {
@@ -6952,6 +6952,13 @@
         },
         "delivered_at": {
           "name": "delivered_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "attempted_at": {
+          "name": "attempted_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,

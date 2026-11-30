@@ -28,6 +28,7 @@ CREATE TABLE `tip_ledger` (
 	`occurred_at` integer NOT NULL,
 	`created_at` integer NOT NULL,
 	`delivered_at` integer,
+	`attempted_at` integer,
 	PRIMARY KEY(`streamer_id`, `service`, `external_id`, `kind`),
 	FOREIGN KEY (`streamer_id`) REFERENCES `streamers`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "tip_ledger_service_check" CHECK("tip_ledger"."service" IN ('kofi', 'bmc')),

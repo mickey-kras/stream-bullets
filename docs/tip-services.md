@@ -175,6 +175,7 @@ The owner gave these answers:
 - Only the tip route of the Worker sends to the object path `/tip`. That path takes only a live tip event. The routes of the owner and of the dock never forward to it.
 - When the event of a new tip does not reach the object, the Worker answers 503. The service then sends the notification again.
 - The scheduled repair runs each minute (`* * * * *`), apart from the hourly jobs.
+- A failed send sets `attempted_at`. The repair sends entries without a failure first. After them, it sends the entry with the oldest failure. Thus entries that keep failing do not fill each batch.
 - A refund makes a ledger entry and no event. A report or a goal has no negative event.
 - A suspended page takes in no tip event. The ledger still keeps the tip.
 

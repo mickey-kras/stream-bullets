@@ -61,9 +61,27 @@ function factsOf(row: LedgerRow): TipFacts {
   };
 }
 
-/** Logs a failed send with the service, a fixed code, and the status of the object. Never the event. */
-function sendFailed(event: string, service: TipService, code: string, status: number): void {
-  console.error(event, { service, code, status });
+/**
+ * Logs a failed send with the service, a fixed code, and the status of the object. Never the event. The entry gets
+ * the time of the failure, so the scheduled repair tries it after the entries that did not fail last.
+ */
+async function sendFailed(
+  env: AppEnv,
+  streamerId: string,
+  tip: TipFacts,
+  now: number,
+  event: string,
+  code: string,
+  status: number,
+): Promise<false> {
+  console.error(event, { service: tip.service, code, status });
+  await env.DB.prepare(
+    `UPDATE tip_ledger SET attempted_at=?1
+      WHERE streamer_id=?2 AND service=?3 AND external_id=?4 AND kind='tip' AND delivered_at IS NULL`,
+  )
+    .bind(now, streamerId, tip.service, tip.externalId)
+    .run();
+  return false;
 }
 
 /**
@@ -77,13 +95,10 @@ async function deliver(env: AppEnv, streamerId: string, tip: TipFacts, now: numb
       init: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(tipSupport(tip)) },
     });
   } catch (error: unknown) {
-    sendFailed(log, tip.service, error instanceof TypeError ? "transport_error" : "unexpected_error", 0);
-    return false;
+    const code: string = error instanceof TypeError ? "transport_error" : "unexpected_error";
+    return await sendFailed(env, streamerId, tip, now, log, code, 0);
   }
-  if (!response.ok) {
-    sendFailed(log, tip.service, "ingest_refused", response.status);
-    return false;
-  }
+  if (!response.ok) return await sendFailed(env, streamerId, tip, now, log, "ingest_refused", response.status);
   await env.DB.prepare(
     `UPDATE tip_ledger SET delivered_at=?1
       WHERE streamer_id=?2 AND service=?3 AND external_id=?4 AND kind='tip' AND delivered_at IS NULL`,
@@ -140,13 +155,15 @@ export async function recordTip(env: AppEnv, entry: TipEntry, now: number = Date
 /**
  * The scheduled repair, each minute: sends the events of tips that stay without `delivered_at` for one minute and
  * are less than 10 minutes old. A failed send is logged, and the next run tries again while the entry is in time.
+ * Entries that never failed go first, then the entry whose last failure is the oldest. Thus entries that keep
+ * failing cannot fill each batch and keep the other entries out of their window.
  */
 export async function repairTips(env: AppEnv, now: number): Promise<void> {
   if (!activityAvailable(env)) return;
   const rows = await env.DB.prepare(
     `SELECT ${ROW_COLUMNS} FROM tip_ledger
       WHERE delivered_at IS NULL AND kind='tip' AND created_at <= ?1 AND created_at > ?2
-      ORDER BY created_at LIMIT ?3`,
+      ORDER BY attempted_at IS NOT NULL, attempted_at, created_at LIMIT ?3`,
   )
     .bind(now - TIP_REPAIR_AFTER_MS, now - TIP_SEND_WINDOW_MS, REPAIR_BATCH)
     .all<LedgerRow>();
