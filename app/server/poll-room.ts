@@ -179,10 +179,9 @@ export class PollRoom extends DurableObject<AppEnv> {
 
   private requestFailure(error: unknown, path: string): Response {
     this.disconnect();
-    if (error instanceof PageSuspended)
-      return path === "/subscribe" ? response("Stream not found", 404) : new Response(null, { status: 204 });
-    console.error("live_request_failed", { path, cause: error instanceof Error ? error.name : "unknown" });
-    return response("Live updates unavailable", 503);
+    if (!(error instanceof PageSuspended)) console.error("live_failed", { cause: (error as Error | null)?.name });
+    if (!(error instanceof PageSuspended)) return response("Live updates unavailable", 503);
+    return path === "/subscribe" ? response("Stream not found", 404) : new Response(null, { status: 204 });
   }
 
   private async resetTestState(request: Request): Promise<Response> {
