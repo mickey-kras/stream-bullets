@@ -23,14 +23,16 @@ They never read or change the `account` table of Better Auth or the linked login
 10. Consumers connect to `/api/activity/:handle` with a WebSocket. They get a snapshot first. Live events come next.
 
 Connect, reconnect, and disconnect need a sign-in from the last 10 minutes.
-With an older session, the card of the platform shows a prompt. It names the platform and the sign-in provider of the account.
+With an older session, the page goes straight to the sign-in provider of the account. It shows no prompt first.
+Without a known provider, a toast shows the server message.
 The sign-in sends no age confirmation and no display name. The server reads them only when it creates an account.
 
 Before the browser goes to the sign-in provider, the page stores the platform and the action in the session storage of the tab.
 After the sign-in, the page reads this value once and removes it. A value older than 10 minutes does nothing.
 
 The value also holds the handle of the page. A value for a different page does nothing.
-A connect then continues to the platform without a second click. For a disconnect, its button gets focus.
+A connect then continues to the platform without a second click. A refused connect right after this sign-in shows a toast and does not sign in again.
+For a disconnect, its confirmation opens again.
 
 The address never carries this value. Thus a link from another site cannot start a connect.
 

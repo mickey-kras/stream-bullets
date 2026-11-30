@@ -238,8 +238,6 @@
   "channels.readsSupport.kick": "Na potrzeby alertów i celów: obserwacje, subskrypcje, podarowane subskrypcje i KICKs.",
   "channels.readsSupport.twitch": "Na potrzeby alertów i celów: obserwacje, subskrypcje, podarowane subskrypcje, Bitsy i rajdy. Twitch prosi o uprawnienie do odczytu Twoich obserwujących, Twoich subskrybentów i Bitsów.",
   "channels.readsSupport.youtube": "Na potrzeby alertów i celów: Superczaty, Supernaklejki, wsparcia kanału i podarowane wsparcia kanału.",
-  "channels.reauth.connect": "Aby połączyć {platform}, najpierw potwierdź, że to Ty. Zaloguj się ponownie do StreamBullets przez {provider}. Potem łączenie z {platform} toczy się dalej samo.",
-  "channels.reauth.disconnect": "Aby odłączyć {platform}, najpierw potwierdź, że to Ty. Zaloguj się ponownie do StreamBullets przez {provider}. Potem odłącz {platform} tutaj.",
   "channels.reconnect": "Połącz ponownie {platform}",
   "channels.reconnectShort": "Połącz ponownie",
   "channels.refreshFailed": "Nie udało się odświeżyć statusu. Kolejna próba za chwilę.",

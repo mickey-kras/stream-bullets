@@ -222,8 +222,6 @@
   "channels.readsSupport.kick": "Pour les alertes et les objectifs : follows, abonnements, abonnements offerts et KICKs.",
   "channels.readsSupport.twitch": "Pour les alertes et les objectifs : follows, abonnements, abonnements offerts, Bits et raids. Twitch demande l’autorisation de lire vos followers, vos abonnés et les Bits.",
   "channels.readsSupport.youtube": "Pour les alertes et les objectifs : Super Chats, Super Stickers, souscriptions et souscriptions offertes.",
-  "channels.reauth.connect": "Pour connecter {platform}, confirmez d’abord que c’est bien vous. Reconnectez-vous à StreamBullets avec {provider}. La connexion à {platform} continue ensuite toute seule.",
-  "channels.reauth.disconnect": "Pour déconnecter {platform}, confirmez d’abord que c’est bien vous. Reconnectez-vous à StreamBullets avec {provider}. Déconnectez ensuite {platform} ici.",
   "channels.reconnect": "Reconnecter {platform}",
   "channels.reconnectShort": "Reconnecter",
   "channels.refreshFailed": "L’état n’a pas pu être actualisé. Nouvel essai dans un instant.",

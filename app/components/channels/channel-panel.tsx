@@ -5,7 +5,7 @@ import { quotaDay, type ActivityPlatform, type ChannelStatusCode, type ConnectRe
 import { channelCardState, relativeAge, type ChannelCardState, type ChannelView } from "../../lib/channel-health";
 import type { Provider } from "../../types";
 import { ApiError, errorMessage, postJson, sendJson } from "../api";
-import { providerName, Reauthenticate } from "../shell/sign-in-dialog";
+import { signInAgain } from "../shell/sign-in-dialog";
 import { Dialog, DialogActions } from "../ui/dialog";
 import { Icon, type IconName } from "../ui/icon";
 import { useToast } from "../ui/toast";
@@ -104,12 +104,6 @@ export interface ChannelIntent {
   platform: ActivityPlatform;
   action: "connect" | "disconnect";
 }
-
-/** What the sign-in prompt of each change says. */
-const REAUTH_MESSAGES: Readonly<Record<ChannelIntent["action"], MessageId>> = {
-  connect: "channels.reauth.connect",
-  disconnect: "channels.reauth.disconnect",
-};
 
 const INTENT_KEY = "sb-channel-intent";
 /** As long as an authorization state lives: an older intent is not the owner's wish any more. */
@@ -299,8 +293,6 @@ export function ChannelPanel({
   const [result, setResult] = useState<string | null>(initialResult);
   const [busy, setBusy] = useState<ActivityPlatform | null>(null);
   const [confirming, setConfirming] = useState<ActivityPlatform | null>(null);
-  /** The change that the server refused because the sign-in is too old. Its card shows the sign-in prompt. */
-  const [reauth, setReauth] = useState<ChannelIntent | null>(null);
   const resumed = useRef<boolean>(false);
   /** Platforms whose last disconnect the provider did not confirm: the owner should remove the app there. */
   const [unrevoked, setUnrevoked] = useState<ReadonlySet<ActivityPlatform>>(new Set());
@@ -366,14 +358,25 @@ export function ChannelPanel({
     setFocusConnect(platform);
   }
 
-  function failed(error: unknown, intent: ChannelIntent): void {
-    if (error instanceof ApiError && error.code === "reauth_required") setReauth(intent);
-    else toast(errorMessage(error), { tone: "error" });
+  // The server refused the change because the sign-in is too old: go straight to the provider of the account. Back
+  // from it, the page takes the change up again. Without a known provider, or right after such a sign-in (no loop),
+  // the toast shows the server message.
+  async function failed(error: unknown, intent: ChannelIntent, afterSignIn: boolean): Promise<void> {
+    const provider: Provider | undefined = signInProvider ?? (providers.length === 1 ? providers[0] : undefined);
+    if (!(error instanceof ApiError && error.code === "reauth_required") || !provider || afterSignIn) {
+      toast(errorMessage(error), { tone: "error" });
+      return;
+    }
+    rememberIntent(intent, owner);
+    try {
+      await signInAgain(provider, toolsPath("channels"));
+    } catch (signInError: unknown) {
+      toast(errorMessage(signInError), { tone: "error" });
+    }
   }
 
-  async function connect(platform: ActivityPlatform, reconnect: boolean): Promise<void> {
+  async function connect(platform: ActivityPlatform, reconnect: boolean, afterSignIn: boolean = false): Promise<void> {
     setResult(null);
-    setReauth(null);
     setBusy(platform);
     try {
       const { authorizeUrl } = await postJson<{ authorizeUrl: string }>(
@@ -382,13 +385,13 @@ export function ChannelPanel({
       );
       globalThis.location.assign(authorizeUrl);
     } catch (error: unknown) {
-      failed(error, { platform, action: "connect" });
+      await failed(error, { platform, action: "connect" }, afterSignIn);
       setBusy(null);
     }
   }
 
   // Back from the sign-in that a change needed: take the change up again. A connect goes on to the provider
-  // without a second click. A disconnect is not repeated by itself: its button gets focus.
+  // without a second click. A disconnect is not repeated by itself: its confirmation opens again.
   useEffect((): void => {
     if (resumed.current) return;
     resumed.current = true;
@@ -398,15 +401,14 @@ export function ChannelPanel({
     // After the effect: the connect sets the busy state.
     if (intent.action === "connect") {
       const reconnect: boolean = channel.connection !== null;
-      queueMicrotask((): void => detached(connect(intent.platform, reconnect)));
-    } else {
-      panel.current?.querySelector<HTMLElement>(`[data-channel="${intent.platform}"] [data-disconnect]`)?.focus();
+      queueMicrotask((): void => detached(connect(intent.platform, reconnect, true)));
+    } else if (channel.connection) {
+      setConfirming(intent.platform);
     }
   });
 
   async function disconnect(platform: ActivityPlatform): Promise<void> {
     setResult(null);
-    setReauth(null);
     setBusy(platform);
     try {
       const { revoked } = await sendJson<{ revoked: boolean }>("DELETE", `/api/channels/${platform}`);
@@ -425,7 +427,7 @@ export function ChannelPanel({
       detached(revalidator.revalidate());
     } catch (error: unknown) {
       setConfirming(null);
-      failed(error, { platform, action: "disconnect" });
+      await failed(error, { platform, action: "disconnect" }, false);
       // Gone already (404) or changed meanwhile (409): show the current list. After a 404 the card loses its
       // connection, so focus moves to its Connect button as after a disconnect.
       if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
@@ -438,10 +440,6 @@ export function ChannelPanel({
   }
 
   const confirmingName = confirming ? PLATFORM_NAMES[confirming] : "";
-  const signInProviders: Provider[] = signInProvider ? [signInProvider] : providers;
-  const signInNames: string = new Intl.ListFormat(intlLocale(), { type: "disjunction" }).format(
-    signInProviders.map((provider: Provider): string => providerName[provider]),
-  );
   return (
     <div className="ch-panel" ref={panel}>
       <p className="muted">
@@ -530,18 +528,6 @@ export function ChannelPanel({
                   <Icon name="warning" size={16} />
                   <span>{t("channels.removeApp", { platform: name })}</span>
                 </p>
-              )}
-              {reauth?.platform === channel.platform && (
-                <div className="ch-reauth" role="alert">
-                  {signInProviders.length > 0 && (
-                    <p>{t(REAUTH_MESSAGES[reauth.action], { platform: name, provider: signInNames })}</p>
-                  )}
-                  <Reauthenticate
-                    providers={signInProviders}
-                    callbackURL={toolsPath("channels")}
-                    onStart={() => rememberIntent(reauth, owner)}
-                  />
-                </div>
               )}
               {/* The last line: what the feed reads and the limits, closed until the owner opens it. */}
               {channel.available && (

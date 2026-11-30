@@ -809,12 +809,12 @@ test("the channel panel follows a platform that stops and works again while the 
   }
 });
 
-test("channel conflicts reload the list and expired authentication leaves a sign-in prompt", async ({ browser }) => {
+test("channel conflicts reload the list and expired authentication goes straight to the sign-in", async ({ browser }) => {
   const connectionId: string = randomUUID();
   const now: number = Date.now();
   const accountId: string = randomUUID();
   await runSql("channel-conflict-seed", [
-    // The account signs in with Google: the prompt for a new sign-in offers that provider.
+    // The account signs in with Google: a new sign-in goes to that provider.
     `INSERT INTO account(id,account_id,provider_id,user_id,created_at,updated_at) VALUES ('${accountId}','e2e-google-owner','google',(SELECT id FROM user WHERE name='featureowner'),${now},${now});`,
     `INSERT INTO channel_connections(id,streamer_id,platform,external_id,display_name,scopes,status,status_code,created_at,updated_at,last_event_at,support_events) VALUES ('${connectionId}',(SELECT id FROM streamers WHERE handle='feature_host'),'kick','coverage-kick','Conflict Kick','','active',NULL,${now},${now},NULL,1);`,
   ]);
@@ -881,41 +881,43 @@ test("channel conflicts reload the list and expired authentication leaves a sign
     await control.route("**/api/channels/kick/connect", async (route) => {
       await route.fulfill({ status: 401, json: { error: "Sign in again.", code: "reauth_required" } });
     });
-    await kick.getByRole("button", { name: "Connect Kick", exact: true }).click();
-    // The prompt is in the card of the platform. It names the platform, the reason and the sign-in provider.
-    const prompt = kick.locator(".ch-reauth");
-    await expect(prompt).toHaveAttribute("role", "alert");
-    await expect(prompt.locator("p").first()).toHaveText(
-      "To connect Kick, first confirm that it is you. Sign in to StreamBullets again with Google. The Kick connection then continues by itself.",
-    );
-    await expect(control.locator(".ch-reauth")).toHaveCount(1);
-    // The owner has an account: no display name, no eligibility checkbox, no hint and no legal line.
-    await expect(prompt.getByRole("button")).toHaveText(["Continue with Google"]);
-    await expect(prompt.getByRole("textbox")).toHaveCount(0);
-    await expect(prompt.getByRole("checkbox")).toHaveCount(0);
-    await expect(prompt.getByRole("link")).toHaveCount(0);
-    await expect(prompt).not.toContainText("Watching on YouTube?");
-    // A normal button, not one as wide as the prompt.
-    const button = (await prompt.getByRole("button").boundingBox())!;
-    expect(button.width).toBeLessThan((await prompt.boundingBox())!.width - 40);
-    expect(button.height).toBeGreaterThanOrEqual(44);
-    // The request has no eligibility consent and no display name. The tab keeps the intent for the return.
+    // A sign-in that is too old goes straight to the provider of the account: no prompt in the card. The request has
+    // no eligibility consent and no display name. The tab keeps the intent for the return.
     const signIn = control.waitForRequest("**/api/auth/sign-in/social");
     await control.route("**/api/auth/sign-in/social", async (route) => {
       await route.fulfill({ status: 500, json: {} });
     });
-    await prompt.getByRole("button").click();
+    await kick.getByRole("button", { name: "Connect Kick", exact: true }).click();
     expect((await signIn).postDataJSON()).toEqual({
       provider: "google",
       callbackURL: "/tools?view=channels",
       errorCallbackURL: "/sign-in?next=%2Ftools%3Fview%3Dchannels",
     });
-    await expect(prompt).toContainText("Sign-in failed. Please try again.");
+    await expect(control.locator(".sb-toast").filter({ hasText: "Sign-in failed. Please try again." })).toBeVisible();
+    await expect(kick.locator("[role=alert]")).toHaveCount(0);
+    await expect(kick.getByRole("button", { name: "Connect Kick", exact: true })).toBeEnabled();
     const stored = JSON.parse((await control.evaluate(() => sessionStorage.getItem("sb-channel-intent"))) ?? "{}") as {
       platform?: string;
       action?: string;
     };
     expect(stored).toMatchObject({ platform: "kick", action: "connect" });
+    // Still refused right after the sign-in: a toast, and no second sign-in, so the page cannot loop.
+    let signIns: number = 0;
+    await control.unroute("**/api/auth/sign-in/social");
+    await control.route("**/api/auth/sign-in/social", async (route) => {
+      signIns += 1;
+      await route.fulfill({ status: 500, json: {} });
+    });
+    await control.goto("/tools?view=channels");
+    await expect(control.locator(".sb-toast").filter({ hasText: "Sign in again." })).toBeVisible();
+    expect(signIns).toBe(0);
+    expect(await control.evaluate(() => sessionStorage.getItem("sb-channel-intent"))).toBeNull();
+    await control.evaluate(() => {
+      sessionStorage.setItem(
+        "sb-channel-intent",
+        JSON.stringify({ platform: "kick", action: "connect", owner: "feature_host", at: Date.now() }),
+      );
+    });
     // Back from the sign-in: the connect goes on to the provider without a second click, and only once.
     await control.unroute("**/api/channels/kick/connect");
     let connects: number = 0;

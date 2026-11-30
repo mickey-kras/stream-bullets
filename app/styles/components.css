@@ -1751,10 +1751,6 @@ html[data-reduced="true"] .ch-turn { animation: none; }
 .ch-more > summary { width: fit-content; max-width: 100%; padding: 10px 0; cursor: pointer; font-weight: 600; }
 .ch-more > ul { display: grid; gap: 6px; margin: 0 0 14px; padding-left: 1.25em; color: var(--muted); overflow-wrap: anywhere; }
 .ch-result { display: block; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); }
-.ch-reauth { padding: 4px 12px 10px; border: 1px solid var(--gold); border-radius: var(--radius-control); }
-.ch-reauth p { margin: 6px 0; }
-.reauth-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.reauth-options > .form-error { flex-basis: 100%; margin: 0; }
 
 .discussion-focus-bar { display: none; }
 /* A wide page shows the discussion below the topic, so only a narrow page has this button. */

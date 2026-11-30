@@ -4773,7 +4773,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L290",
+      "source_location": "L284",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -4785,7 +4785,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L292",
+      "source_location": "L286",
       "target": "app_lib_shell_useshell",
       "weight": 1.0
     },
@@ -4797,7 +4797,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L311",
+      "source_location": "L303",
       "target": "app_components_channels_channel_panel_usehydrated",
       "weight": 1.0
     },
@@ -4809,7 +4809,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L331",
+      "source_location": "L323",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -4821,7 +4821,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L371",
+      "source_location": "L367",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -4833,8 +4833,8 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L395",
-      "target": "app_components_channels_channel_panel_takeintent",
+      "source_location": "L372",
+      "target": "app_components_shell_sign_in_dialog_signinagain",
       "weight": 1.0
     },
     {
@@ -4845,115 +4845,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L401",
-      "target": "app_components_channels_channel_panel_channelpanel_connect",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L415",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L442",
-      "target": "app_i18n_index_intllocale",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L467",
-      "target": "app_lib_channel_health_channelcardstate_48192f75b106",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L473",
-      "target": "app_components_overlay_wasteland_glyphs_platformicon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L478",
-      "target": "app_components_channels_channel_panel_stateicon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L478",
-      "target": "app_components_channels_channel_panel_statetext",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L491",
-      "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L539",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L541",
+      "source_location": "L372",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -4965,8 +4857,8 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L542",
-      "target": "app_components_channels_channel_panel_rememberintent",
+      "source_location": "L398",
+      "target": "app_components_channels_channel_panel_takeintent",
       "weight": 1.0
     },
     {
@@ -4977,7 +4869,91 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L569",
+      "source_location": "L404",
+      "target": "app_components_channels_channel_panel_channelpanel_connect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L417",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L465",
+      "target": "app_lib_channel_health_channelcardstate_48192f75b106",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L471",
+      "target": "app_components_overlay_wasteland_glyphs_platformicon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L476",
+      "target": "app_components_channels_channel_panel_stateicon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L476",
+      "target": "app_components_channels_channel_panel_statetext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L489",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L555",
       "target": "app_components_channels_chat_bot_panel_chatbotpanel",
       "weight": 1.0
     },
@@ -4989,7 +4965,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L577",
+      "source_location": "L563",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -5001,7 +4977,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L586",
+      "source_location": "L572",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -5013,7 +4989,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L591",
+      "source_location": "L577",
       "target": "app_components_channels_channel_panel_channelpanel_disconnect",
       "weight": 1.0
     },
@@ -5025,7 +5001,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_connect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L385",
+      "source_location": "L388",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -5037,20 +5013,8 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L415",
+      "source_location": "L417",
       "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel_disconnect",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L423",
-      "target": "app_components_channels_channel_panel_channelpanel_focusconnectafterreload",
       "weight": 1.0
     },
     {
@@ -5062,6 +5026,18 @@
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
       "source_location": "L425",
+      "target": "app_components_channels_channel_panel_channelpanel_focusconnectafterreload",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel_disconnect",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L427",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -5073,7 +5049,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L428",
+      "source_location": "L430",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -5085,8 +5061,44 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_failed",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L371",
+      "source_location": "L367",
       "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel_failed",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L370",
+      "target": "app_components_channels_channel_panel_rememberintent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel_failed",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L372",
+      "target": "app_components_shell_sign_in_dialog_signinagain",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel_failed",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L372",
+      "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
     {
@@ -5097,7 +5109,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelproblem",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L226",
+      "source_location": "L220",
       "target": "app_components_channels_channel_panel_quotaresettext",
       "weight": 1.0
     },
@@ -5109,7 +5121,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelproblem",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L227",
+      "source_location": "L221",
       "target": "app_components_channels_channel_panel_statusmessage",
       "weight": 1.0
     },
@@ -5121,7 +5133,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L232",
+      "source_location": "L226",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5133,7 +5145,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L233",
+      "source_location": "L227",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -5145,7 +5157,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L233",
+      "source_location": "L227",
       "target": "app_lib_channel_health_relativeage",
       "weight": 1.0
     },
@@ -5157,7 +5169,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_parseintent",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L134",
+      "source_location": "L128",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -5169,7 +5181,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_quotaresettext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L212",
+      "source_location": "L206",
       "target": "app_lib_activity_quotaday",
       "weight": 1.0
     },
@@ -5181,7 +5193,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_quotaresettext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L214",
+      "source_location": "L208",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -5193,7 +5205,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_resultmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L166",
+      "source_location": "L160",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -5205,7 +5217,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_resultmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L167",
+      "source_location": "L161",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5217,7 +5229,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_stateicon",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L262",
+      "source_location": "L256",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -5229,7 +5241,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L244",
+      "source_location": "L238",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5241,7 +5253,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L248",
+      "source_location": "L242",
       "target": "app_components_channels_channel_panel_lasteventtext",
       "weight": 1.0
     },
@@ -5253,7 +5265,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L251",
+      "source_location": "L245",
       "target": "app_components_channels_channel_panel_channelproblem",
       "weight": 1.0
     },
@@ -5265,7 +5277,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statusmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L183",
+      "source_location": "L177",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5277,7 +5289,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_takeintent",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L154",
+      "source_location": "L148",
       "target": "app_components_channels_channel_panel_parseintent",
       "weight": 1.0
     },
@@ -22147,78 +22159,6 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L174",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L176",
-      "target": "app_components_api_errormessage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L189",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate_signin",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L192",
-      "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate_signin",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L174",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate_signin",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L176",
-      "target": "app_components_api_errormessage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signin",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
       "source_location": "L109",
@@ -22327,9 +22267,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_signinbutton",
+      "source": "app_components_shell_sign_in_dialog_signinagain",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L240",
+      "source_location": "L159",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -22341,7 +22281,19 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signinbutton",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L241",
+      "source_location": "L195",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_shell_sign_in_dialog_signinbutton",
+      "source_file": "app/components/shell/sign-in-dialog.tsx",
+      "source_location": "L196",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -22353,7 +22305,7 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signinbutton",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L247",
+      "source_location": "L202",
       "target": "app_components_shell_sign_in_dialog_signindialog",
       "weight": 1.0
     },
@@ -22365,7 +22317,7 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signindialog",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L220",
+      "source_location": "L175",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -22377,7 +22329,7 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signindialog",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L222",
+      "source_location": "L177",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -22389,7 +22341,7 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signindialog",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L228",
+      "source_location": "L183",
       "target": "app_components_shell_sign_in_dialog_signin",
       "weight": 1.0
     },
@@ -96373,19 +96325,7 @@
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
       "source_location": "L8",
-      "target": "app_components_shell_sign_in_dialog_providername",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_channels_channel_panel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L8",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
+      "target": "app_components_shell_sign_in_dialog_signinagain",
       "weight": 1.0
     },
     {
@@ -179616,19 +179556,7 @@
       "relation": "imports",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L5",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L6",
+      "source_location": "L3",
       "target": "app_env_appcontext",
       "weight": 1.0
     },
@@ -179640,7 +179568,7 @@
       "relation": "imports",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L6",
+      "source_location": "L3",
       "target": "app_env_appcontext_54cf5bec59a5",
       "weight": 1.0
     },
@@ -179652,7 +179580,7 @@
       "relation": "imports",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L6",
+      "source_location": "L3",
       "target": "app_env_appenv",
       "weight": 1.0
     },
@@ -179664,7 +179592,7 @@
       "relation": "imports",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L7",
+      "source_location": "L4",
       "target": "app_routes_sign_in_loader",
       "weight": 1.0
     },
@@ -230740,30 +230668,6 @@
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
       "source_location": "L1",
-      "target": "ref_react",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L2",
-      "target": "ref_react_dom",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L3",
       "target": "ref_react_router",
       "weight": 1.0
     },
@@ -230775,7 +230679,7 @@
       "relation": "imports_from",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L4",
+      "source_location": "L2",
       "target": "ref_vitest",
       "weight": 1.0
     },
@@ -230787,19 +230691,7 @@
       "relation": "imports_from",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L5",
-      "target": "app_components_shell_sign_in_dialog",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L6",
+      "source_location": "L3",
       "target": "app_env",
       "weight": 1.0
     },
@@ -230811,7 +230703,7 @@
       "relation": "imports_from",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L7",
+      "source_location": "L4",
       "target": "app_routes_sign_in",
       "weight": 1.0
     },
@@ -239971,18 +239863,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L109",
-      "target": "app_components_channels_channel_panel_reauth_messages",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_channels_channel_panel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L122",
+      "source_location": "L116",
       "target": "app_components_channels_channel_panel_parseintent",
       "weight": 1.0
     },
@@ -239993,7 +239874,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L140",
+      "source_location": "L134",
       "target": "app_components_channels_channel_panel_rememberintent",
       "weight": 1.0
     },
@@ -240004,7 +239885,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L150",
+      "source_location": "L144",
       "target": "app_components_channels_channel_panel_takeintent",
       "weight": 1.0
     },
@@ -240015,7 +239896,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L160",
+      "source_location": "L154",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -240026,7 +239907,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L165",
+      "source_location": "L159",
       "target": "app_components_channels_channel_panel_resultmessage",
       "weight": 1.0
     },
@@ -240037,7 +239918,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L175",
+      "source_location": "L169",
       "target": "app_components_channels_channel_panel_statusmessage",
       "weight": 1.0
     },
@@ -240048,7 +239929,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L194",
+      "source_location": "L188",
       "target": "app_components_channels_channel_panel_nosubscription",
       "weight": 1.0
     },
@@ -240059,7 +239940,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L199",
+      "source_location": "L193",
       "target": "app_components_channels_channel_panel_usehydrated",
       "weight": 1.0
     },
@@ -240070,7 +239951,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L211",
+      "source_location": "L205",
       "target": "app_components_channels_channel_panel_quotaresettext",
       "weight": 1.0
     },
@@ -240081,7 +239962,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L223",
+      "source_location": "L217",
       "target": "app_components_channels_channel_panel_channelproblem",
       "weight": 1.0
     },
@@ -240092,8 +239973,19 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L231",
+      "source_location": "L225",
       "target": "app_components_channels_channel_panel_lasteventtext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_channels_channel_panel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L236",
+      "target": "app_components_channels_channel_panel_statetext",
       "weight": 1.0
     },
     {
@@ -240114,18 +240006,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L242",
-      "target": "app_components_channels_channel_panel_statetext",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_channels_channel_panel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L258",
+      "source_location": "L252",
       "target": "app_components_channels_channel_panel_stateicon",
       "weight": 1.0
     },
@@ -240136,7 +240017,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L273",
+      "source_location": "L267",
       "target": "app_components_channels_channel_panel_channelpanel",
       "weight": 1.0
     },
@@ -240202,7 +240083,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L338",
+      "source_location": "L330",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
       "weight": 1.0
     },
@@ -240213,7 +240094,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L364",
+      "source_location": "L356",
       "target": "app_components_channels_channel_panel_channelpanel_focusconnectafterreload",
       "weight": 1.0
     },
@@ -240224,7 +240105,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L369",
+      "source_location": "L364",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -240235,7 +240116,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L374",
+      "source_location": "L378",
       "target": "app_components_channels_channel_panel_channelpanel_connect",
       "weight": 1.0
     },
@@ -240246,7 +240127,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L407",
+      "source_location": "L410",
       "target": "app_components_channels_channel_panel_channelpanel_disconnect",
       "weight": 1.0
     },
@@ -248948,7 +248829,29 @@
       "source": "app_components_shell_sign_in_dialog",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
       "source_location": "L153",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
+      "target": "app_components_shell_sign_in_dialog_signinagain",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_shell_sign_in_dialog",
+      "source_file": "app/components/shell/sign-in-dialog.tsx",
+      "source_location": "L162",
+      "target": "app_components_shell_sign_in_dialog_signindialog",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_shell_sign_in_dialog",
+      "source_file": "app/components/shell/sign-in-dialog.tsx",
+      "source_location": "L188",
+      "target": "app_components_shell_sign_in_dialog_signinbutton",
       "weight": 1.0
     },
     {
@@ -248960,28 +248863,6 @@
       "source_file": "app/components/shell/sign-in-dialog.tsx",
       "source_location": "L19",
       "target": "app_components_shell_sign_in_dialog_providername",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_shell_sign_in_dialog",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L207",
-      "target": "app_components_shell_sign_in_dialog_signindialog",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_shell_sign_in_dialog",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L233",
-      "target": "app_components_shell_sign_in_dialog_signinbutton",
       "weight": 1.0
     },
     {
@@ -249004,17 +248885,6 @@
       "source_file": "app/components/shell/sign-in-dialog.tsx",
       "source_location": "L36",
       "target": "app_components_shell_sign_in_dialog_signin",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L164",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate_signin",
       "weight": 1.0
     },
     {
@@ -287458,7 +287328,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1137",
+      "source_location": "L1139",
       "target": "docs_channel_connections_logs_and_alerts",
       "weight": 1.0
     },
@@ -287469,7 +287339,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1169",
+      "source_location": "L1171",
       "target": "docs_channel_connections_overlay_key",
       "weight": 1.0
     },
@@ -287480,7 +287350,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1184",
+      "source_location": "L1186",
       "target": "docs_channel_connections_setup",
       "weight": 1.0
     },
@@ -287502,7 +287372,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1212",
+      "source_location": "L1214",
       "target": "docs_channel_connections_runbook",
       "weight": 1.0
     },
@@ -287513,7 +287383,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1237",
+      "source_location": "L1239",
       "target": "docs_channel_connections_turn_the_feature_off",
       "weight": 1.0
     },
@@ -287524,7 +287394,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1275",
+      "source_location": "L1277",
       "target": "docs_channel_connections_rollback",
       "weight": 1.0
     },
@@ -287535,7 +287405,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1286",
+      "source_location": "L1288",
       "target": "docs_channel_connections_threat_model",
       "weight": 1.0
     },
@@ -287546,7 +287416,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1351",
+      "source_location": "L1353",
       "target": "docs_channel_connections_stored_youtube_data",
       "weight": 1.0
     },
@@ -287557,7 +287427,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1390",
+      "source_location": "L1392",
       "target": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "weight": 1.0
     },
@@ -287568,7 +287438,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1507",
+      "source_location": "L1509",
       "target": "docs_channel_connections_facts_not_checked",
       "weight": 1.0
     },
@@ -287579,18 +287449,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L55",
-      "target": "docs_channel_connections_event_contract",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "docs_channel_connections_channel_connections_and_activity",
-      "source_file": "docs/channel-connections.md",
-      "source_location": "L555",
+      "source_location": "L557",
       "target": "docs_channel_connections_channel_health_in_streamer_tools",
       "weight": 1.0
     },
@@ -287601,7 +287460,18 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L619",
+      "source_location": "L57",
+      "target": "docs_channel_connections_event_contract",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "docs_channel_connections_channel_connections_and_activity",
+      "source_file": "docs/channel-connections.md",
+      "source_location": "L621",
       "target": "docs_channel_connections_capability_matrix",
       "weight": 1.0
     },
@@ -287612,7 +287482,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L641",
+      "source_location": "L643",
       "target": "docs_channel_connections_permissions",
       "weight": 1.0
     },
@@ -287623,7 +287493,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L702",
+      "source_location": "L704",
       "target": "docs_channel_connections_scheduled_streams",
       "weight": 1.0
     },
@@ -287634,7 +287504,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L769",
+      "source_location": "L771",
       "target": "docs_channel_connections_limits_and_retention",
       "weight": 1.0
     },
@@ -287645,7 +287515,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L932",
+      "source_location": "L934",
       "target": "docs_channel_connections_token_encryption_and_rotation",
       "weight": 1.0
     },
@@ -287656,7 +287526,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L986",
+      "source_location": "L988",
       "target": "docs_channel_connections_disconnect",
       "weight": 1.0
     },
@@ -287667,7 +287537,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1012",
+      "source_location": "L1014",
       "target": "docs_channel_connections_provider_subscriptions",
       "weight": 1.0
     },
@@ -287678,7 +287548,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1034",
+      "source_location": "L1036",
       "target": "docs_channel_connections_subscription_repair",
       "weight": 1.0
     },
@@ -287689,7 +287559,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1089",
+      "source_location": "L1091",
       "target": "docs_channel_connections_refused_webhooks",
       "weight": 1.0
     },
@@ -287700,7 +287570,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1113",
+      "source_location": "L1115",
       "target": "docs_channel_connections_account_deletion",
       "weight": 1.0
     },
@@ -287711,7 +287581,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1121",
+      "source_location": "L1123",
       "target": "docs_channel_connections_callback_failures",
       "weight": 1.0
     },
@@ -287722,7 +287592,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L110",
+      "source_location": "L112",
       "target": "docs_channel_connections_support_events",
       "weight": 1.0
     },
@@ -287733,7 +287603,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L167",
+      "source_location": "L169",
       "target": "docs_channel_connections_alerts_and_the_goal",
       "weight": 1.0
     },
@@ -287744,7 +287614,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L251",
+      "source_location": "L253",
       "target": "docs_channel_connections_alert_host",
       "weight": 1.0
     },
@@ -287755,7 +287625,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L332",
+      "source_location": "L334",
       "target": "docs_channel_connections_topic_credit",
       "weight": 1.0
     },
@@ -287766,7 +287636,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L377",
+      "source_location": "L379",
       "target": "docs_channel_connections_votes_for_the_goal",
       "weight": 1.0
     },
@@ -287777,7 +287647,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L401",
+      "source_location": "L403",
       "target": "docs_channel_connections_support_events_of_each_provider",
       "weight": 1.0
     },
@@ -287788,7 +287658,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L515",
+      "source_location": "L517",
       "target": "docs_channel_connections_native_polls_predictions_and_rewards",
       "weight": 1.0
     },
@@ -287799,7 +287669,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L530",
+      "source_location": "L532",
       "target": "docs_channel_connections_rules_for_consumers",
       "weight": 1.0
     },
@@ -287810,7 +287680,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L541",
+      "source_location": "L543",
       "target": "docs_channel_connections_overlay_chat",
       "weight": 1.0
     },
@@ -287821,7 +287691,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L547",
+      "source_location": "L549",
       "target": "docs_channel_connections_interactive_characters",
       "weight": 1.0
     },
@@ -287832,7 +287702,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_limits_and_retention",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L876",
+      "source_location": "L878",
       "target": "docs_channel_connections_youtube_quota",
       "weight": 1.0
     },
@@ -287843,7 +287713,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_permissions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L682",
+      "source_location": "L684",
       "target": "docs_channel_connections_live_subscriptions",
       "weight": 1.0
     },
@@ -287854,7 +287724,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1404",
+      "source_location": "L1406",
       "target": "docs_channel_connections_instagram",
       "weight": 1.0
     },
@@ -287865,7 +287735,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1442",
+      "source_location": "L1444",
       "target": "docs_channel_connections_facebook_live",
       "weight": 1.0
     },
@@ -287876,7 +287746,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1478",
+      "source_location": "L1480",
       "target": "docs_channel_connections_tiktok",
       "weight": 1.0
     },
@@ -287887,7 +287757,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1499",
+      "source_location": "L1501",
       "target": "docs_channel_connections_decisions_for_the_owner",
       "weight": 1.0
     },
@@ -287898,7 +287768,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1288",
+      "source_location": "L1290",
       "target": "docs_channel_connections_assets",
       "weight": 1.0
     },
@@ -287909,7 +287779,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1296",
+      "source_location": "L1298",
       "target": "docs_channel_connections_actors",
       "weight": 1.0
     },
@@ -287920,7 +287790,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1304",
+      "source_location": "L1306",
       "target": "docs_channel_connections_threats_and_mitigations",
       "weight": 1.0
     },
@@ -287931,7 +287801,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1333",
+      "source_location": "L1335",
       "target": "docs_channel_connections_residual_risks",
       "weight": 1.0
     },
@@ -287942,7 +287812,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_token_encryption_and_rotation",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L975",
+      "source_location": "L977",
       "target": "docs_channel_connections_refresh",
       "weight": 1.0
     },
@@ -296181,7 +296051,7 @@
       "relation": "contains",
       "source": "tests_e2e_overlay_control_spec",
       "source_file": "tests/e2e/overlay-control.spec.ts",
-      "source_location": "L957",
+      "source_location": "L959",
       "target": "tests_e2e_overlay_control_spec_listed",
       "weight": 1.0
     },
@@ -311356,7 +311226,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L172",
+      "source_location": "L174",
       "target": "docs_overlay_composition",
       "weight": 1.0
     },
@@ -311367,7 +311237,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L174",
+      "source_location": "L176",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -311378,7 +311248,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L277",
+      "source_location": "L279",
       "target": "docs_characters",
       "weight": 1.0
     },
@@ -311389,7 +311259,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L419",
+      "source_location": "L421",
       "target": "docs_streamer_tools",
       "weight": 1.0
     },
@@ -311400,7 +311270,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L644",
+      "source_location": "L646",
       "target": "docs_chat_bot",
       "weight": 1.0
     },
@@ -311411,7 +311281,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L70",
+      "source_location": "L72",
       "target": "docs_stream_reports",
       "weight": 1.0
     },
@@ -311422,7 +311292,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L902",
+      "source_location": "L904",
       "target": "docs_live_room_capacity",
       "weight": 1.0
     },
@@ -311864,7 +311734,7 @@
       "relation": "indirect_call",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L341",
+      "source_location": "L333",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
       "weight": 1.0
     },
@@ -311876,7 +311746,7 @@
       "relation": "indirect_call",
       "source": "app_components_channels_channel_panel_usehydrated",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L201",
+      "source_location": "L195",
       "target": "app_components_channels_channel_panel_nosubscription",
       "weight": 1.0
     },
@@ -313966,18 +313836,6 @@
       "source_file": "tests/rich-comment.test.ts",
       "source_location": "L21",
       "target": "app_lib_rich_comment_readcomment",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "argument",
-      "relation": "indirect_call",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L41",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
       "weight": 1.0
     },
     {
@@ -317876,7 +317734,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L201",
+      "source_location": "L203",
       "target": "app_lib_alerts_alertview",
       "weight": 1.0
     },
@@ -317888,7 +317746,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alert_host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L253",
+      "source_location": "L255",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -317912,7 +317770,7 @@
       "relation": "references",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L991",
+      "source_location": "L993",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -317924,7 +317782,7 @@
       "relation": "references",
       "source": "docs_channel_connections_interactive_characters",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L550",
+      "source_location": "L552",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -317936,7 +317794,7 @@
       "relation": "references",
       "source": "docs_channel_connections_refresh",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L977",
+      "source_location": "L979",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -317948,7 +317806,7 @@
       "relation": "references",
       "source": "docs_channel_connections_rollback",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1277",
+      "source_location": "L1279",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -317960,7 +317818,7 @@
       "relation": "references",
       "source": "docs_channel_connections_scheduled_streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L713",
+      "source_location": "L715",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -317972,7 +317830,7 @@
       "relation": "references",
       "source": "docs_channel_connections_setup",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1203",
+      "source_location": "L1205",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -317984,7 +317842,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L159",
+      "source_location": "L161",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -317996,7 +317854,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events_of_each_provider",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L425",
+      "source_location": "L427",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318008,7 +317866,7 @@
       "relation": "references",
       "source": "docs_channel_connections_threats_and_mitigations",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1316",
+      "source_location": "L1318",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318020,7 +317878,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L350",
+      "source_location": "L352",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318032,7 +317890,7 @@
       "relation": "references",
       "source": "docs_channel_connections_votes_for_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L380",
+      "source_location": "L382",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318344,7 +318202,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L246",
+      "source_location": "L248",
       "target": "app_lib_activity_acceptdelivery",
       "weight": 1.0
     },
@@ -318356,7 +318214,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L158",
+      "source_location": "L160",
       "target": "app_lib_activity_acceptdelivery",
       "weight": 1.0
     },
@@ -318368,7 +318226,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alert_host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L273",
+      "source_location": "L275",
       "target": "app_lib_alerts_alertfor",
       "weight": 1.0
     },
@@ -318380,7 +318238,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L195",
+      "source_location": "L197",
       "target": "app_lib_alerts_alertfor",
       "weight": 1.0
     },
@@ -318392,7 +318250,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L228",
+      "source_location": "L230",
       "target": "app_lib_alerts_alertshownon",
       "weight": 1.0
     },
@@ -318416,7 +318274,7 @@
       "relation": "references",
       "source": "docs_channel_connections_channel_health_in_streamer_tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L602",
+      "source_location": "L604",
       "target": "app_lib_channel_health_channelcardstate_48192f75b106",
       "weight": 1.0
     },
@@ -318428,7 +318286,7 @@
       "relation": "references",
       "source": "docs_channel_connections_channel_health_in_streamer_tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L603",
+      "source_location": "L605",
       "target": "app_lib_channel_health_channelhealth_40cffcc64880",
       "weight": 1.0
     },
@@ -318440,7 +318298,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L244",
+      "source_location": "L246",
       "target": "app_lib_goals_countsupport",
       "weight": 1.0
     },
@@ -318452,7 +318310,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L341",
+      "source_location": "L343",
       "target": "app_lib_topic_credit_featuredtopic",
       "weight": 1.0
     },
@@ -318488,7 +318346,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L243",
+      "source_location": "L245",
       "target": "app_lib_goals_goalamount",
       "weight": 1.0
     },
@@ -318512,7 +318370,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L230",
+      "source_location": "L232",
       "target": "app_lib_activity_messageforplatform",
       "weight": 1.0
     },
@@ -318536,7 +318394,7 @@
       "relation": "references",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L57",
+      "source_location": "L59",
       "target": "app_lib_activity_parseactivitymessage",
       "weight": 1.0
     },
@@ -318608,7 +318466,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L162",
+      "source_location": "L164",
       "target": "app_lib_activity_supporttotals_2290a9eb91e8",
       "weight": 1.0
     },
@@ -318620,7 +318478,7 @@
       "relation": "references",
       "source": "docs_channel_connections_scheduled_streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L767",
+      "source_location": "L769",
       "target": "app_server_schedule_import_server_teststreams",
       "weight": 1.0
     },
@@ -318632,7 +318490,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L218",
+      "source_location": "L220",
       "target": "app_lib_alerts_testsupport",
       "weight": 1.0
     },
@@ -318656,7 +318514,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L341",
+      "source_location": "L343",
       "target": "app_server_overlay_layouts_server_updatelayouts",
       "weight": 1.0
     },
@@ -328856,7 +328714,7 @@
       "label": "Listed",
       "norm_label": "listed",
       "source_file": "tests/e2e/overlay-control.spec.ts",
-      "source_location": "L957"
+      "source_location": "L959"
     },
     {
       "_callable": true,
@@ -331143,7 +331001,7 @@
       "label": "ChannelPanel()",
       "norm_label": "channelpanel()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L273"
+      "source_location": "L267"
     },
     {
       "_callable": true,
@@ -331154,7 +331012,7 @@
       "label": "connect()",
       "norm_label": "connect()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L374"
+      "source_location": "L378"
     },
     {
       "_callable": true,
@@ -331165,7 +331023,7 @@
       "label": "disconnect()",
       "norm_label": "disconnect()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L407"
+      "source_location": "L410"
     },
     {
       "_callable": true,
@@ -331176,7 +331034,7 @@
       "label": "failed()",
       "norm_label": "failed()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L369"
+      "source_location": "L364"
     },
     {
       "_callable": true,
@@ -331187,7 +331045,7 @@
       "label": "focusConnectAfterReload()",
       "norm_label": "focusconnectafterreload()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L364"
+      "source_location": "L356"
     },
     {
       "_callable": true,
@@ -331198,7 +331056,7 @@
       "label": "shown()",
       "norm_label": "shown()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L338"
+      "source_location": "L330"
     },
     {
       "_callable": true,
@@ -331209,7 +331067,7 @@
       "label": "channelProblem()",
       "norm_label": "channelproblem()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L223"
+      "source_location": "L217"
     },
     {
       "_callable": true,
@@ -331220,7 +331078,7 @@
       "label": "isPlatform()",
       "norm_label": "isplatform()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L160"
+      "source_location": "L154"
     },
     {
       "_callable": true,
@@ -331231,7 +331089,7 @@
       "label": "lastEventText()",
       "norm_label": "lasteventtext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L231"
+      "source_location": "L225"
     },
     {
       "_callable": true,
@@ -331242,7 +331100,7 @@
       "label": "noSubscription()",
       "norm_label": "nosubscription()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L194"
+      "source_location": "L188"
     },
     {
       "_callable": true,
@@ -331253,7 +331111,7 @@
       "label": "parseIntent()",
       "norm_label": "parseintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L122"
+      "source_location": "L116"
     },
     {
       "_callable": true,
@@ -331264,7 +331122,7 @@
       "label": "quotaResetText()",
       "norm_label": "quotaresettext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L211"
+      "source_location": "L205"
     },
     {
       "_callable": true,
@@ -331275,7 +331133,7 @@
       "label": "rememberIntent()",
       "norm_label": "rememberintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L140"
+      "source_location": "L134"
     },
     {
       "_callable": true,
@@ -331286,7 +331144,7 @@
       "label": "resultMessage()",
       "norm_label": "resultmessage()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L165"
+      "source_location": "L159"
     },
     {
       "_callable": true,
@@ -331297,7 +331155,7 @@
       "label": "StateIcon()",
       "norm_label": "stateicon()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L258"
+      "source_location": "L252"
     },
     {
       "_callable": true,
@@ -331308,7 +331166,7 @@
       "label": "stateText()",
       "norm_label": "statetext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L242"
+      "source_location": "L236"
     },
     {
       "_callable": true,
@@ -331319,7 +331177,7 @@
       "label": "statusMessage()",
       "norm_label": "statusmessage()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L175"
+      "source_location": "L169"
     },
     {
       "_callable": true,
@@ -331330,7 +331188,7 @@
       "label": "takeIntent()",
       "norm_label": "takeintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L150"
+      "source_location": "L144"
     },
     {
       "_callable": true,
@@ -331341,7 +331199,7 @@
       "label": "useHydrated()",
       "norm_label": "usehydrated()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L199"
+      "source_location": "L193"
     },
     {
       "_callable": true,
@@ -338305,28 +338163,6 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_components_shell_sign_in_dialog_reauthenticate",
-      "label": "Reauthenticate()",
-      "norm_label": "reauthenticate()",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L153"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_components_shell_sign_in_dialog_reauthenticate_signin",
-      "label": "signIn()",
-      "norm_label": "signin()",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L164"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "app_components_shell_sign_in_dialog_signin",
       "label": "SignIn()",
       "norm_label": "signin()",
@@ -338349,11 +338185,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_components_shell_sign_in_dialog_signinagain",
+      "label": "signInAgain()",
+      "norm_label": "signinagain()",
+      "source_file": "app/components/shell/sign-in-dialog.tsx",
+      "source_location": "L153"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_components_shell_sign_in_dialog_signinbutton",
       "label": "SignInButton()",
       "norm_label": "signinbutton()",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L233"
+      "source_location": "L188"
     },
     {
       "_callable": true,
@@ -338364,7 +338211,7 @@
       "label": "SignInDialog()",
       "norm_label": "signindialog()",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L207"
+      "source_location": "L162"
     },
     {
       "_callable": true,
@@ -376843,16 +376690,6 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_components_channels_channel_panel_reauth_messages",
-      "label": "REAUTH_MESSAGES",
-      "norm_label": "reauth_messages",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L109"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "app_components_channels_channel_panel_result_messages",
       "label": "RESULT_MESSAGES",
       "norm_label": "result_messages",
@@ -394806,14 +394643,14 @@
             "callee": "setAttribute",
             "file": "tests/e2e/overlay-control.spec.ts",
             "lang": "typescript",
-            "line": "L1056",
+            "line": "L1058",
             "receiver_type": "Element"
           },
           {
             "callee": "fetch",
             "file": "tests/e2e/overlay-control.spec.ts",
             "lang": "typescript",
-            "line": "L1103",
+            "line": "L1105",
             "receiver_type": "Route"
           }
         ]
@@ -398062,7 +397899,7 @@
             "callee": "set",
             "file": "tests/sign-in.test.ts",
             "lang": "typescript",
-            "line": "L12",
+            "line": "L9",
             "receiver_type": "RouterContextProvider"
           }
         ]
@@ -399312,7 +399149,7 @@
       "node_kind": "heading",
       "norm_label": "account deletion",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1113"
+      "source_location": "L1115"
     },
     {
       "_origin": "ast",
@@ -399323,7 +399160,7 @@
       "node_kind": "heading",
       "norm_label": "actors",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1296"
+      "source_location": "L1298"
     },
     {
       "_origin": "ast",
@@ -399334,7 +399171,7 @@
       "node_kind": "heading",
       "norm_label": "alert host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L251"
+      "source_location": "L253"
     },
     {
       "_origin": "ast",
@@ -399345,7 +399182,7 @@
       "node_kind": "heading",
       "norm_label": "alerts and the goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L167"
+      "source_location": "L169"
     },
     {
       "_origin": "ast",
@@ -399356,7 +399193,7 @@
       "node_kind": "heading",
       "norm_label": "assets",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1288"
+      "source_location": "L1290"
     },
     {
       "_origin": "ast",
@@ -399367,7 +399204,7 @@
       "node_kind": "heading",
       "norm_label": "callback failures",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1121"
+      "source_location": "L1123"
     },
     {
       "_origin": "ast",
@@ -399378,7 +399215,7 @@
       "node_kind": "heading",
       "norm_label": "capability matrix",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L619"
+      "source_location": "L621"
     },
     {
       "_origin": "ast",
@@ -399400,7 +399237,7 @@
       "node_kind": "heading",
       "norm_label": "channel health in streamer tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L555"
+      "source_location": "L557"
     },
     {
       "_origin": "ast",
@@ -399422,7 +399259,7 @@
       "node_kind": "heading",
       "norm_label": "decisions for the owner",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1499"
+      "source_location": "L1501"
     },
     {
       "_origin": "ast",
@@ -399433,7 +399270,7 @@
       "node_kind": "heading",
       "norm_label": "disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L986"
+      "source_location": "L988"
     },
     {
       "_origin": "ast",
@@ -399444,7 +399281,7 @@
       "node_kind": "heading",
       "norm_label": "event contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L55"
+      "source_location": "L57"
     },
     {
       "_origin": "ast",
@@ -399455,7 +399292,7 @@
       "node_kind": "heading",
       "norm_label": "facebook live",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1442"
+      "source_location": "L1444"
     },
     {
       "_origin": "ast",
@@ -399466,7 +399303,7 @@
       "node_kind": "heading",
       "norm_label": "facts not checked",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1507"
+      "source_location": "L1509"
     },
     {
       "_origin": "ast",
@@ -399477,7 +399314,7 @@
       "node_kind": "heading",
       "norm_label": "instagram",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1404"
+      "source_location": "L1406"
     },
     {
       "_origin": "ast",
@@ -399488,7 +399325,7 @@
       "node_kind": "heading",
       "norm_label": "interactive characters",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L547"
+      "source_location": "L549"
     },
     {
       "_origin": "ast",
@@ -399499,7 +399336,7 @@
       "node_kind": "heading",
       "norm_label": "limits and retention",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L769"
+      "source_location": "L771"
     },
     {
       "_origin": "ast",
@@ -399510,7 +399347,7 @@
       "node_kind": "heading",
       "norm_label": "live subscriptions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L682"
+      "source_location": "L684"
     },
     {
       "_origin": "ast",
@@ -399521,7 +399358,7 @@
       "node_kind": "heading",
       "norm_label": "logs and alerts",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1137"
+      "source_location": "L1139"
     },
     {
       "_origin": "ast",
@@ -399532,7 +399369,7 @@
       "node_kind": "heading",
       "norm_label": "native polls, predictions, and rewards",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L515"
+      "source_location": "L517"
     },
     {
       "_origin": "ast",
@@ -399543,7 +399380,7 @@
       "node_kind": "heading",
       "norm_label": "overlay chat",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L541"
+      "source_location": "L543"
     },
     {
       "_origin": "ast",
@@ -399554,7 +399391,7 @@
       "node_kind": "heading",
       "norm_label": "overlay key",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1169"
+      "source_location": "L1171"
     },
     {
       "_origin": "ast",
@@ -399565,7 +399402,7 @@
       "node_kind": "heading",
       "norm_label": "permissions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L641"
+      "source_location": "L643"
     },
     {
       "_origin": "ast",
@@ -399576,7 +399413,7 @@
       "node_kind": "heading",
       "norm_label": "provider subscriptions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1012"
+      "source_location": "L1014"
     },
     {
       "_origin": "ast",
@@ -399587,7 +399424,7 @@
       "node_kind": "heading",
       "norm_label": "refresh",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L975"
+      "source_location": "L977"
     },
     {
       "_origin": "ast",
@@ -399598,7 +399435,7 @@
       "node_kind": "heading",
       "norm_label": "refused webhooks",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1089"
+      "source_location": "L1091"
     },
     {
       "_origin": "ast",
@@ -399609,7 +399446,7 @@
       "node_kind": "heading",
       "norm_label": "research for instagram, facebook live, and tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1390"
+      "source_location": "L1392"
     },
     {
       "_origin": "ast",
@@ -399620,7 +399457,7 @@
       "node_kind": "heading",
       "norm_label": "residual risks",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1333"
+      "source_location": "L1335"
     },
     {
       "_origin": "ast",
@@ -399631,7 +399468,7 @@
       "node_kind": "heading",
       "norm_label": "rollback",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1275"
+      "source_location": "L1277"
     },
     {
       "_origin": "ast",
@@ -399642,7 +399479,7 @@
       "node_kind": "heading",
       "norm_label": "rules for consumers",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L530"
+      "source_location": "L532"
     },
     {
       "_origin": "ast",
@@ -399653,7 +399490,7 @@
       "node_kind": "heading",
       "norm_label": "runbook",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1212"
+      "source_location": "L1214"
     },
     {
       "_origin": "ast",
@@ -399664,7 +399501,7 @@
       "node_kind": "heading",
       "norm_label": "scheduled streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L702"
+      "source_location": "L704"
     },
     {
       "_origin": "ast",
@@ -399675,7 +399512,7 @@
       "node_kind": "heading",
       "norm_label": "setup",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1184"
+      "source_location": "L1186"
     },
     {
       "_origin": "ast",
@@ -399686,7 +399523,7 @@
       "node_kind": "heading",
       "norm_label": "stored youtube data",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1351"
+      "source_location": "L1353"
     },
     {
       "_origin": "ast",
@@ -399697,7 +399534,7 @@
       "node_kind": "heading",
       "norm_label": "subscription repair",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1034"
+      "source_location": "L1036"
     },
     {
       "_origin": "ast",
@@ -399708,7 +399545,7 @@
       "node_kind": "heading",
       "norm_label": "support events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L110"
+      "source_location": "L112"
     },
     {
       "_origin": "ast",
@@ -399719,7 +399556,7 @@
       "node_kind": "heading",
       "norm_label": "support events of each provider",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L401"
+      "source_location": "L403"
     },
     {
       "_origin": "ast",
@@ -399730,7 +399567,7 @@
       "node_kind": "heading",
       "norm_label": "threat model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1286"
+      "source_location": "L1288"
     },
     {
       "_origin": "ast",
@@ -399741,7 +399578,7 @@
       "node_kind": "heading",
       "norm_label": "threats and mitigations",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1304"
+      "source_location": "L1306"
     },
     {
       "_origin": "ast",
@@ -399752,7 +399589,7 @@
       "node_kind": "heading",
       "norm_label": "tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1478"
+      "source_location": "L1480"
     },
     {
       "_origin": "ast",
@@ -399763,7 +399600,7 @@
       "node_kind": "heading",
       "norm_label": "token encryption and rotation",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L932"
+      "source_location": "L934"
     },
     {
       "_origin": "ast",
@@ -399774,7 +399611,7 @@
       "node_kind": "heading",
       "norm_label": "topic credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L332"
+      "source_location": "L334"
     },
     {
       "_origin": "ast",
@@ -399785,7 +399622,7 @@
       "node_kind": "heading",
       "norm_label": "turn the feature off",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1237"
+      "source_location": "L1239"
     },
     {
       "_origin": "ast",
@@ -399796,7 +399633,7 @@
       "node_kind": "heading",
       "norm_label": "votes for the goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L377"
+      "source_location": "L379"
     },
     {
       "_origin": "ast",
@@ -399807,7 +399644,7 @@
       "node_kind": "heading",
       "norm_label": "youtube quota",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L876"
+      "source_location": "L878"
     },
     {
       "_origin": "ast",

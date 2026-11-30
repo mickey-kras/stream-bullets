@@ -238,8 +238,6 @@
   "channels.readsSupport.kick": "For alerts and goals: follows, subscriptions, gifted subscriptions and KICKs.",
   "channels.readsSupport.twitch": "For alerts and goals: follows, subscriptions, gifted subscriptions, Bits and raids. Twitch asks for permission to read your followers, your subscribers and Bits.",
   "channels.readsSupport.youtube": "For alerts and goals: Super Chats, Super Stickers, memberships and gifted memberships.",
-  "channels.reauth.connect": "To connect {platform}, first confirm that it is you. Sign in to StreamBullets again with {provider}. The {platform} connection then continues by itself.",
-  "channels.reauth.disconnect": "To disconnect {platform}, first confirm that it is you. Sign in to StreamBullets again with {provider}. Then disconnect {platform} here.",
   "channels.reconnect": "Reconnect {platform}",
   "channels.reconnectShort": "Reconnect",
   "channels.refreshFailed": "Status could not be refreshed. Next try in a moment.",
