@@ -108,13 +108,20 @@ describe("live chat log", (): void => {
     expect(state.rows[0]).toMatchObject({
       id: "twitch:m2",
       platform: "twitch",
+      messageId: "m2",
       userId: "u2",
+      own: false,
       name: "Viewer 2",
       receivedAt: T0 + 2000,
       removed: false,
       command: false,
       truncated: false,
     });
+  });
+
+  it("marks a message of the streamer, which the owner cannot moderate", (): void => {
+    const state: LiveChatState = run([event(chat(1)), event(chat(2, { user: { id: "c1", displayName: "Host" } }))]);
+    expect(chatRows(state).map((row: LiveChatRow) => row.own)).toEqual([false, true]);
   });
 
   it("uses the login for a viewer without a display name, and keeps two badges", (): void => {

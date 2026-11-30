@@ -74,6 +74,8 @@ export interface FakeProviders {
   chatPostStatus: number;
   /** Twitch answers a post with `is_sent: false` (a dropped message). */
   chatPostDropped: boolean;
+  /** The status of each moderation call (a delete, a timeout or a ban), when set. Else the platform takes it. */
+  moderationStatus: number | null;
 }
 
 export const TWITCH_SCOPES = [
@@ -172,6 +174,7 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
     upcoming: [],
     chatPostStatus: 200,
     chatPostDropped: false,
+    moderationStatus: null,
   };
   let subscription = 0;
   let page = 0;
@@ -364,6 +367,19 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
     }
     if (path === "www.googleapis.com/youtube/v3/liveBroadcasts")
       return json({ items: fake.liveChatId ? [{ snippet: { liveChatId: fake.liveChatId } }] : [] });
+    const moderation: boolean =
+      (request.method === "DELETE" &&
+        (path === "api.twitch.tv/helix/moderation/chat" ||
+          path.startsWith("api.kick.com/public/v1/chat/") ||
+          path === "www.googleapis.com/youtube/v3/liveChat/messages")) ||
+      (request.method === "POST" &&
+        (path === "api.twitch.tv/helix/moderation/bans" ||
+          path === "api.kick.com/public/v1/moderation/bans" ||
+          path === "www.googleapis.com/youtube/v3/liveChat/bans"));
+    if (moderation) {
+      if (fake.moderationStatus !== null) return json({ message: "refused" }, fake.moderationStatus);
+      return request.method === "DELETE" ? new Response(null, { status: 204 }) : json({ data: [{}] });
+    }
     if (
       request.method === "POST" &&
       (path === "api.twitch.tv/helix/chat/messages" ||

@@ -40,6 +40,9 @@ A streamer must know what each control does when they look at it. Do not make th
 - The poll actions (reveal the results, close the voting, take the poll off air) fill one row in three equal columns.
 - The three buttons that feature a topic and the button that puts the message on stream have one width.
 - Activity has the buttons to test an alert and to mute the alerts in its title row.
+- With moderation on for a platform, each viewer message of that platform in the chat has a small `admin` (shield) button after its text.
+  The button opens a bar under the message: **Delete message**, a list of timeout lengths with **Time out**, **Ban**, and **Close**.
+  **Ban** asks one time in the bar. A refusal shows its reason in the bar. The dock has the same chat and the same bar.
 - The alert on stream shows in a box with a gold border and a Skip button. A row has a Replay button while the server keeps its event.
 - Skip and Replay have the same width and the same left and right edges.
 - In an activity row, the title is beside the button. The details line is below them and uses the full width of the row.
@@ -81,7 +84,8 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
 - A card without a connection has the platform pill and the **Connect** button on one line.
 - Alerts and goals read the support events from each connected channel. There is no switch.
   Twitch asks for three more permissions at the connection. A Twitch channel from before this change must connect again one time.
-- The **Chatbot** panel is below the cards. It has a switch to post in chat for each connected platform, and a switch and a wait in seconds for each command (`!topic`, `!poll`, `!schedule`).
+- The **Chatbot** panel is below the cards. For each connected platform, it has a switch to post in chat and a switch to moderate in Live.
+  Each command (`!topic`, `!poll`, `!schedule`) has a switch and a wait in seconds.
   A platform that needs a new permission shows a short line and a **Reconnect** button. A closed `details` element explains the chatbot.
 - Below the built-in commands, **Custom commands** and **Timers** are lists. Each list shows its count, for example "3 of 20".
   - A row has a switch with the command or the timer number, and a **Delete** button that asks one time.

@@ -5,11 +5,16 @@ import { describe, expect, it } from "vitest";
 import { resultMessage } from "../app/components/channels/channel-panel";
 import { ChannelsStep } from "../app/components/channels/channels-step";
 import type { ChannelView } from "../app/lib/channel-health";
-import { DEFAULT_CHAT_BOT, type ChatBotSettings, type PostingState } from "../app/lib/chat-bot";
+import { DEFAULT_CHAT_BOT, type ChatBotSettings, type ModerationState, type PostingState } from "../app/lib/chat-bot";
 
 /** The chatbot panel below the channel cards (docs/chat-bot.md). */
 
-function channel(platform: ChannelView["platform"], posting: PostingState, connected = true): ChannelView {
+function channel(
+  platform: ChannelView["platform"],
+  posting: PostingState,
+  connected = true,
+  moderation: ModerationState = "off",
+): ChannelView {
   return {
     platform,
     available: true,
@@ -18,6 +23,7 @@ function channel(platform: ChannelView["platform"], posting: PostingState, conne
       : null,
     support: true,
     posting,
+    moderation,
   };
 }
 
@@ -50,9 +56,35 @@ describe("the chatbot panel", (): void => {
     expect(markup).toContain("Post in Twitch chat");
     expect(markup).toContain("Post in Kick chat");
     expect(markup).not.toContain("Post in YouTube chat");
-    expect(markup.match(/<input type="checkbox" role="switch"[^>]*aria-checked="(true|false)"/g)).toHaveLength(5);
+    // Moderation in Live chat has its own switch for each connected platform.
+    expect(markup).toContain("Moderate Twitch chat in Live");
+    expect(markup).toContain("Moderate Kick chat in Live");
+    expect(markup).not.toContain("Moderate YouTube chat in Live");
+    expect(markup.match(/<input type="checkbox" role="switch"[^>]*aria-checked="(true|false)"/g)).toHaveLength(7);
     expect(markup).not.toMatch(/data-chat-bot-platform="[a-z]+"><label class="choice"><input[^>]*checked=""/);
     expect(markup).toMatch(/data-chat-bot-platform="twitch"><label class="choice"><input[^>]*aria-checked="false"/);
+  });
+
+  it("asks one reconnect for moderation, for posting and moderation, and says when YouTube moderation stopped", (): void => {
+    const on: ChatBotSettings = {
+      ...DEFAULT_CHAT_BOT,
+      platforms: { twitch: true, youtube: false, kick: false },
+      moderation: { twitch: true, youtube: true, kick: true },
+    };
+    const markup: string = panel(
+      [
+        channel("twitch", "reconnect", true, "reconnect"),
+        channel("youtube", "off", true, "paused"),
+        channel("kick", "off", true, "reconnect"),
+      ],
+      on,
+    );
+    expect(markup).toContain("Reconnect Twitch one time to allow posting and moderation.");
+    expect(markup).toContain("Reconnect Kick one time to allow moderation.");
+    expect(markup).not.toContain("Reconnect Twitch one time to allow posting.");
+    expect(markup.match(/Reconnect (Twitch|Kick)<\/button>/g)).toHaveLength(2);
+    expect(markup).toContain("YouTube moderation stopped for today");
+    expect(markup).toContain('aria-checked="true" checked=""/><span>Moderate Kick chat in Live');
   });
 
   it("asks for a reconnect, and says when YouTube posting stopped for the day", (): void => {

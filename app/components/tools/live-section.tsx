@@ -1,6 +1,12 @@
 import { useRef, type ReactNode } from "react";
 import { t, type MessageId } from "../../i18n";
-import { channelHealth, deliversChat, type ChannelHealth, type ChannelView } from "../../lib/channel-health";
+import {
+  channelHealth,
+  deliversChat,
+  moderatedPlatforms,
+  type ChannelHealth,
+  type ChannelView,
+} from "../../lib/channel-health";
 import {
   CELL_PX,
   forOutput,
@@ -246,6 +252,7 @@ export function LiveSection({
           <LiveChat
             feed={feed}
             delivers={deliversChat(channels)}
+            moderated={moderatedPlatforms(channels)}
             hideCommands={state.layers.chat.hideCommands}
             full={chatFull}
             onFull={onChatFull}

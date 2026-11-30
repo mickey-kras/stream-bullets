@@ -36,7 +36,14 @@ function channel(
     updatedAt: 1,
   };
   // Each connection reads support events, as after a connect of today.
-  return { platform, available, connection: status ? connection : null, support: status !== null, posting: "off" };
+  return {
+    platform,
+    available,
+    connection: status ? connection : null,
+    support: status !== null,
+    posting: "off",
+    moderation: "off",
+  };
 }
 
 /** A connection from before the support events: it has no permission for them. */

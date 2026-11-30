@@ -134,7 +134,9 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
         <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Each platform’s own terms also apply to
         the channel. A streamer can turn on the chatbot for a connected channel. It then posts answers to chat commands,
         and the replies and timer messages that the streamer writes, in that chat as the streamer’s own account. The
-        streamer is responsible for these posts as for their own messages, and can turn the chatbot off at any time.
+        streamer is responsible for these posts as for their own messages, and can turn the chatbot off at any time. A
+        streamer can also turn on moderation in Live chat. A delete, a timeout or a ban then acts as the streamer’s own
+        account on the platform, and the streamer is responsible for it as for their own moderation.
       </p>
     ),
   },
