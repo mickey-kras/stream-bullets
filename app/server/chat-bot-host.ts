@@ -189,10 +189,18 @@ export class ChatBotHost {
     return this.config === null || now - this.config.at >= CONFIG_TTL_MS;
   }
 
+  /**
+   * Keeps the object alive until the work ends. A failure of the work (for example a database read that failed) is
+   * logged with a fixed code and the name of the error, never with a message, a user ID, or a token.
+   */
   private track(task: Promise<void>): void {
-    const tracked: Promise<void> = task.finally((): void => {
-      this.work.delete(tracked);
-    });
+    const tracked: Promise<void> = task
+      .catch((error: unknown): void => {
+        console.warn("chat_bot_task_failed", { cause: errorName(error) });
+      })
+      .finally((): void => {
+        this.work.delete(tracked);
+      });
     this.work.add(tracked);
     this.deps.waitUntil(tracked);
   }
@@ -388,10 +396,16 @@ export class ChatBotHost {
   // Timers ----------------------------------------------------------------------------------------------------------
 
   /** Runs the timers once. A second call during a run waits for that run. */
+  /** One run of the timers at a time. A run that failed plans nothing: the next message or alarm runs them again. */
   private runTimers(): Promise<void> {
-    this.running ??= this.timerRun(Date.now()).finally((): void => {
-      this.running = null;
-    });
+    this.running ??= this.timerRun(Date.now())
+      .catch((error: unknown): void => {
+        this.nextDueAt = null;
+        console.warn("chat_bot_timers_failed", { cause: errorName(error) });
+      })
+      .finally((): void => {
+        this.running = null;
+      });
     return this.running;
   }
 
