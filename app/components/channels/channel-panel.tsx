@@ -398,12 +398,12 @@ export function ChannelPanel({
     const intent: ChannelIntent | null = takeIntent(owner);
     const channel = intent && channels.find((item: ChannelView): boolean => item.platform === intent.platform);
     if (!intent || !channel?.available || initialResult) return;
-    // After the effect: the connect sets the busy state.
+    // After the effect: the connect sets the busy state, the disconnect opens its confirmation.
     if (intent.action === "connect") {
       const reconnect: boolean = channel.connection !== null;
       queueMicrotask((): void => detached(connect(intent.platform, reconnect, true)));
     } else if (channel.connection) {
-      setConfirming(intent.platform);
+      queueMicrotask((): void => setConfirming(intent.platform));
     }
   });
 
