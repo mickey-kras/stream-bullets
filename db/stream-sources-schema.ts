@@ -22,6 +22,8 @@ export const streamEventSources = sqliteTable(
     category: text("category"),
     imageUrl: text("image_url"),
     readAt: integer("read_at").notNull(),
+    // An unlisted YouTube broadcast. Its title stays out of AI translation (app/server/page-translation.server.ts).
+    unlisted: integer("unlisted", { mode: "boolean" }).notNull().default(false),
   },
   (table) => [
     primaryKey({ columns: [table.streamerId, table.platform, table.externalId] }),

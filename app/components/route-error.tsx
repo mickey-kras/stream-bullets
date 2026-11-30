@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link, isRouteErrorResponse, useRouteError } from "react-router";
 import { t } from "../i18n";
 import { paths } from "../lib/shell";
+import { isStaleChunkError, reloadForNewBuild } from "../lib/stale-build";
 import { StreamerSearch } from "./shell/directory-search";
 import { SiteHeader } from "./shell/site-header";
 import { Icon } from "./ui/icon";
@@ -11,6 +12,10 @@ export function RouteErrorBoundary(): ReactNode {
   const missing: boolean = isRouteErrorResponse(error) && error.status === 404;
   const data: unknown = isRouteErrorResponse(error) && error.status >= 500 ? error.data : null;
   const requestId: unknown = data && typeof data === "object" && "requestId" in data ? data.requestId : null;
+  // A tab from before a deploy could not load a code file: load the new build once instead of showing this page.
+  useEffect((): void => {
+    if (isStaleChunkError(error)) reloadForNewBuild();
+  }, [error]);
   return (
     <>
       <SiteHeader />

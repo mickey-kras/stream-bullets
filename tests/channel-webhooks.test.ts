@@ -753,7 +753,7 @@ describe("webhook repair signals", (): void => {
     expect(await twitchRow()).toEqual({ status: "needs_reauth", status_code: "authorization_revoked" });
   });
 
-  it("counts signature refusals for the platform and signed payload refusals for their channel", async (): Promise<void> => {
+  it("counts only signed payload refusals, for their channel", async (): Promise<void> => {
     await env.DB.prepare("DELETE FROM app_rate_limits").run();
     const rows = async (): Promise<unknown[]> =>
       (await env.DB.prepare("SELECT key, count FROM app_rate_limits WHERE key LIKE 'webhook-%' ORDER BY key").all()).results;
@@ -770,30 +770,24 @@ describe("webhook repair signals", (): void => {
     await hook(await twitchRequest(body, { timestamp: new Date(Date.now() - MAX_WEBHOOK_AGE_MS - 1000).toISOString() }));
     await hook(await twitchRequest(JSON.stringify({ padding: "x".repeat(70_000) })));
     expect(await rows()).toEqual([]);
-    // A forged delivery that names channel 111 counts for the platform only, once a minute.
+    // A forged delivery that names channel 111 is not counted: anyone can send one.
     await hook(await twitchRequest(body, { signature: "sha256=00" }));
     await hook(await twitchRequest(body, { signature: "sha256=00" }));
-    expect(await rows()).toEqual([{ key: "webhook-rejected:twitch", count: 1 }]);
-    // Twitch signed these, so the channel in the body is trusted for the count.
+    expect(await rows()).toEqual([]);
+    // Twitch signed these, so the channel in the body is trusted for the count, once a minute.
     const unknownShape = JSON.stringify({ subscription: { condition: { broadcaster_user_id: "111" } } });
     await hook(await twitchRequest(unknownShape));
     await hook(await twitchRequest(body, { id: "bad id!" }));
-    expect(await rows()).toEqual([
-      { key: "webhook-rejected:twitch", count: 1 },
-      { key: "webhook-rejected:twitch:111", count: 1 },
-    ]);
-    // An accepted delivery is recorded for the platform; later refusals in the same run add to the count.
+    expect(await rows()).toEqual([{ key: "webhook-rejected:twitch:111", count: 1 }]);
+    // An accepted delivery writes no row; later signed refusals add to the count, others never count.
     await hook(await twitchRequest(body));
     const later = Date.now() + 61_000;
+    await recordRejectedWebhook(env, "twitch", new WebhookRejected(400, "x", "payload", false, "111"), later);
     await recordRejectedWebhook(env, "twitch", new WebhookRejected(403, "x", "signature", true), later);
     await recordRejectedWebhook(env, "kick", new HttpError(503, "Kick is unavailable."), later);
-    expect(await rows()).toEqual([
-      { key: "webhook-accepted:twitch", count: 1 },
-      { key: "webhook-rejected:twitch", count: 2 },
-      { key: "webhook-rejected:twitch:111", count: 1 },
-    ]);
+    expect(await rows()).toEqual([{ key: "webhook-rejected:twitch:111", count: 2 }]);
     // After a gap longer than the watchdog window, the count starts again.
-    await recordRejectedWebhook(env, "twitch", new WebhookRejected(403, "x", "signature", true), later + 11 * 60_000);
-    expect(await rows()).toContainEqual({ key: "webhook-rejected:twitch", count: 1 });
+    await recordRejectedWebhook(env, "twitch", new WebhookRejected(400, "x", "payload", false, "111"), later + 11 * 60_000);
+    expect(await rows()).toEqual([{ key: "webhook-rejected:twitch:111", count: 1 }]);
   });
 });

@@ -1,57 +1,18 @@
 import { canonicalMeta } from "../lib/seo";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link, useLoaderData, type LoaderFunctionArgs, type MetaArgs } from "react-router";
-import { clickMeasurementAllowed, CLICK_STORAGE, privacySignal } from "../lib/conversions";
 import { signupPolicy } from "../signup-policy";
-import { getLocale, t } from "../i18n";
 import { LegalDocument, type LegalSection } from "../components/common";
 import { contactEmails, legal, legalPlaceholdersRemain, type LegalDetails } from "../legal";
 import { paths } from "../lib/shell";
 import { legalLoader } from "../server/legal.server";
 
-export function loader(args: LoaderFunctionArgs): LegalDetails & { signal: boolean } {
+export function loader(args: LoaderFunctionArgs): LegalDetails {
   const details: LegalDetails = legalLoader(args);
   return {
     ...details,
     policyEffectiveDate: legalPlaceholdersRemain(details) ? details.policyEffectiveDate : signupPolicy.privacyVersion,
-    signal: privacySignal(args.request.headers),
   };
-}
-
-function subscribeToClickChoice(listener: () => void): () => void {
-  globalThis.addEventListener("storage", listener);
-  return () => globalThis.removeEventListener("storage", listener);
-}
-
-function ClickSettings({ signal }: Readonly<{ signal: boolean }>): ReactNode {
-  const enabled = useSyncExternalStore(subscribeToClickChoice, clickMeasurementAllowed, () => false);
-  const [error, setError] = useState<string>("");
-  function save(allow: boolean): void {
-    try {
-      if (allow) localStorage.setItem(CLICK_STORAGE, String(Date.now() + 180 * 86_400_000));
-      else localStorage.removeItem(CLICK_STORAGE);
-      // Native storage events notify other tabs. Notify this document too.
-      globalThis.dispatchEvent(new Event("storage"));
-      setError("");
-    } catch {
-      setError(t("legal.clicks.error"));
-    }
-  }
-  return (
-    <div lang={getLocale()}>
-      <p>{t("legal.clicks.purpose")}</p>
-      <output>{t(enabled && !signal ? "legal.clicks.on" : "legal.clicks.off")}</output>
-      {signal && <p>{t("legal.clicks.signal")}</p>}
-      <button type="button" onClick={() => save(true)} disabled={signal}>
-        {t("legal.clicks.allow")}
-      </button>{" "}
-      <button type="button" onClick={() => save(false)}>
-        {t("legal.clicks.disable")}
-      </button>
-      {error && <p role="alert">{error}</p>}
-      <noscript lang="en">Optional statistics are off while JavaScript is disabled.</noscript>
-    </div>
-  );
 }
 
 export function meta({ matches }: MetaArgs) {
@@ -168,6 +129,12 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           topic on stream, for 3 days.
         </p>
         <p>
+          If the streamer’s stream goal counts chatters or votes, we keep a keyed one-way hash for each viewer or vote
+          it counted, so each counts one time. A hash has no platform user ID or account ID, and the key changes with
+          each new count. We delete the hashes when the streamer starts a new count, and 30 days after the goal last
+          counted someone new. The goal keeps only its total.
+        </p>
+        <p>
           The streamer’s schedule shows the scheduled streams of a connected Twitch or YouTube channel: for each stream
           its title, start, end and link. We read public and unlisted YouTube broadcasts, not private ones. We read them
           again when the streamer opens the schedule, and about every 6 hours. A scheduled stream that a platform no
@@ -261,12 +228,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           </li>
         </ul>
         <p>
-          If you enable optional homepage statistics, we count the homepage buttons you use. Separately, the database
-          counts completed sign-ins, streamer applications, and first votes and topic submissions. We keep daily totals
-          for 90 days. These totals contain no account identifiers, IP addresses, page URLs, or user content. Random
-          click receipts become eligible for hourly cleanup after one day. Two flags on your account prevent repeated
-          first-vote and first-topic counts; they are included in your data export and removed with your account. We do
-          not use advertising trackers or build advertising profiles.
+          The database counts completed sign-ins, streamer applications, and first votes and topic submissions. We keep
+          daily totals for 90 days. These totals contain no account identifiers, IP addresses, page URLs, or user
+          content. Two flags on your account prevent repeated first-vote and first-topic counts; they are included in
+          your data export and removed with your account. We do not count clicks, and we do not use advertising trackers
+          or build advertising profiles.
         </p>
       </>
     ),
@@ -323,8 +289,7 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         </div>
         <p>
           Where we rely on legitimate interests, we have weighed them against your rights. You can object at any time
-          (see <a href="#your-rights">Your rights</a>). We use consent for optional homepage click statistics. You can
-          withdraw it at any time in <a href="#cookies">Cookies and local storage</a>.
+          (see <a href="#your-rights">Your rights</a>).
         </p>
       </>
     ),
@@ -355,7 +320,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             database (D1), image storage (R2), live updates (Durable Objects), and the network that protects the site.
             Cloudflare Workers AI processes text to translate comments, topics, polls, page descriptions, community
             cards and stream listings. Translation can start automatically after publication, in a scheduled job, or
-            when a reader requests it. We store translations with the corresponding content.
+            when a reader requests it. We store translations with the corresponding content. The titles of unlisted
+            YouTube broadcasts are not sent for translation.
           </li>
           <li>
             <strong>Google</strong>, <strong>Twitch</strong>, <strong>TikTok</strong> and <strong>Instagram</strong>{" "}
@@ -579,21 +545,10 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
     body: (
       <>
         <p>
-          Sign-in and security use first-party cookies. Language and display cookies remember settings you choose.
-          Optional homepage click statistics are off until you turn them on in this browser. You can use every feature
-          with them off. We do not use advertising cookies.
+          Sign-in and security use first-party cookies. Language and display cookies remember settings you choose. We do
+          not use analytics or advertising cookies. Third-party sign-in providers apply their own policies when you
+          visit them.
         </p>
-        <h3>Optional homepage statistics</h3>
-        <p>
-          If you allow this, a homepage click sends its button label and a random receipt to StreamBullets without
-          cookies or a referrer. Turning it off stops future reports. Aggregated counts already collected remain until
-          they expire. Server counts of completed actions and security logs operate separately.
-        </p>
-        <p>
-          We treat Global Privacy Control and Do Not Track as a request to turn off optional click measurement.
-          Third-party sign-in providers apply their own policies when you visit them.
-        </p>
-        <ClickSettings signal={legal.signal} />
         <div className="legal-table">
           <table>
             <thead>
@@ -650,9 +605,7 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         <p>
           On local HTTP development servers the cookie names have no <code>__Host-</code> or <code>__Secure-</code>{" "}
           prefix. On phones that ask for motion access, the home page stores <code>stream-bullets:tilt-declined</code>{" "}
-          in local storage if you refuse, so it does not ask again. It remains until you clear site data. If you allow
-          optional homepage statistics, local storage holds the expiry under <code>{CLICK_STORAGE}</code>. Permission
-          expires after 180 days. Turning it off removes the choice immediately.
+          in local storage if you refuse, so it does not ask again. It remains until you clear site data.
         </p>
         <p>
           Session storage keeps the last streamer page for the back link (<code>sb.lastContent</code>), scroll
@@ -712,10 +665,9 @@ export default function Privacy(): ReactNode {
       title="Privacy Policy"
       summary={
         <p>
-          StreamBullets uses your profile for sign-in and connected channels for live chat and schedules. Optional
-          homepage click statistics are off by default. Read about cookies or change your choice in{" "}
-          <a href="#cookies">Cookies and local storage</a>. You can export or delete your account under Your data. We do
-          not sell your personal data.
+          StreamBullets uses your profile for sign-in and connected channels for live chat and schedules. We do not
+          count your clicks. Read about cookies in <a href="#cookies">Cookies and local storage</a>. You can export or
+          delete your account under Your data. We do not sell your personal data.
         </p>
       }
       legal={legal}
