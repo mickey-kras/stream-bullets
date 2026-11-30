@@ -6,7 +6,8 @@ const RELOAD_AFTER = 6;
 
 // The messages of a `fetch` that failed before an answer, or of a body that broke off: Chromium, Firefox, Safari.
 // `ERR_NETWORK_CHANGED` after the computer sleeps or changes Wi-Fi is one of them.
-const NETWORK_FAILURE = /^(?:Failed to fetch|NetworkError when attempting to fetch resource|Load failed|network error|Error in input stream)/;
+const NETWORK_FAILURE =
+  /^(?:Failed to fetch|NetworkError when attempting to fetch resource|Load failed|network error|Error in input stream)/;
 
 /**
  * The browser could not reach the server: the error, or an error that it wraps. React Router throws the `TypeError`

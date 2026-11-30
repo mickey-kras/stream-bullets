@@ -256873,7 +256873,7 @@
       "relation": "contains",
       "source": "app_components_use_load_retry",
       "source_file": "app/components/use-load-retry.ts",
-      "source_location": "L15",
+      "source_location": "L16",
       "target": "app_components_use_load_retry_isnetworkerror",
       "weight": 1.0
     },
@@ -256884,7 +256884,7 @@
       "relation": "contains",
       "source": "app_components_use_load_retry",
       "source_file": "app/components/use-load-retry.ts",
-      "source_location": "L28",
+      "source_location": "L29",
       "target": "app_components_use_load_retry_useloadretry",
       "weight": 1.0
     },
@@ -256895,7 +256895,7 @@
       "relation": "contains",
       "source": "app_components_use_load_retry_useloadretry",
       "source_file": "app/components/use-load-retry.ts",
-      "source_location": "L43",
+      "source_location": "L44",
       "target": "app_components_use_load_retry_useloadretry_finishattempt",
       "weight": 1.0
     },
@@ -316137,7 +316137,7 @@
       "relation": "indirect_call",
       "source": "app_components_use_load_retry_useloadretry",
       "source_file": "app/components/use-load-retry.ts",
-      "source_location": "L48",
+      "source_location": "L49",
       "target": "app_components_use_load_retry_useloadretry_finishattempt",
       "weight": 1.0
     },
@@ -347011,7 +347011,7 @@
       "label": "isNetworkError()",
       "norm_label": "isnetworkerror()",
       "source_file": "app/components/use-load-retry.ts",
-      "source_location": "L15"
+      "source_location": "L16"
     },
     {
       "_callable": true,
@@ -347022,7 +347022,7 @@
       "label": "useLoadRetry()",
       "norm_label": "useloadretry()",
       "source_file": "app/components/use-load-retry.ts",
-      "source_location": "L28"
+      "source_location": "L29"
     },
     {
       "_callable": true,
@@ -347033,7 +347033,7 @@
       "label": "finishAttempt()",
       "norm_label": "finishattempt()",
       "source_file": "app/components/use-load-retry.ts",
-      "source_location": "L43"
+      "source_location": "L44"
     },
     {
       "_callable": true,
