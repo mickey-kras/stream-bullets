@@ -18897,7 +18897,7 @@
       "relation": "calls",
       "source": "app_components_route_error_routeerrorboundary",
       "source_file": "app/components/route-error.tsx",
-      "source_location": "L17",
+      "source_location": "L18",
       "target": "app_lib_stale_build_isstalechunkerror",
       "weight": 1.0
     },
@@ -18909,7 +18909,7 @@
       "relation": "calls",
       "source": "app_components_route_error_routeerrorboundary",
       "source_file": "app/components/route-error.tsx",
-      "source_location": "L17",
+      "source_location": "L18",
       "target": "app_lib_stale_build_reloadfornewbuild",
       "weight": 1.0
     },
@@ -18921,8 +18921,8 @@
       "relation": "calls",
       "source": "app_components_route_error_routeerrorboundary",
       "source_file": "app/components/route-error.tsx",
-      "source_location": "L21",
-      "target": "app_components_shell_site_header_siteheader",
+      "source_location": "L22",
+      "target": "app_components_use_load_retry_isnetworkerror",
       "weight": 1.0
     },
     {
@@ -18933,8 +18933,8 @@
       "relation": "calls",
       "source": "app_components_route_error_routeerrorboundary",
       "source_file": "app/components/route-error.tsx",
-      "source_location": "L24",
-      "target": "app_components_ui_icon_icon",
+      "source_location": "L22",
+      "target": "app_components_use_load_retry_useloadretry",
       "weight": 1.0
     },
     {
@@ -18946,6 +18946,30 @@
       "source": "app_components_route_error_routeerrorboundary",
       "source_file": "app/components/route-error.tsx",
       "source_location": "L25",
+      "target": "app_components_shell_site_header_siteheader",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_route_error_routeerrorboundary",
+      "source_file": "app/components/route-error.tsx",
+      "source_location": "L28",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_route_error_routeerrorboundary",
+      "source_file": "app/components/route-error.tsx",
+      "source_location": "L29",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -18957,7 +18981,7 @@
       "relation": "calls",
       "source": "app_components_route_error_routeerrorboundary",
       "source_file": "app/components/route-error.tsx",
-      "source_location": "L30",
+      "source_location": "L34",
       "target": "app_components_shell_directory_search_streamersearch",
       "weight": 1.0
     },
@@ -43149,7 +43173,7 @@
       "relation": "calls",
       "source": "app_root_app",
       "source_file": "app/root.tsx",
-      "source_location": "L124",
+      "source_location": "L129",
       "target": "app_components_ui_toast_toastprovider",
       "weight": 1.0
     },
@@ -43161,7 +43185,7 @@
       "relation": "calls",
       "source": "app_root_app",
       "source_file": "app/root.tsx",
-      "source_location": "L130",
+      "source_location": "L135",
       "target": "app_root_skiplink",
       "weight": 1.0
     },
@@ -43173,7 +43197,7 @@
       "relation": "calls",
       "source": "app_root_app",
       "source_file": "app/root.tsx",
-      "source_location": "L132",
+      "source_location": "L137",
       "target": "app_components_shell_footer_sitefooter",
       "weight": 1.0
     },
@@ -43185,7 +43209,7 @@
       "relation": "calls",
       "source": "app_root_app",
       "source_file": "app/root.tsx",
-      "source_location": "L133",
+      "source_location": "L138",
       "target": "app_components_account_account_dialogs_accountdialogs",
       "weight": 1.0
     },
@@ -43197,7 +43221,7 @@
       "relation": "calls",
       "source": "app_root_app",
       "source_file": "app/root.tsx",
-      "source_location": "L134",
+      "source_location": "L139",
       "target": "app_components_a11y_announcer_announcer",
       "weight": 1.0
     },
@@ -43209,7 +43233,7 @@
       "relation": "calls",
       "source": "app_root_errorboundary",
       "source_file": "app/root.tsx",
-      "source_location": "L141",
+      "source_location": "L146",
       "target": "app_components_ui_toast_toastprovider",
       "weight": 1.0
     },
@@ -43221,7 +43245,7 @@
       "relation": "calls",
       "source": "app_root_errorboundary",
       "source_file": "app/root.tsx",
-      "source_location": "L142",
+      "source_location": "L147",
       "target": "app_root_skiplink",
       "weight": 1.0
     },
@@ -43233,7 +43257,7 @@
       "relation": "calls",
       "source": "app_root_errorboundary",
       "source_file": "app/root.tsx",
-      "source_location": "L143",
+      "source_location": "L148",
       "target": "app_components_route_error_routeerrorboundary",
       "weight": 1.0
     },
@@ -43245,7 +43269,7 @@
       "relation": "calls",
       "source": "app_root_errorboundary",
       "source_file": "app/root.tsx",
-      "source_location": "L144",
+      "source_location": "L149",
       "target": "app_components_shell_footer_sitefooter",
       "weight": 1.0
     },
@@ -43257,7 +43281,7 @@
       "relation": "calls",
       "source": "app_root_errorboundary",
       "source_file": "app/root.tsx",
-      "source_location": "L145",
+      "source_location": "L150",
       "target": "app_components_account_account_dialogs_accountdialogs",
       "weight": 1.0
     },
@@ -43269,7 +43293,7 @@
       "relation": "calls",
       "source": "app_root_layout",
       "source_file": "app/root.tsx",
-      "source_location": "L65",
+      "source_location": "L70",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -43281,7 +43305,7 @@
       "relation": "calls",
       "source": "app_root_layout",
       "source_file": "app/root.tsx",
-      "source_location": "L69",
+      "source_location": "L74",
       "target": "app_root_prefsscript",
       "weight": 1.0
     },
@@ -43305,7 +43329,7 @@
       "relation": "calls",
       "source": "app_root_prefsscript",
       "source_file": "app/root.tsx",
-      "source_location": "L53",
+      "source_location": "L58",
       "target": "app_lib_nonce_usenonce",
       "weight": 1.0
     },
@@ -43317,7 +43341,7 @@
       "relation": "calls",
       "source": "app_root_skiplink",
       "source_file": "app/root.tsx",
-      "source_location": "L114",
+      "source_location": "L119",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -44469,7 +44493,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L115",
+      "source_location": "L118",
       "target": "app_components_overlay_use_overlay_state_useoverlaystate",
       "weight": 1.0
     },
@@ -44481,7 +44505,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L117",
+      "source_location": "L120",
       "target": "app_components_overlay_activity_feed_useactivityfeed",
       "weight": 1.0
     },
@@ -44493,7 +44517,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L120",
+      "source_location": "L123",
       "target": "app_components_overlay_connection_note_connectionnote",
       "weight": 1.0
     },
@@ -44505,7 +44529,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L121",
+      "source_location": "L124",
       "target": "app_components_tools_live_poll_livepoll",
       "weight": 1.0
     },
@@ -44517,7 +44541,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L122",
+      "source_location": "L125",
       "target": "app_components_tools_live_topics_livetopics",
       "weight": 1.0
     },
@@ -44529,7 +44553,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L123",
+      "source_location": "L126",
       "target": "app_components_tools_live_message_livemessage",
       "weight": 1.0
     },
@@ -44541,7 +44565,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L124",
+      "source_location": "L127",
       "target": "app_components_tools_live_chat_livechat",
       "weight": 1.0
     },
@@ -44553,7 +44577,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L129",
+      "source_location": "L132",
       "target": "app_components_tools_live_section_onairtitle",
       "weight": 1.0
     },
@@ -44565,7 +44589,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockcontrols",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L131",
+      "source_location": "L134",
       "target": "app_components_tools_live_activity_liveactivity",
       "weight": 1.0
     },
@@ -44577,7 +44601,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockpage",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L140",
+      "source_location": "L143",
       "target": "app_components_overlay_control_api_dockapi",
       "weight": 1.0
     },
@@ -44589,7 +44613,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockpage",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L146",
+      "source_location": "L149",
       "target": "app_components_live_uselivepolls",
       "weight": 1.0
     },
@@ -44601,7 +44625,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockpage",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L148",
+      "source_location": "L151",
       "target": "app_components_live_useliverevalidation",
       "weight": 1.0
     },
@@ -44613,7 +44637,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockpage",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L158",
+      "source_location": "L161",
       "target": "app_components_live_useservertime",
       "weight": 1.0
     },
@@ -44625,7 +44649,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockpage",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L160",
+      "source_location": "L163",
       "target": "app_lib_clock_serveroffset",
       "weight": 1.0
     },
@@ -44637,7 +44661,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockpage",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L162",
+      "source_location": "L165",
       "target": "app_components_use_clock_userevalidateat",
       "weight": 1.0
     },
@@ -44649,7 +44673,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockpage",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L175",
+      "source_location": "L178",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -44661,7 +44685,7 @@
       "relation": "calls",
       "source": "app_routes_dock_dockpage",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L178",
+      "source_location": "L181",
       "target": "app_routes_dock_dockcontrols",
       "weight": 1.0
     },
@@ -44673,7 +44697,19 @@
       "relation": "calls",
       "source": "app_routes_dock_errorboundary",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L85",
+      "source_location": "L86",
+      "target": "app_components_use_load_retry_useloadretry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_dock_errorboundary",
+      "source_file": "app/routes/dock.tsx",
+      "source_location": "L88",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -44685,7 +44721,7 @@
       "relation": "calls",
       "source": "app_routes_dock_loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L46",
+      "source_location": "L47",
       "target": "app_server_data_server_getstreamer",
       "weight": 1.0
     },
@@ -44697,7 +44733,7 @@
       "relation": "calls",
       "source": "app_routes_dock_loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L48",
+      "source_location": "L49",
       "target": "app_server_dock_key_server_dockkeymatches",
       "weight": 1.0
     },
@@ -44709,7 +44745,7 @@
       "relation": "calls",
       "source": "app_routes_dock_loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L50",
+      "source_location": "L51",
       "target": "app_server_overlay_server_getoverlaystate",
       "weight": 1.0
     },
@@ -44721,7 +44757,7 @@
       "relation": "calls",
       "source": "app_routes_dock_loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L55",
+      "source_location": "L56",
       "target": "app_server_overlay_server_getoverlaydata",
       "weight": 1.0
     },
@@ -44733,7 +44769,7 @@
       "relation": "calls",
       "source": "app_routes_dock_loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L56",
+      "source_location": "L57",
       "target": "app_server_data_server_getoverlaysnapshot",
       "weight": 1.0
     },
@@ -44745,7 +44781,7 @@
       "relation": "calls",
       "source": "app_routes_dock_loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L62",
+      "source_location": "L63",
       "target": "app_server_channels_server_listconnections",
       "weight": 1.0
     },
@@ -44757,7 +44793,7 @@
       "relation": "calls",
       "source": "app_routes_dock_loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_lib_channel_health_deliverschat",
       "weight": 1.0
     },
@@ -44769,7 +44805,7 @@
       "relation": "calls",
       "source": "app_routes_dock_loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L70",
+      "source_location": "L71",
       "target": "app_lib_channel_health_moderatedplatforms",
       "weight": 1.0
     },
@@ -44781,7 +44817,7 @@
       "relation": "calls",
       "source": "app_routes_dock_meta",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L39",
+      "source_location": "L40",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -45009,7 +45045,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_errorboundary",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L211",
+      "source_location": "L209",
       "target": "app_routes_overlay_expiredoverlay",
       "weight": 1.0
     },
@@ -45021,7 +45057,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_errorboundary",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L211",
+      "source_location": "L209",
       "target": "app_routes_overlay_retryingoverlay",
       "weight": 1.0
     },
@@ -45033,7 +45069,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_expiredoverlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L109",
+      "source_location": "L110",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -45045,7 +45081,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_loader",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L47",
+      "source_location": "L48",
       "target": "app_server_data_server_getstreamer",
       "weight": 1.0
     },
@@ -45057,7 +45093,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_loader",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L56",
+      "source_location": "L57",
       "target": "app_server_overlay_key_server_overlaykeyoutput",
       "weight": 1.0
     },
@@ -45069,7 +45105,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_loader",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L59",
+      "source_location": "L60",
       "target": "app_server_overlay_server_getoverlaystate",
       "weight": 1.0
     },
@@ -45081,7 +45117,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_loader",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L59",
+      "source_location": "L60",
       "target": "app_server_overlay_state_overlaypublic",
       "weight": 1.0
     },
@@ -45093,7 +45129,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_loader",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L62",
+      "source_location": "L63",
       "target": "app_lib_overlay_layers_contentsources",
       "weight": 1.0
     },
@@ -45105,32 +45141,8 @@
       "relation": "calls",
       "source": "app_routes_overlay_loader",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L62",
+      "source_location": "L63",
       "target": "app_routes_overlay_shownlayers",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_overlay_loader",
-      "source_file": "app/routes/overlay.tsx",
-      "source_location": "L66",
-      "target": "app_server_overlay_server_getoverlaydata",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_overlay_loader",
-      "source_file": "app/routes/overlay.tsx",
-      "source_location": "L66",
-      "target": "app_server_overlay_server_sourcetopics",
       "weight": 1.0
     },
     {
@@ -45142,6 +45154,30 @@
       "source": "app_routes_overlay_loader",
       "source_file": "app/routes/overlay.tsx",
       "source_location": "L67",
+      "target": "app_server_overlay_server_getoverlaydata",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_overlay_loader",
+      "source_file": "app/routes/overlay.tsx",
+      "source_location": "L67",
+      "target": "app_server_overlay_server_sourcetopics",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_overlay_loader",
+      "source_file": "app/routes/overlay.tsx",
+      "source_location": "L68",
       "target": "app_server_data_server_getoverlaysnapshot",
       "weight": 1.0
     },
@@ -45153,7 +45189,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_loader",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L71",
+      "source_location": "L72",
       "target": "app_routes_overlay_mergeoverlaypolls",
       "weight": 1.0
     },
@@ -45165,7 +45201,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L123",
+      "source_location": "L124",
       "target": "app_lib_overlay_layers_parselayerparam",
       "weight": 1.0
     },
@@ -45177,7 +45213,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L131",
+      "source_location": "L132",
       "target": "app_components_live_uselivepolls",
       "weight": 1.0
     },
@@ -45189,7 +45225,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L136",
+      "source_location": "L137",
       "target": "app_components_live_useliverevalidation",
       "weight": 1.0
     },
@@ -45201,7 +45237,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L142",
+      "source_location": "L143",
       "target": "app_routes_overlay_shownlayers",
       "weight": 1.0
     },
@@ -45213,7 +45249,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L143",
+      "source_location": "L144",
       "target": "app_components_overlay_overlay_composition_usesactivityfeed",
       "weight": 1.0
     },
@@ -45225,7 +45261,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L144",
+      "source_location": "L145",
       "target": "app_components_overlay_activity_feed_useactivityfeed",
       "weight": 1.0
     },
@@ -45237,7 +45273,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L144",
+      "source_location": "L145",
       "target": "app_components_overlay_overlay_composition_usescharacters",
       "weight": 1.0
     },
@@ -45249,7 +45285,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L146",
+      "source_location": "L147",
       "target": "app_lib_clock_serveroffset",
       "weight": 1.0
     },
@@ -45261,7 +45297,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L148",
+      "source_location": "L149",
       "target": "app_components_live_useservertime",
       "weight": 1.0
     },
@@ -45273,7 +45309,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L149",
+      "source_location": "L150",
       "target": "app_routes_overlay_mergeoverlaypolls",
       "weight": 1.0
     },
@@ -45285,7 +45321,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L151",
+      "source_location": "L152",
       "target": "app_lib_overlay_layers_onstream",
       "weight": 1.0
     },
@@ -45297,7 +45333,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L152",
+      "source_location": "L153",
       "target": "app_components_use_clock_userevalidateat",
       "weight": 1.0
     },
@@ -45309,7 +45345,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L163",
+      "source_location": "L164",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -45321,7 +45357,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L165",
+      "source_location": "L166",
       "target": "app_routes_overlay_expiredoverlay",
       "weight": 1.0
     },
@@ -45333,7 +45369,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L168",
+      "source_location": "L169",
       "target": "app_components_overlay_overlay_composition_overlaycomposition",
       "weight": 1.0
     },
@@ -45345,7 +45381,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L179",
+      "source_location": "L180",
       "target": "app_components_overlay_overlay_composition_usesdesigncanvas",
       "weight": 1.0
     },
@@ -45357,7 +45393,7 @@
       "relation": "calls",
       "source": "app_routes_overlay_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L188",
+      "source_location": "L189",
       "target": "app_components_overlay_overlay_composition_designcanvas",
       "weight": 1.0
     },
@@ -45367,10 +45403,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_routes_overlay_shownlayers",
+      "source": "app_routes_overlay_retryingoverlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L92",
-      "target": "app_lib_overlay_layers_foroutput",
+      "source_location": "L213",
+      "target": "app_components_use_load_retry_useloadretry",
       "weight": 1.0
     },
     {
@@ -45382,6 +45418,18 @@
       "source": "app_routes_overlay_shownlayers",
       "source_file": "app/routes/overlay.tsx",
       "source_location": "L93",
+      "target": "app_lib_overlay_layers_foroutput",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_overlay_shownlayers",
+      "source_file": "app/routes/overlay.tsx",
+      "source_location": "L94",
       "target": "app_lib_overlay_legacy_withpolloverride",
       "weight": 1.0
     },
@@ -80517,18 +80565,6 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1125",
-      "target": "tests_e2e_tools_live_spec_alertsstate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "tests_e2e_tools_live_spec",
-      "source_file": "tests/e2e/tools-live.spec.ts",
       "source_location": "L113",
       "target": "tests_e2e_tools_live_spec_overlay",
       "weight": 1.0
@@ -80541,7 +80577,19 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1167",
+      "source_location": "L1133",
+      "target": "tests_e2e_tools_live_spec_alertsstate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_tools_live_spec",
+      "source_file": "tests/e2e/tools-live.spec.ts",
+      "source_location": "L1175",
       "target": "tests_e2e_tools_live_spec_alertof",
       "weight": 1.0
     },
@@ -80553,7 +80601,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1202",
+      "source_location": "L1210",
       "target": "tests_e2e_tools_live_spec_outputkeyssql",
       "weight": 1.0
     },
@@ -80661,7 +80709,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L985",
+      "source_location": "L993",
       "target": "tests_e2e_tools_live_spec_support",
       "weight": 1.0
     },
@@ -86229,7 +86277,7 @@
       "relation": "calls",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L1038",
+      "source_location": "L1045",
       "target": "tests_route_ui_boundaries_test_streamermetaargs",
       "weight": 1.0
     },
@@ -86265,7 +86313,7 @@
       "relation": "calls",
       "source": "tests_route_ui_boundaries_test_streamermetaargs",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L1024",
+      "source_location": "L1031",
       "target": "tests_route_ui_boundaries_test_args",
       "weight": 1.0
     },
@@ -89121,7 +89169,7 @@
       "relation": "calls",
       "source": "tests_worker_test",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L561",
+      "source_location": "L569",
       "target": "tests_worker_test_lastforwarded",
       "weight": 1.0
     },
@@ -89133,7 +89181,7 @@
       "relation": "calls",
       "source": "tests_worker_test",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L755",
+      "source_location": "L763",
       "target": "tests_worker_test_activity",
       "weight": 1.0
     },
@@ -89145,7 +89193,7 @@
       "relation": "calls",
       "source": "tests_worker_test",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L768",
+      "source_location": "L776",
       "target": "tests_worker_test_refusedkey",
       "weight": 1.0
     },
@@ -89157,7 +89205,7 @@
       "relation": "calls",
       "source": "tests_worker_test_activity",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L741",
+      "source_location": "L749",
       "target": "tests_worker_test_fetchpath",
       "weight": 1.0
     },
@@ -89193,7 +89241,7 @@
       "relation": "calls",
       "source": "tests_worker_test_refusedkey",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L748",
+      "source_location": "L756",
       "target": "tests_helpers_room_serversocketof",
       "weight": 1.0
     },
@@ -89421,7 +89469,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L380",
+      "source_location": "L387",
       "target": "app_server_test_environment_config_validatetestenvironment",
       "weight": 1.0
     },
@@ -89433,7 +89481,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L381",
+      "source_location": "L388",
       "target": "app_server_http_server_getorigin",
       "weight": 1.0
     },
@@ -89445,7 +89493,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L382",
+      "source_location": "L389",
       "target": "worker_index_httpsredirect",
       "weight": 1.0
     },
@@ -89457,7 +89505,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L383",
+      "source_location": "L390",
       "target": "worker_index_secured",
       "weight": 1.0
     },
@@ -89469,7 +89517,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L384",
+      "source_location": "L391",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -89481,7 +89529,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L386",
+      "source_location": "L393",
       "target": "worker_index_clientkey",
       "weight": 1.0
     },
@@ -89493,7 +89541,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L393",
+      "source_location": "L400",
       "target": "worker_index_ishook",
       "weight": 1.0
     },
@@ -89505,7 +89553,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L393",
+      "source_location": "L400",
       "target": "worker_index_quotascope_24615190bf5a",
       "weight": 1.0
     },
@@ -89517,7 +89565,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L396",
+      "source_location": "L403",
       "target": "app_server_test_environment_server_requiretestaccess",
       "weight": 1.0
     },
@@ -89529,7 +89577,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L397",
+      "source_location": "L404",
       "target": "worker_index_routeresponse",
       "weight": 1.0
     },
@@ -89541,7 +89589,7 @@
       "relation": "calls",
       "source": "worker_index_fetch",
       "source_file": "worker/index.ts",
-      "source_location": "L399",
+      "source_location": "L406",
       "target": "app_server_http_server_errorresponse",
       "weight": 1.0
     },
@@ -89925,7 +89973,31 @@
       "relation": "calls",
       "source": "worker_index_routeresponse",
       "source_file": "worker/index.ts",
-      "source_location": "L316",
+      "source_location": "L314",
+      "target": "worker_index_routerresponse",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "worker_index_routerresponse",
+      "source_file": "worker/index.ts",
+      "source_location": "L321",
+      "target": "app_server_http_server_httperror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "worker_index_routerresponse",
+      "source_file": "worker/index.ts",
+      "source_location": "L324",
       "target": "worker_index_handler",
       "weight": 1.0
     },
@@ -89937,7 +90009,7 @@
       "relation": "calls",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L323",
+      "source_location": "L330",
       "target": "app_server_test_environment_config_validatetestenvironment",
       "weight": 1.0
     },
@@ -89949,7 +90021,7 @@
       "relation": "calls",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L324",
+      "source_location": "L331",
       "target": "app_server_test_environment_server_requiretestdatabase",
       "weight": 1.0
     },
@@ -89961,7 +90033,7 @@
       "relation": "calls",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L327",
+      "source_location": "L334",
       "target": "app_server_translation_jobs_server_translatepending",
       "weight": 1.0
     },
@@ -89973,7 +90045,7 @@
       "relation": "calls",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L332",
+      "source_location": "L339",
       "target": "app_server_tip_ledger_server_repairtips",
       "weight": 1.0
     },
@@ -89985,7 +90057,7 @@
       "relation": "calls",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L356",
+      "source_location": "L363",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -89997,7 +90069,7 @@
       "relation": "calls",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L362",
+      "source_location": "L369",
       "target": "worker_index_fetch",
       "weight": 1.0
     },
@@ -95377,7 +95449,7 @@
       "relation": "imports_from",
       "source": "tests_worker_test",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L1128",
+      "source_location": "L1136",
       "target": "ref_node_fs",
       "weight": 1.0
     },
@@ -110319,7 +110391,19 @@
       "source": "app_components_route_error",
       "source_file": "app/components/route-error.tsx",
       "source_location": "L7",
-      "target": "app_components_shell_site_header_siteheader",
+      "target": "app_components_use_load_retry_isnetworkerror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_route_error",
+      "source_file": "app/components/route-error.tsx",
+      "source_location": "L7",
+      "target": "app_components_use_load_retry_useloadretry",
       "weight": 1.0
     },
     {
@@ -110331,6 +110415,18 @@
       "source": "app_components_route_error",
       "source_file": "app/components/route-error.tsx",
       "source_location": "L8",
+      "target": "app_components_shell_site_header_siteheader",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_route_error",
+      "source_file": "app/components/route-error.tsx",
+      "source_location": "L9",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -128907,6 +129003,18 @@
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
       "source_location": "L32",
+      "target": "app_components_use_load_retry_useloadretry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_routes_dock",
+      "source_file": "app/routes/dock.tsx",
+      "source_location": "L33",
       "target": "app_lib_clock_serveroffset",
       "weight": 1.0
     },
@@ -128918,7 +129026,7 @@
       "relation": "imports",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L33",
+      "source_location": "L34",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -128930,7 +129038,7 @@
       "relation": "imports",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L33",
+      "source_location": "L34",
       "target": "app_types_overlaypublic",
       "weight": 1.0
     },
@@ -128942,7 +129050,7 @@
       "relation": "imports",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L33",
+      "source_location": "L34",
       "target": "app_types_overlaystate",
       "weight": 1.0
     },
@@ -129555,7 +129663,7 @@
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
       "source_location": "L29",
-      "target": "app_lib_clock_serveroffset",
+      "target": "app_components_use_load_retry_useloadretry",
       "weight": 1.0
     },
     {
@@ -129567,6 +129675,18 @@
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
       "source_location": "L30",
+      "target": "app_lib_clock_serveroffset",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_routes_overlay",
+      "source_file": "app/routes/overlay.tsx",
+      "source_location": "L31",
       "target": "app_lib_overlay_legacy_withpolloverride",
       "weight": 1.0
     },
@@ -129578,7 +129698,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers_contentsource",
       "weight": 1.0
     },
@@ -129590,7 +129710,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers_contentsources",
       "weight": 1.0
     },
@@ -129602,7 +129722,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers_foroutput",
       "weight": 1.0
     },
@@ -129614,7 +129734,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers_onstream",
       "weight": 1.0
     },
@@ -129626,7 +129746,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers_orientation",
       "weight": 1.0
     },
@@ -129638,7 +129758,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers_overlaylayer",
       "weight": 1.0
     },
@@ -129650,7 +129770,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers_overlaylayers",
       "weight": 1.0
     },
@@ -129662,7 +129782,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers_parselayerparam",
       "weight": 1.0
     },
@@ -129674,7 +129794,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -129686,7 +129806,7 @@
       "relation": "imports",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "app_types_overlaypublic",
       "weight": 1.0
     },
@@ -174288,6 +174408,18 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_load_retry_test",
+      "source_file": "tests/load-retry.test.ts",
+      "source_location": "L2",
+      "target": "app_components_use_load_retry_isnetworkerror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "tests_localization_context_test",
       "source_file": "tests/localization-context.test.ts",
       "source_location": "L2",
@@ -199111,7 +199243,7 @@
       "source": "app_components_route_error",
       "source_file": "app/components/route-error.tsx",
       "source_location": "L7",
-      "target": "app_components_shell_site_header",
+      "target": "app_components_use_load_retry",
       "weight": 1.0
     },
     {
@@ -199123,6 +199255,18 @@
       "source": "app_components_route_error",
       "source_file": "app/components/route-error.tsx",
       "source_location": "L8",
+      "target": "app_components_shell_site_header",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_route_error",
+      "source_file": "app/components/route-error.tsx",
+      "source_location": "L9",
       "target": "app_components_ui_icon",
       "weight": 1.0
     },
@@ -205073,6 +205217,30 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "app_components_use_load_retry",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L1",
+      "target": "ref_react",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_use_load_retry",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L2",
+      "target": "ref_react_router",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "app_components_waitlist",
       "source_file": "app/components/waitlist.tsx",
       "source_location": "L1",
@@ -209186,7 +209354,7 @@
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
       "source_location": "L32",
-      "target": "app_lib_clock",
+      "target": "app_components_use_load_retry",
       "weight": 1.0
     },
     {
@@ -209198,6 +209366,18 @@
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
       "source_location": "L33",
+      "target": "app_lib_clock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_routes_dock",
+      "source_file": "app/routes/dock.tsx",
+      "source_location": "L34",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -209210,7 +209390,7 @@
       "relation": "imports_from",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L34",
+      "source_location": "L35",
       "target": "ref_components_overlay_wasteland_wasteland_css",
       "weight": 1.0
     },
@@ -209222,7 +209402,7 @@
       "relation": "imports_from",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L35",
+      "source_location": "L36",
       "target": "ref_components_overlay_composition_css",
       "weight": 1.0
     },
@@ -209234,7 +209414,7 @@
       "relation": "imports_from",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "target": "ref_components_tools_live_css",
       "weight": 1.0
     },
@@ -209694,7 +209874,7 @@
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
       "source_location": "L29",
-      "target": "app_lib_clock",
+      "target": "app_components_use_load_retry",
       "weight": 1.0
     },
     {
@@ -209718,7 +209898,7 @@
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
       "source_location": "L30",
-      "target": "app_lib_overlay_legacy",
+      "target": "app_lib_clock",
       "weight": 1.0
     },
     {
@@ -209730,6 +209910,18 @@
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
       "source_location": "L31",
+      "target": "app_lib_overlay_legacy",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_routes_overlay",
+      "source_file": "app/routes/overlay.tsx",
+      "source_location": "L32",
       "target": "app_lib_overlay_layers",
       "weight": 1.0
     },
@@ -209741,7 +209933,7 @@
       "relation": "imports_from",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -209754,7 +209946,7 @@
       "relation": "imports_from",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L42",
+      "source_location": "L43",
       "target": "ref_components_overlay_wasteland_wasteland_css",
       "weight": 1.0
     },
@@ -232118,6 +232310,30 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_load_retry_test",
+      "source_file": "tests/load-retry.test.ts",
+      "source_location": "L1",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_load_retry_test",
+      "source_file": "tests/load-retry.test.ts",
+      "source_location": "L2",
+      "target": "app_components_use_load_retry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_localization_context_test",
       "source_file": "tests/localization-context.test.ts",
       "source_location": "L1",
@@ -253910,7 +254126,7 @@
       "relation": "contains",
       "source": "app_components_route_error",
       "source_file": "app/components/route-error.tsx",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_components_route_error_routeerrorboundary",
       "weight": 1.0
     },
@@ -260556,6 +260772,39 @@
       "source_file": "app/components/use-clock.ts",
       "source_location": "L7",
       "target": "app_components_use_clock_usemarkclock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_use_load_retry",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L16",
+      "target": "app_components_use_load_retry_isnetworkerror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_use_load_retry",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L29",
+      "target": "app_components_use_load_retry_useloadretry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_use_load_retry_useloadretry",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L44",
+      "target": "app_components_use_load_retry_useloadretry_finishattempt",
       "weight": 1.0
     },
     {
@@ -275195,7 +275444,7 @@
       "relation": "contains",
       "source": "app_root",
       "source_file": "app/root.tsx",
-      "source_location": "L101",
+      "source_location": "L106",
       "target": "app_root_skiplink",
       "weight": 1.0
     },
@@ -275206,7 +275455,7 @@
       "relation": "contains",
       "source": "app_root",
       "source_file": "app/root.tsx",
-      "source_location": "L119",
+      "source_location": "L124",
       "target": "app_root_app",
       "weight": 1.0
     },
@@ -275217,7 +275466,7 @@
       "relation": "contains",
       "source": "app_root",
       "source_file": "app/root.tsx",
-      "source_location": "L139",
+      "source_location": "L144",
       "target": "app_root_errorboundary",
       "weight": 1.0
     },
@@ -275239,7 +275488,7 @@
       "relation": "contains",
       "source": "app_root",
       "source_file": "app/root.tsx",
-      "source_location": "L40",
+      "source_location": "L44",
       "target": "app_root_shouldrevalidate",
       "weight": 1.0
     },
@@ -275250,7 +275499,7 @@
       "relation": "contains",
       "source": "app_root",
       "source_file": "app/root.tsx",
-      "source_location": "L52",
+      "source_location": "L57",
       "target": "app_root_prefsscript",
       "weight": 1.0
     },
@@ -275261,7 +275510,7 @@
       "relation": "contains",
       "source": "app_root",
       "source_file": "app/root.tsx",
-      "source_location": "L62",
+      "source_location": "L67",
       "target": "app_root_layout",
       "weight": 1.0
     },
@@ -275734,7 +275983,7 @@
       "relation": "contains",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L136",
+      "source_location": "L139",
       "target": "app_routes_dock_dockpage",
       "weight": 1.0
     },
@@ -275745,7 +275994,7 @@
       "relation": "contains",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L38",
+      "source_location": "L39",
       "target": "app_routes_dock_meta",
       "weight": 1.0
     },
@@ -275756,7 +276005,7 @@
       "relation": "contains",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L44",
+      "source_location": "L45",
       "target": "app_routes_dock_loader",
       "weight": 1.0
     },
@@ -275767,7 +276016,7 @@
       "relation": "contains",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L81",
+      "source_location": "L83",
       "target": "app_routes_dock_errorboundary",
       "weight": 1.0
     },
@@ -275778,7 +276027,7 @@
       "relation": "contains",
       "source": "app_routes_dock",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L93",
+      "source_location": "L96",
       "target": "app_routes_dock_dockcontrols",
       "weight": 1.0
     },
@@ -275866,7 +276115,7 @@
       "relation": "contains",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L103",
+      "source_location": "L104",
       "target": "app_routes_overlay_expiredoverlay",
       "weight": 1.0
     },
@@ -275877,7 +276126,7 @@
       "relation": "contains",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L118",
+      "source_location": "L119",
       "target": "app_routes_overlay_overlay",
       "weight": 1.0
     },
@@ -275888,7 +276137,7 @@
       "relation": "contains",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L209",
+      "source_location": "L207",
       "target": "app_routes_overlay_errorboundary",
       "weight": 1.0
     },
@@ -275899,7 +276148,7 @@
       "relation": "contains",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L214",
+      "source_location": "L212",
       "target": "app_routes_overlay_retryingoverlay",
       "weight": 1.0
     },
@@ -275910,7 +276159,7 @@
       "relation": "contains",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L44",
+      "source_location": "L45",
       "target": "app_routes_overlay_loader",
       "weight": 1.0
     },
@@ -275921,7 +276170,7 @@
       "relation": "contains",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L91",
+      "source_location": "L92",
       "target": "app_routes_overlay_shownlayers",
       "weight": 1.0
     },
@@ -275932,7 +276181,7 @@
       "relation": "contains",
       "source": "app_routes_overlay",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L96",
+      "source_location": "L97",
       "target": "app_routes_overlay_mergeoverlaypolls",
       "weight": 1.0
     },
@@ -275945,17 +276194,6 @@
       "source_file": "app/routes/overlay-control.tsx",
       "source_location": "L9",
       "target": "app_routes_overlay_control_loader",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_routes_overlay_retryingoverlay",
-      "source_file": "app/routes/overlay.tsx",
-      "source_location": "L228",
-      "target": "app_routes_overlay_retryingoverlay_finishattempt",
       "weight": 1.0
     },
     {
@@ -305236,7 +305474,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1057",
+      "source_location": "L1065",
       "target": "tests_e2e_tools_live_spec_activity_ip",
       "weight": 1.0
     },
@@ -305247,7 +305485,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1058",
+      "source_location": "L1066",
       "target": "tests_e2e_tools_live_spec_alerts_owner_ip",
       "weight": 1.0
     },
@@ -305258,7 +305496,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1059",
+      "source_location": "L1067",
       "target": "tests_e2e_tools_live_spec_alerts_obs_ip",
       "weight": 1.0
     },
@@ -305269,7 +305507,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1062",
+      "source_location": "L1070",
       "target": "tests_e2e_tools_live_spec_alertlayers",
       "weight": 1.0
     },
@@ -305280,7 +305518,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1072",
+      "source_location": "L1080",
       "target": "tests_e2e_tools_live_spec_alertsstate",
       "weight": 1.0
     },
@@ -305291,7 +305529,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1077",
+      "source_location": "L1085",
       "target": "tests_e2e_tools_live_spec_alertof",
       "weight": 1.0
     },
@@ -305302,7 +305540,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1189",
+      "source_location": "L1197",
       "target": "tests_e2e_tools_live_spec_outputkeyssql",
       "weight": 1.0
     },
@@ -305610,7 +305848,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L954",
+      "source_location": "L962",
       "target": "tests_e2e_tools_live_spec_support",
       "weight": 1.0
     },
@@ -310824,7 +311062,7 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L1020",
+      "source_location": "L1027",
       "target": "tests_route_ui_boundaries_test_streamermetaargs",
       "weight": 1.0
     },
@@ -313288,7 +313526,7 @@
       "relation": "contains",
       "source": "tests_worker_test",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L1060",
+      "source_location": "L1068",
       "target": "tests_worker_test_get",
       "weight": 1.0
     },
@@ -313398,7 +313636,7 @@
       "relation": "contains",
       "source": "tests_worker_test",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L740",
+      "source_location": "L748",
       "target": "tests_worker_test_activity",
       "weight": 1.0
     },
@@ -313409,7 +313647,7 @@
       "relation": "contains",
       "source": "tests_worker_test",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L745",
+      "source_location": "L753",
       "target": "tests_worker_test_refusedkey",
       "weight": 1.0
     },
@@ -313585,7 +313823,18 @@
       "relation": "contains",
       "source": "worker_index",
       "source_file": "worker/index.ts",
-      "source_location": "L322",
+      "source_location": "L318",
+      "target": "worker_index_routerresponse",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "worker_index",
+      "source_file": "worker/index.ts",
+      "source_location": "L329",
       "target": "worker_index_scheduled",
       "weight": 1.0
     },
@@ -313596,7 +313845,7 @@
       "relation": "contains",
       "source": "worker_index",
       "source_file": "worker/index.ts",
-      "source_location": "L373",
+      "source_location": "L380",
       "target": "worker_index_fetch",
       "weight": 1.0
     },
@@ -321115,6 +321364,18 @@
       "confidence_score": 0.85,
       "context": "argument",
       "relation": "indirect_call",
+      "source": "app_components_use_load_retry_useloadretry",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L49",
+      "target": "app_components_use_load_retry_useloadretry_finishattempt",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
       "source": "app_lib_activity_history_keephistory",
       "source_file": "app/lib/activity-history.ts",
       "source_location": "L76",
@@ -321371,18 +321632,6 @@
       "source_file": "app/lib/youtube.ts",
       "source_location": "L72",
       "target": "app_lib_youtube_withouttrailingpunctuation",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "argument",
-      "relation": "indirect_call",
-      "source": "app_routes_overlay_retryingoverlay",
-      "source_file": "app/routes/overlay.tsx",
-      "source_location": "L233",
-      "target": "app_routes_overlay_retryingoverlay_finishattempt",
       "weight": 1.0
     },
     {
@@ -326673,7 +326922,7 @@
       "relation": "indirect_call",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L336",
+      "source_location": "L343",
       "target": "app_server_cleanup_server_cleanexpireddata",
       "weight": 1.0
     },
@@ -326685,7 +326934,7 @@
       "relation": "indirect_call",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L338",
+      "source_location": "L345",
       "target": "app_server_schedule_server_topupseries",
       "weight": 1.0
     },
@@ -326697,7 +326946,7 @@
       "relation": "indirect_call",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L340",
+      "source_location": "L347",
       "target": "app_server_channels_server_expireyoutubeconnections",
       "weight": 1.0
     },
@@ -326709,7 +326958,7 @@
       "relation": "indirect_call",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L342",
+      "source_location": "L349",
       "target": "app_server_channels_server_repairchannelsubscriptions",
       "weight": 1.0
     },
@@ -326721,7 +326970,7 @@
       "relation": "indirect_call",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L344",
+      "source_location": "L351",
       "target": "app_server_schedule_import_server_importschedules",
       "weight": 1.0
     },
@@ -326733,7 +326982,7 @@
       "relation": "indirect_call",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L346",
+      "source_location": "L353",
       "target": "app_server_images_server_retryimagecleanup",
       "weight": 1.0
     },
@@ -326745,7 +326994,7 @@
       "relation": "indirect_call",
       "source": "worker_index_scheduled",
       "source_file": "worker/index.ts",
-      "source_location": "L348",
+      "source_location": "L355",
       "target": "app_server_stream_report_jobs_server_runstreamreportjobs",
       "weight": 1.0
     },
@@ -346468,7 +346717,7 @@
       "label": "RouteErrorBoundary()",
       "norm_label": "routeerrorboundary()",
       "source_file": "app/components/route-error.tsx",
-      "source_location": "L10"
+      "source_location": "L11"
     },
     {
       "_callable": true,
@@ -352352,6 +352601,39 @@
       "norm_label": "usescheduleclock()",
       "source_file": "app/components/use-clock.ts",
       "source_location": "L31"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_use_load_retry_isnetworkerror",
+      "label": "isNetworkError()",
+      "norm_label": "isnetworkerror()",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L16"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_use_load_retry_useloadretry",
+      "label": "useLoadRetry()",
+      "norm_label": "useloadretry()",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L29"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_use_load_retry_useloadretry_finishattempt",
+      "label": "finishAttempt()",
+      "norm_label": "finishattempt()",
+      "source_file": "app/components/use-load-retry.ts",
+      "source_location": "L44"
     },
     {
       "_callable": true,
@@ -360256,7 +360538,7 @@
       "label": "App()",
       "norm_label": "app()",
       "source_file": "app/root.tsx",
-      "source_location": "L119"
+      "source_location": "L124"
     },
     {
       "_callable": true,
@@ -360267,7 +360549,7 @@
       "label": "ErrorBoundary()",
       "norm_label": "errorboundary()",
       "source_file": "app/root.tsx",
-      "source_location": "L139"
+      "source_location": "L144"
     },
     {
       "_callable": true,
@@ -360278,7 +360560,7 @@
       "label": "Layout()",
       "norm_label": "layout()",
       "source_file": "app/root.tsx",
-      "source_location": "L62"
+      "source_location": "L67"
     },
     {
       "_callable": true,
@@ -360289,7 +360571,7 @@
       "label": "PrefsScript()",
       "norm_label": "prefsscript()",
       "source_file": "app/root.tsx",
-      "source_location": "L52"
+      "source_location": "L57"
     },
     {
       "_callable": true,
@@ -360300,7 +360582,7 @@
       "label": "shouldRevalidate()",
       "norm_label": "shouldrevalidate()",
       "source_file": "app/root.tsx",
-      "source_location": "L40"
+      "source_location": "L44"
     },
     {
       "_callable": true,
@@ -360311,7 +360593,7 @@
       "label": "SkipLink()",
       "norm_label": "skiplink()",
       "source_file": "app/root.tsx",
-      "source_location": "L101"
+      "source_location": "L106"
     },
     {
       "_callable": true,
@@ -360674,7 +360956,7 @@
       "label": "DockControls()",
       "norm_label": "dockcontrols()",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L93"
+      "source_location": "L96"
     },
     {
       "_callable": true,
@@ -360685,7 +360967,7 @@
       "label": "DockPage()",
       "norm_label": "dockpage()",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L136"
+      "source_location": "L139"
     },
     {
       "_callable": true,
@@ -360696,7 +360978,7 @@
       "label": "ErrorBoundary()",
       "norm_label": "errorboundary()",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L81"
+      "source_location": "L83"
     },
     {
       "_callable": true,
@@ -360707,7 +360989,7 @@
       "label": "meta()",
       "norm_label": "meta()",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L38"
+      "source_location": "L39"
     },
     {
       "_callable": true,
@@ -360773,7 +361055,7 @@
       "label": "ErrorBoundary()",
       "norm_label": "errorboundary()",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L209"
+      "source_location": "L207"
     },
     {
       "_callable": true,
@@ -360784,7 +361066,7 @@
       "label": "ExpiredOverlay()",
       "norm_label": "expiredoverlay()",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L103"
+      "source_location": "L104"
     },
     {
       "_callable": true,
@@ -360795,7 +361077,7 @@
       "label": "mergeOverlayPolls()",
       "norm_label": "mergeoverlaypolls()",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L96"
+      "source_location": "L97"
     },
     {
       "_callable": true,
@@ -360806,7 +361088,7 @@
       "label": "Overlay()",
       "norm_label": "overlay()",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L118"
+      "source_location": "L119"
     },
     {
       "_callable": true,
@@ -360817,18 +361099,7 @@
       "label": "RetryingOverlay()",
       "norm_label": "retryingoverlay()",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L214"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_routes_overlay_retryingoverlay_finishattempt",
-      "label": "finishAttempt()",
-      "norm_label": "finishattempt()",
-      "source_file": "app/routes/overlay.tsx",
-      "source_location": "L228"
+      "source_location": "L212"
     },
     {
       "_callable": true,
@@ -360839,7 +361110,7 @@
       "label": "shownLayers()",
       "norm_label": "shownlayers()",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L91"
+      "source_location": "L92"
     },
     {
       "_callable": true,
@@ -379789,7 +380060,7 @@
       "label": "alertOf()",
       "norm_label": "alertof()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1077"
+      "source_location": "L1085"
     },
     {
       "_callable": true,
@@ -379800,7 +380071,7 @@
       "label": "alertsState()",
       "norm_label": "alertsstate()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1072"
+      "source_location": "L1080"
     },
     {
       "_callable": true,
@@ -379902,7 +380173,7 @@
       "label": "outputKeysSql()",
       "norm_label": "outputkeyssql()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1189"
+      "source_location": "L1197"
     },
     {
       "_callable": true,
@@ -379964,7 +380235,7 @@
       "label": "support()",
       "norm_label": "support()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L954"
+      "source_location": "L962"
     },
     {
       "_callable": true,
@@ -384445,7 +384716,7 @@
       "label": "streamerMetaArgs()",
       "norm_label": "streamermetaargs()",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L1020"
+      "source_location": "L1027"
     },
     {
       "_callable": true,
@@ -386403,7 +386674,7 @@
       "label": "activity()",
       "norm_label": "activity()",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L740"
+      "source_location": "L748"
     },
     {
       "_callable": true,
@@ -386440,14 +386711,14 @@
             "callee": "prepare",
             "file": "tests/worker.test.ts",
             "lang": "typescript",
-            "line": "L1064",
+            "line": "L1072",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "get()",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L1060"
+      "source_location": "L1068"
     },
     {
       "_callable": true,
@@ -386480,7 +386751,7 @@
       "label": "refusedKey()",
       "norm_label": "refusedkey()",
       "source_file": "tests/worker.test.ts",
-      "source_location": "L745"
+      "source_location": "L753"
     },
     {
       "_callable": true,
@@ -386546,7 +386817,7 @@
       "label": "fetch()",
       "norm_label": "fetch()",
       "source_file": "worker/index.ts",
-      "source_location": "L373"
+      "source_location": "L380"
     },
     {
       "_callable": true,
@@ -386643,20 +386914,31 @@
       "file_type": "code",
       "id": "worker_index_routeresponse",
       "label": "routeResponse()",
+      "norm_label": "routeresponse()",
+      "source_file": "worker/index.ts",
+      "source_location": "L278"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "worker_index_routerresponse",
+      "label": "routerResponse()",
       "metadata": {
         "unresolved_calls": [
           {
             "callee": "set",
             "file": "worker/index.ts",
             "lang": "typescript",
-            "line": "L315",
+            "line": "L323",
             "receiver_type": "RouterContextProvider"
           }
         ]
       },
-      "norm_label": "routeresponse()",
+      "norm_label": "routerresponse()",
       "source_file": "worker/index.ts",
-      "source_location": "L278"
+      "source_location": "L318"
     },
     {
       "_callable": true,
@@ -386667,7 +386949,7 @@
       "label": "scheduled()",
       "norm_label": "scheduled()",
       "source_file": "worker/index.ts",
-      "source_location": "L322"
+      "source_location": "L329"
     },
     {
       "_callable": true,
@@ -390739,6 +391021,16 @@
       "label": "use-clock.ts",
       "norm_label": "use-clock.ts",
       "source_file": "app/components/use-clock.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_use_load_retry",
+      "label": "use-load-retry.ts",
+      "norm_label": "use-load-retry.ts",
+      "source_file": "app/components/use-load-retry.ts",
       "source_location": "L1"
     },
     {
@@ -396580,7 +396872,7 @@
       "label": "loader",
       "norm_label": "loader",
       "source_file": "app/routes/dock.tsx",
-      "source_location": "L44"
+      "source_location": "L45"
     },
     {
       "_origin": "ast",
@@ -396660,7 +396952,7 @@
       "label": "loader",
       "norm_label": "loader",
       "source_file": "app/routes/overlay.tsx",
-      "source_location": "L44"
+      "source_location": "L45"
     },
     {
       "_origin": "ast",
@@ -406989,7 +407281,7 @@
       "label": "ACTIVITY_IP",
       "norm_label": "activity_ip",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1057"
+      "source_location": "L1065"
     },
     {
       "_origin": "ast",
@@ -406999,7 +407291,7 @@
       "label": "alertLayers",
       "norm_label": "alertlayers",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1062"
+      "source_location": "L1070"
     },
     {
       "_origin": "ast",
@@ -407009,7 +407301,7 @@
       "label": "ALERTS_OBS_IP",
       "norm_label": "alerts_obs_ip",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1059"
+      "source_location": "L1067"
     },
     {
       "_origin": "ast",
@@ -407019,7 +407311,7 @@
       "label": "ALERTS_OWNER_IP",
       "norm_label": "alerts_owner_ip",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1058"
+      "source_location": "L1066"
     },
     {
       "_origin": "ast",
@@ -408300,6 +408592,16 @@
       "norm_label": "revalidate",
       "source_file": "tests/live-revalidation.test.ts",
       "source_location": "L29"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_load_retry_test",
+      "label": "load-retry.test.ts",
+      "norm_label": "load-retry.test.ts",
+      "source_file": "tests/load-retry.test.ts",
+      "source_location": "L1"
     },
     {
       "_origin": "ast",
