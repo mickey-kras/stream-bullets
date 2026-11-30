@@ -457,7 +457,7 @@ A line with only a link at the start or at the end of a comment does not go to t
 
 These rules also apply to topics, polls and ideas.
 
-Each account has a limit of new translations in one minute.
+Each account has a limit of new translations in one minute, and 500 model starts in a UTC day (`ACCOUNT_DAILY_STARTS`).
 All accounts together have a daily limit of model starts. An edit or a removal of a comment does not decrease the count, and a failed start stays in it.
 Two readers who ask at the same time start the model one time: the second reader gets `409` and can try again.
 A deployment without the `AI` binding has no translation.
@@ -465,15 +465,18 @@ A deployment without the `AI` binding has no translation.
 ## Translation of new content
 
 A person posts a topic, a poll or a comment, or edits a comment.
-The server then starts the translations of that item after the response.
-It translates the item to each site language and stores the results. A reader then gets the translation with the page.
+The server then translates that item to English after the response, and stores the result.
+A signed-in reader of a different language gets the translation at the time of the read, and the server stores it for the next readers.
 
-A job does the same work for content that has no stored result for each site language.
-This job translates the content from before this feature, and it tries again after a failure.
-It runs each 10 minutes and takes the newest items first, 4 comments and 4 entries in one run.
-The same run translates the text of pages: one text of each of 2 pages.
+A job runs each 10 minutes. It translates to English the content that has no English result: content from before this rule, and an item whose translation failed.
+It takes the newest items first, 4 comments and 4 entries in one run. The same run translates the text of pages to English: one text of each of 2 pages.
 
-The translation at the time of the read stays for content that the server did not translate yet.
+At the end of the UTC day, the job also translates to the other site languages.
+From 20:00 UTC (`FILL_FROM_HOUR`), each run spends the starts that the day did not use, up to 700 starts in the day (`DAILY_FILL_STARTS`).
+This number is about the free daily Workers AI allowance, which starts again at 00:00 UTC.
+The starts of readers and of English translations count first. One run spends at most 100 starts (`FILL_RUN_STARTS`).
+The language that most accounts chose comes first, and the newest items of each language come first.
+
 The daily limit of model starts applies to all these paths.
 
 ## Topic and poll translation
@@ -508,7 +511,8 @@ The page loader gives these fields:
 `GET /api/streamers` and the directory give `aboutTranslation` with each page.
 Each field has the same three states as the field of a comment.
 
-The owner saves the page profile, the cards or a stream. The server then starts the translations after the response.
+The owner saves the page profile, the cards or a stream. The server then starts the English translations after the response.
+The other site languages come from the end-of-day run of the job (see "Translation of new content").
 The server stores one result for each text and site language. Streams with the same title and notes use one result.
 After a change of a text, the server deletes the results of the old text.
 
