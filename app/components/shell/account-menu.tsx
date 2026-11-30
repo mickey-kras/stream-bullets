@@ -19,7 +19,8 @@ interface MenuRow {
   dialog?: AccountDialogName;
 }
 
-// Order: own-page tools, account, Admin, then Streamers on streamer headers. Account/settings open dialogs;
+// Order: own-page tools with Admin below Streamer tools (Admin alone without an own page), account, then
+// Streamers on streamer headers. Account/settings open dialogs;
 // suggestions open the official board dialog.
 export function accountMenuRows(
   shell: ShellData,
@@ -34,6 +35,9 @@ export function accountMenuRows(
     dialog: name,
   });
   const groups: MenuRow[][] = [];
+  const admin: MenuRow[] = shell.admin
+    ? [{ to: paths.admin, label: "account.admin", icon: "admin", current: pathname.startsWith(paths.admin) }]
+    : [];
   if (shell.ownStreamer)
     groups.push([
       {
@@ -48,8 +52,10 @@ export function accountMenuRows(
         icon: "mic",
         current: pathname === paths.tools,
       },
+      ...admin,
       dialog("page", "account.editPage", "pencil"),
     ]);
+  else if (admin.length > 0) groups.push(admin);
   const account: MenuRow[] = [dialog("profile", "account.yourProfile", "user")];
   if (!shell.ownStreamer) account.push(dialog("host", "account.hostCommunity", "mic"));
   account.push(
@@ -57,8 +63,6 @@ export function accountMenuRows(
     dialog("language", "language.title", "globe"),
     dialog("a11y", "prefs.title", "eye"),
   );
-  if (shell.admin)
-    account.push({ to: paths.admin, label: "account.admin", icon: "admin", current: pathname.startsWith(paths.admin) });
   account.push({ to: paths.ideas, label: "ideas.suggest", icon: "idea" });
   if (streamerHeader) account.push({ to: paths.streamers, label: "nav.streamers", icon: "streamers" });
   groups.push(account);

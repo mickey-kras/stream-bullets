@@ -129,7 +129,7 @@ test("the owner reads the newest report, downloads it as CSV, and deletes one", 
   await page.getByRole("button", { name: "Delete report" }).click();
   const dialog = page.getByRole("dialog", { name: "Delete this report?" });
   await dialog.getByRole("button", { name: "Delete" }).click();
-  await expect(page.getByText("Report deleted.")).toBeVisible();
+  await expect(page.getByText("Report deleted.", { exact: true })).toBeVisible();
   await expect(picker).toContainText("Homelab night");
   await page.reload();
   await expect(page.getByRole("combobox", { name: /Stream/ })).toContainText("Homelab night");

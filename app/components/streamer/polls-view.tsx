@@ -103,7 +103,7 @@ function PollToolbarStart({
     );
   else if (entries.length > 0)
     toolbarStart = (
-      <fieldset className="tabs sort-switch">
+      <fieldset className="tabs segmented sort-switch">
         <legend className="sr-only">{t("polls.sorting")}</legend>
         {(["newest", "top"] as const).map((value: SortOrder) => (
           <button
