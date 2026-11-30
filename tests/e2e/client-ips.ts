@@ -5,6 +5,7 @@ const ranges = {
   platform: [[10, 15]],
   "viewer-polls": [[16, 19]],
   "comment-answer": [[20, 21]],
+  "youtube-embeds": [[23, 23]],
   mutations: [[25, 27]],
   "overlay-studio": [[28, 37]],
   account: [[40, 40]],

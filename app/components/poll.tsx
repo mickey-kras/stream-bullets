@@ -131,10 +131,12 @@ export function PollStatus({ poll, now }: Readonly<{ poll: PublicPoll; now: numb
   );
 }
 
-function votingMessage(entry: Entry, closed: boolean, signedIn: boolean, owner: boolean): string {
+function votingMessage(entry: Entry, closed: boolean, signedIn: boolean, owner: boolean, frozen: boolean): string {
   if (entry.kind === "binary" && !entry.revealed) return t("poll.privateUntilReveal");
   if (entry.revealed && entry.kind === "binary") return t("poll.finalResults");
   if (closed) return t("poll.closedFinal");
+  // A frozen page takes no votes from anyone: signing in would not help.
+  if (frozen) return t("poll.frozen");
   if (owner) return t("poll.ownerCanVote");
   if (!signedIn) return t("poll.signInToVote");
   return entry.myVote === null ? t("poll.tapToVote") : t("poll.canChange");
@@ -199,7 +201,7 @@ export function MashTeaser({ entry, now }: Readonly<{ entry: Entry; now: number 
           {(phase === "live" || phase === "countdown") && <span className="live-dot" aria-hidden="true" />}
           {label}
         </span>
-        <strong>{entry.title}</strong>
+        <strong dir="auto">{entry.title}</strong>
         <span className="muted">
           {entry.options.join(" vs ")} · {t("mash.battleLength", { n: entry.mash?.durationS ?? 0 })}
         </span>
@@ -217,6 +219,7 @@ export function PollCard({
   now,
   signedIn,
   owner,
+  frozen = false,
   pending,
   onAction,
   onDiscuss,
@@ -226,6 +229,8 @@ export function PollCard({
   now: number;
   signedIn: boolean;
   owner: boolean;
+  /** The page is frozen: nobody can vote. */
+  frozen?: boolean;
   pending: boolean;
   onAction: (body: unknown) => void;
   onDiscuss: () => void;
@@ -236,12 +241,15 @@ export function PollCard({
     <article className="poll-card" data-entry-id={entry.id}>
       {owner && <PollMenu entry={entry} closed={closed} pending={pending} onAction={onAction} onDelete={onDelete} />}
       <PollStatus poll={entry} now={now} />
-      <h2>{entry.title}</h2>
+      <h2 dir="auto">{entry.title}</h2>
       <EntryTranslationControl entry={entry} />
       <div className="author" data-poll-author>
         <Avatar name={entry.author} url={entry.avatar} preset={entry.avatarPreset} />
         <span className="byline">
-          {t("entry.postedBy")} <strong>{entry.author}</strong>
+          {t("entry.postedBy")}{" "}
+          <strong>
+            <bdi>{entry.author}</bdi>
+          </strong>
         </span>
       </div>
       <PollResults
@@ -257,7 +265,7 @@ export function PollCard({
           {tn("poll.votes", entry.total)}
           {entry.myVote !== null && ` · ${t("poll.voteIn")}`}
           <br />
-          {votingMessage(entry, closed, signedIn, owner)}
+          {votingMessage(entry, closed, signedIn, owner, frozen)}
         </p>
         {owner && !entry.revealed && (
           <button type="button" disabled={pending} onClick={() => onAction({ action: "reveal", id: entry.id })}>

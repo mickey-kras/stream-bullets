@@ -33,11 +33,12 @@ button.gold:hover { background:var(--gold-hover); }
 @container(min-width:500.02px) {
   .topic-content > .votes .vote-word { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
 }
-.detail-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:17px; }
+.detail-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 16px; margin-bottom:17px; }
 .category { display:flex; align-items:center; gap:12px; border:1px solid var(--c-5b7071); border-radius:var(--radius-control); background:var(--c-18313677); padding:6px 14px; font:600 1.062rem/1.1 Oswald,sans-serif; letter-spacing:1px; text-transform:uppercase; }
 .category svg { width:23px; height:23px; }
 .author { display:flex; align-items:center; gap:10px; font:400 1.25rem Figtree,Onest,sans-serif; color:var(--c-c0c9c2); margin-top:12px; }
 .author strong { color:var(--gold); font-weight:600; }
+.author .byline { min-width:0; overflow-wrap:anywhere; }
 .description { font:400 1.312rem/1.35 Figtree,Onest,sans-serif; letter-spacing:.1px; margin:19px 0 18px; color:var(--c-e7e9e2); white-space:pre-wrap; overflow-wrap:anywhere; }
 .votes { display:flex; gap:19px; }
 .votes button { justify-content:center; min-width:201px; min-height:55px; padding:8px 20px; font:600 1.438rem/1.2 Oswald,sans-serif; gap: 12px; display: inline-flex; align-items: center; line-height: 1; }
@@ -275,6 +276,8 @@ button.gold:hover { background:var(--gold-hover); }
 .comment-text ol { list-style: decimal; }
 .comment-text li { margin: 2px 0; }
 .comment-text li > :is(ul, ol, p) { margin: 2px 0; }
+.youtube-embeds { display: grid; gap: 8px; margin: 8px 0; white-space: normal; }
+.youtube-embed { display: block; width: 100%; max-width: 480px; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-control); background: #000; }
 .comment-text blockquote { margin: 5px 0 8px; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); }
 .comment-text blockquote p { color: var(--muted); }
 .comment-text a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
@@ -1557,7 +1560,7 @@ output.intent-prompt, output.handle-warn { color: inherit; }
 .polls-page .poll-card, .polls-page .poll-toolbar { max-width: none; }
 .connection-status .conn-off svg { color: var(--error); }
 .mash-teaser { display: flex; align-items: center; gap: 18px; padding: 20px 24px; border-color: var(--gold); color: var(--cream); }
-.mash-teaser > span { display: grid; gap: 4px; flex: 1; }
+.mash-teaser > span { display: grid; gap: 4px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mash-teaser strong { font: 600 24px/1.2 var(--heading); }
 .mash-teaser > svg:first-child { color: var(--gold); }
 .mash-teaser:hover { background: var(--c-1b353b); }
@@ -1845,7 +1848,6 @@ html[data-reduced="true"] .ch-turn { animation: none; }
 .mention-options ul { list-style: none; margin: 0; padding: 0; }
 
 /* A topic's link and its delete or report control share the category row. */
-.detail-top { flex-wrap: wrap; gap: 10px 16px; }
 .detail-top-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; margin-left: auto; }
 .detail-top-end > .content-actions { margin-top: 0; }
 /* Without its controls, the action row holds only Open discussion, which a wide page hides. */

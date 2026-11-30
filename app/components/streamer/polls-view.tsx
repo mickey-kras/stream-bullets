@@ -203,6 +203,7 @@ function PollsBody({ props, battle, canCreate, canOwn }: Readonly<PollsBodyProps
         now={now}
         signedIn={canCreate}
         owner={canOwn}
+        frozen={!props.writable}
         pending={props.pending.has(battle.id)}
         onAction={(body: unknown) => props.onAction(body, battle.id)}
       />
@@ -219,6 +220,7 @@ function PollsBody({ props, battle, canCreate, canOwn }: Readonly<PollsBodyProps
         now={now}
         signedIn={canCreate}
         owner={canOwn}
+        frozen={!props.writable}
         pending={props.pending.has(entry.id)}
         onAction={(body: unknown) => props.onAction(body, entry.id)}
         onDiscuss={() => props.onOpen(entry.id)}
