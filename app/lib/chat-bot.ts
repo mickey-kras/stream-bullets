@@ -4,8 +4,9 @@ import { COMMAND_ALIASES, COMMANDS } from "./playground/crowd";
 
 /**
  * The chatbot of a page (issue #1044, docs/chat-bot.md). It posts in chat as the streamer's own account, and only
- * on a platform where the owner turns posting on. Each part has its own switch. A later part (moderation) adds
- * fields with defaults, so a stored value of this version stays valid.
+ * on a platform where the owner turns posting on. Each part has its own switch. A later part adds fields with
+ * defaults, so a stored value of an earlier version stays valid. Moderation in Live chat (`moderation`) is such a
+ * part: it acts as the streamer's account too, and only on a platform where the owner turns it on.
  */
 
 /** The commands that the chatbot answers without setup. */
@@ -47,6 +48,16 @@ export const POST_SCOPES: Readonly<Record<ActivityPlatform, readonly string[]>> 
 };
 
 /**
+ * The scopes that moderation in Live chat needs: delete a message, and time out or ban its sender. The server asks for
+ * them only when the owner turns moderation on for the platform. On YouTube it is the same scope as for posting.
+ */
+export const MODERATION_SCOPES: Readonly<Record<ActivityPlatform, readonly string[]>> = {
+  twitch: ["moderator:manage:chat_messages", "moderator:manage:banned_users"],
+  youtube: ["https://www.googleapis.com/auth/youtube.force-ssl"],
+  kick: ["moderation:chat_message:manage", "moderation:ban"],
+};
+
+/**
  * The posting state of a platform, as GET /api/channels gives it. `off`: posting is off. `ready`: on, and the
  * authorization allows it. `reconnect`: on, but the authorization does not allow it (no connection, an old
  * authorization, or the platform refused a post). `paused`: YouTube posting stopped for the quota day, so chat
@@ -54,6 +65,8 @@ export const POST_SCOPES: Readonly<Record<ActivityPlatform, readonly string[]>> 
  */
 export const POSTING_STATES = ["off", "ready", "reconnect", "paused"] as const;
 export type PostingState = (typeof POSTING_STATES)[number];
+/** The moderation state of a platform has the same values: `paused` is YouTube at the same daily limit. */
+export type ModerationState = PostingState;
 
 const cooldownSchema = z.number().int().min(COMMAND_COOLDOWN_MIN_SEC).max(COMMAND_COOLDOWN_MAX_SEC);
 
@@ -165,6 +178,8 @@ export const chatBotSettingsSchema = z
     timers: z.record(itemIdSchema, timerSchema).prefault({}),
     /** Timers also post on YouTube. Off by default: each post uses part of the daily YouTube limit. */
     timersOnYoutube: z.boolean().default(false),
+    /** Moderation in Live chat on for each platform: delete, time out and ban. Off by default. */
+    moderation: platformsSchema.prefault({}),
   })
   .strict()
   .superRefine((settings, context): void => {
@@ -230,6 +245,10 @@ export const chatBotPatchSchema = z
     custom: z.record(itemIdSchema, customPatchSchema.nullable()).optional(),
     timers: z.record(itemIdSchema, timerPatchSchema.nullable()).optional(),
     timersOnYoutube: z.boolean().optional(),
+    moderation: z
+      .object({ twitch: z.boolean().optional(), youtube: z.boolean().optional(), kick: z.boolean().optional() })
+      .strict()
+      .optional(),
   })
   .strict();
 export type ChatBotPatch = z.infer<typeof chatBotPatchSchema>;
@@ -263,6 +282,11 @@ export function patchedSettings(settings: ChatBotSettings, patch: ChatBotPatch):
 /** Whether the scopes of an authorization allow posting on the platform. */
 export function postGranted(platform: ActivityPlatform, scopes: readonly string[]): boolean {
   return POST_SCOPES[platform].every((scope: string): boolean => scopes.includes(scope));
+}
+
+/** Whether the scopes of an authorization allow moderation in Live chat on the platform. */
+export function moderationGranted(platform: ActivityPlatform, scopes: readonly string[]): boolean {
+  return MODERATION_SCOPES[platform].every((scope: string): boolean => scopes.includes(scope));
 }
 
 /** The command name of a chat message (lowercase, without `!`), or null when the message is no command. */

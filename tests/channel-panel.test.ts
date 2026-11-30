@@ -19,7 +19,7 @@ function connection(status: Connection["status"], code: string | null, lastEvent
 
 /** A connected channel that reads support events, as after a connect of today. */
 function channel(platform: ActivityPlatform, value: Connection, support: boolean = true): ChannelView {
-  return { platform, available: true, connection: value, support, posting: "off" };
+  return { platform, available: true, connection: value, support, posting: "off", moderation: "off" };
 }
 
 /** The words of the status icon: its tooltip and its text for a screen reader. */

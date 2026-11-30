@@ -7,8 +7,10 @@ import {
   chatBotPatchSchema,
   chatBotSettingsSchema,
   mergePatch,
+  moderationGranted,
   postGranted,
   type ChatBotSettings,
+  type ModerationState,
   type PostingState,
 } from "../lib/chat-bot";
 import { assertStreamerWritable } from "./access.server";
@@ -125,5 +127,17 @@ export function postingState(
 ): PostingState {
   if (!settings.platforms[platform]) return "off";
   if (scopes === null || !postGranted(platform, scopes)) return "reconnect";
+  return paused ? "paused" : "ready";
+}
+
+/** The moderation state of one platform, as `postingState`. `paused`: YouTube writes stopped for the quota day. */
+export function moderationState(
+  settings: ChatBotSettings,
+  platform: ActivityPlatform,
+  scopes: readonly string[] | null,
+  paused: boolean,
+): ModerationState {
+  if (!settings.moderation[platform]) return "off";
+  if (scopes === null || !moderationGranted(platform, scopes)) return "reconnect";
   return paused ? "paused" : "ready";
 }

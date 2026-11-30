@@ -35,10 +35,13 @@ import { PLATFORM_NAMES } from "../overlay/wasteland/theme";
 import { useReturnFocus } from "../ui/dialog";
 import { Icon } from "../ui/icon";
 import { LivePart } from "./live-part";
+import { ModerationBar } from "./live-moderation";
 import { SupportRow } from "./live-support";
 import { useWakeLock, type WakeLockState } from "./use-wake-lock";
 
 const PLATFORMS: readonly ActivityPlatform[] = ["twitch", "youtube", "kick"];
+/** No platform: the chat has no moderation. */
+const NONE: ReadonlySet<ActivityPlatform> = new Set<ActivityPlatform>();
 
 /** The list counts as scrolled up when its end is this far below the view, in pixels. */
 const PAUSE_DISTANCE = 32;
@@ -55,8 +58,18 @@ const FEED_TEXT: Readonly<Record<ActivityFeedStatus, MessageId | null>> = {
   off: "tools.live.chat.unavailable",
 };
 
-function ChatRow({ row }: Readonly<{ row: LiveChatRow }>): ReactNode {
+/**
+ * One chat message. `moderated`: the owner can moderate the chat of its platform, so a message of a viewer that is
+ * not removed has a button that opens its moderation bar.
+ */
+function ChatRow({
+  row,
+  moderated,
+  open,
+  onOpen,
+}: Readonly<{ row: LiveChatRow; moderated: boolean; open: boolean; onOpen: (open: boolean) => void }>): ReactNode {
   const occurrences = new Map<string, number>();
+  const moderates: boolean = moderated && !row.removed && !row.own;
   return (
     <li
       className="tl-chat-row"
@@ -84,6 +97,22 @@ function ChatRow({ row }: Readonly<{ row: LiveChatRow }>): ReactNode {
             })}
         {row.truncated && "…"}
       </span>
+      {moderates && (
+        <>
+          {" "}
+          <button
+            type="button"
+            className="tl-chat-mod-open"
+            aria-expanded={open}
+            aria-label={t("tools.live.mod.open", { name: row.name })}
+            data-chat-mod-open
+            onClick={() => onOpen(!open)}
+          >
+            <Icon name="admin" size={14} />
+          </button>
+        </>
+      )}
+      {moderates && open && <ModerationBar row={row} onClose={() => onOpen(false)} />}
     </li>
   );
 }
@@ -238,13 +267,18 @@ function ChatList({
   listRef,
   onScroll,
   style,
+  moderated,
 }: Readonly<{
   rows: readonly LiveRow[];
   paused: boolean;
   listRef: (element: HTMLDivElement | null) => void;
   onScroll: (event: UIEvent<HTMLDivElement>) => void;
   style?: CSSProperties;
+  /** The platforms whose chat the owner can moderate here. */
+  moderated: ReadonlySet<ActivityPlatform>;
 }>): ReactNode {
+  // One moderation bar at a time: the row of the open bar.
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <ScrollArea.Root className="tl-chat-root">
       <ScrollArea.Viewport asChild tabIndex={0} style={{ overflowY: "auto" }}>
@@ -259,7 +293,17 @@ function ChatList({
         >
           <ol className="tl-chat-list" style={style}>
             {rows.map((row: LiveRow) =>
-              row.kind === "chat" ? <ChatRow key={row.id} row={row} /> : <SupportRow key={rowKey(row)} row={row} />,
+              row.kind === "chat" ? (
+                <ChatRow
+                  key={row.id}
+                  row={row}
+                  moderated={moderated.has(row.platform)}
+                  open={open === row.id}
+                  onOpen={(next: boolean) => setOpen(next ? row.id : null)}
+                />
+              ) : (
+                <SupportRow key={rowKey(row)} row={row} />
+              ),
             )}
           </ol>
         </div>
@@ -360,6 +404,7 @@ function useChatTextSize(): { step: number; change: (direction: 1 | -1) => void 
 export function FullChatView({
   chat,
   delivers,
+  moderated = NONE,
   onAir,
   wake,
   step,
@@ -368,6 +413,8 @@ export function FullChatView({
 }: Readonly<{
   chat: ChatModel;
   delivers: boolean;
+  /** The platforms whose chat the owner can moderate here. */
+  moderated?: ReadonlySet<ActivityPlatform>;
   /** What is on stream, in one line, or null for nothing. */
   onAir: string | null;
   wake: WakeLockState;
@@ -427,6 +474,7 @@ export function FullChatView({
           listRef={chat.list}
           onScroll={chat.scrolled}
           style={{ fontSize: `${CHAT_TEXT_SIZES[step]}rem` }}
+          moderated={moderated}
         />
       </div>
     </div>
@@ -447,6 +495,7 @@ function FullChat({
   onExit: () => void;
   chat: ChatModel;
   delivers: boolean;
+  moderated: ReadonlySet<ActivityPlatform>;
   onAir: string | null;
 }>): ReactNode {
   const wake: WakeLockState = useWakeLock(open);
@@ -502,6 +551,7 @@ function FullChat({
 export function LiveChat({
   feed,
   delivers,
+  moderated = NONE,
   hideCommands,
   full = false,
   onFull,
@@ -509,6 +559,8 @@ export function LiveChat({
 }: Readonly<{
   feed: ActivityFeed;
   delivers: boolean;
+  /** The platforms whose chat the owner can moderate here (`moderatedPlatforms`). None by default. */
+  moderated?: ReadonlySet<ActivityPlatform>;
   /** The chat does not show chat commands: `chat.hideCommands` of the saved overlay layers. */
   hideCommands: boolean;
   /** True while the full-screen view is open. The page keeps this in its address. */
@@ -522,7 +574,15 @@ export function LiveChat({
     <LivePart name="chat" title={t("tools.live.chat")}>
       <ChatFilters chat={chat} />
       <ChatNotes chat={chat} delivers={delivers} />
-      {!full && <ChatList rows={chat.rows} paused={chat.paused} listRef={chat.list} onScroll={chat.scrolled} />}
+      {!full && (
+        <ChatList
+          rows={chat.rows}
+          paused={chat.paused}
+          listRef={chat.list}
+          onScroll={chat.scrolled}
+          moderated={moderated}
+        />
+      )}
       {chat.rows.length === 0 && (
         <p className="muted tl-note" data-chat-empty>
           {t("tools.live.chat.empty")}
@@ -539,7 +599,16 @@ export function LiveChat({
           </button>
         </p>
       )}
-      {onFull && <FullChat open={full} onExit={() => onFull(false)} chat={chat} delivers={delivers} onAir={onAir} />}
+      {onFull && (
+        <FullChat
+          open={full}
+          onExit={() => onFull(false)}
+          chat={chat}
+          delivers={delivers}
+          moderated={moderated}
+          onAir={onAir}
+        />
+      )}
     </LivePart>
   );
 }

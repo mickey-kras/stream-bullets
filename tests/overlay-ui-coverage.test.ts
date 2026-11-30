@@ -1582,13 +1582,20 @@ describe("the channel cards", (): void => {
     updatedAt: 1,
   };
   const offered: ChannelView[] = [
-    { platform: "twitch", available: true, connection: null, support: false, posting: "off" },
-    { platform: "youtube", available: true, connection: null, support: false, posting: "off" },
-    { platform: "kick", available: true, connection: null, support: false, posting: "off" },
+    { platform: "twitch", available: true, connection: null, support: false, posting: "off", moderation: "off" },
+    { platform: "youtube", available: true, connection: null, support: false, posting: "off", moderation: "off" },
+    { platform: "kick", available: true, connection: null, support: false, posting: "off", moderation: "off" },
   ];
   /** A connected channel that reads support events, as after a connect of today. */
   function connected(platform: ChannelView["platform"], more: Partial<Connection> = {}): ChannelView {
-    return { platform, available: true, connection: { ...active, ...more }, support: true, posting: "off" };
+    return {
+      platform,
+      available: true,
+      connection: { ...active, ...more },
+      support: true,
+      posting: "off",
+      moderation: "off",
+    };
   }
   function section(channels: ChannelView[], stale: boolean = false): string {
     const Stub = createRoutesStub([
@@ -1837,8 +1844,15 @@ describe("the channel cards", (): void => {
 
   it("give a platform that the site does not offer no Connect button, no status and no notes", (): void => {
     const [none, old] = cards([
-      { platform: "twitch", available: false, connection: null, support: false, posting: "off" },
-      { platform: "kick", available: false, connection: { ...active, status: "error" }, support: true, posting: "off" },
+      { platform: "twitch", available: false, connection: null, support: false, posting: "off", moderation: "off" },
+      {
+        platform: "kick",
+        available: false,
+        connection: { ...active, status: "error" },
+        support: true,
+        posting: "off",
+        moderation: "off",
+      },
     ]);
     for (const card of [none, old]) {
       expect(card).toContain('<p class="muted">This platform is not set up on this site yet.</p>');

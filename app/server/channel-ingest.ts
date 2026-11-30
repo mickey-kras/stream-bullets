@@ -26,6 +26,7 @@ import { type PlaygroundHost, playgroundOf } from "./playground-host";
 import { type AlertHost, alertsOf, earliestAt } from "./alert-host";
 import { type SessionHost, sessionsOf } from "./session-host";
 import { ChatBotHost } from "./chat-bot-host";
+import { chatModerationSchema } from "../lib/chat-moderation";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
 import { pageSuspended, readConnection, type Connection } from "./channel-ingest-state";
@@ -76,6 +77,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/upcoming": "POST",
   "/session-forget": "POST",
   "/chat-bot-config": "POST",
+  "/chat-moderate": "POST",
 };
 
 function reply(message: string, status: number): Response {
@@ -152,6 +154,11 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       waitUntil: (work: Promise<unknown>): void => ctx.waitUntil(work),
       storage: ctx.storage,
       schedule: this.scheduleAlarm.bind(this),
+      // The owner's own delete: no admission bucket, as for the object's own events.
+      deleted: (platform: ActivityPlatform, messageId: string): void => {
+        const now: number = Date.now();
+        this.ingest([{ kind: "delete", platform, messageId, receivedAt: now }], now);
+      },
     });
     this.sessions = sessionsOf(
       ctx,
@@ -210,6 +217,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (url.pathname === "/page-status") return this.pageStatusChanged();
     if (url.pathname === "/close") return this.closeAll();
     if (url.pathname === "/refresh") return Response.json(await this.youtube.refreshRequested());
+    if (url.pathname === "/chat-moderate") return this.chatModerate(request);
     if (/^\/(alert|goal-count|playground)/.test(url.pathname)) return this.hostRequest(url.pathname, request);
     return this.platformRequest(url.pathname, platform, request);
   }
@@ -230,6 +238,13 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (pathname === "/upcoming") return Response.json(await this.youtube.upcomingRequested(platform));
     if (pathname === "/session-forget") return this.sessionForget(platform, request);
     return this.statusChanged(platform, request);
+  }
+
+  /** A moderation of the owner in Live chat (docs/chat-bot.md#moderation). The Worker checked the owner. */
+  private async chatModerate(request: Request): Promise<Response> {
+    const parsed = chatModerationSchema.safeParse(await request.json().catch((): null => null));
+    if (!parsed.success) return reply("Invalid moderation", 400);
+    return Response.json({ result: await this.chatBot.moderate(parsed.data) });
   }
 
   /** An administrator deletes the person key of one viewer (docs/stream-reports.md). */

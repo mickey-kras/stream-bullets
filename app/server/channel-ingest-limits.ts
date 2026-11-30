@@ -142,6 +142,10 @@ export const WATCHDOG_MIN_REFUSALS = 3;
 
 /** The units of one YouTube chat post (liveChatMessages.insert). */
 export const YOUTUBE_POST_UNITS = 20;
+/** The units of one YouTube message delete (liveChatMessages.delete). */
+export const YOUTUBE_DELETE_UNITS = 20;
+/** The units of one YouTube ban or timeout (liveChatBans.insert). */
+export const YOUTUBE_BAN_UNITS = 200;
 
 /**
  * Spends units of today's YouTube quota: the page's own budget first, then the shared one. Returns the larger spent
