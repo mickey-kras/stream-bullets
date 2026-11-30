@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { resultMessage } from "../app/components/channels/channel-panel";
 import { ChannelsStep } from "../app/components/channels/channels-step";
 import type { ChannelView } from "../app/lib/channel-health";
-import { DEFAULT_CHAT_BOT, type ChatBotSettings, type ModerationState, type PostingState } from "../app/lib/chat-bot";
+import { DEFAULT_CHAT_BOT, type ChatBotSettings, type PostingState } from "../app/lib/chat-bot";
 
 /** The chatbot panel below the channel cards (docs/chat-bot.md). */
 
@@ -13,7 +13,7 @@ function channel(
   platform: ChannelView["platform"],
   posting: PostingState,
   connected = true,
-  moderation: ModerationState = "off",
+  moderation: PostingState = "off",
 ): ChannelView {
   return {
     platform,
