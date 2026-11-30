@@ -583,14 +583,16 @@ describe("Live section", (): void => {
       available: true,
       connection: { ...connection, status: "active" },
       support: false,
+      posting: "off",
     },
     {
       platform: "youtube",
       available: true,
       connection: { ...connection, status: "error" },
       support: false,
+      posting: "off",
     },
-    { platform: "kick", available: true, connection: null, support: false },
+    { platform: "kick", available: true, connection: null, support: false, posting: "off" },
   ];
 
   function section(more: Partial<Parameters<typeof LiveSection>[0]> = {}): string {
@@ -676,6 +678,7 @@ describe("Live section", (): void => {
         available: false,
         connection: { ...connection, status: "active" },
         support: false,
+        posting: "off",
       },
     ];
     expect(section({ channels: off })).not.toContain("Kick:");
