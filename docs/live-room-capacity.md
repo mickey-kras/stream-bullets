@@ -92,6 +92,7 @@ The chatbot does not change the targets of issue #1028: the target `YOUTUBE_UNIT
 A page that posts on YouTube has less of its budget for chat. Each post takes 20 units, the same as 4 polls.
 [Moderation in Live chat](chat-bot.md#moderation) takes from the same 7,200 units: 20 units for a delete, and 200 for a timeout or a ban.
 The owner makes each moderation by hand, so the model has no rate for it. 36 bans take a full page budget for the chatbot.
+
 The [automatic filters](chat-bot.md#automatic-filters) take at most 20 actions each minute on a platform. With the timeout action, a raid of spam can use the 7,200 units in 2 minutes. Moderation then stops at 80% of the budget, and chat reading keeps the rest.
 
 Timers post on YouTube only when the owner turns them on there. With 5 timers at the shortest interval, a stream spends 1,800 units for chat and 1,200 units for timers each hour.

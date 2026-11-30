@@ -137,9 +137,10 @@ The object checks the filters in the order of the table. One message gets one ac
 The text of a message for the filters has no emotes, so an emote name such as `KEKW` is not a capital or a word.
 The repeat filter counts each message also when an earlier filter acts on it.
 
-The checks use letters of all scripts. The text is changed to NFKC and to lowercase first, so `ＢＡＤ` and `bad` are the same word.
+The checks use letters of all scripts. The filters first change the text to NFKC and to lowercase, so `ＢＡＤ` and `bad` are the same word.
 A word is a run of letters, digits, and marks. Other characters, for example `-` or `'`, divide words.
 The list keeps each entry in this form, under the entry itself, so an entry is on the list one time only. An entry has 1 to 40 characters, and the list has up to 50 entries.
+
 The domain check finds a domain of letters, digits, and `-`, with a last part of 2 to 24 letters. Thus a file name such as `notes.txt` also counts as a link. A number such as `3.14` and an email address do not.
 
 These messages break no filter:
@@ -148,11 +149,13 @@ These messages break no filter:
 - A message with the badge of the broadcaster, the channel owner, or a moderator (`EXEMPT_BADGES`).
 - A message that is not live, for example from a reconnect snapshot.
 
-An action takes the path of a moderation from Live chat, with all of its [checks](#checks-of-a-moderation). The object reads the settings from D1 again just before the action. Thus a filter that the owner just turned off does not act.
-Each platform takes at most 20 automatic actions each minute (`AUTO_ACTIONS_MAX`, `AUTO_ACTION_WINDOW_MS`). Messages past this limit stay, and the log gets `filter_cap` one time each minute. Thus a raid of spam cannot use up the YouTube budget or cause a 429 again and again.
+An action takes the path of a moderation from Live chat, with all of its [checks](#checks-of-a-moderation). The object reads the settings from D1 again just before the action. Thus a filter that the owner just set to off does not act.
+
+Each platform takes at most 20 automatic actions each minute (`AUTO_ACTIONS_MAX`, `AUTO_ACTION_WINDOW_MS`). Messages past this limit stay, and the log gets `filter_cap` one time each minute.
+With this limit, a raid of spam cannot use all of the YouTube budget, and it cannot cause many 429 answers.
 An action that the platform took writes an audit row, as a moderation does. The source is `filter`, and the metadata also has the name of the filter.
 
-The repeat filter keeps the recent messages of each viewer in memory only: at most 5 messages of each viewer, for at most 60 seconds, and at most 5,000 viewers. When the platform evicts the object, the memory starts again.
+The repeat filter keeps the recent messages of each viewer in memory only. It keeps at most 5 messages of each viewer, for at most 60 seconds, and at most 5,000 viewers. When the platform evicts the object, the memory starts again.
 
 ## Limits
 
@@ -250,6 +253,7 @@ The state is then `paused` until the quota day ends at midnight Pacific Time.
 A moderation counts against the same budgets and stops at the same 80%. A delete costs 20 units (`YOUTUBE_DELETE_UNITS`).
 A timeout or a ban costs 200 units (`YOUTUBE_BAN_UNITS`). The units go only for a call that goes out after its checks.
 The moderation state is `paused` when a delete would pass 80%. A ban can stop earlier, because it costs more.
+
 An automatic action of a filter costs the same units as a moderation. At most 20 actions each minute cost 400 units for deletes and 4,000 units for timeouts.
 
 Answers on YouTube cost a maximum of one post each second: 72,000 units each hour.
