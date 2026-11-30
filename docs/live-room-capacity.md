@@ -82,12 +82,17 @@ A chatbot post does not go out when it takes a budget past 80%. Thus chatbot pos
 | Row | Quantity | Value | Source |
 | --- | --- | ---: | --- |
 | 11 | Units of one chatbot post | 20 | `YOUTUBE_POST_UNITS` |
-| 12 | Chatbot posts each hour at the shortest wait | 2,160 | 3 commands, one post each 5 seconds |
-| 13 | Units that the chatbot can spend each hour | 43,200 | `row 11 × row 12` |
-| 14 | Units of a page budget that the chatbot can spend | 7,200 | `YOUTUBE_PAGE_DAILY_BUDGET × YOUTUBE_LOW_BUDGET_SHARE` |
+| 12 | Answers each hour on one platform, at the most | 3,600 | One post each second (`POST_GAP_MS`) |
+| 13 | Units that answers can spend each hour | 72,000 | `row 11 × row 12` |
+| 14 | Timer posts each hour on one platform, at the most | 60 | 5 timers, each one every 5 minutes (`TIMER_MAX`, `TIMER_INTERVAL_MIN`) |
+| 15 | Units that timers can spend each hour | 1,200 | `row 11 × row 14` |
+| 16 | Units of a page budget that the chatbot can spend | 7,200 | `YOUTUBE_PAGE_DAILY_BUDGET × YOUTUBE_LOW_BUDGET_SHARE` |
 
 The chatbot does not change the targets of issue #1028: the target `YOUTUBE_UNITS_PER_LIVE_HOUR` counts chat reading only.
 A page that posts on YouTube has less of its budget for chat. Each post takes 20 units, the same as 4 polls.
+
+Timers post on YouTube only when the owner turns them on there. With 5 timers at the shortest interval, a stream spends 1,800 units for chat and 1,200 units for timers each hour.
+Thus the page gets to the 80% line after 2.4 hours. The timers and the answers then stop for the quota day, and chat reading keeps the rest of the budget.
 
 The public page gets its live data from the live room (`PollRoom`). The model uses the live-room measurements of this document for it.
 On November 26, 2026, a full room of 200 clients connected in 277.42 ms at `p95`.

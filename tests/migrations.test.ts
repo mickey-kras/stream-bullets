@@ -265,14 +265,23 @@ beforeAll(async (): Promise<void> => {
   ]);
   await applyMigrations(
     db,
-    applied.filter((file: string): boolean => file >= "0044"),
+    applied.filter((file: string): boolean => file >= "0044" && file < "0056"),
+  );
+  // Before 0056: chatbot settings at the old limit. 0056 makes the table again and keeps the row.
+  await db
+    .prepare("INSERT INTO chat_bot_settings (streamer_id,settings,updated_at) VALUES ('page',?,7)")
+    .bind(`{"v":1,"a":"${"x".repeat(3_900)}"}`)
+    .run();
+  await applyMigrations(
+    db,
+    applied.filter((file: string): boolean => file >= "0056"),
   );
 });
 
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0056", (): void => {
+  it("covers 0006 to 0057", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -325,6 +334,7 @@ describe("migrations 0006 onwards", (): void => {
       "0054",
       "0055",
       "0056",
+      "0057",
     ]);
   });
 
@@ -349,7 +359,7 @@ describe("migrations 0006 onwards", (): void => {
     ]);
   });
 
-  it("adds the OAuth tables (0056), and a grant and its tokens go with the account", async (): Promise<void> => {
+  it("adds the OAuth tables (0057), and a grant and its tokens go with the account", async (): Promise<void> => {
     const own: TestDatabase = await createTestDatabase();
     const count = async (table: string): Promise<number> =>
       (await own.db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())?.n ?? -1;
@@ -386,7 +396,14 @@ describe("migrations 0006 onwards", (): void => {
     }
   });
 
-  it("adds the chatbot settings (0054) with their check, and their row goes with the page", async (): Promise<void> => {
+  it("keeps the chatbot settings when 0056 makes their table again", async (): Promise<void> => {
+    const row = await db
+      .prepare("SELECT length(settings) AS size, updated_at FROM chat_bot_settings WHERE streamer_id='page'")
+      .first<{ size: number; updated_at: number }>();
+    expect(row).toEqual({ size: 3_900 + '{"v":1,"a":""}'.length, updated_at: 7 });
+  });
+
+  it("adds the chatbot settings (0054, 0056) with their check, and their row goes with the page", async (): Promise<void> => {
     const own: TestDatabase = await createTestDatabase();
     try {
       await own.db.batch([
@@ -396,7 +413,12 @@ describe("migrations 0006 onwards", (): void => {
         own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
         own.db.prepare("INSERT INTO chat_bot_settings (streamer_id,settings,updated_at) VALUES ('page','{\"v\":1}',1)"),
       ]);
-      for (const settings of ["[]", "not json", `{"a":"${"x".repeat(4000)}"}`])
+      // 0056 made the table again for longer settings: the row stays, and the check holds at 16,000 characters.
+      await own.db
+        .prepare("UPDATE chat_bot_settings SET settings=? WHERE streamer_id='page'")
+        .bind(`{"a":"${"x".repeat(15_000)}"}`)
+        .run();
+      for (const settings of ["[]", "not json", `{"a":"${"x".repeat(16_000)}"}`])
         await expect(
           own.db
             .prepare("INSERT OR REPLACE INTO chat_bot_settings (streamer_id,settings,updated_at) VALUES ('page',?,2)")

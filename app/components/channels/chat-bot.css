@@ -73,3 +73,77 @@
 .ch-bot .ch-more {
   margin: 0;
 }
+/* The custom commands and the timers (app/components/channels/chat-bot-lists.tsx). The fields of a row wrap, so a
+   phone shows them one below the other and the page does not scroll sideways. */
+.ch-bot-items {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-bot-item {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ch-bot-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.ch-bot-item-head code {
+  overflow-wrap: anywhere;
+}
+.ch-bot-item-fields,
+.ch-bot-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.ch-bot-item-fields > label,
+.ch-bot-add > label {
+  display: grid;
+  flex: 1 1 10em;
+  gap: 4px;
+  min-width: 0;
+}
+.ch-bot-item-fields > .ch-bot-wide,
+.ch-bot-add > .ch-bot-wide {
+  flex: 3 1 16em;
+}
+.ch-bot-item-fields > .ch-bot-wait,
+.ch-bot-add > .ch-bot-wait {
+  display: grid;
+  flex: 0 1 8em;
+}
+.ch-bot-item-fields input,
+.ch-bot-add input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.ch-bot-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ch-bot-confirm > legend {
+  float: left;
+  padding: 0;
+}
+.ch-bot-commands > legend .muted {
+  font-weight: 400;
+}

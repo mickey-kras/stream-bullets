@@ -77,7 +77,7 @@ export const chatBotSettings = sqliteTable(
   (table) => [
     check(
       "chat_bot_settings_settings_check",
-      sql`json_valid(${table.settings}) AND json_type(${table.settings}) = 'object' AND length(${table.settings}) <= 4000`,
+      sql`json_valid(${table.settings}) AND json_type(${table.settings}) = 'object' AND length(${table.settings}) <= 16000`,
     ),
   ],
 );
