@@ -214,8 +214,6 @@
   "channels.readsSupport.kick": "アラートと目標のために読み取る内容：フォロー、サブスク、サブスクギフト、KICKs。",
   "channels.readsSupport.twitch": "アラートと目標のために読み取る内容：フォロー、サブスク、サブスクギフト、Bits、レイド。Twitch は、フォロワー、サブスク登録者、Bits を読み取る権限を求めます。",
   "channels.readsSupport.youtube": "アラートと目標のために読み取る内容：Super Chat、Super Sticker、メンバーシップ、メンバーシップ ギフト。",
-  "channels.reauth.connect": "{platform} を連携する前に、ご本人であることを確認します。{provider} で StreamBullets にもう一度ログインしてください。その後、{platform} の連携が自動で続きます。",
-  "channels.reauth.disconnect": "{platform} の連携を解除する前に、ご本人であることを確認します。{provider} で StreamBullets にもう一度ログインしてください。その後、ここで {platform} の連携を解除してください。",
   "channels.reconnect": "{platform} を再連携",
   "channels.reconnectShort": "再連携",
   "channels.refreshFailed": "ステータスを更新できませんでした。まもなく再試行します。",

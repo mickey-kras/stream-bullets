@@ -4773,7 +4773,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L290",
+      "source_location": "L284",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -4785,7 +4785,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L292",
+      "source_location": "L286",
       "target": "app_lib_shell_useshell",
       "weight": 1.0
     },
@@ -4797,7 +4797,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L311",
+      "source_location": "L303",
       "target": "app_components_channels_channel_panel_usehydrated",
       "weight": 1.0
     },
@@ -4809,7 +4809,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L331",
+      "source_location": "L323",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -4821,7 +4821,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L371",
+      "source_location": "L367",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -4833,8 +4833,8 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L395",
-      "target": "app_components_channels_channel_panel_takeintent",
+      "source_location": "L372",
+      "target": "app_components_shell_sign_in_dialog_signinagain",
       "weight": 1.0
     },
     {
@@ -4845,115 +4845,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L401",
-      "target": "app_components_channels_channel_panel_channelpanel_connect",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L415",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L442",
-      "target": "app_i18n_index_intllocale",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L467",
-      "target": "app_lib_channel_health_channelcardstate_48192f75b106",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L473",
-      "target": "app_components_overlay_wasteland_glyphs_platformicon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L478",
-      "target": "app_components_channels_channel_panel_stateicon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L478",
-      "target": "app_components_channels_channel_panel_statetext",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L491",
-      "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L539",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L541",
+      "source_location": "L372",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -4965,8 +4857,8 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L542",
-      "target": "app_components_channels_channel_panel_rememberintent",
+      "source_location": "L398",
+      "target": "app_components_channels_channel_panel_takeintent",
       "weight": 1.0
     },
     {
@@ -4977,7 +4869,91 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L569",
+      "source_location": "L404",
+      "target": "app_components_channels_channel_panel_channelpanel_connect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L417",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L465",
+      "target": "app_lib_channel_health_channelcardstate_48192f75b106",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L471",
+      "target": "app_components_overlay_wasteland_glyphs_platformicon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L476",
+      "target": "app_components_channels_channel_panel_stateicon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L476",
+      "target": "app_components_channels_channel_panel_statetext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L489",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L555",
       "target": "app_components_channels_chat_bot_panel_chatbotpanel",
       "weight": 1.0
     },
@@ -4989,7 +4965,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L577",
+      "source_location": "L563",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -5001,7 +4977,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L586",
+      "source_location": "L572",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -5013,7 +4989,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L591",
+      "source_location": "L577",
       "target": "app_components_channels_channel_panel_channelpanel_disconnect",
       "weight": 1.0
     },
@@ -5025,7 +5001,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_connect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L385",
+      "source_location": "L388",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -5037,20 +5013,8 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L415",
+      "source_location": "L417",
       "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_channel_panel_channelpanel_disconnect",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L423",
-      "target": "app_components_channels_channel_panel_channelpanel_focusconnectafterreload",
       "weight": 1.0
     },
     {
@@ -5062,6 +5026,18 @@
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
       "source_location": "L425",
+      "target": "app_components_channels_channel_panel_channelpanel_focusconnectafterreload",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel_disconnect",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L427",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -5073,7 +5049,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L428",
+      "source_location": "L430",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -5085,8 +5061,44 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_failed",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L371",
+      "source_location": "L367",
       "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel_failed",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L370",
+      "target": "app_components_channels_channel_panel_rememberintent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel_failed",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L372",
+      "target": "app_components_shell_sign_in_dialog_signinagain",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel_failed",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L372",
+      "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
     {
@@ -5097,7 +5109,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelproblem",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L226",
+      "source_location": "L220",
       "target": "app_components_channels_channel_panel_quotaresettext",
       "weight": 1.0
     },
@@ -5109,7 +5121,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelproblem",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L227",
+      "source_location": "L221",
       "target": "app_components_channels_channel_panel_statusmessage",
       "weight": 1.0
     },
@@ -5121,7 +5133,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L232",
+      "source_location": "L226",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5133,7 +5145,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L233",
+      "source_location": "L227",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -5145,7 +5157,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L233",
+      "source_location": "L227",
       "target": "app_lib_channel_health_relativeage",
       "weight": 1.0
     },
@@ -5157,7 +5169,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_parseintent",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L134",
+      "source_location": "L128",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -5169,7 +5181,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_quotaresettext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L212",
+      "source_location": "L206",
       "target": "app_lib_activity_quotaday",
       "weight": 1.0
     },
@@ -5181,7 +5193,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_quotaresettext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L214",
+      "source_location": "L208",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -5193,7 +5205,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_resultmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L166",
+      "source_location": "L160",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -5205,7 +5217,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_resultmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L167",
+      "source_location": "L161",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5217,7 +5229,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_stateicon",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L262",
+      "source_location": "L256",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -5229,7 +5241,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L244",
+      "source_location": "L238",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5241,7 +5253,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L248",
+      "source_location": "L242",
       "target": "app_components_channels_channel_panel_lasteventtext",
       "weight": 1.0
     },
@@ -5253,7 +5265,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L251",
+      "source_location": "L245",
       "target": "app_components_channels_channel_panel_channelproblem",
       "weight": 1.0
     },
@@ -5265,7 +5277,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statusmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L183",
+      "source_location": "L177",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5277,7 +5289,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_takeintent",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L154",
+      "source_location": "L148",
       "target": "app_components_channels_channel_panel_parseintent",
       "weight": 1.0
     },
@@ -22171,78 +22183,6 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L174",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L176",
-      "target": "app_components_api_errormessage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L189",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate_signin",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L192",
-      "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate_signin",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L174",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate_signin",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L176",
-      "target": "app_components_api_errormessage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signin",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
       "source_location": "L109",
@@ -22351,9 +22291,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_shell_sign_in_dialog_signinbutton",
+      "source": "app_components_shell_sign_in_dialog_signinagain",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L240",
+      "source_location": "L159",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -22365,7 +22305,19 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signinbutton",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L241",
+      "source_location": "L195",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_shell_sign_in_dialog_signinbutton",
+      "source_file": "app/components/shell/sign-in-dialog.tsx",
+      "source_location": "L196",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -22377,7 +22329,7 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signinbutton",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L247",
+      "source_location": "L202",
       "target": "app_components_shell_sign_in_dialog_signindialog",
       "weight": 1.0
     },
@@ -22389,7 +22341,7 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signindialog",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L220",
+      "source_location": "L175",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -22401,7 +22353,7 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signindialog",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L222",
+      "source_location": "L177",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -22413,7 +22365,7 @@
       "relation": "calls",
       "source": "app_components_shell_sign_in_dialog_signindialog",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L228",
+      "source_location": "L183",
       "target": "app_components_shell_sign_in_dialog_signin",
       "weight": 1.0
     },
@@ -64137,7 +64089,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_admission",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L912",
+      "source_location": "L914",
       "target": "app_server_room_connections_leaseof",
       "weight": 1.0
     },
@@ -64149,7 +64101,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_admission",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L913",
+      "source_location": "L915",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -64161,7 +64113,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_admission",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L917",
+      "source_location": "L919",
       "target": "app_server_room_connections_oldest",
       "weight": 1.0
     },
@@ -64173,7 +64125,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_admission",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L923",
+      "source_location": "L925",
       "target": "app_server_poll_room_response",
       "weight": 1.0
     },
@@ -64185,7 +64137,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_alarm",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L428",
+      "source_location": "L430",
       "target": "app_server_poll_room_pollroom_runalarm",
       "weight": 1.0
     },
@@ -64197,7 +64149,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_battlefor",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L531",
+      "source_location": "L533",
       "target": "app_server_poll_room_pollroom_loadbattle",
       "weight": 1.0
     },
@@ -64209,20 +64161,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_broadcast",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L877",
+      "source_location": "L879",
       "target": "app_server_poll_room_pollroom_withbattles",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_broadcast",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L880",
-      "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
     {
@@ -64234,6 +64174,18 @@
       "source": "app_server_poll_room_pollroom_broadcast",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L882",
+      "target": "app_server_poll_room_pollroom_activesockets",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_broadcast",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L884",
       "target": "app_server_live_polls_overlaysnapshot",
       "weight": 1.0
     },
@@ -64245,7 +64197,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_broadcast",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L883",
+      "source_location": "L885",
       "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
@@ -64257,7 +64209,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_constructor",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L128",
+      "source_location": "L130",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -64269,7 +64221,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_disconnect",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L898",
+      "source_location": "L900",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -64281,7 +64233,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_disconnect",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L899",
+      "source_location": "L901",
       "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
@@ -64293,7 +64245,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_dropbattle",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L641",
+      "source_location": "L643",
       "target": "app_server_poll_room_pollroom_stoptickerifidle",
       "weight": 1.0
     },
@@ -64305,32 +64257,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_evict",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L934",
+      "source_location": "L936",
       "target": "app_server_poll_room_pollroom_send",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_expireconnections",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L950",
-      "target": "app_server_poll_room_pollroom_pruneconnectioncaches",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_expireconnections",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L951",
-      "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
     {
@@ -64342,6 +64270,30 @@
       "source": "app_server_poll_room_pollroom_expireconnections",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L952",
+      "target": "app_server_poll_room_pollroom_pruneconnectioncaches",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_expireconnections",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L953",
+      "target": "app_server_poll_room_pollroom_activesockets",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_expireconnections",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L954",
       "target": "app_server_room_connections_leaseof",
       "weight": 1.0
     },
@@ -64353,7 +64305,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_expireconnections",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L956",
+      "source_location": "L958",
       "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
@@ -64365,7 +64317,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_expireconnections",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L961",
+      "source_location": "L963",
       "target": "app_server_poll_room_pollroom_overlaysourceschanged",
       "weight": 1.0
     },
@@ -64377,7 +64329,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_expireconnections",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L961",
+      "source_location": "L963",
       "target": "app_server_room_connections_outputof",
       "weight": 1.0
     },
@@ -64389,7 +64341,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_fetch",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L142",
+      "source_location": "L144",
       "target": "app_server_poll_room_pollroom_validstream",
       "weight": 1.0
     },
@@ -64401,7 +64353,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_fetch",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L142",
+      "source_location": "L144",
       "target": "app_server_poll_room_response",
       "weight": 1.0
     },
@@ -64413,7 +64365,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_fetch",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L143",
+      "source_location": "L145",
       "target": "app_server_poll_room_pollroom_resetteststate",
       "weight": 1.0
     },
@@ -64425,7 +64377,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_fetch",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L152",
+      "source_location": "L154",
       "target": "app_server_room_connections_socketkey_13dffdbb30ab",
       "weight": 1.0
     },
@@ -64437,7 +64389,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_fetch",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L155",
+      "source_location": "L157",
       "target": "app_server_poll_room_pollroom_validatesubscription",
       "weight": 1.0
     },
@@ -64449,7 +64401,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_fetch",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L159",
+      "source_location": "L161",
       "target": "app_server_poll_room_pollroom_handlerequest",
       "weight": 1.0
     },
@@ -64461,7 +64413,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_fetch",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L172",
+      "source_location": "L174",
       "target": "app_server_poll_room_pollroom_requestfailure",
       "weight": 1.0
     },
@@ -64473,7 +64425,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_finish",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L755",
+      "source_location": "L757",
       "target": "app_server_poll_room_pollroom_flush",
       "weight": 1.0
     },
@@ -64485,7 +64437,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_finish",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L773",
+      "source_location": "L775",
       "target": "app_lib_mash_mashwinner",
       "weight": 1.0
     },
@@ -64497,7 +64449,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_finish",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L776",
+      "source_location": "L778",
       "target": "app_server_poll_room_pollroom_dropbattle",
       "weight": 1.0
     },
@@ -64509,7 +64461,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_finish",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L777",
+      "source_location": "L779",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -64521,7 +64473,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_finish",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L777",
+      "source_location": "L779",
       "target": "app_server_poll_room_pollroom_broadcast",
       "weight": 1.0
     },
@@ -64533,7 +64485,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_finish",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L777",
+      "source_location": "L779",
       "target": "app_server_poll_room_pollroom_snapshot",
       "weight": 1.0
     },
@@ -64545,7 +64497,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_flush",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L737",
+      "source_location": "L739",
       "target": "app_lib_mash_tapupserts",
       "weight": 1.0
     },
@@ -64557,32 +64509,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_handlerequest",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L234",
-      "target": "app_server_poll_room_pollroom_refresh",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_handlerequest",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L235",
-      "target": "app_server_poll_room_pollroom_mashchanged",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_handlerequest",
-      "source_file": "app/server/poll-room.ts",
       "source_location": "L236",
-      "target": "app_server_poll_room_pollroom_overlaychanged",
+      "target": "app_server_poll_room_pollroom_refresh",
       "weight": 1.0
     },
     {
@@ -64594,7 +64522,19 @@
       "source": "app_server_poll_room_pollroom_handlerequest",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L237",
-      "target": "app_server_poll_room_pollroom_overlaykeyrevoked",
+      "target": "app_server_poll_room_pollroom_mashchanged",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_handlerequest",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L238",
+      "target": "app_server_poll_room_pollroom_overlaychanged",
       "weight": 1.0
     },
     {
@@ -64606,6 +64546,18 @@
       "source": "app_server_poll_room_pollroom_handlerequest",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L239",
+      "target": "app_server_poll_room_pollroom_overlaykeyrevoked",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_handlerequest",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L241",
       "target": "app_server_poll_room_pollroom_subscribe",
       "weight": 1.0
     },
@@ -64617,7 +64569,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_handlewebsocketmessage",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L403",
+      "source_location": "L405",
       "target": "app_server_tap_message_tapmessage_765bc3730357",
       "weight": 1.0
     },
@@ -64629,7 +64581,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_handlewebsocketmessage",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L408",
+      "source_location": "L410",
       "target": "app_server_poll_room_pollroom_tap",
       "weight": 1.0
     },
@@ -64641,7 +64593,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_handlewebsocketmessage",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L409",
+      "source_location": "L411",
       "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
@@ -64653,7 +64605,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_loadbattle",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L539",
+      "source_location": "L541",
       "target": "app_server_poll_room_pollroom_readbattle",
       "weight": 1.0
     },
@@ -64665,7 +64617,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_loadoverlay",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L802",
+      "source_location": "L804",
       "target": "app_server_overlay_state_overlaypublic",
       "weight": 1.0
     },
@@ -64677,7 +64629,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_loadoverlay",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L802",
+      "source_location": "L804",
       "target": "app_server_overlay_state_overlayvalue",
       "weight": 1.0
     },
@@ -64689,7 +64641,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_loadsnapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L838",
+      "source_location": "L840",
       "target": "app_server_poll_room_pagesuspended",
       "weight": 1.0
     },
@@ -64701,7 +64653,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_loadsnapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L839",
+      "source_location": "L841",
       "target": "app_server_overlay_state_overlaypublic",
       "weight": 1.0
     },
@@ -64713,7 +64665,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_loadsnapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L839",
+      "source_location": "L841",
       "target": "app_server_overlay_state_overlayvalue",
       "weight": 1.0
     },
@@ -64725,7 +64677,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_loadsnapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L846",
+      "source_location": "L848",
       "target": "app_server_live_polls_livepolls",
       "weight": 1.0
     },
@@ -64737,7 +64689,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_mashchanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L337",
+      "source_location": "L339",
       "target": "app_server_poll_room_response",
       "weight": 1.0
     },
@@ -64749,7 +64701,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_mashchanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L339",
+      "source_location": "L341",
       "target": "app_server_poll_room_pollroom_loadbattle",
       "weight": 1.0
     },
@@ -64761,7 +64713,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_mashchanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L340",
+      "source_location": "L342",
       "target": "app_server_poll_room_pollroom_refresh",
       "weight": 1.0
     },
@@ -64773,7 +64725,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_mashtick",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L713",
+      "source_location": "L715",
       "target": "app_lib_mash_secondsleft",
       "weight": 1.0
     },
@@ -64785,7 +64737,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaychanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L383",
+      "source_location": "L385",
       "target": "app_server_poll_room_pollroom_loadoverlay",
       "weight": 1.0
     },
@@ -64797,7 +64749,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaychanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L386",
+      "source_location": "L388",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -64809,32 +64761,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaychanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L386",
+      "source_location": "L388",
       "target": "app_server_poll_room_pollroom_send",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_overlaykeyrevoked",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L346",
-      "target": "app_server_room_connections_outputinbody",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_overlaykeyrevoked",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L347",
-      "target": "app_server_poll_room_response",
       "weight": 1.0
     },
     {
@@ -64846,7 +64774,7 @@
       "source": "app_server_poll_room_pollroom_overlaykeyrevoked",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L348",
-      "target": "app_server_room_connections_keyrevokes",
+      "target": "app_server_room_connections_outputinbody",
       "weight": 1.0
     },
     {
@@ -64858,7 +64786,19 @@
       "source": "app_server_poll_room_pollroom_overlaykeyrevoked",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L349",
-      "target": "app_server_poll_room_pollroom_activesockets",
+      "target": "app_server_poll_room_response",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_overlaykeyrevoked",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L350",
+      "target": "app_server_room_connections_keyrevokes",
       "weight": 1.0
     },
     {
@@ -64870,6 +64810,18 @@
       "source": "app_server_poll_room_pollroom_overlaykeyrevoked",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L351",
+      "target": "app_server_poll_room_pollroom_activesockets",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_overlaykeyrevoked",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L353",
       "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
@@ -64881,20 +64833,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaykeyrevoked",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L354",
+      "source_location": "L356",
       "target": "app_server_poll_room_pollroom_overlaysourceschanged",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_overlaysources",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L367",
-      "target": "app_server_poll_room_pollroom_loadoverlay",
       "weight": 1.0
     },
     {
@@ -64906,6 +64846,18 @@
       "source": "app_server_poll_room_pollroom_overlaysources",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L369",
+      "target": "app_server_poll_room_pollroom_loadoverlay",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_overlaysources",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L371",
       "target": "app_server_poll_room_pollroom_sourcesockets",
       "weight": 1.0
     },
@@ -64917,7 +64869,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaysourceschanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L377",
+      "source_location": "L379",
       "target": "app_server_poll_room_pollroom_overlaysources",
       "weight": 1.0
     },
@@ -64929,7 +64881,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaysourceschanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L378",
+      "source_location": "L380",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -64941,7 +64893,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaysourceschanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L379",
+      "source_location": "L381",
       "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
@@ -64953,7 +64905,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_pruneconnectioncaches",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L941",
+      "source_location": "L943",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -64965,7 +64917,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_pruneconnectioncaches",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L941",
+      "source_location": "L943",
       "target": "app_server_room_connections_leaseof",
       "weight": 1.0
     },
@@ -64977,7 +64929,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_readbattle",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L557",
+      "source_location": "L559",
       "target": "app_server_poll_room_pollroom_dropbattle",
       "weight": 1.0
     },
@@ -64989,7 +64941,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_readbattle",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L564",
+      "source_location": "L566",
       "target": "app_server_poll_room_pollroom_startticker",
       "weight": 1.0
     },
@@ -65001,7 +64953,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_readbattle",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L567",
+      "source_location": "L569",
       "target": "app_server_live_polls_optionsfromjson",
       "weight": 1.0
     },
@@ -65013,7 +64965,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_refresh",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L302",
+      "source_location": "L304",
       "target": "app_server_poll_room_pollroom_runrefreshes",
       "weight": 1.0
     },
@@ -65025,32 +64977,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_refreshonce",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L323",
-      "target": "app_server_poll_room_pollroom_expireconnections",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_refreshonce",
-      "source_file": "app/server/poll-room.ts",
       "source_location": "L325",
-      "target": "app_server_poll_room_pollroom_resumebattles",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_refreshonce",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L326",
-      "target": "app_server_poll_room_pollroom_activesockets",
+      "target": "app_server_poll_room_pollroom_expireconnections",
       "weight": 1.0
     },
     {
@@ -65062,7 +64990,7 @@
       "source": "app_server_poll_room_pollroom_refreshonce",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L327",
-      "target": "app_server_poll_room_pollroom_snapshot",
+      "target": "app_server_poll_room_pollroom_resumebattles",
       "weight": 1.0
     },
     {
@@ -65074,7 +65002,19 @@
       "source": "app_server_poll_room_pollroom_refreshonce",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L328",
-      "target": "app_server_poll_room_pollroom_broadcast",
+      "target": "app_server_poll_room_pollroom_activesockets",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_refreshonce",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L329",
+      "target": "app_server_poll_room_pollroom_snapshot",
       "weight": 1.0
     },
     {
@@ -65086,6 +65026,18 @@
       "source": "app_server_poll_room_pollroom_refreshonce",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L330",
+      "target": "app_server_poll_room_pollroom_broadcast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_refreshonce",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L332",
       "target": "app_server_poll_room_pollroom_scheduleresync",
       "weight": 1.0
     },
@@ -65097,7 +65049,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_requestfailure",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L179",
+      "source_location": "L181",
       "target": "app_server_poll_room_pollroom_disconnect",
       "weight": 1.0
     },
@@ -65109,7 +65061,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_requestfailure",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L180",
+      "source_location": "L182",
       "target": "app_server_poll_room_response",
       "weight": 1.0
     },
@@ -65121,7 +65073,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_resetteststate",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L185",
+      "source_location": "L187",
       "target": "app_server_poll_room_response",
       "weight": 1.0
     },
@@ -65133,7 +65085,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_resetteststate",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L186",
+      "source_location": "L188",
       "target": "app_server_test_environment_config_validatetestenvironment",
       "weight": 1.0
     },
@@ -65145,7 +65097,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_resetteststate",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L193",
+      "source_location": "L195",
       "target": "app_server_poll_room_pollroom_disconnect",
       "weight": 1.0
     },
@@ -65157,7 +65109,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_resumebattles",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L627",
+      "source_location": "L629",
       "target": "app_server_poll_room_pollroom_loadbattle",
       "weight": 1.0
     },
@@ -65169,7 +65121,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_resumebattles",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L634",
+      "source_location": "L636",
       "target": "app_server_poll_room_pollroom_tick",
       "weight": 1.0
     },
@@ -65181,7 +65133,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_reuseorloadsnapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L807",
+      "source_location": "L809",
       "target": "app_server_poll_room_pollroom_loadsnapshot",
       "weight": 1.0
     },
@@ -65193,7 +65145,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_reuseorloadsnapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L820",
+      "source_location": "L822",
       "target": "app_server_poll_room_pagesuspended",
       "weight": 1.0
     },
@@ -65205,7 +65157,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_runalarm",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L440",
+      "source_location": "L442",
       "target": "app_server_poll_room_pollroom_expireconnections",
       "weight": 1.0
     },
@@ -65217,7 +65169,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_runalarm",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L441",
+      "source_location": "L443",
       "target": "app_server_poll_room_pollroom_resumebattles",
       "weight": 1.0
     },
@@ -65229,32 +65181,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_runalarm",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L442",
+      "source_location": "L444",
       "target": "app_server_poll_room_pollroom_activesockets",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_runalarm",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L442",
-      "target": "app_server_poll_room_pollroom_broadcast",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_runalarm",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L442",
-      "target": "app_server_poll_room_pollroom_snapshot",
       "weight": 1.0
     },
     {
@@ -65266,6 +65194,30 @@
       "source": "app_server_poll_room_pollroom_runalarm",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L444",
+      "target": "app_server_poll_room_pollroom_broadcast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_runalarm",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L444",
+      "target": "app_server_poll_room_pollroom_snapshot",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_runalarm",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L446",
       "target": "app_server_poll_room_pollroom_disconnect",
       "weight": 1.0
     },
@@ -65277,7 +65229,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_runalarm",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L451",
+      "source_location": "L453",
       "target": "app_server_poll_room_pollroom_scheduleresync",
       "weight": 1.0
     },
@@ -65289,7 +65241,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_runrefreshes",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L313",
+      "source_location": "L315",
       "target": "app_server_poll_room_pollroom_refreshonce",
       "weight": 1.0
     },
@@ -65301,7 +65253,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_scheduleresync",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L966",
+      "source_location": "L968",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -65313,7 +65265,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_scheduleresync",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L969",
+      "source_location": "L973",
       "target": "app_server_room_connections_leaseof",
       "weight": 1.0
     },
@@ -65325,7 +65277,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_sidefor",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L507",
+      "source_location": "L509",
       "target": "app_server_poll_room_pollroom_lookupside",
       "weight": 1.0
     },
@@ -65337,7 +65289,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_snapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L789",
+      "source_location": "L791",
       "target": "app_server_poll_room_pollroom_loadsnapshot",
       "weight": 1.0
     },
@@ -65349,7 +65301,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_snapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L789",
+      "source_location": "L791",
       "target": "app_server_poll_room_pollroom_reuseorloadsnapshot",
       "weight": 1.0
     },
@@ -65361,7 +65313,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_sourcesockets",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L360",
+      "source_location": "L362",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -65373,7 +65325,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_sourcesockets",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L361",
+      "source_location": "L363",
       "target": "app_server_room_connections_outputof",
       "weight": 1.0
     },
@@ -65385,7 +65337,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_startticker",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L648",
+      "source_location": "L650",
       "target": "app_server_poll_room_pollroom_tick",
       "weight": 1.0
     },
@@ -65397,7 +65349,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_stoptickerifidle",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L659",
+      "source_location": "L661",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -65409,7 +65361,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L258",
+      "source_location": "L260",
       "target": "app_server_poll_room_pollroom_snapshot",
       "weight": 1.0
     },
@@ -65421,20 +65373,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L259",
-      "target": "app_server_poll_room_pollroom_expireconnections",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_subscribe",
-      "source_file": "app/server/poll-room.ts",
       "source_location": "L261",
-      "target": "app_server_poll_room_pollroom_admission",
+      "target": "app_server_poll_room_pollroom_expireconnections",
       "weight": 1.0
     },
     {
@@ -65446,6 +65386,18 @@
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L263",
+      "target": "app_server_poll_room_pollroom_admission",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_subscribe",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L265",
       "target": "app_server_poll_room_pollroom_evict",
       "weight": 1.0
     },
@@ -65457,7 +65409,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L267",
+      "source_location": "L269",
       "target": "app_server_room_connections_keytags",
       "weight": 1.0
     },
@@ -65469,7 +65421,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L271",
+      "source_location": "L273",
       "target": "app_server_poll_room_pollroom_withbattles",
       "weight": 1.0
     },
@@ -65481,7 +65433,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L272",
+      "source_location": "L274",
       "target": "app_server_room_connections_sourceoutput",
       "weight": 1.0
     },
@@ -65493,7 +65445,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L273",
+      "source_location": "L275",
       "target": "app_server_live_polls_overlaysnapshot",
       "weight": 1.0
     },
@@ -65505,32 +65457,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L273",
-      "target": "app_server_poll_room_pollroom_send",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_subscribe",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L274",
-      "target": "app_server_poll_room_pollroom_overlaysourceschanged",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_subscribe",
-      "source_file": "app/server/poll-room.ts",
       "source_location": "L275",
-      "target": "app_server_poll_room_pollroom_overlaysources",
+      "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
     {
@@ -65542,7 +65470,7 @@
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L276",
-      "target": "app_server_poll_room_pollroom_startticker",
+      "target": "app_server_poll_room_pollroom_overlaysourceschanged",
       "weight": 1.0
     },
     {
@@ -65554,6 +65482,30 @@
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L277",
+      "target": "app_server_poll_room_pollroom_overlaysources",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_subscribe",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L278",
+      "target": "app_server_poll_room_pollroom_startticker",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_subscribe",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L279",
       "target": "app_server_poll_room_pollroom_scheduleresync",
       "weight": 1.0
     },
@@ -65565,7 +65517,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tap",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L457",
+      "source_location": "L459",
       "target": "app_server_room_connections_leaseof",
       "weight": 1.0
     },
@@ -65577,7 +65529,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tap",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L462",
+      "source_location": "L464",
       "target": "app_server_poll_room_pollroom_battlefor",
       "weight": 1.0
     },
@@ -65589,7 +65541,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tap",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L463",
+      "source_location": "L465",
       "target": "app_lib_mash_mashphaseat",
       "weight": 1.0
     },
@@ -65601,7 +65553,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tap",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L468",
+      "source_location": "L470",
       "target": "app_server_poll_room_pollroom_sidefor",
       "weight": 1.0
     },
@@ -65613,7 +65565,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tap",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L474",
+      "source_location": "L476",
       "target": "app_lib_mash_taketaps",
       "weight": 1.0
     },
@@ -65625,7 +65577,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tick",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L669",
+      "source_location": "L671",
       "target": "app_server_poll_room_pollroom_tickbattles",
       "weight": 1.0
     },
@@ -65637,7 +65589,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tick",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L672",
+      "source_location": "L674",
       "target": "app_server_poll_room_pollroom_stoptickerifidle",
       "weight": 1.0
     },
@@ -65649,7 +65601,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tickbattles",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L682",
+      "source_location": "L684",
       "target": "app_lib_mash_mashphaseat",
       "weight": 1.0
     },
@@ -65661,7 +65613,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tickbattles",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L686",
+      "source_location": "L688",
       "target": "app_server_poll_room_pollroom_finish",
       "weight": 1.0
     },
@@ -65673,7 +65625,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tickbattles",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L700",
+      "source_location": "L702",
       "target": "app_server_poll_room_pollroom_mashtick",
       "weight": 1.0
     },
@@ -65685,20 +65637,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tickbattles",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L701",
+      "source_location": "L703",
       "target": "app_server_poll_room_pollroom_activesockets",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_tickbattles",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L701",
-      "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
     {
@@ -65710,6 +65650,18 @@
       "source": "app_server_poll_room_pollroom_tickbattles",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L703",
+      "target": "app_server_poll_room_pollroom_send",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_tickbattles",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L705",
       "target": "app_server_poll_room_pollroom_flush",
       "weight": 1.0
     },
@@ -65721,7 +65673,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_validatesubscription",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L287",
+      "source_location": "L289",
       "target": "app_server_poll_room_response",
       "weight": 1.0
     },
@@ -65733,7 +65685,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_validatesubscription",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L292",
+      "source_location": "L294",
       "target": "app_server_poll_room_pollroom_expireconnections",
       "weight": 1.0
     },
@@ -65745,7 +65697,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_validatesubscription",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L293",
+      "source_location": "L295",
       "target": "app_server_poll_room_pollroom_admission",
       "weight": 1.0
     },
@@ -65757,20 +65709,8 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_websocketclose",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L415",
+      "source_location": "L417",
       "target": "app_server_poll_room_pollroom_overlaysourceschanged",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_poll_room_pollroom_websocketclose",
-      "source_file": "app/server/poll-room.ts",
-      "source_location": "L415",
-      "target": "app_server_room_connections_outputof",
       "weight": 1.0
     },
     {
@@ -65782,6 +65722,18 @@
       "source": "app_server_poll_room_pollroom_websocketclose",
       "source_file": "app/server/poll-room.ts",
       "source_location": "L417",
+      "target": "app_server_room_connections_outputof",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_poll_room_pollroom_websocketclose",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L419",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -65793,7 +65745,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_websocketerror",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L423",
+      "source_location": "L425",
       "target": "app_server_poll_room_pollroom_overlaysourceschanged",
       "weight": 1.0
     },
@@ -65805,7 +65757,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_websocketerror",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L423",
+      "source_location": "L425",
       "target": "app_server_room_connections_outputof",
       "weight": 1.0
     },
@@ -65817,7 +65769,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_websocketmessage",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L392",
+      "source_location": "L394",
       "target": "app_server_poll_room_pollroom_handlewebsocketmessage",
       "weight": 1.0
     },
@@ -83685,7 +83637,7 @@
       "relation": "calls",
       "source": "tests_poll_room_test",
       "source_file": "tests/poll-room.test.ts",
-      "source_location": "L1294",
+      "source_location": "L1312",
       "target": "tests_poll_room_test_deferreddatabaseoperation",
       "weight": 1.0
     },
@@ -91356,7 +91308,7 @@
       "relation": "references",
       "source": "app_server_poll_room_battle",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L73",
+      "source_location": "L75",
       "target": "app_types_mashphase",
       "weight": 1.0
     },
@@ -91368,7 +91320,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L106",
+      "source_location": "L108",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -91380,7 +91332,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L108",
+      "source_location": "L110",
       "target": "app_types_overlaypublic",
       "weight": 1.0
     },
@@ -92760,7 +92712,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_loadoverlay",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L798",
+      "source_location": "L800",
       "target": "app_types_overlaypublic",
       "weight": 1.0
     },
@@ -92772,7 +92724,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_loadsnapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L826",
+      "source_location": "L828",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -92784,7 +92736,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_reuseorloadsnapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L805",
+      "source_location": "L807",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -92796,7 +92748,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_snapshot",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L787",
+      "source_location": "L789",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -96457,19 +96409,7 @@
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
       "source_location": "L8",
-      "target": "app_components_shell_sign_in_dialog_providername",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_channels_channel_panel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L8",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
+      "target": "app_components_shell_sign_in_dialog_signinagain",
       "weight": 1.0
     },
     {
@@ -176965,7 +176905,31 @@
       "source": "tests_poll_room_test",
       "source_file": "tests/poll-room.test.ts",
       "source_location": "L6",
+      "target": "app_server_poll_room_idle_resync_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_poll_room_test",
+      "source_file": "tests/poll-room.test.ts",
+      "source_location": "L6",
       "target": "app_server_poll_room_pollroom",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_poll_room_test",
+      "source_file": "tests/poll-room.test.ts",
+      "source_location": "L6",
+      "target": "app_server_poll_room_resync_interval_ms",
       "weight": 1.0
     },
     {
@@ -179688,19 +179652,7 @@
       "relation": "imports",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L5",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L6",
+      "source_location": "L3",
       "target": "app_env_appcontext",
       "weight": 1.0
     },
@@ -179712,7 +179664,7 @@
       "relation": "imports",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L6",
+      "source_location": "L3",
       "target": "app_env_appcontext_54cf5bec59a5",
       "weight": 1.0
     },
@@ -179724,7 +179676,7 @@
       "relation": "imports",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L6",
+      "source_location": "L3",
       "target": "app_env_appenv",
       "weight": 1.0
     },
@@ -179736,7 +179688,7 @@
       "relation": "imports",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L7",
+      "source_location": "L4",
       "target": "app_routes_sign_in_loader",
       "weight": 1.0
     },
@@ -230764,30 +230716,6 @@
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
       "source_location": "L1",
-      "target": "ref_react",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L2",
-      "target": "ref_react_dom",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L3",
       "target": "ref_react_router",
       "weight": 1.0
     },
@@ -230799,7 +230727,7 @@
       "relation": "imports_from",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L4",
+      "source_location": "L2",
       "target": "ref_vitest",
       "weight": 1.0
     },
@@ -230811,19 +230739,7 @@
       "relation": "imports_from",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L5",
-      "target": "app_components_shell_sign_in_dialog",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L6",
+      "source_location": "L3",
       "target": "app_env",
       "weight": 1.0
     },
@@ -230835,7 +230751,7 @@
       "relation": "imports_from",
       "source": "tests_sign_in_test",
       "source_file": "tests/sign-in.test.ts",
-      "source_location": "L7",
+      "source_location": "L4",
       "target": "app_routes_sign_in",
       "weight": 1.0
     },
@@ -235803,7 +235719,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_broadcast",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L876",
+      "source_location": "L878",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -235815,7 +235731,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_constructor",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L126",
+      "source_location": "L128",
       "target": "app_env_appenv",
       "weight": 1.0
     },
@@ -235827,7 +235743,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_handlerequest",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L221",
+      "source_location": "L223",
       "target": "app_server_room_connections_socketkey",
       "weight": 1.0
     },
@@ -235839,7 +235755,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_mashtick",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L707",
+      "source_location": "L709",
       "target": "app_types_mashphase",
       "weight": 1.0
     },
@@ -235851,7 +235767,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_overlaysourceschanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L375",
+      "source_location": "L377",
       "target": "app_lib_overlay_layers_orientation",
       "weight": 1.0
     },
@@ -235863,7 +235779,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_sourcesockets",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L359",
+      "source_location": "L361",
       "target": "app_lib_overlay_layers_orientation",
       "weight": 1.0
     },
@@ -235875,7 +235791,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_subscribe",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L252",
+      "source_location": "L254",
       "target": "app_server_room_connections_socketkey",
       "weight": 1.0
     },
@@ -235887,7 +235803,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_tap",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L456",
+      "source_location": "L458",
       "target": "app_server_tap_message_tapmessage",
       "weight": 1.0
     },
@@ -235899,7 +235815,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_withbattles",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L854",
+      "source_location": "L856",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -237223,7 +237139,7 @@
       "relation": "references",
       "source": "app_server_poll_room_pollroom_mashtick",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L707",
+      "source_location": "L709",
       "target": "app_types_mashtick",
       "weight": 1.0
     },
@@ -240007,18 +239923,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L109",
-      "target": "app_components_channels_channel_panel_reauth_messages",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_channels_channel_panel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L122",
+      "source_location": "L116",
       "target": "app_components_channels_channel_panel_parseintent",
       "weight": 1.0
     },
@@ -240029,7 +239934,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L140",
+      "source_location": "L134",
       "target": "app_components_channels_channel_panel_rememberintent",
       "weight": 1.0
     },
@@ -240040,7 +239945,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L150",
+      "source_location": "L144",
       "target": "app_components_channels_channel_panel_takeintent",
       "weight": 1.0
     },
@@ -240051,7 +239956,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L160",
+      "source_location": "L154",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -240062,7 +239967,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L165",
+      "source_location": "L159",
       "target": "app_components_channels_channel_panel_resultmessage",
       "weight": 1.0
     },
@@ -240073,7 +239978,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L175",
+      "source_location": "L169",
       "target": "app_components_channels_channel_panel_statusmessage",
       "weight": 1.0
     },
@@ -240084,7 +239989,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L194",
+      "source_location": "L188",
       "target": "app_components_channels_channel_panel_nosubscription",
       "weight": 1.0
     },
@@ -240095,7 +240000,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L199",
+      "source_location": "L193",
       "target": "app_components_channels_channel_panel_usehydrated",
       "weight": 1.0
     },
@@ -240106,7 +240011,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L211",
+      "source_location": "L205",
       "target": "app_components_channels_channel_panel_quotaresettext",
       "weight": 1.0
     },
@@ -240117,7 +240022,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L223",
+      "source_location": "L217",
       "target": "app_components_channels_channel_panel_channelproblem",
       "weight": 1.0
     },
@@ -240128,8 +240033,19 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L231",
+      "source_location": "L225",
       "target": "app_components_channels_channel_panel_lasteventtext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_channels_channel_panel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L236",
+      "target": "app_components_channels_channel_panel_statetext",
       "weight": 1.0
     },
     {
@@ -240150,18 +240066,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L242",
-      "target": "app_components_channels_channel_panel_statetext",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_channels_channel_panel",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L258",
+      "source_location": "L252",
       "target": "app_components_channels_channel_panel_stateicon",
       "weight": 1.0
     },
@@ -240172,7 +240077,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L273",
+      "source_location": "L267",
       "target": "app_components_channels_channel_panel_channelpanel",
       "weight": 1.0
     },
@@ -240238,7 +240143,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L338",
+      "source_location": "L330",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
       "weight": 1.0
     },
@@ -240249,7 +240154,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L364",
+      "source_location": "L356",
       "target": "app_components_channels_channel_panel_channelpanel_focusconnectafterreload",
       "weight": 1.0
     },
@@ -240260,7 +240165,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L369",
+      "source_location": "L364",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -240271,7 +240176,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L374",
+      "source_location": "L378",
       "target": "app_components_channels_channel_panel_channelpanel_connect",
       "weight": 1.0
     },
@@ -240282,7 +240187,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L407",
+      "source_location": "L410",
       "target": "app_components_channels_channel_panel_channelpanel_disconnect",
       "weight": 1.0
     },
@@ -248984,7 +248889,29 @@
       "source": "app_components_shell_sign_in_dialog",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
       "source_location": "L153",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
+      "target": "app_components_shell_sign_in_dialog_signinagain",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_shell_sign_in_dialog",
+      "source_file": "app/components/shell/sign-in-dialog.tsx",
+      "source_location": "L162",
+      "target": "app_components_shell_sign_in_dialog_signindialog",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_shell_sign_in_dialog",
+      "source_file": "app/components/shell/sign-in-dialog.tsx",
+      "source_location": "L188",
+      "target": "app_components_shell_sign_in_dialog_signinbutton",
       "weight": 1.0
     },
     {
@@ -248996,28 +248923,6 @@
       "source_file": "app/components/shell/sign-in-dialog.tsx",
       "source_location": "L19",
       "target": "app_components_shell_sign_in_dialog_providername",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_shell_sign_in_dialog",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L207",
-      "target": "app_components_shell_sign_in_dialog_signindialog",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_shell_sign_in_dialog",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L233",
-      "target": "app_components_shell_sign_in_dialog_signinbutton",
       "weight": 1.0
     },
     {
@@ -249040,17 +248945,6 @@
       "source_file": "app/components/shell/sign-in-dialog.tsx",
       "source_location": "L36",
       "target": "app_components_shell_sign_in_dialog_signin",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_shell_sign_in_dialog_reauthenticate",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L164",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate_signin",
       "weight": 1.0
     },
     {
@@ -280454,7 +280348,7 @@
       "relation": "contains",
       "source": "app_server_poll_room",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L100",
+      "source_location": "L102",
       "target": "app_server_poll_room_response",
       "weight": 1.0
     },
@@ -280465,7 +280359,7 @@
       "relation": "contains",
       "source": "app_server_poll_room",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L104",
+      "source_location": "L106",
       "target": "app_server_poll_room_pollroom",
       "weight": 1.0
     },
@@ -280476,7 +280370,29 @@
       "relation": "contains",
       "source": "app_server_poll_room",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L53",
+      "source_location": "L50",
+      "target": "app_server_poll_room_resync_interval_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_poll_room",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L51",
+      "target": "app_server_poll_room_idle_resync_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_poll_room",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L55",
       "target": "app_server_poll_room_room_paths",
       "weight": 1.0
     },
@@ -280487,7 +280403,7 @@
       "relation": "contains",
       "source": "app_server_poll_room",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L62",
+      "source_location": "L64",
       "target": "app_server_poll_room_socketrole",
       "weight": 1.0
     },
@@ -280498,7 +280414,7 @@
       "relation": "contains",
       "source": "app_server_poll_room",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L65",
+      "source_location": "L67",
       "target": "app_server_poll_room_pagesuspended",
       "weight": 1.0
     },
@@ -280509,7 +280425,7 @@
       "relation": "contains",
       "source": "app_server_poll_room",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L70",
+      "source_location": "L72",
       "target": "app_server_poll_room_battle",
       "weight": 1.0
     },
@@ -287472,7 +287388,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1136",
+      "source_location": "L1138",
       "target": "docs_channel_connections_logs_and_alerts",
       "weight": 1.0
     },
@@ -287483,7 +287399,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1168",
+      "source_location": "L1170",
       "target": "docs_channel_connections_overlay_key",
       "weight": 1.0
     },
@@ -287494,7 +287410,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1183",
+      "source_location": "L1185",
       "target": "docs_channel_connections_setup",
       "weight": 1.0
     },
@@ -287516,7 +287432,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1212",
+      "source_location": "L1214",
       "target": "docs_channel_connections_runbook",
       "weight": 1.0
     },
@@ -287527,7 +287443,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1237",
+      "source_location": "L1239",
       "target": "docs_channel_connections_turn_the_feature_off",
       "weight": 1.0
     },
@@ -287538,7 +287454,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1275",
+      "source_location": "L1277",
       "target": "docs_channel_connections_rollback",
       "weight": 1.0
     },
@@ -287549,7 +287465,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1286",
+      "source_location": "L1288",
       "target": "docs_channel_connections_threat_model",
       "weight": 1.0
     },
@@ -287560,7 +287476,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1349",
+      "source_location": "L1351",
       "target": "docs_channel_connections_stored_youtube_data",
       "weight": 1.0
     },
@@ -287571,7 +287487,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1388",
+      "source_location": "L1390",
       "target": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "weight": 1.0
     },
@@ -287582,7 +287498,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1505",
+      "source_location": "L1507",
       "target": "docs_channel_connections_facts_not_checked",
       "weight": 1.0
     },
@@ -287593,18 +287509,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L55",
-      "target": "docs_channel_connections_event_contract",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "docs_channel_connections_channel_connections_and_activity",
-      "source_file": "docs/channel-connections.md",
-      "source_location": "L555",
+      "source_location": "L557",
       "target": "docs_channel_connections_channel_health_in_streamer_tools",
       "weight": 1.0
     },
@@ -287615,7 +287520,18 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L619",
+      "source_location": "L57",
+      "target": "docs_channel_connections_event_contract",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "docs_channel_connections_channel_connections_and_activity",
+      "source_file": "docs/channel-connections.md",
+      "source_location": "L621",
       "target": "docs_channel_connections_capability_matrix",
       "weight": 1.0
     },
@@ -287626,7 +287542,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L641",
+      "source_location": "L643",
       "target": "docs_channel_connections_permissions",
       "weight": 1.0
     },
@@ -287637,7 +287553,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L702",
+      "source_location": "L704",
       "target": "docs_channel_connections_scheduled_streams",
       "weight": 1.0
     },
@@ -287648,7 +287564,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L769",
+      "source_location": "L771",
       "target": "docs_channel_connections_limits_and_retention",
       "weight": 1.0
     },
@@ -287659,7 +287575,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L932",
+      "source_location": "L934",
       "target": "docs_channel_connections_token_encryption_and_rotation",
       "weight": 1.0
     },
@@ -287670,7 +287586,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L986",
+      "source_location": "L988",
       "target": "docs_channel_connections_disconnect",
       "weight": 1.0
     },
@@ -287681,7 +287597,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1012",
+      "source_location": "L1014",
       "target": "docs_channel_connections_provider_subscriptions",
       "weight": 1.0
     },
@@ -287692,7 +287608,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1034",
+      "source_location": "L1036",
       "target": "docs_channel_connections_subscription_repair",
       "weight": 1.0
     },
@@ -287703,7 +287619,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1089",
+      "source_location": "L1091",
       "target": "docs_channel_connections_refused_webhooks",
       "weight": 1.0
     },
@@ -287714,7 +287630,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1112",
+      "source_location": "L1114",
       "target": "docs_channel_connections_account_deletion",
       "weight": 1.0
     },
@@ -287725,7 +287641,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1120",
+      "source_location": "L1122",
       "target": "docs_channel_connections_callback_failures",
       "weight": 1.0
     },
@@ -287736,7 +287652,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L110",
+      "source_location": "L112",
       "target": "docs_channel_connections_support_events",
       "weight": 1.0
     },
@@ -287747,7 +287663,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L167",
+      "source_location": "L169",
       "target": "docs_channel_connections_alerts_and_the_goal",
       "weight": 1.0
     },
@@ -287758,7 +287674,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L251",
+      "source_location": "L253",
       "target": "docs_channel_connections_alert_host",
       "weight": 1.0
     },
@@ -287769,7 +287685,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L332",
+      "source_location": "L334",
       "target": "docs_channel_connections_topic_credit",
       "weight": 1.0
     },
@@ -287780,7 +287696,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L377",
+      "source_location": "L379",
       "target": "docs_channel_connections_votes_for_the_goal",
       "weight": 1.0
     },
@@ -287791,7 +287707,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L401",
+      "source_location": "L403",
       "target": "docs_channel_connections_support_events_of_each_provider",
       "weight": 1.0
     },
@@ -287802,7 +287718,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L515",
+      "source_location": "L517",
       "target": "docs_channel_connections_native_polls_predictions_and_rewards",
       "weight": 1.0
     },
@@ -287813,7 +287729,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L530",
+      "source_location": "L532",
       "target": "docs_channel_connections_rules_for_consumers",
       "weight": 1.0
     },
@@ -287824,7 +287740,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L541",
+      "source_location": "L543",
       "target": "docs_channel_connections_overlay_chat",
       "weight": 1.0
     },
@@ -287835,7 +287751,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L547",
+      "source_location": "L549",
       "target": "docs_channel_connections_interactive_characters",
       "weight": 1.0
     },
@@ -287846,7 +287762,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_limits_and_retention",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L876",
+      "source_location": "L878",
       "target": "docs_channel_connections_youtube_quota",
       "weight": 1.0
     },
@@ -287857,7 +287773,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_permissions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L682",
+      "source_location": "L684",
       "target": "docs_channel_connections_live_subscriptions",
       "weight": 1.0
     },
@@ -287868,7 +287784,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1402",
+      "source_location": "L1404",
       "target": "docs_channel_connections_instagram",
       "weight": 1.0
     },
@@ -287879,7 +287795,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1440",
+      "source_location": "L1442",
       "target": "docs_channel_connections_facebook_live",
       "weight": 1.0
     },
@@ -287890,7 +287806,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1476",
+      "source_location": "L1478",
       "target": "docs_channel_connections_tiktok",
       "weight": 1.0
     },
@@ -287901,7 +287817,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1497",
+      "source_location": "L1499",
       "target": "docs_channel_connections_decisions_for_the_owner",
       "weight": 1.0
     },
@@ -287912,7 +287828,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1288",
+      "source_location": "L1290",
       "target": "docs_channel_connections_assets",
       "weight": 1.0
     },
@@ -287923,7 +287839,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1296",
+      "source_location": "L1298",
       "target": "docs_channel_connections_actors",
       "weight": 1.0
     },
@@ -287934,7 +287850,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1304",
+      "source_location": "L1306",
       "target": "docs_channel_connections_threats_and_mitigations",
       "weight": 1.0
     },
@@ -287945,7 +287861,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1333",
+      "source_location": "L1335",
       "target": "docs_channel_connections_residual_risks",
       "weight": 1.0
     },
@@ -287956,7 +287872,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_token_encryption_and_rotation",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L975",
+      "source_location": "L977",
       "target": "docs_channel_connections_refresh",
       "weight": 1.0
     },
@@ -296239,7 +296155,7 @@
       "relation": "contains",
       "source": "tests_e2e_overlay_control_spec",
       "source_file": "tests/e2e/overlay-control.spec.ts",
-      "source_location": "L958",
+      "source_location": "L960",
       "target": "tests_e2e_overlay_control_spec_listed",
       "weight": 1.0
     },
@@ -309346,7 +309262,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L126",
+      "source_location": "L128",
       "target": "app_server_poll_room_pollroom_constructor",
       "weight": 1.0
     },
@@ -309357,7 +309273,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L139",
+      "source_location": "L141",
       "target": "app_server_poll_room_pollroom_fetch",
       "weight": 1.0
     },
@@ -309368,7 +309284,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L178",
+      "source_location": "L180",
       "target": "app_server_poll_room_pollroom_requestfailure",
       "weight": 1.0
     },
@@ -309379,7 +309295,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L184",
+      "source_location": "L186",
       "target": "app_server_poll_room_pollroom_resetteststate",
       "weight": 1.0
     },
@@ -309390,7 +309306,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L221",
+      "source_location": "L223",
       "target": "app_server_poll_room_pollroom_handlerequest",
       "weight": 1.0
     },
@@ -309401,7 +309317,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L242",
+      "source_location": "L244",
       "target": "app_server_poll_room_pollroom_validstream",
       "weight": 1.0
     },
@@ -309412,7 +309328,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L252",
+      "source_location": "L254",
       "target": "app_server_poll_room_pollroom_subscribe",
       "weight": 1.0
     },
@@ -309423,7 +309339,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L281",
+      "source_location": "L283",
       "target": "app_server_poll_room_pollroom_validatesubscription",
       "weight": 1.0
     },
@@ -309434,7 +309350,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L298",
+      "source_location": "L300",
       "target": "app_server_poll_room_pollroom_refresh",
       "weight": 1.0
     },
@@ -309445,7 +309361,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L309",
+      "source_location": "L311",
       "target": "app_server_poll_room_pollroom_runrefreshes",
       "weight": 1.0
     },
@@ -309456,7 +309372,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L322",
+      "source_location": "L324",
       "target": "app_server_poll_room_pollroom_refreshonce",
       "weight": 1.0
     },
@@ -309467,7 +309383,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L334",
+      "source_location": "L336",
       "target": "app_server_poll_room_pollroom_mashchanged",
       "weight": 1.0
     },
@@ -309478,7 +309394,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L345",
+      "source_location": "L347",
       "target": "app_server_poll_room_pollroom_overlaykeyrevoked",
       "weight": 1.0
     },
@@ -309489,7 +309405,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L359",
+      "source_location": "L361",
       "target": "app_server_poll_room_pollroom_sourcesockets",
       "weight": 1.0
     },
@@ -309500,7 +309416,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L366",
+      "source_location": "L368",
       "target": "app_server_poll_room_pollroom_overlaysources",
       "weight": 1.0
     },
@@ -309511,7 +309427,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L375",
+      "source_location": "L377",
       "target": "app_server_poll_room_pollroom_overlaysourceschanged",
       "weight": 1.0
     },
@@ -309522,7 +309438,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L382",
+      "source_location": "L384",
       "target": "app_server_poll_room_pollroom_overlaychanged",
       "weight": 1.0
     },
@@ -309533,7 +309449,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L390",
+      "source_location": "L392",
       "target": "app_server_poll_room_pollroom_websocketmessage",
       "weight": 1.0
     },
@@ -309544,7 +309460,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L402",
+      "source_location": "L404",
       "target": "app_server_poll_room_pollroom_handlewebsocketmessage",
       "weight": 1.0
     },
@@ -309555,7 +309471,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L412",
+      "source_location": "L414",
       "target": "app_server_poll_room_pollroom_websocketclose",
       "weight": 1.0
     },
@@ -309566,7 +309482,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L420",
+      "source_location": "L422",
       "target": "app_server_poll_room_pollroom_websocketerror",
       "weight": 1.0
     },
@@ -309577,7 +309493,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L427",
+      "source_location": "L429",
       "target": "app_server_poll_room_pollroom_alarm",
       "weight": 1.0
     },
@@ -309588,7 +309504,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L437",
+      "source_location": "L439",
       "target": "app_server_poll_room_pollroom_runalarm",
       "weight": 1.0
     },
@@ -309599,7 +309515,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L456",
+      "source_location": "L458",
       "target": "app_server_poll_room_pollroom_tap",
       "weight": 1.0
     },
@@ -309610,7 +309526,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L504",
+      "source_location": "L506",
       "target": "app_server_poll_room_pollroom_sidefor",
       "weight": 1.0
     },
@@ -309621,7 +309537,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L519",
+      "source_location": "L521",
       "target": "app_server_poll_room_pollroom_lookupside",
       "weight": 1.0
     },
@@ -309632,7 +309548,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L527",
+      "source_location": "L529",
       "target": "app_server_poll_room_pollroom_battlefor",
       "weight": 1.0
     },
@@ -309643,7 +309559,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L536",
+      "source_location": "L538",
       "target": "app_server_poll_room_pollroom_loadbattle",
       "weight": 1.0
     },
@@ -309654,7 +309570,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L546",
+      "source_location": "L548",
       "target": "app_server_poll_room_pollroom_readbattle",
       "weight": 1.0
     },
@@ -309665,7 +309581,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L619",
+      "source_location": "L621",
       "target": "app_server_poll_room_pollroom_resumebattles",
       "weight": 1.0
     },
@@ -309676,7 +309592,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L638",
+      "source_location": "L640",
       "target": "app_server_poll_room_pollroom_dropbattle",
       "weight": 1.0
     },
@@ -309687,7 +309603,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L644",
+      "source_location": "L646",
       "target": "app_server_poll_room_pollroom_startticker",
       "weight": 1.0
     },
@@ -309698,7 +309614,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L656",
+      "source_location": "L658",
       "target": "app_server_poll_room_pollroom_stoptickerifidle",
       "weight": 1.0
     },
@@ -309709,7 +309625,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L665",
+      "source_location": "L667",
       "target": "app_server_poll_room_pollroom_tick",
       "weight": 1.0
     },
@@ -309720,7 +309636,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L676",
+      "source_location": "L678",
       "target": "app_server_poll_room_pollroom_tickbattles",
       "weight": 1.0
     },
@@ -309731,7 +309647,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L707",
+      "source_location": "L709",
       "target": "app_server_poll_room_pollroom_mashtick",
       "weight": 1.0
     },
@@ -309742,7 +309658,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L723",
+      "source_location": "L725",
       "target": "app_server_poll_room_pollroom_flush",
       "weight": 1.0
     },
@@ -309753,7 +309669,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L751",
+      "source_location": "L753",
       "target": "app_server_poll_room_pollroom_finish",
       "weight": 1.0
     },
@@ -309764,7 +309680,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L787",
+      "source_location": "L789",
       "target": "app_server_poll_room_pollroom_snapshot",
       "weight": 1.0
     },
@@ -309775,7 +309691,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L798",
+      "source_location": "L800",
       "target": "app_server_poll_room_pollroom_loadoverlay",
       "weight": 1.0
     },
@@ -309786,7 +309702,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L805",
+      "source_location": "L807",
       "target": "app_server_poll_room_pollroom_reuseorloadsnapshot",
       "weight": 1.0
     },
@@ -309797,7 +309713,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L826",
+      "source_location": "L828",
       "target": "app_server_poll_room_pollroom_loadsnapshot",
       "weight": 1.0
     },
@@ -309808,7 +309724,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L854",
+      "source_location": "L856",
       "target": "app_server_poll_room_pollroom_withbattles",
       "weight": 1.0
     },
@@ -309819,7 +309735,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L876",
+      "source_location": "L878",
       "target": "app_server_poll_room_pollroom_broadcast",
       "weight": 1.0
     },
@@ -309830,7 +309746,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L888",
+      "source_location": "L890",
       "target": "app_server_poll_room_pollroom_send",
       "weight": 1.0
     },
@@ -309841,7 +309757,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L897",
+      "source_location": "L899",
       "target": "app_server_poll_room_pollroom_disconnect",
       "weight": 1.0
     },
@@ -309852,7 +309768,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L905",
+      "source_location": "L907",
       "target": "app_server_poll_room_pollroom_activesockets",
       "weight": 1.0
     },
@@ -309863,7 +309779,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L911",
+      "source_location": "L913",
       "target": "app_server_poll_room_pollroom_admission",
       "weight": 1.0
     },
@@ -309874,7 +309790,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L933",
+      "source_location": "L935",
       "target": "app_server_poll_room_pollroom_evict",
       "weight": 1.0
     },
@@ -309885,7 +309801,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L938",
+      "source_location": "L940",
       "target": "app_server_poll_room_pollroom_pruneconnectioncaches",
       "weight": 1.0
     },
@@ -309896,7 +309812,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L948",
+      "source_location": "L950",
       "target": "app_server_poll_room_pollroom_expireconnections",
       "weight": 1.0
     },
@@ -309907,7 +309823,7 @@
       "relation": "method",
       "source": "app_server_poll_room_pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L965",
+      "source_location": "L967",
       "target": "app_server_poll_room_pollroom_scheduleresync",
       "weight": 1.0
     },
@@ -311447,7 +311363,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L172",
+      "source_location": "L174",
       "target": "docs_overlay_composition",
       "weight": 1.0
     },
@@ -311458,7 +311374,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L174",
+      "source_location": "L176",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -311469,7 +311385,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L277",
+      "source_location": "L279",
       "target": "docs_characters",
       "weight": 1.0
     },
@@ -311480,7 +311396,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L419",
+      "source_location": "L421",
       "target": "docs_streamer_tools",
       "weight": 1.0
     },
@@ -311491,7 +311407,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L644",
+      "source_location": "L646",
       "target": "docs_chat_bot",
       "weight": 1.0
     },
@@ -311502,7 +311418,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L70",
+      "source_location": "L72",
       "target": "docs_stream_reports",
       "weight": 1.0
     },
@@ -311513,7 +311429,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L902",
+      "source_location": "L904",
       "target": "docs_live_room_capacity",
       "weight": 1.0
     },
@@ -311955,7 +311871,7 @@
       "relation": "indirect_call",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L341",
+      "source_location": "L333",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
       "weight": 1.0
     },
@@ -311967,7 +311883,7 @@
       "relation": "indirect_call",
       "source": "app_components_channels_channel_panel_usehydrated",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L201",
+      "source_location": "L195",
       "target": "app_components_channels_channel_panel_nosubscription",
       "weight": 1.0
     },
@@ -314065,18 +313981,6 @@
       "confidence_score": 0.85,
       "context": "argument",
       "relation": "indirect_call",
-      "source": "tests_sign_in_test",
-      "source_file": "tests/sign-in.test.ts",
-      "source_location": "L41",
-      "target": "app_components_shell_sign_in_dialog_reauthenticate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "argument",
-      "relation": "indirect_call",
       "source": "tests_station_test",
       "source_file": "tests/station.test.ts",
       "source_location": "L199",
@@ -316131,7 +316035,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaysources",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L368",
+      "source_location": "L370",
       "target": "app_server_room_connections_overlaysources_message",
       "weight": 1.0
     },
@@ -316143,7 +316047,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_overlaysourceschanged",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L376",
+      "source_location": "L378",
       "target": "app_server_room_connections_overlaysources_touch",
       "weight": 1.0
     },
@@ -316155,7 +316059,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_pruneconnectioncaches",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L944",
+      "source_location": "L946",
       "target": "app_server_message_gate_messagegate_prune",
       "weight": 1.0
     },
@@ -316167,7 +316071,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_resetteststate",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L211",
+      "source_location": "L213",
       "target": "app_server_room_connections_overlaysources_reset",
       "weight": 1.0
     },
@@ -316179,7 +316083,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_tap",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L461",
+      "source_location": "L463",
       "target": "app_server_message_gate_messagegate_admit",
       "weight": 1.0
     },
@@ -316191,7 +316095,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_websocketmessage",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L391",
+      "source_location": "L393",
       "target": "app_server_message_gate_messagegate_enter",
       "weight": 1.0
     },
@@ -316203,7 +316107,7 @@
       "relation": "calls",
       "source": "app_server_poll_room_pollroom_websocketmessage",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L397",
+      "source_location": "L399",
       "target": "app_server_message_gate_messagegate_leave",
       "weight": 1.0
     },
@@ -317967,7 +317871,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L201",
+      "source_location": "L203",
       "target": "app_lib_alerts_alertview",
       "weight": 1.0
     },
@@ -317979,7 +317883,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alert_host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L253",
+      "source_location": "L255",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318003,7 +317907,7 @@
       "relation": "references",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L991",
+      "source_location": "L993",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318015,7 +317919,7 @@
       "relation": "references",
       "source": "docs_channel_connections_interactive_characters",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L550",
+      "source_location": "L552",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318027,7 +317931,7 @@
       "relation": "references",
       "source": "docs_channel_connections_refresh",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L977",
+      "source_location": "L979",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318039,7 +317943,7 @@
       "relation": "references",
       "source": "docs_channel_connections_rollback",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1277",
+      "source_location": "L1279",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318051,7 +317955,7 @@
       "relation": "references",
       "source": "docs_channel_connections_scheduled_streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L713",
+      "source_location": "L715",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318063,7 +317967,7 @@
       "relation": "references",
       "source": "docs_channel_connections_setup",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1202",
+      "source_location": "L1204",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318075,7 +317979,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L159",
+      "source_location": "L161",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318087,7 +317991,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events_of_each_provider",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L425",
+      "source_location": "L427",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318099,7 +318003,7 @@
       "relation": "references",
       "source": "docs_channel_connections_threats_and_mitigations",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1316",
+      "source_location": "L1318",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318111,7 +318015,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L350",
+      "source_location": "L352",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318123,7 +318027,7 @@
       "relation": "references",
       "source": "docs_channel_connections_votes_for_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L380",
+      "source_location": "L382",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -318435,7 +318339,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L246",
+      "source_location": "L248",
       "target": "app_lib_activity_acceptdelivery",
       "weight": 1.0
     },
@@ -318447,7 +318351,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L158",
+      "source_location": "L160",
       "target": "app_lib_activity_acceptdelivery",
       "weight": 1.0
     },
@@ -318459,7 +318363,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alert_host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L273",
+      "source_location": "L275",
       "target": "app_lib_alerts_alertfor",
       "weight": 1.0
     },
@@ -318471,7 +318375,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L195",
+      "source_location": "L197",
       "target": "app_lib_alerts_alertfor",
       "weight": 1.0
     },
@@ -318483,7 +318387,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L228",
+      "source_location": "L230",
       "target": "app_lib_alerts_alertshownon",
       "weight": 1.0
     },
@@ -318507,7 +318411,7 @@
       "relation": "references",
       "source": "docs_channel_connections_channel_health_in_streamer_tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L602",
+      "source_location": "L604",
       "target": "app_lib_channel_health_channelcardstate_48192f75b106",
       "weight": 1.0
     },
@@ -318519,7 +318423,7 @@
       "relation": "references",
       "source": "docs_channel_connections_channel_health_in_streamer_tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L603",
+      "source_location": "L605",
       "target": "app_lib_channel_health_channelhealth_40cffcc64880",
       "weight": 1.0
     },
@@ -318531,7 +318435,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L244",
+      "source_location": "L246",
       "target": "app_lib_goals_countsupport",
       "weight": 1.0
     },
@@ -318543,7 +318447,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L341",
+      "source_location": "L343",
       "target": "app_lib_topic_credit_featuredtopic",
       "weight": 1.0
     },
@@ -318579,7 +318483,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L243",
+      "source_location": "L245",
       "target": "app_lib_goals_goalamount",
       "weight": 1.0
     },
@@ -318603,7 +318507,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L230",
+      "source_location": "L232",
       "target": "app_lib_activity_messageforplatform",
       "weight": 1.0
     },
@@ -318627,7 +318531,7 @@
       "relation": "references",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L57",
+      "source_location": "L59",
       "target": "app_lib_activity_parseactivitymessage",
       "weight": 1.0
     },
@@ -318699,7 +318603,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L162",
+      "source_location": "L164",
       "target": "app_lib_activity_supporttotals_2290a9eb91e8",
       "weight": 1.0
     },
@@ -318711,7 +318615,7 @@
       "relation": "references",
       "source": "docs_channel_connections_scheduled_streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L767",
+      "source_location": "L769",
       "target": "app_server_schedule_import_server_teststreams",
       "weight": 1.0
     },
@@ -318723,7 +318627,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L218",
+      "source_location": "L220",
       "target": "app_lib_alerts_testsupport",
       "weight": 1.0
     },
@@ -318747,7 +318651,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L341",
+      "source_location": "L343",
       "target": "app_server_overlay_layouts_server_updatelayouts",
       "weight": 1.0
     },
@@ -318853,7 +318757,7 @@
       "label": "PollRoom",
       "norm_label": "pollroom",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L104"
+      "source_location": "L106"
     },
     {
       "_callable": true,
@@ -326811,7 +326715,7 @@
       "label": "Battle",
       "norm_label": "battle",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L70"
+      "source_location": "L72"
     },
     {
       "_callable": true,
@@ -326823,7 +326727,7 @@
       "label": "PageSuspended",
       "norm_label": "pagesuspended",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L65"
+      "source_location": "L67"
     },
     {
       "_callable": true,
@@ -326835,7 +326739,7 @@
       "label": "SocketRole",
       "norm_label": "socketrole",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L62"
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -328959,7 +328863,7 @@
       "label": "Listed",
       "norm_label": "listed",
       "source_file": "tests/e2e/overlay-control.spec.ts",
-      "source_location": "L958"
+      "source_location": "L960"
     },
     {
       "_callable": true,
@@ -331246,7 +331150,7 @@
       "label": "ChannelPanel()",
       "norm_label": "channelpanel()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L273"
+      "source_location": "L267"
     },
     {
       "_callable": true,
@@ -331257,7 +331161,7 @@
       "label": "connect()",
       "norm_label": "connect()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L374"
+      "source_location": "L378"
     },
     {
       "_callable": true,
@@ -331268,7 +331172,7 @@
       "label": "disconnect()",
       "norm_label": "disconnect()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L407"
+      "source_location": "L410"
     },
     {
       "_callable": true,
@@ -331279,7 +331183,7 @@
       "label": "failed()",
       "norm_label": "failed()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L369"
+      "source_location": "L364"
     },
     {
       "_callable": true,
@@ -331290,7 +331194,7 @@
       "label": "focusConnectAfterReload()",
       "norm_label": "focusconnectafterreload()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L364"
+      "source_location": "L356"
     },
     {
       "_callable": true,
@@ -331301,7 +331205,7 @@
       "label": "shown()",
       "norm_label": "shown()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L338"
+      "source_location": "L330"
     },
     {
       "_callable": true,
@@ -331312,7 +331216,7 @@
       "label": "channelProblem()",
       "norm_label": "channelproblem()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L223"
+      "source_location": "L217"
     },
     {
       "_callable": true,
@@ -331323,7 +331227,7 @@
       "label": "isPlatform()",
       "norm_label": "isplatform()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L160"
+      "source_location": "L154"
     },
     {
       "_callable": true,
@@ -331334,7 +331238,7 @@
       "label": "lastEventText()",
       "norm_label": "lasteventtext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L231"
+      "source_location": "L225"
     },
     {
       "_callable": true,
@@ -331345,7 +331249,7 @@
       "label": "noSubscription()",
       "norm_label": "nosubscription()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L194"
+      "source_location": "L188"
     },
     {
       "_callable": true,
@@ -331356,7 +331260,7 @@
       "label": "parseIntent()",
       "norm_label": "parseintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L122"
+      "source_location": "L116"
     },
     {
       "_callable": true,
@@ -331367,7 +331271,7 @@
       "label": "quotaResetText()",
       "norm_label": "quotaresettext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L211"
+      "source_location": "L205"
     },
     {
       "_callable": true,
@@ -331378,7 +331282,7 @@
       "label": "rememberIntent()",
       "norm_label": "rememberintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L140"
+      "source_location": "L134"
     },
     {
       "_callable": true,
@@ -331389,7 +331293,7 @@
       "label": "resultMessage()",
       "norm_label": "resultmessage()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L165"
+      "source_location": "L159"
     },
     {
       "_callable": true,
@@ -331400,7 +331304,7 @@
       "label": "StateIcon()",
       "norm_label": "stateicon()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L258"
+      "source_location": "L252"
     },
     {
       "_callable": true,
@@ -331411,7 +331315,7 @@
       "label": "stateText()",
       "norm_label": "statetext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L242"
+      "source_location": "L236"
     },
     {
       "_callable": true,
@@ -331422,7 +331326,7 @@
       "label": "statusMessage()",
       "norm_label": "statusmessage()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L175"
+      "source_location": "L169"
     },
     {
       "_callable": true,
@@ -331433,7 +331337,7 @@
       "label": "takeIntent()",
       "norm_label": "takeintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L150"
+      "source_location": "L144"
     },
     {
       "_callable": true,
@@ -331444,7 +331348,7 @@
       "label": "useHydrated()",
       "norm_label": "usehydrated()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L199"
+      "source_location": "L193"
     },
     {
       "_callable": true,
@@ -338408,28 +338312,6 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_components_shell_sign_in_dialog_reauthenticate",
-      "label": "Reauthenticate()",
-      "norm_label": "reauthenticate()",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L153"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_components_shell_sign_in_dialog_reauthenticate_signin",
-      "label": "signIn()",
-      "norm_label": "signin()",
-      "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L164"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "app_components_shell_sign_in_dialog_signin",
       "label": "SignIn()",
       "norm_label": "signin()",
@@ -338452,11 +338334,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_components_shell_sign_in_dialog_signinagain",
+      "label": "signInAgain()",
+      "norm_label": "signinagain()",
+      "source_file": "app/components/shell/sign-in-dialog.tsx",
+      "source_location": "L153"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_components_shell_sign_in_dialog_signinbutton",
       "label": "SignInButton()",
       "norm_label": "signinbutton()",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L233"
+      "source_location": "L188"
     },
     {
       "_callable": true,
@@ -338467,7 +338360,7 @@
       "label": "SignInDialog()",
       "norm_label": "signindialog()",
       "source_file": "app/components/shell/sign-in-dialog.tsx",
-      "source_location": "L207"
+      "source_location": "L162"
     },
     {
       "_callable": true,
@@ -360623,7 +360516,7 @@
       "label": ".activeSockets()",
       "norm_label": ".activesockets()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L905"
+      "source_location": "L907"
     },
     {
       "_callable": true,
@@ -360634,7 +360527,7 @@
       "label": ".admission()",
       "norm_label": ".admission()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L911"
+      "source_location": "L913"
     },
     {
       "_callable": true,
@@ -360645,7 +360538,7 @@
       "label": ".alarm()",
       "norm_label": ".alarm()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L427"
+      "source_location": "L429"
     },
     {
       "_callable": true,
@@ -360656,7 +360549,7 @@
       "label": ".battleFor()",
       "norm_label": ".battlefor()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L527"
+      "source_location": "L529"
     },
     {
       "_callable": true,
@@ -360667,7 +360560,7 @@
       "label": ".broadcast()",
       "norm_label": ".broadcast()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L876"
+      "source_location": "L878"
     },
     {
       "_callable": true,
@@ -360682,21 +360575,21 @@
             "callee": "blockConcurrencyWhile",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L129",
+            "line": "L131",
             "receiver_type": "DurableObjectState"
           },
           {
             "callee": "setWebSocketAutoResponse",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L136",
+            "line": "L138",
             "receiver_type": "DurableObjectState"
           }
         ]
       },
       "norm_label": ".constructor()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L126"
+      "source_location": "L128"
     },
     {
       "_callable": true,
@@ -360711,14 +360604,14 @@
             "callee": "close",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L900",
+            "line": "L902",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".disconnect()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L897"
+      "source_location": "L899"
     },
     {
       "_callable": true,
@@ -360729,7 +360622,7 @@
       "label": ".dropBattle()",
       "norm_label": ".dropbattle()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L638"
+      "source_location": "L640"
     },
     {
       "_callable": true,
@@ -360744,14 +360637,14 @@
             "callee": "close",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L935",
+            "line": "L937",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".evict()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L933"
+      "source_location": "L935"
     },
     {
       "_callable": true,
@@ -360766,14 +360659,14 @@
             "callee": "close",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L958",
+            "line": "L960",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".expireconnections()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L948"
+      "source_location": "L950"
     },
     {
       "_callable": true,
@@ -360784,7 +360677,7 @@
       "label": ".fetch()",
       "norm_label": ".fetch()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L139"
+      "source_location": "L141"
     },
     {
       "_callable": true,
@@ -360795,7 +360688,7 @@
       "label": ".finish()",
       "norm_label": ".finish()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L751"
+      "source_location": "L753"
     },
     {
       "_callable": true,
@@ -360806,7 +360699,7 @@
       "label": ".flush()",
       "norm_label": ".flush()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L723"
+      "source_location": "L725"
     },
     {
       "_callable": true,
@@ -360817,7 +360710,7 @@
       "label": ".handleRequest()",
       "norm_label": ".handlerequest()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L221"
+      "source_location": "L223"
     },
     {
       "_callable": true,
@@ -360832,14 +360725,14 @@
             "callee": "close",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L405",
+            "line": "L407",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".handlewebsocketmessage()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L402"
+      "source_location": "L404"
     },
     {
       "_callable": true,
@@ -360850,7 +360743,7 @@
       "label": ".loadBattle()",
       "norm_label": ".loadbattle()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L536"
+      "source_location": "L538"
     },
     {
       "_callable": true,
@@ -360861,7 +360754,7 @@
       "label": ".loadOverlay()",
       "norm_label": ".loadoverlay()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L798"
+      "source_location": "L800"
     },
     {
       "_callable": true,
@@ -360872,7 +360765,7 @@
       "label": ".loadSnapshot()",
       "norm_label": ".loadsnapshot()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L826"
+      "source_location": "L828"
     },
     {
       "_callable": true,
@@ -360883,7 +360776,7 @@
       "label": ".lookupSide()",
       "norm_label": ".lookupside()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L519"
+      "source_location": "L521"
     },
     {
       "_callable": true,
@@ -360894,7 +360787,7 @@
       "label": ".mashChanged()",
       "norm_label": ".mashchanged()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L334"
+      "source_location": "L336"
     },
     {
       "_callable": true,
@@ -360905,7 +360798,7 @@
       "label": ".mashTick()",
       "norm_label": ".mashtick()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L707"
+      "source_location": "L709"
     },
     {
       "_callable": true,
@@ -360916,7 +360809,7 @@
       "label": ".overlayChanged()",
       "norm_label": ".overlaychanged()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L382"
+      "source_location": "L384"
     },
     {
       "_callable": true,
@@ -360931,14 +360824,14 @@
             "callee": "close",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L352",
+            "line": "L354",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".overlaykeyrevoked()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L345"
+      "source_location": "L347"
     },
     {
       "_callable": true,
@@ -360949,7 +360842,7 @@
       "label": ".overlaySources()",
       "norm_label": ".overlaysources()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L366"
+      "source_location": "L368"
     },
     {
       "_callable": true,
@@ -360960,7 +360853,7 @@
       "label": ".overlaySourcesChanged()",
       "norm_label": ".overlaysourceschanged()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L375"
+      "source_location": "L377"
     },
     {
       "_callable": true,
@@ -360971,7 +360864,7 @@
       "label": ".pruneConnectionCaches()",
       "norm_label": ".pruneconnectioncaches()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L938"
+      "source_location": "L940"
     },
     {
       "_callable": true,
@@ -360982,7 +360875,7 @@
       "label": ".readBattle()",
       "norm_label": ".readbattle()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L546"
+      "source_location": "L548"
     },
     {
       "_callable": true,
@@ -360993,7 +360886,7 @@
       "label": ".refresh()",
       "norm_label": ".refresh()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L298"
+      "source_location": "L300"
     },
     {
       "_callable": true,
@@ -361004,7 +360897,7 @@
       "label": ".refreshOnce()",
       "norm_label": ".refreshonce()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L322"
+      "source_location": "L324"
     },
     {
       "_callable": true,
@@ -361015,7 +360908,7 @@
       "label": ".requestFailure()",
       "norm_label": ".requestfailure()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L178"
+      "source_location": "L180"
     },
     {
       "_callable": true,
@@ -361026,7 +360919,7 @@
       "label": ".resetTestState()",
       "norm_label": ".resetteststate()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L184"
+      "source_location": "L186"
     },
     {
       "_callable": true,
@@ -361037,7 +360930,7 @@
       "label": ".resumeBattles()",
       "norm_label": ".resumebattles()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L619"
+      "source_location": "L621"
     },
     {
       "_callable": true,
@@ -361048,7 +360941,7 @@
       "label": ".reuseOrLoadSnapshot()",
       "norm_label": ".reuseorloadsnapshot()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L805"
+      "source_location": "L807"
     },
     {
       "_callable": true,
@@ -361059,7 +360952,7 @@
       "label": ".runAlarm()",
       "norm_label": ".runalarm()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L437"
+      "source_location": "L439"
     },
     {
       "_callable": true,
@@ -361070,7 +360963,7 @@
       "label": ".runRefreshes()",
       "norm_label": ".runrefreshes()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L309"
+      "source_location": "L311"
     },
     {
       "_callable": true,
@@ -361081,7 +360974,7 @@
       "label": ".scheduleResync()",
       "norm_label": ".scheduleresync()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L965"
+      "source_location": "L967"
     },
     {
       "_callable": true,
@@ -361096,21 +360989,21 @@
             "callee": "send",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L891",
+            "line": "L893",
             "receiver_type": "WebSocket"
           },
           {
             "callee": "close",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L893",
+            "line": "L895",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".send()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L888"
+      "source_location": "L890"
     },
     {
       "_callable": true,
@@ -361121,7 +361014,7 @@
       "label": ".sideFor()",
       "norm_label": ".sidefor()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L504"
+      "source_location": "L506"
     },
     {
       "_callable": true,
@@ -361132,7 +361025,7 @@
       "label": ".snapshot()",
       "norm_label": ".snapshot()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L787"
+      "source_location": "L789"
     },
     {
       "_callable": true,
@@ -361143,7 +361036,7 @@
       "label": ".sourceSockets()",
       "norm_label": ".sourcesockets()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L359"
+      "source_location": "L361"
     },
     {
       "_callable": true,
@@ -361154,7 +361047,7 @@
       "label": ".startTicker()",
       "norm_label": ".startticker()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L644"
+      "source_location": "L646"
     },
     {
       "_callable": true,
@@ -361165,7 +361058,7 @@
       "label": ".stopTickerIfIdle()",
       "norm_label": ".stoptickerifidle()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L656"
+      "source_location": "L658"
     },
     {
       "_callable": true,
@@ -361176,7 +361069,7 @@
       "label": ".subscribe()",
       "norm_label": ".subscribe()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L252"
+      "source_location": "L254"
     },
     {
       "_callable": true,
@@ -361187,7 +361080,7 @@
       "label": ".tap()",
       "norm_label": ".tap()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L456"
+      "source_location": "L458"
     },
     {
       "_callable": true,
@@ -361198,7 +361091,7 @@
       "label": ".tick()",
       "norm_label": ".tick()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L665"
+      "source_location": "L667"
     },
     {
       "_callable": true,
@@ -361209,7 +361102,7 @@
       "label": ".tickBattles()",
       "norm_label": ".tickbattles()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L676"
+      "source_location": "L678"
     },
     {
       "_callable": true,
@@ -361220,7 +361113,7 @@
       "label": ".validateSubscription()",
       "norm_label": ".validatesubscription()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L281"
+      "source_location": "L283"
     },
     {
       "_callable": true,
@@ -361231,7 +361124,7 @@
       "label": ".validStream()",
       "norm_label": ".validstream()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L242"
+      "source_location": "L244"
     },
     {
       "_callable": true,
@@ -361246,14 +361139,14 @@
             "callee": "close",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L414",
+            "line": "L416",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".websocketclose()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L412"
+      "source_location": "L414"
     },
     {
       "_callable": true,
@@ -361268,14 +361161,14 @@
             "callee": "close",
             "file": "app/server/poll-room.ts",
             "lang": "typescript",
-            "line": "L422",
+            "line": "L424",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".websocketerror()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L420"
+      "source_location": "L422"
     },
     {
       "_callable": true,
@@ -361286,7 +361179,7 @@
       "label": ".webSocketMessage()",
       "norm_label": ".websocketmessage()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L390"
+      "source_location": "L392"
     },
     {
       "_callable": true,
@@ -361297,7 +361190,7 @@
       "label": ".withBattles()",
       "norm_label": ".withbattles()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L854"
+      "source_location": "L856"
     },
     {
       "_callable": true,
@@ -361308,7 +361201,7 @@
       "label": "response()",
       "norm_label": "response()",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L100"
+      "source_location": "L102"
     },
     {
       "_callable": true,
@@ -377012,16 +376905,6 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_components_channels_channel_panel_reauth_messages",
-      "label": "REAUTH_MESSAGES",
-      "norm_label": "reauth_messages",
-      "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L109"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "app_components_channels_channel_panel_result_messages",
       "label": "RESULT_MESSAGES",
       "norm_label": "result_messages",
@@ -389643,11 +389526,31 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_poll_room_idle_resync_ms",
+      "label": "IDLE_RESYNC_MS",
+      "norm_label": "idle_resync_ms",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L51"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_poll_room_resync_interval_ms",
+      "label": "RESYNC_INTERVAL_MS",
+      "norm_label": "resync_interval_ms",
+      "source_file": "app/server/poll-room.ts",
+      "source_location": "L50"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_poll_room_room_paths",
       "label": "ROOM_PATHS",
       "norm_label": "room_paths",
       "source_file": "app/server/poll-room.ts",
-      "source_location": "L53"
+      "source_location": "L55"
     },
     {
       "_origin": "ast",
@@ -394945,14 +394848,14 @@
             "callee": "setAttribute",
             "file": "tests/e2e/overlay-control.spec.ts",
             "lang": "typescript",
-            "line": "L1057",
+            "line": "L1059",
             "receiver_type": "Element"
           },
           {
             "callee": "fetch",
             "file": "tests/e2e/overlay-control.spec.ts",
             "lang": "typescript",
-            "line": "L1104",
+            "line": "L1106",
             "receiver_type": "Route"
           }
         ]
@@ -398201,7 +398104,7 @@
             "callee": "set",
             "file": "tests/sign-in.test.ts",
             "lang": "typescript",
-            "line": "L12",
+            "line": "L9",
             "receiver_type": "RouterContextProvider"
           }
         ]
@@ -399461,7 +399364,7 @@
       "node_kind": "heading",
       "norm_label": "account deletion",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1112"
+      "source_location": "L1114"
     },
     {
       "_origin": "ast",
@@ -399472,7 +399375,7 @@
       "node_kind": "heading",
       "norm_label": "actors",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1296"
+      "source_location": "L1298"
     },
     {
       "_origin": "ast",
@@ -399483,7 +399386,7 @@
       "node_kind": "heading",
       "norm_label": "alert host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L251"
+      "source_location": "L253"
     },
     {
       "_origin": "ast",
@@ -399494,7 +399397,7 @@
       "node_kind": "heading",
       "norm_label": "alerts and the goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L167"
+      "source_location": "L169"
     },
     {
       "_origin": "ast",
@@ -399505,7 +399408,7 @@
       "node_kind": "heading",
       "norm_label": "assets",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1288"
+      "source_location": "L1290"
     },
     {
       "_origin": "ast",
@@ -399516,7 +399419,7 @@
       "node_kind": "heading",
       "norm_label": "callback failures",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1120"
+      "source_location": "L1122"
     },
     {
       "_origin": "ast",
@@ -399527,7 +399430,7 @@
       "node_kind": "heading",
       "norm_label": "capability matrix",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L619"
+      "source_location": "L621"
     },
     {
       "_origin": "ast",
@@ -399549,7 +399452,7 @@
       "node_kind": "heading",
       "norm_label": "channel health in streamer tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L555"
+      "source_location": "L557"
     },
     {
       "_origin": "ast",
@@ -399571,7 +399474,7 @@
       "node_kind": "heading",
       "norm_label": "decisions for the owner",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1497"
+      "source_location": "L1499"
     },
     {
       "_origin": "ast",
@@ -399582,7 +399485,7 @@
       "node_kind": "heading",
       "norm_label": "disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L986"
+      "source_location": "L988"
     },
     {
       "_origin": "ast",
@@ -399593,7 +399496,7 @@
       "node_kind": "heading",
       "norm_label": "event contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L55"
+      "source_location": "L57"
     },
     {
       "_origin": "ast",
@@ -399604,7 +399507,7 @@
       "node_kind": "heading",
       "norm_label": "facebook live",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1440"
+      "source_location": "L1442"
     },
     {
       "_origin": "ast",
@@ -399615,7 +399518,7 @@
       "node_kind": "heading",
       "norm_label": "facts not checked",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1505"
+      "source_location": "L1507"
     },
     {
       "_origin": "ast",
@@ -399626,7 +399529,7 @@
       "node_kind": "heading",
       "norm_label": "instagram",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1402"
+      "source_location": "L1404"
     },
     {
       "_origin": "ast",
@@ -399637,7 +399540,7 @@
       "node_kind": "heading",
       "norm_label": "interactive characters",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L547"
+      "source_location": "L549"
     },
     {
       "_origin": "ast",
@@ -399648,7 +399551,7 @@
       "node_kind": "heading",
       "norm_label": "limits and retention",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L769"
+      "source_location": "L771"
     },
     {
       "_origin": "ast",
@@ -399659,7 +399562,7 @@
       "node_kind": "heading",
       "norm_label": "live subscriptions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L682"
+      "source_location": "L684"
     },
     {
       "_origin": "ast",
@@ -399670,7 +399573,7 @@
       "node_kind": "heading",
       "norm_label": "logs and alerts",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1136"
+      "source_location": "L1138"
     },
     {
       "_origin": "ast",
@@ -399681,7 +399584,7 @@
       "node_kind": "heading",
       "norm_label": "native polls, predictions, and rewards",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L515"
+      "source_location": "L517"
     },
     {
       "_origin": "ast",
@@ -399692,7 +399595,7 @@
       "node_kind": "heading",
       "norm_label": "overlay chat",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L541"
+      "source_location": "L543"
     },
     {
       "_origin": "ast",
@@ -399703,7 +399606,7 @@
       "node_kind": "heading",
       "norm_label": "overlay key",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1168"
+      "source_location": "L1170"
     },
     {
       "_origin": "ast",
@@ -399714,7 +399617,7 @@
       "node_kind": "heading",
       "norm_label": "permissions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L641"
+      "source_location": "L643"
     },
     {
       "_origin": "ast",
@@ -399725,7 +399628,7 @@
       "node_kind": "heading",
       "norm_label": "provider subscriptions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1012"
+      "source_location": "L1014"
     },
     {
       "_origin": "ast",
@@ -399736,7 +399639,7 @@
       "node_kind": "heading",
       "norm_label": "refresh",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L975"
+      "source_location": "L977"
     },
     {
       "_origin": "ast",
@@ -399747,7 +399650,7 @@
       "node_kind": "heading",
       "norm_label": "refused webhooks",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1089"
+      "source_location": "L1091"
     },
     {
       "_origin": "ast",
@@ -399758,7 +399661,7 @@
       "node_kind": "heading",
       "norm_label": "research for instagram, facebook live, and tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1388"
+      "source_location": "L1390"
     },
     {
       "_origin": "ast",
@@ -399769,7 +399672,7 @@
       "node_kind": "heading",
       "norm_label": "residual risks",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1333"
+      "source_location": "L1335"
     },
     {
       "_origin": "ast",
@@ -399780,7 +399683,7 @@
       "node_kind": "heading",
       "norm_label": "rollback",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1275"
+      "source_location": "L1277"
     },
     {
       "_origin": "ast",
@@ -399791,7 +399694,7 @@
       "node_kind": "heading",
       "norm_label": "rules for consumers",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L530"
+      "source_location": "L532"
     },
     {
       "_origin": "ast",
@@ -399802,7 +399705,7 @@
       "node_kind": "heading",
       "norm_label": "runbook",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1212"
+      "source_location": "L1214"
     },
     {
       "_origin": "ast",
@@ -399813,7 +399716,7 @@
       "node_kind": "heading",
       "norm_label": "scheduled streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L702"
+      "source_location": "L704"
     },
     {
       "_origin": "ast",
@@ -399824,7 +399727,7 @@
       "node_kind": "heading",
       "norm_label": "setup",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1183"
+      "source_location": "L1185"
     },
     {
       "_origin": "ast",
@@ -399835,7 +399738,7 @@
       "node_kind": "heading",
       "norm_label": "stored youtube data",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1349"
+      "source_location": "L1351"
     },
     {
       "_origin": "ast",
@@ -399846,7 +399749,7 @@
       "node_kind": "heading",
       "norm_label": "subscription repair",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1034"
+      "source_location": "L1036"
     },
     {
       "_origin": "ast",
@@ -399857,7 +399760,7 @@
       "node_kind": "heading",
       "norm_label": "support events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L110"
+      "source_location": "L112"
     },
     {
       "_origin": "ast",
@@ -399868,7 +399771,7 @@
       "node_kind": "heading",
       "norm_label": "support events of each provider",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L401"
+      "source_location": "L403"
     },
     {
       "_origin": "ast",
@@ -399879,7 +399782,7 @@
       "node_kind": "heading",
       "norm_label": "threat model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1286"
+      "source_location": "L1288"
     },
     {
       "_origin": "ast",
@@ -399890,7 +399793,7 @@
       "node_kind": "heading",
       "norm_label": "threats and mitigations",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1304"
+      "source_location": "L1306"
     },
     {
       "_origin": "ast",
@@ -399901,7 +399804,7 @@
       "node_kind": "heading",
       "norm_label": "tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1476"
+      "source_location": "L1478"
     },
     {
       "_origin": "ast",
@@ -399912,7 +399815,7 @@
       "node_kind": "heading",
       "norm_label": "token encryption and rotation",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L932"
+      "source_location": "L934"
     },
     {
       "_origin": "ast",
@@ -399923,7 +399826,7 @@
       "node_kind": "heading",
       "norm_label": "topic credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L332"
+      "source_location": "L334"
     },
     {
       "_origin": "ast",
@@ -399934,7 +399837,7 @@
       "node_kind": "heading",
       "norm_label": "turn the feature off",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1237"
+      "source_location": "L1239"
     },
     {
       "_origin": "ast",
@@ -399945,7 +399848,7 @@
       "node_kind": "heading",
       "norm_label": "votes for the goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L377"
+      "source_location": "L379"
     },
     {
       "_origin": "ast",
@@ -399956,7 +399859,7 @@
       "node_kind": "heading",
       "norm_label": "youtube quota",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L876"
+      "source_location": "L878"
     },
     {
       "_origin": "ast",

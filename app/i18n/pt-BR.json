@@ -222,8 +222,6 @@
   "channels.readsSupport.kick": "Para alertas e metas: follows, inscrições, inscrições de presente e KICKs.",
   "channels.readsSupport.twitch": "Para alertas e metas: follows, inscrições, inscrições de presente, Bits e raids. A Twitch pede permissão para ler seus seguidores, seus inscritos e os Bits.",
   "channels.readsSupport.youtube": "Para alertas e metas: Super Chats, Super Stickers, novos membros e assinaturas de presente.",
-  "channels.reauth.connect": "Para conectar {platform}, primeiro confirme que é você. Entre de novo no StreamBullets com {provider}. Depois, a conexão com {platform} continua sozinha.",
-  "channels.reauth.disconnect": "Para desconectar {platform}, primeiro confirme que é você. Entre de novo no StreamBullets com {provider}. Depois, desconecte {platform} aqui.",
   "channels.reconnect": "Reconectar {platform}",
   "channels.reconnectShort": "Reconectar",
   "channels.refreshFailed": "Não foi possível atualizar o status. Nova tentativa em instantes.",
