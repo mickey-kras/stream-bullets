@@ -353,3 +353,12 @@ Production sharding remains outside this issue.
 
 The test-only [abort method](https://developers.cloudflare.com/durable-objects/api/state/#abort) resets the object instance.
 Recovery checks use real journal and D1 persistence. Reset endpoints and counters exist only in the test bundle.
+
+## Signed-out page loads
+
+In production, each Worker isolate keeps the loader data of a streamer page for 5 seconds (`ANONYMOUS_CACHE_MS`) for signed-out visitors.
+The key is the address of the page and the language of the visitor. Visitors who arrive while one load runs share that load.
+Thus a popular page reads D1 one time in 5 seconds for each isolate and address, not one time for each visitor.
+
+A signed-in viewer always gets a fresh load. The isolate does not keep the HTML: it has a CSP nonce and parts that depend on cookies.
+A signed-out visitor can see data that is up to 5 seconds old. The live room still sends poll changes at once.

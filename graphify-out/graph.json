@@ -45345,7 +45345,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_floatingaction",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L279",
+      "source_location": "L292",
       "target": "app_routes_streamer_viewaction",
       "weight": 1.0
     },
@@ -45357,7 +45357,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_loader",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L203",
+      "source_location": "L262",
       "target": "app_lib_shell_server_requestviewer",
       "weight": 1.0
     },
@@ -45369,8 +45369,8 @@
       "relation": "calls",
       "source": "app_routes_streamer_loader",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L205",
-      "target": "app_server_data_server_getvisiblestreamer",
+      "source_location": "L263",
+      "target": "app_routes_streamer_loadpage",
       "weight": 1.0
     },
     {
@@ -45381,127 +45381,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_loader",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L215",
-      "target": "app_routes_streamer_ownervisit",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L218",
-      "target": "app_server_data_server_getentry",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L219",
-      "target": "app_server_access_server_isadmin",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L220",
-      "target": "app_server_support_server_getsupport",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L221",
-      "target": "app_routes_streamer_pageschedule",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L224",
-      "target": "app_routes_streamer_entryview",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L225",
-      "target": "app_routes_streamer_boardfilters",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L227",
-      "target": "app_server_data_server_listentries",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L234",
-      "target": "app_server_community_server_listcards",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L235",
-      "target": "app_server_schedule_server_listtopicchoices",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_loader",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L237",
+      "source_location": "L266",
       "target": "app_i18n_resolve_requestlocale",
       "weight": 1.0
     },
@@ -45513,7 +45393,163 @@
       "relation": "calls",
       "source": "app_routes_streamer_loader",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L239",
+      "source_location": "L268",
+      "target": "app_server_anonymous_cache_server_cachedforanonymous",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L203",
+      "target": "app_server_data_server_getvisiblestreamer",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L213",
+      "target": "app_routes_streamer_ownervisit",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L216",
+      "target": "app_server_data_server_getentry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L217",
+      "target": "app_server_access_server_isadmin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L218",
+      "target": "app_server_support_server_getsupport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L219",
+      "target": "app_routes_streamer_pageschedule",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L222",
+      "target": "app_routes_streamer_entryview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L223",
+      "target": "app_routes_streamer_boardfilters",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L225",
+      "target": "app_server_data_server_listentries",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L232",
+      "target": "app_server_community_server_listcards",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L233",
+      "target": "app_server_schedule_server_listtopicchoices",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L235",
+      "target": "app_i18n_resolve_requestlocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_loadpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L237",
       "target": "app_server_entry_translation_server_attachentrytranslations",
       "weight": 1.0
     },
@@ -45523,9 +45559,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_routes_streamer_loader",
+      "source": "app_routes_streamer_loadpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L240",
+      "source_location": "L238",
       "target": "app_server_page_translation_server_attachpagetranslations",
       "weight": 1.0
     },
@@ -45535,9 +45571,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_routes_streamer_loader",
+      "source": "app_routes_streamer_loadpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L246",
+      "source_location": "L244",
       "target": "app_server_auth_server_configuredproviders",
       "weight": 1.0
     },
@@ -45547,9 +45583,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_routes_streamer_loader",
+      "source": "app_routes_streamer_loadpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L256",
+      "source_location": "L254",
       "target": "app_lib_directory_readintent",
       "weight": 1.0
     },
@@ -45561,7 +45597,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_meta",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L114",
+      "source_location": "L115",
       "target": "app_lib_shell_shellfrommatches",
       "weight": 1.0
     },
@@ -45573,7 +45609,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_meta",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L116",
+      "source_location": "L117",
       "target": "app_lib_structured_data_personjsonld",
       "weight": 1.0
     },
@@ -45585,7 +45621,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_meta",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L117",
+      "source_location": "L118",
       "target": "app_lib_structured_data_eventsjsonld",
       "weight": 1.0
     },
@@ -45597,7 +45633,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_meta",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L119",
+      "source_location": "L120",
       "target": "app_lib_structured_data_postingjsonld",
       "weight": 1.0
     },
@@ -45609,7 +45645,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_meta",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L122",
+      "source_location": "L123",
       "target": "app_lib_seo_canonicalmeta",
       "weight": 1.0
     },
@@ -45621,7 +45657,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_meta",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L124",
+      "source_location": "L125",
       "target": "app_lib_seo_streamercanonicalpath",
       "weight": 1.0
     },
@@ -45633,7 +45669,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_meta",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L136",
+      "source_location": "L137",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -45645,7 +45681,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_ownervisit",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L197",
+      "source_location": "L198",
       "target": "app_server_schedule_import_server_importaftervisit",
       "weight": 1.0
     },
@@ -45657,7 +45693,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_pageschedule",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L175",
+      "source_location": "L176",
       "target": "app_server_schedule_server_defaultrange",
       "weight": 1.0
     },
@@ -45669,7 +45705,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_pageschedule",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L179",
+      "source_location": "L180",
       "target": "app_server_schedule_server_listevents",
       "weight": 1.0
     },
@@ -45681,7 +45717,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_pageschedule",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L184",
+      "source_location": "L185",
       "target": "app_server_schedule_server_getevent",
       "weight": 1.0
     },
@@ -45693,7 +45729,31 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L310",
+      "source_location": "L1003",
+      "target": "app_routes_streamer_streamerpage_closeintentdialog",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_streamerpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L1006",
+      "target": "app_routes_streamer_streamerpage_mutate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_routes_streamer_streamerpage",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L323",
       "target": "app_components_streamer_use_board_refresh_useboardrefresh",
       "weight": 1.0
     },
@@ -45705,7 +45765,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L312",
+      "source_location": "L325",
       "target": "app_components_shell_back_link_useremembercontentroute",
       "weight": 1.0
     },
@@ -45717,7 +45777,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L325",
+      "source_location": "L338",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -45729,7 +45789,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L326",
+      "source_location": "L339",
       "target": "app_routes_streamer_useintentdialog",
       "weight": 1.0
     },
@@ -45741,7 +45801,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L327",
+      "source_location": "L340",
       "target": "app_lib_shell_useshell",
       "weight": 1.0
     },
@@ -45753,7 +45813,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L337",
+      "source_location": "L350",
       "target": "app_components_page_translation_useoriginals",
       "weight": 1.0
     },
@@ -45765,7 +45825,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L338",
+      "source_location": "L351",
       "target": "app_components_live_uselivepolls",
       "weight": 1.0
     },
@@ -45777,7 +45837,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L343",
+      "source_location": "L356",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -45789,7 +45849,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L346",
+      "source_location": "L359",
       "target": "app_components_live_useliverevalidation",
       "weight": 1.0
     },
@@ -45801,7 +45861,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L349",
+      "source_location": "L362",
       "target": "app_components_use_clock_usescheduleclock",
       "weight": 1.0
     },
@@ -45813,7 +45873,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L350",
+      "source_location": "L363",
       "target": "app_lib_schedule_liveeventat",
       "weight": 1.0
     },
@@ -45825,7 +45885,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L361",
+      "source_location": "L374",
       "target": "app_routes_streamer_mergeliveentry",
       "weight": 1.0
     },
@@ -45837,7 +45897,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L364",
+      "source_location": "L377",
       "target": "app_components_entry_translation_useentrytranslations",
       "weight": 1.0
     },
@@ -45849,7 +45909,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L366",
+      "source_location": "L379",
       "target": "app_components_streamer_use_board_refresh_usependingtopic",
       "weight": 1.0
     },
@@ -45861,7 +45921,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L370",
+      "source_location": "L383",
       "target": "app_components_mash_use_mash_usebattleclock",
       "weight": 1.0
     },
@@ -45873,7 +45933,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L372",
+      "source_location": "L385",
       "target": "app_components_mash_use_mash_battlemarks",
       "weight": 1.0
     },
@@ -45885,7 +45945,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L375",
+      "source_location": "L388",
       "target": "app_components_streamer_polls_view_usepollsmainclass",
       "weight": 1.0
     },
@@ -45897,7 +45957,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L378",
+      "source_location": "L391",
       "target": "app_components_streamer_use_discussion_viewport_usediscussionviewport",
       "weight": 1.0
     },
@@ -45909,7 +45969,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L417",
+      "source_location": "L430",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -45921,7 +45981,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L536",
+      "source_location": "L549",
       "target": "app_lib_clipboard_copytext",
       "weight": 1.0
     },
@@ -45933,7 +45993,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L537",
+      "source_location": "L550",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -45945,7 +46005,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L607",
+      "source_location": "L620",
       "target": "app_components_ideas_ideas_statuslabel",
       "weight": 1.0
     },
@@ -45957,7 +46017,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L624",
+      "source_location": "L637",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -45969,7 +46029,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L779",
+      "source_location": "L792",
       "target": "app_components_account_dialog_route_dialoghref",
       "weight": 1.0
     },
@@ -45981,7 +46041,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L892",
+      "source_location": "L905",
       "target": "app_routes_streamer_viewaction",
       "weight": 1.0
     },
@@ -45993,7 +46053,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L894",
+      "source_location": "L907",
       "target": "app_routes_streamer_floatingaction",
       "weight": 1.0
     },
@@ -46005,7 +46065,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L895",
+      "source_location": "L908",
       "target": "app_routes_streamer_pagerole",
       "weight": 1.0
     },
@@ -46017,7 +46077,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L907",
+      "source_location": "L920",
       "target": "app_components_shell_streamer_header_streamerheader",
       "weight": 1.0
     },
@@ -46029,7 +46089,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L910",
+      "source_location": "L923",
       "target": "app_components_shell_streamer_header_streamerheaderappearance",
       "weight": 1.0
     },
@@ -46041,7 +46101,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L940",
+      "source_location": "L953",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -46053,7 +46113,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L947",
+      "source_location": "L960",
       "target": "app_components_streamer_page_banner_pagebanner",
       "weight": 1.0
     },
@@ -46065,7 +46125,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L968",
+      "source_location": "L981",
       "target": "app_routes_streamer_streamerpage_renderpage",
       "weight": 1.0
     },
@@ -46077,7 +46137,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L975",
+      "source_location": "L988",
       "target": "app_routes_streamer_streamerpage_rendercreateentry",
       "weight": 1.0
     },
@@ -46089,7 +46149,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L976",
+      "source_location": "L989",
       "target": "app_components_shell_sign_in_dialog_signindialog",
       "weight": 1.0
     },
@@ -46101,7 +46161,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L980",
+      "source_location": "L993",
       "target": "app_routes_streamer_streamerpage_setparam",
       "weight": 1.0
     },
@@ -46113,32 +46173,8 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L985",
+      "source_location": "L998",
       "target": "app_components_ideas_idea_dialog_ideadialog",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_streamerpage",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L990",
-      "target": "app_routes_streamer_streamerpage_closeintentdialog",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_routes_streamer_streamerpage",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L993",
-      "target": "app_routes_streamer_streamerpage_mutate",
       "weight": 1.0
     },
     {
@@ -46149,7 +46185,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_act",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L453",
+      "source_location": "L466",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -46161,7 +46197,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_act",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L453",
+      "source_location": "L466",
       "target": "app_routes_streamer_streamerpage_mutate",
       "weight": 1.0
     },
@@ -46173,7 +46209,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_backtolist",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L417",
+      "source_location": "L430",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -46185,7 +46221,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_backtolist",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L417",
+      "source_location": "L430",
       "target": "app_routes_streamer_camefromlist",
       "weight": 1.0
     },
@@ -46197,7 +46233,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_backtolist",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L418",
+      "source_location": "L431",
       "target": "app_routes_streamer_streamerpage_navigate",
       "weight": 1.0
     },
@@ -46209,7 +46245,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_closediscussion",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L514",
+      "source_location": "L527",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -46221,7 +46257,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_closediscussion",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L515",
+      "source_location": "L528",
       "target": "app_routes_streamer_streamerpage_setparam",
       "weight": 1.0
     },
@@ -46233,7 +46269,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_closeintentdialog",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L426",
+      "source_location": "L439",
       "target": "app_routes_streamer_streamerpage_setparam",
       "weight": 1.0
     },
@@ -46245,7 +46281,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_copypagelink",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L536",
+      "source_location": "L549",
       "target": "app_lib_clipboard_copytext",
       "weight": 1.0
     },
@@ -46257,7 +46293,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_copypagelink",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L537",
+      "source_location": "L550",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -46269,7 +46305,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_loadmore",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L471",
+      "source_location": "L484",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -46281,7 +46317,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_opendiscussion",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L505",
+      "source_location": "L518",
       "target": "app_routes_streamer_entryview",
       "weight": 1.0
     },
@@ -46293,7 +46329,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_openfromlist",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L407",
+      "source_location": "L420",
       "target": "app_routes_streamer_streamerpage_navigate",
       "weight": 1.0
     },
@@ -46305,7 +46341,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_removeselected",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L499",
+      "source_location": "L512",
       "target": "app_routes_streamer_streamerpage_deleteentry",
       "weight": 1.0
     },
@@ -46317,7 +46353,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_removeselected",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L500",
+      "source_location": "L513",
       "target": "app_routes_streamer_streamerpage_navigate",
       "weight": 1.0
     },
@@ -46329,7 +46365,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderabout",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L744",
+      "source_location": "L757",
       "target": "app_components_page_translation_translationcontrol",
       "weight": 1.0
     },
@@ -46341,7 +46377,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderabout",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L748",
+      "source_location": "L761",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -46353,7 +46389,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderabout",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L765",
+      "source_location": "L778",
       "target": "app_components_ui_avatar_streamerlogo",
       "weight": 1.0
     },
@@ -46365,7 +46401,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderabout",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L774",
+      "source_location": "L787",
       "target": "app_components_support_support_supportsection",
       "weight": 1.0
     },
@@ -46377,7 +46413,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderabout",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L779",
+      "source_location": "L792",
       "target": "app_components_account_dialog_route_dialoghref",
       "weight": 1.0
     },
@@ -46389,7 +46425,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderabout",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L784",
+      "source_location": "L797",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -46401,7 +46437,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendercreateentry",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L875",
+      "source_location": "L888",
       "target": "app_components_create_entry_createentry",
       "weight": 1.0
     },
@@ -46413,7 +46449,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendercreateentry",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L880",
+      "source_location": "L893",
       "target": "app_routes_streamer_streamerpage_closeintentdialog",
       "weight": 1.0
     },
@@ -46425,7 +46461,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendercreateentry",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L883",
+      "source_location": "L896",
       "target": "app_routes_streamer_streamerpage_mutate",
       "weight": 1.0
     },
@@ -46437,7 +46473,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendercreateentry",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L885",
+      "source_location": "L898",
       "target": "app_routes_streamer_streamerpage_navigate",
       "weight": 1.0
     },
@@ -46449,7 +46485,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderdiscussion",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L520",
+      "source_location": "L533",
       "target": "app_components_discussion_discussion",
       "weight": 1.0
     },
@@ -46461,7 +46497,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderdiscussion",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L529",
+      "source_location": "L542",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -46473,7 +46509,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderemptylist",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L624",
+      "source_location": "L637",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -46485,7 +46521,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderemptylist",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L625",
+      "source_location": "L638",
       "target": "app_routes_streamer_streamerpage_renderfilteredempty",
       "weight": 1.0
     },
@@ -46497,7 +46533,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderemptylist",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L630",
+      "source_location": "L643",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -46509,7 +46545,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderemptylist",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L631",
+      "source_location": "L644",
       "target": "app_routes_streamer_streamerpage_renderemptytopics",
       "weight": 1.0
     },
@@ -46521,7 +46557,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderemptytopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L545",
+      "source_location": "L558",
       "target": "app_components_common_emptystate",
       "weight": 1.0
     },
@@ -46533,7 +46569,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderemptytopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L546",
+      "source_location": "L559",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -46545,7 +46581,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderemptytopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L551",
+      "source_location": "L564",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -46557,7 +46593,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderfilteredempty",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L606",
+      "source_location": "L619",
       "target": "app_components_common_emptystate",
       "weight": 1.0
     },
@@ -46569,7 +46605,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderfilteredempty",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L607",
+      "source_location": "L620",
       "target": "app_components_ideas_ideas_statuslabel",
       "weight": 1.0
     },
@@ -46581,7 +46617,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderfilteredempty",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L607",
+      "source_location": "L620",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -46593,7 +46629,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderfilteredempty",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L611",
+      "source_location": "L624",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -46605,7 +46641,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderofficialcommunity",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L796",
+      "source_location": "L809",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -46617,7 +46653,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderofficialcommunity",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L807",
+      "source_location": "L820",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -46629,7 +46665,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L828",
+      "source_location": "L841",
       "target": "app_routes_streamer_streamerpage_rendertopics",
       "weight": 1.0
     },
@@ -46641,7 +46677,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L830",
+      "source_location": "L843",
       "target": "app_routes_streamer_streamerpage_renderpolls",
       "weight": 1.0
     },
@@ -46653,7 +46689,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L831",
+      "source_location": "L844",
       "target": "app_routes_streamer_streamerpage_renderabout",
       "weight": 1.0
     },
@@ -46665,7 +46701,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L834",
+      "source_location": "L847",
       "target": "app_components_schedule_schedule_view_scheduleview",
       "weight": 1.0
     },
@@ -46677,7 +46713,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L845",
+      "source_location": "L858",
       "target": "app_routes_streamer_streamerpage_setparam",
       "weight": 1.0
     },
@@ -46689,7 +46725,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L853",
+      "source_location": "L866",
       "target": "app_routes_streamer_streamerpage_renderofficialcommunity",
       "weight": 1.0
     },
@@ -46701,7 +46737,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L855",
+      "source_location": "L868",
       "target": "app_components_community_community_view_communityview",
       "weight": 1.0
     },
@@ -46713,7 +46749,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpolls",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L704",
+      "source_location": "L717",
       "target": "app_components_streamer_polls_view_pollsview",
       "weight": 1.0
     },
@@ -46725,7 +46761,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpolls",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L722",
+      "source_location": "L735",
       "target": "app_routes_streamer_streamerpage_backtolist",
       "weight": 1.0
     },
@@ -46737,7 +46773,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpolls",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L722",
+      "source_location": "L735",
       "target": "app_routes_streamer_streamerpage_openfromlist",
       "weight": 1.0
     },
@@ -46749,7 +46785,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpolls",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L723",
+      "source_location": "L736",
       "target": "app_routes_streamer_streamerpage_changeboard",
       "weight": 1.0
     },
@@ -46761,7 +46797,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpolls",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L726",
+      "source_location": "L739",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -46773,7 +46809,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpolls",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L728",
+      "source_location": "L741",
       "target": "app_routes_streamer_streamerpage_loadmore",
       "weight": 1.0
     },
@@ -46785,7 +46821,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpolls",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L731",
+      "source_location": "L744",
       "target": "app_routes_streamer_streamerpage_removeselected",
       "weight": 1.0
     },
@@ -46797,7 +46833,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_renderpolls",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L732",
+      "source_location": "L745",
       "target": "app_routes_streamer_streamerpage_deleteentry",
       "weight": 1.0
     },
@@ -46809,7 +46845,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L637",
+      "source_location": "L650",
       "target": "app_routes_streamer_streamerpage_renderemptytopics",
       "weight": 1.0
     },
@@ -46821,7 +46857,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L637",
+      "source_location": "L650",
       "target": "app_routes_streamer_streamerpage_renderfilteredempty",
       "weight": 1.0
     },
@@ -46833,7 +46869,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L639",
+      "source_location": "L652",
       "target": "app_components_streamer_topic_board_topicboard",
       "weight": 1.0
     },
@@ -46845,7 +46881,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L651",
+      "source_location": "L664",
       "target": "app_routes_streamer_streamerpage_renderemptylist",
       "weight": 1.0
     },
@@ -46857,7 +46893,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L655",
+      "source_location": "L668",
       "target": "app_components_streamer_entry_detail_entrydetail",
       "weight": 1.0
     },
@@ -46869,7 +46905,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L662",
+      "source_location": "L675",
       "target": "app_routes_streamer_streamerpage_backtolist",
       "weight": 1.0
     },
@@ -46881,7 +46917,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L663",
+      "source_location": "L676",
       "target": "app_routes_streamer_streamerpage_opendiscussion",
       "weight": 1.0
     },
@@ -46893,7 +46929,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L664",
+      "source_location": "L677",
       "target": "app_routes_streamer_streamerpage_act",
       "weight": 1.0
     },
@@ -46905,7 +46941,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L668",
+      "source_location": "L681",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -46917,7 +46953,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L671",
+      "source_location": "L684",
       "target": "app_routes_streamer_streamerpage_renderdiscussion",
       "weight": 1.0
     },
@@ -46929,7 +46965,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L677",
+      "source_location": "L690",
       "target": "app_routes_streamer_streamerpage_openfromlist",
       "weight": 1.0
     },
@@ -46941,7 +46977,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L678",
+      "source_location": "L691",
       "target": "app_routes_streamer_streamerpage_changeboard",
       "weight": 1.0
     },
@@ -46953,7 +46989,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L680",
+      "source_location": "L693",
       "target": "app_routes_streamer_streamerpage_loadmore",
       "weight": 1.0
     },
@@ -46965,7 +47001,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_streamerpage_rendertopics",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L693",
+      "source_location": "L706",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -46977,7 +47013,7 @@
       "relation": "calls",
       "source": "app_routes_streamer_viewaction",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L269",
+      "source_location": "L282",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -85005,31 +85041,7 @@
       "relation": "calls",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L311",
-      "target": "tests_route_ui_boundaries_test_args",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "tests_route_ui_boundaries_test",
-      "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L325",
-      "target": "tests_route_ui_boundaries_test_signedin",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "tests_route_ui_boundaries_test",
-      "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L959",
+      "source_location": "L1002",
       "target": "tests_route_ui_boundaries_test_navigation",
       "weight": 1.0
     },
@@ -85041,8 +85053,32 @@
       "relation": "calls",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L995",
+      "source_location": "L1038",
       "target": "tests_route_ui_boundaries_test_streamermetaargs",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_route_ui_boundaries_test",
+      "source_file": "tests/route-ui-boundaries.test.ts",
+      "source_location": "L313",
+      "target": "tests_route_ui_boundaries_test_args",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_route_ui_boundaries_test",
+      "source_file": "tests/route-ui-boundaries.test.ts",
+      "source_location": "L327",
+      "target": "tests_route_ui_boundaries_test_signedin",
       "weight": 1.0
     },
     {
@@ -85053,7 +85089,7 @@
       "relation": "calls",
       "source": "tests_route_ui_boundaries_test_streamermetaargs",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L981",
+      "source_location": "L1024",
       "target": "tests_route_ui_boundaries_test_args",
       "weight": 1.0
     },
@@ -128366,31 +128402,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L19",
-      "target": "app_server_data_server_getentry",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_routes_streamer",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L19",
-      "target": "app_server_data_server_getvisiblestreamer",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_routes_streamer",
-      "source_file": "app/routes/streamer.tsx",
-      "source_location": "L19",
-      "target": "app_server_data_server_listentries",
+      "target": "app_server_anonymous_cache_server_cachedforanonymous",
       "weight": 1.0
     },
     {
@@ -128402,7 +128414,31 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L20",
-      "target": "app_server_entry_translation_server_attachentrytranslations",
+      "target": "app_server_data_server_getentry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_routes_streamer",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L20",
+      "target": "app_server_data_server_getvisiblestreamer",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_routes_streamer",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L20",
+      "target": "app_server_data_server_listentries",
       "weight": 1.0
     },
     {
@@ -128414,7 +128450,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L21",
-      "target": "app_server_page_translation_server_attachpagetranslations",
+      "target": "app_server_entry_translation_server_attachentrytranslations",
       "weight": 1.0
     },
     {
@@ -128426,6 +128462,18 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L22",
+      "target": "app_server_page_translation_server_attachpagetranslations",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_routes_streamer",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L23",
       "target": "app_components_entry_translation_useentrytranslations",
       "weight": 1.0
     },
@@ -128437,7 +128485,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L23",
+      "source_location": "L24",
       "target": "app_components_page_translation_translationcontrol",
       "weight": 1.0
     },
@@ -128449,7 +128497,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L23",
+      "source_location": "L24",
       "target": "app_components_page_translation_useoriginals",
       "weight": 1.0
     },
@@ -128461,7 +128509,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L24",
+      "source_location": "L25",
       "target": "app_i18n_resolve_requestlocale",
       "weight": 1.0
     },
@@ -128473,7 +128521,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L25",
+      "source_location": "L26",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -128485,7 +128533,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L26",
+      "source_location": "L27",
       "target": "app_server_community_server_listcards",
       "weight": 1.0
     },
@@ -128497,7 +128545,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L27",
+      "source_location": "L28",
       "target": "app_server_schedule_server_defaultrange",
       "weight": 1.0
     },
@@ -128509,7 +128557,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L27",
+      "source_location": "L28",
       "target": "app_server_schedule_server_getevent",
       "weight": 1.0
     },
@@ -128521,7 +128569,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L27",
+      "source_location": "L28",
       "target": "app_server_schedule_server_listevents",
       "weight": 1.0
     },
@@ -128533,7 +128581,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L27",
+      "source_location": "L28",
       "target": "app_server_schedule_server_listtopicchoices",
       "weight": 1.0
     },
@@ -128545,20 +128593,8 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L28",
-      "target": "app_server_schedule_import_server_importaftervisit",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_routes_streamer",
-      "source_file": "app/routes/streamer.tsx",
       "source_location": "L29",
-      "target": "app_server_support_server_getsupport",
+      "target": "app_server_schedule_import_server_importaftervisit",
       "weight": 1.0
     },
     {
@@ -128582,7 +128618,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L30",
-      "target": "app_components_common_emptystate",
+      "target": "app_server_support_server_getsupport",
       "weight": 1.0
     },
     {
@@ -128594,7 +128630,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L31",
-      "target": "app_legal_contactemails",
+      "target": "app_components_common_emptystate",
       "weight": 1.0
     },
     {
@@ -128606,7 +128642,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L32",
-      "target": "app_components_shell_sign_in_dialog_signindialog",
+      "target": "app_legal_contactemails",
       "weight": 1.0
     },
     {
@@ -128618,7 +128654,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L33",
-      "target": "app_components_ui_avatar_streamerlogo",
+      "target": "app_components_shell_sign_in_dialog_signindialog",
       "weight": 1.0
     },
     {
@@ -128630,6 +128666,18 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L34",
+      "target": "app_components_ui_avatar_streamerlogo",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_routes_streamer",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L35",
       "target": "app_lib_directory_readintent",
       "weight": 1.0
     },
@@ -128641,7 +128689,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L35",
+      "source_location": "L36",
       "target": "app_lib_shell_shellfrommatches",
       "weight": 1.0
     },
@@ -128653,7 +128701,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L35",
+      "source_location": "L36",
       "target": "app_lib_shell_useshell",
       "weight": 1.0
     },
@@ -128665,7 +128713,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "target": "app_lib_structured_data_eventsjsonld",
       "weight": 1.0
     },
@@ -128677,7 +128725,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "target": "app_lib_structured_data_jsonld",
       "weight": 1.0
     },
@@ -128689,7 +128737,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "target": "app_lib_structured_data_personjsonld",
       "weight": 1.0
     },
@@ -128701,7 +128749,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "target": "app_lib_structured_data_postingjsonld",
       "weight": 1.0
     },
@@ -128713,7 +128761,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L37",
+      "source_location": "L38",
       "target": "app_components_community_community_view_communityview",
       "weight": 1.0
     },
@@ -128725,7 +128773,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L38",
+      "source_location": "L39",
       "target": "app_components_ideas_idea_dialog_ideadialog",
       "weight": 1.0
     },
@@ -128737,7 +128785,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L39",
+      "source_location": "L40",
       "target": "app_components_ideas_ideas_statuslabel",
       "weight": 1.0
     },
@@ -128749,7 +128797,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L40",
+      "source_location": "L41",
       "target": "app_components_schedule_schedule_view_schedulemode",
       "weight": 1.0
     },
@@ -128761,7 +128809,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L40",
+      "source_location": "L41",
       "target": "app_components_schedule_schedule_view_schedulemodes",
       "weight": 1.0
     },
@@ -128773,7 +128821,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L40",
+      "source_location": "L41",
       "target": "app_components_schedule_schedule_view_scheduleview",
       "weight": 1.0
     },
@@ -128785,7 +128833,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "app_components_shell_back_link_useremembercontentroute",
       "weight": 1.0
     },
@@ -128797,7 +128845,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L42",
+      "source_location": "L43",
       "target": "app_components_shell_streamer_header_officialviews",
       "weight": 1.0
     },
@@ -128809,7 +128857,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L42",
+      "source_location": "L43",
       "target": "app_components_shell_streamer_header_streamerheader",
       "weight": 1.0
     },
@@ -128821,7 +128869,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L42",
+      "source_location": "L43",
       "target": "app_components_shell_streamer_header_streamerheaderappearance",
       "weight": 1.0
     },
@@ -128833,7 +128881,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L42",
+      "source_location": "L43",
       "target": "app_components_shell_streamer_header_streamerview",
       "weight": 1.0
     },
@@ -128845,7 +128893,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L42",
+      "source_location": "L43",
       "target": "app_components_shell_streamer_header_streamerviews",
       "weight": 1.0
     },
@@ -128857,7 +128905,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L49",
+      "source_location": "L50",
       "target": "app_components_streamer_entry_detail_entrydetail",
       "weight": 1.0
     },
@@ -128869,7 +128917,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L50",
+      "source_location": "L51",
       "target": "app_components_streamer_page_banner_pagebanner",
       "weight": 1.0
     },
@@ -128881,7 +128929,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L51",
+      "source_location": "L52",
       "target": "app_components_streamer_use_board_refresh_useboardrefresh",
       "weight": 1.0
     },
@@ -128893,7 +128941,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L51",
+      "source_location": "L52",
       "target": "app_components_streamer_use_board_refresh_usependingtopic",
       "weight": 1.0
     },
@@ -128905,7 +128953,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L52",
+      "source_location": "L53",
       "target": "app_components_streamer_use_discussion_viewport_usediscussionviewport",
       "weight": 1.0
     },
@@ -128917,7 +128965,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L53",
+      "source_location": "L54",
       "target": "app_components_streamer_topic_board_topicboard",
       "weight": 1.0
     },
@@ -128929,7 +128977,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L54",
+      "source_location": "L55",
       "target": "app_components_support_support_supportsection",
       "weight": 1.0
     },
@@ -128941,7 +128989,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L55",
+      "source_location": "L56",
       "target": "app_components_account_dialog_route_dialoghref",
       "weight": 1.0
     },
@@ -128953,7 +129001,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L55",
+      "source_location": "L56",
       "target": "app_components_account_dialog_route_dialogstate",
       "weight": 1.0
     },
@@ -128965,7 +129013,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L56",
+      "source_location": "L57",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -128977,7 +129025,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L57",
+      "source_location": "L58",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -128989,7 +129037,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L58",
+      "source_location": "L59",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -129001,7 +129049,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L58",
+      "source_location": "L59",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -129013,7 +129061,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L59",
+      "source_location": "L60",
       "target": "app_components_api_apierror",
       "weight": 1.0
     },
@@ -129025,7 +129073,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L59",
+      "source_location": "L60",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -129037,7 +129085,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L59",
+      "source_location": "L60",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -129049,7 +129097,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L59",
+      "source_location": "L60",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -129061,7 +129109,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L60",
+      "source_location": "L61",
       "target": "app_components_create_entry_createentry",
       "weight": 1.0
     },
@@ -129073,7 +129121,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L61",
+      "source_location": "L62",
       "target": "app_components_discussion_discussion",
       "weight": 1.0
     },
@@ -129085,7 +129133,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L62",
+      "source_location": "L63",
       "target": "app_components_live_uselivepolls",
       "weight": 1.0
     },
@@ -129097,7 +129145,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L62",
+      "source_location": "L63",
       "target": "app_components_live_useliverevalidation",
       "weight": 1.0
     },
@@ -129109,7 +129157,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L63",
+      "source_location": "L64",
       "target": "app_components_mash_use_mash_battlemarks",
       "weight": 1.0
     },
@@ -129121,7 +129169,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L63",
+      "source_location": "L64",
       "target": "app_components_mash_use_mash_usebattleclock",
       "weight": 1.0
     },
@@ -129133,7 +129181,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L64",
+      "source_location": "L65",
       "target": "app_components_use_clock_usescheduleclock",
       "weight": 1.0
     },
@@ -129145,7 +129193,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L65",
+      "source_location": "L66",
       "target": "app_lib_schedule_liveeventat",
       "weight": 1.0
     },
@@ -129157,7 +129205,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L66",
+      "source_location": "L67",
       "target": "app_lib_clipboard_copytext",
       "weight": 1.0
     },
@@ -129169,7 +129217,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L67",
+      "source_location": "L68",
       "target": "app_components_streamer_polls_view_pollsview",
       "weight": 1.0
     },
@@ -129181,7 +129229,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L67",
+      "source_location": "L68",
       "target": "app_components_streamer_polls_view_usepollsmainclass",
       "weight": 1.0
     },
@@ -129193,7 +129241,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_types_boardsnapshot",
       "weight": 1.0
     },
@@ -129205,7 +129253,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_types_entry",
       "weight": 1.0
     },
@@ -129217,7 +129265,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_types_entrystatus",
       "weight": 1.0
     },
@@ -129229,7 +129277,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_types_livesnapshot",
       "weight": 1.0
     },
@@ -129241,7 +129289,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_types_sortorder",
       "weight": 1.0
     },
@@ -129253,7 +129301,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_types_streamer",
       "weight": 1.0
     },
@@ -129265,7 +129313,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_types_streamevent",
       "weight": 1.0
     },
@@ -129277,7 +129325,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_types_viewer",
       "weight": 1.0
     },
@@ -129289,7 +129337,7 @@
       "relation": "imports",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L79",
+      "source_location": "L80",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -179665,7 +179713,31 @@
       "relation": "imports",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L48",
+      "source_location": "L37",
+      "target": "app_server_anonymous_cache_server_anonymous_cache_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_route_ui_boundaries_test",
+      "source_file": "tests/route-ui-boundaries.test.ts",
+      "source_location": "L37",
+      "target": "app_server_anonymous_cache_server_resetanonymouscache",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_route_ui_boundaries_test",
+      "source_file": "tests/route-ui-boundaries.test.ts",
+      "source_location": "L49",
       "target": "app_i18n_index_loadcatalog",
       "weight": 1.0
     },
@@ -179677,7 +179749,7 @@
       "relation": "imports",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L48",
+      "source_location": "L49",
       "target": "app_i18n_index_setlocalesource",
       "weight": 1.0
     },
@@ -206888,7 +206960,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L19",
-      "target": "app_server_data_server",
+      "target": "app_server_anonymous_cache_server",
       "weight": 1.0
     },
     {
@@ -206900,7 +206972,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L20",
-      "target": "app_server_entry_translation_server",
+      "target": "app_server_data_server",
       "weight": 1.0
     },
     {
@@ -206912,7 +206984,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L21",
-      "target": "app_server_page_translation_server",
+      "target": "app_server_entry_translation_server",
       "weight": 1.0
     },
     {
@@ -206924,7 +206996,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L22",
-      "target": "app_components_entry_translation",
+      "target": "app_server_page_translation_server",
       "weight": 1.0
     },
     {
@@ -206936,7 +207008,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L23",
-      "target": "app_components_page_translation",
+      "target": "app_components_entry_translation",
       "weight": 1.0
     },
     {
@@ -206948,7 +207020,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L24",
-      "target": "app_i18n_resolve",
+      "target": "app_components_page_translation",
       "weight": 1.0
     },
     {
@@ -206960,7 +207032,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L25",
-      "target": "app_server_access_server",
+      "target": "app_i18n_resolve",
       "weight": 1.0
     },
     {
@@ -206972,7 +207044,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L26",
-      "target": "app_server_community_server",
+      "target": "app_server_access_server",
       "weight": 1.0
     },
     {
@@ -206984,7 +207056,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L27",
-      "target": "app_server_schedule_server",
+      "target": "app_server_community_server",
       "weight": 1.0
     },
     {
@@ -206996,7 +207068,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L28",
-      "target": "app_server_schedule_import_server",
+      "target": "app_server_schedule_server",
       "weight": 1.0
     },
     {
@@ -207008,7 +207080,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L29",
-      "target": "app_server_support_server",
+      "target": "app_server_schedule_import_server",
       "weight": 1.0
     },
     {
@@ -207032,7 +207104,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L30",
-      "target": "app_components_common",
+      "target": "app_server_support_server",
       "weight": 1.0
     },
     {
@@ -207044,7 +207116,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L31",
-      "target": "app_legal",
+      "target": "app_components_common",
       "weight": 1.0
     },
     {
@@ -207056,7 +207128,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L32",
-      "target": "app_components_shell_sign_in_dialog",
+      "target": "app_legal",
       "weight": 1.0
     },
     {
@@ -207068,7 +207140,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L33",
-      "target": "app_components_ui_avatar",
+      "target": "app_components_shell_sign_in_dialog",
       "weight": 1.0
     },
     {
@@ -207080,7 +207152,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L34",
-      "target": "app_lib_directory",
+      "target": "app_components_ui_avatar",
       "weight": 1.0
     },
     {
@@ -207092,7 +207164,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L35",
-      "target": "app_lib_shell",
+      "target": "app_lib_directory",
       "weight": 1.0
     },
     {
@@ -207104,7 +207176,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L36",
-      "target": "app_lib_structured_data",
+      "target": "app_lib_shell",
       "weight": 1.0
     },
     {
@@ -207116,7 +207188,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L37",
-      "target": "app_components_community_community_view",
+      "target": "app_lib_structured_data",
       "weight": 1.0
     },
     {
@@ -207128,7 +207200,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L38",
-      "target": "app_components_ideas_idea_dialog",
+      "target": "app_components_community_community_view",
       "weight": 1.0
     },
     {
@@ -207140,7 +207212,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L39",
-      "target": "app_components_ideas_ideas",
+      "target": "app_components_ideas_idea_dialog",
       "weight": 1.0
     },
     {
@@ -207164,7 +207236,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L40",
-      "target": "app_components_schedule_schedule_view",
+      "target": "app_components_ideas_ideas",
       "weight": 1.0
     },
     {
@@ -207176,7 +207248,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L41",
-      "target": "app_components_shell_back_link",
+      "target": "app_components_schedule_schedule_view",
       "weight": 1.0
     },
     {
@@ -207188,7 +207260,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L42",
-      "target": "app_components_shell_streamer_header",
+      "target": "app_components_shell_back_link",
       "weight": 1.0
     },
     {
@@ -207199,8 +207271,8 @@
       "relation": "imports_from",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L49",
-      "target": "app_components_streamer_entry_detail",
+      "source_location": "L43",
+      "target": "app_components_shell_streamer_header",
       "weight": 1.0
     },
     {
@@ -207224,7 +207296,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L50",
-      "target": "app_components_streamer_page_banner",
+      "target": "app_components_streamer_entry_detail",
       "weight": 1.0
     },
     {
@@ -207236,7 +207308,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L51",
-      "target": "app_components_streamer_use_board_refresh",
+      "target": "app_components_streamer_page_banner",
       "weight": 1.0
     },
     {
@@ -207248,7 +207320,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L52",
-      "target": "app_components_streamer_use_discussion_viewport",
+      "target": "app_components_streamer_use_board_refresh",
       "weight": 1.0
     },
     {
@@ -207260,7 +207332,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L53",
-      "target": "app_components_streamer_topic_board",
+      "target": "app_components_streamer_use_discussion_viewport",
       "weight": 1.0
     },
     {
@@ -207272,7 +207344,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L54",
-      "target": "app_components_support_support",
+      "target": "app_components_streamer_topic_board",
       "weight": 1.0
     },
     {
@@ -207284,7 +207356,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L55",
-      "target": "app_components_account_dialog_route",
+      "target": "app_components_support_support",
       "weight": 1.0
     },
     {
@@ -207296,7 +207368,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L56",
-      "target": "app_components_ui_icon",
+      "target": "app_components_account_dialog_route",
       "weight": 1.0
     },
     {
@@ -207308,7 +207380,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L57",
-      "target": "app_components_ui_toast",
+      "target": "app_components_ui_icon",
       "weight": 1.0
     },
     {
@@ -207320,7 +207392,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L58",
-      "target": "app_i18n_index",
+      "target": "app_components_ui_toast",
       "weight": 1.0
     },
     {
@@ -207332,7 +207404,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L59",
-      "target": "app_components_api",
+      "target": "app_i18n_index",
       "weight": 1.0
     },
     {
@@ -207344,7 +207416,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L60",
-      "target": "app_components_create_entry",
+      "target": "app_components_api",
       "weight": 1.0
     },
     {
@@ -207356,7 +207428,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L61",
-      "target": "app_components_discussion",
+      "target": "app_components_create_entry",
       "weight": 1.0
     },
     {
@@ -207368,7 +207440,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L62",
-      "target": "app_components_live",
+      "target": "app_components_discussion",
       "weight": 1.0
     },
     {
@@ -207380,7 +207452,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L63",
-      "target": "app_components_mash_use_mash",
+      "target": "app_components_live",
       "weight": 1.0
     },
     {
@@ -207392,7 +207464,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L64",
-      "target": "app_components_use_clock",
+      "target": "app_components_mash_use_mash",
       "weight": 1.0
     },
     {
@@ -207404,7 +207476,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L65",
-      "target": "app_lib_schedule",
+      "target": "app_components_use_clock",
       "weight": 1.0
     },
     {
@@ -207416,7 +207488,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L66",
-      "target": "app_lib_clipboard",
+      "target": "app_lib_schedule",
       "weight": 1.0
     },
     {
@@ -207428,7 +207500,7 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L67",
-      "target": "app_components_streamer_polls_view",
+      "target": "app_lib_clipboard",
       "weight": 1.0
     },
     {
@@ -207440,6 +207512,18 @@
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
       "source_location": "L68",
+      "target": "app_components_streamer_polls_view",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_routes_streamer",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L69",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -207452,7 +207536,7 @@
       "relation": "imports_from",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L78",
+      "source_location": "L79",
       "target": "ref_types_streamer",
       "type_only": true,
       "weight": 1.0
@@ -207465,7 +207549,7 @@
       "relation": "imports_from",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L79",
+      "source_location": "L80",
       "target": "app_lib_detached",
       "weight": 1.0
     },
@@ -232034,7 +232118,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L37",
-      "target": "app_routes_overlay",
+      "target": "app_server_anonymous_cache_server",
       "weight": 1.0
     },
     {
@@ -232046,7 +232130,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L38",
-      "target": "app_routes_tools",
+      "target": "app_routes_overlay",
       "weight": 1.0
     },
     {
@@ -232058,7 +232142,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L39",
-      "target": "app_routes_overlay_control",
+      "target": "app_routes_tools",
       "weight": 1.0
     },
     {
@@ -232070,7 +232154,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L40",
-      "target": "app_routes_streamers",
+      "target": "app_routes_overlay_control",
       "weight": 1.0
     },
     {
@@ -232082,7 +232166,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L41",
-      "target": "app_routes_sign_in",
+      "target": "app_routes_streamers",
       "weight": 1.0
     },
     {
@@ -232094,7 +232178,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L42",
-      "target": "app_routes_ai",
+      "target": "app_routes_sign_in",
       "weight": 1.0
     },
     {
@@ -232106,7 +232190,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L43",
-      "target": "app_routes_commands",
+      "target": "app_routes_ai",
       "weight": 1.0
     },
     {
@@ -232118,7 +232202,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L44",
-      "target": "app_root",
+      "target": "app_routes_commands",
       "weight": 1.0
     },
     {
@@ -232130,7 +232214,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L45",
-      "target": "app_routes_home",
+      "target": "app_root",
       "weight": 1.0
     },
     {
@@ -232142,7 +232226,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L46",
-      "target": "app_routes_privacy",
+      "target": "app_routes_home",
       "weight": 1.0
     },
     {
@@ -232154,7 +232238,7 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L47",
-      "target": "app_routes_terms",
+      "target": "app_routes_privacy",
       "weight": 1.0
     },
     {
@@ -232166,6 +232250,18 @@
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
       "source_location": "L48",
+      "target": "app_routes_terms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_route_ui_boundaries_test",
+      "source_file": "tests/route-ui-boundaries.test.ts",
+      "source_location": "L49",
       "target": "app_i18n_index",
       "weight": 1.0
     },
@@ -271699,7 +271795,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L109",
+      "source_location": "L110",
       "target": "app_routes_streamer_meta",
       "weight": 1.0
     },
@@ -271710,7 +271806,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L142",
+      "source_location": "L143",
       "target": "app_routes_streamer_entryview",
       "weight": 1.0
     },
@@ -271721,7 +271817,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L146",
+      "source_location": "L147",
       "target": "app_routes_streamer_boardfilters",
       "weight": 1.0
     },
@@ -271732,7 +271828,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L164",
+      "source_location": "L165",
       "target": "app_routes_streamer_pageschedule",
       "weight": 1.0
     },
@@ -271743,7 +271839,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L196",
+      "source_location": "L197",
       "target": "app_routes_streamer_ownervisit",
       "weight": 1.0
     },
@@ -271754,7 +271850,18 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L200",
+      "source_location": "L201",
+      "target": "app_routes_streamer_loadpage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_routes_streamer",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L258",
       "target": "app_routes_streamer_loader",
       "weight": 1.0
     },
@@ -271765,7 +271872,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L260",
+      "source_location": "L273",
       "target": "app_routes_streamer_mergeliveentry",
       "weight": 1.0
     },
@@ -271776,7 +271883,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L268",
+      "source_location": "L281",
       "target": "app_routes_streamer_viewaction",
       "weight": 1.0
     },
@@ -271787,7 +271894,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L277",
+      "source_location": "L290",
       "target": "app_routes_streamer_floatingaction",
       "weight": 1.0
     },
@@ -271798,7 +271905,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L283",
+      "source_location": "L296",
       "target": "app_routes_streamer_useintentdialog",
       "weight": 1.0
     },
@@ -271809,7 +271916,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L302",
+      "source_location": "L315",
       "target": "app_routes_streamer_pagerole",
       "weight": 1.0
     },
@@ -271820,7 +271927,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L307",
+      "source_location": "L320",
       "target": "app_routes_streamer_streamerpage",
       "weight": 1.0
     },
@@ -271831,7 +271938,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L81",
+      "source_location": "L82",
       "target": "app_routes_streamer_view",
       "weight": 1.0
     },
@@ -271842,7 +271949,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L82",
+      "source_location": "L83",
       "target": "app_routes_streamer_dialog",
       "weight": 1.0
     },
@@ -271853,7 +271960,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L84",
+      "source_location": "L85",
       "target": "app_routes_streamer_listreturnstate",
       "weight": 1.0
     },
@@ -271864,7 +271971,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L88",
+      "source_location": "L89",
       "target": "app_routes_streamer_camefromlist",
       "weight": 1.0
     },
@@ -271875,7 +271982,7 @@
       "relation": "contains",
       "source": "app_routes_streamer",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L93",
+      "source_location": "L94",
       "target": "app_routes_streamer_shouldrevalidate",
       "weight": 1.0
     },
@@ -271886,7 +271993,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L393",
+      "source_location": "L406",
       "target": "app_routes_streamer_streamerpage_navigate",
       "weight": 1.0
     },
@@ -271897,7 +272004,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L406",
+      "source_location": "L419",
       "target": "app_routes_streamer_streamerpage_openfromlist",
       "weight": 1.0
     },
@@ -271908,7 +272015,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L416",
+      "source_location": "L429",
       "target": "app_routes_streamer_streamerpage_backtolist",
       "weight": 1.0
     },
@@ -271919,7 +272026,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L423",
+      "source_location": "L436",
       "target": "app_routes_streamer_streamerpage_closeintentdialog",
       "weight": 1.0
     },
@@ -271930,7 +272037,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L429",
+      "source_location": "L442",
       "target": "app_routes_streamer_streamerpage_setparam",
       "weight": 1.0
     },
@@ -271941,7 +272048,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L436",
+      "source_location": "L449",
       "target": "app_routes_streamer_streamerpage_mutate",
       "weight": 1.0
     },
@@ -271952,7 +272059,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L452",
+      "source_location": "L465",
       "target": "app_routes_streamer_streamerpage_act",
       "weight": 1.0
     },
@@ -271963,7 +272070,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L456",
+      "source_location": "L469",
       "target": "app_routes_streamer_streamerpage_loadmore",
       "weight": 1.0
     },
@@ -271974,7 +272081,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L477",
+      "source_location": "L490",
       "target": "app_routes_streamer_streamerpage_changeboard",
       "weight": 1.0
     },
@@ -271985,7 +272092,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L484",
+      "source_location": "L497",
       "target": "app_routes_streamer_streamerpage_changed",
       "weight": 1.0
     },
@@ -271996,7 +272103,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L488",
+      "source_location": "L501",
       "target": "app_routes_streamer_streamerpage_deleteentry",
       "weight": 1.0
     },
@@ -272007,7 +272114,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L497",
+      "source_location": "L510",
       "target": "app_routes_streamer_streamerpage_removeselected",
       "weight": 1.0
     },
@@ -272018,7 +272125,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L503",
+      "source_location": "L516",
       "target": "app_routes_streamer_streamerpage_opendiscussion",
       "weight": 1.0
     },
@@ -272029,7 +272136,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L511",
+      "source_location": "L524",
       "target": "app_routes_streamer_streamerpage_closediscussion",
       "weight": 1.0
     },
@@ -272040,7 +272147,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L518",
+      "source_location": "L531",
       "target": "app_routes_streamer_streamerpage_renderdiscussion",
       "weight": 1.0
     },
@@ -272051,7 +272158,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L534",
+      "source_location": "L547",
       "target": "app_routes_streamer_streamerpage_copypagelink",
       "weight": 1.0
     },
@@ -272062,7 +272169,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L542",
+      "source_location": "L555",
       "target": "app_routes_streamer_streamerpage_renderemptytopics",
       "weight": 1.0
     },
@@ -272073,7 +272180,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L602",
+      "source_location": "L615",
       "target": "app_routes_streamer_streamerpage_renderfilteredempty",
       "weight": 1.0
     },
@@ -272084,7 +272191,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L619",
+      "source_location": "L632",
       "target": "app_routes_streamer_streamerpage_renderemptylist",
       "weight": 1.0
     },
@@ -272095,7 +272202,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L636",
+      "source_location": "L649",
       "target": "app_routes_streamer_streamerpage_rendertopics",
       "weight": 1.0
     },
@@ -272106,7 +272213,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L702",
+      "source_location": "L715",
       "target": "app_routes_streamer_streamerpage_renderpolls",
       "weight": 1.0
     },
@@ -272117,7 +272224,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L742",
+      "source_location": "L755",
       "target": "app_routes_streamer_streamerpage_renderabout",
       "weight": 1.0
     },
@@ -272128,7 +272235,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L793",
+      "source_location": "L806",
       "target": "app_routes_streamer_streamerpage_renderofficialcommunity",
       "weight": 1.0
     },
@@ -272139,7 +272246,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L827",
+      "source_location": "L840",
       "target": "app_routes_streamer_streamerpage_renderpage",
       "weight": 1.0
     },
@@ -272150,7 +272257,7 @@
       "relation": "contains",
       "source": "app_routes_streamer_streamerpage",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L873",
+      "source_location": "L886",
       "target": "app_routes_streamer_streamerpage_rendercreateentry",
       "weight": 1.0
     },
@@ -273527,6 +273634,50 @@
       "source_file": "app/server/alert-host.ts",
       "source_location": "L90",
       "target": "app_server_alert_host_alerthostoptions",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_anonymous_cache_server",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L12",
+      "target": "app_server_anonymous_cache_server_entries",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_anonymous_cache_server",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L15",
+      "target": "app_server_anonymous_cache_server_cachedforanonymous",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_anonymous_cache_server",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L32",
+      "target": "app_server_anonymous_cache_server_resetanonymouscache",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_anonymous_cache_server",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L9",
+      "target": "app_server_anonymous_cache_server_anonymous_cache_ms",
       "weight": 1.0
     },
     {
@@ -291400,6 +291551,17 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
+      "source_location": "L357",
+      "target": "docs_live_room_capacity_signed_out_page_loads",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "docs_live_room_capacity_live_room_capacity",
+      "source_file": "docs/live-room-capacity.md",
       "source_location": "L8",
       "target": "docs_live_room_capacity_load_model",
       "weight": 1.0
@@ -305502,7 +305664,18 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L150",
+      "source_location": "L1020",
+      "target": "tests_route_ui_boundaries_test_streamermetaargs",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_route_ui_boundaries_test",
+      "source_file": "tests/route-ui-boundaries.test.ts",
+      "source_location": "L151",
       "target": "tests_route_ui_boundaries_test_viewer",
       "weight": 1.0
     },
@@ -305513,7 +305686,7 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L159",
+      "source_location": "L160",
       "target": "tests_route_ui_boundaries_test_streamer",
       "weight": 1.0
     },
@@ -305524,7 +305697,7 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L175",
+      "source_location": "L176",
       "target": "tests_route_ui_boundaries_test_entry",
       "weight": 1.0
     },
@@ -305535,7 +305708,7 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L202",
+      "source_location": "L203",
       "target": "tests_route_ui_boundaries_test_event",
       "weight": 1.0
     },
@@ -305546,7 +305719,7 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L223",
+      "source_location": "L224",
       "target": "tests_route_ui_boundaries_test_ready",
       "weight": 1.0
     },
@@ -305557,7 +305730,7 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L234",
+      "source_location": "L235",
       "target": "tests_route_ui_boundaries_test_initial",
       "weight": 1.0
     },
@@ -305568,7 +305741,7 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L236",
+      "source_location": "L237",
       "target": "tests_route_ui_boundaries_test_args",
       "weight": 1.0
     },
@@ -305579,7 +305752,7 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L255",
+      "source_location": "L256",
       "target": "tests_route_ui_boundaries_test_signedin",
       "weight": 1.0
     },
@@ -305590,19 +305763,8 @@
       "relation": "contains",
       "source": "tests_route_ui_boundaries_test",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L941",
+      "source_location": "L984",
       "target": "tests_route_ui_boundaries_test_navigation",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_route_ui_boundaries_test",
-      "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L977",
-      "target": "tests_route_ui_boundaries_test_streamermetaargs",
       "weight": 1.0
     },
     {
@@ -315652,7 +315814,7 @@
       "relation": "indirect_call",
       "source": "app_routes_streamer_streamerpage_removeselected",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L500",
+      "source_location": "L513",
       "target": "app_lib_playground_round_bridgeround_view",
       "weight": 1.0
     },
@@ -327897,7 +328059,7 @@
       "label": "Dialog",
       "norm_label": "dialog",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L82"
+      "source_location": "L83"
     },
     {
       "_callable": true,
@@ -327909,7 +328071,7 @@
       "label": "ListReturnState",
       "norm_label": "listreturnstate",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L84"
+      "source_location": "L85"
     },
     {
       "_callable": true,
@@ -327921,7 +328083,7 @@
       "label": "View",
       "norm_label": "view",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L81"
+      "source_location": "L82"
     },
     {
       "_callable": true,
@@ -354726,7 +354888,7 @@
       "label": "boardFilters()",
       "norm_label": "boardfilters()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L146"
+      "source_location": "L147"
     },
     {
       "_callable": true,
@@ -354737,7 +354899,7 @@
       "label": "cameFromList()",
       "norm_label": "camefromlist()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L88"
+      "source_location": "L89"
     },
     {
       "_callable": true,
@@ -354748,7 +354910,7 @@
       "label": "entryView()",
       "norm_label": "entryview()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L142"
+      "source_location": "L143"
     },
     {
       "_callable": true,
@@ -354759,7 +354921,18 @@
       "label": "floatingAction()",
       "norm_label": "floatingaction()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L277"
+      "source_location": "L290"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_routes_streamer_loadpage",
+      "label": "loadPage()",
+      "norm_label": "loadpage()",
+      "source_file": "app/routes/streamer.tsx",
+      "source_location": "L201"
     },
     {
       "_callable": true,
@@ -354770,7 +354943,7 @@
       "label": "mergeLiveEntry()",
       "norm_label": "mergeliveentry()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L260"
+      "source_location": "L273"
     },
     {
       "_callable": true,
@@ -354781,7 +354954,7 @@
       "label": "meta()",
       "norm_label": "meta()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L109"
+      "source_location": "L110"
     },
     {
       "_callable": true,
@@ -354792,7 +354965,7 @@
       "label": "ownerVisit()",
       "norm_label": "ownervisit()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L196"
+      "source_location": "L197"
     },
     {
       "_callable": true,
@@ -354803,7 +354976,7 @@
       "label": "pageRole()",
       "norm_label": "pagerole()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L302"
+      "source_location": "L315"
     },
     {
       "_callable": true,
@@ -354814,7 +354987,7 @@
       "label": "pageSchedule()",
       "norm_label": "pageschedule()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L164"
+      "source_location": "L165"
     },
     {
       "_callable": true,
@@ -354825,7 +354998,7 @@
       "label": "shouldRevalidate()",
       "norm_label": "shouldrevalidate()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L93"
+      "source_location": "L94"
     },
     {
       "_callable": true,
@@ -354836,7 +355009,7 @@
       "label": "StreamerPage()",
       "norm_label": "streamerpage()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L307"
+      "source_location": "L320"
     },
     {
       "_callable": true,
@@ -354847,7 +355020,7 @@
       "label": "act()",
       "norm_label": "act()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L452"
+      "source_location": "L465"
     },
     {
       "_callable": true,
@@ -354858,7 +355031,7 @@
       "label": "backToList()",
       "norm_label": "backtolist()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L416"
+      "source_location": "L429"
     },
     {
       "_callable": true,
@@ -354869,7 +355042,7 @@
       "label": "changeBoard()",
       "norm_label": "changeboard()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L477"
+      "source_location": "L490"
     },
     {
       "_callable": true,
@@ -354880,7 +355053,7 @@
       "label": "changed()",
       "norm_label": "changed()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L484"
+      "source_location": "L497"
     },
     {
       "_callable": true,
@@ -354891,7 +355064,7 @@
       "label": "closeDiscussion()",
       "norm_label": "closediscussion()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L511"
+      "source_location": "L524"
     },
     {
       "_callable": true,
@@ -354902,7 +355075,7 @@
       "label": "closeIntentDialog()",
       "norm_label": "closeintentdialog()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L423"
+      "source_location": "L436"
     },
     {
       "_callable": true,
@@ -354913,7 +355086,7 @@
       "label": "copyPageLink()",
       "norm_label": "copypagelink()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L534"
+      "source_location": "L547"
     },
     {
       "_callable": true,
@@ -354924,7 +355097,7 @@
       "label": "deleteEntry()",
       "norm_label": "deleteentry()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L488"
+      "source_location": "L501"
     },
     {
       "_callable": true,
@@ -354935,7 +355108,7 @@
       "label": "loadMore()",
       "norm_label": "loadmore()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L456"
+      "source_location": "L469"
     },
     {
       "_callable": true,
@@ -354946,7 +355119,7 @@
       "label": "mutate()",
       "norm_label": "mutate()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L436"
+      "source_location": "L449"
     },
     {
       "_callable": true,
@@ -354957,7 +355130,7 @@
       "label": "navigate()",
       "norm_label": "navigate()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L393"
+      "source_location": "L406"
     },
     {
       "_callable": true,
@@ -354968,7 +355141,7 @@
       "label": "openDiscussion()",
       "norm_label": "opendiscussion()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L503"
+      "source_location": "L516"
     },
     {
       "_callable": true,
@@ -354979,7 +355152,7 @@
       "label": "openFromList()",
       "norm_label": "openfromlist()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L406"
+      "source_location": "L419"
     },
     {
       "_callable": true,
@@ -354990,7 +355163,7 @@
       "label": "removeSelected()",
       "norm_label": "removeselected()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L497"
+      "source_location": "L510"
     },
     {
       "_callable": true,
@@ -355001,7 +355174,7 @@
       "label": "renderAbout()",
       "norm_label": "renderabout()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L742"
+      "source_location": "L755"
     },
     {
       "_callable": true,
@@ -355012,7 +355185,7 @@
       "label": "renderCreateEntry()",
       "norm_label": "rendercreateentry()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L873"
+      "source_location": "L886"
     },
     {
       "_callable": true,
@@ -355023,7 +355196,7 @@
       "label": "renderDiscussion()",
       "norm_label": "renderdiscussion()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L518"
+      "source_location": "L531"
     },
     {
       "_callable": true,
@@ -355034,7 +355207,7 @@
       "label": "renderEmptyList()",
       "norm_label": "renderemptylist()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L619"
+      "source_location": "L632"
     },
     {
       "_callable": true,
@@ -355045,7 +355218,7 @@
       "label": "renderEmptyTopics()",
       "norm_label": "renderemptytopics()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L542"
+      "source_location": "L555"
     },
     {
       "_callable": true,
@@ -355056,7 +355229,7 @@
       "label": "renderFilteredEmpty()",
       "norm_label": "renderfilteredempty()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L602"
+      "source_location": "L615"
     },
     {
       "_callable": true,
@@ -355067,7 +355240,7 @@
       "label": "renderOfficialCommunity()",
       "norm_label": "renderofficialcommunity()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L793"
+      "source_location": "L806"
     },
     {
       "_callable": true,
@@ -355078,7 +355251,7 @@
       "label": "renderPage()",
       "norm_label": "renderpage()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L827"
+      "source_location": "L840"
     },
     {
       "_callable": true,
@@ -355089,7 +355262,7 @@
       "label": "renderPolls()",
       "norm_label": "renderpolls()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L702"
+      "source_location": "L715"
     },
     {
       "_callable": true,
@@ -355100,7 +355273,7 @@
       "label": "renderTopics()",
       "norm_label": "rendertopics()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L636"
+      "source_location": "L649"
     },
     {
       "_callable": true,
@@ -355111,7 +355284,7 @@
       "label": "setParam()",
       "norm_label": "setparam()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L429"
+      "source_location": "L442"
     },
     {
       "_callable": true,
@@ -355122,7 +355295,7 @@
       "label": "useIntentDialog()",
       "norm_label": "useintentdialog()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L283"
+      "source_location": "L296"
     },
     {
       "_callable": true,
@@ -355133,7 +355306,7 @@
       "label": "viewAction()",
       "norm_label": "viewaction()",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L268"
+      "source_location": "L281"
     },
     {
       "_callable": true,
@@ -356377,6 +356550,28 @@
       "norm_label": "shownevent()",
       "source_file": "app/server/alert-host.ts",
       "source_location": "L189"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_anonymous_cache_server_cachedforanonymous",
+      "label": "cachedForAnonymous()",
+      "norm_label": "cachedforanonymous()",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L15"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_anonymous_cache_server_resetanonymouscache",
+      "label": "resetAnonymousCache()",
+      "norm_label": "resetanonymouscache()",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L32"
     },
     {
       "_callable": true,
@@ -377775,14 +377970,14 @@
             "callee": "set",
             "file": "tests/route-ui-boundaries.test.ts",
             "lang": "typescript",
-            "line": "L243",
+            "line": "L244",
             "receiver_type": "RouterContextProvider"
           }
         ]
       },
       "norm_label": "args()",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L236"
+      "source_location": "L237"
     },
     {
       "_callable": true,
@@ -377793,7 +377988,7 @@
       "label": "navigation()",
       "norm_label": "navigation()",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L941"
+      "source_location": "L984"
     },
     {
       "_callable": true,
@@ -377804,7 +377999,7 @@
       "label": "signedIn()",
       "norm_label": "signedin()",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L255"
+      "source_location": "L256"
     },
     {
       "_callable": true,
@@ -377815,7 +378010,7 @@
       "label": "streamerMetaArgs()",
       "norm_label": "streamermetaargs()",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L977"
+      "source_location": "L1020"
     },
     {
       "_callable": true,
@@ -389736,7 +389931,7 @@
       "label": "loader",
       "norm_label": "loader",
       "source_file": "app/routes/streamer.tsx",
-      "source_location": "L200"
+      "source_location": "L258"
     },
     {
       "_origin": "ast",
@@ -390007,6 +390202,36 @@
       "norm_label": "stateschema",
       "source_file": "app/server/alert-host.ts",
       "source_location": "L136"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_anonymous_cache_server",
+      "label": "anonymous-cache.server.ts",
+      "norm_label": "anonymous-cache.server.ts",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_anonymous_cache_server_anonymous_cache_ms",
+      "label": "ANONYMOUS_CACHE_MS",
+      "norm_label": "anonymous_cache_ms",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L9"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_anonymous_cache_server_entries",
+      "label": "entries",
+      "norm_label": "entries",
+      "source_file": "app/server/anonymous-cache.server.ts",
+      "source_location": "L12"
     },
     {
       "_origin": "ast",
@@ -401805,7 +402030,7 @@
       "label": "entry",
       "norm_label": "entry",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L175"
+      "source_location": "L176"
     },
     {
       "_origin": "ast",
@@ -401815,7 +402040,7 @@
       "label": "event",
       "norm_label": "event",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L202"
+      "source_location": "L203"
     },
     {
       "_origin": "ast",
@@ -401825,7 +402050,7 @@
       "label": "initial",
       "norm_label": "initial",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L234"
+      "source_location": "L235"
     },
     {
       "_origin": "ast",
@@ -401835,7 +402060,7 @@
       "label": "ready",
       "norm_label": "ready",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L223"
+      "source_location": "L224"
     },
     {
       "_origin": "ast",
@@ -401845,7 +402070,7 @@
       "label": "streamer",
       "norm_label": "streamer",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L159"
+      "source_location": "L160"
     },
     {
       "_origin": "ast",
@@ -401855,7 +402080,7 @@
       "label": "viewer",
       "norm_label": "viewer",
       "source_file": "tests/route-ui-boundaries.test.ts",
-      "source_location": "L150"
+      "source_location": "L151"
     },
     {
       "_origin": "ast",
@@ -404548,6 +404773,17 @@
       "norm_label": "results and limits",
       "source_file": "docs/live-room-capacity.md",
       "source_location": "L199"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "document",
+      "id": "docs_live_room_capacity_signed_out_page_loads",
+      "label": "Signed-out page loads",
+      "node_kind": "heading",
+      "norm_label": "signed-out page loads",
+      "source_file": "docs/live-room-capacity.md",
+      "source_location": "L357"
     },
     {
       "_origin": "ast",
