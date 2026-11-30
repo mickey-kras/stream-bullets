@@ -318,7 +318,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
 
   /** The activity sockets still open. The runtime also lists a socket that is closing (in webSocketClose). */
   private openSockets(): WebSocket[] {
-    return this.ctx.getWebSockets("activity").filter((socket: WebSocket): boolean => socket.readyState === WebSocket.OPEN);
+    return this.ctx
+      .getWebSockets("activity")
+      .filter((socket: WebSocket): boolean => socket.readyState === WebSocket.OPEN);
   }
 
   private closeSockets(reason: string, sockets: WebSocket[] = this.openSockets()): void {

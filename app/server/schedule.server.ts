@@ -77,12 +77,7 @@ interface SourceRow {
   image_url: string | null;
 }
 
-function addSource(
-  info: SourceInfo,
-  link: SourceRow,
-  primary: StreamPlatform | undefined,
-  thumbnails: boolean,
-): void {
+function addSource(info: SourceInfo, link: SourceRow, primary: StreamPlatform | undefined, thumbnails: boolean): void {
   if (link.platform !== primary) info.alsoOn.push({ platform: link.platform, url: link.url });
   // Without the Images binding no YouTube thumbnail is stored (storeOne), so it must not replace a Twitch cover.
   const stored: boolean = link.platform === "twitch" || thumbnails;
