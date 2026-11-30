@@ -6,6 +6,7 @@ import {
   entryTranslationSchema,
   readEntryAnswer,
   translateEntry,
+  translatedTitles,
 } from "../app/server/entry-translation.server";
 import type { Entry, EntryText } from "../app/types";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
@@ -269,5 +270,17 @@ describe("entry translation", (): void => {
     await translateEntry(env, pollId, "fan", "en", NOW, POLL);
     const row = await env.DB.prepare("SELECT COALESCE(SUM(starts),0) AS n FROM translation_attempts").first();
     expect(row).toEqual({ n: 1 });
+  });
+});
+
+describe("topic titles in the language of the reader", (): void => {
+  it("gives the stored title, and nothing for a reader of the language or a topic without a translation", async (): Promise<void> => {
+    run.mockResolvedValue({ response: GOOD });
+    await translateEntry(env, pollId, "fan", "en", NOW, POLL);
+    expect(await translatedTitles(env, [pollId, topicId], "en", [])).toEqual({ [pollId]: "Which game?" });
+    // The reader reads German: the topic keeps the title of its author.
+    expect(await translatedTitles(env, [pollId], "en", ["de"])).toEqual({});
+    expect(await translatedTitles(env, [pollId], "fr", [])).toEqual({});
+    expect(await translatedTitles(env, [], "en", [])).toEqual({});
   });
 });
