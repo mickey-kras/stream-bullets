@@ -3,7 +3,9 @@ import { sitemapResponse } from "../app/server/sitemap.server";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { appContext, type AppContext, type AppEnv } from "../app/env";
 import { isStreamerListed } from "../app/server/access.server";
-import { getViewer } from "../app/server/auth.server";
+import { createAuth, getViewer } from "../app/server/auth.server";
+import { mcpResponse } from "../app/server/mcp.server";
+import { MCP_PATH, RESOURCE_METADATA_PATHS, SERVER_METADATA_PATHS } from "../app/lib/assistant";
 import { getStreamer } from "../app/server/data.server";
 import {
   EXTERNAL_TIMEOUT_MS,
@@ -63,7 +65,7 @@ const BINARY_LABELS_COMPATIBILITY_VERSION: string = "1";
 // The commit of this Worker version, which the deployment sets: its smoke check waits for the version it expects.
 const REVISION_HEADER: string = "X-StreamBullets-Revision";
 
-type QuotaScope = "auth" | "connect" | "write" | "private-read";
+type QuotaScope = "auth" | "connect" | "write" | "private-read" | "mcp";
 
 const READ_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 const PRIVATE_READ_PATH: RegExp = /^\/api\/(admin(?:\/|$)|account\/export$|stream-reports(?:\/|$))/;
@@ -90,6 +92,8 @@ function admissionPath(path: string): string {
 function quotaScope(request: Request, path: string): QuotaScope | null {
   const normalized: string = admissionPath(path);
   if (normalized.startsWith("/api/auth/")) return "auth";
+  // The servers of an assistant share addresses across streamers; the MCP endpoint also limits each grant.
+  if (normalized === MCP_PATH) return "mcp";
   if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") return "connect";
   if (!READ_METHODS.has(request.method)) return "write";
   if (PRIVATE_READ_PATH.test(normalized)) return "private-read";
@@ -249,6 +253,16 @@ async function imageResponse(request: Request, env: AppEnv, path: string): Promi
   return image;
 }
 
+// The plugin answers the protected resource metadata itself. The authorization server metadata lives under the
+// issuer, `/api/auth`; RFC 8414 clients look for it at the root.
+async function oauthMetadataResponse(request: Request, env: AppEnv, path: string, origin: string): Promise<Response> {
+  if (!["GET", "HEAD"].includes(request.method)) throw new HttpError(405, "Method not allowed.");
+  const target: string = RESOURCE_METADATA_PATHS.includes(path)
+    ? request.url
+    : `${origin}/api/auth/.well-known/oauth-authorization-server`;
+  return await createAuth(env).handler(new Request(target, { method: request.method, headers: request.headers }));
+}
+
 async function routeResponse(
   request: Request,
   path: string,
@@ -262,6 +276,10 @@ async function routeResponse(
   const calendar = /^\/@([a-z0-9_]{3,30})\/schedule\.ics$/.exec(path);
   if (path === "/__test") {
     return await testEnvironmentResponse(request, env);
+  } else if (path === MCP_PATH) {
+    return await mcpResponse(request, env);
+  } else if (RESOURCE_METADATA_PATHS.includes(path) || SERVER_METADATA_PATHS.includes(path)) {
+    return await oauthMetadataResponse(request, env, path, origin);
   } else if (path === "/hooks/kick" && channelsOff(env)) {
     // Ingestion is off: acknowledge and drop, so Kick does not retry. Twitch still reports revocations.
     return new Response(null, { status: 204 });

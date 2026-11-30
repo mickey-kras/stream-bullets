@@ -11,6 +11,7 @@ import { Icon } from "../ui/icon";
 import { Req, RequiredNote } from "../ui/required";
 import { Sheet } from "../ui/sheet";
 import { useToast } from "../ui/toast";
+import { AssistantConnections } from "./assistant-connections";
 import { LoginMethods } from "./login-methods";
 import { AvatarPicker, type AvatarChoice } from "./avatar-picker";
 import { Cropper, type CropperHandle } from "./cropper";
@@ -244,6 +245,7 @@ export function ProfileDialog({
         </form>
       )}
       {!cropping && <LoginMethods blocked={pending || changes.length > 0} />}
+      {!cropping && <AssistantConnections />}
       {guard.confirm}
     </Sheet>
   );
