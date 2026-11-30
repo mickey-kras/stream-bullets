@@ -677,13 +677,15 @@ describe("overlay loader contracts", (): void => {
     expect(result.output).toBe("horizontal");
     expect(refs()).toEqual([null, "layer-poll"]);
     expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"]);
-    // No key, and a key that is wrong or revoked: the horizontal output.
-    for (const path of ["/@zed/overlay", "/@zed/overlay?key=revoked"]) {
-      vi.mocked(overlayKey.overlayKeyOutput).mockResolvedValue(null);
-      result = await overlayRoute.loader(args(path, { handle: "@zed" }));
-      expect(result.output, path).toBe("horizontal");
-    }
-    expect(overlayKey.overlayKeyOutput).toHaveBeenCalledWith(expect.anything(), "page", null);
+    // No key: the horizontal output.
+    vi.mocked(overlayKey.overlayKeyOutput).mockResolvedValue(null);
+    result = await overlayRoute.loader(args("/@zed/overlay", { handle: "@zed" }));
+    expect(result.output).toBe("horizontal");
+    expect(overlayKey.overlayKeyOutput).toHaveBeenLastCalledWith(expect.anything(), "page", null);
+    // A key that is wrong or replaced: 410, so the page shows only the notice, never the other output's layout.
+    await expect(overlayRoute.loader(args("/@zed/overlay?key=revoked", { handle: "@zed" }))).rejects.toMatchObject({
+      status: 410,
+    });
     expect(overlayKey.overlayKeyOutput).toHaveBeenLastCalledWith(expect.anything(), "page", "revoked");
     // A poll override shows in the poll layer of the output of the key.
     vi.mocked(overlayKey.overlayKeyOutput).mockResolvedValue("vertical");

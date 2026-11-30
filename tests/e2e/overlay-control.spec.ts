@@ -366,7 +366,7 @@ test("the guide for a first use of OBS is closed at first and shows its steps wh
   await close(owner);
 });
 
-test("an OBS source with a refused key stops its chat feed retries", async ({ browser }) => {
+test("an OBS source with a wrong key shows only the notice and opens no chat feed", async ({ browser }) => {
   await runSql("overlay-control-refused-key", [
     layersSql({ chat: { enabled: true }, cells: { horizontal: { chat: CHAT_CELL } } }),
   ]);
@@ -381,10 +381,11 @@ test("an OBS source with a refused key stops its chat feed retries", async ({ br
     if (new URL(socket.url()).pathname.startsWith("/api/activity/")) tries.push(socket.url());
   });
   await source.goto(`/@feature_host/overlay?key=${"A".repeat(43)}`);
-  await expect(source.locator("main")).toHaveAttribute("data-feed-status", "refused");
-  // The first wait before a retry is 1 second at most: no second socket opens.
+  await expect(source.getByRole("status")).toContainText("This overlay link is no longer valid.");
+  await expect(source.locator(".ov-layer")).toHaveCount(0);
+  // The first wait before a retry is 1 second at most: no socket opens in that time.
   await source.waitForTimeout(2500);
-  expect(tries).toHaveLength(1);
+  expect(tries).toHaveLength(0);
   await close(obs);
 });
 

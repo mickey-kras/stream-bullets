@@ -157,6 +157,22 @@ describe("translation of the text of a page", (): void => {
     expect(loadLanguageDetector).toHaveBeenCalledTimes(1);
   });
 
+  it("sends no title of an unlisted YouTube broadcast to the model, and deletes its results", async (): Promise<void> => {
+    await translatePage(env, "page", NOW, 8);
+    expect(await count()).toBe(3 * LOCALES.length);
+    run.mockClear();
+    await env.DB.prepare(
+      `INSERT INTO stream_event_sources (streamer_id,platform,external_id,event_id,url,read_at,unlisted)
+        SELECT 'page','youtube','video-'||id,id,'https://www.youtube.com/watch?v=x',1,1 FROM stream_events`,
+    ).run();
+    expect(await translatePage(env, "page", NOW + 1, 8)).toEqual({ starts: 0, failed: 0 });
+    expect(run).not.toHaveBeenCalled();
+    expect(await count()).toBe(2 * LOCALES.length);
+    // The hourly job finds nothing left to translate on the page.
+    expect(await translatePendingPages(env, NOW + 2)).toEqual({ starts: 0, failed: 0 });
+    expect(run).not.toHaveBeenCalled();
+  });
+
   it("deletes the results of text that the page no longer has, and translates the new text", async (): Promise<void> => {
     await translatePage(env, "page", NOW, 8);
     run.mockClear();
