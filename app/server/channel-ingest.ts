@@ -151,6 +151,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       setStatus: this.setStatus.bind(this),
       liveChatId: () => this.youtube.liveChatId(),
       waitUntil: (work: Promise<unknown>): void => ctx.waitUntil(work),
+      storage: ctx.storage,
+      schedule: this.scheduleAlarm.bind(this),
     });
     this.sessions = sessionsOf(
       ctx,
@@ -817,6 +819,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     // The playground restarts after an eviction and sets its watchdog, or saves a pending checkpoint.
     await this.playground.alarm();
     await this.alerts.wake();
+    // The timers of the chatbot set the alarm only earlier, as the sessions do.
+    await this.chatBot.alarm();
     // Last: it sets the alarm only earlier, so the waits above stand.
     await this.sessions.alarm(Date.now());
   }

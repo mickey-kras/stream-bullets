@@ -108,10 +108,73 @@ test("a change in one tab keeps the change of another tab, and the panel shows t
   }
 });
 
+test("the owner adds, changes and deletes a custom command and a timer", async ({ browser }) => {
+  const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 23));
+  try {
+    const page = await newPage(owner);
+    await page.goto("/tools?view=channels");
+    const bot = page.getByRole("region", { name: "Chatbot" });
+    await expect(bot.getByText("No custom commands yet.")).toBeVisible();
+    // A name of a built-in command is refused before the save.
+    await bot.getByRole("textbox", { name: "Name of the new command" }).fill("!topic");
+    await bot.getByRole("textbox", { name: "Reply of the new command" }).fill("Be kind in chat");
+    await bot.getByRole("button", { name: "Add command" }).click();
+    await expect(page.locator(".sb-toast")).toContainText("!topic is a command already.");
+    await bot.getByRole("textbox", { name: "Name of the new command" }).fill("!Rules");
+    await bot.getByRole("button", { name: "Add command" }).click();
+    await expect(bot.getByRole("switch", { name: "!rules answers in chat" })).toBeChecked();
+    await expect(bot.getByText("1 of 20")).toBeVisible();
+    const reply = bot.getByRole("textbox", { name: "Reply of !rules" });
+    await expect(reply).toHaveValue("Be kind in chat");
+    await reply.fill("Be kind, always");
+    await reply.press("Enter");
+    const wait = bot.getByRole("spinbutton", { name: "Seconds before !rules answers again" });
+    await wait.fill("45");
+    await wait.press("Enter");
+    // A timer message that could run a command is refused.
+    await bot.getByRole("textbox", { name: "Message of the new timer" }).fill("!so everyone");
+    await bot.getByRole("button", { name: "Add timer" }).click();
+    await expect(page.locator(".sb-toast").last()).toContainText("A text cannot start with !, ！ or /.");
+    await bot.getByRole("textbox", { name: "Message of the new timer" }).fill("Follow the page for the next stream");
+    await bot.getByRole("spinbutton", { name: "Minutes between posts of the new timer" }).fill("10");
+    await bot.getByRole("button", { name: "Add timer" }).click();
+    await expect(bot.getByRole("textbox", { name: "Message of timer 1" })).toHaveValue(
+      "Follow the page for the next stream",
+    );
+    // Only a connected YouTube channel shows the switch for timers on YouTube.
+    await expect(bot.getByRole("switch", { name: "Timers also post on YouTube" })).toHaveCount(0);
+    await page.reload();
+    await expect(bot.getByRole("textbox", { name: "Reply of !rules" })).toHaveValue("Be kind, always");
+    await expect(bot.getByRole("spinbutton", { name: "Seconds before !rules answers again" })).toHaveValue("45");
+    await expect(bot.getByRole("spinbutton", { name: "Minutes between posts of timer 1" })).toHaveValue("10");
+    await bot.getByRole("switch", { name: "Timer 1" }).uncheck();
+    await expect(bot.getByRole("switch", { name: "Timer 1" })).not.toBeChecked();
+    // Delete asks one time.
+    await bot.getByRole("button", { name: "Delete !rules" }).click();
+    const confirm = bot.getByRole("group", { name: "Delete !rules?" });
+    await confirm.getByRole("button", { name: "Delete" }).click();
+    await expect(bot.getByText("No custom commands yet.")).toBeVisible();
+    await bot.getByRole("button", { name: "Delete timer 1" }).click();
+    await bot.getByRole("group", { name: "Delete timer 1?" }).getByRole("button", { name: "Delete" }).click();
+    await expect(bot.getByText("No timers yet.")).toBeVisible();
+  } finally {
+    await close(owner);
+  }
+});
+
 test("the panel fits a phone without sideways scroll", async ({ browser }) => {
   const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 39));
   try {
     const page = await newPage(owner);
+    // Lists with long texts: each row must fit the phone too.
+    const long = "Thanks for watching! Follow the page and join the poll on the page with a link in the panel below.";
+    const settings = JSON.stringify({
+      custom: { a1: { name: "a_long_command_name_for_the_test", reply: long } },
+      timers: { t1: { message: long, intervalMin: 30 } },
+    }).replaceAll("'", "''");
+    await runSql("chat-bot-phone", [
+      `INSERT INTO chat_bot_settings(streamer_id,settings,updated_at) VALUES (${FEATURE_HOST},'${settings}',${Date.now()});`,
+    ]);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/tools?view=channels");
     const bot = page.getByRole("region", { name: "Chatbot" });
@@ -120,6 +183,11 @@ test("the panel fits a phone without sideways scroll", async ({ browser }) => {
     const box = (await bot.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(360);
+    await expect(bot.getByRole("textbox", { name: "Reply of !a_long_command_name_for_the_test" })).toBeVisible();
+    for (const field of await bot.locator("input").all()) {
+      const place = await field.boundingBox();
+      if (place) expect(place.x + place.width).toBeLessThanOrEqual(360);
+    }
     const sideways: boolean = await page.evaluate(
       (): boolean => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );

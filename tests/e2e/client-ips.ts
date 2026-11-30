@@ -64,7 +64,7 @@ const ranges = {
   "topic-credit": [[190, 191]],
   "chat-bot": [
     [38, 39],
-    [22, 22],
+    [22, 23],
   ],
   "compact-layout": [[220, 231]],
 } as const satisfies Record<string, readonly (readonly [number, number])[]>;

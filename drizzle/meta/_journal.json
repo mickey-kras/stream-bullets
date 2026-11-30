@@ -386,6 +386,13 @@
       "when": 1795988898873,
       "tag": "0054_chat_bot_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "6",
+      "when": 1795999179065,
+      "tag": "0055_chat_bot_settings_size",
+      "breakpoints": true
     }
   ]
 }

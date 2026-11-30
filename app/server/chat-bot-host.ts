@@ -1,11 +1,14 @@
+import { CHANNEL_PLATFORMS } from "../../db/enums";
 import type { AppEnv } from "../env";
 import type { ActivityChat, ActivityEvent, ActivityPlatform, ChannelStatus, ChannelStatusCode } from "../lib/activity";
 import {
   POST_SCOPES,
+  TIMER_MESSAGES_MIN,
   VIEWER_COOLDOWN_MS,
   builtinCommand,
   commandName,
   postGranted,
+  safeReply,
   type ChatBotCommand,
   type ChatBotSettings,
 } from "../lib/chat-bot";
@@ -19,14 +22,17 @@ import { channelsOff, type StoredTokens } from "./channel-tokens.server";
 
 /**
  * The chatbot of one page (issue #1044, docs/chat-bot.md), inside the page's ChannelIngest object. It answers the
- * built-in commands in live chat messages, as the streamer's own account, on each platform where the owner turned
- * posting on and the authorization allows it. A message from a reconnect snapshot, or one sent before the live
- * window, is not live and runs nothing.
+ * built-in and the custom commands in live chat messages, and posts the timers, as the streamer's own account, on
+ * each platform where the owner turned posting on and the authorization allows it. A message from a reconnect
+ * snapshot, or one sent before the live window, is not live and runs nothing.
  *
- * The waits are in memory: a command waits its cooldown on each platform, one viewer gets one answer to one command
- * in VIEWER_COOLDOWN_MS, and each platform takes at most one post each POST_GAP_MS. With the three commands and the
- * shortest cooldown, a platform gets at most 18 posts in 30 seconds: less than the 20 that Twitch allows a sender who
- * is not a moderator. An eviction of the object forgets the waits: the next command after it can answer at once.
+ * The waits of commands are in memory: a command waits its cooldown on each platform, one viewer gets one answer to
+ * one command in VIEWER_COOLDOWN_MS, and each platform takes at most one post each POST_GAP_MS. An eviction of the
+ * object forgets them: the next command after it can answer at once. The time of the last post of each timer is in
+ * storage, so an eviction never makes a timer post early. Its count of chat messages starts again at 0 after one.
+ *
+ * Answers and timer posts take one way to the platform (`deliver`): one line of posts for each platform, and a check
+ * just before each send.
  *
  * The logs have the platform, a fixed code, and an HTTP status. They never have a message, a user ID, or a token.
  */
@@ -41,6 +47,8 @@ export const CONFIG_TTL_MS = 60_000;
 const VIEWERS_MAX = 5_000;
 /** A dropped command is logged at most this often for each platform and reason. */
 const DROP_LOG_MS = 60_000;
+/** The storage key of the time of the last post of each timer on each platform (`<timer id>:<platform>`). */
+export const TIMER_MARKS_KEY = "chatBotTimers";
 
 /** What the chatbot needs from the page's ChannelIngest object. */
 export interface ChatBotDeps {
@@ -58,6 +66,29 @@ export interface ChatBotDeps {
   liveChatId: () => Promise<string | null>;
   /** Keeps the object alive until the work ends. */
   waitUntil: (work: Promise<unknown>) => void;
+  /** The storage of the object: the times of the last timer posts. */
+  storage: DurableObjectStorage;
+  /** Sets the alarm of the object to `at`, unless it already runs earlier. */
+  schedule: (at: number) => Promise<void>;
+}
+
+/** What a chat message asks for: a built-in command, or a custom command with its id and name. */
+type Job = { kind: "builtin"; command: ChatBotCommand } | { kind: "custom"; id: string; name: string };
+
+/** One post: an answer or a timer. `still` checks, with settings read again, that the post is still wanted. */
+interface Delivery {
+  platform: ActivityPlatform;
+  epoch: number;
+  streamerId: string;
+  still: (config: Config) => boolean;
+  text: () => Promise<string>;
+  replyTo: string | null;
+}
+
+/** When a timer last posted on a platform, and the count of messages of viewers there at that time. */
+interface TimerMark {
+  at: number;
+  heard: number;
 }
 
 interface Config {
@@ -86,27 +117,63 @@ export class ChatBotHost {
   private readonly blockedUntil = new Map<ActivityPlatform, number>();
   private readonly loggedAt = new Map<string, number>();
   private readonly work = new Set<Promise<void>>();
+  /** The live chat messages of viewers on each platform since the object started. */
+  private readonly heard = new Map<ActivityPlatform, number>();
+  /** The marks of the timers, read from storage on first use. */
+  private marks: Map<string, TimerMark> | null = null;
+  /** When the next timer is due. Null: not known (a start, an eviction, or a change of the settings). */
+  private nextDueAt: number | null = null;
+  /** A timer is due, but its platform had too few messages since its last post: each message checks again. */
+  private waiting = false;
+  private running: Promise<void> | null = null;
+  /** Counts wipes: a timer run that a wipe overtook writes nothing back. */
+  private wipes = 0;
 
   constructor(private readonly deps: ChatBotDeps) {}
 
-  /** A live chat message with a built-in command starts its answer. Everything else does nothing. */
+  /**
+   * A live chat message counts for the timers of its platform, unless the streamer sent it (the posts of the bot are
+   * the streamer's messages). A command in it starts its answer. Everything else does nothing.
+   */
   receive(event: ActivityEvent, now: number = Date.now()): void {
     if (event.kind !== "chat" || !event.live) return;
     // The test deployment and a feed that is off post nothing (docs/test-environment.md).
     if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return;
-    const command: ChatBotCommand | null = builtinCommand(commandName(event.text));
-    if (command === null) return;
-    const task: Promise<void> = this.answer(event, command, now).finally((): void => {
-      this.work.delete(task);
+    if (event.user.id !== event.channelId) {
+      this.heard.set(event.platform, (this.heard.get(event.platform) ?? 0) + 1);
+      if (this.nextDueAt === null || this.waiting || now >= this.nextDueAt) this.track(this.runTimers());
+    }
+    const name: string | null = commandName(event.text);
+    if (name !== null) this.track(this.answer(event, name, now));
+  }
+
+  /**
+   * The alarm of the object: the timers that are due post. The object sets its alarm for other work too, and can set
+   * it later than the next timer. An alarm before the next timer therefore sets the alarm to that timer again.
+   */
+  async alarm(): Promise<void> {
+    if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return;
+    if (this.nextDueAt !== null && Date.now() < this.nextDueAt) {
+      if (Number.isFinite(this.nextDueAt)) await this.deps.schedule(this.nextDueAt);
+      return;
+    }
+    await this.runTimers();
+  }
+
+  private track(task: Promise<void>): void {
+    const tracked: Promise<void> = task.finally((): void => {
+      this.work.delete(tracked);
     });
-    this.work.add(task);
-    this.deps.waitUntil(task);
+    this.work.add(tracked);
+    this.deps.waitUntil(tracked);
   }
 
   /** The settings, a connection, or its scopes changed: the next command reads them again. */
   configChanged(): void {
     this.epoch += 1;
     this.config = null;
+    // The next message or alarm plans the timers again.
+    this.nextDueAt = null;
   }
 
   /** Waits for the answers in flight (tests). */
@@ -117,11 +184,15 @@ export class ChatBotHost {
   /** Forgets the waits: the page went away. */
   wipe(): void {
     this.configChanged();
+    this.wipes += 1;
     this.cooldowns.clear();
     this.viewers.clear();
     this.postedAt.clear();
     this.sentAt.clear();
     this.blockedUntil.clear();
+    this.heard.clear();
+    this.marks = null;
+    this.waiting = false;
   }
 
   private async load(now: number): Promise<Config | null> {
@@ -148,69 +219,123 @@ export class ChatBotHost {
     return config;
   }
 
-  /** The owner turned posting and the command on for the platform, and the authorization allows posting. */
-  private allowed(
-    config: Config | null,
-    platform: ActivityPlatform,
-    command: ChatBotCommand,
-  ): config is Config & { handle: string } {
+  /** The owner turned posting on for the platform, and the authorization allows posting. */
+  private canPost(config: Config | null, platform: ActivityPlatform): config is Config & { handle: string } {
     const scopes: string[] | undefined = config?.scopes[platform];
-    if (!config?.handle || !config.settings.platforms[platform] || !scopes || !postGranted(platform, scopes))
-      return false;
-    return config.settings.builtins[command].enabled;
+    return Boolean(config?.handle && config.settings.platforms[platform] && scopes && postGranted(platform, scopes));
+  }
+
+  /** The command of a name: a built-in command, or a custom command with this name. */
+  private job(config: Config, name: string): Job | null {
+    const command: ChatBotCommand | null = builtinCommand(name);
+    if (command !== null) return { kind: "builtin", command };
+    const found = Object.entries(config.settings.custom).find(([, item]): boolean => item.name === name);
+    return found ? { kind: "custom", id: found[0], name } : null;
+  }
+
+  /** Posting is allowed on the platform, and the command is on (a custom command still has its name). */
+  private allowed(config: Config | null, platform: ActivityPlatform, job: Job): config is Config & { handle: string } {
+    if (!this.canPost(config, platform)) return false;
+    if (job.kind === "builtin") return config.settings.builtins[job.command].enabled;
+    const item = config.settings.custom[job.id];
+    return item !== undefined && item.enabled && item.name === job.name;
+  }
+
+  /** Posting is allowed on the platform, and the timer is on with this message (YouTube: when timers post there). */
+  private timerAllowed(config: Config | null, platform: ActivityPlatform, id: string, message: string): boolean {
+    if (!this.canPost(config, platform)) return false;
+    if (platform === "youtube" && !config.settings.timersOnYoutube) return false;
+    const timer = config.settings.timers[id];
+    return timer !== undefined && timer.enabled && timer.message === message;
   }
 
   /**
-   * Whether the answer still goes out, just before its send. The answer can wait for a token refresh, a database
-   * read, or the post before it. In that time the owner can turn posting off, a reconnect or a disconnect can change
-   * the connection, an admin can suspend the page, and the platform can ask to wait after a 429. Each of them stops
-   * the answer.
+   * Whether the post still goes out, just before its send. The post can wait for a token refresh, a database read,
+   * or the post before it. In that time the owner can turn posting, the command or the timer off, or change its text;
+   * a reconnect or a disconnect can change the connection; an admin can suspend the page; and the platform can ask to
+   * wait after a 429. Each of them stops the post.
    */
   private async readyToSend(
     epoch: number,
     platform: ActivityPlatform,
-    command: ChatBotCommand,
+    still: (config: Config) => boolean,
     connectionId: string,
   ): Promise<boolean> {
     if ((this.blockedUntil.get(platform) ?? 0) > Date.now()) {
       this.dropped(platform, "rate", Date.now());
       return false;
     }
-    if (this.epoch !== epoch && !this.allowed(await this.load(Date.now()), platform, command)) return false;
+    if (this.epoch !== epoch) {
+      const config: Config | null = await this.load(Date.now());
+      if (!config || !still(config)) return false;
+    }
     const current: Connection | null = await this.deps.connection(platform);
     return current?.id === connectionId && current.status !== "needs_reauth" && !current.suspended;
   }
 
-  private async answer(event: ActivityChat, command: ChatBotCommand, now: number): Promise<void> {
+  private async answer(event: ActivityChat, name: string, now: number): Promise<void> {
     const epoch: number = this.epoch;
     const config: Config | null = await this.load(now);
     const platform: ActivityPlatform = event.platform;
-    if (!this.allowed(config, platform, command)) return;
+    const job: Job | null = config ? this.job(config, name) : null;
+    if (job === null || !this.allowed(config, platform, job)) return;
     // No await between the checks and the marks: two messages at one time cannot both pass.
-    const commandKey = `${platform}:${command}`;
-    const viewerKey = `${platform}:${event.user.id}:${command}`;
+    const key: string = job.kind === "builtin" ? job.command : `custom:${job.id}`;
+    const commandKey = `${platform}:${key}`;
+    const viewerKey = `${platform}:${event.user.id}:${key}`;
     if ((this.cooldowns.get(commandKey) ?? 0) > now || (this.viewers.get(viewerKey) ?? 0) > now) return;
     if (!this.postAllowed(platform, now)) return this.dropped(platform, "rate", now);
-    this.cooldowns.set(commandKey, now + config.settings.builtins[command].cooldownSec * 1000);
+    const cooldownSec: number =
+      job.kind === "builtin"
+        ? config.settings.builtins[job.command].cooldownSec
+        : config.settings.custom[job.id].cooldownSec;
+    this.cooldowns.set(commandKey, now + cooldownSec * 1000);
     this.markViewer(viewerKey, now);
     this.postedAt.set(platform, now);
-    const { streamerId } = config;
+    const { streamerId, handle } = config;
+    if (job.kind === "builtin") {
+      const { command } = job;
+      return this.deliver({
+        platform,
+        epoch,
+        streamerId,
+        still: (current: Config): boolean => this.allowed(current, platform, job),
+        text: (): Promise<string> => commandAnswer(this.deps.env, command, { streamerId, handle }, now),
+        replyTo: platform === "youtube" ? null : event.messageId,
+      });
+    }
+    // A reply that the owner changed while the answer waited is not sent: the answer with the new reply goes next time.
+    const reply: string = config.settings.custom[job.id].reply;
+    return this.deliver({
+      platform,
+      epoch,
+      streamerId,
+      still: (current: Config): boolean =>
+        this.allowed(current, platform, job) && current.settings.custom[job.id]?.reply === reply,
+      text: async (): Promise<string> => safeReply(reply),
+      replyTo: platform === "youtube" ? null : event.messageId,
+    });
+  }
+
+  /** Sends one post: an answer or a timer. Each post on a platform waits its turn and its check before the send. */
+  private async deliver(post: Delivery): Promise<void> {
+    const { platform } = post;
     let used: { connectionId: string; updatedAt: number } | null = null;
     try {
       const connection: Connection | null = await this.deps.connection(platform);
       if (!connection || connection.status === "needs_reauth" || connection.suspended) return;
-      const text: string = await commandAnswer(this.deps.env, command, { streamerId, handle: config.handle }, now);
+      const text: string = await post.text();
       const tokens: StoredTokens = await this.deps.freshTokens(platform, connection);
       used = { connectionId: connection.id, updatedAt: tokens.updatedAt };
       const liveChatId: string | null = platform === "youtube" ? await this.deps.liveChatId() : null;
       await this.inTurn(platform, async (): Promise<void> => {
-        if (!(await this.readyToSend(epoch, platform, command, connection.id))) return;
-        // The units go only for a post that is sent: an answer dropped before its send costs nothing.
+        if (!(await this.readyToSend(post.epoch, platform, post.still, connection.id))) return;
+        // The units go only for a post that is sent: a post dropped before its send costs nothing.
         if (platform === "youtube" && liveChatId !== null) {
           const at: number = Date.now();
           const spent = await spendYoutubeQuota(
             this.deps.env.DB,
-            streamerId,
+            post.streamerId,
             YOUTUBE_POST_UNITS,
             at,
             YOUTUBE_LOW_BUDGET_SHARE,
@@ -222,13 +347,111 @@ export class ChatBotHost {
           channelId: connection.externalId,
           accessToken: tokens.accessToken,
           text,
-          replyTo: platform === "youtube" ? null : event.messageId,
+          replyTo: post.replyTo,
           liveChatId,
         });
       });
     } catch (error: unknown) {
       await this.failed(platform, error, used);
     }
+  }
+
+  // Timers ----------------------------------------------------------------------------------------------------------
+
+  /** Runs the timers once. A second call during a run waits for that run. */
+  private runTimers(): Promise<void> {
+    this.running ??= this.timerRun(Date.now()).finally((): void => {
+      this.running = null;
+    });
+    return this.running;
+  }
+
+  /** The marks of the timers. After a start, the count of messages of each mark is the count now (0). */
+  private async readMarks(): Promise<Map<string, TimerMark>> {
+    if (this.marks) return this.marks;
+    const wipes: number = this.wipes;
+    const stored: Record<string, number> = (await this.deps.storage.get<Record<string, number>>(TIMER_MARKS_KEY)) ?? {};
+    const marks = new Map<string, TimerMark>();
+    for (const [key, at] of Object.entries(stored)) {
+      const platform = key.slice(key.lastIndexOf(":") + 1) as ActivityPlatform;
+      marks.set(key, { at, heard: this.heard.get(platform) ?? 0 });
+    }
+    // A wipe during the read deleted the storage: its marks are not kept.
+    if (wipes !== this.wipes) return marks;
+    this.marks ??= marks;
+    return this.marks;
+  }
+
+  /**
+   * Posts each timer that is due on each platform where it may post: its interval passed since its last post there,
+   * and the viewers there sent at least TIMER_MESSAGES_MIN messages since then. A timer that starts (a new timer, or
+   * one that the owner turned on) waits one interval first. The mark of a post is set before the post waits, so two
+   * runs cannot post one timer twice. Then the alarm is set to the next timer.
+   */
+  private async timerRun(now: number): Promise<void> {
+    const epoch: number = this.epoch;
+    const wipes: number = this.wipes;
+    const config: Config | null = await this.load(now);
+    const marks: Map<string, TimerMark> = await this.readMarks();
+    if (wipes !== this.wipes || !config) return;
+    let next: number = Number.POSITIVE_INFINITY;
+    let waiting = false;
+    let changed = false;
+    const seen = new Set<string>();
+    for (const [id, timer] of Object.entries(config.settings.timers)) {
+      for (const platform of CHANNEL_PLATFORMS) {
+        if (!this.timerAllowed(config, platform, id, timer.message)) continue;
+        const key = `${id}:${platform}`;
+        seen.add(key);
+        const heard: number = this.heard.get(platform) ?? 0;
+        const mark: TimerMark | undefined = marks.get(key);
+        if (!mark) {
+          marks.set(key, { at: now, heard });
+          changed = true;
+          next = Math.min(next, now + timer.intervalMin * 60_000);
+          continue;
+        }
+        const due: number = mark.at + timer.intervalMin * 60_000;
+        if (now < due) {
+          next = Math.min(next, due);
+          continue;
+        }
+        if (heard - mark.heard < TIMER_MESSAGES_MIN) {
+          waiting = true;
+          continue;
+        }
+        marks.set(key, { at: now, heard });
+        changed = true;
+        next = Math.min(next, now + timer.intervalMin * 60_000);
+        const { message } = timer;
+        this.track(
+          this.deliver({
+            platform,
+            epoch,
+            streamerId: config.streamerId,
+            still: (current: Config): boolean => this.timerAllowed(current, platform, id, message),
+            text: async (): Promise<string> => safeReply(message),
+            replyTo: null,
+          }),
+        );
+      }
+    }
+    // A timer that the owner removed or turned off, or a platform where it may not post, starts again later.
+    for (const key of marks.keys()) {
+      if (seen.has(key)) continue;
+      marks.delete(key);
+      changed = true;
+    }
+    if (changed) {
+      const stored: Record<string, number> = Object.fromEntries([...marks].map(([key, mark]) => [key, mark.at]));
+      if (wipes !== this.wipes) return;
+      await this.deps.storage.put(TIMER_MARKS_KEY, stored);
+    }
+    // A change of the settings during the run plans again at the next message or alarm.
+    if (epoch !== this.epoch) return;
+    this.nextDueAt = next;
+    this.waiting = waiting;
+    if (Number.isFinite(next)) await this.deps.schedule(next);
   }
 
   /**

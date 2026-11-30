@@ -1,18 +1,18 @@
 # Chatbot
 
-The chatbot answers three commands in the chat of a connected channel: `!topic`, `!poll`, and `!schedule`.
-It posts as the streamer's own account on Twitch, YouTube, and Kick. StreamBullets has no bot account.
-The owner decided this in issue #1044. The issue also lists the later parts: custom commands, timers, and moderation.
+The chatbot answers commands in the chat of a connected channel: `!topic`, `!poll`, `!schedule`, and the custom commands of the owner.
+It also posts the timers of the owner. It posts as the streamer's own account on Twitch, YouTube, and Kick. StreamBullets has no bot account.
+The owner decided this in issue #1044. The issue also lists a later part: moderation.
 
 The chatbot is off on each platform. The owner turns it on for each platform in the **Channels** section of **Streamer tools**.
 The platform then needs one reconnect, because the reconnect asks for the permission to post.
-Each command has its own switch and its own wait.
+Each command and each timer has its own switch.
 
 ## Behavior
 
 1. A verified delivery or a YouTube poll gives the `ChannelIngest` object of the page a chat message.
 2. The object sends each live event to its consumers. It also gives each live event to the chatbot (`ChatBotHost`).
-3. The chatbot reads the first word of a chat message. It acts only on `!topic`, `!poll`, and `!schedule`, in any case.
+3. The chatbot reads the first word of a chat message, in any case. It acts on a built-in command and on the name of a custom command.
 4. When all of these are true, the chatbot posts an answer:
    - The message is live (`live: true`).
    - Posting is on for the platform, and the authorization of the connection has the scope to post.
@@ -31,6 +31,34 @@ Each command has its own switch and its own wait.
 Each command has an answer for the case without a topic, a poll, or a scheduled stream. That answer has the link to the list.
 The answers are in English, because the app stores no language for the owner.
 
+## Custom commands
+
+The owner can add 20 custom commands. Each one has a name, a fixed reply, a switch, and a wait.
+The reply is the text that the owner writes. It has no variables.
+
+- A name has 1 to 32 letters, digits, `_`, or `-`, in lowercase. The panel removes a `!` before the name.
+- A name cannot be the name of a built-in command. It also cannot be a command or an other word of the [playground](characters.md).
+- Two commands cannot have the same name.
+- A reply has 1 to 200 characters on one line. It cannot start with `!`, `！`, or `/`.
+
+The rules of the built-in commands apply: the wait, one answer to a viewer each minute, and one post each second.
+
+## Timers
+
+The owner can add 5 timers. Each one has a message, an interval of 5 to 240 minutes, and a switch. The default interval is 15 minutes.
+A timer posts its message on each platform where posting is on. These rules apply:
+
+- A new timer waits one interval first. A timer that the owner switches on again also waits one interval.
+- After each post, the timer waits its interval again on that platform.
+- The timer posts only after 10 chat messages from viewers on that platform since its last post there. In a quiet chat, the timer waits.
+- The messages of the streamer do not count. The posts of the chatbot are messages of the streamer, so they do not count.
+- Timers post on YouTube only while the switch **Timers also post on YouTube** is on. This switch is off by default.
+
+The alarm of the `ChannelIngest` object starts a timer that is due. A timer that waits for messages starts with the next message.
+The object stores the time of the last post of each timer on each platform (`chatBotTimers`).
+Thus an eviction of the object never makes a timer post too early.
+After an eviction, the count of messages starts again at 0.
+
 ## Limits
 
 | Limit | Value | Constant |
@@ -39,15 +67,41 @@ The answers are in English, because the app stores no language for the owner.
 | Answers to one viewer for one command | One each minute | `VIEWER_COOLDOWN_MS` |
 | Posts on one platform | One each second | `POST_GAP_MS` |
 | Wait after the platform answers 429 | 30 seconds | `RATE_LIMIT_WAIT_MS` |
-| Length of an answer | 200 graphemes | `REPLY_MAX` |
+| Length of an answer, a reply, or a timer message | 200 graphemes | `REPLY_MAX` |
+| Custom commands | 20 | `CUSTOM_MAX` |
+| Timers | 5 | `TIMER_MAX` |
+| Interval of a timer | 15 minutes by default, 5 to 240 minutes | `TIMER_INTERVAL_DEFAULT`, `TIMER_INTERVAL_MIN`, `TIMER_INTERVAL_MAX` |
+| Messages of viewers before a timer posts | 10 | `TIMER_MESSAGES_MIN` |
 | Settings refresh in the object | 60 seconds, or at once after a save | `CONFIG_TTL_MS` |
 
-With three commands and the shortest wait, one platform gets a maximum of 18 posts in 30 seconds.
-Twitch allows 20 posts in 30 seconds for a sender who is not a moderator. The broadcaster gets 100.
+One post each second gives a maximum of 30 posts in 30 seconds on one platform.
+The sender is the broadcaster, and Twitch allows 100 posts in 30 seconds for the broadcaster.
 
 A long title gets shorter, so that the link stays whole. An answer is one line.
 
-The waits are in the memory of the object. When the platform evicts the object, the waits start again.
+The waits of the commands are in the memory of the object. When the platform evicts the object, the waits start again.
+
+## Storage
+
+`PATCH /api/chat-bot` takes a JSON merge patch (RFC 7396). The body has only the fields that change.
+The custom commands and the timers are objects under ids, not lists. Thus a change of one item leaves the other items.
+An item under a new id is a new item, and `null` deletes an item.
+
+The server reads the stored settings, merges the change, and checks the result. It writes only when the stored text did not change after its read.
+When another save wrote first, the server tries again, up to 3 times, and then answers 409.
+A result that breaks a rule changes nothing and gives 400. Examples are a 21st command, a name of another command, or a new item without its name.
+
+The table keeps up to 16,000 characters of settings (`SETTINGS_TEXT_MAX`).
+Migration 0055 makes the table again for this limit, because SQLite cannot change a CHECK.
+The longest settings take about 12,800 characters:
+
+| Part | Characters |
+| --- | ---: |
+| 20 custom commands: 16 for the id, 32 for the name, 400 for a reply of 200 escaped characters, and 60 for the keys | 10,160 |
+| 5 timers: 16 for the id, 400 for the message, and 52 for the keys | 2,340 |
+| Platforms, built-in commands, and the YouTube switch | 300 |
+
+A test builds these settings and checks the limit.
 
 ## Permissions
 
@@ -82,7 +136,8 @@ It counts against the budget of the page and the shared budget, with chat readin
 A post that takes a budget past 80% (`YOUTUBE_LOW_BUDGET_SHARE`) does not go out. Thus chat reading keeps the last 20% of each budget.
 The state is then `paused` until the quota day ends at midnight Pacific Time.
 
-The YouTube posts at the shortest wait cost a maximum of 3 posts each 5 seconds: 43,200 units each hour.
+Answers on YouTube cost a maximum of one post each second: 72,000 units each hour.
+Five timers at the shortest interval cost 60 posts each hour: 1,200 units.
 The budget of a page is 9,000 units, so posting stops when that budget gets to 7,200 units.
 The [load model](live-room-capacity.md#load-model) has the effect on the targets of issue #1028.
 
@@ -90,6 +145,13 @@ The [load model](live-room-capacity.md#load-model) has the effect on the targets
 
 - A message from a reconnect snapshot is not live. A message that came more than 30 seconds after the viewer sent it is not live. Neither runs a command.
 - An answer never starts with `!`, `！`, or `/`. A title that starts with one gets `» ` before it. Thus the chatbot cannot run its own commands or a command of the platform.
+- A reply or a timer message that starts with `!`, `！`, or `/` gives 400. A text with a line break or another control character also gives 400.
+- Just before each send, the chatbot checks the settings and the connection again. A post does not go out after these changes:
+  - The owner turned posting, the command, or the timer off.
+  - The owner changed its reply or message.
+  - A disconnect or a reconnect changed the connection.
+  - An admin suspended the page.
+  - The platform answered 429.
 - The logs have the platform, a fixed code, and an HTTP status. They never have a message, a user ID, a title, or a token.
 - The viewer waits hold the platform user ID of a viewer who used a command, for one minute, in memory only. They hold no message text.
 - The chatbot posts nothing in the test deployment (`APP_ENV=test`) and nothing while `CHANNELS_OFF` turns the feed off.
@@ -112,4 +174,4 @@ The official documentation does not give these facts. Check them before a change
 | The chatbot in the ingest object | `app/server/chat-bot-host.ts` |
 | Answers | `app/server/chat-bot-answers.server.ts` |
 | Posts to the platforms | `app/server/chat-bot-send.server.ts` |
-| Panel | `app/components/channels/chat-bot-panel.tsx` |
+| Panel | `app/components/channels/chat-bot-panel.tsx`, `app/components/channels/chat-bot-lists.tsx` |
