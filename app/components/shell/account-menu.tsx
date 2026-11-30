@@ -62,8 +62,8 @@ export function accountMenuRows(
     dialog("data", "account.yourData", "data"),
     dialog("language", "language.title", "globe"),
     dialog("a11y", "prefs.title", "eye"),
+    { to: paths.ideas, label: "ideas.suggest", icon: "idea" },
   );
-  account.push({ to: paths.ideas, label: "ideas.suggest", icon: "idea" });
   if (streamerHeader) account.push({ to: paths.streamers, label: "nav.streamers", icon: "streamers" });
   groups.push(account);
   return groups;
