@@ -336,13 +336,9 @@ export async function removeEntryAsAdmin(
     .bind(entryId)
     .first<{ streamer_id: string }>();
   if (!entry) throw new HttpError(404, "Topic or poll not found.");
-  await deleteEntry(env, admin.viewer.id, entry.streamer_id, entryId, "checked");
-  const [closed] = await env.DB.batch([
-    env.DB.prepare(`
-      UPDATE content_reports SET status='actioned', resolved_at=?, resolved_by=?
-      WHERE target_kind='entry' AND target_id=? AND status='open'
-    `).bind(now, admin.viewer.id, entryId),
-    auditStatement(env, {
+  // One batch: the removal, its audit row (only when the removal happened), and the closure of open reports.
+  const [closed] = await deleteEntry(env, admin.viewer.id, entry.streamer_id, entryId, {
+    audit: {
       targetKind: "entry",
       targetId: entryId,
       streamerId: entry.streamer_id,
@@ -352,8 +348,14 @@ export async function removeEntryAsAdmin(
       actorId: admin.viewer.id,
       metadata: { stepUp: admin.stepUp },
       createdAt: now,
-    }),
-  ]);
+    },
+    after: [
+      env.DB.prepare(`
+      UPDATE content_reports SET status='actioned', resolved_at=?, resolved_by=?
+      WHERE target_kind='entry' AND target_id=? AND status='open'
+    `).bind(now, admin.viewer.id, entryId),
+    ],
+  });
   return { streamerId: entry.streamer_id, resolved: closed.meta.changes };
 }
 

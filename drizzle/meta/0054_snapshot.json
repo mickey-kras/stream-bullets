@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "41c7f166-6f2d-4670-a692-5bea3a565ac7",
+  "id": "8a044d56-eb47-444e-a309-f559352390d2",
   "prevId": "44468ab4-8d45-41b2-9c3a-4f64eb40be2f",
   "tables": {
     "ai_interest": {
@@ -4667,6 +4667,49 @@
         }
       }
     },
+    "answer_settings": {
+      "name": "answer_settings",
+      "columns": {
+        "streamer_id": {
+          "name": "streamer_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lead_s": {
+          "name": "lead_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "answer_settings_streamer_id_streamers_id_fk": {
+          "name": "answer_settings_streamer_id_streamers_id_fk",
+          "tableFrom": "answer_settings",
+          "tableTo": "streamers",
+          "columnsFrom": [
+            "streamer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "answer_settings_lead_check": {
+          "name": "answer_settings_lead_check",
+          "value": "\"answer_settings\".\"lead_s\" BETWEEN 0 AND 3600"
+        }
+      }
+    },
     "comment_answers": {
       "name": "comment_answers",
       "columns": {
@@ -4735,20 +4778,6 @@
         },
         "offset_s": {
           "name": "offset_s",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "ended_at": {
-          "name": "ended_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "end_offset_s": {
-          "name": "end_offset_s",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
@@ -4831,14 +4860,6 @@
         "comment_answers_stream_check": {
           "name": "comment_answers_stream_check",
           "value": "(\"comment_answers\".\"platform\" IS NULL AND \"comment_answers\".\"url\" IS NULL AND \"comment_answers\".\"started_at\" IS NULL AND \"comment_answers\".\"offset_s\" IS NULL)\n        OR (\"comment_answers\".\"platform\" IN ('twitch', 'youtube', 'kick', 'tiktok', 'other') AND \"comment_answers\".\"url\" LIKE 'https://_%'\n          AND length(\"comment_answers\".\"url\") <= 500 AND length(\"comment_answers\".\"title\") BETWEEN 1 AND 100 AND \"comment_answers\".\"started_at\" IS NOT NULL\n          AND \"comment_answers\".\"offset_s\" BETWEEN 0 AND 172800)"
-        },
-        "comment_answers_end_check": {
-          "name": "comment_answers_end_check",
-          "value": "\"comment_answers\".\"ended_at\" IS NULL OR \"comment_answers\".\"ended_at\" >= \"comment_answers\".\"marked_at\""
-        },
-        "comment_answers_end_offset_check": {
-          "name": "comment_answers_end_offset_check",
-          "value": "\"comment_answers\".\"end_offset_s\" IS NULL OR (\"comment_answers\".\"ended_at\" IS NOT NULL AND \"comment_answers\".\"offset_s\" IS NOT NULL\n        AND \"comment_answers\".\"end_offset_s\" BETWEEN \"comment_answers\".\"offset_s\" AND 172800)"
         }
       }
     },
@@ -5563,6 +5584,56 @@
         "stream_sessions_timeline_check": {
           "name": "stream_sessions_timeline_check",
           "value": "json_valid(\"stream_sessions\".\"timeline\") AND json_type(\"stream_sessions\".\"timeline\") = 'object' AND length(\"stream_sessions\".\"timeline\") <= 98304"
+        }
+      }
+    },
+    "chat_bot_settings": {
+      "name": "chat_bot_settings",
+      "columns": {
+        "streamer_id": {
+          "name": "streamer_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "settings": {
+          "name": "settings",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "chat_bot_settings_streamer_id_streamers_id_fk": {
+          "name": "chat_bot_settings_streamer_id_streamers_id_fk",
+          "tableFrom": "chat_bot_settings",
+          "tableTo": "streamers",
+          "columnsFrom": [
+            "streamer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "chat_bot_settings_settings_check": {
+          "name": "chat_bot_settings_settings_check",
+          "value": "json_valid(\"chat_bot_settings\".\"settings\") AND json_type(\"chat_bot_settings\".\"settings\") = 'object' AND length(\"chat_bot_settings\".\"settings\") <= 4000"
         }
       }
     }

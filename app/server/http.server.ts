@@ -176,9 +176,10 @@ export function securityHeaders(
 ): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
-  // Overlay and dock URLs carry secret keys; suppress Referer.
-  const pathname: string = new URL(request.url).pathname;
-  const overlayPage: boolean = /^\/@[^/]+\/(overlay|dock)$/.test(pathname);
+  // Overlay and dock URLs carry secret keys; suppress Referer. The router also matches a trailing slash and any
+  // letter case, and a key can come with any page, so a `key` parameter suppresses it too.
+  const url: URL = new URL(request.url);
+  const overlayPage: boolean = /^\/@[^/]+\/(overlay|dock)\/?$/i.test(url.pathname) || url.searchParams.has("key");
   // The CSP applies per document, and in-app navigation reaches the composition preview without a new document.
   const emoteHosts: string = EMOTE_HOSTS.map((host: string): string => ` https://${host}`).join("");
   headers.set("Referrer-Policy", overlayPage ? "no-referrer" : "strict-origin-when-cross-origin");

@@ -19,7 +19,7 @@ function connection(status: Connection["status"], code: string | null, lastEvent
 
 /** A connected channel that reads support events, as after a connect of today. */
 function channel(platform: ActivityPlatform, value: Connection, support: boolean = true): ChannelView {
-  return { platform, available: true, connection: value, support };
+  return { platform, available: true, connection: value, support, posting: "off" };
 }
 
 /** The words of the status icon: its tooltip and its text for a screen reader. */
@@ -105,7 +105,9 @@ describe("statusMessage", (): void => {
   });
 
   it("explains every status code", (): void => {
-    const messages = CHANNEL_STATUS_CODES.map((code) => statusMessage(connection("error", code), "Tue 9:00 AM", "kick"));
+    const messages = CHANNEL_STATUS_CODES.map((code) =>
+      statusMessage(connection("error", code), "Tue 9:00 AM", "kick"),
+    );
     expect(messages.join(" ")).not.toContain("()");
     expect(messages.every((message) => typeof message === "string" && message.length > 0)).toBe(true);
     expect(statusMessage(connection("error", "quota_exhausted"), "Tue 9:00 AM", "kick")).toBe(
@@ -121,13 +123,17 @@ describe("statusMessage", (): void => {
   });
 
   it("tells a YouTube owner that a revoked connection goes after 7 days", (): void => {
-    expect(statusMessage(connection("needs_reauth", "authorization_revoked"), null, "youtube")).toContain("after 7 days");
+    expect(statusMessage(connection("needs_reauth", "authorization_revoked"), null, "youtube")).toContain(
+      "after 7 days",
+    );
     expect(statusMessage(connection("needs_reauth", null), null, "youtube")).toContain("after 7 days");
     expect(statusMessage(connection("error", "delivery_failed"), null, "youtube")).not.toContain("7 days");
   });
 
   it("falls back by status for an unknown or missing code", (): void => {
-    expect(statusMessage(connection("needs_reauth", null), null, "kick")).toBe("Access ended. Reconnect to keep receiving chat.");
+    expect(statusMessage(connection("needs_reauth", null), null, "kick")).toBe(
+      "Access ended. Reconnect to keep receiving chat.",
+    );
     expect(statusMessage(connection("needs_reauth", "hasOwnProperty"), null, "kick")).toBe(
       "Access ended. Reconnect to keep receiving chat.",
     );
@@ -161,11 +167,15 @@ describe("parseIntent", (): void => {
     const raw: string = stored({ platform: "twitch", action: "connect", at: now });
     expect(parseIntent(raw, now, "other_page")).toBeNull();
     expect(parseIntent(raw, now, null)).toBeNull();
-    expect(parseIntent(JSON.stringify({ platform: "twitch", action: "connect", at: now }), now, "owner_page")).toBeNull();
+    expect(
+      parseIntent(JSON.stringify({ platform: "twitch", action: "connect", at: now }), now, "owner_page"),
+    ).toBeNull();
   });
 
   it("refuses an old intent, a future one, and one without a time", (): void => {
-    expect(parseIntent(stored({ platform: "twitch", action: "connect", at: now - 10 * 60 * 1000 - 1 }), now, "owner_page")).toBeNull();
+    expect(
+      parseIntent(stored({ platform: "twitch", action: "connect", at: now - 10 * 60 * 1000 - 1 }), now, "owner_page"),
+    ).toBeNull();
     expect(parseIntent(stored({ platform: "twitch", action: "connect", at: now + 1 }), now, "owner_page")).toBeNull();
     expect(parseIntent(stored({ platform: "twitch", action: "connect" }), now, "owner_page")).toBeNull();
   });

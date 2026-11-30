@@ -15,6 +15,9 @@ import {
   revokeToken,
 } from "./channel-providers.server";
 import { channelsOff, tokenKeysConfigured, tokenStatement } from "./channel-tokens.server";
+import { POST_SCOPES, postGranted, type PostingState } from "../lib/chat-bot";
+import { postingState, readChatBotSettings } from "./chat-bot.server";
+import { youtubePostPaused } from "./channel-ingest-limits";
 import { getOwnStreamer } from "./data.server";
 import { HttpError, getOrigin, logError } from "./http.server";
 import { callIngest } from "./ingest-call.server";
@@ -51,6 +54,8 @@ export interface ChannelConnectionView {
    * has no scopes for them, and after the provider refused their subscriptions.
    */
   support: boolean;
+  /** Whether the chatbot can post on the platform (docs/chat-bot.md). Never names a scope. */
+  posting: PostingState;
 }
 
 function randomToken(): string {
@@ -75,11 +80,12 @@ export function redirectUri(env: AppEnv, platform: ActivityPlatform): string {
  */
 export async function listConnections(env: AppEnv, streamerId: string): Promise<ChannelConnectionView[]> {
   const { results } = await env.DB.prepare(
-    `SELECT platform, display_name, status, status_code, created_at, updated_at, last_event_at, support_events
+    `SELECT platform, display_name, status, status_code, created_at, updated_at, last_event_at, support_events, scopes
       FROM channel_connections WHERE streamer_id=?`,
   )
     .bind(streamerId)
     .all<{
+      scopes: string;
       platform: ActivityPlatform;
       display_name: string;
       status: ChannelStatus;
@@ -90,8 +96,11 @@ export async function listConnections(env: AppEnv, streamerId: string): Promise<
       support_events: number;
     }>();
   const enabled = tokenKeysConfigured(env);
+  const settings = await readChatBotSettings(env.DB, streamerId);
+  const paused: boolean = settings.platforms.youtube && (await youtubePostPaused(env.DB, streamerId, Date.now()));
   return CHANNEL_PLATFORMS.map((platform: ActivityPlatform): ChannelConnectionView => {
     const row = results.find((item) => item.platform === platform);
+    const scopes: string[] | null = row ? row.scopes.split(" ") : null;
     return {
       platform,
       available: enabled && configuredPlatform(env, platform),
@@ -107,6 +116,7 @@ export async function listConnections(env: AppEnv, streamerId: string): Promise<
         : null,
       capabilities: PLATFORM_CAPABILITIES[platform],
       support: row?.support_events === 1,
+      posting: postingState(settings, platform, scopes, platform === "youtube" && paused),
     };
   });
 }
@@ -126,7 +136,7 @@ const stateValueSchema = z.object({
 /**
  * Starts a connection: stores a single-use state (only its SHA-256 is the lookup key) with the PKCE verifier,
  * bound to the account and page, and returns the provider's authorization URL. The URL asks for the scopes of chat
- * and of support events at each connect and reconnect.
+ * and of support events at each connect and reconnect, and the scopes of posting when the chatbot posts there.
  */
 export async function startConnect(
   env: AppEnv,
@@ -140,10 +150,13 @@ export async function startConnect(
   const state = randomToken();
   const codeVerifier = randomToken();
   const challenge = toBase64Url(await digest(codeVerifier));
+  // The scopes of posting only when the owner turned the chatbot on for the platform.
+  const posting: boolean = (await readChatBotSettings(env.DB, streamerId)).platforms[platform];
   const url = authorizationUrl(env, platform, {
     state,
     redirectUri: redirectUri(env, platform),
     codeChallenge: challenge,
+    extraScopes: posting ? POST_SCOPES[platform] : [],
   });
   await env.DB.prepare(
     "INSERT INTO verification (id, identifier, value, expires_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -324,7 +337,10 @@ async function connectAuthorizedChannel(
     if (result.status !== "active") return "failed";
     // The provider can also refuse the subscriptions of support events: the object then cleared `support_events`.
     const reads: boolean = support && (await readsSupport(env, streamerId, platform));
-    return reads ? "connected" : "support_denied";
+    if (!reads) return "support_denied";
+    // The chatbot asked for posting, but the provider did not give it: the channel reads chat and posts nothing.
+    const posting: boolean = (await readChatBotSettings(env.DB, streamerId)).platforms[platform];
+    return posting && !postGranted(platform, tokens.scopes) ? "chat_denied" : "connected";
   } catch (error: unknown) {
     return abandonConnect(
       env,

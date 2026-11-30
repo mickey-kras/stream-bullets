@@ -111,10 +111,21 @@ export function EntryDetail({
               <TopicIcon category={entry.category} />
               {topicCategoryLabel(entry.category)}
             </span>
-            <Link className="text-link" to={`?view=topics&entry=${entry.id}`}>
-              <Icon name="link" size={16} />
-              {t("entry.topicLink")}
-            </Link>
+            <div className="detail-top-end">
+              <Link className="text-link" to={`?view=topics&entry=${entry.id}`}>
+                <Icon name="link" size={16} />
+                {t("entry.topicLink")}
+              </Link>
+              <EntryActions
+                entry={entry}
+                viewer={viewer}
+                owner={owner}
+                moderator={moderator}
+                writable={writable}
+                pending={pending}
+                onDelete={onDelete}
+              />
+            </div>
           </>
         )}
       </div>
@@ -136,15 +147,17 @@ export function EntryDetail({
           <Icon name="comment" size={18} />
           {t("discussion.open")}
         </button>
-        <EntryActions
-          entry={entry}
-          viewer={viewer}
-          owner={owner}
-          moderator={moderator}
-          writable={writable}
-          pending={pending}
-          onDelete={onDelete}
-        />
+        {idea && (
+          <EntryActions
+            entry={entry}
+            viewer={viewer}
+            owner={owner}
+            moderator={moderator}
+            writable={writable}
+            pending={pending}
+            onDelete={onDelete}
+          />
+        )}
       </div>
       <div className="votes">
         <VoteButtons

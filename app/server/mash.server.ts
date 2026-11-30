@@ -154,12 +154,28 @@ export async function runMashAction(
     }
     default: {
       if (phase !== "finished") throw new HttpError(409, "Restart a battle once it has ended.");
+      // Only the battle that was read, still ended: a parallel restart and start must keep the new battle's taps.
+      const ended =
+        "SELECT 1 FROM entry_mash WHERE entry_id=? AND starts_at IS ? AND ends_at IS ? AND (phase='finished' OR ends_at<=?)";
       statements.push(
-        mashUpdate(env, "DELETE FROM mash_taps WHERE entry_id=?", id),
         mashUpdate(
           env,
-          "UPDATE entry_mash SET phase='setup',starts_at=NULL,ends_at=NULL,winner=NULL WHERE entry_id=?",
+          `DELETE FROM mash_taps WHERE entry_id=? AND EXISTS(${ended})`,
           id,
+          id,
+          battle.starts_at,
+          battle.ends_at,
+          now,
+        ),
+        mashUpdate(
+          env,
+          `UPDATE entry_mash SET phase='setup',starts_at=NULL,ends_at=NULL,winner=NULL
+            WHERE entry_id=? AND EXISTS(${ended})`,
+          id,
+          id,
+          battle.starts_at,
+          battle.ends_at,
+          now,
         ),
       );
     }

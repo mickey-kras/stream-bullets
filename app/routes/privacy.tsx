@@ -111,7 +111,16 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             Access and refresh tokens from the platform, encrypted with keys kept apart from the database. We use them
             to identify your channel and receive chat and moderation events for your overlay. On Kick, these are chat
             messages and ban events. On Twitch, they include deleted messages, chat clears and moderation actions. We
-            also import upcoming streams from Twitch and YouTube. Access is read-only for your channel.
+            also import upcoming streams from Twitch and YouTube. Access is read-only for your channel, unless you turn
+            on the chatbot for it.
+          </li>
+          <li>
+            The chatbot is off for each channel until you turn it on in Streamer tools. When it is on, the platform asks
+            you for one more permission: to post chat messages as your account. On YouTube this permission also allows
+            other changes to the channel. The chatbot uses it only to post. It answers the commands !topic, !poll and
+            !schedule with the title of the topic, the poll or the next stream on your page, and a link to your page. To
+            stop it, turn it off in Streamer tools. To remove the permission, also remove StreamBullets in the settings
+            of the platform.
           </li>
         </ul>
         <p>
@@ -122,6 +131,10 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           and we delete it from storage within one more minute. A deleted message, or a message from a banned or
           timed-out user, leaves that buffer at once. To recognize repeated deliveries, we keep message and delivery
           IDs, without their text, for up to 16 minutes. We do not keep a chat history.
+        </p>
+        <p>
+          When the chatbot is on, it gives each viewer at most one answer to a command each minute. For this it keeps
+          the platform user ID of a viewer who used a command in memory for one minute, without the message text.
         </p>
         <p>
           If the streamer turns on the characters layer, each chatting viewer gets a character on the overlay. For this

@@ -27,6 +27,9 @@ export interface StoredTokens extends ChannelTokens {
 
 type Field = "access" | "refresh";
 
+/** A stored row that does not decrypt: its key left CHANNEL_TOKEN_KEYS, or the value is damaged. */
+export class TokensUnreadable extends Error {}
+
 const KEY_ID = /^[\w-]{1,16}$/;
 
 interface Keyring {
@@ -203,7 +206,10 @@ export async function tokenStatement(
   );
 }
 
-/** A connection's tokens, or null when it has none. A value that does not decrypt is an error, never returned. */
+/**
+ * A connection's tokens, or null when it has none. A value that does not decrypt throws TokensUnreadable; a
+ * database failure throws its own error, so a caller can tell a lost authorization from a passing fault.
+ */
 export async function loadTokens(
   env: AppEnv,
   connectionId: string,
@@ -222,15 +228,19 @@ export async function loadTokens(
     }>();
   if (!row) return null;
   const key = (await keyring(env)).keys.get(row.key_id);
-  if (!key) throw new Error("Unknown channel token key");
-  return {
-    keyId: row.key_id,
-    accessToken: await decrypt(key, connectionId, platform, "access", row.access_token),
-    refreshToken:
-      row.refresh_token === null ? null : await decrypt(key, connectionId, platform, "refresh", row.refresh_token),
-    expiresAt: row.expires_at,
-    updatedAt: row.updated_at,
-  };
+  if (!key) throw new TokensUnreadable("Unknown channel token key");
+  try {
+    return {
+      keyId: row.key_id,
+      accessToken: await decrypt(key, connectionId, platform, "access", row.access_token),
+      refreshToken:
+        row.refresh_token === null ? null : await decrypt(key, connectionId, platform, "refresh", row.refresh_token),
+      expiresAt: row.expires_at,
+      updatedAt: row.updated_at,
+    };
+  } catch {
+    throw new TokensUnreadable("Channel tokens do not decrypt");
+  }
 }
 
 /**

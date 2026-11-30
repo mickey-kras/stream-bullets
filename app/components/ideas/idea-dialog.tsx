@@ -47,7 +47,7 @@ export function IdeaDialog({
   const [category, setCategory] = useState<IdeaCategory>(initialCategory);
   const [title, setTitle] = useState<string>("");
   const [body, setBody] = useState<string>(initialCategory === "bug" ? BUG_TEMPLATES[getLocale()] : "");
-  const [meta, setMeta] = useState<boolean>(true);
+  const [meta, setMeta] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [pending, setPending] = useState<boolean>(false);
   const options: SelectOption[] = IDEA_CATEGORIES.map((value: IdeaCategory) => ({

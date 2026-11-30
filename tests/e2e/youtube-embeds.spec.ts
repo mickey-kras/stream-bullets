@@ -12,7 +12,7 @@ test("a YouTube link in a topic or a comment shows its player", async ({ browser
     `INSERT INTO entries(id,streamer_id,author_id,kind,title,body,category,created_at) SELECT '${entryId}',id,'${users.viewer.id}','topic','Watch this','See https://youtu.be/aaaaaaaaaaa?t=90.','Just chatting',${now} FROM streamers WHERE handle='test_host';`,
     `INSERT INTO entry_comments(id,entry_id,author_id,text,created_at) VALUES ('${commentId}','${entryId}','${users.viewer.id}','Also [this](https://www.youtube.com/watch?v=bbbbbbbbbbb) and https://example.com/x',${now});`,
   ]);
-  const viewer = await signedIn(browser, "viewer", clientIp("youtube-embeds", 22));
+  const viewer = await signedIn(browser, "viewer", clientIp("youtube-embeds", 23));
   try {
     const page = await newPage(viewer);
     const response = await page.goto(`/@test_host?view=topics&entry=${entryId}`);
