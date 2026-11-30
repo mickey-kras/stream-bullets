@@ -67,6 +67,7 @@ const ranges = {
     [38, 39],
     [22, 22],
     [24, 24],
+    [156, 157],
   ],
   "compact-layout": [[220, 231]],
 } as const satisfies Record<string, readonly (readonly [number, number])[]>;

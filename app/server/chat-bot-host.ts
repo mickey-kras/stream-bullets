@@ -7,16 +7,24 @@ import {
   VIEWER_COOLDOWN_MS,
   builtinCommand,
   commandName,
+  moderationGranted,
   postGranted,
   safeReply,
   type ChatBotCommand,
   type ChatBotSettings,
   type ChatBotTimer,
 } from "../lib/chat-bot";
+import type { ChatModeration, ModerationResult } from "../lib/chat-moderation";
 import { commandAnswer } from "./chat-bot-answers.server";
-import { postChat } from "./chat-bot-send.server";
+import { moderateChat, postChat } from "./chat-bot-send.server";
 import { readChatBotSettings } from "./chat-bot.server";
-import { YOUTUBE_LOW_BUDGET_SHARE, YOUTUBE_POST_UNITS, spendYoutubeQuota } from "./channel-ingest-limits";
+import {
+  YOUTUBE_BAN_UNITS,
+  YOUTUBE_DELETE_UNITS,
+  YOUTUBE_LOW_BUDGET_SHARE,
+  YOUTUBE_POST_UNITS,
+  spendYoutubeQuota,
+} from "./channel-ingest-limits";
 import type { Connection } from "./channel-ingest-state";
 import { ProviderError, ReauthRequired } from "./channel-providers.server";
 import { channelsOff, type StoredTokens } from "./channel-tokens.server";
@@ -234,8 +242,9 @@ export class ChatBotHost {
     this.waiting = false;
   }
 
-  private async load(now: number): Promise<Config | null> {
-    if (this.config && now - this.config.at < CONFIG_TTL_MS) return this.config;
+  /** The settings and the scopes. `fresh` reads them from D1 also when the copy is new: a moderation does. */
+  private async load(now: number, fresh = false): Promise<Config | null> {
+    if (!fresh && this.config && now - this.config.at < CONFIG_TTL_MS) return this.config;
     const streamerId: string | undefined = this.deps.streamerId();
     if (streamerId === undefined) return null;
     const epoch: number = this.epoch;
@@ -394,6 +403,102 @@ export class ChatBotHost {
     } catch (error: unknown) {
       await this.failed(platform, error, used);
     }
+  }
+
+  // Moderation ------------------------------------------------------------------------------------------------------
+
+  /**
+   * One moderation of the owner in Live chat (docs/chat-bot.md#moderation): delete a message, or time out or ban its
+   * sender, as the streamer's own account. It reads the settings and the scopes from D1, not from the copy, so a
+   * switch that the owner just turned off stops it. Just before the call it checks the connection again, as a post
+   * does. YouTube units go only for a call that goes out. The answer names why nothing happened.
+   */
+  async moderate(moderation: ChatModeration): Promise<ModerationResult> {
+    if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return "unavailable";
+    const { platform } = moderation;
+    const config: Config | null = await this.load(Date.now(), true);
+    const ready: ModerationResult | { config: Config; connection: Connection } = moderationReady(
+      config,
+      await this.deps.connection(platform),
+      moderation,
+    );
+    if (typeof ready === "string") return ready;
+    const { connection } = ready;
+    let used: { connectionId: string; updatedAt: number } | null = null;
+    try {
+      const tokens: StoredTokens = await this.deps.freshTokens(platform, connection);
+      used = { connectionId: connection.id, updatedAt: tokens.updatedAt };
+      const liveChatId: string | null = platform === "youtube" ? await this.deps.liveChatId() : null;
+      if (platform === "youtube" && moderation.action !== "delete" && liveChatId === null) return "no_chat";
+      // The token refresh and the read of the live chat can take long: in that time a disconnect, a reconnect, a
+      // suspension or a 429 can come.
+      const changed: ModerationResult | null = this.changedBeforeCall(
+        platform,
+        connection.id,
+        await this.deps.connection(platform),
+      );
+      if (changed !== null) return changed;
+      if (platform === "youtube" && !(await this.spendModeration(ready.config.streamerId, moderation))) return "paused";
+      await moderateChat(this.deps.env, {
+        moderation,
+        channelId: connection.externalId,
+        accessToken: tokens.accessToken,
+        liveChatId,
+      });
+      return "done";
+    } catch (error: unknown) {
+      return this.moderationFailed(moderation, error, used);
+    }
+  }
+
+  /** What stops a moderation just before its call: another connection, a new authorization, a suspension, a 429. */
+  private changedBeforeCall(
+    platform: ActivityPlatform,
+    connectionId: string,
+    current: Connection | null,
+  ): ModerationResult | null {
+    if (current?.id !== connectionId || current.status === "needs_reauth") return "reconnect";
+    if (current.suspended) return "unavailable";
+    return (this.blockedUntil.get(platform) ?? 0) > Date.now() ? "rate" : null;
+  }
+
+  /** Spends the YouTube units of a moderation, up to YOUTUBE_LOW_BUDGET_SHARE of each budget. False: none left. */
+  private async spendModeration(streamerId: string, moderation: ChatModeration): Promise<boolean> {
+    const units: number = moderation.action === "delete" ? YOUTUBE_DELETE_UNITS : YOUTUBE_BAN_UNITS;
+    const spent = await spendYoutubeQuota(this.deps.env.DB, streamerId, units, Date.now(), YOUTUBE_LOW_BUDGET_SHARE);
+    return spent !== null;
+  }
+
+  /**
+   * A refused moderation. A refused token marks the connection, as for a post, unless a reconnect or a refresh stored
+   * other tokens in the meantime. A 429 stops posts and moderation on the platform for RATE_LIMIT_WAIT_MS. A 400 or
+   * a 403 is the platform's refusal of this action (for example the sender is a moderator): the authorization stays.
+   */
+  private async moderationFailed(
+    moderation: ChatModeration,
+    error: unknown,
+    used: { connectionId: string; updatedAt: number } | null,
+  ): Promise<ModerationResult> {
+    const { platform, action } = moderation;
+    if (error instanceof ReauthRequired) {
+      const connection: Connection | null = await this.deps.connection(platform);
+      if (connection && !(used !== null && (await this.superseded(platform, connection, used))))
+        await this.deps.setStatus(platform, connection, "needs_reauth", "authorization_revoked");
+      return "reconnect";
+    }
+    const status: number | null = error instanceof ProviderError ? error.status : null;
+    console.warn("chat_moderation_failed", {
+      platform,
+      action,
+      status,
+      cause: status === null ? errorName(error) : null,
+    });
+    if (status === 429) {
+      this.blockedUntil.set(platform, Date.now() + RATE_LIMIT_WAIT_MS);
+      return "rate";
+    }
+    if (status === 400 || status === 403) return "refused";
+    return status === 404 ? "gone" : "failed";
   }
 
   // Timers ----------------------------------------------------------------------------------------------------------
@@ -658,6 +763,25 @@ export class ChatBotHost {
     this.loggedAt.set(key, now);
     console.warn("chat_bot_dropped", { platform, reason });
   }
+}
+
+/**
+ * The settings and the connection of a moderation that can start, or why it stops: moderation off, an authorization
+ * without its scopes, a connection that needs a new authorization, a suspended page, or a message of the streamer.
+ * The platforms refuse the last one too, but a click on it must not cost YouTube units.
+ */
+function moderationReady(
+  config: Config | null,
+  connection: Connection | null,
+  moderation: ChatModeration,
+): ModerationResult | { config: Config; connection: Connection } {
+  const { platform } = moderation;
+  if (!config?.settings.moderation[platform]) return "off";
+  const scopes: string[] | undefined = config.scopes[platform];
+  if (!scopes || !moderationGranted(platform, scopes)) return "reconnect";
+  if (!connection || connection.status === "needs_reauth") return "reconnect";
+  if (connection.suspended) return "unavailable";
+  return moderation.userId === connection.externalId ? "own" : { config, connection };
 }
 
 function errorName(error: unknown): string {

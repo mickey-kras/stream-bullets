@@ -15,8 +15,16 @@ import {
   revokeToken,
 } from "./channel-providers.server";
 import { channelsOff, tokenKeysConfigured, tokenStatement } from "./channel-tokens.server";
-import { POST_SCOPES, postGranted, type PostingState } from "../lib/chat-bot";
-import { postingState, readChatBotSettings } from "./chat-bot.server";
+import {
+  MODERATION_SCOPES,
+  POST_SCOPES,
+  moderationGranted,
+  postGranted,
+  type ChatBotSettings,
+  type ModerationState,
+  type PostingState,
+} from "../lib/chat-bot";
+import { moderationState, postingState, readChatBotSettings } from "./chat-bot.server";
 import { youtubePostPaused } from "./channel-ingest-limits";
 import { getOwnStreamer } from "./data.server";
 import { HttpError, getOrigin, logError } from "./http.server";
@@ -56,6 +64,27 @@ export interface ChannelConnectionView {
   support: boolean;
   /** Whether the chatbot can post on the platform (docs/chat-bot.md). Never names a scope. */
   posting: PostingState;
+  /** Whether the owner can moderate the chat of the platform in Live (docs/chat-bot.md#moderation). */
+  moderation: ModerationState;
+}
+
+/**
+ * The scopes that a connect asks for beyond reading: those of posting when the chatbot posts on the platform, and
+ * those of moderation when moderation is on. A scope that both need is asked for one time.
+ */
+export function writeScopes(settings: ChatBotSettings, platform: ActivityPlatform): string[] {
+  return [
+    ...new Set<string>([
+      ...(settings.platforms[platform] ? POST_SCOPES[platform] : []),
+      ...(settings.moderation[platform] ? MODERATION_SCOPES[platform] : []),
+    ]),
+  ];
+}
+
+/** True when the chatbot asks for posting or moderation on the platform, and the scopes do not allow it. */
+function writeDenied(settings: ChatBotSettings, platform: ActivityPlatform, scopes: readonly string[]): boolean {
+  if (settings.platforms[platform] && !postGranted(platform, scopes)) return true;
+  return settings.moderation[platform] && !moderationGranted(platform, scopes);
 }
 
 function randomToken(): string {
@@ -97,7 +126,8 @@ export async function listConnections(env: AppEnv, streamerId: string): Promise<
     }>();
   const enabled = tokenKeysConfigured(env);
   const settings = await readChatBotSettings(env.DB, streamerId);
-  const paused: boolean = settings.platforms.youtube && (await youtubePostPaused(env.DB, streamerId, Date.now()));
+  const youtubeWrites: boolean = settings.platforms.youtube || settings.moderation.youtube;
+  const paused: boolean = youtubeWrites && (await youtubePostPaused(env.DB, streamerId, Date.now()));
   return CHANNEL_PLATFORMS.map((platform: ActivityPlatform): ChannelConnectionView => {
     const row = results.find((item) => item.platform === platform);
     const scopes: string[] | null = row ? row.scopes.split(" ") : null;
@@ -117,6 +147,7 @@ export async function listConnections(env: AppEnv, streamerId: string): Promise<
       capabilities: PLATFORM_CAPABILITIES[platform],
       support: row?.support_events === 1,
       posting: postingState(settings, platform, scopes, platform === "youtube" && paused),
+      moderation: moderationState(settings, platform, scopes, platform === "youtube" && paused),
     };
   });
 }
@@ -150,13 +181,11 @@ export async function startConnect(
   const state = randomToken();
   const codeVerifier = randomToken();
   const challenge = toBase64Url(await digest(codeVerifier));
-  // The scopes of posting only when the owner turned the chatbot on for the platform.
-  const posting: boolean = (await readChatBotSettings(env.DB, streamerId)).platforms[platform];
   const url = authorizationUrl(env, platform, {
     state,
     redirectUri: redirectUri(env, platform),
     codeChallenge: challenge,
-    extraScopes: posting ? POST_SCOPES[platform] : [],
+    extraScopes: writeScopes(await readChatBotSettings(env.DB, streamerId), platform),
   });
   await env.DB.prepare(
     "INSERT INTO verification (id, identifier, value, expires_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -338,9 +367,10 @@ async function connectAuthorizedChannel(
     // The provider can also refuse the subscriptions of support events: the object then cleared `support_events`.
     const reads: boolean = support && (await readsSupport(env, streamerId, platform));
     if (!reads) return "support_denied";
-    // The chatbot asked for posting, but the provider did not give it: the channel reads chat and posts nothing.
-    const posting: boolean = (await readChatBotSettings(env.DB, streamerId)).platforms[platform];
-    return posting && !postGranted(platform, tokens.scopes) ? "chat_denied" : "connected";
+    // The chatbot asked for posting or moderation, but the provider did not give it: the channel reads chat, and
+    // does not post or moderate.
+    const settings: ChatBotSettings = await readChatBotSettings(env.DB, streamerId);
+    return writeDenied(settings, platform, tokens.scopes) ? "chat_denied" : "connected";
   } catch (error: unknown) {
     return abandonConnect(
       env,

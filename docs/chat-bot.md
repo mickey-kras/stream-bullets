@@ -2,7 +2,9 @@
 
 The chatbot answers commands in the chat of a connected channel: `!topic`, `!poll`, `!schedule`, and the custom commands of the owner.
 It also posts the timers of the owner. It posts as the streamer's own account on Twitch, YouTube, and Kick. StreamBullets has no bot account.
-The owner decided this in issue #1044. The issue also lists a later part: moderation.
+The owner decided this in issue #1044.
+
+The owner can also [moderate](#moderation) chat in Live as the same account. A later part of the issue adds automatic filters.
 
 The chatbot is off on each platform. The owner turns it on for each platform in the **Channels** section of **Streamer tools**.
 The platform then needs one reconnect, because the reconnect asks for the permission to post.
@@ -62,6 +64,62 @@ After an eviction, the messages count from the start of the object. Each message
 
 A post can wait for a token refresh or for the post before it. The time and the count of messages then start from the real send, not from the time when the post started to wait.
 
+## Moderation
+
+The owner can delete a chat message, or time out or ban its sender, from the chat of **Live** and of the OBS dock.
+Each action acts as the streamer's own account. Moderation is off on each platform.
+The owner turns it on for each platform with the switch **Moderate ... chat in Live** in the **Channels** section.
+The platform then needs one reconnect, because the reconnect asks for the permission to moderate.
+
+1. When moderation is `ready` for its platform, a message of a viewer gets a moderation button. The messages of the streamer and the removed messages get no button.
+2. The button opens a bar with **Delete message**, a timeout length with **Time out**, and **Ban**. **Ban** asks one time.
+3. Streamer tools sends `POST /api/chat-bot/moderate`. The dock sends `POST /api/dock/:handle/moderate` with the dock key.
+4. The Worker checks the body and the page, and counts one write of the owner. It then asks the `ChannelIngest` object of the page.
+5. The object makes the call to the platform. The platform then sends its moderation event, and the feed removes the message from each view.
+6. A refusal gives a code, and the bar shows its reason.
+
+The timeout lengths are 1 minute, 10 minutes, 1 hour, and 24 hours (`TIMEOUT_CHOICES`). Kick takes minutes, so each length is a whole number of minutes.
+No call sends a reason. The platforms keep their own moderation log.
+
+| Platform | Action | Call to the platform |
+| --- | --- | --- |
+| Twitch | Delete | `DELETE https://api.twitch.tv/helix/moderation/chat` with `broadcaster_id`, `moderator_id` and `message_id` |
+| Twitch | Time out, ban | `POST https://api.twitch.tv/helix/moderation/bans` with `{data: {user_id, duration?}}` |
+| YouTube | Delete | `DELETE https://www.googleapis.com/youtube/v3/liveChat/messages?id=...` |
+| YouTube | Time out, ban | `POST https://www.googleapis.com/youtube/v3/liveChat/bans?part=snippet`, `temporary` with `banDurationSeconds`, or `permanent` |
+| Kick | Delete | `DELETE https://api.kick.com/public/v1/chat/{message_id}` |
+| Kick | Time out, ban | `POST https://api.kick.com/public/v1/moderation/bans` with `{broadcaster_user_id, user_id, duration?}` in minutes |
+
+The broadcaster is also the moderator, so `broadcaster_id` and `moderator_id` are the same channel.
+Twitch deletes only messages that are less than 6 hours old. No platform deletes a message of the broadcaster or of a moderator.
+
+### Checks of a moderation
+
+The object reads the settings and the scopes from D1 for each moderation, not from its copy. Thus a switch that the owner just set to off stops the next moderation.
+It does nothing in these cases, and the answer has the code:
+
+| Code | Status | Case |
+| --- | --- | --- |
+| `moderation_off` | 409 | Moderation is off for the platform. |
+| `moderation_reconnect` | 409 | The authorization has no moderation scopes, the connection needs a new authorization, or a reconnect changed the connection. |
+| `moderation_paused` | 409 | The YouTube call would take a budget past 80%. |
+| `moderation_rate` | 429 | The platform answered 429 in the last 30 seconds, for a post or for a moderation. |
+| `moderation_own` | 400 | The sender is the streamer. |
+| `moderation_no_chat` | 409 | A YouTube timeout or ban without a live chat. |
+| `moderation_refused` | 409 | The platform answered 400 or 403, for example for a message of a moderator. The authorization stays. |
+| `moderation_gone` | 404 | The platform answered 404, for example for a Twitch message older than 6 hours. |
+| `moderation_unavailable` | 503 | The test deployment, a feed that is off, or a suspended page. |
+| `moderation_failed` | 502 | Another failure of the platform. |
+
+Just before the call, the object checks the connection again, as for a post. A token refresh can take long, and in that time a disconnect, a reconnect, a suspension, or a 429 can come.
+A 401 marks the connection `needs_reauth`, unless a reconnect or a refresh stored other tokens in the meantime.
+
+### Audit
+
+Each moderation that the platform took writes a row in `moderation_actions`: `chat_delete`, `chat_timeout`, or `chat_ban`.
+The owner is the actor, and the page is the target. The metadata has the platform, the source (`tools` or `dock`), and the length of a timeout.
+The row has no message text, no message ID, no viewer ID, and no token. The data export lists the rows with the actions of the owner, not with the moderation of the page.
+
 ## Limits
 
 | Limit | Value | Constant |
@@ -102,7 +160,7 @@ The longest settings take about 13,000 characters:
 | --- | ---: |
 | 20 custom commands: 16 for the id, 32 for the name, 400 for a reply of 200 escaped characters, and 60 for the keys | 10,160 |
 | 5 timers: 16 for the id, 400 for the message, 52 for the keys, and 29 for `startedAt` | 2,485 |
-| Platforms, built-in commands, and the YouTube switch | 300 |
+| Platforms, moderation, built-in commands, and the YouTube switch | 360 |
 
 A test builds these settings and checks the limit.
 
@@ -114,11 +172,20 @@ A test builds these settings and checks the limit.
 | YouTube | `https://www.googleapis.com/auth/youtube.force-ssl` | `POST https://www.googleapis.com/youtube/v3/liveChat/messages?part=snippet` on the live chat of the broadcast |
 | Kick | `chat:write` | `POST https://api.kick.com/public/v1/chat` with `type: "user"` and the channel |
 
-Connect and reconnect ask for the scope only when posting is on for the platform.
-The callback gives `chat_denied` when posting is on and the provider did not give the scope. The channel then connects for chat.
-YouTube has no scope only for posts. `youtube.force-ssl` also allows changes to the channel. The chatbot uses it only to post.
+| Platform | Scopes for moderation |
+| --- | --- |
+| Twitch | `moderator:manage:chat_messages`, `moderator:manage:banned_users` |
+| YouTube | `https://www.googleapis.com/auth/youtube.force-ssl` |
+| Kick | `moderation:chat_message:manage`, `moderation:ban` |
 
-`GET /api/channels` gives a posting state for each platform. It never names a scope.
+Connect and reconnect ask for the scopes of posting only when posting is on for the platform. They ask for the scopes of moderation only when moderation is on.
+They ask one time for a scope that both need.
+
+The callback gives `chat_denied` when the provider did not give a scope that posting or moderation needs. The channel then connects for chat.
+YouTube has no scope only for posts or only for moderation. `youtube.force-ssl` also allows changes to the channel. The server uses it only to post and to moderate chat.
+
+`GET /api/channels` gives a posting state and a moderation state for each platform. It never names a scope.
+The moderation state has the same values, for moderation instead of posting.
 
 | State | Meaning |
 | --- | --- |
@@ -128,6 +195,7 @@ YouTube has no scope only for posts. `youtube.force-ssl` also allows changes to 
 | `paused` | YouTube posting stopped for the quota day. |
 
 When Twitch or Kick refuses a post with 403, the chatbot removes the posting scope from the stored scopes of the connection.
+A refused moderation keeps the scopes: a 403 there is a refusal of the action, for example for a moderator.
 The state is then `reconnect`. A 401 marks the connection `needs_reauth`, as for chat.
 
 To stop the chatbot, the owner turns the platform off. To remove the permission, the owner also removes StreamBullets in the settings of the platform.
@@ -138,6 +206,10 @@ A post costs 20 units of the quota of the YouTube Data API (`YOUTUBE_POST_UNITS`
 It counts against the budget of the page and the shared budget, with chat reading.
 A post that takes a budget past 80% (`YOUTUBE_LOW_BUDGET_SHARE`) does not go out. Thus chat reading keeps the last 20% of each budget.
 The state is then `paused` until the quota day ends at midnight Pacific Time.
+
+A moderation counts against the same budgets and stops at the same 80%. A delete costs 20 units (`YOUTUBE_DELETE_UNITS`).
+A timeout or a ban costs 200 units (`YOUTUBE_BAN_UNITS`). The units go only for a call that goes out after its checks.
+The moderation state is `paused` when a delete would pass 80%. A ban can stop earlier, because it costs more.
 
 Answers on YouTube cost a maximum of one post each second: 72,000 units each hour.
 Five timers at the shortest interval cost 60 posts each hour: 1,200 units.
@@ -155,9 +227,10 @@ The [load model](live-room-capacity.md#load-model) has the effect on the targets
   - A disconnect or a reconnect changed the connection.
   - An admin suspended the page.
   - The platform answered 429.
-- The logs have the platform, a fixed code, and an HTTP status. They never have a message, a user ID, a title, or a token.
+- The logs have the platform, a fixed code, the action of a moderation, and an HTTP status. They never have a message, a user ID, a title, or a token.
 - The viewer waits hold the platform user ID of a viewer who used a command, for one minute, in memory only. They hold no message text.
-- The chatbot posts nothing in the test deployment (`APP_ENV=test`) and nothing while `CHANNELS_OFF` turns the feed off.
+- The chatbot posts and moderates nothing in the test deployment (`APP_ENV=test`) and nothing while `CHANNELS_OFF` turns the feed off.
+- The body of a moderation takes only the fixed actions and timeout lengths. The ids have the form of each platform: a number for Twitch and Kick users, and a channel ID for YouTube users. Other fields give 400.
 
 ## Facts not checked
 
@@ -166,6 +239,8 @@ The official documentation does not give these facts. Check them before a change
 - The longest message that YouTube takes in a live chat.
 - The send rate that YouTube allows. The API gives `rateLimitExceeded` only.
 - The rate limits of Kick for chat and moderation. The API gives 429 only.
+- The form of YouTube live chat message IDs. The server takes the form of the activity feed: letters, digits, `_`, `:`, `.` and `-`.
+- Whether Kick refuses a moderation of a moderator with 400 or with 403. Both give `moderation_refused`.
 - Whether a Kick post with `type: "user"` from the broadcaster needs more than `chat:write`.
 
 ## Code
@@ -176,5 +251,7 @@ The official documentation does not give these facts. Check them before a change
 | Settings storage and API | `db/channel-schema.ts`, `app/server/chat-bot.server.ts`, `app/server/api/chat-bot.ts` |
 | The chatbot in the ingest object | `app/server/chat-bot-host.ts` |
 | Answers | `app/server/chat-bot-answers.server.ts` |
-| Posts to the platforms | `app/server/chat-bot-send.server.ts` |
+| Posts and moderation calls to the platforms | `app/server/chat-bot-send.server.ts` |
+| Moderation body, API, and audit | `app/lib/chat-moderation.ts`, `app/server/chat-moderation.server.ts`, `app/server/api/chat-bot.ts`, `app/server/api/dock.ts` |
 | Panel | `app/components/channels/chat-bot-panel.tsx`, `app/components/channels/chat-bot-lists.tsx` |
+| Moderation in Live chat | `app/components/tools/live-chat.tsx`, `app/components/tools/live-moderation.tsx` |

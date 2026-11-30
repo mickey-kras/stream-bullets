@@ -90,6 +90,8 @@ A chatbot post does not go out when it takes a budget past 80%. Thus chatbot pos
 
 The chatbot does not change the targets of issue #1028: the target `YOUTUBE_UNITS_PER_LIVE_HOUR` counts chat reading only.
 A page that posts on YouTube has less of its budget for chat. Each post takes 20 units, the same as 4 polls.
+[Moderation in Live chat](chat-bot.md#moderation) takes from the same 7,200 units: 20 units for a delete, and 200 for a timeout or a ban.
+The owner makes each moderation by hand, so the model has no rate for it. 36 bans take a full page budget for the chatbot.
 
 Timers post on YouTube only when the owner turns them on there. With 5 timers at the shortest interval, a stream spends 1,800 units for chat and 1,200 units for timers each hour.
 Thus the page gets to the 80% line after 2.4 hours. The timers and the answers then stop for the quota day, and chat reading keeps the rest of the budget.

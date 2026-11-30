@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { newPage, close, test, expect } from "./coverage";
+import type { WebSocketRoute } from "@playwright/test";
+import { newPage, close, test, expect, type Page } from "./coverage";
 import { runSql } from "./fixtures";
 import { signedIn } from "./live-helpers";
 import { clientIp } from "./client-ips";
@@ -194,5 +195,149 @@ test("the panel fits a phone without sideways scroll", async ({ browser }) => {
     expect(sideways).toBe(false);
   } finally {
     await close(owner);
+  }
+});
+
+/** A Twitch chat message of the activity feed. The channel of the test connection is `mod-twitch`. */
+function twitchChat(messageId: string, userId: string, name: string, text: string): Record<string, unknown> {
+  return {
+    kind: "chat",
+    id: `twitch:${messageId}`,
+    platform: "twitch",
+    channelId: "mod-twitch",
+    messageId,
+    user: { id: userId, displayName: name },
+    text,
+    fragments: [{ type: "text", text }],
+    badges: [],
+    sentAt: null,
+    receivedAt: Date.now(),
+    live: true,
+  };
+}
+
+test("the owner deletes, times out and bans in Live chat and in the dock, and sees a refusal", async ({ browser }) => {
+  const moderationId: string = randomUUID();
+  const now: number = Date.now();
+  const scopes = "user:read:chat user:bot channel:bot moderator:manage:chat_messages moderator:manage:banned_users";
+  await runSql("chat-bot-moderation-seed", [
+    `INSERT INTO channel_connections(id,streamer_id,platform,external_id,display_name,scopes,status,status_code,created_at,updated_at,last_event_at,support_events) VALUES ('${moderationId}',${FEATURE_HOST},'twitch','mod-twitch','Mod Twitch','${scopes}','active',NULL,${now},${now},NULL,1);`,
+    `INSERT INTO chat_bot_settings(streamer_id,settings,updated_at) VALUES (${FEATURE_HOST},'{"moderation":{"twitch":true}}',${now});`,
+  ]);
+  const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 156));
+  let dockPage: Page | null = null;
+  try {
+    const page = await newPage(owner);
+    const messageId: string = randomUUID();
+    const events = [
+      twitchChat(messageId, "222", "Viewer Two", "buy followers here"),
+      twitchChat(randomUUID(), "mod-twitch", "Mod Twitch", "welcome all"),
+    ];
+    const sockets: WebSocketRoute[] = [];
+    await page.routeWebSocket("**/api/activity/**", (socket: WebSocketRoute) => {
+      sockets.push(socket);
+      socket.send(JSON.stringify({ type: "snapshot", events, replay: true }));
+    });
+    const sent: Record<string, unknown>[] = [];
+    let answer: { status: number; body: Record<string, unknown> } = { status: 200, body: { result: "done" } };
+    await page.route("**/api/chat-bot/moderate", async (route) => {
+      sent.push(route.request().postDataJSON() as Record<string, unknown>);
+      await route.fulfill({ status: answer.status, json: answer.body });
+    });
+    await page.goto("/tools?view=live");
+    const log = page.locator('[data-live-part="chat"]').getByRole("log", { name: "Chat" });
+    await expect(log.locator("[data-chat-row]")).toHaveCount(2);
+    // The streamer's own message has no moderation button.
+    await expect(log.locator("[data-chat-mod-open]")).toHaveCount(1);
+    const open = log.getByRole("button", { name: "Moderate the message of Viewer Two" });
+    await open.click();
+    const bar = log.getByRole("group", { name: "Moderation of the message of Viewer Two" });
+    await bar.getByRole("button", { name: "Delete message" }).click();
+    await expect(bar).toHaveCount(0);
+    expect(sent[0]).toEqual({ platform: "twitch", action: "delete", messageId, userId: "222" });
+    // The platform's moderation event removes the message, as for a delete in the platform's own chat.
+    sockets[0].send(
+      JSON.stringify({
+        type: "event",
+        event: { kind: "delete", platform: "twitch", messageId, receivedAt: Date.now() },
+      }),
+    );
+    await expect(log.locator("[data-chat-row][data-removed]")).toContainText("message removed by a moderator");
+    await expect(log.locator("[data-chat-mod-open]")).toHaveCount(0);
+
+    const second: string = randomUUID();
+    sockets[0].send(JSON.stringify({ type: "event", event: twitchChat(second, "333", "Viewer Three", "spam spam") }));
+    await log.getByRole("button", { name: "Moderate the message of Viewer Three" }).click();
+    const next = log.getByRole("group", { name: "Moderation of the message of Viewer Three" });
+    await next.getByRole("combobox", { name: "Length of the timeout" }).selectOption({ label: "1 hour" });
+    await next.getByRole("button", { name: "Time out" }).click();
+    await expect(next).toHaveCount(0);
+    expect(sent[1]).toEqual({
+      platform: "twitch",
+      action: "timeout",
+      messageId: second,
+      userId: "333",
+      durationSec: 3600,
+    });
+    // Ban asks one time. The platform refuses: the bar says why and stays open.
+    answer = { status: 409, body: { error: "refused", code: "moderation_refused" } };
+    await log.getByRole("button", { name: "Moderate the message of Viewer Three" }).click();
+    await next.getByRole("button", { name: "Ban" }).click();
+    await next.getByRole("group", { name: "Ban Viewer Three on Twitch?" }).getByRole("button", { name: "Ban" }).click();
+    await expect(next.getByRole("alert")).toHaveText(
+      "The platform refused this action. For example, it does not allow it for a moderator.",
+    );
+    expect(sent[2]).toEqual({ platform: "twitch", action: "ban", messageId: second, userId: "333" });
+
+    // The real endpoint reads the switches from the database: moderation is off for Kick, so nothing goes out.
+    await page.unroute("**/api/chat-bot/moderate");
+    const real = await page.evaluate(
+      async (body: string): Promise<{ status: number; code: string }> => {
+        const response = await fetch("/api/chat-bot/moderate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body,
+        });
+        return { status: response.status, code: (await response.json<{ code: string }>()).code };
+      },
+      JSON.stringify({ platform: "kick", action: "delete", messageId, userId: "222" }),
+    );
+    expect(real).toEqual({ status: 409, code: "moderation_off" });
+
+    // The dock has the same moderation, with the dock key in the header.
+    const made = await owner.request.post("/api/dock/key", { data: {} });
+    expect(made.status()).toBe(200);
+    dockPage = await newPage(browser, {
+      viewport: { width: 300, height: 720 },
+      extraHTTPHeaders: { "CF-Connecting-IP": `192.0.2.${clientIp("chat-bot", 157)}` },
+    });
+    await dockPage.routeWebSocket("**/api/activity/**", (socket: WebSocketRoute) => {
+      socket.send(JSON.stringify({ type: "snapshot", events, replay: true }));
+    });
+    const dockSent: { key: string | null; body: Record<string, unknown> }[] = [];
+    await dockPage.route("**/api/dock/*/moderate", async (route) => {
+      dockSent.push({
+        key: route.request().headers()["x-sb-dock-key"] ?? null,
+        body: route.request().postDataJSON() as Record<string, unknown>,
+      });
+      await route.fulfill({ status: 200, json: { result: "done" } });
+    });
+    const link = new URL(((await made.json()) as { url: string }).url);
+    await dockPage.goto(link.toString());
+    const dockLog = dockPage.locator('[data-live-part="chat"]').getByRole("log", { name: "Chat" });
+    await expect(dockLog.locator("[data-chat-mod-open]")).toHaveCount(1);
+    await dockLog.getByRole("button", { name: "Moderate the message of Viewer Two" }).click();
+    await dockLog.getByRole("button", { name: "Delete message" }).click();
+    await expect(dockLog.locator("[data-chat-mod]")).toHaveCount(0);
+    expect(dockSent).toEqual([
+      { key: link.searchParams.get("key"), body: { platform: "twitch", action: "delete", messageId, userId: "222" } },
+    ]);
+  } finally {
+    if (dockPage) await close(dockPage);
+    await close(owner);
+    await runSql("chat-bot-moderation-cleanup", [
+      `DELETE FROM channel_connections WHERE id='${moderationId}';`,
+      `DELETE FROM dock_keys WHERE streamer_id=${FEATURE_HOST};`,
+    ]);
   }
 });

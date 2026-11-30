@@ -39,6 +39,7 @@ describe("chatBotSettingsSchema", (): void => {
       custom: {},
       timers: {},
       timersOnYoutube: false,
+      moderation: { twitch: false, youtube: false, kick: false },
     });
     expect(chatBotSettingsSchema.parse({ platforms: { kick: true } }).platforms).toEqual({
       twitch: false,

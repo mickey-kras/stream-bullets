@@ -5,6 +5,7 @@ import type { ActivityFeed } from "../app/components/overlay/activity-feed";
 import type { OverlayPoll, OverlayScene } from "../app/components/overlay/overlay-stage";
 import type { ControlAction } from "../app/components/overlay/use-overlay-state";
 import { FullChatView, LiveChat, type ChatModel } from "../app/components/tools/live-chat";
+import { ModerationBar } from "../app/components/tools/live-moderation";
 import { LiveMessage } from "../app/components/tools/live-message";
 import { NotOnGrid, placed } from "../app/components/tools/live-part";
 import { LivePoll } from "../app/components/tools/live-poll";
@@ -348,7 +349,9 @@ describe("chat panel", (): void => {
     expect(html).not.toContain("Jump to latest");
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(3);
     // Each platform is its own toggle with the platform icon, not one segmented control.
-    expect(html.match(/<button type="button" class="tl-toggle" aria-pressed="true" data-chat-filter="\w+"><svg/g)).toHaveLength(3);
+    expect(
+      html.match(/<button type="button" class="tl-toggle" aria-pressed="true" data-chat-filter="\w+"><svg/g),
+    ).toHaveLength(3);
     expect(html).not.toContain('class="seg"');
     expect(html).not.toContain("data-chat-feed");
     expect(html).not.toContain("data-chat-no-channel");
@@ -371,7 +374,9 @@ describe("full-screen chat", (): void => {
     id: "twitch:m1",
     seq: 1,
     platform: "twitch",
+    messageId: "m1",
     userId: "u1",
+    own: false,
     name: "Viewer 1",
     badges: [],
     fragments: [{ type: "text", text: "hello" }],
@@ -424,6 +429,34 @@ describe("full-screen chat", (): void => {
     expect(html).toContain("font-size:1.25rem");
     expect(html).not.toContain("data-chat-wake");
     expect(html).not.toContain("data-chat-on-air");
+  });
+
+  it("has a moderation button only on a viewer message of a moderated platform that is not removed", (): void => {
+    const rows: LiveChatRow[] = [
+      row,
+      { ...row, id: "twitch:m2", messageId: "m2", own: true, name: "Host" },
+      { ...row, id: "twitch:m3", messageId: "m3", removed: true, fragments: [] },
+      { ...row, id: "kick:m4", platform: "kick", messageId: "m4" },
+    ];
+    expect(view({ chat: model({ rows }) })).not.toContain("data-chat-mod-open");
+    const html: string = view({ chat: model({ rows }), moderated: new Set(["twitch"]) });
+    expect(html.match(/data-chat-mod-open/g)).toHaveLength(1);
+    expect(html).toContain('aria-expanded="false" aria-label="Moderate the message of Viewer 1"');
+    // The bar opens on a click only.
+    expect(html).not.toContain("data-chat-mod=");
+  });
+
+  it("has Delete, the timeout lengths with Time out, Ban and Close in the moderation bar", (): void => {
+    const html: string = renderToStaticMarkup(createElement(ModerationBar, { row, onClose: nothing }));
+    expect(html).toContain('<legend class="sr-only">Moderation of the message of Viewer 1</legend>');
+    expect(html).toContain(">Delete message</button>");
+    expect(html.match(/<option value="(60|600|3600|86400)"/g)).toHaveLength(4);
+    expect(html).toContain('<option value="600" selected="">10 minutes</option>');
+    expect(html).toContain(">24 hours</option>");
+    expect(html).toContain(">Time out</button>");
+    expect(html).toContain('class="small-button danger">Ban</button>');
+    expect(html).toContain(">Close</button>");
+    expect(html).not.toContain('role="alert"');
   });
 
   it("stops the text size buttons at the smallest and the largest size", (): void => {
@@ -603,6 +636,7 @@ describe("Live section", (): void => {
       connection: { ...connection, status: "active" },
       support: false,
       posting: "off",
+      moderation: "off",
     },
     {
       platform: "youtube",
@@ -610,8 +644,9 @@ describe("Live section", (): void => {
       connection: { ...connection, status: "error" },
       support: false,
       posting: "off",
+      moderation: "off",
     },
-    { platform: "kick", available: true, connection: null, support: false, posting: "off" },
+    { platform: "kick", available: true, connection: null, support: false, posting: "off", moderation: "off" },
   ];
 
   function section(more: Partial<Parameters<typeof LiveSection>[0]> = {}): string {
@@ -703,6 +738,7 @@ describe("Live section", (): void => {
         connection: { ...connection, status: "active" },
         support: false,
         posting: "off",
+        moderation: "off",
       },
     ];
     expect(section({ channels: off })).not.toContain("Kick:");
