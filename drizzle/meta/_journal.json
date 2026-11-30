@@ -414,6 +414,13 @@
       "when": 1796020422605,
       "tag": "0058_unlisted_stream_sources",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1796070480793,
+      "tag": "0059_tip_ledger",
+      "breakpoints": true
     }
   ]
 }
