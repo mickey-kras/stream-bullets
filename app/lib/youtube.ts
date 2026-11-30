@@ -17,7 +17,7 @@ const TIME = /^(?:(\d{1,2})h)?(?:(\d{1,4})m)?(?:(\d{1,6})s?)?$/;
 // An address in plain text ends at white space or at a character that cannot be part of it.
 const TEXT_LINK = /https?:\/\/[^\s<>"'`]+/g;
 // Punctuation right after an address usually belongs to the sentence.
-const TRAILING_PUNCTUATION = /[.,;:!?)\]]+$/;
+const TRAILING_PUNCTUATION: ReadonlySet<string> = new Set<string>([".", ",", ";", ":", "!", "?", ")", "]"]);
 
 function startSeconds(value: string | null): number {
   const match: RegExpExecArray | null = value ? TIME.exec(value) : null;
@@ -56,12 +56,20 @@ export function youtubeVideos(links: readonly string[], limit: number = MAX_YOUT
 
 /** The privacy-enhanced player address of a video. */
 export function youtubeEmbedUrl(video: YoutubeVideo): string {
-  return `https://www.youtube-nocookie.com/embed/${video.id}${video.start > 0 ? `?start=${video.start}` : ""}`;
+  const start: string = video.start > 0 ? `?start=${video.start}` : "";
+  return `https://www.youtube-nocookie.com/embed/${video.id}${start}`;
+}
+
+/** The address without the sentence punctuation right after it. */
+function withoutTrailingPunctuation(link: string): string {
+  let end: number = link.length;
+  while (end > 0 && TRAILING_PUNCTUATION.has(link[end - 1])) end -= 1;
+  return link.slice(0, end);
 }
 
 /** The addresses in plain text, such as the description of a topic. */
 export function textLinks(text: string): string[] {
-  return (text.match(TEXT_LINK) ?? []).map((link: string): string => link.replace(TRAILING_PUNCTUATION, ""));
+  return (text.match(TEXT_LINK) ?? []).map(withoutTrailingPunctuation);
 }
 
 function inlineLinks(nodes: readonly MarkdownInline[]): string[] {
