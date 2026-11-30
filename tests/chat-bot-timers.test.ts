@@ -159,20 +159,47 @@ describe("the timers", (): void => {
     expect(posts()).toHaveLength(1);
   });
 
-  it("keeps the time of the last post when the object starts again, and counts messages again", async (): Promise<void> => {
+  it("keeps the time of the last post when the object starts again, and counts messages from the start", async (): Promise<void> => {
     await timer(["kick"]);
     await dueTimer();
     await deliver(viewers(TIMER_MESSAGES_MIN));
     expect(posts()).toHaveLength(1);
     h.ingest.restart(page);
+    // Four minutes after the last post: the interval did not pass. The messages count from the start of the object.
     vi.advanceTimersByTime(4 * MINUTE);
-    await deliver(viewers(TIMER_MESSAGES_MIN));
-    expect(posts()).toHaveLength(1);
-    // Five minutes after the last post: the count of messages started again at 0 after the restart.
-    vi.advanceTimersByTime(MINUTE);
     await deliver(viewers(TIMER_MESSAGES_MIN - 1));
     expect(posts()).toHaveLength(1);
+    vi.advanceTimersByTime(MINUTE);
     await deliver(viewers(1, "kick", "late"));
+    expect(posts()).toHaveLength(2);
+  });
+
+  it("counts the first messages after the object starts again", async (): Promise<void> => {
+    await timer(["kick"]);
+    await dueTimer();
+    await deliver(viewers(TIMER_MESSAGES_MIN));
+    expect(posts()).toHaveLength(1);
+    vi.advanceTimersByTime(5 * MINUTE);
+    h.ingest.restart(page);
+    // The timer is due. The first batch after the start has the 10 messages, so the timer posts.
+    await deliver(viewers(TIMER_MESSAGES_MIN));
+    expect(posts()).toHaveLength(2);
+  });
+
+  it("waits one full interval after the owner turns a timer off and on again", async (): Promise<void> => {
+    await timer(["kick"]);
+    await dueTimer();
+    await deliver(viewers(TIMER_MESSAGES_MIN));
+    expect(posts()).toHaveLength(1);
+    vi.advanceTimersByTime(5 * MINUTE);
+    // Off and on again, with no message and no alarm between: the old mark must not count.
+    expect((await saveSettings({ timers: { t1: { enabled: false } } })).status).toBe(200);
+    expect((await saveSettings({ timers: { t1: { enabled: true } } })).status).toBe(200);
+    await state().drain();
+    await deliver(viewers(TIMER_MESSAGES_MIN));
+    expect(posts()).toHaveLength(1);
+    vi.advanceTimersByTime(5 * MINUTE);
+    await deliver(viewers(TIMER_MESSAGES_MIN));
     expect(posts()).toHaveLength(2);
   });
 

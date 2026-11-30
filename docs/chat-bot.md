@@ -49,6 +49,7 @@ The owner can add 5 timers. Each one has a message, an interval of 5 to 240 minu
 A timer posts its message on each platform where posting is on. These rules apply:
 
 - A new timer waits one interval first. A timer that the owner switches on again also waits one interval.
+  The server stores when each timer started (`startedAt`). A post from before that time does not count, also when the owner switches the timer off and on again before the next message.
 - After each post, the timer waits its interval again on that platform.
 - The timer posts only after 10 chat messages from viewers on that platform since its last post there. In a quiet chat, the timer waits.
 - The messages of the streamer do not count. The posts of the chatbot are messages of the streamer, so they do not count.
@@ -57,7 +58,7 @@ A timer posts its message on each platform where posting is on. These rules appl
 The alarm of the `ChannelIngest` object starts a timer that is due. A timer that waits for messages starts with the next message.
 The object stores the time of the last post of each timer on each platform (`chatBotTimers`).
 Thus an eviction of the object never makes a timer post too early.
-After an eviction, the count of messages starts again at 0.
+After an eviction, the messages count from the start of the object. Each message after the start counts, also the first ones.
 
 ## Limits
 
@@ -93,12 +94,12 @@ A result that breaks a rule changes nothing and gives 400. Examples are a 21st c
 
 The table keeps up to 16,000 characters of settings (`SETTINGS_TEXT_MAX`).
 Migration 0055 makes the table again for this limit, because SQLite cannot change a CHECK.
-The longest settings take about 12,800 characters:
+The longest settings take about 13,000 characters:
 
 | Part | Characters |
 | --- | ---: |
 | 20 custom commands: 16 for the id, 32 for the name, 400 for a reply of 200 escaped characters, and 60 for the keys | 10,160 |
-| 5 timers: 16 for the id, 400 for the message, and 52 for the keys | 2,340 |
+| 5 timers: 16 for the id, 400 for the message, 52 for the keys, and 29 for `startedAt` | 2,485 |
 | Platforms, built-in commands, and the YouTube switch | 300 |
 
 A test builds these settings and checks the limit.

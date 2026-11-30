@@ -145,7 +145,7 @@ describe("custom commands and timers in the settings", (): void => {
     expect(chatBotSettingsSchema.safeParse({ timers: timers(TIMER_MAX + 1) }).success).toBe(false);
     const parsed = chatBotSettingsSchema.parse({ custom: customs(1), timers: timers(1) });
     expect(parsed.custom.c0).toEqual({ name: "cmd0", reply: "Hi there", enabled: true, cooldownSec: 30 });
-    expect(parsed.timers.t0).toEqual({ message: "Follow us", intervalMin: 15, enabled: true });
+    expect(parsed.timers.t0).toEqual({ message: "Follow us", intervalMin: 15, enabled: true, startedAt: 0 });
     expect(parsed.timersOnYoutube).toBe(false);
   });
 
@@ -238,7 +238,7 @@ describe("custom commands and timers in the settings", (): void => {
       timers: Object.fromEntries(
         Array.from({ length: TIMER_MAX }, (_, index: number) => [
           `t${String(index).padStart(15, "0")}`,
-          { message: quotes, intervalMin: TIMER_INTERVAL_MAX, enabled: false },
+          { message: quotes, intervalMin: TIMER_INTERVAL_MAX, enabled: false, startedAt: Number.MAX_SAFE_INTEGER },
         ]),
       ),
       timersOnYoutube: true,

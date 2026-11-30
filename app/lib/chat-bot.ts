@@ -125,6 +125,11 @@ const timerSchema = z
     message: chatTextSchema,
     intervalMin: z.number().int().min(TIMER_INTERVAL_MIN).max(TIMER_INTERVAL_MAX).default(TIMER_INTERVAL_DEFAULT),
     enabled: z.boolean().default(true),
+    /**
+     * When the timer was made or last turned on, in server time. Only the server sets it: a patch cannot. A mark of a
+     * post from before it does not count, so a timer that the owner turns off and on waits one full interval.
+     */
+    startedAt: z.number().int().nonnegative().default(0),
   })
   .strict();
 export type ChatBotTimer = z.infer<typeof timerSchema>;

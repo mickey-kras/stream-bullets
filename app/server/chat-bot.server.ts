@@ -70,9 +70,10 @@ export async function patchChatBotSettings(env: AppEnv, viewerId: string, value:
     const current: ChatBotSettings = (row && storedSettings(row.settings)) ?? DEFAULT_CHAT_BOT;
     const merged = chatBotSettingsSchema.safeParse(mergePatch(current, parsed.data));
     if (!merged.success) throw new HttpError(400, merged.error.issues[0]?.message ?? "Invalid chatbot settings.");
+    const now: number = Date.now();
+    stampTimerStarts(current, merged.data, now);
     const text: string = JSON.stringify(merged.data);
     if (text.length > SETTINGS_TEXT_MAX) throw new HttpError(400, "The chatbot settings are too long.");
-    const now: number = Date.now();
     const write = row
       ? env.DB.prepare(
           "UPDATE chat_bot_settings SET settings=?2, updated_at=?3 WHERE streamer_id=?1 AND settings=?4",
@@ -86,6 +87,17 @@ export async function patchChatBotSettings(env: AppEnv, viewerId: string, value:
     }
   }
   throw new HttpError(409, "The chatbot settings changed at the same time. Try again.");
+}
+
+/**
+ * Sets when each timer started: now for a new timer and for a timer that the owner turned on, else the time before.
+ * The ingest object counts no post from before it, so a timer that starts waits one full interval.
+ */
+function stampTimerStarts(before: ChatBotSettings, after: ChatBotSettings, now: number): void {
+  for (const [id, timer] of Object.entries(after.timers)) {
+    const old: ChatBotSettings["timers"][string] | undefined = before.timers[id];
+    timer.startedAt = !old || (!old.enabled && timer.enabled) ? now : old.startedAt;
+  }
 }
 
 /** Asks the ingest object of the page to read the settings again. A failure leaves its copy for at most a minute. */

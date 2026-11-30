@@ -366,15 +366,15 @@ export class ChatBotHost {
     return this.running;
   }
 
-  /** The marks of the timers. After a start, the count of messages of each mark is the count now (0). */
+  /** The marks of the timers. After a start, each mark counts the messages from the start. */
   private async readMarks(): Promise<Map<string, TimerMark>> {
     if (this.marks) return this.marks;
     const wipes: number = this.wipes;
     const stored: Record<string, number> = (await this.deps.storage.get<Record<string, number>>(TIMER_MARKS_KEY)) ?? {};
     const marks = new Map<string, TimerMark>();
     for (const [key, at] of Object.entries(stored)) {
-      const platform = key.slice(key.lastIndexOf(":") + 1) as ActivityPlatform;
-      marks.set(key, { at, heard: this.heard.get(platform) ?? 0 });
+      // The messages before the start are unknown: each message since the start counts, also the first ones.
+      marks.set(key, { at, heard: 0 });
     }
     // A wipe during the read deleted the storage: its marks are not kept.
     if (wipes !== this.wipes) return marks;
@@ -404,7 +404,9 @@ export class ChatBotHost {
         const key = `${id}:${platform}`;
         seen.add(key);
         const heard: number = this.heard.get(platform) ?? 0;
-        const mark: TimerMark | undefined = marks.get(key);
+        const stored: TimerMark | undefined = marks.get(key);
+        // A mark from before the timer started (the owner turned it off and on again) does not count.
+        const mark: TimerMark | undefined = stored && stored.at >= timer.startedAt ? stored : undefined;
         if (!mark) {
           marks.set(key, { at: now, heard });
           changed = true;
