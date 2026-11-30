@@ -3,7 +3,7 @@ import { close, expect, newPage, test } from "./coverage";
 import { accounts, runSql, signedIn } from "./fixtures";
 import { clientIp } from "./client-ips";
 
-test("the page owner marks a comment as answered during a stream, and every reader sees the link", async ({
+test("the page owner starts and ends a reply during a stream, and every reader sees the link", async ({
   browser,
 }) => {
   const users = await accounts();
@@ -22,12 +22,20 @@ test("the page owner marks a comment as answered during a stream, and every read
     const ownerPage = await newPage(owner);
     await ownerPage.goto(`/@test_host?view=topics&entry=${entryId}`);
     const comment = ownerPage.locator(`#cm-${commentId}`);
-    await comment.getByRole("button", { name: "Mark as answered" }).click();
+    await comment.getByRole("button", { name: "Start replying" }).click();
+    // The exact time of the start: 30 minutes into the stream.
+    await expect(comment.getByRole("link", { name: /^Replying on stream now: Answer stream/ })).toHaveAttribute(
+      "href",
+      /^https:\/\/www\.youtube\.com\/watch\?v=answer1&t=18\d\ds$/,
+    );
+    await comment.getByRole("button", { name: "End replying" }).click();
     const link = comment.getByRole("link", { name: /^Answered on stream: Answer stream/ });
-    await expect(link).toHaveAttribute("href", /^https:\/\/www\.youtube\.com\/watch\?v=answer1&t=1[45]\d\ds$/);
-    await comment.getByLabel("Time code in seconds").fill("90");
+    await expect(link).toHaveAttribute("href", /^https:\/\/www\.youtube\.com\/watch\?v=answer1&t=18\d\ds$/);
+    await comment.getByLabel("Start time code in seconds").fill("90");
+    await comment.getByLabel("End time code in seconds").fill("150");
     await comment.getByRole("button", { name: "Save", exact: true }).click();
     await expect(link).toHaveAttribute("href", "https://www.youtube.com/watch?v=answer1&t=90s");
+    await expect(comment.locator("[data-answer-range]")).toHaveText("0:01:30–0:02:30");
 
     // The author of the comment sees the mark and no control.
     const page = await newPage(viewer);
@@ -37,11 +45,12 @@ test("the page owner marks a comment as answered during a stream, and every read
       "href",
       "https://www.youtube.com/watch?v=answer1&t=90s",
     );
-    await expect(seen.getByRole("button", { name: "Mark as answered" })).toHaveCount(0);
+    await expect(seen.locator("[data-answer-range]")).toHaveText("0:01:30–0:02:30");
+    await expect(seen.getByRole("button", { name: "Start replying" })).toHaveCount(0);
     await expect(seen.getByRole("button", { name: "Remove the answered mark" })).toHaveCount(0);
 
     // A new time code reaches an open discussion with a refresh, without a page reload.
-    await comment.getByLabel("Time code in seconds").fill("120");
+    await comment.getByLabel("Start time code in seconds").fill("120");
     await comment.getByRole("button", { name: "Save", exact: true }).click();
     await expect(link).toHaveAttribute("href", "https://www.youtube.com/watch?v=answer1&t=120s");
     await page.getByRole("button", { name: "Refresh comments" }).click();
@@ -51,30 +60,11 @@ test("the page owner marks a comment as answered during a stream, and every read
     );
 
     await comment.getByRole("button", { name: "Remove the answered mark" }).click();
-    await expect(comment.getByRole("button", { name: "Mark as answered" })).toBeVisible();
+    await expect(comment.getByRole("button", { name: "Start replying" })).toBeVisible();
     await page.reload();
     await expect(page.locator(`#cm-${commentId}`).getByText(/Answered/)).toHaveCount(0);
   } finally {
     await close(owner);
     await close(viewer);
-  }
-});
-
-test("the page owner sets the lead of the time code in the page dialog", async ({ browser }) => {
-  const owner = await signedIn(browser, "owner", clientIp("comment-answer", 20));
-  try {
-    const page = await newPage(owner);
-    await page.goto("/@test_host?dialog=page");
-    const dialog = page.getByRole("dialog", { name: "Edit your page" });
-    const lead = dialog.getByLabel("Answered comments: time code before the mark, in minutes");
-    await expect(lead).toHaveValue("5");
-    await lead.fill("10");
-    await dialog.getByRole("button", { name: "Save page" }).click();
-    await expect(dialog).toBeHidden();
-    expect(await (await owner.request.get("/api/streamer/answer-lead")).json()).toEqual({ leadMinutes: 10 });
-  } finally {
-    // Other specs expect the default lead.
-    await owner.request.put("/api/streamer/answer-lead", { data: { leadMinutes: 5 } });
-    await close(owner);
   }
 });

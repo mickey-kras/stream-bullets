@@ -9,6 +9,7 @@ import { requestViewer } from "../lib/shell.server";
 import { signInProvider } from "../server/api/account";
 import { configuredProviders } from "../server/auth.server";
 import { listConnections } from "../server/channels.server";
+import { readChatBotSettings } from "../server/chat-bot.server";
 import { getOverlaySnapshot, getOwnStreamer } from "../server/data.server";
 import { hasDockKey } from "../server/dock-key.server";
 import { overlayKeyOutputs } from "../server/overlay-key.server";
@@ -86,6 +87,7 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
     hasDockKey: await hasDockKey(app.env, streamer.id),
     layouts: await getLayouts(app.env, streamer.id),
     channels: await listConnections(app.env, streamer.id),
+    chatBot: await readChatBotSettings(app.env.DB, streamer.id),
     providers: configuredProviders(app.env),
     signInProvider: await signInProvider(app.env, viewer.id),
     state,
@@ -188,6 +190,7 @@ export default function ToolsPage(): ReactNode {
               providers={loaded.providers}
               signInProvider={loaded.signInProvider}
               result={resultMessage(search.get("channel"), search.get("result"))}
+              chatBot={loaded.chatBot}
             />
           )}
           {view === "reports" && <ReportsSection />}

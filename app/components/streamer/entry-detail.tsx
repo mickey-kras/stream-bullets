@@ -10,6 +10,8 @@ import { IdeaCategoryTag, IdeaOutcome, IdeaStatus } from "../ideas/ideas";
 import { ReportButton } from "../report";
 import { TopicIcon, topicCategoryLabel } from "../topic-icon";
 import { Icon } from "../ui/icon";
+import { YoutubeEmbeds } from "../youtube-embeds";
+import { textLinks } from "../../lib/youtube";
 import { VoteButtons } from "./vote-buttons";
 
 // Authors may delete ideas only under review. Owners/admins may delete; others report or see Reported.
@@ -109,10 +111,21 @@ export function EntryDetail({
               <TopicIcon category={entry.category} />
               {topicCategoryLabel(entry.category)}
             </span>
-            <Link className="text-link" to={`?view=topics&entry=${entry.id}`}>
-              <Icon name="link" size={16} />
-              {t("entry.topicLink")}
-            </Link>
+            <div className="detail-top-end">
+              <Link className="text-link" to={`?view=topics&entry=${entry.id}`}>
+                <Icon name="link" size={16} />
+                {t("entry.topicLink")}
+              </Link>
+              <EntryActions
+                entry={entry}
+                viewer={viewer}
+                owner={owner}
+                moderator={moderator}
+                writable={writable}
+                pending={pending}
+                onDelete={onDelete}
+              />
+            </div>
           </>
         )}
       </div>
@@ -126,6 +139,7 @@ export function EntryDetail({
         </span>
       </div>
       <p className="description">{entry.body}</p>
+      <YoutubeEmbeds links={textLinks(entry.body)} />
       <EntryTranslationControl entry={entry} />
       <IdeaOutcome entry={entry} />
       <div className="detail-actions">
@@ -133,15 +147,17 @@ export function EntryDetail({
           <Icon name="comment" size={18} />
           {t("discussion.open")}
         </button>
-        <EntryActions
-          entry={entry}
-          viewer={viewer}
-          owner={owner}
-          moderator={moderator}
-          writable={writable}
-          pending={pending}
-          onDelete={onDelete}
-        />
+        {idea && (
+          <EntryActions
+            entry={entry}
+            viewer={viewer}
+            owner={owner}
+            moderator={moderator}
+            writable={writable}
+            pending={pending}
+            onDelete={onDelete}
+          />
+        )}
       </div>
       <div className="votes">
         <VoteButtons

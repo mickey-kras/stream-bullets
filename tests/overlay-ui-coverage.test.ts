@@ -145,7 +145,8 @@ const LINK_SAVES = { busy: false, hasDock: false, onTwitchOnly: (): void => unde
 
 /** Each icon button in `html`: its accessible name, its tooltip, the other attributes, and its content. */
 function iconButtons(html: string): { name: string; title: string; more: string; content: string }[] {
-  const pattern = /<button type="button" class="icon-button" aria-label="([^"]*)" title="([^"]*)"([^>]*)>(.*?)<\/button>/;
+  const pattern =
+    /<button type="button" class="icon-button" aria-label="([^"]*)" title="([^"]*)"([^>]*)>(.*?)<\/button>/;
   return [...html.matchAll(new RegExp(pattern, "gs"))].map((match: RegExpMatchArray) => ({
     name: match[1],
     title: match[2],
@@ -918,7 +919,9 @@ describe("settings of the selected layer", () => {
 
   it("starts and stops a bridge round, and says how it goes", () => {
     const idle: string = settings("characters", { characters: playground({ enabled: true }) });
-    expect(idle).toMatch(/<button type="button" aria-disabled="false" data-characters-round="true">Start bridge round</);
+    expect(idle).toMatch(
+      /<button type="button" aria-disabled="false" data-characters-round="true">Start bridge round</,
+    );
     expect(idle).not.toContain("data-characters-round-state");
     const running: string = settings("characters", {
       characters: playground({ enabled: true, round: { laid: 4, need: 13, seconds: 31, result: null } }),
@@ -1168,7 +1171,7 @@ describe("layer palette and layout grid", () => {
     expect(texts[1]).toContain("to remove it.");
     expect(texts[2]).toMatch(/^Keyboard: arrow keys move the cursor, .* Escape cancels\.$/);
     expect(texts[3]).toBe(
-      "A cell is 60 × 60 pixels. <span data-comp-frame-size=\"true\">Set the OBS browser source to 1920 × 1080 for " +
+      'A cell is 60 × 60 pixels. <span data-comp-frame-size="true">Set the OBS browser source to 1920 × 1080 for ' +
         "this orientation.</span>",
     );
     expect(help("vertical")).toContain("Set the OBS browser source to 1080 × 1920 for this orientation.");
@@ -1579,20 +1582,26 @@ describe("the channel cards", (): void => {
     updatedAt: 1,
   };
   const offered: ChannelView[] = [
-    { platform: "twitch", available: true, connection: null, support: false },
-    { platform: "youtube", available: true, connection: null, support: false },
-    { platform: "kick", available: true, connection: null, support: false },
+    { platform: "twitch", available: true, connection: null, support: false, posting: "off" },
+    { platform: "youtube", available: true, connection: null, support: false, posting: "off" },
+    { platform: "kick", available: true, connection: null, support: false, posting: "off" },
   ];
   /** A connected channel that reads support events, as after a connect of today. */
   function connected(platform: ChannelView["platform"], more: Partial<Connection> = {}): ChannelView {
-    return { platform, available: true, connection: { ...active, ...more }, support: true };
+    return { platform, available: true, connection: { ...active, ...more }, support: true, posting: "off" };
   }
   function section(channels: ChannelView[], stale: boolean = false): string {
     const Stub = createRoutesStub([
       {
         path: "/tools",
         Component: () =>
-          createElement(ChannelsStep, { channels, stale, providers: ["google"], signInProvider: "google", result: null }),
+          createElement(ChannelsStep, {
+            channels,
+            stale,
+            providers: ["google"],
+            signInProvider: "google",
+            result: null,
+          }),
       },
     ]);
     return renderToStaticMarkup(createElement(Stub, { initialEntries: ["/tools"] }));
@@ -1704,7 +1713,16 @@ describe("the channel cards", (): void => {
       [youtube, "YouTube"],
       [kick, "Kick"],
     ]) {
-      expect(parts(card)).toEqual(["ch-head", "ch-pill", "ch-logo", "ch-who", "ch-state", "ch-account", "ch-actions", "ch-more"]);
+      expect(parts(card)).toEqual([
+        "ch-head",
+        "ch-pill",
+        "ch-logo",
+        "ch-who",
+        "ch-state",
+        "ch-account",
+        "ch-actions",
+        "ch-more",
+      ]);
       // Line 1: the platform at the left. At the right, the status icon and then the account name.
       expect(card).toMatch(
         new RegExp(
@@ -1799,7 +1817,16 @@ describe("the channel cards", (): void => {
       words: "Kick does not send the events for alerts and goals. Reconnect Kick to try again.",
     });
     // The card keeps its three lines: the state is the icon, and Reconnect is the fix.
-    expect(parts(twitch)).toEqual(["ch-head", "ch-pill", "ch-logo", "ch-who", "ch-state", "ch-account", "ch-actions", "ch-more"]);
+    expect(parts(twitch)).toEqual([
+      "ch-head",
+      "ch-pill",
+      "ch-logo",
+      "ch-who",
+      "ch-state",
+      "ch-account",
+      "ch-actions",
+      "ch-more",
+    ]);
     expect(twitch).toContain('aria-label="Reconnect Twitch"');
     expect(twitch).not.toContain('role="alert"');
     // No switch for support events on any card.
@@ -1810,8 +1837,8 @@ describe("the channel cards", (): void => {
 
   it("give a platform that the site does not offer no Connect button, no status and no notes", (): void => {
     const [none, old] = cards([
-      { platform: "twitch", available: false, connection: null, support: false },
-      { platform: "kick", available: false, connection: { ...active, status: "error" }, support: true },
+      { platform: "twitch", available: false, connection: null, support: false, posting: "off" },
+      { platform: "kick", available: false, connection: { ...active, status: "error" }, support: true, posting: "off" },
     ]);
     for (const card of [none, old]) {
       expect(card).toContain('<p class="muted">This platform is not set up on this site yet.</p>');

@@ -18,14 +18,14 @@ import { banKey, eventForBroadcast, snapshotEvents, snapshotMessage, withoutSupp
 import { ReauthRequired, refreshTokens, revokeToken, unsubscribe } from "./channel-providers.server";
 import { ChannelSubscriptions } from "./channel-ingest-subscriptions";
 import { YoutubePoller } from "./channel-ingest-youtube";
-import { channelsOff, loadTokens, replaceTokens, type StoredTokens } from "./channel-tokens.server";
-import { HttpError } from "./http.server";
+import { channelsOff, loadTokens, replaceTokens, type StoredTokens, TokensUnreadable } from "./channel-tokens.server";
 import { sampleChatAt, sampleSupportAt } from "../lib/chat-feed";
 import { validateTestEnvironment } from "./test-environment-config";
 import { EVENTS, ID_SQL, SUPPORT, nextExpiry, type IdTable } from "./channel-ingest-sql";
 import { type PlaygroundHost, playgroundOf } from "./playground-host";
 import { type AlertHost, alertsOf, earliestAt } from "./alert-host";
 import { type SessionHost, sessionsOf } from "./session-host";
+import { ChatBotHost } from "./chat-bot-host";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
 import { pageSuspended, readConnection, type Connection } from "./channel-ingest-state";
@@ -75,6 +75,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/test-chat": "POST",
   "/upcoming": "POST",
   "/session-forget": "POST",
+  "/chat-bot-config": "POST",
 };
 
 function reply(message: string, status: number): Response {
@@ -107,6 +108,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   private readonly alerts: AlertHost;
   /** The stream session recorder (docs/stream-reports.md). */
   private readonly sessions: SessionHost;
+  /** The chatbot (docs/chat-bot.md). */
+  private readonly chatBot: ChatBotHost;
 
   constructor(ctx: DurableObjectState, env: AppEnv) {
     super(ctx, env);
@@ -116,7 +119,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       env,
       storage: ctx.storage,
       streamerId: () => this.streamerId,
-      listening: () => ctx.getWebSockets("activity").length > 0,
+      listening: () => this.openSockets().length > 0,
       connection: this.connection.bind(this),
       forget: this.forgetConnections.bind(this),
       setStatus: this.setStatus.bind(this),
@@ -129,7 +132,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       env,
       storage: ctx.storage,
       streamerId: () => this.streamerId,
-      listening: () => ctx.getWebSockets("activity").length > 0,
+      listening: () => this.openSockets().length > 0,
       connection: this.connection.bind(this),
       setStatus: this.setStatus.bind(this),
       freshTokens: this.freshTokens.bind(this),
@@ -138,6 +141,15 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       touch: this.touch.bind(this),
       alertsReady: (since: number) => this.alerts.ready(since),
       ingest: (events: readonly IngestEvent[], now: number): void => this.ingest(this.admitEvents(events, now), now),
+    });
+    this.chatBot = new ChatBotHost({
+      env,
+      streamerId: () => this.streamerId,
+      connection: this.connection.bind(this),
+      freshTokens: this.freshTokens.bind(this),
+      setStatus: this.setStatus.bind(this),
+      liveChatId: () => this.youtube.liveChatId(),
+      waitUntil: (work: Promise<unknown>): void => ctx.waitUntil(work),
     });
     this.sessions = sessionsOf(
       ctx,
@@ -185,8 +197,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       await this.ctx.storage.put("streamerId", streamerId);
     }
     // These requests change a connection or the page: read them from D1 again afterwards.
-    if (/^\/(connect|disconnect|status|page-status|close|refresh|reconcile)$/.test(url.pathname))
+    if (/^\/(connect|disconnect|status|page-status|close|refresh|reconcile|chat-bot-config)$/.test(url.pathname))
       this.forgetConnections();
+    if (url.pathname === "/chat-bot-config") return new Response(null, { status: 204 });
     // Ingestion is off: consumers get `unavailable` and reconnect once it is on again.
     if (channelsOff(this.env)) this.closeSockets("Channels off");
     if (url.pathname === "/subscribe") return this.subscribe(request);
@@ -249,8 +262,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (suspended || this.suspensions !== before) return reply("Stream not found", 404);
     // A key change that arrived while this check waited revoked the key this request carries.
     if (output && this.overlayKeys !== keysBefore) return reply("Forbidden", 403);
-    if (this.ctx.getWebSockets("activity").length >= MAX_SOCKETS) return reply("Too many connections", 429);
-    const first = this.ctx.getWebSockets("activity").length === 0;
+    if (this.openSockets().length >= MAX_SOCKETS) return reply("Too many connections", 429);
+    const first = this.openSockets().length === 0;
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const tags = output ? ["activity", ...keyTags(output)] : ["activity", "owner"];
@@ -310,6 +323,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     this.createTables();
     this.alerts.wipe();
     this.sessions.wipe();
+    this.chatBot.wipe();
     return new Response(null, { status: 204 });
   }
 
@@ -317,7 +331,14 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     this.generations.set(platform, (this.generations.get(platform) ?? 0) + 1);
   }
 
-  private closeSockets(reason: string, sockets: WebSocket[] = this.ctx.getWebSockets("activity")): void {
+  /** The activity sockets still open. The runtime also lists a socket that is closing (in webSocketClose). */
+  private openSockets(): WebSocket[] {
+    return this.ctx
+      .getWebSockets("activity")
+      .filter((socket: WebSocket): boolean => socket.readyState === WebSocket.OPEN);
+  }
+
+  private closeSockets(reason: string, sockets: WebSocket[] = this.openSockets()): void {
     for (const socket of sockets) {
       this.send(socket, JSON.stringify({ type: "unavailable" }));
       socket.close(1001, reason);
@@ -331,7 +352,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (!output) return reply("Invalid output", 400);
     this.overlayKeys += 1;
     const mine = (socket: WebSocket): boolean => keyRevokes(this.ctx.getTags(socket), output);
-    this.closeSockets("Overlay key revoked", this.ctx.getWebSockets("activity").filter(mine));
+    this.closeSockets("Overlay key revoked", this.openSockets().filter(mine));
     return new Response(null, { status: 204 });
   }
 
@@ -360,10 +381,11 @@ export class ChannelIngest extends DurableObject<AppEnv> {
 
   private broadcast(event: ActivityEvent): void {
     const message = JSON.stringify({ type: "event", event });
-    for (const socket of this.ctx.getWebSockets("activity")) this.send(socket, message);
+    for (const socket of this.openSockets()) this.send(socket, message);
     this.playground.receive(event);
     this.alerts.receive(event);
     this.sessions.receive(event, Date.now());
+    this.chatBot.receive(event);
   }
 
   // Ingestion -----------------------------------------------------------------------------------------------------
@@ -554,6 +576,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     this.subscriptions.forget();
     this.connections.clear();
     this.connectionEpoch += 1;
+    // A connect writes new scopes, and a disconnect removes them: the chatbot reads them again.
+    this.chatBot.configChanged();
   }
 
   /**
@@ -626,13 +650,16 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     return refresh;
   }
 
-  /** Stored tokens. A row that does not decrypt (a removed key, a damaged value) needs a new authorization. */
+  /**
+   * Stored tokens. A row that does not decrypt (a removed key, a damaged value) needs a new authorization. Any other
+   * failure (a D1 fault) passes through: it must never mark a working authorization as revoked.
+   */
   private async storedTokens(platform: ActivityPlatform, connection: Connection): Promise<StoredTokens | null> {
     try {
       return await loadTokens(this.env, connection.id, platform);
     } catch (error: unknown) {
-      if (error instanceof HttpError) throw error;
-      throw new ReauthRequired();
+      if (error instanceof TokensUnreadable) throw new ReauthRequired();
+      throw error;
     }
   }
 
