@@ -40,6 +40,7 @@ import * as controlRoute from "../app/routes/tools";
 import * as legacyControlRoute from "../app/routes/overlay-control";
 import * as directoryRoute from "../app/routes/streamers";
 import * as signInRoute from "../app/routes/sign-in";
+import * as consentRoute from "../app/routes/assistant-consent";
 import * as aiRoute from "../app/routes/ai";
 import * as commandsRoute from "../app/routes/commands";
 import * as rootRoute from "../app/root";
@@ -905,6 +906,18 @@ describe("directory, sign-in and root server boundaries", (): void => {
       error: expected,
       next: "/@zed?view=polls",
     });
+  });
+
+  it("hides the assistant consent page unless the deployment turned assistants on", async (): Promise<void> => {
+    const query = "?client_id=https%3A%2F%2Fclaude.ai%2Foauth%2Fmcp-oauth-client-metadata&sig=signed";
+    await expect(consentRoute.loader(args(`/assistants/consent${query}`))).rejects.toMatchObject({ status: 404 });
+    const on: LoaderFunctionArgs = args(`/assistants/consent${query}`);
+    on.context.get(appContext).env.ASSISTANTS = "on";
+    // Signed out: /sign-in gets the signed authorization request, which the OAuth client plugin sends with the
+    // sign-in, so Better Auth resumes the authorization after it.
+    const redirect: unknown = await consentRoute.loader(on).catch((error: unknown) => error);
+    expect(redirect).toBeInstanceOf(Response);
+    expect((redirect as Response).headers.get("Location")).toBe(`/sign-in${query}`);
   });
 
   it.each(["", "https://other.test", "//other.test/path", "/\\other.test", "/path\nother"])(

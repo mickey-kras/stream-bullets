@@ -4,7 +4,7 @@ import { createRequestHandler, RouterContextProvider } from "react-router";
 import { appContext, type AppContext, type AppEnv } from "../app/env";
 import { isStreamerListed } from "../app/server/access.server";
 import { createAuth, getViewer } from "../app/server/auth.server";
-import { mcpResponse } from "../app/server/mcp.server";
+import { assistantsOn, mcpResponse } from "../app/server/mcp.server";
 import { MCP_PATH, RESOURCE_METADATA_PATHS, SERVER_METADATA_PATHS } from "../app/lib/assistant";
 import { getStreamer } from "../app/server/data.server";
 import {
@@ -283,6 +283,12 @@ async function oauthMetadataResponse(request: Request, env: AppEnv, path: string
   return await createAuth(env).handler(new Request(target, { method: request.method, headers: request.headers }));
 }
 
+/** The MCP endpoint and its OAuth metadata: 404 unless the deployment turned assistants on. */
+async function assistantResponse(request: Request, env: AppEnv, path: string, origin: string): Promise<Response> {
+  if (!assistantsOn(env)) throw new HttpError(404, "Not found.");
+  return path === MCP_PATH ? await mcpResponse(request, env) : await oauthMetadataResponse(request, env, path, origin);
+}
+
 async function routeResponse(
   request: Request,
   path: string,
@@ -296,10 +302,8 @@ async function routeResponse(
   const calendar = /^\/@([a-z0-9_]{3,30})\/schedule\.ics$/.exec(path);
   if (path === "/__test") {
     return await testEnvironmentResponse(request, env);
-  } else if (path === MCP_PATH) {
-    return await mcpResponse(request, env);
-  } else if (RESOURCE_METADATA_PATHS.includes(path) || SERVER_METADATA_PATHS.includes(path)) {
-    return await oauthMetadataResponse(request, env, path, origin);
+  } else if (path === MCP_PATH || RESOURCE_METADATA_PATHS.includes(path) || SERVER_METADATA_PATHS.includes(path)) {
+    return await assistantResponse(request, env, path, origin);
   } else if (path === "/hooks/kick" && channelsOff(env)) {
     // Ingestion is off: acknowledge and drop, so Kick does not retry. Twitch still reports revocations.
     return new Response(null, { status: 204 });

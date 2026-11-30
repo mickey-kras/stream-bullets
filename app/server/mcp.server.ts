@@ -386,6 +386,14 @@ async function grantResponse(
   return handler.fetch(request);
 }
 
+/**
+ * Whether this deployment serves assistants: the MCP endpoint, its OAuth metadata, and the consent page. Off unless
+ * `ASSISTANTS=on`, so a deployment does not release them before the checks and the policies are ready.
+ */
+export function assistantsOn(env: AppEnv): boolean {
+  return env.ASSISTANTS === "on";
+}
+
 export async function mcpResponse(request: Request, env: AppEnv): Promise<Response> {
   // The 2026-07-28 revision has no sessions: no GET stream and no DELETE.
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });

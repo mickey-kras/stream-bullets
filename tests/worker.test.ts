@@ -120,6 +120,7 @@ beforeAll(async (): Promise<void> => {
     },
     APP_ORIGIN: origin,
     BETTER_AUTH_SECRET: secret,
+    ASSISTANTS: "on",
   };
   await database.bucket.put("logo/owner", png);
 });
@@ -389,6 +390,16 @@ describe("Worker assistant routes", (): void => {
     expect(response.status).toBe(401);
     expect(response.headers.get("WWW-Authenticate")).toContain("resource_metadata=");
     expect(limiter.keys).toEqual([`mcp:${await sha256("local")}`]);
+    expect(router.calls).toHaveLength(0);
+  });
+
+  it("serves no assistant endpoint unless the deployment turned assistants on", async (): Promise<void> => {
+    const off: AppEnv = { ...env, ASSISTANTS: undefined };
+    const paths: string[] = ["/mcp", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"];
+    for (const path of paths) {
+      const response = await worker.fetch(new Request(`${origin}${path}`, { method: path === "/mcp" ? "POST" : "GET" }), off);
+      expect(response.status, path).toBe(404);
+    }
     expect(router.calls).toHaveLength(0);
   });
 
