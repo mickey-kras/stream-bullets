@@ -155,15 +155,22 @@ async function ownStreamer(env: AppEnv, userId: string): Promise<Streamer> {
 }
 
 const cursorSchema = z.string().max(1024).optional().describe("The nextCursor of the previous page.");
+const titleQuerySchema = z
+  .string()
+  .trim()
+  .max(100)
+  .default("")
+  .describe("Words in the title. The search does not read the text.");
 
-export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): McpServer {
-  const origin: string = getOrigin(env);
-  const server = new McpServer(SERVER_INFO, {
-    instructions:
-      "StreamBullets tools read the topics, comments, polls, Ideas suggestions and overlay of the streamer who " +
-      `connected this assistant. They work only during this conversation and do not watch a stream. ${VIEWER_TEXT_NOTICE}`,
-  });
+interface ToolContext {
+  env: AppEnv;
+  grant: Grant;
+  origin: string;
+  now: number;
+}
 
+// Topics, polls and comments of the page of the streamer.
+function registerPageTools(server: McpServer, { env, grant, origin, now }: ToolContext): void {
   server.registerTool(
     "list_topics",
     {
@@ -171,12 +178,7 @@ export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): 
       description: "Topics on the streamer's page, 50 per page, with links to the originals.",
       inputSchema: z.object({
         sort: z.enum(["newest", "top"]).default("newest"),
-        query: z
-          .string()
-          .trim()
-          .max(100)
-          .default("")
-          .describe("Words in the title. The search does not read the text."),
+        query: titleQuerySchema,
         cursor: cursorSchema,
       }),
       annotations: { title: "List topics", ...READ_ANNOTATIONS },
@@ -256,7 +258,10 @@ export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): 
         };
       }),
   );
+}
 
+// The Ideas board and the overlay.
+function registerBoardTools(server: McpServer, { env, grant, origin }: ToolContext): void {
   server.registerTool(
     "list_suggestions",
     {
@@ -265,12 +270,7 @@ export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): 
         "Suggestions on the official StreamBullets Ideas board, 50 per page. Search the titles before suggesting " +
         "an idea so that it is not a duplicate. A match in the text alone is not found.",
       inputSchema: z.object({
-        query: z
-          .string()
-          .trim()
-          .max(100)
-          .default("")
-          .describe("Words in the title. The search does not read the text."),
+        query: titleQuerySchema,
         status: z.enum(["review", "planned", "progress", "shipped", "declined"]).optional(),
         cursor: cursorSchema,
       }),
@@ -324,7 +324,17 @@ export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): 
         };
       }),
   );
+}
 
+export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): McpServer {
+  const server = new McpServer(SERVER_INFO, {
+    instructions:
+      "StreamBullets tools read the topics, comments, polls, Ideas suggestions and overlay of the streamer who " +
+      `connected this assistant. They work only during this conversation and do not watch a stream. ${VIEWER_TEXT_NOTICE}`,
+  });
+  const context: ToolContext = { env, grant, origin: getOrigin(env), now };
+  registerPageTools(server, context);
+  registerBoardTools(server, context);
   return server;
 }
 
