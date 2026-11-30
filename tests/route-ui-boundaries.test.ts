@@ -438,9 +438,14 @@ describe("streamer route data and visibility", (): void => {
       return input;
     };
     const first = await streamerRoute.loader(production("/@zed?view=polls"));
+    vi.mocked(Date.now).mockReturnValue(now + 1000);
     const second = await streamerRoute.loader(production("/@zed?view=polls"));
     expect(data.listEntries).toHaveBeenCalledTimes(1);
-    expect(second.board).toBe(first.board);
+    expect(second.board.entries).toBe(first.board.entries);
+    // A hit gets the time of its own request, also on the board, and the first answer keeps its time.
+    expect(second.serverNow).toBe(now + 1000);
+    expect(second.board.serverNow).toBe(now + 1000);
+    expect(first.board.serverNow).toBe(now);
     // A different address or language, and a later visit, load again.
     await streamerRoute.loader(production("/@zed?view=topics"));
     await streamerRoute.loader(production("/@zed?view=polls", { "Accept-Language": "de" }));

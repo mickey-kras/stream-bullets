@@ -266,7 +266,8 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
   const key: string = `streamer|${url.pathname}${url.search}|${requestLocale(request, null)}`;
   const now: number = Date.now();
   const data = await cachedForAnonymous(key, now, () => loadPage(request, app, handle, null));
-  return { ...data, serverNow: now };
+  // The page clocks start from these times: each visitor gets the time of its own request, on a copy.
+  return { ...data, board: { ...data.board, serverNow: now }, serverNow: now };
 });
 
 function mergeLiveEntry(entry: Entry | null, snapshot: LiveSnapshot | null, revision: number): Entry | null {
