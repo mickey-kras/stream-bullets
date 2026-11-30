@@ -1,5 +1,6 @@
 import { CHANNEL_PLATFORMS } from "../../db/enums";
 import type { ActivityPlatform } from "./activity";
+import type { DirectTipTotals } from "./direct-tips";
 import {
   MAX_SESSION_PEOPLE,
   REPORT_CAPABILITIES,
@@ -45,11 +46,15 @@ export interface ReportTopic {
   times: number;
 }
 
-/** One report: the stored summary and timeline, with the polls and the topics of its time. */
+/**
+ * One report: the stored summary and timeline, with the polls and the topics of its time, and the direct tips of the
+ * tip ledger in its time. `directTips` is null when the page has no tip service and no tip in that time.
+ */
 export interface ReportDetail extends ReportListItem {
   report: SessionReport;
   polls: ReportPoll[];
   topics: ReportTopic[];
+  directTips: DirectTipTotals[] | null;
 }
 
 export interface ReportList {

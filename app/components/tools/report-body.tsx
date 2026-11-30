@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ActivityPlatform } from "../../lib/activity";
+import { feeCoverage, type DirectTipTotals, type FeeCoverage } from "../../lib/direct-tips";
 import { REPORT_PLATFORM_NAMES, type NotAvailableCell, type SupportMetric } from "../../lib/stream-report";
 import {
   audienceTiles,
@@ -12,13 +13,13 @@ import {
   type Tile,
   type TimelineEvent,
 } from "../../lib/stream-report-view";
-import { intlLocale, t, type MessageId } from "../../i18n";
+import { intlLocale, t, tn, type MessageId } from "../../i18n";
 import { Icon, type IconName } from "../ui/icon";
 import "./reports.css";
 
 /**
- * The parts of one stream report (docs/stream-reports.md): Audience, Support, Polls and Topics, and Timeline. The
- * Reports section of Streamer tools and the print page of a report (the PDF) show the same parts.
+ * The parts of one stream report (docs/stream-reports.md): Audience, Direct tips, Support, Polls and Topics, and
+ * Timeline. The Reports section of Streamer tools and the print page of a report (the PDF) show the same parts.
  */
 
 const TILE_LABELS: Readonly<Record<Tile["kind"], MessageId>> = {
@@ -58,6 +59,11 @@ const day = (at: number): string => new Intl.DateTimeFormat(intlLocale(), { date
 
 function money(currency: string, micros: number): string {
   return new Intl.NumberFormat(intlLocale(), { style: "currency", currency }).format(micros / 1_000_000);
+}
+
+/** An amount that the net takes away, such as a fee or a refund: zero shows without a minus sign. */
+function minus(currency: string, micros: number): string {
+  return money(currency, micros === 0 ? 0 : -micros);
 }
 
 export function duration(minutes: number): string {
@@ -118,6 +124,101 @@ function SupportView({ row }: Readonly<{ row: SupportRow }>): ReactNode {
   );
 }
 
+/** The name of a column above its value, where a narrow table stacks its cells. A screen reader reads the header. */
+function StackLabel({ id }: Readonly<{ id: MessageId }>): ReactNode {
+  return (
+    <span className="report-stack" aria-hidden="true">
+      {t(id)}
+    </span>
+  );
+}
+
+/** The fees of one currency: the sum, the part of the tips with a fee, or "Not reported". */
+function FeesCell({ totals }: Readonly<{ totals: DirectTipTotals }>): ReactNode {
+  const coverage: FeeCoverage = feeCoverage(totals);
+  if (coverage === "none")
+    return (
+      <td>
+        <StackLabel id="tools.reports.tips.column.fees" />
+        <span aria-hidden="true">—</span>
+        <span className="report-meta">{t("tools.reports.tips.feesNone")}</span>
+      </td>
+    );
+  return (
+    <td>
+      <StackLabel id="tools.reports.tips.column.fees" />
+      {minus(totals.currency, totals.fees)}
+      {coverage === "some" && (
+        <span className="report-meta">
+          {tn("tools.reports.tips.feesSome", totals.tips, { reported: number(totals.feesReported) })}
+        </span>
+      )}
+    </td>
+  );
+}
+
+/**
+ * The direct tips of the tip ledger: one row for each currency, apart from the support of the platforms. It has
+ * totals only. The tip service pays out the tips and handles disputes, so the part has no payout and no dispute.
+ */
+function DirectTipsView({ tips }: Readonly<{ tips: readonly DirectTipTotals[] }>): ReactNode {
+  const someFees: boolean = tips.some((totals: DirectTipTotals): boolean => feeCoverage(totals) !== "all");
+  return (
+    <section aria-labelledby="report-direct-tips" className="report-part report-panel">
+      <h2 id="report-direct-tips" className="report-h2">
+        {t("tools.reports.tips.title")}
+      </h2>
+      <span className="report-tag">{t("tools.reports.tips.source")}</span>
+      {tips.length > 0 ? (
+        <div className="report-table">
+          <table>
+            <caption className="sr-only">{t("tools.reports.tips.caption")}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t("tools.reports.tips.column.currency")}</th>
+                <th scope="col">{t("tools.reports.tips.column.tips")}</th>
+                <th scope="col">{t("tools.reports.tips.column.fees")}</th>
+                <th scope="col">{t("tools.reports.tips.column.refunds")}</th>
+                <th scope="col">{t("tools.reports.tips.column.net")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tips.map((totals: DirectTipTotals) => (
+                <tr key={totals.currency}>
+                  <th scope="row">
+                    {totals.currency}
+                    <span className="report-meta">{tn("tools.reports.tips.count", totals.tips)}</span>
+                  </th>
+                  <td>
+                    <StackLabel id="tools.reports.tips.column.tips" />
+                    {money(totals.currency, totals.gross)}
+                  </td>
+                  <FeesCell totals={totals} />
+                  <td>
+                    <StackLabel id="tools.reports.tips.column.refunds" />
+                    {minus(totals.currency, totals.refunded)}
+                    {totals.refunds > 0 && (
+                      <span className="report-meta">{tn("tools.reports.tips.refundCount", totals.refunds)}</span>
+                    )}
+                  </td>
+                  <td className="report-net">
+                    <StackLabel id="tools.reports.tips.column.net" />
+                    {money(totals.currency, totals.net)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p>{t("tools.reports.tips.empty")}</p>
+      )}
+      {someFees && <p className="report-meta">{t("tools.reports.tips.feesNote")}</p>}
+      <p className="report-meta">{t("tools.reports.tips.payout")}</p>
+    </section>
+  );
+}
+
 function eventText(event: TimelineEvent): string {
   const names = (platform: ActivityPlatform): string => REPORT_PLATFORM_NAMES[platform];
   switch (event.kind) {
@@ -168,6 +269,7 @@ export function ReportBody({ detail }: Readonly<{ detail: ReportDetail }>): Reac
         </div>
         {history !== null && <p className="report-meta">{t("tools.reports.historyStarts", { date: day(history) })}</p>}
       </section>
+      {detail.directTips !== null && <DirectTipsView tips={detail.directTips} />}
       <section aria-labelledby="report-support" className="report-part report-panel">
         <h2 id="report-support" className="report-h2">
           {t("tools.reports.support")}

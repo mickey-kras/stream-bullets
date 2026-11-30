@@ -1,5 +1,6 @@
 import { CHANNEL_PLATFORMS } from "../../db/enums";
 import type { ActivityPlatform } from "./activity";
+import { directTipsSchema, feeCoverage, type DirectTipTotals, type FeeCoverage } from "./direct-tips";
 import {
   REPORT_CAPABILITIES,
   REPORT_METRICS,
@@ -23,7 +24,8 @@ import {
 /**
  * The CSV of a stream report (docs/stream-reports.md#csv). It is in long format: one value on each row. Times are
  * UTC in ISO 8601. The file is UTF-8 with a byte order mark, so a spreadsheet reads the encoding. The fields follow
- * RFC 4180. The input has counts only: no names and no IDs of people, so the CSV can have none.
+ * RFC 4180. The input has counts and totals only: no names, no messages, and no IDs of people, so the CSV can have
+ * none.
  */
 
 export const CSV_COLUMNS = ["section", "platform", "metric", "start", "end", "value", "unit", "note"] as const;
@@ -32,6 +34,7 @@ export const CSV_SECTIONS = [
   "totals",
   "contributors",
   "support",
+  "direct_tips",
   "timeline",
   "live",
   "gaps",
@@ -81,6 +84,11 @@ export function formatMicros(micros: number): string {
   let end: number = digits.length;
   while (end > 2 && digits[end - 1] === "0") end -= 1;
   return `${whole}.${digits.slice(0, end)}`;
+}
+
+/** A money amount in micros that can be below zero: -1 500 000 is `-1.50`. */
+export function formatSignedMicros(micros: number): string {
+  return micros < 0 ? `-${formatMicros(-micros)}` : formatMicros(micros);
 }
 
 function cellRow(
@@ -178,6 +186,43 @@ function pageRows(summary: SessionSummary): CsvRow[] {
   ];
 }
 
+/**
+ * The rows of the direct tips: six rows for each currency, from the tip ledger. The unit of each row is the currency
+ * code, also on the two counts. A fee shows only where the service reported it. No row names a supporter.
+ */
+function directTipRows(summary: SessionSummary, directTips: readonly DirectTipTotals[]): CsvRow[] {
+  const reported = "As reported by the tip service.";
+  const rows: CsvRow[] = [];
+  for (const totals of directTips) {
+    const row = (metric: string, value: string, note: string): CsvRow => ({
+      section: "direct_tips",
+      platform: "page",
+      metric,
+      start: summary.startedAt,
+      end: summary.endedAt,
+      value,
+      unit: totals.currency,
+      note,
+    });
+    const coverage: FeeCoverage = feeCoverage(totals);
+    rows.push(
+      row("tip_count", String(totals.tips), reported),
+      row("tips", formatMicros(totals.gross), reported),
+      coverage === "none"
+        ? row("fees", "", "Not reported by the tip service.")
+        : row(
+            "fees",
+            formatMicros(totals.fees),
+            coverage === "all" ? reported : `Reported for ${totals.feesReported} of ${totals.tips} tips.`,
+          ),
+      row("refund_count", String(totals.refunds), `${reported} Also refunds after the stream.`),
+      row("refunds", formatMicros(totals.refunded), `${reported} Also refunds after the stream.`),
+      row("net", formatSignedMicros(totals.net), "Tips minus the reported fees and the refunds."),
+    );
+  }
+  return rows;
+}
+
 function bucketRows(
   platform: ActivityPlatform | "page",
   metric: string,
@@ -246,16 +291,17 @@ function timelineRows(timeline: SessionTimeline): CsvRow[] {
 
 /**
  * The rows of a report. Each platform that was live in the session has its rows, in the order of CHANNEL_PLATFORMS.
- * Direct tips have no row while `DIRECT_TIPS_READY` is false.
+ * The direct tips of the tip ledger follow the counts of the page, one currency after the other. Null: no tips part.
  */
-export function reportRows(report: SessionReport): CsvRow[] {
+export function reportRows(report: SessionReport, directTips: readonly DirectTipTotals[] | null): CsvRow[] {
   const { summary, timeline } = sessionReportSchema.parse(report);
+  const tips: DirectTipTotals[] = directTips === null ? [] : directTipsSchema.parse(directTips);
   const rows: CsvRow[] = [...sessionRows(summary)];
   for (const platform of CHANNEL_PLATFORMS) {
     const counts: PlatformSummary | undefined = summary.platforms[platform];
     if (counts) rows.push(...platformRows(platform, summary, counts));
   }
-  rows.push(...pageRows(summary), ...timelineRows(timeline));
+  rows.push(...pageRows(summary), ...directTipRows(summary, tips), ...timelineRows(timeline));
   return rows;
 }
 
@@ -264,9 +310,9 @@ export function csvLine(fields: readonly string[]): string {
 }
 
 /** The CSV file of a report: the byte order mark, the header, and one line for each row. */
-export function sessionCsv(report: SessionReport): string {
+export function sessionCsv(report: SessionReport, directTips: readonly DirectTipTotals[] | null): string {
   const lines: string[] = [csvLine(CSV_COLUMNS)];
-  for (const row of reportRows(report))
+  for (const row of reportRows(report, directTips))
     lines.push(
       csvLine([
         row.section,

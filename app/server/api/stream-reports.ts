@@ -47,9 +47,9 @@ export const streamReportRoutes: ApiRoute[] = [
   get(path(`stream-reports/${ID}/csv`), async (context) => {
     const streamerId = await ownPage(context);
     parsedQuery(context.request, [], z.object({}));
-    const detail = await readStreamReport(context.env, streamerId, context.match[1]);
+    const detail = await readStreamReport(context.env, streamerId, context.match[1], Date.now());
     const day: string = new Date(detail.startedAt).toISOString().slice(0, 10);
-    return new Response(sessionCsv(detail.report), {
+    return new Response(sessionCsv(detail.report, detail.directTips), {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": `attachment; filename="streambullets-stream-report-${day}.csv"`,
@@ -57,11 +57,11 @@ export const streamReportRoutes: ApiRoute[] = [
       },
     });
   }),
-  // GET /api/stream-reports/:id → {report, polls, topics, ...}: one report.
+  // GET /api/stream-reports/:id → {report, polls, topics, directTips, ...}: one report.
   get(path(`stream-reports/${ID}`), async (context) => {
     const streamerId = await ownPage(context);
     parsedQuery(context.request, [], z.object({}));
-    return json(await readStreamReport(context.env, streamerId, context.match[1]));
+    return json(await readStreamReport(context.env, streamerId, context.match[1], Date.now()));
   }),
   // DELETE /api/stream-reports/:id → {ok: true}: the owner deletes one ended report.
   write("DELETE", path(`stream-reports/${ID}`), async (context) => {

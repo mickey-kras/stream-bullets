@@ -1,0 +1,2 @@
+-- The index of the tips of a page by time, for the direct tips of a stream report (docs/stream-reports.md).
+CREATE INDEX `tip_ledger_tips_idx` ON `tip_ledger` (`streamer_id`,`occurred_at`) WHERE "tip_ledger"."kind" = 'tip';
