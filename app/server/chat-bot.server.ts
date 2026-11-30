@@ -10,7 +10,6 @@ import {
   moderationGranted,
   postGranted,
   type ChatBotSettings,
-  type ModerationState,
   type PostingState,
 } from "../lib/chat-bot";
 import { assertStreamerWritable } from "./access.server";
@@ -136,7 +135,7 @@ export function moderationState(
   platform: ActivityPlatform,
   scopes: readonly string[] | null,
   paused: boolean,
-): ModerationState {
+): PostingState {
   if (!settings.moderation[platform]) return "off";
   if (scopes === null || !moderationGranted(platform, scopes)) return "reconnect";
   return paused ? "paused" : "ready";
