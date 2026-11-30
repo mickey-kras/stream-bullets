@@ -46,7 +46,6 @@ import {
   YOUTUBE_PAGE_DAILY_BUDGET,
 } from "../app/server/channel-ingest-limits";
 import { PlaygroundHost } from "../app/server/playground-host";
-import { markWebhookAccepted } from "../app/server/channel-repair.server";
 import { loadTokens, tokenStatement } from "../app/server/channel-tokens.server";
 import { recordRejectedWebhook, resetRoutes, WebhookRejected } from "../app/server/channel-webhooks.server";
 
@@ -2268,6 +2267,14 @@ describe("ChannelIngest subscription repair", (): void => {
     await room().alarm();
   }
 
+  /** Signed deliveries that the webhook refused for channel 111, one a minute. */
+  async function signedMinutes(minutes: number): Promise<void> {
+    for (let minute = 0; minute < minutes; minute++) {
+      clock += 60_000;
+      await recordRejectedWebhook(env, "twitch", new WebhookRejected(400, "Invalid payload.", "payload", false, "111"), clock);
+    }
+  }
+
   function repairState(platform = "twitch"): Promise<{ nextAt: number; backoffMs: number } | undefined> {
     return state().storage.get<{ nextAt: number; backoffMs: number }>(`repair:${platform}`);
   }
@@ -2655,13 +2662,11 @@ describe("ChannelIngest subscription repair", (): void => {
     expect(await connectionRow("twitch")).toMatchObject({ status: "active", status_code: null });
     expect(subscriptionCalls("DELETE")).toEqual([]);
     expect(subscriptionCalls("POST")).toEqual([]);
-    // Forged deliveries name no channel: the count is the platform's.
-    expect((await env.DB.prepare("SELECT key FROM app_rate_limits WHERE key LIKE 'webhook-rejected:%'").all()).results).toEqual([
-      { key: "webhook-rejected:twitch" },
-    ]);
+    // Forged deliveries are not counted at all.
+    expect((await env.DB.prepare("SELECT key FROM app_rate_limits WHERE key LIKE 'webhook-%'").all()).results).toEqual([]);
   });
 
-  it("ignores forged deliveries for a quiet channel while the platform accepts deliveries or no consumer listens", async (): Promise<void> => {
+  it("ignores forged deliveries for a quiet channel, with or without a consumer", async (): Promise<void> => {
     await addConnection("twitch");
     provider();
     const warn = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
@@ -2672,9 +2677,8 @@ describe("ChannelIngest subscription repair", (): void => {
     expect(fake.calls).toEqual([]);
     await listen();
     await alarm();
-    // The channel is quiet, but the webhook accepts deliveries for other channels.
-    await forgedMinutes(9);
-    await markWebhookAccepted(env, "twitch", clock);
+    // The channel is quiet: forged deliveries alone never report it.
+    await forgedMinutes(20);
     await alarm();
     expect(rejectedLogs(warn)).toEqual([]);
     expect(await connectionRow("twitch")).toMatchObject({ status: "active", status_code: null });
@@ -2682,18 +2686,18 @@ describe("ChannelIngest subscription repair", (): void => {
     expect(subscriptionCalls("POST")).toEqual([]);
   });
 
-  it("reports refused webhooks once when nothing is accepted, without subscription churn, until a delivery is accepted", async (): Promise<void> => {
+  it("reports refused signed deliveries once, without subscription churn, until a delivery is accepted", async (): Promise<void> => {
     await addConnection("twitch");
     provider();
     const warn = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
     const socket = await listen();
     await alarm();
     // Two refusals are not enough.
-    await forgedMinutes(2);
+    await signedMinutes(2);
     clock += 8 * 60_000;
     await alarm();
     expect(rejectedLogs(warn)).toEqual([]);
-    await forgedMinutes(9);
+    await signedMinutes(9);
     await alarm();
     // Only the platform is logged: no id, header, body or signature.
     expect(rejectedLogs(warn)).toEqual([["channel_webhooks_all_rejected", { platform: "twitch" }]]);
@@ -2702,7 +2706,7 @@ describe("ChannelIngest subscription repair", (): void => {
       { kind: "status", platform: "twitch", status: "error", code: "webhooks_rejected" },
     ]);
     // The provider still reports healthy subscriptions: the check deletes and creates nothing, and keeps the code.
-    await forgedMinutes(9);
+    await signedMinutes(9);
     await alarm();
     expect(rejectedLogs(warn)).toHaveLength(1);
     expect(subscriptionCalls("DELETE")).toEqual([]);
@@ -2712,7 +2716,7 @@ describe("ChannelIngest subscription repair", (): void => {
     expect(await connectionRow("twitch")).toMatchObject({ status: "active", status_code: null });
     // After the cooldown, the same silence is reported again.
     clock += WATCHDOG_COOLDOWN_MS;
-    await forgedMinutes(3);
+    await signedMinutes(3);
     await alarm();
     expect(rejectedLogs(warn)).toHaveLength(2);
   });
@@ -2727,7 +2731,6 @@ describe("ChannelIngest subscription repair", (): void => {
       clock += 60_000;
       // Only a valid signature names a channel.
       await recordRejectedWebhook(env, "twitch", new WebhookRejected(400, "Invalid payload.", "payload", false, "111"), clock);
-      await markWebhookAccepted(env, "twitch", clock);
     }
     await alarm();
     expect(rejectedLogs(warn)).toHaveLength(1);

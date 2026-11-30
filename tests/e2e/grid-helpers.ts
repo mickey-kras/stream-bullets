@@ -33,6 +33,16 @@ export function verticalKeySql(): string {
 /** SQL that takes each overlay key of the feature host away. Other specs start without a key. */
 export const noKeysSql: string = `DELETE FROM overlay_keys WHERE streamer_id=${FEATURE_HOST};`;
 
+/** A key of the horizontal output for the OBS pages of a spec. It has the form of a real key: 43 characters. */
+export const OBS_KEY: string = "O".repeat(43);
+
+/**
+ * SQL that gives the feature host only the horizontal key OBS_KEY. A link with a wrong key shows only a notice, so
+ * an OBS page of a spec needs a real key. A vertical key that verticalKeySql adds after it goes to the second slot.
+ */
+export const obsKeySql: string = `${noKeysSql}
+INSERT INTO overlay_keys (streamer_id, output, key_hash, created_at) VALUES (${FEATURE_HOST}, 'horizontal', '${createHash("sha256").update(OBS_KEY).digest("hex")}', 0);`;
+
 /**
  * SQL that starts the quota of the feature owner for link requests again. The server takes 6 of these requests each
  * minute, and the link buttons of the Overlay section send one for each output.

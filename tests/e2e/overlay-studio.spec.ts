@@ -17,6 +17,9 @@ import {
   saved,
   settings,
   storedLayers,
+  noKeysSql,
+  OBS_KEY,
+  obsKeySql,
 } from "./grid-helpers";
 import { signedIn } from "./live-helpers";
 import { CONTENT_LAYERS, emptyCells, type ContentLayer, type OverlayLayers } from "../../app/lib/overlay-layers";
@@ -37,12 +40,13 @@ const LAYOUT_IP = clientIp("overlay-studio", 37);
 test.beforeEach(async () => {
   await runSql("overlay-studio-reset", [
     resetLayers,
+    obsKeySql,
     `UPDATE overlay_state SET show_results=1, message='', message_style='info' WHERE streamer_id=${FEATURE_HOST};`,
   ]);
 });
 
 test.afterAll(async () => {
-  await runSql("overlay-studio-cleanup", [defaultLayers]);
+  await runSql("overlay-studio-cleanup", [defaultLayers, noKeysSql]);
 });
 
 /** An empty feed for the pages that open an activity socket: the OBS page with chat, and the characters preview. */
@@ -52,7 +56,7 @@ async function emptyFeed(page: Page): Promise<void> {
   });
 }
 
-async function obsPage(browser: Browser, path: string = "/@feature_host/overlay?key=e2e-key"): Promise<Page> {
+async function obsPage(browser: Browser, path: string = `/@feature_host/overlay?key=${OBS_KEY}`): Promise<Page> {
   const page = await newPage(browser, {
     viewport: { width: 1920, height: 1080 },
     extraHTTPHeaders: { "CF-Connecting-IP": `192.0.2.${OBS_IP}` },
@@ -168,10 +172,10 @@ test("each content layer goes on the grid one time with its real content, and OB
   }
   await close(obs);
   // A content source shows the content layers alone. A chat source has none of them.
-  const content = await obsPage(browser, "/@feature_host/overlay?key=e2e-key&layer=content");
+  const content = await obsPage(browser, `/@feature_host/overlay?key=${OBS_KEY}&layer=content`);
   await expect(content.locator(".ov-layer")).toHaveCount(6);
   await close(content);
-  const chat = await obsPage(browser, "/@feature_host/overlay?key=e2e-key&layer=chat");
+  const chat = await obsPage(browser, `/@feature_host/overlay?key=${OBS_KEY}&layer=chat`);
   await expect(chat.locator("main.overlay-screen")).toBeAttached();
   await expect(chat.locator(".ov-layer")).toHaveCount(0);
   await close(chat);

@@ -7,6 +7,7 @@ import { contactEmails, legal, type LegalDetails } from "../app/legal";
 import Privacy, { loader as privacyLoader } from "../app/routes/privacy";
 import Terms, { loader as termsLoader } from "../app/routes/terms";
 import { legalLoader } from "../app/server/legal.server";
+import { signupPolicy } from "../app/signup-policy";
 import { appContext, type AppEnv } from "../app/env";
 
 function render(component: ComponentType, details: LegalDetails = legal): string {
@@ -65,10 +66,10 @@ const publicDetails = {
   policyEffectiveDate: "2026-01-01",
 };
 
-function legalContext(value?: string): RouterContextProvider {
+function legalContext(value?: string, appEnv?: string): RouterContextProvider {
   const context = new RouterContextProvider();
   context.set(appContext, {
-    env: { LEGAL_DETAILS: value } as AppEnv,
+    env: { LEGAL_DETAILS: value, APP_ENV: appEnv } as AppEnv,
     nonce: "test",
     responseHeaders: new Headers(),
   });
@@ -95,6 +96,37 @@ describe("runtime legal details", () => {
       expect(html).not.toContain("Draft — operator details pending.");
       expect(html).not.toContain("[OPERATOR NAME]");
     }
+  });
+
+  it("dates both pages with the policy versions that sign-up records", () => {
+    const url = new URL("https://example.test/terms");
+    const input = { request: new Request(url), url, params: {} };
+    const configured = legalContext(JSON.stringify(publicDetails));
+    expect(termsLoader({ ...input, context: configured, pattern: "/terms" }).policyEffectiveDate).toBe(
+      signupPolicy.termsVersion,
+    );
+    expect(privacyLoader({ ...input, context: configured, pattern: "/privacy" }).policyEffectiveDate).toBe(
+      signupPolicy.privacyVersion,
+    );
+    // A draft keeps its placeholder date.
+    expect(termsLoader({ ...input, context: legalContext(), pattern: "/terms" }).policyEffectiveDate).toBe(
+      legal.policyEffectiveDate,
+    );
+  });
+
+  it("refuses the draft in production when the details are not set", async () => {
+    const handler = createStaticHandler([
+      { id: "privacy", path: "/privacy", loader: privacyLoader },
+      { id: "terms", path: "/terms", loader: termsLoader },
+    ]);
+    for (const route of ["privacy", "terms"]) {
+      const result = await handler.query(new Request(`https://example.test/${route}`), {
+        requestContext: legalContext(undefined, "production"),
+      });
+      if (result instanceof Response) throw new Error("Expected a route result, not a redirect.");
+      expect(result.errors?.[route]).toMatchObject({ status: 503, data: "Legal details are not configured." });
+    }
+    expect(loadDetails(JSON.stringify(publicDetails))).toEqual({ ...legal, ...publicDetails });
   });
 
   it("does not retain one request's identity in another request", () => {

@@ -262,6 +262,20 @@ describe("reading the platforms", (): void => {
       .bind(`youtube-quota:${quotaDay(now).day}:${page}`)
       .first<{ count: number }>();
     expect(quota?.count).toBe(1);
+    // The source marks the unlisted broadcast, so its title stays out of AI translation; a new read updates the mark.
+    const marks = async (): Promise<Record<string, number>> =>
+      Object.fromEntries(
+        (
+          await env.DB.prepare("SELECT external_id, unlisted FROM stream_event_sources ORDER BY external_id").all<{
+            external_id: string;
+            unlisted: number;
+          }>()
+        ).results.map((row) => [row.external_id, row.unlisted]),
+      );
+    expect(await marks()).toEqual({ "vid-1": 0, "vid-3": 1 });
+    fake.upcoming = [broadcast("vid-1", "Q&A", now + day, "unlisted"), broadcast("vid-3", "Unlisted", now + day + hour)];
+    await importPageSchedule(env, page, now + 1);
+    expect(await marks()).toEqual({ "vid-1": 1, "vid-3": 0 });
   });
 
   it("accepts the Base64 segment IDs that Twitch gives", async (): Promise<void> => {

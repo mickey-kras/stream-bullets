@@ -103,8 +103,8 @@ export function resetWebhookHealth(): void {
   sampledAt.clear();
 }
 
-function rejectedKey(platform: ActivityPlatform, channelId: string | null): string {
-  return channelId === null ? `webhook-rejected:${platform}` : `webhook-rejected:${platform}:${channelId}`;
+function rejectedKey(platform: ActivityPlatform, channelId: string): string {
+  return `webhook-rejected:${platform}:${channelId}`;
 }
 
 /** Writes a health row at most once a minute for each key and isolate. The count restarts after a quiet gap. */
@@ -126,36 +126,29 @@ async function mark(env: AppEnv, key: string, now: number): Promise<void> {
   }
 }
 
-/** Counts a refused webhook: for the channel when a valid signature named it, else for the whole platform. */
+/**
+ * Counts a refused signed delivery for the channel that its valid signature named. A refusal without a valid
+ * signature counts for nothing: anyone can send one, so it must not mark a quiet channel as failing. The cost is that
+ * a wrong webhook secret shows only as a channel that gets no messages.
+ */
 export function markWebhookRejected(
   env: AppEnv,
   platform: ActivityPlatform,
-  channelId: string | null,
+  channelId: string,
   now: number,
 ): Promise<void> {
   return mark(env, rejectedKey(platform, channelId), now);
 }
 
-/** Records that the platform's webhook accepted a signed delivery for a connected channel. */
-export function markWebhookAccepted(env: AppEnv, platform: ActivityPlatform, now: number): Promise<void> {
-  return mark(env, `webhook-accepted:${platform}`, now);
-}
-
-/** True when signed deliveries for the channel were refused, or the platform refused some and accepted none. */
+/** True when signed deliveries for the channel were refused in the watchdog window. */
 export async function webhooksOnlyRefused(
   env: AppEnv,
   platform: ActivityPlatform,
   externalId: string,
   now: number,
 ): Promise<boolean> {
-  const keys = [rejectedKey(platform, externalId), rejectedKey(platform, null), `webhook-accepted:${platform}`];
-  const { results } = await env.DB.prepare(
-    "SELECT key, count FROM app_rate_limits WHERE key IN (?1, ?2, ?3) AND window_start >= ?4",
-  )
-    .bind(...keys, now - WATCHDOG_QUIET_MS)
-    .all<{ key: string; count: number }>();
-  const recent = (key: string, least: number): boolean => results.some((row) => row.key === key && row.count >= least);
-  // Only a valid signature names a channel, so no forged delivery reaches the first check.
-  if (recent(keys[0], WATCHDOG_MIN_REFUSALS)) return true;
-  return recent(keys[1], WATCHDOG_MIN_REFUSALS) && !recent(keys[2], 1);
+  const row = await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key=? AND window_start >= ?")
+    .bind(rejectedKey(platform, externalId), now - WATCHDOG_QUIET_MS)
+    .first<{ count: number }>();
+  return (row?.count ?? 0) >= WATCHDOG_MIN_REFUSALS;
 }
