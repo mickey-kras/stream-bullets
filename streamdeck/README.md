@@ -22,7 +22,7 @@ The plugin needs Node.js 24. The build reads `app/lib/stream-deck.ts` and its `z
 3. Install the packages of the plugin: `npm ci`.
 4. Build the plugin: `npm run build`. Rollup writes `com.streambullets.deck.sdPlugin/bin/plugin.js`.
    If `com.streambullets.deck.sdPlugin/THIRD_PARTY_NOTICES.md` is out of date, the build stops.
-   After a dependency change, run `node ../scripts/third-party-notices.ts --stream-deck` and review the diff.
+   After a dependency change, run `node scripts/notices.mjs` and review the diff.
 5. Check the manifest: `npm run validate`.
 6. Make the file for the Marketplace: `npm run pack`. The CLI writes `dist/com.streambullets.deck.streamDeckPlugin`.
 

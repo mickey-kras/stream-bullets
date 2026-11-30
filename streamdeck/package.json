@@ -1,11 +1,10 @@
 {
   "name": "streambullets-stream-deck",
   "private": true,
-  "license": "SEE LICENSE IN ../LICENSE.md",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "node ../scripts/third-party-notices.ts --stream-deck --check && node scripts/sdpi.mjs && rollup -c",
+    "build": "node scripts/notices.mjs --check && node scripts/sdpi.mjs && rollup -c",
     "validate": "streamdeck validate com.streambullets.deck.sdPlugin",
     "pack": "streamdeck pack com.streambullets.deck.sdPlugin --output dist --force"
   },

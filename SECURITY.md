@@ -50,7 +50,7 @@ Block release for unknown or incompatible licenses.
 CI runs `node scripts/third-party-notices.ts --check` against `THIRD_PARTY_NOTICES.md`.
 The Worker serves the same file from its build at `/third-party-notices.txt`, so the notices ship with the JavaScript they cover.
 
-The build of the Stream Deck plugin runs `node ../scripts/third-party-notices.ts --stream-deck --check`.
+The build of the Stream Deck plugin runs `node scripts/notices.mjs --check` in `streamdeck`.
 It checks `streamdeck/com.streambullets.deck.sdPlugin/THIRD_PARTY_NOTICES.md`. The packed plugin includes that file.
 
 After dependency changes, regenerate the notices. Review changed licenses in the diff.
