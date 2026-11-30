@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { t } from "../../i18n";
+import { t, tn } from "../../i18n";
 import { onAnyOutput, type OverlayLayers } from "../../lib/overlay-layers";
 import { paths } from "../../lib/shell";
 import type { OverlayData, OverlayState } from "../../types";
@@ -29,11 +29,14 @@ export function LiveTopics({
   state,
   busy,
   run,
+  titles = {},
 }: Readonly<{
   scene: OverlayScene;
   state: OverlayState;
   busy: boolean;
   run: (action: ControlAction) => void;
+  // The titles in the language of the owner, by topic id. The topic layer on stream keeps the title of the viewer.
+  titles?: Readonly<Record<string, string>>;
 }>): ReactNode {
   const layers: OverlayLayers = state.layers;
   const ref: string | null = layers.items.topic.ref;
@@ -41,7 +44,15 @@ export function LiveTopics({
   const canShow: boolean = placed(layers, "topic");
   const topics: Topic[] = liveTopics(scene.data.topics, ref);
   return (
-    <LivePart name="topics" title={t("tools.live.topics")}>
+    <LivePart
+      name="topics"
+      title={t("tools.live.topics")}
+      action={
+        <a className="text-link" href={`${paths.streamer(scene.handle)}?view=topics`}>
+          {t("tools.live.topics.open")}
+        </a>
+      }
+    >
       {topics.length === 0 ? (
         <p className="muted" data-live-topics-none>
           {t("tools.live.topics.none")}
@@ -50,11 +61,14 @@ export function LiveTopics({
         <ul className="tl-list" data-live-topics>
           {topics.map((topic: Topic) => {
             const featured: boolean = onAir && topic.id === ref;
+            const title: string = titles[topic.id] ?? topic.title;
             return (
               <li key={topic.id} className="tl-row" data-live-topic={topic.id} data-on-air={featured || undefined}>
                 <div className="tl-row-text">
-                  <span className="tl-title">{topic.title}</span>
-                  <span className="muted">{t("tools.live.topics.by", { author: topic.author })}</span>
+                  <span className="tl-title">{title}</span>
+                  <span className="muted">
+                    {t("tools.live.topics.by", { author: topic.author })} · {tn("entry.likes", topic.likes)}
+                  </span>
                 </div>
                 {featured && (
                   <span className="tl-state" data-on-air>
@@ -67,7 +81,7 @@ export function LiveTopics({
                     className="tl-action"
                     disabled={busy}
                     aria-label={t(featured ? "tools.live.topics.takeOffLabel" : "tools.live.topics.featureLabel", {
-                      title: topic.title,
+                      title,
                     })}
                     onClick={() =>
                       run({
@@ -86,11 +100,6 @@ export function LiveTopics({
         </ul>
       )}
       {!canShow && topics.length > 0 && <NotOnGrid layer="topic" />}
-      <p className="tl-note">
-        <a className="text-link" href={`${paths.streamer(scene.handle)}?view=topics`}>
-          {t("tools.live.topics.open")}
-        </a>
-      </p>
     </LivePart>
   );
 }

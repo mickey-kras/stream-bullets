@@ -219,6 +219,17 @@ function boxes(locator: Locator): Promise<Box[]> {
   );
 }
 
+/** The content box of a part: a part is a panel, so its buttons end at its padding, not at its border. */
+function content(locator: Locator): Promise<Box> {
+  return locator.evaluate((element: Element): Box => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const style: CSSStyleDeclaration = getComputedStyle(element);
+    const left: number = Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.paddingLeft);
+    const right: number = Number.parseFloat(style.borderRightWidth) + Number.parseFloat(style.paddingRight);
+    return { x: x + left, y, width: width - left - right, height, cut: false };
+  });
+}
+
 test("Live has a link to Overlay beside the preview title, the poll actions in one row, and one width for the buttons of the topics and of the message", async ({
   browser,
 }) => {
@@ -233,10 +244,14 @@ test("Live has a link to Overlay beside the preview title, the poll actions in o
   await expect(row.getByRole("button")).toHaveText(["Reveal results", "Close voting", "Take off air"]);
   await expect(feature).toHaveText(["Feature on stream", "Feature on stream", "Feature on stream"]);
   await expect(put).toHaveText("Put on stream");
+  // The state icons are outlines: a fill would hide the check and the cross inside their circles.
+  const state = page.locator('[data-live-obs] .ch-state svg');
+  await expect(state).toHaveCSS("fill", "none");
+  await expect(state).toHaveCSS("stroke", /rgb/);
 
   /** The poll actions are one line of equal columns that fills the part. Each one is a touch target. */
   const oneRow = async (): Promise<void> => {
-    const [part] = await boxes(poll);
+    const part: Box = await content(poll);
     const actions: Box[] = await boxes(row.getByRole("button"));
     expect(actions).toHaveLength(3);
     for (const action of actions) {
@@ -265,7 +280,7 @@ test("Live has a link to Overlay beside the preview title, the poll actions in o
   await oneRow();
   const wide: Box[] = await oneWidth();
   // On a desktop the buttons are at the end of their rows: the text of a row is wider than its button.
-  const [topics] = await boxes(page.locator('[data-live-part="topics"]'));
+  const topics: Box = await content(page.locator('[data-live-part="topics"]'));
   expect(wide[0].x + wide[0].width).toBeCloseTo(topics.x + topics.width, 0);
   expect(wide[0].width).toBeLessThan(topics.width / 2);
 
@@ -305,7 +320,7 @@ test("Live has a link to Overlay beside the preview title, the poll actions in o
   await page.setViewportSize({ width: 390, height: 844 });
   await oneRow();
   const narrow: Box[] = await oneWidth();
-  const [part] = await boxes(page.locator('[data-live-part="topics"]'));
+  const part: Box = await content(page.locator('[data-live-part="topics"]'));
   expect(narrow[0].width).toBeCloseTo(part.width, 0);
   expect(await page.evaluate((): number => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   // A larger text size has no room for three columns: the actions are one column of equal buttons.

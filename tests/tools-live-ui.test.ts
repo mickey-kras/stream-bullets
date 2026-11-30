@@ -201,9 +201,13 @@ describe("poll on stream", (): void => {
 describe("viewer topics", (): void => {
   const topics = Array.from({ length: 9 }, (_, n: number) => topic(n + 1));
 
-  function part(state: OverlayState, list: OverlayData["topics"] = topics): string {
+  function part(
+    state: OverlayState,
+    list: OverlayData["topics"] = topics,
+    titles: Record<string, string> = {},
+  ): string {
     const scene: OverlayScene = sceneOf(state, { data: { ...data, topics: list } });
-    return renderToStaticMarkup(createElement(LiveTopics, { scene, state, busy: false, run }));
+    return renderToStaticMarkup(createElement(LiveTopics, { scene, state, busy: false, run, titles }));
   }
 
   it("lists the newest topics, and the topic of the layer first when it is older", (): void => {
@@ -219,12 +223,24 @@ describe("viewer topics", (): void => {
     const html: string = part(stateOf(layers));
     expect(html).toContain('aria-label="Feature on stream: Topic 1"');
     expect(html).toContain('aria-label="Take off air: Topic 2"');
-    expect(html).toContain("From Viewer 2");
+    expect(html).toContain("From Viewer 2 · 0 likes");
     expect(html.match(/data-live-topic=/g)).toHaveLength(LIVE_TOPICS);
     expect(html).toContain('href="/@host?view=topics"');
     // A topic layer that is off shows no topic, so no topic is on air.
     const off: OverlayLayers = layersWith({ topic: { ...onGrid.items.topic, ref: "t2", enabled: false } });
     expect(part(stateOf(off))).not.toContain("Take off air");
+  });
+
+  it("shows a topic in the language of the owner, and links the topic board beside the title", (): void => {
+    const html: string = part(stateOf(onGrid), [{ ...topics[0], likes: 1 }, topics[1]], { t1: "Translated 1" });
+    expect(html).toContain("From Viewer 1 · 1 like<");
+    expect(html).toContain('<span class="tl-title">Translated 1</span>');
+    expect(html).toContain('aria-label="Feature on stream: Translated 1"');
+    expect(html).not.toContain(">Topic 1<");
+    expect(html).toContain('<span class="tl-title">Topic 2</span>');
+    expect(html).toMatch(
+      /<div class="tl-part-head"><h2[^>]*>Topics from your viewers<\/h2><a class="text-link" href="\/@host\?view=topics">/,
+    );
   });
 
   it("gives the button of each topic the class of the common width", (): void => {
@@ -331,6 +347,9 @@ describe("chat panel", (): void => {
     expect(html).toContain("Pause chat");
     expect(html).not.toContain("Jump to latest");
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(3);
+    // Each platform is its own toggle with the platform icon, not one segmented control.
+    expect(html.match(/<button type="button" class="tl-toggle" aria-pressed="true" data-chat-filter="\w+"><svg/g)).toHaveLength(3);
+    expect(html).not.toContain('class="seg"');
     expect(html).not.toContain("data-chat-feed");
     expect(html).not.toContain("data-chat-no-channel");
   });
@@ -604,6 +623,11 @@ describe("Live section", (): void => {
 
   it("tells the health of each channel and the state of OBS in words", (): void => {
     const html: string = section({ sources: { count: 2, seenAt: 900 } });
+    // One line: the name and an icon for each, and the words in the tooltip and for screen readers.
+    expect(html).toContain('<span class="ch-state" data-state="healthy" title="Twitch: connected"><svg');
+    expect(html).toContain('data-state="attention" title="YouTube: needs attention. This channel has a problem.');
+    expect(html).toContain('data-state="none" title="Kick: not connected"');
+    expect(html).toContain('<span class="ch-state" data-state="healthy" title="OBS is connected: 2 sources.');
     expect(html).toContain("Twitch: connected");
     expect(html).toContain("YouTube: needs attention.");
     expect(html).toContain("This channel has a problem. Reconnect to try again.");
@@ -629,8 +653,8 @@ describe("Live section", (): void => {
     expect(preview).toMatch(
       /^><div class="tl-part-head"><h2 class="ov-step-title" id="[^"]+">What OBS shows<\/h2><a class="icon-button" aria-label="Edit the overlay" title="Edit the overlay" href="\/tools\?view=overlay"><svg[^>]*icon-pencil/,
     );
-    // The other title with controls in its line is the activity: its buttons test and mute the alerts.
-    expect(html.match(/class="tl-part-head"/g)).toHaveLength(2);
+    // The other titles with controls in their line: the links of the status and of the topics, and the activity.
+    expect(html.match(/class="tl-part-head"/g)).toHaveLength(4);
     expect(html.split('data-live-part="activity"')[1]).toMatch(/^><div class="tl-part-head"><h2[^>]*>Activity<\/h2>/);
     expect(html.match(/aria-label="Edit the overlay"/g)).toHaveLength(1);
     // The preview stays read-only: it has no button and no field.

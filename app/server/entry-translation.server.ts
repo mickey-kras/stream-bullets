@@ -184,6 +184,52 @@ export async function attachEntryTranslations(
   }
 }
 
+const storedTitle = z.object({
+  id: z.string(),
+  title: z.string(),
+  body: z.string(),
+  options: z.string(),
+  translated_title: z.string(),
+  translated_body: z.string().nullable(),
+  translated_options: z.string().nullable(),
+});
+
+/**
+ * The titles of topics in the language of the reader, from the stored translations, keyed by topic id. A topic
+ * without a stored translation, or in a language that the reader reads, has no key and keeps its title.
+ */
+export async function translatedTitles(
+  env: AppEnv,
+  ids: readonly string[],
+  locale: Locale,
+  keep: readonly Locale[],
+): Promise<Record<string, string>> {
+  if (ids.length === 0) return {};
+  await loadLanguageDetector();
+  const { results } = await env.DB.prepare(
+    `SELECT e.id, e.title, e.body, e.options, t.title AS translated_title, t.body AS translated_body,
+       t.options AS translated_options
+     FROM entries e JOIN entry_translations t ON t.entry_id=e.id AND t.locale=?
+     WHERE t.title IS NOT NULL AND e.id IN (SELECT value FROM json_each(?))`,
+  )
+    .bind(locale, JSON.stringify(ids))
+    .all();
+  const options = z.array(z.string());
+  const titles: Record<string, string> = {};
+  for (const row of z.array(storedTitle).parse(results)) {
+    const source: EntryText = { title: row.title, body: row.body, options: options.parse(JSON.parse(row.options)) };
+    if (readsOriginal(keep, source.title, source.body, ...source.options)) continue;
+    const answer: EntryText = {
+      title: row.translated_title,
+      body: row.translated_body ?? "",
+      options: options.parse(JSON.parse(row.translated_options ?? "[]")),
+    };
+    const checked: EntryText | null = checkedEntry(source, answer, locale);
+    if (checked) titles[row.id] = checked.title;
+  }
+  return titles;
+}
+
 /**
  * The translation of one topic, poll or idea for one locale. The model runs one time for each entry and locale;
  * the result, also a failed one, is stored. Null when the entry needs no translation or the translation failed

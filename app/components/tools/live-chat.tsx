@@ -212,15 +212,17 @@ function ChatFilters({ chat }: Readonly<{ chat: ChatModel }>): ReactNode {
   return (
     <fieldset className="tl-chat-filters">
       <legend className="sr-only">{t("tools.live.chat.filters")}</legend>
-      <div className="seg">
+      <div className="tl-toggles">
         {PLATFORMS.map((platform: ActivityPlatform) => (
           <button
             key={platform}
             type="button"
+            className="tl-toggle"
             aria-pressed={!chat.hidden.has(platform)}
             data-chat-filter={platform}
             onClick={() => chat.toggle(platform)}
           >
+            <PlatformIcon className="tl-chat-icon" platform={platform} label="" />
             {PLATFORM_NAMES[platform]}
           </button>
         ))}
