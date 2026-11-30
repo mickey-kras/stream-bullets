@@ -256,10 +256,18 @@ The moderation state is `paused` when a delete would pass 80%. A ban can stop ea
 
 An automatic action of a filter costs the same units as a moderation. At most 20 actions each minute cost 400 units for deletes and 4,000 units for timeouts.
 
-Viewers set the pace of automatic actions, so these actions also have their own part of the budget (`YOUTUBE_FILTER_POOL`).
-Each page can spend 400 units on them each day: 20 deletes or 2 timeouts. All pages together can spend 1,800 units on them each day.
-A raid on one page can thus use up only this part. The units for the owners' own posts and moderation, and for the other pages, stay.
+Viewers set the pace of automatic actions and of answers to commands, so each of them also has its own part of the budget.
+A raid on one page can thus use up only these parts. The units for timers, for the owners' own moderation, and for the other pages stay.
 When a budget refuses a spend, the budgets before it get their units back.
+
+| Part | Each page | All pages | At 9,000 units |
+| --- | --- | --- | --- |
+| Automatic actions (`YOUTUBE_FILTER_POOL`) | 5% of the page budget | 20% of the shared budget | 450 and 1,800: 22 deletes or 2 timeouts on a page |
+| Answers to commands (`YOUTUBE_REPLY_POOL`) | 10% of the page budget | 20% of the shared budget | 900 and 1,800: 45 answers on a page |
+
+The parts are shares of `YOUTUBE_PAGE_DAILY_BUDGET` and `YOUTUBE_DAILY_BUDGET`.
+Google gives a project 10,000 units each day by default. A project gets more after an audit. The form for it is the audit and quota extension form of YouTube API Services.
+After an extension, raise the two budgets, and the parts get larger with them.
 
 Answers on YouTube cost a maximum of one post each second: 72,000 units each hour.
 Five timers at the shortest interval cost 60 posts each hour: 1,200 units.

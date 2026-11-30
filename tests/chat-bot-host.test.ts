@@ -6,6 +6,8 @@ import {
   YOUTUBE_DAILY_BUDGET,
   YOUTUBE_LOW_BUDGET_SHARE,
   YOUTUBE_PAGE_DAILY_BUDGET,
+  YOUTUBE_POST_UNITS,
+  YOUTUBE_REPLY_POOL,
 } from "../app/server/channel-ingest-limits";
 import { tokenStatement } from "../app/server/channel-tokens.server";
 import { POST_GAP_MS, RATE_LIMIT_WAIT_MS } from "../app/server/chat-bot-host";
@@ -209,6 +211,33 @@ describe("the answers in live chat", (): void => {
     expect(text.startsWith("Topic on stream: !ban long")).toBe(true);
     expect(text.endsWith(`${origin}/@host_page?view=topics&entry=t1`)).toBe(true);
     expect([...new Intl.Segmenter().segment(text)].length).toBeLessThanOrEqual(200);
+  });
+
+  it("stops YouTube answers at their own part of the budget, and spends nothing else for them", async (): Promise<void> => {
+    await addConnection("youtube", [...READ_SCOPES.youtube, ...POST_SCOPES.youtube]);
+    await state().storage.put("youtube", {
+      liveChatId: "chat-1",
+      pageToken: null,
+      backoffMs: 0,
+      nextPollAt: Date.now() + day,
+      nameAt: Date.now(),
+      live: true,
+    });
+    await on("youtube");
+    const { day: quota, resetAt } = quotaDay(Date.now());
+    await h.env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'youtube-%'").run();
+    // Viewers set the pace of answers: their part of the page is full, the page budget is not.
+    await h.env.DB.prepare("INSERT INTO app_rate_limits (key,count,window_start) VALUES (?,?,?)")
+      .bind(`youtube-pool:reply:${quota}:${page}`, YOUTUBE_REPLY_POOL.pageBudget - YOUTUBE_POST_UNITS + 1, resetAt)
+      .run();
+    await deliver([chat("!schedule", { platform: "youtube" })], "youtube");
+    expect(posts()).toHaveLength(0);
+    const { results } = await h.env.DB.prepare(
+      "SELECT key, count FROM app_rate_limits WHERE key LIKE 'youtube-%'",
+    ).all<{ key: string; count: number }>();
+    expect(results.filter((row: { count: number }): boolean => row.count > 0)).toEqual([
+      { key: `youtube-pool:reply:${quota}:${page}`, count: YOUTUBE_REPLY_POOL.pageBudget - YOUTUBE_POST_UNITS + 1 },
+    ]);
   });
 
   it("spends 20 YouTube units for a post, and stops at 80% of a budget", async (): Promise<void> => {
