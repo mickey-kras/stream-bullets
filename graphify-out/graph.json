@@ -265396,6 +265396,17 @@
       "source": "app_lib_stale_build",
       "source_file": "app/lib/stale-build.ts",
       "source_location": "L27",
+      "target": "app_lib_stale_build_pagedeps",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_stale_build",
+      "source_file": "app/lib/stale-build.ts",
+      "source_location": "L36",
       "target": "app_lib_stale_build_reloadfornewbuild",
       "weight": 1.0
     },
@@ -349348,11 +349359,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_stale_build_pagedeps",
+      "label": "pageDeps()",
+      "norm_label": "pagedeps()",
+      "source_file": "app/lib/stale-build.ts",
+      "source_location": "L27"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_stale_build_reloadfornewbuild",
       "label": "reloadForNewBuild()",
       "norm_label": "reloadfornewbuild()",
       "source_file": "app/lib/stale-build.ts",
-      "source_location": "L27"
+      "source_location": "L36"
     },
     {
       "_callable": true,

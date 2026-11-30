@@ -23,13 +23,18 @@ interface ReloadDeps {
   reload: () => void;
 }
 
-/** Reloads the page unless this tab reloaded for this reason in the last minute. Returns whether it reloads. */
-export function reloadForNewBuild(deps?: ReloadDeps): boolean {
-  const { storage: open, now, reload }: ReloadDeps = deps ?? {
+/** The page itself: the tab's session storage, the clock, and a reload. */
+function pageDeps(): ReloadDeps {
+  return {
     storage: () => globalThis.sessionStorage,
     now: Date.now(),
     reload: (): void => globalThis.location.reload(),
   };
+}
+
+/** Reloads the page unless this tab reloaded for this reason in the last minute. Returns whether it reloads. */
+export function reloadForNewBuild(deps: ReloadDeps = pageDeps()): boolean {
+  const { storage: open, now, reload } = deps;
   try {
     const storage = open();
     const last = Number(storage.getItem(RELOADED_AT));
