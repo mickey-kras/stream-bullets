@@ -366,12 +366,108 @@ describe("reviewing reports", (): void => {
     await expect(resolveReport(failing, "admin", { id, action: "remove" })).rejects.toThrow("D1 unavailable");
     expect(await statuses(topic)).toEqual(["open"]);
   });
+
+  it("counts the closed reports when the author already left a placeholder", async (): Promise<void> => {
+    const topic = await seedEntry();
+    const parent = await seedComment(topic);
+    await seedComment(topic, "second", parent);
+    const { id } = await report("reporter", { targetKind: "comment", targetId: parent });
+    await deleteComment(env, "author", parent);
+    expect(await resolveReport(env, "admin", { id, action: "remove" })).toEqual({
+      status: "actioned",
+      resolved: 1,
+      streamerId: null,
+    });
+    const audits = await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions WHERE target_id=?")
+      .bind(`comment:${parent}`)
+      .first<{ n: number }>();
+    expect(audits?.n).toBe(1);
+  });
+
+  it("closes the reports and logs the removal when the admin wrote the content", async (): Promise<void> => {
+    const topic = await seedEntry("topic", "admin");
+    const comment = await seedComment(topic, "admin");
+    const commentReport = await report("reporter", { targetKind: "comment", targetId: comment });
+    const entryReport = await report("reporter", { targetKind: "entry", targetId: topic });
+    for (const id of [commentReport.id, entryReport.id])
+      expect(await resolveReport(env, "admin", { id, action: "remove" })).toEqual({
+        status: "actioned",
+        resolved: 1,
+        streamerId: streamer.id,
+      });
+    expect(await statuses(topic)).toEqual(["actioned"]);
+    const audits = await env.DB.prepare(
+      "SELECT action FROM moderation_actions WHERE target_id IN (?, ?) ORDER BY target_id",
+    )
+      .bind(`comment:${comment}`, `entry:${topic}`)
+      .all<{ action: string }>();
+    expect(audits.results.map((row: { action: string }): string => row.action)).toEqual([
+      "report_removed",
+      "report_removed",
+    ]);
+  });
+
+  it("keeps the content when a parallel dismissal closed the report first", async (): Promise<void> => {
+    const topic = await seedEntry();
+    const comment = await seedComment(topic);
+    for (const target of [
+      { targetKind: "entry" as const, targetId: topic },
+      { targetKind: "comment" as const, targetId: comment },
+    ]) {
+      const { id } = await report("reporter", target);
+      // The other admin's dismissal lands after this removal read the open report.
+      const raced: AppEnv = {
+        ...env,
+        DB: new Proxy(env.DB, {
+          get(db: D1Database, key: string | symbol): unknown {
+            if (key === "batch")
+              return async (statements: D1PreparedStatement[]): Promise<D1Result[]> => {
+                await db
+                  .prepare(
+                    "UPDATE content_reports SET status='dismissed', resolved_at=?, resolved_by='admin' WHERE target_id=? AND status='open'",
+                  )
+                  .bind(Date.now(), target.targetId)
+                  .run();
+                return db.batch(statements);
+              };
+            const value: unknown = Reflect.get(db, key);
+            return typeof value === "function" ? value.bind(db) : value;
+          },
+        }),
+      };
+      await expect(resolveReport(raced, "admin", { id, action: "remove" })).rejects.toMatchObject({ status: 409 });
+      expect(await statuses(target.targetId)).toEqual(["dismissed"]);
+    }
+    expect(await env.DB.prepare("SELECT id FROM entries WHERE id=?").bind(topic).first()).not.toBeNull();
+    expect(await env.DB.prepare("SELECT removed_at FROM entry_comments WHERE id=?").bind(comment).first()).toEqual({
+      removed_at: null,
+    });
+    const audits = await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions WHERE target_id IN (?, ?)")
+      .bind(`entry:${topic}`, `comment:${comment}`)
+      .first<{ n: number }>();
+    expect(audits?.n).toBe(0);
+  });
+
+  it("keeps the content and the open report when the audit row fails", async (): Promise<void> => {
+    const topic = await seedEntry();
+    const { id } = await report("reporter", { targetKind: "entry", targetId: topic });
+    await env.DB.prepare(
+      "CREATE TRIGGER audit_down BEFORE INSERT ON moderation_actions BEGIN SELECT RAISE(ABORT, 'audit down'); END",
+    ).run();
+    try {
+      await expect(resolveReport(env, "admin", { id, action: "remove" })).rejects.toThrow("audit down");
+    } finally {
+      await env.DB.prepare("DROP TRIGGER audit_down").run();
+    }
+    expect(await env.DB.prepare("SELECT id FROM entries WHERE id=?").bind(topic).first()).not.toBeNull();
+    expect(await statuses(topic)).toEqual(["open"]);
+  });
 });
 
 describe("moderation rights", (): void => {
   // Simulate a fresh admin key check.
   const fresh = (): ReturnType<typeof vi.fn<() => Promise<{ stepUp: string }>>> =>
-    vi.fn((): Promise<{ stepUp: string }> => Promise.resolve(({ stepUp: "fresh" })));
+    vi.fn((): Promise<{ stepUp: string }> => Promise.resolve({ stepUp: "fresh" }));
 
   async function auditRows(): Promise<{ target_id: string; action: string; actor_id: string; metadata: string }[]> {
     const { results } = await env.DB.prepare(
@@ -421,7 +517,7 @@ describe("moderation rights", (): void => {
       },
     ]);
     // Admin routes check step-up and log their own action.
-    await deleteEntry(env, "admin", streamer.id, topic, "checked");
+    await deleteEntry(env, "admin", streamer.id, topic, { audit: null, after: [] });
     expect(await env.DB.prepare("SELECT count(*) AS n FROM entries").first("n")).toBe(0);
     expect(await auditRows()).toHaveLength(3);
   });
@@ -485,18 +581,24 @@ describe("moderation rights", (): void => {
         status: 403,
         message: "Only the author or streamer can remove this item.",
       });
-      await expect(deleteEntry(env, user, streamer.id, topic, "checked")).rejects.toMatchObject({ status: 403 });
+      await expect(deleteEntry(env, user, streamer.id, topic, { audit: null, after: [] })).rejects.toMatchObject({
+        status: 403,
+      });
       await expect(mutateComment(env, user, { action: "delete", id: comment }, gate)).rejects.toMatchObject({
         status: 403,
         message: "Only the author or streamer can remove this comment.",
       });
-      await expect(deleteComment(env, user, comment, "checked")).rejects.toMatchObject({ status: 403 });
+      await expect(deleteComment(env, user, comment, { audit: null, after: [] })).rejects.toMatchObject({
+        status: 403,
+      });
     }
     await expect(
       mutateEntry({ ...env, ADMIN_EMAILS: undefined }, "admin", streamer.id, { action: "delete", id: topic }, gate),
     ).rejects.toMatchObject({ status: 403 });
     expect(gate).not.toHaveBeenCalled();
-    await expect(deleteComment(env, "admin", crypto.randomUUID(), "checked")).rejects.toMatchObject({ status: 404 });
+    await expect(deleteComment(env, "admin", crypto.randomUUID(), { audit: null, after: [] })).rejects.toMatchObject({
+      status: 404,
+    });
     await mutateComment(env, "owner", { action: "delete", id: comment });
     await deleteEntry(env, "author", streamer.id, topic);
     expect(await env.DB.prepare("SELECT count(*) AS n FROM entries").first("n")).toBe(0);
