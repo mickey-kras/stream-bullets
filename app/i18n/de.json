@@ -1155,6 +1155,7 @@
   "poll.endedByHost": "Vom Host beendet",
   "poll.final": "Endstand",
   "poll.finalResults": "Endergebnis",
+  "poll.frozen": "Abstimmungen sind pausiert, solange diese Seite eingefroren ist.",
   "poll.leftHours": "noch {h} Std. {m} Min.",
   "poll.leftMinutes": "noch {m} Min.",
   "poll.leftSeconds": "noch {s} Sek.",

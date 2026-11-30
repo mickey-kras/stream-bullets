@@ -11,7 +11,7 @@ import { LOCALES } from "../../db/enums";
 import type { Locale } from "../i18n";
 import type { Provider, Viewer } from "../types";
 import { z } from "zod";
-import { getOrigin, HttpError } from "./http.server";
+import { EXTERNAL_TIMEOUT_MS, getOrigin, HttpError } from "./http.server";
 import { displayNameSchema, readDisplayPrefs, readKeepOriginal } from "./validation";
 
 export { isPlaceholderEmail } from "./validation";
@@ -106,6 +106,7 @@ function instagramProvider(
           redirect_uri: redirectURI,
           code,
         }),
+        signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
       });
       if (!response.ok) throw new APIError("UNAUTHORIZED", { message: "Instagram sign-in failed." });
       const body = instagramTokenSchema.parse(await response.json());
@@ -114,7 +115,10 @@ function instagramProvider(
     },
     async getUserInfo(tokens) {
       if (!tokens.accessToken) return null;
-      const response = await fetch(INSTAGRAM_ME_URL, { headers: { Authorization: `Bearer ${tokens.accessToken}` } });
+      const response = await fetch(INSTAGRAM_ME_URL, {
+        headers: { Authorization: `Bearer ${tokens.accessToken}` },
+        signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
+      });
       if (!response.ok) return null;
       const profile = instagramProfileSchema.parse(await response.json());
       const id = String(profile.user_id ?? profile.id ?? "");
