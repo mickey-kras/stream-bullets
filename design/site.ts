@@ -1,6 +1,6 @@
 // Writes design/site/: a page that shows the whole design system, as the Claude design system page does.
 // Each preview is compiled at build time, so the page also works from file://.
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { transform } from "esbuild";
 import { marked } from "marked";
 
@@ -86,6 +86,8 @@ export async function buildSite(design: string): Promise<void> {
   const out = `${design}site/`;
   await rm(out, { recursive: true, force: true });
   await mkdir(`${out}previews`, { recursive: true });
+  // The favicon of the app.
+  await copyFile(`${design}../public/favicon.svg`, `${out}favicon.svg`);
   const index: AssetGroups = JSON.parse(await readFile(`${design}design-system.json`, "utf8"));
   const blobs = new Map<string, string>();
   for (const [group, entry] of Object.entries(index.assetGroups))
@@ -188,6 +190,8 @@ export async function buildSite(design: string): Promise<void> {
   const page = `<!doctype html>
 <html lang="en" data-contrast="default"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StreamBullets design system</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/Logos/apple-touch-icon.png">
 <link rel="stylesheet" href="../components/bundle.css">
 <style>
 /* The app clips :root and body (app/styles/base.css): its pages scroll in main. This page scrolls the window. */
@@ -198,8 +202,11 @@ body{margin:0}
 .ds nav a{display:block;padding:6px 0;color:var(--muted);text-decoration:none}
 .ds nav a:hover{color:var(--gold)}
 .ds .ds-main{padding:var(--space-8) var(--space-6);min-width:0}
-.ds h1,.ds h2,.ds h3{font-family:var(--heading);text-transform:uppercase;color:var(--gold);letter-spacing:.02em}
-.ds h2{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line)}
+.ds h1,.ds h2,.ds h3{font-family:var(--heading);font-weight:600;text-transform:uppercase;color:var(--gold);letter-spacing:.02em}
+/* The README headings: h1 is the title of the page, h2 a section, h3 a group. */
+.ds h1{font-size:clamp(2.5rem,5vw,4rem);line-height:1.05;margin:var(--space-2) 0 var(--space-4)}
+.ds h2{font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.15;margin:var(--space-12) 0 var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--line)}
+.ds h3{font-size:1.5rem;line-height:1.2;margin:var(--space-8) 0 var(--space-3)}
 .ds table{width:100%;border-collapse:collapse;margin:var(--space-4) 0}
 .ds td,.ds th{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
 .ds td p{margin:0}
