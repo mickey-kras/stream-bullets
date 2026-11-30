@@ -189,7 +189,7 @@ void describe("production deployment recovery", (): void => {
   void it("rolls back when the new Worker serves the page but its API cannot read the database", async (): Promise<void> => {
     const result = await deploy("api-fails");
     assert.notEqual(result.status, 0);
-    assert.ok(result.calls.includes("https://streambullets.com/api/streamers"));
+    assert.match(result.calls, /^.* https:\/\/streambullets\.com\/api\/streamers --output \/dev\/null$/m);
     assert.ok(result.calls.includes(`wrangler rollback ${previousVersion}`));
     assert.ok(result.output.includes("Previous Worker restored"));
   });
