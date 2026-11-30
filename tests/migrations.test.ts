@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0056", (): void => {
+  it("covers 0006 to 0057", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -334,6 +334,7 @@ describe("migrations 0006 onwards", (): void => {
       "0054",
       "0055",
       "0056",
+      "0057",
     ]);
   });
 
@@ -356,6 +357,43 @@ describe("migrations 0006 onwards", (): void => {
       "entry_votes_time_idx",
       "stream_events_starts_idx",
     ]);
+  });
+
+  it("adds the OAuth tables (0057), and a grant and its tokens go with the account", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase();
+    const count = async (table: string): Promise<number> =>
+      (await own.db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())?.n ?? -1;
+    try {
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','host','host@example.test',1,1,1)",
+        ),
+        own.db.prepare(
+          `INSERT INTO oauth_client (id,client_id,redirect_uris)
+            VALUES ('c','https://claude.ai/oauth/mcp-oauth-client-metadata','["https://claude.ai/api/mcp/auth_callback"]')`,
+        ),
+        own.db.prepare(
+          `INSERT INTO oauth_consent (id,client_id,user_id,scopes)
+            VALUES ('g','https://claude.ai/oauth/mcp-oauth-client-metadata','host','["read"]')`,
+        ),
+        own.db.prepare(
+          `INSERT INTO oauth_refresh_token (id,token,client_id,user_id,scopes)
+            VALUES ('r','hash','https://claude.ai/oauth/mcp-oauth-client-metadata','host','["read"]')`,
+        ),
+        own.db.prepare(
+          `INSERT INTO oauth_access_token (id,token,client_id,user_id,refresh_id,scopes)
+            VALUES ('a','hash','https://claude.ai/oauth/mcp-oauth-client-metadata','host','r','["read"]')`,
+        ),
+      ]);
+      await own.db.prepare("DELETE FROM user WHERE id='host'").run();
+      for (const table of ["oauth_consent", "oauth_refresh_token", "oauth_access_token"])
+        expect(await count(table), table).toBe(0);
+      expect(await count("oauth_client")).toBe(1);
+      for (const table of ["jwks", "oauth_resource", "oauth_client_resource", "oauth_client_assertion"])
+        expect(await count(table), table).toBe(0);
+    } finally {
+      await own.dispose();
+    }
   });
 
   it("keeps the chatbot settings when 0056 makes their table again", async (): Promise<void> => {

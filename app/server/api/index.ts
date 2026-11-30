@@ -1,4 +1,5 @@
 import { accountRoutes } from "./account";
+import { assistantRoutes } from "./assistants";
 import { adminRoutes } from "./admin";
 import { aiRoutes } from "./ai";
 import { channelRoutes } from "./channels";
@@ -22,6 +23,7 @@ import { streamReportRoutes } from "./stream-reports";
 // `assertStreamerWritable()`.
 export const apiRoutes: readonly ApiRoute[] = [
   ...accountRoutes,
+  ...assistantRoutes,
   ...streamerRoutes,
   ...entryRoutes,
   ...notificationRoutes,

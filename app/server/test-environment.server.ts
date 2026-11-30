@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { makeSignature } from "better-auth/crypto";
 import type { AppEnv } from "../env";
+import { ASSISTANT_MACHINE_PATHS } from "../lib/assistant";
 import { OFFICIAL_BOARD_ID } from "../lib/system";
 import { activityAvailable } from "./channel-tokens.server";
 import { HttpError, queryParams, readBody, requireSameOrigin } from "./http.server";
@@ -52,6 +53,8 @@ export async function requireTestAccess(request: Request, env: AppEnv): Promise<
   validateTestEnvironment(env);
   if (env.APP_ENV !== "test") return;
   await requireTestDatabase(env);
+  // The servers of Claude and ChatGPT have no access cookie (docs/assistant-integration.md).
+  if (ASSISTANT_MACHINE_PATHS.has(new URL(request.url).pathname)) return;
   const raw: string | undefined = request.headers
     .get("Cookie")
     ?.split(";")

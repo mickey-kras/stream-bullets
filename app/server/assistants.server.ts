@@ -1,0 +1,46 @@
+import { z } from "zod";
+import { assistantName, type AssistantName } from "../lib/assistant";
+import type { AppEnv } from "../env";
+
+// Grants of a streamer to Claude and ChatGPT (docs/assistant-integration.md). The OAuth provider stores the grant in
+// `oauth_consent` and its tokens in `oauth_refresh_token` and `oauth_access_token`.
+
+export interface AssistantGrant {
+  clientId: string;
+  assistant: AssistantName;
+  scopes: string[];
+  connectedAt: number;
+}
+
+const scopesSchema = z.array(z.string());
+
+export async function listAssistantGrants(env: AppEnv, userId: string): Promise<AssistantGrant[]> {
+  const { results } = await env.DB.prepare(
+    "SELECT client_id, scopes, created_at FROM oauth_consent WHERE user_id=? ORDER BY created_at DESC, client_id",
+  )
+    .bind(userId)
+    .all<{ client_id: string; scopes: string; created_at: number | null }>();
+  return results.flatMap((row): AssistantGrant[] => {
+    const assistant: AssistantName | null = assistantName(row.client_id);
+    if (!assistant) return [];
+    return [
+      {
+        clientId: row.client_id,
+        assistant,
+        scopes: scopesSchema.parse(JSON.parse(row.scopes)),
+        connectedAt: row.created_at ?? 0,
+      },
+    ];
+  });
+}
+
+// The grant and every token of the pair go in one batch. The MCP endpoint checks the grant on each call, so access
+// tokens that were issued before stop working at once. Returns false when the grant did not exist.
+export async function revokeAssistant(env: AppEnv, userId: string, clientId: string): Promise<boolean> {
+  const [consent] = await env.DB.batch([
+    env.DB.prepare("DELETE FROM oauth_consent WHERE user_id=? AND client_id=? RETURNING id").bind(userId, clientId),
+    env.DB.prepare("DELETE FROM oauth_access_token WHERE user_id=? AND client_id=?").bind(userId, clientId),
+    env.DB.prepare("DELETE FROM oauth_refresh_token WHERE user_id=? AND client_id=?").bind(userId, clientId),
+  ]);
+  return (consent?.results.length ?? 0) > 0;
+}

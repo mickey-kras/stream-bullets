@@ -347,6 +347,63 @@ describe("Worker request checks", (): void => {
   });
 });
 
+describe("Worker assistant routes", (): void => {
+  it("serves the OAuth discovery documents at the root", async (): Promise<void> => {
+    for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/api/auth"]) {
+      const response = await fetchPath(path);
+      expect(response.status, path).toBe(200);
+      expect(await response.json()).toMatchObject({
+        issuer: `${origin}/api/auth`,
+        client_id_metadata_document_supported: true,
+      });
+    }
+    for (const path of ["/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"]) {
+      const response = await fetchPath(path);
+      expect(response.status, path).toBe(200);
+      expect(await response.json()).toMatchObject({ resource: `${origin}/mcp` });
+    }
+    // Reads of the documents use no quota; the refused POST counts as a write.
+    expect((await fetchPath("/.well-known/oauth-authorization-server", { method: "POST" })).status).toBe(405);
+    expect(router.calls).toHaveLength(0);
+    expect(limiter.keys).toEqual([`write:${await sha256("local")}`]);
+  });
+
+  it("answers MCP requests without a token with a challenge, under the MCP quota", async (): Promise<void> => {
+    const response = await fetchPath("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    });
+    expect(response.status).toBe(401);
+    expect(response.headers.get("WWW-Authenticate")).toContain("resource_metadata=");
+    expect(limiter.keys).toEqual([`mcp:${await sha256("local")}`]);
+    expect(router.calls).toHaveLength(0);
+  });
+
+  it("admits the assistant endpoints of the test deployment without its access cookie", async (): Promise<void> => {
+    const testOrigin = "https://test.streambullets.com";
+    const identity = "e475eb5b-db31-43bd-8692-5926711e8faa";
+    const testEnv: AppEnv = {
+      ...env,
+      APP_ENV: "test",
+      APP_ORIGIN: testOrigin,
+      ADMIN_EMAILS: "admin@example.test",
+      TEST_ACCESS_SECRET: "test-access-secret-with-at-least-32-bytes",
+      TEST_DATABASE_ID: identity,
+    };
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS test_environment_identity(id TEXT PRIMARY KEY)").run();
+    await env.DB.prepare("INSERT OR IGNORE INTO test_environment_identity VALUES(?)").bind(identity).run();
+    const metadata = await worker.fetch(new Request(`${testOrigin}/.well-known/oauth-protected-resource/mcp`), testEnv);
+    expect(metadata.status).toBe(200);
+    const mcp = await worker.fetch(new Request(`${testOrigin}/mcp`, { method: "POST", body: "{}" }), testEnv);
+    expect(mcp.status).toBe(401);
+    // Authorization and consent stay behind the cookie.
+    for (const path of ["/api/auth/oauth2/authorize", "/assistants/consent"]) {
+      expect((await worker.fetch(new Request(`${testOrigin}${path}`), testEnv)).status, path).toBe(403);
+    }
+  });
+});
+
 describe("Worker test environment", (): void => {
   it("protects pages, images and live connections while allowing protected signed-out journeys", async (): Promise<void> => {
     const testOrigin = "https://test.streambullets.com";

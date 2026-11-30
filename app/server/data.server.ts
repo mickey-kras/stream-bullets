@@ -273,8 +273,11 @@ export async function getOwnStreamer(env: AppEnv, userId: string): Promise<Strea
 }
 
 export async function consumeMutationQuota(env: AppEnv, userId: string, content = false): Promise<void> {
-  const limit = content ? 6 : 60;
-  const key = `${content ? "content" : "write"}:${userId}`;
+  await consumeQuota(env, `${content ? "content" : "write"}:${userId}`, content ? 6 : 60);
+}
+
+// One-minute window per key in `app_rate_limits`; 429 above `limit`.
+export async function consumeQuota(env: AppEnv, key: string, limit: number): Promise<void> {
   const result = await env.DB.prepare(`
     INSERT INTO app_rate_limits (key, count, window_start) VALUES (?, 1, CAST(strftime('%s','now') AS INTEGER)/60*60000)
     ON CONFLICT(key) DO UPDATE SET

@@ -138,3 +138,7 @@ export const signupAcceptance = sqliteTable("signup_acceptance", {
   termsVersion: text("terms_version").notNull(),
   privacyVersion: text("privacy_version").notNull(),
 });
+
+// The OAuth tables of the assistant integration. The re-export comes last: those tables reference `user` and
+// `session` above.
+export * from "./oauth-schema";
