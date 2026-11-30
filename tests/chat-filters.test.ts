@@ -61,6 +61,9 @@ describe("the link filter", (): void => {
       // An email address next to a link leaves the link.
       "mail john.doe@gmail.com or see example.com",
       "https://user:pass@example.com",
+      // The user part of a URL is no email address.
+      "https://user@example.com",
+      "see https://example.com@evil.org now",
     ])
       expect(hasLink(text), text).toBe(true);
   });

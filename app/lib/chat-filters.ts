@@ -129,8 +129,11 @@ export function hasBlockedWord(text: string, blocked: readonly string[]): boolea
 const LINK =
   /(?:\b[a-z][a-z\d+.-]*:\/\/\S|\bwww\.\S|(?<![\p{L}\p{N}@.-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24}(?![\p{L}\p{N}-]))/iu;
 
-/** An email address. It goes before the link check, so its local part (`john.doe`) is no bare domain. */
-const EMAIL = /[\p{L}\p{N}._%+-]+@(?:[\p{L}\p{N}-]+\.)+\p{L}{2,24}/gu;
+/**
+ * An email address. It goes before the link check, so its local part (`john.doe`) is no bare domain. An address
+ * right after `/`, `:` or `@` is the user part of a URL (`https://user@example.com`), so it stays for the check.
+ */
+const EMAIL = /(?<![\p{L}\p{N}._%+\-/:@])[\p{L}\p{N}._%+-]+@(?:[\p{L}\p{N}-]+\.)+\p{L}{2,24}/gu;
 
 export function hasLink(text: string): boolean {
   return LINK.test(text.normalize("NFKC").replaceAll(EMAIL, " "));

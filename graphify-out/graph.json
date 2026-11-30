@@ -35457,7 +35457,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_brokenfilter",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L233",
+      "source_location": "L236",
       "target": "app_lib_chat_filters_messagetext",
       "weight": 1.0
     },
@@ -35469,7 +35469,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_brokenfilter",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L236",
+      "source_location": "L239",
       "target": "app_lib_chat_filters_hasblockedword",
       "weight": 1.0
     },
@@ -35481,7 +35481,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_brokenfilter",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L237",
+      "source_location": "L240",
       "target": "app_lib_chat_filters_haslink",
       "weight": 1.0
     },
@@ -35493,7 +35493,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_brokenfilter",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L239",
+      "source_location": "L242",
       "target": "app_lib_chat_filters_toomanycaps",
       "weight": 1.0
     },
@@ -35517,7 +35517,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_repeattracker_arm",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L215",
+      "source_location": "L218",
       "target": "app_lib_chat_filters_repeattracker_prune",
       "weight": 1.0
     },
@@ -35529,7 +35529,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_repeattracker_prune",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L204",
+      "source_location": "L207",
       "target": "app_lib_chat_filters_repeattracker_arm",
       "weight": 1.0
     },
@@ -35541,7 +35541,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_repeattracker_repeats",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L168",
+      "source_location": "L171",
       "target": "app_lib_chat_filters_words",
       "weight": 1.0
     },
@@ -35553,7 +35553,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_repeattracker_repeats",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L177",
+      "source_location": "L180",
       "target": "app_lib_chat_filters_repeattracker_prune",
       "weight": 1.0
     },
@@ -76689,7 +76689,7 @@
       "relation": "calls",
       "source": "tests_chat_filters_test",
       "source_file": "tests/chat-filters.test.ts",
-      "source_location": "L121",
+      "source_location": "L124",
       "target": "tests_chat_filters_test_chat",
       "weight": 1.0
     },
@@ -76701,7 +76701,7 @@
       "relation": "calls",
       "source": "tests_chat_filters_test",
       "source_file": "tests/chat-filters.test.ts",
-      "source_location": "L128",
+      "source_location": "L131",
       "target": "tests_chat_filters_test_on",
       "weight": 1.0
     },
@@ -260162,7 +260162,7 @@
       "relation": "contains",
       "source": "app_lib_chat_filters",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L135",
+      "source_location": "L138",
       "target": "app_lib_chat_filters_haslink",
       "weight": 1.0
     },
@@ -260184,7 +260184,7 @@
       "relation": "contains",
       "source": "app_lib_chat_filters",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L140",
+      "source_location": "L143",
       "target": "app_lib_chat_filters_toomanycaps",
       "weight": 1.0
     },
@@ -260195,7 +260195,7 @@
       "relation": "contains",
       "source": "app_lib_chat_filters",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L148",
+      "source_location": "L151",
       "target": "app_lib_chat_filters_exempt",
       "weight": 1.0
     },
@@ -260206,7 +260206,7 @@
       "relation": "contains",
       "source": "app_lib_chat_filters",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L152",
+      "source_location": "L155",
       "target": "app_lib_chat_filters_seen",
       "weight": 1.0
     },
@@ -260228,7 +260228,7 @@
       "relation": "contains",
       "source": "app_lib_chat_filters",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L161",
+      "source_location": "L164",
       "target": "app_lib_chat_filters_repeattracker",
       "weight": 1.0
     },
@@ -260272,7 +260272,7 @@
       "relation": "contains",
       "source": "app_lib_chat_filters",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L226",
+      "source_location": "L229",
       "target": "app_lib_chat_filters_brokenfilter",
       "weight": 1.0
     },
@@ -308095,7 +308095,7 @@
       "relation": "method",
       "source": "app_lib_chat_filters_repeattracker",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L167",
+      "source_location": "L170",
       "target": "app_lib_chat_filters_repeattracker_repeats",
       "weight": 1.0
     },
@@ -308106,7 +308106,7 @@
       "relation": "method",
       "source": "app_lib_chat_filters_repeattracker",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L181",
+      "source_location": "L184",
       "target": "app_lib_chat_filters_repeattracker_size",
       "weight": 1.0
     },
@@ -308117,7 +308117,7 @@
       "relation": "method",
       "source": "app_lib_chat_filters_repeattracker",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L185",
+      "source_location": "L188",
       "target": "app_lib_chat_filters_repeattracker_clear",
       "weight": 1.0
     },
@@ -308128,7 +308128,7 @@
       "relation": "method",
       "source": "app_lib_chat_filters_repeattracker",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L195",
+      "source_location": "L198",
       "target": "app_lib_chat_filters_repeattracker_prune",
       "weight": 1.0
     },
@@ -308139,7 +308139,7 @@
       "relation": "method",
       "source": "app_lib_chat_filters_repeattracker",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L208",
+      "source_location": "L211",
       "target": "app_lib_chat_filters_repeattracker_arm",
       "weight": 1.0
     },
@@ -317216,7 +317216,7 @@
       "relation": "calls",
       "source": "app_lib_chat_filters_brokenfilter",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L235",
+      "source_location": "L238",
       "target": "app_lib_chat_filters_repeattracker_repeats",
       "weight": 1.0
     },
@@ -321946,7 +321946,7 @@
       "label": "RepeatTracker",
       "norm_label": "repeattracker",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L161"
+      "source_location": "L164"
     },
     {
       "_callable": true,
@@ -325309,7 +325309,7 @@
       "label": "Seen",
       "norm_label": "seen",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L152"
+      "source_location": "L155"
     },
     {
       "_callable": true,
@@ -347536,7 +347536,7 @@
       "label": "brokenFilter()",
       "norm_label": "brokenfilter()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L226"
+      "source_location": "L229"
     },
     {
       "_callable": true,
@@ -347547,7 +347547,7 @@
       "label": "exempt()",
       "norm_label": "exempt()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L148"
+      "source_location": "L151"
     },
     {
       "_callable": true,
@@ -347569,7 +347569,7 @@
       "label": "hasLink()",
       "norm_label": "haslink()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L135"
+      "source_location": "L138"
     },
     {
       "_callable": true,
@@ -347591,7 +347591,7 @@
       "label": ".arm()",
       "norm_label": ".arm()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L208"
+      "source_location": "L211"
     },
     {
       "_callable": true,
@@ -347602,7 +347602,7 @@
       "label": ".clear()",
       "norm_label": ".clear()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L185"
+      "source_location": "L188"
     },
     {
       "_callable": true,
@@ -347613,7 +347613,7 @@
       "label": ".prune()",
       "norm_label": ".prune()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L195"
+      "source_location": "L198"
     },
     {
       "_callable": true,
@@ -347624,7 +347624,7 @@
       "label": ".repeats()",
       "norm_label": ".repeats()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L167"
+      "source_location": "L170"
     },
     {
       "_callable": true,
@@ -347635,7 +347635,7 @@
       "label": ".size()",
       "norm_label": ".size()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L181"
+      "source_location": "L184"
     },
     {
       "_callable": true,
@@ -347646,7 +347646,7 @@
       "label": "tooManyCaps()",
       "norm_label": "toomanycaps()",
       "source_file": "app/lib/chat-filters.ts",
-      "source_location": "L140"
+      "source_location": "L143"
     },
     {
       "_callable": true,
