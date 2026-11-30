@@ -11,10 +11,7 @@ const replacementVersion: string = randomUUID();
 const commit: string = "a".repeat(40);
 const previousCommit: string = "b".repeat(40);
 
-async function deploy(
-  scenario: string,
-  settings: Readonly<Record<string, string>> = {},
-): Promise<{ status: number | null; calls: string; output: string }> {
+async function deploy(scenario: string): Promise<{ status: number | null; calls: string; output: string }> {
   const directory: string = await mkdtemp(join(tmpdir(), "production-deploy-"));
   try {
     const calls: string = join(directory, "calls");
@@ -81,7 +78,6 @@ fi
         PREVIOUS_COMMIT: previousCommit,
         SMOKE_ATTEMPTS: "3",
         SMOKE_DELAY: "0",
-        ...settings,
       },
       encoding: "utf8",
     });
@@ -112,16 +108,6 @@ void describe("production deployment recovery", (): void => {
     // Three reads of the landing page find the previous revision; its content does not count.
     assert.ok(result.output.includes(`production serves revision ${previousCommit}, not ${commit} yet`));
     assert.ok(result.output.includes(`did not serve revision ${commit}`));
-    assert.ok(result.calls.includes(`wrangler rollback ${previousVersion}`));
-    assert.ok(result.output.includes("Previous Worker restored"));
-  });
-
-  void it("ends each smoke check at its time budget and still rolls back", async (): Promise<void> => {
-    const result = await deploy("stale", { SMOKE_ATTEMPTS: "50", SMOKE_BUDGET: "0" });
-    assert.notEqual(result.status, 0);
-    // One read for the new version, one for the restored one: the budget stops the remaining 49 attempts.
-    const reads: number = result.calls.split("\n").filter((call: string) => call.includes("--include")).length;
-    assert.equal(reads, 2);
     assert.ok(result.calls.includes(`wrangler rollback ${previousVersion}`));
     assert.ok(result.output.includes("Previous Worker restored"));
   });

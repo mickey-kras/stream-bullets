@@ -260,8 +260,7 @@ jobs:
     needs: [checks, sonar, deploy-test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Build, migrations, the deploy smoke check and a rollback smoke check (SMOKE_BUDGET each) must all fit.
-    timeout-minutes: 30
+    timeout-minutes: 15
     concurrency:
       group: deploy-production
       cancel-in-progress: false
