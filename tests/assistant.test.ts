@@ -83,6 +83,7 @@ beforeEach(async (): Promise<void> => {
     env.DB.prepare("DELETE FROM oauth_client"),
     env.DB.prepare("DELETE FROM verification"),
     env.DB.prepare("DELETE FROM app_rate_limits"),
+    env.DB.prepare("DELETE FROM rate_limit"),
     env.DB.prepare(
       `INSERT INTO user (id,name,email,email_verified,created_at,updated_at)
         SELECT value, value, value||'@example.test', 1, ?1, ?1 FROM json_each(?2)`,
@@ -519,6 +520,34 @@ describe("tools", () => {
     expect(overlay.overlay.layers).toBeTruthy();
   });
 
+  it("reports a Mash Battle from its own state", async () => {
+    const battle = "40000000-0000-4000-8000-000000000015";
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at)
+          VALUES (?,?,'owner','choice','Red or blue','["Red","Blue"]',5)`,
+      ).bind(battle, page),
+      env.DB.prepare(
+        "INSERT INTO entry_mash (entry_id,duration_s,phase,starts_at,ends_at,winner) VALUES (?,30,'live',?,?,1)",
+      ).bind(battle, now - 60_000, now - 30_000),
+      env.DB.prepare(
+        "INSERT INTO mash_taps (entry_id,user_id,side,taps) VALUES (?1,'fan',1,40),(?1,'viewer',0,12)",
+      ).bind(battle),
+    ]);
+    const client: Client = await mcpClient((await connect("owner")).access_token);
+    const polls = (await callTool(client, "list_polls")) as { polls: Record<string, unknown>[] };
+    const item = polls.polls.find((entry) => entry.id === battle);
+    // The stored phase is still `live`, but the battle ended 30 seconds ago.
+    expect(item).toMatchObject({
+      open: false,
+      endsAt: new Date(now - 30_000).toISOString(),
+      mash: { phase: "finished", players: 2, winner: 1 },
+    });
+    expect(item).not.toHaveProperty("counts");
+    expect(JSON.stringify((item?.mash as { taps: unknown }).taps)).toMatch(/40/);
+  });
+
   it("returns viewer text as marked data and changes nothing", async () => {
     const before = await env.DB.prepare("SELECT count(*) AS n FROM entries WHERE ends_at IS NOT NULL").first<number>(
       "n",
@@ -721,6 +750,22 @@ describe("revocation", () => {
         })
       ).status,
     ).toBe(404);
+  });
+
+  it("keeps a revoked token invalid after the streamer connects the assistant again", async () => {
+    const old: Tokens = await connect("owner");
+    const { call } = apiCaller(() => env, origin, secret);
+    expect((await call("POST", "assistants/revoke", { user: "owner", body: { clientId: CLAUDE } })).status).toBe(200);
+    // `iat` has whole seconds: connect again in a later second.
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    const fresh: Tokens = await connect("owner");
+    const refused: Response = await rawMcp(old.access_token, {
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    expect(refused.status).toBe(401);
+    const client: Client = await mcpClient(fresh.access_token);
+    expect(((await callTool(client, "list_topics")) as { topics: unknown[] }).topics).toHaveLength(1);
   });
 
   it("needs a signed-in account", async () => {

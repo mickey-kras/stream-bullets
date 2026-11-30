@@ -134,6 +134,7 @@ The token and revocation endpoints take requests without an `Origin`, because th
 4. The access token is a JWT for `/mcp` with the scope `read`, for one hour. The refresh token rotates.
 5. The profile lists the connected assistants. The disconnect button deletes the grant and its tokens in one batch.
    `/mcp` checks the grant on each call, so an access token stops working at once.
+   A token from before the grant does not work, so a new connection does not accept the tokens of an old one.
 
 A second authorization of the same assistant by the same streamer skips the consent page while the grant exists.
 
@@ -161,6 +162,7 @@ Rules:
 - An entry of another page reads as missing. A streamer without a page can read only Ideas for StreamBullets.
 - An expected error, such as a stale cursor, goes back to the assistant with its message.
 - Each grant has 60 calls a minute. The addresses of an assistant also have the per-address quota `mcp`.
+- A Mash Battle shows its phase, taps, players and winner from its own state.
 
 ### Limits of live help
 
@@ -184,6 +186,8 @@ These points are not in the documents or need the real clients. They must pass b
 - ChatGPT uses the stable CIMD and redirect.
 - A workspace of ChatGPT can add the server and use the read tools.
 - Is there a limit on the number of tools in Claude or in ChatGPT, or on the size or time of a ChatGPT tool result?
+- The rate limit of `better-auth` allows 60 requests a minute from one address, also for `/oauth2/token`.
+  The servers of an assistant send the token requests of all streamers. Find out if this limit is too low.
 
 ## Next steps
 

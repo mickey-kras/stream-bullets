@@ -58245,7 +58245,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_commentitem",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L88",
+      "source_location": "L109",
       "target": "app_server_mcp_server_viewertext",
       "weight": 1.0
     },
@@ -58257,7 +58257,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_grantresponse",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L324",
+      "source_location": "L347",
       "target": "app_server_http_server_getorigin",
       "weight": 1.0
     },
@@ -58269,7 +58269,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_grantresponse",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L326",
+      "source_location": "L349",
       "target": "app_lib_assistant_assistantname_8139d11cf1bb",
       "weight": 1.0
     },
@@ -58281,7 +58281,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_grantresponse",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L327",
+      "source_location": "L350",
       "target": "app_server_mcp_server_invalidtoken",
       "weight": 1.0
     },
@@ -58293,7 +58293,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_grantresponse",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L333",
+      "source_location": "L360",
       "target": "app_server_data_server_consumequota",
       "weight": 1.0
     },
@@ -58305,7 +58305,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_grantresponse",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L334",
+      "source_location": "L361",
       "target": "app_server_mcp_server_mcpserver",
       "weight": 1.0
     },
@@ -58317,7 +58317,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpresponse",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L343",
+      "source_location": "L370",
       "target": "app_server_http_server_getorigin",
       "weight": 1.0
     },
@@ -58329,7 +58329,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpresponse",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L345",
+      "source_location": "L372",
       "target": "app_server_auth_server_createauth",
       "weight": 1.0
     },
@@ -58341,7 +58341,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpresponse",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L346",
+      "source_location": "L373",
       "target": "app_server_mcp_server_grantresponse",
       "weight": 1.0
     },
@@ -58353,7 +58353,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L139",
+      "source_location": "L160",
       "target": "app_server_http_server_getorigin",
       "weight": 1.0
     },
@@ -58365,7 +58365,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L159",
+      "source_location": "L180",
       "target": "app_server_mcp_server_tool",
       "weight": 1.0
     },
@@ -58377,7 +58377,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L160",
+      "source_location": "L181",
       "target": "app_server_mcp_server_ownstreamer",
       "weight": 1.0
     },
@@ -58389,7 +58389,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L161",
+      "source_location": "L182",
       "target": "app_server_data_server_listentries",
       "weight": 1.0
     },
@@ -58401,7 +58401,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L168",
+      "source_location": "L189",
       "target": "app_server_mcp_server_topicitem",
       "weight": 1.0
     },
@@ -58413,7 +58413,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L190",
+      "source_location": "L211",
       "target": "app_server_mcp_server_pollitem",
       "weight": 1.0
     },
@@ -58425,7 +58425,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L214",
+      "source_location": "L235",
       "target": "app_server_data_server_getentry",
       "weight": 1.0
     },
@@ -58437,7 +58437,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L216",
+      "source_location": "L237",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -58449,7 +58449,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L217",
+      "source_location": "L238",
       "target": "app_server_comments_server_listcomments",
       "weight": 1.0
     },
@@ -58461,7 +58461,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L222",
+      "source_location": "L243",
       "target": "app_server_mcp_server_entryurl",
       "weight": 1.0
     },
@@ -58473,7 +58473,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L223",
+      "source_location": "L244",
       "target": "app_server_mcp_server_flatcomments",
       "weight": 1.0
     },
@@ -58485,7 +58485,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L227",
+      "source_location": "L248",
       "target": "app_server_mcp_server_viewertext",
       "weight": 1.0
     },
@@ -58497,7 +58497,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L228",
+      "source_location": "L249",
       "target": "app_server_mcp_server_commentitem",
       "weight": 1.0
     },
@@ -58509,7 +58509,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L253",
+      "source_location": "L274",
       "target": "app_server_data_server_getstreamer",
       "weight": 1.0
     },
@@ -58521,7 +58521,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L254",
+      "source_location": "L275",
       "target": "app_server_access_server_isstreamerlisted",
       "weight": 1.0
     },
@@ -58533,7 +58533,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_mcpserver",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L284",
+      "source_location": "L305",
       "target": "app_server_overlay_state_overlayvalue",
       "weight": 1.0
     },
@@ -58545,7 +58545,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_ownstreamer",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L131",
+      "source_location": "L152",
       "target": "app_server_data_server_getownstreamer",
       "weight": 1.0
     },
@@ -58557,7 +58557,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_ownstreamer",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L132",
+      "source_location": "L153",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -58569,7 +58569,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_pollitem",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L70",
+      "source_location": "L73",
       "target": "app_server_mcp_server_entryurl",
       "weight": 1.0
     },
@@ -58581,8 +58581,32 @@
       "relation": "calls",
       "source": "app_server_mcp_server_pollitem",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L72",
+      "source_location": "L75",
       "target": "app_server_mcp_server_viewertext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_mcp_server_pollitem",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L81",
+      "target": "app_lib_mash_mashphaseat",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_mcp_server_pollitem",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L85",
+      "target": "app_server_mcp_server_isotime",
       "weight": 1.0
     },
     {
@@ -58593,7 +58617,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_tool",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L117",
+      "source_location": "L138",
       "target": "app_server_mcp_server_result",
       "weight": 1.0
     },
@@ -58605,7 +58629,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_tool",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L125",
+      "source_location": "L146",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -58617,7 +58641,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_topicitem",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L54",
+      "source_location": "L55",
       "target": "app_server_mcp_server_entryurl",
       "weight": 1.0
     },
@@ -58629,7 +58653,7 @@
       "relation": "calls",
       "source": "app_server_mcp_server_topicitem",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L55",
+      "source_location": "L56",
       "target": "app_server_mcp_server_viewertext",
       "weight": 1.0
     },
@@ -70197,7 +70221,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L281",
+      "source_location": "L282",
       "target": "tests_assistant_test_auth",
       "weight": 1.0
     },
@@ -70209,7 +70233,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L338",
+      "source_location": "L339",
       "target": "tests_assistant_test_post",
       "weight": 1.0
     },
@@ -70221,7 +70245,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L359",
+      "source_location": "L360",
       "target": "tests_assistant_test_authorize",
       "weight": 1.0
     },
@@ -70233,7 +70257,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L363",
+      "source_location": "L364",
       "target": "tests_assistant_test_connect",
       "weight": 1.0
     },
@@ -70245,7 +70269,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L374",
+      "source_location": "L375",
       "target": "tests_assistant_test_mcpclient",
       "weight": 1.0
     },
@@ -70257,7 +70281,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L375",
+      "source_location": "L376",
       "target": "tests_assistant_test_calltool",
       "weight": 1.0
     },
@@ -70269,7 +70293,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L435",
+      "source_location": "L436",
       "target": "tests_assistant_test_token",
       "weight": 1.0
     },
@@ -70281,7 +70305,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L589",
+      "source_location": "L618",
       "target": "tests_assistant_test_rawmcp",
       "weight": 1.0
     },
@@ -70293,7 +70317,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_auth",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L130",
+      "source_location": "L131",
       "target": "app_server_auth_server_createauth",
       "weight": 1.0
     },
@@ -70305,7 +70329,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_authorize",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L145",
+      "source_location": "L146",
       "target": "tests_assistant_test_base64url",
       "weight": 1.0
     },
@@ -70317,7 +70341,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_authorize",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L159",
+      "source_location": "L160",
       "target": "tests_assistant_test_auth",
       "weight": 1.0
     },
@@ -70329,7 +70353,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_connect",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L198",
+      "source_location": "L199",
       "target": "tests_assistant_test_authorize",
       "weight": 1.0
     },
@@ -70341,7 +70365,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_connect",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L199",
+      "source_location": "L200",
       "target": "tests_assistant_test_token",
       "weight": 1.0
     },
@@ -70353,7 +70377,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_mcpclient",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L252",
+      "source_location": "L253",
       "target": "tests_assistant_test_rpc",
       "weight": 1.0
     },
@@ -70365,7 +70389,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_mcpclient",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L260",
+      "source_location": "L261",
       "target": "app_server_mcp_server_result",
       "weight": 1.0
     },
@@ -70377,7 +70401,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_post",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L322",
+      "source_location": "L323",
       "target": "tests_helpers_api_apicaller",
       "weight": 1.0
     },
@@ -70389,7 +70413,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_rawmcp",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L274",
+      "source_location": "L275",
       "target": "app_server_mcp_server_mcpresponse",
       "weight": 1.0
     },
@@ -70401,7 +70425,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_rpc",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L242",
+      "source_location": "L243",
       "target": "tests_assistant_test_rawmcp",
       "weight": 1.0
     },
@@ -70413,7 +70437,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_token",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L187",
+      "source_location": "L188",
       "target": "tests_assistant_test_auth",
       "weight": 1.0
     },
@@ -135500,6 +135524,18 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L10",
+      "target": "app_server_comments_server_listcomments",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L11",
       "target": "app_server_data_server_consumequota",
       "weight": 1.0
     },
@@ -135511,7 +135547,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_server_data_server_getentry",
       "weight": 1.0
     },
@@ -135523,7 +135559,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_server_data_server_getownstreamer",
       "weight": 1.0
     },
@@ -135535,7 +135571,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_server_data_server_getstreamer",
       "weight": 1.0
     },
@@ -135547,7 +135583,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_server_data_server_listentries",
       "weight": 1.0
     },
@@ -135559,7 +135595,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_server_http_server_getorigin",
       "weight": 1.0
     },
@@ -135571,7 +135607,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -135583,7 +135619,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -135595,7 +135631,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_server_overlay_state_overlay_columns",
       "weight": 1.0
     },
@@ -135607,7 +135643,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_server_overlay_state_overlayrow",
       "weight": 1.0
     },
@@ -135619,7 +135655,7 @@
       "relation": "imports",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_server_overlay_state_overlayvalue",
       "weight": 1.0
     },
@@ -135704,43 +135740,7 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L6",
-      "target": "app_types_comment",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L6",
-      "target": "app_types_commentthread",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L6",
-      "target": "app_types_entry",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L6",
-      "target": "app_types_streamer",
+      "target": "app_lib_mash_mashphaseat",
       "weight": 1.0
     },
     {
@@ -135752,7 +135752,55 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L7",
-      "target": "app_server_access_server_isstreamerlisted",
+      "target": "app_types_comment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L7",
+      "target": "app_types_commentthread",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L7",
+      "target": "app_types_entry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L7",
+      "target": "app_types_mashphase",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L7",
+      "target": "app_types_streamer",
       "weight": 1.0
     },
     {
@@ -135764,7 +135812,7 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L8",
-      "target": "app_server_auth_server_createauth",
+      "target": "app_server_access_server_isstreamerlisted",
       "weight": 1.0
     },
     {
@@ -135776,7 +135824,7 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L9",
-      "target": "app_server_comments_server_listcomments",
+      "target": "app_server_auth_server_createauth",
       "weight": 1.0
     },
     {
@@ -202934,7 +202982,7 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L10",
-      "target": "app_server_data_server",
+      "target": "app_server_comments_server",
       "weight": 1.0
     },
     {
@@ -202946,7 +202994,7 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L11",
-      "target": "app_server_http_server",
+      "target": "app_server_data_server",
       "weight": 1.0
     },
     {
@@ -202958,6 +203006,18 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L12",
+      "target": "app_server_http_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L13",
       "target": "app_server_overlay_state",
       "weight": 1.0
     },
@@ -203019,6 +203079,18 @@
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
       "source_location": "L6",
+      "target": "app_lib_mash",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L7",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -203031,7 +203103,7 @@
       "relation": "imports_from",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "target": "app_server_access_server",
       "weight": 1.0
     },
@@ -203043,20 +203115,8 @@
       "relation": "imports_from",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L8",
-      "target": "app_server_auth_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
       "source_location": "L9",
-      "target": "app_server_comments_server",
+      "target": "app_server_auth_server",
       "weight": 1.0
     },
     {
@@ -265938,205 +265998,7 @@
       "relation": "contains",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L102",
-      "target": "app_server_mcp_server_result",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L115",
-      "target": "app_server_mcp_server_tool",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L130",
-      "target": "app_server_mcp_server_ownstreamer",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L136",
-      "target": "app_server_mcp_server_cursorschema",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L138",
-      "target": "app_server_mcp_server_mcpserver",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L18",
-      "target": "app_server_mcp_server_mcp_calls_per_minute",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L20",
-      "target": "app_server_mcp_server_server_info",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L22",
-      "target": "app_server_mcp_server_viewer_text_notice",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L26",
-      "target": "app_server_mcp_server_read_annotations",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L300",
-      "target": "app_server_mcp_server_invalidtoken",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L313",
-      "target": "app_server_mcp_server_claimsschema",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L319",
-      "target": "app_server_mcp_server_grantresponse",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L33",
-      "target": "app_server_mcp_server_grant",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L340",
-      "target": "app_server_mcp_server_mcpresponse",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L38",
-      "target": "app_server_mcp_server_viewertext",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L46",
-      "target": "app_server_mcp_server_entryurl",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L51",
-      "target": "app_server_mcp_server_topicitem",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L67",
-      "target": "app_server_mcp_server_pollitem",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_mcp_server",
-      "source_file": "app/server/mcp.server.ts",
-      "source_location": "L83",
+      "source_location": "L104",
       "target": "app_server_mcp_server_commentitem",
       "weight": 1.0
     },
@@ -266147,8 +266009,217 @@
       "relation": "contains",
       "source": "app_server_mcp_server",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L96",
+      "source_location": "L117",
       "target": "app_server_mcp_server_flatcomments",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L123",
+      "target": "app_server_mcp_server_result",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L136",
+      "target": "app_server_mcp_server_tool",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L151",
+      "target": "app_server_mcp_server_ownstreamer",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L157",
+      "target": "app_server_mcp_server_cursorschema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L159",
+      "target": "app_server_mcp_server_mcpserver",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L19",
+      "target": "app_server_mcp_server_mcp_calls_per_minute",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L21",
+      "target": "app_server_mcp_server_server_info",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L23",
+      "target": "app_server_mcp_server_viewer_text_notice",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L27",
+      "target": "app_server_mcp_server_read_annotations",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L321",
+      "target": "app_server_mcp_server_invalidtoken",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L334",
+      "target": "app_server_mcp_server_claimsschema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L34",
+      "target": "app_server_mcp_server_grant",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L342",
+      "target": "app_server_mcp_server_grantresponse",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L367",
+      "target": "app_server_mcp_server_mcpresponse",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L39",
+      "target": "app_server_mcp_server_viewertext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L47",
+      "target": "app_server_mcp_server_entryurl",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L52",
+      "target": "app_server_mcp_server_topicitem",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L68",
+      "target": "app_server_mcp_server_isotime",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_mcp_server",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L70",
+      "target": "app_server_mcp_server_pollitem",
       "weight": 1.0
     },
     {
@@ -274232,7 +274303,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L177",
+      "source_location": "L179",
       "target": "docs_assistant_integration_checks_on_the_test_deployment",
       "weight": 1.0
     },
@@ -274243,7 +274314,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L188",
+      "source_location": "L192",
       "target": "docs_assistant_integration_next_steps",
       "weight": 1.0
     },
@@ -274265,7 +274336,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_and_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L200",
+      "source_location": "L204",
       "target": "docs_assistant_integration_sources",
       "weight": 1.0
     },
@@ -274375,7 +274446,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L144",
+      "source_location": "L145",
       "target": "docs_assistant_integration_tools",
       "weight": 1.0
     },
@@ -274386,7 +274457,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L165",
+      "source_location": "L167",
       "target": "docs_assistant_integration_limits_of_live_help",
       "weight": 1.0
     },
@@ -274397,7 +274468,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L170",
+      "source_location": "L172",
       "target": "docs_assistant_integration_test_deployment",
       "weight": 1.0
     },
@@ -278269,7 +278340,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L120",
+      "source_location": "L121",
       "target": "tests_assistant_test_base64url",
       "weight": 1.0
     },
@@ -278280,7 +278351,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L127",
+      "source_location": "L128",
       "target": "tests_assistant_test_auth",
       "weight": 1.0
     },
@@ -278291,7 +278362,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L133",
+      "source_location": "L134",
       "target": "tests_assistant_test_tokens",
       "weight": 1.0
     },
@@ -278302,7 +278373,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L140",
+      "source_location": "L141",
       "target": "tests_assistant_test_authorize",
       "weight": 1.0
     },
@@ -278324,7 +278395,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L186",
+      "source_location": "L187",
       "target": "tests_assistant_test_token",
       "weight": 1.0
     },
@@ -278335,7 +278406,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L197",
+      "source_location": "L198",
       "target": "tests_assistant_test_connect",
       "weight": 1.0
     },
@@ -278346,7 +278417,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L212",
+      "source_location": "L213",
       "target": "tests_assistant_test_toolresult",
       "weight": 1.0
     },
@@ -278357,7 +278428,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L218",
+      "source_location": "L219",
       "target": "tests_assistant_test_client",
       "weight": 1.0
     },
@@ -278368,7 +278439,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L224",
+      "source_location": "L225",
       "target": "tests_assistant_test_rpc",
       "weight": 1.0
     },
@@ -278379,7 +278450,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L251",
+      "source_location": "L252",
       "target": "tests_assistant_test_mcpclient",
       "weight": 1.0
     },
@@ -278390,7 +278461,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L265",
+      "source_location": "L266",
       "target": "tests_assistant_test_calltool",
       "weight": 1.0
     },
@@ -278401,7 +278472,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L271",
+      "source_location": "L272",
       "target": "tests_assistant_test_rawmcp",
       "weight": 1.0
     },
@@ -278412,7 +278483,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L277",
+      "source_location": "L278",
       "target": "tests_assistant_test_text",
       "weight": 1.0
     },
@@ -278423,7 +278494,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L321",
+      "source_location": "L322",
       "target": "tests_assistant_test_post",
       "weight": 1.0
     },
@@ -278445,8 +278516,8 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L631",
-      "target": "tests_assistant_test_get",
+      "source_location": "L66",
+      "target": "tests_assistant_test_cookie",
       "weight": 1.0
     },
     {
@@ -278456,8 +278527,8 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L66",
-      "target": "tests_assistant_test_cookie",
+      "source_location": "L660",
+      "target": "tests_assistant_test_get",
       "weight": 1.0
     },
     {
@@ -296174,7 +296245,7 @@
       "relation": "method",
       "source": "tests_assistant_test_client",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L219",
+      "source_location": "L220",
       "target": "tests_assistant_test_client_listtools",
       "weight": 1.0
     },
@@ -296185,7 +296256,7 @@
       "relation": "method",
       "source": "tests_assistant_test_client",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L220",
+      "source_location": "L221",
       "target": "tests_assistant_test_client_calltool",
       "weight": 1.0
     },
@@ -297153,7 +297224,7 @@
       "relation": "references",
       "source": "docs_assistant_integration",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L173",
+      "source_location": "L175",
       "target": "docs_test_environment",
       "weight": 1.0
     },
@@ -298685,7 +298756,7 @@
       "relation": "indirect_call",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L103",
+      "source_location": "L104",
       "target": "tests_tools_live_ui_test_topic",
       "weight": 1.0
     },
@@ -301757,7 +301828,7 @@
       "relation": "calls",
       "source": "tests_assistant_test_calltool",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L266",
+      "source_location": "L267",
       "target": "tests_assistant_test_client_calltool",
       "weight": 1.0
     },
@@ -304061,7 +304132,7 @@
       "relation": "references",
       "source": "docs_assistant_integration_tools",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L158",
+      "source_location": "L159",
       "target": "app_server_mcp_server_viewertext",
       "weight": 1.0
     }
@@ -311439,7 +311510,7 @@
       "label": "Grant",
       "norm_label": "grant",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L33"
+      "source_location": "L34"
     },
     {
       "_callable": true,
@@ -313671,7 +313742,7 @@
       "label": "Client",
       "norm_label": "client",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L218"
+      "source_location": "L219"
     },
     {
       "_callable": true,
@@ -313683,7 +313754,7 @@
       "label": "Text",
       "norm_label": "text",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L277"
+      "source_location": "L278"
     },
     {
       "_callable": true,
@@ -313695,7 +313766,7 @@
       "label": "Tokens",
       "norm_label": "tokens",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L133"
+      "source_location": "L134"
     },
     {
       "_callable": true,
@@ -313707,7 +313778,7 @@
       "label": "ToolResult",
       "norm_label": "toolresult",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L212"
+      "source_location": "L213"
     },
     {
       "_callable": true,
@@ -342857,7 +342928,7 @@
       "label": "commentItem()",
       "norm_label": "commentitem()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L83"
+      "source_location": "L104"
     },
     {
       "_callable": true,
@@ -342868,7 +342939,7 @@
       "label": "entryUrl()",
       "norm_label": "entryurl()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L46"
+      "source_location": "L47"
     },
     {
       "_callable": true,
@@ -342879,7 +342950,7 @@
       "label": "flatComments()",
       "norm_label": "flatcomments()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L96"
+      "source_location": "L117"
     },
     {
       "_callable": true,
@@ -342890,7 +342961,7 @@
       "label": "grantResponse()",
       "norm_label": "grantresponse()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L319"
+      "source_location": "L342"
     },
     {
       "_callable": true,
@@ -342901,7 +342972,18 @@
       "label": "invalidToken()",
       "norm_label": "invalidtoken()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L300"
+      "source_location": "L321"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_mcp_server_isotime",
+      "label": "isoTime()",
+      "norm_label": "isotime()",
+      "source_file": "app/server/mcp.server.ts",
+      "source_location": "L68"
     },
     {
       "_callable": true,
@@ -342912,7 +342994,7 @@
       "label": "mcpResponse()",
       "norm_label": "mcpresponse()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L340"
+      "source_location": "L367"
     },
     {
       "_callable": true,
@@ -342927,14 +343009,14 @@
             "callee": "registerTool",
             "file": "app/server/mcp.server.ts",
             "lang": "typescript",
-            "line": "L146",
+            "line": "L167",
             "receiver_type": "McpServer"
           }
         ]
       },
       "norm_label": "mcpserver()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L138"
+      "source_location": "L159"
     },
     {
       "_callable": true,
@@ -342945,7 +343027,7 @@
       "label": "ownStreamer()",
       "norm_label": "ownstreamer()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L130"
+      "source_location": "L151"
     },
     {
       "_callable": true,
@@ -342956,7 +343038,7 @@
       "label": "pollItem()",
       "norm_label": "pollitem()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L67"
+      "source_location": "L70"
     },
     {
       "_callable": true,
@@ -342967,7 +343049,7 @@
       "label": "result()",
       "norm_label": "result()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L102"
+      "source_location": "L123"
     },
     {
       "_callable": true,
@@ -342978,7 +343060,7 @@
       "label": "tool()",
       "norm_label": "tool()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L115"
+      "source_location": "L136"
     },
     {
       "_callable": true,
@@ -342989,7 +343071,7 @@
       "label": "topicItem()",
       "norm_label": "topicitem()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L51"
+      "source_location": "L52"
     },
     {
       "_callable": true,
@@ -343000,7 +343082,7 @@
       "label": "viewerText()",
       "norm_label": "viewertext()",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L38"
+      "source_location": "L39"
     },
     {
       "_callable": true,
@@ -349026,7 +349108,7 @@
       "label": "auth()",
       "norm_label": "auth()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L127"
+      "source_location": "L128"
     },
     {
       "_callable": true,
@@ -349037,7 +349119,7 @@
       "label": "authorize()",
       "norm_label": "authorize()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L140"
+      "source_location": "L141"
     },
     {
       "_callable": true,
@@ -349048,7 +349130,7 @@
       "label": "base64Url()",
       "norm_label": "base64url()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L120"
+      "source_location": "L121"
     },
     {
       "_callable": true,
@@ -349059,7 +349141,7 @@
       "label": "callTool()",
       "norm_label": "calltool()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L265"
+      "source_location": "L266"
     },
     {
       "_callable": true,
@@ -349070,7 +349152,7 @@
       "label": ".callTool()",
       "norm_label": ".calltool()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L220"
+      "source_location": "L221"
     },
     {
       "_callable": true,
@@ -349081,7 +349163,7 @@
       "label": ".listTools()",
       "norm_label": ".listtools()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L219"
+      "source_location": "L220"
     },
     {
       "_callable": true,
@@ -349092,7 +349174,7 @@
       "label": "connect()",
       "norm_label": "connect()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L197"
+      "source_location": "L198"
     },
     {
       "_callable": true,
@@ -349107,14 +349189,14 @@
             "callee": "prepare",
             "file": "tests/assistant.test.ts",
             "lang": "typescript",
-            "line": "L635",
+            "line": "L664",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "get()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L631"
+      "source_location": "L660"
     },
     {
       "_callable": true,
@@ -349125,7 +349207,7 @@
       "label": "mcpClient()",
       "norm_label": "mcpclient()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L251"
+      "source_location": "L252"
     },
     {
       "_callable": true,
@@ -349136,7 +349218,7 @@
       "label": "post()",
       "norm_label": "post()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L321"
+      "source_location": "L322"
     },
     {
       "_callable": true,
@@ -349147,7 +349229,7 @@
       "label": "rawMcp()",
       "norm_label": "rawmcp()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L271"
+      "source_location": "L272"
     },
     {
       "_callable": true,
@@ -349158,7 +349240,7 @@
       "label": "rpc()",
       "norm_label": "rpc()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L224"
+      "source_location": "L225"
     },
     {
       "_callable": true,
@@ -349169,7 +349251,7 @@
       "label": "token()",
       "norm_label": "token()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L186"
+      "source_location": "L187"
     },
     {
       "_callable": true,
@@ -371450,7 +371532,7 @@
       "label": "claimsSchema",
       "norm_label": "claimsschema",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L313"
+      "source_location": "L334"
     },
     {
       "_origin": "ast",
@@ -371460,7 +371542,7 @@
       "label": "cursorSchema",
       "norm_label": "cursorschema",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L136"
+      "source_location": "L157"
     },
     {
       "_origin": "ast",
@@ -371470,7 +371552,7 @@
       "label": "MCP_CALLS_PER_MINUTE",
       "norm_label": "mcp_calls_per_minute",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L18"
+      "source_location": "L19"
     },
     {
       "_origin": "ast",
@@ -371480,7 +371562,7 @@
       "label": "READ_ANNOTATIONS",
       "norm_label": "read_annotations",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L26"
+      "source_location": "L27"
     },
     {
       "_origin": "ast",
@@ -371490,7 +371572,7 @@
       "label": "SERVER_INFO",
       "norm_label": "server_info",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L20"
+      "source_location": "L21"
     },
     {
       "_origin": "ast",
@@ -371500,7 +371582,7 @@
       "label": "VIEWER_TEXT_NOTICE",
       "norm_label": "viewer_text_notice",
       "source_file": "app/server/mcp.server.ts",
-      "source_location": "L22"
+      "source_location": "L23"
     },
     {
       "_origin": "ast",
@@ -381097,7 +381179,7 @@
       "node_kind": "heading",
       "norm_label": "checks on the test deployment",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L177"
+      "source_location": "L179"
     },
     {
       "_origin": "ast",
@@ -381163,7 +381245,7 @@
       "node_kind": "heading",
       "norm_label": "limits of live help",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L165"
+      "source_location": "L167"
     },
     {
       "_origin": "ast",
@@ -381185,7 +381267,7 @@
       "node_kind": "heading",
       "norm_label": "next steps",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L188"
+      "source_location": "L192"
     },
     {
       "_origin": "ast",
@@ -381218,7 +381300,7 @@
       "node_kind": "heading",
       "norm_label": "sources",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L200"
+      "source_location": "L204"
     },
     {
       "_origin": "ast",
@@ -381251,7 +381333,7 @@
       "node_kind": "heading",
       "norm_label": "test deployment",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L170"
+      "source_location": "L172"
     },
     {
       "_origin": "ast",
@@ -381262,7 +381344,7 @@
       "node_kind": "heading",
       "norm_label": "tools",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L144"
+      "source_location": "L145"
     },
     {
       "_origin": "ast",

@@ -3,7 +3,8 @@ import { createMcpHandler, McpServer, type CallToolResult } from "@modelcontextp
 import { z } from "zod";
 import { ASSISTANT_SCOPES, assistantName, MCP_PATH, READ_SCOPE } from "../lib/assistant";
 import type { AppEnv } from "../env";
-import type { Comment, CommentThread, Entry, Streamer } from "../types";
+import { mashPhaseAt } from "../lib/mash";
+import type { Comment, CommentThread, Entry, MashPhase, Streamer } from "../types";
 import { isStreamerListed } from "./access.server";
 import { createAuth } from "./auth.server";
 import { listComments } from "./comments.server";
@@ -64,19 +65,39 @@ function topicItem(origin: string, handle: string, entry: Entry, userId: string)
   };
 }
 
+const isoTime = (time: number | null): string | null => (time === null ? null : new Date(time).toISOString());
+
 function pollItem(origin: string, handle: string, entry: Entry, now: number): Record<string, unknown> {
-  return {
+  const item: Record<string, unknown> = {
     id: entry.id,
     url: entryUrl(origin, handle, entry),
     kind: entry.kind,
     title: viewerText(entry.title),
     options: entry.options.map(viewerText),
+    createdAt: new Date(entry.createdAt).toISOString(),
+  };
+  // A Mash Battle keeps its results and its end in its own state, not in the votes of the poll.
+  if (entry.mash) {
+    const phase: MashPhase = mashPhaseAt(entry.mash, now);
+    return {
+      ...item,
+      open: phase !== "finished",
+      endsAt: isoTime(entry.mash.endsAt),
+      mash: {
+        phase,
+        taps: entry.mash.totals,
+        players: entry.mash.players,
+        winner: entry.mash.winner,
+      },
+    };
+  }
+  return {
+    ...item,
     // Binary polls keep their counts hidden until the owner reveals them.
     counts: entry.counts,
     total: entry.total,
     open: entry.endsAt === null || entry.endsAt > now,
-    endsAt: entry.endsAt === null ? null : new Date(entry.endsAt).toISOString(),
-    createdAt: new Date(entry.createdAt).toISOString(),
+    endsAt: isoTime(entry.endsAt),
   };
 }
 
@@ -313,9 +334,11 @@ function invalidToken(origin: string, description: string): Response {
 const claimsSchema = z.object({
   sub: z.string().min(1),
   azp: z.string().min(1),
+  iat: z.number().int(),
 });
 
-// The grant must still exist: revocation ends the access tokens that were issued before it at once.
+// The grant must still exist: revocation ends the access tokens that were issued before it at once. A token must also
+// be newer than the grant, so that a new connection after a revocation does not accept the tokens of the old one.
 async function grantResponse(
   request: Request,
   env: AppEnv,
@@ -326,10 +349,14 @@ async function grantResponse(
   if (!parsed.success || assistantName(parsed.data.azp) === null)
     return invalidToken(origin, "This token is not for a supported assistant.");
   const grant: Grant = { userId: parsed.data.sub, clientId: parsed.data.azp };
-  const consent = await env.DB.prepare("SELECT 1 AS found FROM oauth_consent WHERE user_id=? AND client_id=? LIMIT 1")
+  const grantedAt = await env.DB.prepare(
+    "SELECT created_at FROM oauth_consent WHERE user_id=? AND client_id=? ORDER BY created_at DESC LIMIT 1",
+  )
     .bind(grant.userId, grant.clientId)
-    .first<number>("found");
-  if (consent !== 1) return invalidToken(origin, "The streamer revoked this connection.");
+    .first<number | null>("created_at");
+  // `iat` has whole seconds. A grant without a time comes from no flow of the provider.
+  if (grantedAt === null || parsed.data.iat < Math.floor(grantedAt / 1000))
+    return invalidToken(origin, "The streamer revoked this connection.");
   await consumeQuota(env, `mcp:${grant.userId}:${grant.clientId}`, MCP_CALLS_PER_MINUTE);
   const handler = createMcpHandler(() => mcpServer(env, grant), {
     legacy: "reject",
