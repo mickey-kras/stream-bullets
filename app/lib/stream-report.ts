@@ -56,9 +56,6 @@ export const REPORT_FORMATS = ["csv", "pdf"] as const;
  */
 export const SCHEDULE_ONLY_REPORTS = "with_activity" as const;
 
-/** Direct tips through StreamBullets are not in a report until payments are ready. */
-export const DIRECT_TIPS_READY = false;
-
 // Bounds ------------------------------------------------------------------------------------------------------------
 
 /** The most distinct people that one session counts. At the limit, the report says "at least". */

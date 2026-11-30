@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0059", (): void => {
+  it("covers 0006 to 0060", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -337,7 +337,17 @@ describe("migrations 0006 onwards", (): void => {
       "0057",
       "0058",
       "0059",
+      "0060",
     ]);
+  });
+
+  it("indexes the tips of a page by time, and not its refunds (0060)", async (): Promise<void> => {
+    const { results } = await db
+      .prepare("SELECT name, sql FROM sqlite_master WHERE type = 'index' AND name = 'tip_ledger_tips_idx'")
+      .all<{ name: string; sql: string }>();
+    expect(results).toHaveLength(1);
+    expect(results[0].sql).toContain("(`streamer_id`,`occurred_at`)");
+    expect(results[0].sql).toContain(`WHERE "tip_ledger"."kind" = 'tip'`);
   });
 
   it("removes the tip connections and the tip ledger with their page (0059)", async (): Promise<void> => {

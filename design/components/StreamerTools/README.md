@@ -105,6 +105,11 @@ The app has the **Reports** section with the CSV button, the PDF button, and a b
 The PDF does not arrive as a file. The PDF button opens a print page, and the owner saves it with the print window of the browser.
 The owner chose this in issue #1158: a PDF library in JavaScript cannot lay out each script of the titles and the topics.
 
+The direct tips are a part of their own, before **Support**, and not a block in the Support panel.
+The part shows when the page has a tip service or a tip in the time of the report.
+It has a table with one row for each currency. On a phone, each row stacks: the currency on one line, and its four amounts below it in two columns.
+It has no next payout and no open disputes: no tip service reports them. A line tells that the tip service pays out the tips and handles disputes.
+
 It does not have the list of named people ("Who shaped the show"). A report has counts only, and the owner chose no list of names.
 It does not have peak viewers: no platform gives this count to StreamBullets.
 

@@ -6,11 +6,13 @@ import {
   csvField,
   csvLine,
   formatMicros,
+  formatSignedMicros,
   isoTime,
   reportRows,
   sessionCsv,
   type CsvRow,
 } from "../app/lib/session-csv";
+import type { DirectTipTotals } from "../app/lib/direct-tips";
 import type { PlatformSummary, SessionReport, SessionSummary } from "../app/lib/stream-report";
 
 // The CSV of a stream report: long format, BOM, UTC times, RFC 4180 fields, and the guard against formulas.
@@ -72,7 +74,7 @@ function report(change: Partial<SessionSummary> = {}): SessionReport {
   };
 }
 
-const rows = (value: SessionReport = report()): CsvRow[] => reportRows(value);
+const rows = (value: SessionReport = report()): CsvRow[] => reportRows(value, null);
 const find = (list: readonly CsvRow[], platform: string, metric: string): CsvRow | undefined =>
   list.find((row: CsvRow): boolean => row.platform === platform && row.metric === metric);
 
@@ -107,11 +109,14 @@ describe("values", (): void => {
     expect(formatMicros(5_000_000)).toBe("5.00");
     expect(formatMicros(10_000)).toBe("0.01");
     for (const wrong of [-1, 1.5, Number.NaN]) expect(() => formatMicros(wrong)).toThrow(RangeError);
+    expect(formatSignedMicros(-1_500_000)).toBe("-1.50");
+    expect(formatSignedMicros(1_500_000)).toBe("1.50");
+    expect(formatSignedMicros(0)).toBe("0.00");
   });
 });
 
 describe("the CSV file", (): void => {
-  const csv: string = sessionCsv(report());
+  const csv: string = sessionCsv(report(), null);
   const lines: string[] = csv.slice(CSV_BOM.length).split("\r\n");
 
   it("is UTF-8 with a byte order mark, a header, and CRLF line ends", (): void => {
@@ -217,13 +222,89 @@ describe("the CSV file", (): void => {
 
   it("holds no field that the input types do not have", (): void => {
     const named = { ...report(), summary: { ...report().summary, supporters: ["Tess", "user-123"] } };
-    const text: string = sessionCsv(named);
+    const text: string = sessionCsv(named, null);
     expect(text).not.toContain("Tess");
     expect(text).not.toContain("user-123");
   });
 
   it("refuses a report that is not valid", (): void => {
     const wrong: SessionReport = report({ endedAt: START - 1 });
-    expect(() => sessionCsv(wrong)).toThrow();
+    expect(() => sessionCsv(wrong, null)).toThrow();
+  });
+});
+
+describe("the direct tips", (): void => {
+  const tips: DirectTipTotals[] = [
+    { currency: "EUR", tips: 2, gross: 9_500_000, fees: 0, feesReported: 0, refunds: 0, refunded: 0, net: 9_500_000 },
+    {
+      currency: "JPY",
+      tips: 1,
+      gross: 500_000_000,
+      fees: 25_000_000,
+      feesReported: 1,
+      refunds: 0,
+      refunded: 0,
+      net: 475_000_000,
+    },
+    {
+      currency: "USD",
+      tips: 3,
+      gross: 5_000_000,
+      fees: 750_000,
+      feesReported: 2,
+      refunds: 1,
+      refunded: 5_000_000,
+      net: -750_000,
+    },
+  ];
+  const tipRows = (value: readonly DirectTipTotals[] | null = tips): CsvRow[] =>
+    reportRows(report(), value).filter((row: CsvRow): boolean => row.section === "direct_tips");
+
+  it("has six rows for each currency, in the order of the codes, with the currency as the unit", (): void => {
+    expect(tipRows().map((row: CsvRow) => [row.metric, row.value, row.unit])).toEqual([
+      ["tip_count", "2", "EUR"],
+      ["tips", "9.50", "EUR"],
+      ["fees", "", "EUR"],
+      ["refund_count", "0", "EUR"],
+      ["refunds", "0.00", "EUR"],
+      ["net", "9.50", "EUR"],
+      ["tip_count", "1", "JPY"],
+      ["tips", "500.00", "JPY"],
+      ["fees", "25.00", "JPY"],
+      ["refund_count", "0", "JPY"],
+      ["refunds", "0.00", "JPY"],
+      ["net", "475.00", "JPY"],
+      ["tip_count", "3", "USD"],
+      ["tips", "5.00", "USD"],
+      ["fees", "0.75", "USD"],
+      ["refund_count", "1", "USD"],
+      ["refunds", "5.00", "USD"],
+      ["net", "-0.75", "USD"],
+    ]);
+    for (const row of tipRows()) expect(row).toMatchObject({ platform: "page", start: START, end: END });
+  });
+
+  it("says where the service reported no fee, or a fee for some tips only", (): void => {
+    const fees = (currency: string): string | undefined =>
+      tipRows().find((row: CsvRow): boolean => row.metric === "fees" && row.unit === currency)?.note;
+    expect(fees("EUR")).toBe("Not reported by the tip service.");
+    expect(fees("JPY")).toBe("As reported by the tip service.");
+    expect(fees("USD")).toBe("Reported for 2 of 3 tips.");
+  });
+
+  it("follows the counts of the page, guards a net below zero, and has no row without tips", (): void => {
+    const all: CsvRow[] = reportRows(report(), tips);
+    const first: number = all.findIndex((row: CsvRow): boolean => row.section === "direct_tips");
+    expect(all[first - 1]).toMatchObject({ platform: "page", metric: "authors_credited" });
+    expect(sessionCsv(report(), tips)).toContain(
+      "direct_tips,page,net,2026-11-28T18:00:00.000Z,2026-11-28T20:30:00.000Z,'-0.75,USD,Tips minus the reported fees and the refunds.",
+    );
+    expect(tipRows([])).toEqual([]);
+    expect(tipRows(null)).toEqual([]);
+  });
+
+  it("refuses totals that are not valid", (): void => {
+    expect(() => reportRows(report(), [{ ...tips[0], net: 1 }])).toThrow();
+    expect(() => reportRows(report(), [tips[2], tips[0]])).toThrow();
   });
 });

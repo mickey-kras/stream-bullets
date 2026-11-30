@@ -464,12 +464,14 @@ describe("the session host", (): void => {
     expect(await only()).toMatchObject({ status: "ended", ended_by: "provider", ended_at: T0 + MINUTE });
   });
 
-  it("never counts a replay, a topic credit, or chat that is not live", (): void => {
+  it("never counts a replay, a topic credit, a direct tip, or chat that is not live", (): void => {
     const { host, sql } = standalone(vi.fn((): Promise<boolean | null> => Promise.resolve(null)));
     host.signal({ kind: "stream", platform: "twitch", live: true, receivedAt: T0 }, T0);
     host.receive(event({ replay: true }), T0);
     host.receive({ ...chat("m1", "viewer-1"), live: false }, T0);
     host.receive(support("topic", "t1", { platform: "direct", id: "direct:t1" }), T0);
+    // A direct tip is in the report from the tip ledger, apart from the support of the platforms.
+    host.receive(support("tip", "x1", { platform: "direct", id: "direct:x1", amount: 5_000_000, currency: "USD" }), T0);
     expect(sql.exec("SELECT * FROM session_support").toArray()).toEqual([]);
     expect(sql.exec("SELECT * FROM session_people").toArray()).toEqual([]);
     host.receive(event({}), T0);

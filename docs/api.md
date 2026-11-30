@@ -372,7 +372,7 @@ See [Stream reports](stream-reports.md#api).
 | Endpoint | Body | Response |
 | --- | --- | --- |
 | `GET /api/stream-reports?before` | - | `{reports, next}`. The reports of the page of the signed-in owner, the newest first, 50 at a maximum |
-| `GET /api/stream-reports/:id` | - | One report: its fields, `report: {summary, timeline}`, `polls`, and `topics` |
+| `GET /api/stream-reports/:id` | - | One report: its fields, `report: {summary, timeline}`, `polls`, `topics`, and `directTips` |
 | `GET /api/stream-reports/:id/csv` | - | The report as a CSV file |
 | `DELETE /api/stream-reports/:id` | - | `{ok: true}`. The owner deletes one ended report |
 | `POST /api/admin/stream-reports/forget` | `{handle, platform, userId}` | `{forgotten}`. Deletes the person key of one viewer of that page |
