@@ -8,69 +8,121 @@ import { translateComment } from "./translation.server";
 
 // The cron trigger of the translation run. See wrangler.jsonc.
 export const TRANSLATION_CRON = "*/10 * * * *";
-// The items of each kind that one run translates. One item starts the model for each site language, and each
+// The items of each kind that one run translates to English. One item starts the model at most one time, and each
 // start has 5 or 6 database statements. D1 permits 1000 statements in one run of the Worker.
 export const TRANSLATION_BATCH = 4;
+/** Each post and page text gets this language at once. A reader gets the other languages on request. */
+export const POST_LOCALE: Locale = "en";
+/**
+ * The end-of-day fill brings the model starts of a UTC day up to this count, so the free Workers AI allowance of
+ * the day (10,000 neurons, at about 13 neurons for each start) is not left unused. Starts that readers asked for
+ * count first.
+ */
+export const DAILY_FILL_STARTS = 700;
+/** The fill runs from this UTC hour to the end of the UTC day, when Workers AI starts a new free allowance. */
+export const FILL_FROM_HOUR = 20;
+/** The starts of one fill run, inside the 1000 database statements of one run of the Worker. */
+export const FILL_RUN_STARTS = 100;
 
-async function ids(env: AppEnv, sql: string, limit: number): Promise<string[]> {
-  const { results } = await env.DB.prepare(sql).bind(LOCALES.length, limit).all<{ id: string }>();
+const DAY = 86_400_000;
+type Kind = "comment" | "entry";
+
+const MISSING: Readonly<Record<Kind, string>> = {
+  comment: `SELECT c.id FROM entry_comments c WHERE c.removed_at IS NULL
+    AND NOT EXISTS (SELECT 1 FROM comment_translations t WHERE t.comment_id=c.id AND t.locale=?1)
+    ORDER BY COALESCE(c.edited_at, c.created_at) DESC LIMIT ?2`,
+  entry: `SELECT e.id FROM entries e
+    WHERE NOT EXISTS (SELECT 1 FROM entry_translations t WHERE t.entry_id=e.id AND t.locale=?1)
+    ORDER BY e.created_at DESC LIMIT ?2`,
+};
+
+/** The newest items of `kind` without a stored result for `locale`. */
+async function missing(env: AppEnv, kind: Kind, locale: Locale, limit: number): Promise<string[]> {
+  if (limit <= 0) return [];
+  const { results } = await env.DB.prepare(MISSING[kind]).bind(locale, limit).all<{ id: string }>();
   return results.map((row: { id: string }): string => row.id);
 }
 
-/**
- * Translates the newest comments and entries that do not have a stored result for each site language, and the
- * text of pages. This is
- * the translation of new content, the first translation of content from before this feature, and the new
- * attempt after a failure. Gives the number of items that it examined. Throws when most starts failed.
- */
-export async function translatePending(env: AppEnv, now: number, limit: number = TRANSLATION_BATCH): Promise<number> {
-  if (!env.AI) return 0;
-  const [comments, entries] = await Promise.all([
-    ids(
-      env,
-      `SELECT c.id FROM entry_comments c WHERE c.removed_at IS NULL
-        AND (SELECT COUNT(*) FROM comment_translations t WHERE t.comment_id=c.id) < ?
-        ORDER BY COALESCE(c.edited_at, c.created_at) DESC LIMIT ?`,
-      limit,
-    ),
-    ids(
-      env,
-      `SELECT e.id FROM entries e
-        WHERE (SELECT COUNT(*) FROM entry_translations t WHERE t.entry_id=e.id) < ?
-        ORDER BY e.created_at DESC LIMIT ?`,
-      limit,
-    ),
-  ]);
-  // A stored result starts no model. A failure of one language does not stop the other languages.
-  const work: Promise<unknown>[] = LOCALES.flatMap((locale: Locale): Promise<unknown>[] => [
-    ...comments.map((id: string): Promise<unknown> => translateComment(env, id, null, locale, now)),
-    ...entries.map((id: string): Promise<unknown> => translateEntry(env, id, null, locale, now)),
-  ]);
-  const results = await Promise.allSettled(work);
-  // The About text, the cards and the streams of pages. This work has its own batch.
-  const pages = await translatePendingPages(env, now);
-  const starts: number = work.length + pages.starts;
-  const failed: number = results.filter((result): boolean => result.status === "rejected").length + pages.failed;
-  // A text in a site language needs no model for that language, so a run with a failed model has some results.
-  if (failed * 2 > starts) throw new Error(`${failed} of ${starts} translation starts failed.`);
-  return comments.length + entries.length;
+function translate(env: AppEnv, kind: Kind, id: string, locale: Locale, now: number): Promise<unknown> {
+  return kind === "comment" ? translateComment(env, id, null, locale, now) : translateEntry(env, id, null, locale, now);
 }
 
-/** Translates one comment or entry to each site language. A failure of one language does not stop the others. */
-export async function translateItem(env: AppEnv, kind: "comment" | "entry", id: string, now: number): Promise<void> {
-  if (!env.AI) return;
-  await Promise.allSettled(
-    LOCALES.map(
-      (locale: Locale): Promise<unknown> =>
-        kind === "comment" ? translateComment(env, id, null, locale, now) : translateEntry(env, id, null, locale, now),
-    ),
+/** The items that a run sent to the model (one start each at most), and the starts that failed. */
+interface Run {
+  starts: number;
+  failed: number;
+}
+
+/** Translates up to `limit` comments and then entries without a result for `locale`. One item starts at most one model. */
+async function runLocale(env: AppEnv, locale: Locale, limit: number, now: number, each: boolean): Promise<Run> {
+  const comments: string[] = await missing(env, "comment", locale, limit);
+  const entries: string[] = await missing(env, "entry", locale, each ? limit : limit - comments.length);
+  const work: Promise<unknown>[] = [
+    ...comments.map((id: string): Promise<unknown> => translate(env, "comment", id, locale, now)),
+    ...entries.map((id: string): Promise<unknown> => translate(env, "entry", id, locale, now)),
+  ];
+  const results = await Promise.allSettled(work);
+  const failed: number = results.filter((result): boolean => result.status === "rejected").length;
+  const pages = await translatePendingPages(env, now, [locale]);
+  return { starts: work.length + pages.starts, failed: failed + pages.failed };
+}
+
+/**
+ * The site languages other than POST_LOCALE, the language that most accounts chose first. A language that no
+ * account chose comes after them, in the order of LOCALES.
+ */
+export async function localesByReaders(env: AppEnv): Promise<Locale[]> {
+  const { results } = await env.DB.prepare(
+    "SELECT locale, COUNT(*) AS n FROM user WHERE locale IS NOT NULL GROUP BY locale",
+  ).all<{ locale: string; n: number }>();
+  const readers = new Map<string, number>(results.map((row): [string, number] => [row.locale, row.n]));
+  return LOCALES.filter((locale: Locale): boolean => locale !== POST_LOCALE).sort(
+    (a: Locale, b: Locale): number =>
+      (readers.get(b) ?? 0) - (readers.get(a) ?? 0) || LOCALES.indexOf(a) - LOCALES.indexOf(b),
   );
 }
 
+/** The starts that this run of the end-of-day fill may use. Zero before FILL_FROM_HOUR. */
+export async function fillBudget(env: AppEnv, now: number): Promise<number> {
+  if (new Date(now).getUTCHours() < FILL_FROM_HOUR) return 0;
+  const used = await env.DB.prepare(
+    "SELECT COALESCE(SUM(starts), 0) AS count FROM translation_attempts WHERE created_at >= ?",
+  )
+    .bind(now - (now % DAY))
+    .first<{ count: number }>();
+  return Math.max(0, Math.min(FILL_RUN_STARTS, DAILY_FILL_STARTS - (used?.count ?? 0)));
+}
+
 /**
- * Starts the translation of the content that a person posted or edited, after the response. A failure leaves
- * the content for the next run of the cron trigger.
+ * The run of the cron trigger. It first translates to POST_LOCALE the newest items and page texts that have no
+ * result for it: content from before this rule, and a start that failed after a post. At the end of the UTC day it
+ * then spends the rest of the day's budget on the other languages, the language of the most readers first, the
+ * newest items first. Gives the number of items that it translated. Throws when most starts failed.
  */
-export function translateAfterPost(env: AppEnv, kind: "comment" | "entry", id: string): void {
+export async function translatePending(env: AppEnv, now: number, limit: number = TRANSLATION_BATCH): Promise<number> {
+  if (!env.AI) return 0;
+  const runs: Run[] = [await runLocale(env, POST_LOCALE, limit, now, true)];
+  let budget: number = await fillBudget(env, now);
+  for (const locale of budget > 0 ? await localesByReaders(env) : []) {
+    if (budget <= 0) break;
+    const run: Run = await runLocale(env, locale, budget, now, false);
+    budget -= run.starts;
+    runs.push(run);
+  }
+  const starts: number = runs.reduce((sum: number, run: Run): number => sum + run.starts, 0);
+  const failed: number = runs.reduce((sum: number, run: Run): number => sum + run.failed, 0);
+  // A text in a site language needs no model for that language, so a run with a failed model has some results.
+  if (failed * 2 > starts) throw new Error(`${failed} of ${starts} translation starts failed.`);
+  return starts;
+}
+
+/** Translates one comment or entry to POST_LOCALE. A failure leaves it for the next run of the cron trigger. */
+export async function translateItem(env: AppEnv, kind: Kind, id: string, now: number): Promise<void> {
+  if (!env.AI) return;
+  await Promise.allSettled([translate(env, kind, id, POST_LOCALE, now)]);
+}
+
+/** Starts the translation of the content that a person posted or edited to POST_LOCALE, after the response. */
+export function translateAfterPost(env: AppEnv, kind: Kind, id: string): void {
   if (env.AI) waitUntil(translateItem(env, kind, id, Date.now()));
 }

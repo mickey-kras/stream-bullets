@@ -90,7 +90,7 @@ async function translateOne(
 }
 
 /**
- * Translates the About text, the Community cards and the scheduled streams of one page to each site language.
+ * Translates the About text, the Community cards and the scheduled streams of one page to `locales`.
  * It first deletes the stored results of text that the page no longer has. It then translates `limit` texts at
  * most. A stored result starts no model. Gives the number of starts and the number of failed starts.
  */
@@ -99,6 +99,7 @@ export async function translatePage(
   streamerId: string,
   now: number,
   limit: number,
+  locales: readonly Locale[] = LOCALES,
 ): Promise<{ starts: number; failed: number }> {
   const texts = await pageTexts(env, streamerId);
   await env.DB.prepare(
@@ -117,7 +118,7 @@ export async function translatePage(
     .map(([hash, item]) => ({
       hash,
       ...item,
-      locales: LOCALES.filter((locale: Locale): boolean => !done.has(`${hash}:${locale}`)),
+      locales: locales.filter((locale: Locale): boolean => !done.has(`${hash}:${locale}`)),
     }))
     .filter((item): boolean => item.locales.length > 0)
     .slice(0, limit)
@@ -127,15 +128,20 @@ export async function translatePage(
 }
 
 /**
- * Translates pages that do not have a stored result for each text and site language. The pages are in random
+ * Translates pages that do not have a stored result for each text and each of `locales`. The pages are in random
  * order, so a text that fails each time does not stop the other pages. Each run also examines one more page
  * that has stored results. The hourly job deletes old streams, and their results can make the count of a page
  * complete while a text has no result. The examination deletes these results.
  */
-export async function translatePendingPages(env: AppEnv, now: number): Promise<{ starts: number; failed: number }> {
+export async function translatePendingPages(
+  env: AppEnv,
+  now: number,
+  locales: readonly Locale[] = LOCALES,
+): Promise<{ starts: number; failed: number }> {
   const { results } = await env.DB.prepare(
     `SELECT id FROM (SELECT s.id FROM streamers s
-      WHERE (SELECT COUNT(*) FROM page_translations t WHERE t.streamer_id=s.id) < ?1 * (
+      WHERE (SELECT COUNT(*) FROM page_translations t
+        WHERE t.streamer_id=s.id AND t.locale IN (SELECT value FROM json_each(?3))) < ?1 * (
         (s.about != '')
         + (SELECT COUNT(*) FROM (SELECT DISTINCT title, body, button_label FROM community_cards WHERE streamer_id=s.id))
         + (SELECT COUNT(*) FROM (SELECT DISTINCT title, notes FROM stream_events WHERE streamer_id=s.id)))
@@ -143,20 +149,23 @@ export async function translatePendingPages(env: AppEnv, now: number): Promise<{
       UNION
       SELECT id FROM (SELECT DISTINCT streamer_id AS id FROM page_translations ORDER BY random() LIMIT 1)`,
   )
-    .bind(LOCALES.length, PAGE_BATCH)
+    .bind(locales.length, PAGE_BATCH, JSON.stringify(locales))
     .all<{ id: string }>();
   const total = { starts: 0, failed: 0 };
   for (const page of results) {
-    const result = await translatePage(env, page.id, now, PAGE_TEXT_BATCH);
+    const result = await translatePage(env, page.id, now, PAGE_TEXT_BATCH, locales);
     total.starts += result.starts;
     total.failed += result.failed;
   }
   return total;
 }
 
-/** Starts the translation of the text of a page after its owner saved it, after the response. */
+/**
+ * Starts the English translation of the text of a page after its owner saved it, after the response. The other
+ * languages come from the end-of-day run (app/server/translation-jobs.server.ts).
+ */
 export function translatePageAfterSave(env: AppEnv, streamerId: string): void {
-  waitUntil(translatePage(env, streamerId, Date.now(), SAVE_BATCH));
+  waitUntil(translatePage(env, streamerId, Date.now(), SAVE_BATCH, ["en"]));
 }
 
 async function storedFor(

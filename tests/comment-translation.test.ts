@@ -3,6 +3,7 @@ import type { AppEnv } from "../app/env";
 import type { Locale } from "../app/i18n";
 import { deleteComment, listComments, mutateComment } from "../app/server/comments.server";
 import {
+  ACCOUNT_DAILY_STARTS,
   attachTranslations,
   pruneTranslationAttempts,
   TRANSLATION_ATTEMPT_RETENTION_MS,
@@ -161,6 +162,24 @@ describe("comment translation", (): void => {
     await expect(translateComment(env, await seedComment(), "fan", "de", NOW)).rejects.toMatchObject({ status: 429 });
     expect(await translateComment(env, stored, "fan", "de", NOW)).not.toBeNull();
     expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops an account at ACCOUNT_DAILY_STARTS model starts in a UTC day, and opens again the next day", async (): Promise<void> => {
+    const day: number = NOW - (NOW % 86_400_000);
+    await env.DB.prepare("INSERT OR REPLACE INTO app_rate_limits (key, count, window_start) VALUES ('translation-day:fan', ?, ?)")
+      .bind(ACCOUNT_DAILY_STARTS, day)
+      .run();
+    try {
+      const id: string = await seedComment();
+      await expect(translateComment(env, id, "fan", "de", NOW)).rejects.toMatchObject({ status: 429 });
+      expect(run).not.toHaveBeenCalled();
+      run.mockResolvedValue(answer("**Hallo** @Bob Lee, siehe `x`"));
+      expect(await translateComment(env, id, "fan", "de", day + 86_400_000)).not.toBeNull();
+      const row = await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key='translation-day:fan'").first();
+      expect(row).toEqual({ count: 1 });
+    } finally {
+      await env.DB.prepare("DELETE FROM app_rate_limits WHERE key='translation-day:fan'").run();
+    }
   });
 
   it("stops at the daily limit of model starts, also after edits and removals", async (): Promise<void> => {
