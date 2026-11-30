@@ -222,8 +222,6 @@
   "channels.readsSupport.kick": "Für Alerts und Ziele: Follows, Abos, verschenkte Abos und KICKs.",
   "channels.readsSupport.twitch": "Für Alerts und Ziele: Follows, Abos, verschenkte Abos, Bits und Raids. Twitch fragt nach der Berechtigung, deine Follower, deine Abonnenten und Bits zu lesen.",
   "channels.readsSupport.youtube": "Für Alerts und Ziele: Super Chats, Super Sticker, Mitgliedschaften und verschenkte Mitgliedschaften.",
-  "channels.reauth.connect": "Um {platform} zu verbinden, bestätige zuerst, dass du es bist. Melde dich mit {provider} erneut bei StreamBullets an. Die Verbindung mit {platform} geht danach von selbst weiter.",
-  "channels.reauth.disconnect": "Um {platform} zu trennen, bestätige zuerst, dass du es bist. Melde dich mit {provider} erneut bei StreamBullets an. Trenne {platform} danach hier.",
   "channels.reconnect": "{platform} neu verbinden",
   "channels.reconnectShort": "Neu verbinden",
   "channels.refreshFailed": "Der Status konnte nicht aktualisiert werden. Nächster Versuch in Kürze.",
