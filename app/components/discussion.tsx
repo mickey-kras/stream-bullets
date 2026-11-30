@@ -407,7 +407,7 @@ function CommentArticle({
         ) : (
           <>
             <div className="comment-text">
-              <CommentMarkdown text={shown.text} mentions={shown.mentions} />
+              <CommentMarkdown text={shown.text} mentions={shown.mentions} videos />
             </div>
             {shown.control}
           </>

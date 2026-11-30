@@ -241,8 +241,11 @@ export interface Comment {
 }
 
 export interface CommentAnswer {
+  // "Start replying".
   markedAt: number;
-  // The stream that was live at the mark. Null: the page was not live.
+  // "End replying". Null: the page owner is replying now.
+  endedAt: number | null;
+  // The stream that was live at the start. Null: the page was not live.
   stream: AnsweredStream | null;
 }
 
@@ -252,8 +255,10 @@ export interface AnsweredStream {
   // The title in the language of the reader, when the title is a scheduled stream with a stored translation.
   titleTranslation?: string | null;
   startedAt: number;
-  // Seconds after the start of the stream; the page owner can change it.
+  // Seconds after the start of the stream when the reply started; the page owner can change it.
   offsetSeconds: number;
+  // The same for the end of the reply. Null while replying, and for a mark from before the end was kept.
+  endOffsetSeconds: number | null;
   // The address of the stream, with the time code when the platform accepts one.
   link: string;
 }

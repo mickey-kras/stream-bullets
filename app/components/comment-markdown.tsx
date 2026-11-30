@@ -1,6 +1,8 @@
 import { Children, useMemo, type ReactNode } from "react";
 import { parseCommentMarkdown, type MarkdownBlock, type MarkdownInline } from "../lib/comment-markdown";
+import { markdownLinks } from "../lib/youtube";
 import type { CommentMention } from "../types";
+import { YoutubeEmbeds } from "./youtube-embeds";
 
 export const USER_LINK_REL = "nofollow ugc noopener noreferrer";
 
@@ -65,13 +67,20 @@ function block(node: MarkdownBlock): ReactNode {
   }
 }
 
+/** The text of a comment. With `videos`, a player follows for each YouTube video that the comment links. */
 export function CommentMarkdown({
   text,
   mentions,
-}: Readonly<{ text: string; mentions?: readonly CommentMention[] }>): ReactNode {
+  videos = false,
+}: Readonly<{ text: string; mentions?: readonly CommentMention[]; videos?: boolean }>): ReactNode {
   const parsed: MarkdownBlock[] = useMemo(
     (): MarkdownBlock[] => parseCommentMarkdown(text, mentions),
     [text, mentions],
   );
-  return blocks(parsed);
+  return (
+    <>
+      {blocks(parsed)}
+      {videos && <YoutubeEmbeds links={markdownLinks(parsed)} />}
+    </>
+  );
 }

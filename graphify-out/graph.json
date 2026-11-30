@@ -909,7 +909,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_backgroundpreview",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L78",
+      "source_location": "L77",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -921,7 +921,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L123",
+      "source_location": "L122",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -933,7 +933,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L140",
+      "source_location": "L139",
       "target": "app_components_ui_avatar_useimageurl",
       "weight": 1.0
     },
@@ -945,7 +945,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L142",
+      "source_location": "L141",
       "target": "app_components_support_support_usesupportdraft",
       "weight": 1.0
     },
@@ -957,7 +957,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L157",
+      "source_location": "L156",
       "target": "app_components_account_edit_page_dialog_nexthandlechange",
       "weight": 1.0
     },
@@ -969,7 +969,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L159",
+      "source_location": "L158",
       "target": "app_components_account_edit_page_dialog_pagepatch_129707445522",
       "weight": 1.0
     },
@@ -981,7 +981,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L160",
+      "source_location": "L159",
       "target": "app_components_support_support_supportchanged",
       "weight": 1.0
     },
@@ -993,19 +993,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L161",
-      "target": "app_components_comment_answer_useanswerlead",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_account_edit_page_dialog_editpagedialog",
-      "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L163",
+      "source_location": "L160",
       "target": "app_components_account_edit_page_dialog_pagechanges",
       "weight": 1.0
     },
@@ -1017,19 +1005,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L164",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_account_edit_page_dialog_editpagedialog",
-      "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L166",
+      "source_location": "L161",
       "target": "app_components_account_discard_usediscardguard",
       "weight": 1.0
     },
@@ -1041,7 +1017,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L169",
+      "source_location": "L164",
       "target": "app_components_account_me_uploadimage",
       "weight": 1.0
     },
@@ -1053,7 +1029,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L169",
+      "source_location": "L164",
       "target": "app_components_ui_avatar_bumpimage",
       "weight": 1.0
     },
@@ -1065,7 +1041,19 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L181",
+      "source_location": "L173",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_account_edit_page_dialog_editpagedialog",
+      "source_file": "app/components/account/edit-page-dialog.tsx",
+      "source_location": "L176",
       "target": "app_components_support_support_supportdrafterror",
       "weight": 1.0
     },
@@ -1077,7 +1065,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L193",
+      "source_location": "L188",
       "target": "app_components_support_support_supportpayload",
       "weight": 1.0
     },
@@ -1089,7 +1077,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L196",
+      "source_location": "L190",
       "target": "app_lib_shell_renamedpath",
       "weight": 1.0
     },
@@ -1101,7 +1089,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L206",
+      "source_location": "L200",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -1113,7 +1101,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L227",
+      "source_location": "L221",
       "target": "app_components_account_edit_page_dialog_pagepreview",
       "weight": 1.0
     },
@@ -1125,7 +1113,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L230",
+      "source_location": "L224",
       "target": "app_components_ui_sheet_sheet",
       "weight": 1.0
     },
@@ -1137,7 +1125,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L237",
+      "source_location": "L231",
       "target": "app_components_account_edit_page_dialog_pageactions",
       "weight": 1.0
     },
@@ -1149,7 +1137,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L242",
+      "source_location": "L236",
       "target": "app_components_account_cropper_cropper",
       "weight": 1.0
     },
@@ -1161,7 +1149,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L248",
+      "source_location": "L242",
       "target": "app_components_account_edit_page_dialog_editpagedialog_save",
       "weight": 1.0
     },
@@ -1173,7 +1161,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L249",
+      "source_location": "L243",
       "target": "app_components_streamer_page_banner_ownernotice",
       "weight": 1.0
     },
@@ -1185,7 +1173,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L250",
+      "source_location": "L244",
       "target": "app_components_ui_required_requirednote",
       "weight": 1.0
     },
@@ -1197,7 +1185,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L254",
+      "source_location": "L248",
       "target": "app_components_ui_required_req",
       "weight": 1.0
     },
@@ -1209,7 +1197,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L278",
+      "source_location": "L272",
       "target": "app_components_waitlist_formatdate",
       "weight": 1.0
     },
@@ -1221,7 +1209,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L283",
+      "source_location": "L277",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -1233,7 +1221,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L302",
+      "source_location": "L296",
       "target": "app_components_ui_avatar_picture",
       "weight": 1.0
     },
@@ -1245,7 +1233,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L321",
+      "source_location": "L315",
       "target": "app_components_account_profile_dialog_uploadfield",
       "weight": 1.0
     },
@@ -1257,7 +1245,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L326",
+      "source_location": "L320",
       "target": "app_components_account_edit_page_dialog_editpagedialog_objecturl",
       "weight": 1.0
     },
@@ -1269,7 +1257,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L339",
+      "source_location": "L333",
       "target": "app_components_support_support_supportfields",
       "weight": 1.0
     },
@@ -1281,19 +1269,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L340",
-      "target": "app_components_comment_answer_answerleadfield",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_account_edit_page_dialog_editpagedialog",
-      "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L353",
+      "source_location": "L346",
       "target": "app_components_account_edit_page_dialog_backgroundpreview",
       "weight": 1.0
     },
@@ -1305,7 +1281,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_applycrop",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L216",
+      "source_location": "L210",
       "target": "app_components_account_edit_page_dialog_editpagedialog_objecturl",
       "weight": 1.0
     },
@@ -1317,7 +1293,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_applycrop",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L221",
+      "source_location": "L215",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -1329,7 +1305,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_save",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L178",
+      "source_location": "L173",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -1341,7 +1317,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_save",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L181",
+      "source_location": "L176",
       "target": "app_components_support_support_supportdrafterror",
       "weight": 1.0
     },
@@ -1353,7 +1329,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_save",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L189",
+      "source_location": "L184",
       "target": "app_components_account_edit_page_dialog_editpagedialog_saveimages",
       "weight": 1.0
     },
@@ -1365,7 +1341,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_save",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L193",
+      "source_location": "L188",
       "target": "app_components_support_support_supportpayload",
       "weight": 1.0
     },
@@ -1377,7 +1353,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_save",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L196",
+      "source_location": "L190",
       "target": "app_lib_shell_renamedpath",
       "weight": 1.0
     },
@@ -1389,7 +1365,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_save",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L206",
+      "source_location": "L200",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -1401,7 +1377,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_saveimages",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L169",
+      "source_location": "L164",
       "target": "app_components_account_me_uploadimage",
       "weight": 1.0
     },
@@ -1413,7 +1389,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_editpagedialog_saveimages",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L169",
+      "source_location": "L164",
       "target": "app_components_ui_avatar_bumpimage",
       "weight": 1.0
     },
@@ -1425,19 +1401,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_pageactions",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L100",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_account_edit_page_dialog_pageactions",
-      "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L97",
+      "source_location": "L96",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -1449,8 +1413,20 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_pageactions",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L99",
+      "source_location": "L98",
       "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_account_edit_page_dialog_pageactions",
+      "source_file": "app/components/account/edit-page-dialog.tsx",
+      "source_location": "L99",
+      "target": "app_i18n_index_t",
       "weight": 1.0
     },
     {
@@ -1461,7 +1437,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_pagechanges",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L67",
+      "source_location": "L66",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -1473,7 +1449,7 @@
       "relation": "calls",
       "source": "app_components_account_edit_page_dialog_pagepreview",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L83",
+      "source_location": "L82",
       "target": "app_lib_avatars_personpicture",
       "weight": 1.0
     },
@@ -5899,9 +5875,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_comment_answer_answerleadfield",
+      "source": "app_components_comment_answer_answertext",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L48",
+      "source_location": "L37",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5911,10 +5887,22 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_comment_answer_commentanswerline",
+      "source": "app_components_comment_answer_answertext",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L101",
-      "target": "app_i18n_index_t",
+      "source_location": "L40",
+      "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_answer_answertext",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L49",
+      "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
     {
@@ -5926,18 +5914,6 @@
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
       "source_location": "L103",
-      "target": "app_i18n_index_intllocale",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_comment_answer_commentanswerline",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L117",
       "target": "app_components_comment_answer_commentanswerline_send",
       "weight": 1.0
     },
@@ -5949,7 +5925,31 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L88",
+      "source_location": "L104",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_answer_commentanswerline",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L137",
+      "target": "app_components_comment_answer_timecodefield",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_answer_commentanswerline",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L83",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -5961,8 +5961,20 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L98",
+      "source_location": "L95",
       "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_answer_commentanswerline",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L96",
+      "target": "app_components_comment_answer_answertext",
       "weight": 1.0
     },
     {
@@ -5973,32 +5985,8 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline_send",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L88",
+      "source_location": "L83",
       "target": "app_components_api_errormessage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_comment_answer_useanswerlead",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L20",
-      "target": "app_components_api_requestjson",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_comment_answer_useanswerlead",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L38",
-      "target": "app_components_api_sendjson",
       "weight": 1.0
     },
     {
@@ -6165,7 +6153,7 @@
       "relation": "calls",
       "source": "app_components_comment_markdown_block",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L48",
+      "source_location": "L50",
       "target": "app_components_comment_markdown_inlines",
       "weight": 1.0
     },
@@ -6177,7 +6165,7 @@
       "relation": "calls",
       "source": "app_components_comment_markdown_block",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L52",
+      "source_location": "L54",
       "target": "app_components_comment_markdown_blocks",
       "weight": 1.0
     },
@@ -6189,7 +6177,7 @@
       "relation": "calls",
       "source": "app_components_comment_markdown_blocks",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L13",
+      "source_location": "L15",
       "target": "app_components_comment_markdown_block",
       "weight": 1.0
     },
@@ -6201,7 +6189,7 @@
       "relation": "calls",
       "source": "app_components_comment_markdown_commentmarkdown",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L73",
+      "source_location": "L77",
       "target": "app_lib_comment_markdown_parsecommentmarkdown",
       "weight": 1.0
     },
@@ -6213,8 +6201,32 @@
       "relation": "calls",
       "source": "app_components_comment_markdown_commentmarkdown",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L76",
+      "source_location": "L82",
       "target": "app_components_comment_markdown_blocks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_markdown_commentmarkdown",
+      "source_file": "app/components/comment-markdown.tsx",
+      "source_location": "L83",
+      "target": "app_components_youtube_embeds_youtubeembeds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_markdown_commentmarkdown",
+      "source_file": "app/components/comment-markdown.tsx",
+      "source_location": "L83",
+      "target": "app_lib_youtube_markdownlinks",
       "weight": 1.0
     },
     {
@@ -6225,7 +6237,7 @@
       "relation": "calls",
       "source": "app_components_comment_markdown_inline",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L31",
+      "source_location": "L33",
       "target": "app_components_comment_markdown_inlines",
       "weight": 1.0
     },
@@ -6237,7 +6249,7 @@
       "relation": "calls",
       "source": "app_components_comment_markdown_inlines",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L9",
+      "source_location": "L11",
       "target": "app_components_comment_markdown_inline",
       "weight": 1.0
     },
@@ -28437,7 +28449,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entryactions",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L46",
+      "source_location": "L48",
       "target": "app_components_discussion_deletebutton",
       "weight": 1.0
     },
@@ -28449,7 +28461,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entryactions",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L46",
+      "source_location": "L48",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -28461,7 +28473,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entryactions",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L50",
+      "source_location": "L52",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -28473,7 +28485,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entryactions",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L54",
+      "source_location": "L56",
       "target": "app_components_report_reportbutton",
       "weight": 1.0
     },
@@ -28485,7 +28497,19 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L103",
+      "source_location": "L100",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_streamer_entry_detail_entrydetail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L105",
       "target": "app_components_ideas_ideas_ideacategorytag",
       "weight": 1.0
     },
@@ -28497,7 +28521,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L104",
+      "source_location": "L106",
       "target": "app_components_ideas_ideas_ideastatus",
       "weight": 1.0
     },
@@ -28509,7 +28533,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L109",
+      "source_location": "L111",
       "target": "app_components_topic_icon_topicicon",
       "weight": 1.0
     },
@@ -28521,7 +28545,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L110",
+      "source_location": "L112",
       "target": "app_components_topic_icon_topiccategorylabel",
       "weight": 1.0
     },
@@ -28533,7 +28557,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L117",
+      "source_location": "L119",
       "target": "app_components_streamer_entry_detail_entryactions",
       "weight": 1.0
     },
@@ -28545,7 +28569,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L134",
+      "source_location": "L136",
       "target": "app_components_ui_avatar_avatar",
       "weight": 1.0
     },
@@ -28557,7 +28581,31 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L140",
+      "source_location": "L142",
+      "target": "app_components_youtube_embeds_youtubeembeds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_streamer_entry_detail_entrydetail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L142",
+      "target": "app_lib_youtube_textlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_streamer_entry_detail_entrydetail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L143",
       "target": "app_components_entry_translation_entrytranslationcontrol",
       "weight": 1.0
     },
@@ -28569,7 +28617,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L141",
+      "source_location": "L144",
       "target": "app_components_ideas_ideas_ideaoutcome",
       "weight": 1.0
     },
@@ -28581,7 +28629,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L160",
+      "source_location": "L163",
       "target": "app_components_streamer_vote_buttons_votebuttons",
       "weight": 1.0
     },
@@ -28593,7 +28641,7 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L170",
+      "source_location": "L173",
       "target": "app_components_ideas_idea_status_control_ideastatuscontrol",
       "weight": 1.0
     },
@@ -28605,20 +28653,8 @@
       "relation": "calls",
       "source": "app_components_streamer_entry_detail_entrydetail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L97",
+      "source_location": "L99",
       "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_streamer_entry_detail_entrydetail",
-      "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L98",
-      "target": "app_i18n_index_t",
       "weight": 1.0
     },
     {
@@ -32975,6 +33011,42 @@
       "source_file": "app/components/waitlist.tsx",
       "source_location": "L99",
       "target": "app_components_waitlist_streamerwaitlist_submit",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_youtube_embeds_youtubeembeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L15",
+      "target": "app_lib_youtube_youtubeembedurl",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_youtube_embeds_youtubeembeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L16",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_youtube_embeds_youtubeembeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L7",
+      "target": "app_lib_youtube_youtubevideos",
       "weight": 1.0
     },
     {
@@ -41479,6 +41551,66 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "app_lib_youtube_inlinelinks",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L70",
+      "target": "app_lib_youtube_inlinelinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_youtube_markdownlinks",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L77",
+      "target": "app_lib_youtube_inlinelinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_youtube_markdownlinks",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L78",
+      "target": "app_lib_youtube_markdownlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_youtube_youtubevideo_de280865ffc4",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L43",
+      "target": "app_lib_youtube_startseconds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_youtube_youtubevideos",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L50",
+      "target": "app_lib_youtube_youtubevideo_de280865ffc4",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "app_lib_zoned_isvalidzone",
       "source_file": "app/lib/zoned.ts",
       "source_location": "L42",
@@ -43773,7 +43905,7 @@
       "relation": "calls",
       "source": "app_routes_privacy_privacy",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L693",
+      "source_location": "L700",
       "target": "app_components_common_legaldocument",
       "weight": 1.0
     },
@@ -43785,7 +43917,7 @@
       "relation": "calls",
       "source": "app_routes_privacy_privacy",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L704",
+      "source_location": "L711",
       "target": "app_routes_privacy_sections",
       "weight": 1.0
     },
@@ -43797,7 +43929,7 @@
       "relation": "calls",
       "source": "app_routes_privacy_sections",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L578",
+      "source_location": "L585",
       "target": "app_routes_privacy_clicksettings",
       "weight": 1.0
     },
@@ -55689,7 +55821,7 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_answercomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L235",
+      "source_location": "L252",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -55701,7 +55833,7 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_answercomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L236",
+      "source_location": "L253",
       "target": "app_server_comment_answers_server_ownedcomment",
       "weight": 1.0
     },
@@ -55713,7 +55845,7 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_answercomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L237",
+      "source_location": "L254",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -55725,7 +55857,7 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_answercomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L238",
+      "source_location": "L255",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -55737,8 +55869,8 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_answercomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L243",
-      "target": "app_server_comment_answers_server_markcomment",
+      "source_location": "L260",
+      "target": "app_server_comment_answers_server_startreply",
       "weight": 1.0
     },
     {
@@ -55749,8 +55881,8 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_answercomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L250",
-      "target": "app_server_http_server_httperror",
+      "source_location": "L261",
+      "target": "app_server_comment_answers_server_endreply",
       "weight": 1.0
     },
     {
@@ -55761,7 +55893,19 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_answercomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L252",
+      "source_location": "L262",
+      "target": "app_server_comment_answers_server_movetimecodes",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_comment_answers_server_answercomment",
+      "source_file": "app/server/comment-answers.server.ts",
+      "source_location": "L263",
       "target": "app_server_comment_answers_server_readanswer",
       "weight": 1.0
     },
@@ -55771,22 +55915,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_comment_answers_server_answerleadminutes",
+      "source": "app_server_comment_answers_server_answercomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L279",
-      "target": "app_server_comment_answers_server_answerlead",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_comment_answers_server_answerleadminutes",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L279",
-      "target": "app_server_comment_answers_server_ownpage",
+      "source_location": "L264",
+      "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
     {
@@ -55797,7 +55929,7 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_answerlink",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L80",
+      "source_location": "L79",
       "target": "app_server_comment_answers_server_twitchtime",
       "weight": 1.0
     },
@@ -55821,8 +55953,20 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_attachanswertranslations",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L289",
+      "source_location": "L275",
       "target": "app_server_comment_answers_server_translateanswers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_comment_answers_server_endreply",
+      "source_file": "app/server/comment-answers.server.ts",
+      "source_location": "L226",
+      "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
     {
@@ -55879,34 +56023,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_comment_answers_server_markcomment",
+      "source": "app_server_comment_answers_server_movetimecodes",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L200",
-      "target": "app_server_comment_answers_server_answerlead",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_comment_answers_server_markcomment",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L200",
-      "target": "app_server_comment_answers_server_livesource_04fe6fb8222a",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_comment_answers_server_markcomment",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L219",
-      "target": "app_server_comment_answers_server_answeroffset",
+      "source_location": "L238",
+      "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
     {
@@ -55917,19 +56037,7 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_ownedcomment",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L188",
-      "target": "app_server_http_server_httperror",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_comment_answers_server_ownpage",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L259",
+      "source_location": "L181",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -55941,7 +56049,7 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_readanswer",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L196",
+      "source_location": "L189",
       "target": "app_server_comment_answers_server_answervalue",
       "weight": 1.0
     },
@@ -55951,10 +56059,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_comment_answers_server_setanswerlead",
+      "source": "app_server_comment_answers_server_startreply",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L265",
-      "target": "app_server_data_server_parsed",
+      "source_location": "L194",
+      "target": "app_server_comment_answers_server_livesource_04fe6fb8222a",
       "weight": 1.0
     },
     {
@@ -55963,34 +56071,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_comment_answers_server_setanswerlead",
+      "source": "app_server_comment_answers_server_startreply",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L266",
-      "target": "app_server_comment_answers_server_ownpage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_comment_answers_server_setanswerlead",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L267",
-      "target": "app_server_access_server_assertstreamerwritable",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_comment_answers_server_setanswerlead",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L268",
-      "target": "app_server_data_server_consumemutationquota",
+      "source_location": "L213",
+      "target": "app_server_comment_answers_server_answeroffset",
       "weight": 1.0
     },
     {
@@ -56001,7 +56085,7 @@
       "relation": "calls",
       "source": "app_server_comment_answers_server_translateanswers",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L308",
+      "source_location": "L294",
       "target": "app_server_page_translation_server_attacheventtitletranslations",
       "weight": 1.0
     },
@@ -68973,7 +69057,7 @@
       "relation": "calls",
       "source": "db_comment_answers_schema_commentanswers",
       "source_file": "db/comment-answers-schema.ts",
-      "source_location": "L35",
+      "source_location": "L39",
       "target": "db_enums_sqllist",
       "weight": 1.0
     },
@@ -73353,7 +73437,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L150",
+      "source_location": "L156",
       "target": "tests_comment_answers_test_seedcomment",
       "weight": 1.0
     },
@@ -73365,7 +73449,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L151",
+      "source_location": "L157",
       "target": "tests_comment_answers_test_mark",
       "weight": 1.0
     },
@@ -73377,7 +73461,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L154",
+      "source_location": "L160",
       "target": "tests_comment_answers_test_listed",
       "weight": 1.0
     },
@@ -73389,7 +73473,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L160",
+      "source_location": "L166",
       "target": "tests_comment_answers_test_answer",
       "weight": 1.0
     },
@@ -73401,7 +73485,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L177",
+      "source_location": "L183",
       "target": "tests_comment_answers_test_seedliveevent",
       "weight": 1.0
     },
@@ -73413,7 +73497,19 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L298",
+      "source_location": "L187",
+      "target": "tests_comment_answers_test_act",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_comment_answers_test",
+      "source_file": "tests/comment-answers.test.ts",
+      "source_location": "L347",
       "target": "tests_comment_answers_test_twitchenv",
       "weight": 1.0
     },
@@ -73425,7 +73521,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L299",
+      "source_location": "L348",
       "target": "tests_comment_answers_test_connecttwitch",
       "weight": 1.0
     },
@@ -73437,7 +73533,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L300",
+      "source_location": "L349",
       "target": "tests_comment_answers_test_livetwitch",
       "weight": 1.0
     },
@@ -73449,8 +73545,20 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L300",
+      "source_location": "L349",
       "target": "tests_comment_answers_test_stubtwitch",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_comment_answers_test_act",
+      "source_file": "tests/comment-answers.test.ts",
+      "source_location": "L93",
+      "target": "tests_comment_answers_test_answer",
       "weight": 1.0
     },
     {
@@ -73461,8 +73569,8 @@
       "relation": "calls",
       "source": "tests_comment_answers_test_mark",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L93",
-      "target": "tests_comment_answers_test_answer",
+      "source_location": "L100",
+      "target": "tests_comment_answers_test_act",
       "weight": 1.0
     },
     {
@@ -74409,7 +74517,7 @@
       "relation": "calls",
       "source": "tests_e2e_client_ips_checkallocations",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L83",
+      "source_location": "L84",
       "target": "tests_e2e_client_ips_allocations",
       "weight": 1.0
     },
@@ -74421,7 +74529,7 @@
       "relation": "calls",
       "source": "tests_e2e_client_ips_clientaddress",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L105",
+      "source_location": "L106",
       "target": "tests_e2e_client_ips_clientip",
       "weight": 1.0
     },
@@ -88380,7 +88488,7 @@
       "relation": "references",
       "source": "app_types_overlaystate",
       "source_file": "app/types.ts",
-      "source_location": "L329",
+      "source_location": "L334",
       "target": "app_lib_overlay_layers_overlaylayers",
       "weight": 1.0
     },
@@ -90331,30 +90439,6 @@
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
       "source_location": "L16",
-      "target": "app_components_comment_answer_answerleadfield",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_account_edit_page_dialog",
-      "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L16",
-      "target": "app_components_comment_answer_useanswerlead",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_account_edit_page_dialog",
-      "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L17",
       "target": "app_components_account_cropper_cropper",
       "weight": 1.0
     },
@@ -90366,7 +90450,7 @@
       "relation": "imports",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L17",
+      "source_location": "L16",
       "target": "app_components_account_cropper_cropperhandle",
       "weight": 1.0
     },
@@ -90378,7 +90462,7 @@
       "relation": "imports",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L18",
+      "source_location": "L17",
       "target": "app_components_account_discard_usediscardguard",
       "weight": 1.0
     },
@@ -90390,7 +90474,7 @@
       "relation": "imports",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L19",
+      "source_location": "L18",
       "target": "app_components_account_me_uploadimage",
       "weight": 1.0
     },
@@ -90402,7 +90486,7 @@
       "relation": "imports",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L20",
+      "source_location": "L19",
       "target": "app_components_account_profile_dialog_uploadfield",
       "weight": 1.0
     },
@@ -90414,7 +90498,7 @@
       "relation": "imports",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L21",
+      "source_location": "L20",
       "target": "app_components_ui_required_req",
       "weight": 1.0
     },
@@ -90426,7 +90510,7 @@
       "relation": "imports",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L21",
+      "source_location": "L20",
       "target": "app_components_ui_required_requirednote",
       "weight": 1.0
     },
@@ -93559,18 +93643,6 @@
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
       "source_location": "L4",
-      "target": "app_components_api_requestjson",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_comment_answer",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L4",
       "target": "app_components_api_sendjson",
       "weight": 1.0
     },
@@ -93763,7 +93835,31 @@
       "source": "app_components_comment_markdown",
       "source_file": "app/components/comment-markdown.tsx",
       "source_location": "L3",
+      "target": "app_lib_youtube_markdownlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_comment_markdown",
+      "source_file": "app/components/comment-markdown.tsx",
+      "source_location": "L4",
       "target": "app_types_commentmention",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_comment_markdown",
+      "source_file": "app/components/comment-markdown.tsx",
+      "source_location": "L5",
+      "target": "app_components_youtube_embeds_youtubeembeds",
       "weight": 1.0
     },
     {
@@ -109039,6 +109135,30 @@
       "source": "app_components_streamer_entry_detail",
       "source_file": "app/components/streamer/entry-detail.tsx",
       "source_location": "L13",
+      "target": "app_components_youtube_embeds_youtubeembeds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_streamer_entry_detail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L14",
+      "target": "app_lib_youtube_textlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_streamer_entry_detail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L15",
       "target": "app_components_streamer_vote_buttons_votebuttons",
       "weight": 1.0
     },
@@ -112964,6 +113084,54 @@
       "source_file": "app/components/waitlist.tsx",
       "source_location": "L5",
       "target": "app_components_ui_required_requirednote",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_youtube_embeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L2",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_youtube_embeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L3",
+      "target": "app_lib_youtube_youtubeembedurl",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_youtube_embeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L3",
+      "target": "app_lib_youtube_youtubevideo",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_youtube_embeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L3",
+      "target": "app_lib_youtube_youtubevideos",
       "weight": 1.0
     },
     {
@@ -119996,6 +120164,30 @@
       "source_file": "app/lib/use-prefs.ts",
       "source_location": "L4",
       "target": "app_lib_shell_useshell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L1",
+      "target": "app_lib_comment_markdown_markdownblock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L1",
+      "target": "app_lib_comment_markdown_markdowninline",
       "weight": 1.0
     },
     {
@@ -128190,8 +128382,8 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L11",
-      "target": "app_server_comments_server_getcommentthread",
+      "source_location": "L16",
+      "target": "app_server_discussion_notifications_server_mentioncandidates",
       "weight": 1.0
     },
     {
@@ -128202,8 +128394,8 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L11",
-      "target": "app_server_comments_server_listcommentrevisions",
+      "source_location": "L17",
+      "target": "app_server_data_server_getvisibleentry",
       "weight": 1.0
     },
     {
@@ -128214,8 +128406,8 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L11",
-      "target": "app_server_comments_server_listcomments",
+      "source_location": "L18",
+      "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
     {
@@ -128226,8 +128418,8 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L11",
-      "target": "app_server_comments_server_listreplies",
+      "source_location": "L18",
+      "target": "app_server_http_server_json",
       "weight": 1.0
     },
     {
@@ -128238,8 +128430,8 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L11",
-      "target": "app_server_comments_server_mutatecomment",
+      "source_location": "L18",
+      "target": "app_server_http_server_queryparams",
       "weight": 1.0
     },
     {
@@ -128250,8 +128442,8 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L11",
-      "target": "app_server_comments_server_replyanchor",
+      "source_location": "L18",
+      "target": "app_server_http_server_readjson",
       "weight": 1.0
     },
     {
@@ -128263,7 +128455,7 @@
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
       "source_location": "L19",
-      "target": "app_server_discussion_notifications_server_mentioncandidates",
+      "target": "app_server_stepup_server_requireadminsession",
       "weight": 1.0
     },
     {
@@ -128299,43 +128491,7 @@
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
       "source_location": "L2",
-      "target": "app_server_comment_answers_server_answerleadminutes",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L2",
-      "target": "app_server_comment_answers_server_answerleadschema",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L2",
       "target": "app_server_comment_answers_server_attachanswertranslations",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L2",
-      "target": "app_server_comment_answers_server_setanswerlead",
       "weight": 1.0
     },
     {
@@ -128359,78 +128515,6 @@
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
       "source_location": "L20",
-      "target": "app_server_data_server_getvisibleentry",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L21",
-      "target": "app_server_http_server_httperror",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L21",
-      "target": "app_server_http_server_json",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L21",
-      "target": "app_server_http_server_queryparams",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L21",
-      "target": "app_server_http_server_readjson",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L22",
-      "target": "app_server_stepup_server_requireadminsession",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L23",
       "target": "app_server_entry_translation_server_attachentrytranslations",
       "weight": 1.0
     },
@@ -128442,7 +128526,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L23",
+      "source_location": "L20",
       "target": "app_server_entry_translation_server_entrytranslationschema",
       "weight": 1.0
     },
@@ -128454,7 +128538,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L23",
+      "source_location": "L20",
       "target": "app_server_entry_translation_server_translateentry",
       "weight": 1.0
     },
@@ -128466,7 +128550,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L24",
+      "source_location": "L21",
       "target": "app_server_translation_jobs_server_translateafterpost",
       "weight": 1.0
     },
@@ -128478,7 +128562,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L25",
+      "source_location": "L22",
       "target": "app_server_translation_server_attachtranslations",
       "weight": 1.0
     },
@@ -128490,7 +128574,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L25",
+      "source_location": "L22",
       "target": "app_server_translation_server_translatecomment",
       "weight": 1.0
     },
@@ -128502,7 +128586,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L25",
+      "source_location": "L22",
       "target": "app_server_translation_server_translationschema",
       "weight": 1.0
     },
@@ -128514,7 +128598,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L26",
+      "source_location": "L23",
       "target": "app_i18n_resolve_requestlocale",
       "weight": 1.0
     },
@@ -128526,7 +128610,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L27",
+      "source_location": "L24",
       "target": "app_types_comment",
       "weight": 1.0
     },
@@ -128538,7 +128622,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L27",
+      "source_location": "L24",
       "target": "app_types_commentthread",
       "weight": 1.0
     },
@@ -128550,7 +128634,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L28",
+      "source_location": "L25",
       "target": "app_server_validation_commentactionschema",
       "weight": 1.0
     },
@@ -128562,7 +128646,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L28",
+      "source_location": "L25",
       "target": "app_server_validation_commentqueryschema",
       "weight": 1.0
     },
@@ -128574,7 +128658,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L29",
+      "source_location": "L26",
       "target": "app_server_api_router_apiroute",
       "weight": 1.0
     },
@@ -128586,7 +128670,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L29",
+      "source_location": "L26",
       "target": "app_server_api_router_get",
       "weight": 1.0
     },
@@ -128598,7 +128682,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L29",
+      "source_location": "L26",
       "target": "app_server_api_router_parsedquery",
       "weight": 1.0
     },
@@ -128610,7 +128694,7 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L29",
+      "source_location": "L26",
       "target": "app_server_api_router_requireviewer",
       "weight": 1.0
     },
@@ -128622,8 +128706,80 @@
       "relation": "imports",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L29",
+      "source_location": "L26",
       "target": "app_server_api_router_write",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L8",
+      "target": "app_server_comments_server_getcommentthread",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L8",
+      "target": "app_server_comments_server_listcommentrevisions",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L8",
+      "target": "app_server_comments_server_listcomments",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L8",
+      "target": "app_server_comments_server_listreplies",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L8",
+      "target": "app_server_comments_server_mutatecomment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L8",
+      "target": "app_server_comments_server_replyanchor",
       "weight": 1.0
     },
     {
@@ -159724,6 +159880,102 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage_close",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage_expect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage_newpage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage_ts_tests_e2e_coverage_test",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_fixtures_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_fixtures_runsql",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_fixtures_signedin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_client_ips_clientip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "tests_entry_activity_counts_test",
       "source_file": "tests/entry-activity-counts.test.ts",
       "source_location": "L2",
@@ -177616,6 +177868,90 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L2",
+      "target": "app_lib_comment_markdown_parsecommentmarkdown",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_youtube_markdownlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_youtube_textlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_youtube_youtubeembedurl",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_youtube_youtubevideo",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_youtube_youtubevideo_de280865ffc4",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_youtube_youtubevideos",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "worker_index",
       "source_file": "worker/index.ts",
       "source_location": "L1",
@@ -178895,18 +179231,6 @@
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
       "source_location": "L16",
-      "target": "app_components_comment_answer",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_components_account_edit_page_dialog",
-      "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L17",
       "target": "app_components_account_cropper",
       "weight": 1.0
     },
@@ -178918,7 +179242,7 @@
       "relation": "imports_from",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L18",
+      "source_location": "L17",
       "target": "app_components_account_discard",
       "weight": 1.0
     },
@@ -178930,8 +179254,20 @@
       "relation": "imports_from",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L19",
+      "source_location": "L18",
       "target": "app_components_account_me",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_account_edit_page_dialog",
+      "source_file": "app/components/account/edit-page-dialog.tsx",
+      "source_location": "L19",
+      "target": "app_components_account_profile_dialog",
       "weight": 1.0
     },
     {
@@ -178955,18 +179291,6 @@
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
       "source_location": "L20",
-      "target": "app_components_account_profile_dialog",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_components_account_edit_page_dialog",
-      "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L21",
       "target": "app_components_ui_required",
       "weight": 1.0
     },
@@ -181163,8 +181487,32 @@
       "source": "app_components_comment_markdown",
       "source_file": "app/components/comment-markdown.tsx",
       "source_location": "L3",
+      "target": "app_lib_youtube",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_comment_markdown",
+      "source_file": "app/components/comment-markdown.tsx",
+      "source_location": "L4",
       "target": "app_types",
       "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_comment_markdown",
+      "source_file": "app/components/comment-markdown.tsx",
+      "source_location": "L5",
+      "target": "app_components_youtube_embeds",
       "weight": 1.0
     },
     {
@@ -190438,6 +190786,30 @@
       "source": "app_components_streamer_entry_detail",
       "source_file": "app/components/streamer/entry-detail.tsx",
       "source_location": "L13",
+      "target": "app_components_youtube_embeds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_streamer_entry_detail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L14",
+      "target": "app_lib_youtube",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_streamer_entry_detail",
+      "source_file": "app/components/streamer/entry-detail.tsx",
+      "source_location": "L15",
       "target": "app_components_streamer_vote_buttons",
       "weight": 1.0
     },
@@ -193182,6 +193554,43 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "app_components_youtube_embeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L1",
+      "target": "ref_react",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_youtube_embeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L2",
+      "target": "app_i18n_index",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_youtube_embeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L3",
+      "target": "app_lib_youtube",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "app_entry_client",
       "source_file": "app/entry.client.tsx",
       "source_location": "L1",
@@ -195661,6 +196070,19 @@
       "source_file": "app/lib/use-prefs.ts",
       "source_location": "L4",
       "target": "app_lib_shell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L1",
+      "target": "app_lib_comment_markdown",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -200710,8 +201132,32 @@
       "relation": "imports_from",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L11",
-      "target": "app_server_comments_server",
+      "source_location": "L16",
+      "target": "app_server_discussion_notifications_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L17",
+      "target": "app_server_data_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L18",
+      "target": "app_server_http_server",
       "weight": 1.0
     },
     {
@@ -200723,7 +201169,7 @@
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
       "source_location": "L19",
-      "target": "app_server_discussion_notifications_server",
+      "target": "app_server_stepup_server",
       "weight": 1.0
     },
     {
@@ -200747,42 +201193,6 @@
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
       "source_location": "L20",
-      "target": "app_server_data_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L21",
-      "target": "app_server_http_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L22",
-      "target": "app_server_stepup_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_api_entries",
-      "source_file": "app/server/api/entries.ts",
-      "source_location": "L23",
       "target": "app_server_entry_translation_server",
       "weight": 1.0
     },
@@ -200794,7 +201204,7 @@
       "relation": "imports_from",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L24",
+      "source_location": "L21",
       "target": "app_server_translation_jobs_server",
       "weight": 1.0
     },
@@ -200806,7 +201216,7 @@
       "relation": "imports_from",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L25",
+      "source_location": "L22",
       "target": "app_server_translation_server",
       "weight": 1.0
     },
@@ -200818,7 +201228,7 @@
       "relation": "imports_from",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L26",
+      "source_location": "L23",
       "target": "app_i18n_resolve",
       "weight": 1.0
     },
@@ -200830,7 +201240,7 @@
       "relation": "imports_from",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L27",
+      "source_location": "L24",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -200843,7 +201253,7 @@
       "relation": "imports_from",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L28",
+      "source_location": "L25",
       "target": "app_server_validation",
       "weight": 1.0
     },
@@ -200855,8 +201265,20 @@
       "relation": "imports_from",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L29",
+      "source_location": "L26",
       "target": "app_server_api_router",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_api_entries",
+      "source_file": "app/server/api/entries.ts",
+      "source_location": "L8",
+      "target": "app_server_comments_server",
       "weight": 1.0
     },
     {
@@ -216243,6 +216665,54 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L1",
+      "target": "ref_node_crypto",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_fixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_youtube_embeds_spec",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_client_ips",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_entry_activity_counts_test",
       "source_file": "tests/entry-activity-counts.test.ts",
       "source_location": "L1",
@@ -224900,6 +225370,42 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L1",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L2",
+      "target": "app_lib_comment_markdown",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_youtube_test",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L3",
+      "target": "app_lib_youtube",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "worker_index",
       "source_file": "worker/index.ts",
       "source_location": "L1",
@@ -229419,7 +229925,7 @@
       "relation": "inherits",
       "source": "app_types_applicationreviewitem",
       "source_file": "app/types.ts",
-      "source_location": "L356",
+      "source_location": "L361",
       "target": "app_types_streamerapplication",
       "weight": 1.0
     },
@@ -229431,7 +229937,7 @@
       "relation": "inherits",
       "source": "app_types_commentthread",
       "source_file": "app/types.ts",
-      "source_location": "L264",
+      "source_location": "L269",
       "target": "app_types_comment",
       "weight": 1.0
     },
@@ -230161,7 +230667,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L117",
+      "source_location": "L116",
       "target": "app_components_account_edit_page_dialog_editpagedialog",
       "weight": 1.0
     },
@@ -230172,7 +230678,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L24",
+      "source_location": "L23",
       "target": "app_components_account_edit_page_dialog_handle_change_days",
       "weight": 1.0
     },
@@ -230183,7 +230689,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L28",
+      "source_location": "L27",
       "target": "app_components_account_edit_page_dialog_nexthandlechange",
       "weight": 1.0
     },
@@ -230194,7 +230700,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L34",
+      "source_location": "L33",
       "target": "app_components_account_edit_page_dialog_logo_choices",
       "weight": 1.0
     },
@@ -230205,7 +230711,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L39",
+      "source_location": "L38",
       "target": "app_components_account_edit_page_dialog_draft",
       "weight": 1.0
     },
@@ -230216,7 +230722,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L44",
+      "source_location": "L43",
       "target": "app_components_account_edit_page_dialog_no_support",
       "weight": 1.0
     },
@@ -230227,7 +230733,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L46",
+      "source_location": "L45",
       "target": "app_components_account_edit_page_dialog_pagepatch",
       "weight": 1.0
     },
@@ -230238,7 +230744,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L48",
+      "source_location": "L47",
       "target": "app_components_account_edit_page_dialog_pagepatch_129707445522",
       "weight": 1.0
     },
@@ -230249,7 +230755,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L65",
+      "source_location": "L64",
       "target": "app_components_account_edit_page_dialog_pagechanges",
       "weight": 1.0
     },
@@ -230260,7 +230766,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L76",
+      "source_location": "L75",
       "target": "app_components_account_edit_page_dialog_backgroundpreview",
       "weight": 1.0
     },
@@ -230271,7 +230777,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L81",
+      "source_location": "L80",
       "target": "app_components_account_edit_page_dialog_pagepreview",
       "weight": 1.0
     },
@@ -230282,7 +230788,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L86",
+      "source_location": "L85",
       "target": "app_components_account_edit_page_dialog_pageactions",
       "weight": 1.0
     },
@@ -230293,7 +230799,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L151",
+      "source_location": "L150",
       "target": "app_components_account_edit_page_dialog_editpagedialog_objecturl",
       "weight": 1.0
     },
@@ -230304,7 +230810,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L168",
+      "source_location": "L163",
       "target": "app_components_account_edit_page_dialog_editpagedialog_saveimages",
       "weight": 1.0
     },
@@ -230315,7 +230821,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L173",
+      "source_location": "L168",
       "target": "app_components_account_edit_page_dialog_editpagedialog_save",
       "weight": 1.0
     },
@@ -230326,7 +230832,7 @@
       "relation": "contains",
       "source": "app_components_account_edit_page_dialog_editpagedialog",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L211",
+      "source_location": "L205",
       "target": "app_components_account_edit_page_dialog_editpagedialog_applycrop",
       "weight": 1.0
     },
@@ -232141,8 +232647,8 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L15",
-      "target": "app_components_comment_answer_useanswerlead",
+      "source_location": "L13",
+      "target": "app_components_comment_answer_timecodefield",
       "weight": 1.0
     },
     {
@@ -232152,8 +232658,8 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L45",
-      "target": "app_components_comment_answer_answerleadfield",
+      "source_location": "L34",
+      "target": "app_components_comment_answer_answertext",
       "weight": 1.0
     },
     {
@@ -232163,7 +232669,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L67",
+      "source_location": "L60",
       "target": "app_components_comment_answer_commentanswerline",
       "weight": 1.0
     },
@@ -232174,8 +232680,8 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L7",
-      "target": "app_components_comment_answer_answerlead",
+      "source_location": "L8",
+      "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
     {
@@ -232185,7 +232691,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L76",
+      "source_location": "L70",
       "target": "app_components_comment_answer_commentanswerline_send",
       "weight": 1.0
     },
@@ -232273,7 +232779,18 @@
       "relation": "contains",
       "source": "app_components_comment_markdown",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L12",
+      "source_location": "L10",
+      "target": "app_components_comment_markdown_inlines",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_comment_markdown",
+      "source_file": "app/components/comment-markdown.tsx",
+      "source_location": "L14",
       "target": "app_components_comment_markdown_blocks",
       "weight": 1.0
     },
@@ -232284,7 +232801,7 @@
       "relation": "contains",
       "source": "app_components_comment_markdown",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L16",
+      "source_location": "L18",
       "target": "app_components_comment_markdown_inline",
       "weight": 1.0
     },
@@ -232295,7 +232812,7 @@
       "relation": "contains",
       "source": "app_components_comment_markdown",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L45",
+      "source_location": "L47",
       "target": "app_components_comment_markdown_block",
       "weight": 1.0
     },
@@ -232306,7 +232823,7 @@
       "relation": "contains",
       "source": "app_components_comment_markdown",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L5",
+      "source_location": "L7",
       "target": "app_components_comment_markdown_user_link_rel",
       "weight": 1.0
     },
@@ -232317,19 +232834,8 @@
       "relation": "contains",
       "source": "app_components_comment_markdown",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L68",
+      "source_location": "L71",
       "target": "app_components_comment_markdown_commentmarkdown",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_comment_markdown",
-      "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L8",
-      "target": "app_components_comment_markdown_inlines",
       "weight": 1.0
     },
     {
@@ -243372,7 +243878,7 @@
       "relation": "contains",
       "source": "app_components_streamer_entry_detail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L16",
+      "source_location": "L18",
       "target": "app_components_streamer_entry_detail_entryactions",
       "weight": 1.0
     },
@@ -243383,7 +243889,7 @@
       "relation": "contains",
       "source": "app_components_streamer_entry_detail",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L66",
+      "source_location": "L68",
       "target": "app_components_streamer_entry_detail_entrydetail",
       "weight": 1.0
     },
@@ -245607,6 +246113,17 @@
       "source_file": "app/components/waitlist.tsx",
       "source_location": "L81",
       "target": "app_components_waitlist_streamerwaitlist_submit",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_youtube_embeds",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L6",
+      "target": "app_components_youtube_embeds_youtubeembeds",
       "weight": 1.0
     },
     {
@@ -258671,6 +259188,116 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L10",
+      "target": "app_lib_youtube_max_youtube_embeds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L13",
+      "target": "app_lib_youtube_youtube_hosts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L22",
+      "target": "app_lib_youtube_startseconds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L29",
+      "target": "app_lib_youtube_youtubevideo_de280865ffc4",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L4",
+      "target": "app_lib_youtube_youtubevideo",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L47",
+      "target": "app_lib_youtube_youtubevideos",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L58",
+      "target": "app_lib_youtube_youtubeembedurl",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L63",
+      "target": "app_lib_youtube_textlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L67",
+      "target": "app_lib_youtube_inlinelinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_youtube",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L75",
+      "target": "app_lib_youtube_markdownlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "app_lib_zoned",
       "source_file": "app/lib/zoned.ts",
       "source_location": "L10",
@@ -259597,7 +260224,7 @@
       "relation": "contains",
       "source": "app_routes_privacy",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L690",
+      "source_location": "L697",
       "target": "app_routes_privacy_privacy",
       "weight": 1.0
     },
@@ -261852,7 +262479,7 @@
       "relation": "contains",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L34",
+      "source_location": "L31",
       "target": "app_server_api_entries_replycursor",
       "weight": 1.0
     },
@@ -261863,7 +262490,7 @@
       "relation": "contains",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L43",
+      "source_location": "L40",
       "target": "app_server_api_entries_replyqueryschema",
       "weight": 1.0
     },
@@ -261874,7 +262501,7 @@
       "relation": "contains",
       "source": "app_server_api_entries",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L48",
+      "source_location": "L45",
       "target": "app_server_api_entries_entryroutes",
       "weight": 1.0
     },
@@ -266186,17 +266813,6 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L16",
-      "target": "app_server_comment_answers_server_default_answer_lead_s",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_comment_answers_server",
-      "source_file": "app/server/comment-answers.server.ts",
       "source_location": "L169",
       "target": "app_server_comment_answers_server_answeroffset",
       "weight": 1.0
@@ -266208,18 +266824,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L173",
-      "target": "app_server_comment_answers_server_answerlead",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_comment_answers_server",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L18",
+      "source_location": "L17",
       "target": "app_server_comment_answers_server_max_answer_offset_s",
       "weight": 1.0
     },
@@ -266230,7 +266835,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L181",
+      "source_location": "L174",
       "target": "app_server_comment_answers_server_ownedcomment",
       "weight": 1.0
     },
@@ -266241,18 +266846,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L19",
-      "target": "app_server_comment_answers_server_max_answer_lead_s",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_comment_answers_server",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L192",
+      "source_location": "L185",
       "target": "app_server_comment_answers_server_readanswer",
       "weight": 1.0
     },
@@ -266263,8 +266857,19 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L199",
-      "target": "app_server_comment_answers_server_markcomment",
+      "source_location": "L19",
+      "target": "app_server_comment_answers_server_timecode",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_comment_answers_server",
+      "source_file": "app/server/comment-answers.server.ts",
+      "source_location": "L193",
+      "target": "app_server_comment_answers_server_startreply",
       "weight": 1.0
     },
     {
@@ -266285,7 +266890,29 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L228",
+      "source_location": "L219",
+      "target": "app_server_comment_answers_server_endreply",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_comment_answers_server",
+      "source_file": "app/server/comment-answers.server.ts",
+      "source_location": "L230",
+      "target": "app_server_comment_answers_server_movetimecodes",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_comment_answers_server",
+      "source_file": "app/server/comment-answers.server.ts",
+      "source_location": "L245",
       "target": "app_server_comment_answers_server_answercomment",
       "weight": 1.0
     },
@@ -266296,62 +266923,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L257",
-      "target": "app_server_comment_answers_server_ownpage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_comment_answers_server",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L26",
-      "target": "app_server_comment_answers_server_answeraction",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_comment_answers_server",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L264",
-      "target": "app_server_comment_answers_server_setanswerlead",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_comment_answers_server",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L278",
-      "target": "app_server_comment_answers_server_answerleadminutes",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_comment_answers_server",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L28",
-      "target": "app_server_comment_answers_server_answerleadschema",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_comment_answers_server",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L283",
+      "source_location": "L269",
       "target": "app_server_comment_answers_server_attachanswertranslations",
       "weight": 1.0
     },
@@ -266362,7 +266934,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L298",
+      "source_location": "L284",
       "target": "app_server_comment_answers_server_translateanswers",
       "weight": 1.0
     },
@@ -266373,7 +266945,18 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L39",
+      "source_location": "L32",
+      "target": "app_server_comment_answers_server_answeraction",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_comment_answers_server",
+      "source_file": "app/server/comment-answers.server.ts",
+      "source_location": "L35",
       "target": "app_server_comment_answers_server_answer_column",
       "weight": 1.0
     },
@@ -266384,7 +266967,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L43",
+      "source_location": "L40",
       "target": "app_server_comment_answers_server_storedanswer",
       "weight": 1.0
     },
@@ -266395,7 +266978,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L54",
+      "source_location": "L53",
       "target": "app_server_comment_answers_server_eventof",
       "weight": 1.0
     },
@@ -266406,7 +266989,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L56",
+      "source_location": "L55",
       "target": "app_server_comment_answers_server_twitchtime",
       "weight": 1.0
     },
@@ -266417,7 +267000,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L66",
+      "source_location": "L65",
       "target": "app_server_comment_answers_server_answerlink",
       "weight": 1.0
     },
@@ -266428,7 +267011,7 @@
       "relation": "contains",
       "source": "app_server_comment_answers_server",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L86",
+      "source_location": "L85",
       "target": "app_server_comment_answers_server_answervalue",
       "weight": 1.0
     },
@@ -274997,17 +275580,6 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L249",
-      "target": "app_types_answeredstream",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
       "source_location": "L25",
       "target": "app_types_reaction",
       "weight": 1.0
@@ -275019,7 +275591,18 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L264",
+      "source_location": "L252",
+      "target": "app_types_answeredstream",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
+      "source_location": "L269",
       "target": "app_types_commentthread",
       "weight": 1.0
     },
@@ -275041,19 +275624,8 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L270",
+      "source_location": "L275",
       "target": "app_types_boardsnapshot",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
-      "source_location": "L278",
-      "target": "app_types_discussionsnapshot",
       "weight": 1.0
     },
     {
@@ -275074,8 +275646,8 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L284",
-      "target": "app_types_threadsnapshot",
+      "source_location": "L283",
+      "target": "app_types_discussionsnapshot",
       "weight": 1.0
     },
     {
@@ -275086,7 +275658,7 @@
       "source": "app_types",
       "source_file": "app/types.ts",
       "source_location": "L289",
-      "target": "app_types_livesnapshot",
+      "target": "app_types_threadsnapshot",
       "weight": 1.0
     },
     {
@@ -275107,6 +275679,17 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
+      "source_location": "L294",
+      "target": "app_types_livesnapshot",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
       "source_location": "L30",
       "target": "app_types_streameventstatus",
       "weight": 1.0
@@ -275118,7 +275701,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L302",
+      "source_location": "L307",
       "target": "app_types_mashtick",
       "weight": 1.0
     },
@@ -275140,17 +275723,6 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L318",
-      "target": "app_types_overlaysourceref",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
       "source_location": "L32",
       "target": "app_types_cardtab",
       "weight": 1.0
@@ -275162,7 +275734,18 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L324",
+      "source_location": "L323",
+      "target": "app_types_overlaysourceref",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
+      "source_location": "L329",
       "target": "app_types_overlaystate",
       "weight": 1.0
     },
@@ -275184,28 +275767,6 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L336",
-      "target": "app_types_overlaypublic",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
-      "source_location": "L338",
-      "target": "app_types_applicationstatus",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
       "source_location": "L34",
       "target": "app_types_overlaysource",
       "weight": 1.0
@@ -275217,7 +275778,29 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L340",
+      "source_location": "L341",
+      "target": "app_types_overlaypublic",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
+      "source_location": "L343",
+      "target": "app_types_applicationstatus",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
+      "source_location": "L345",
       "target": "app_types_streamerapplication",
       "weight": 1.0
     },
@@ -275239,19 +275822,8 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L350",
+      "source_location": "L355",
       "target": "app_types_streameraccess",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
-      "source_location": "L356",
-      "target": "app_types_applicationreviewitem",
       "weight": 1.0
     },
     {
@@ -275272,8 +275844,8 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L362",
-      "target": "app_types_applicationqueue",
+      "source_location": "L361",
+      "target": "app_types_applicationreviewitem",
       "weight": 1.0
     },
     {
@@ -275284,29 +275856,7 @@
       "source": "app_types",
       "source_file": "app/types.ts",
       "source_location": "L367",
-      "target": "app_types_reportreason",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
-      "source_location": "L368",
-      "target": "app_types_reportstatus",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
-      "source_location": "L369",
-      "target": "app_types_reporttargetkind",
+      "target": "app_types_applicationqueue",
       "weight": 1.0
     },
     {
@@ -275327,7 +275877,40 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L371",
+      "source_location": "L372",
+      "target": "app_types_reportreason",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
+      "source_location": "L373",
+      "target": "app_types_reportstatus",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
+      "source_location": "L374",
+      "target": "app_types_reporttargetkind",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
+      "source_location": "L376",
       "target": "app_types_contentreport",
       "weight": 1.0
     },
@@ -275349,7 +275932,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L389",
+      "source_location": "L394",
       "target": "app_types_reportqueue",
       "weight": 1.0
     },
@@ -275360,7 +275943,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L394",
+      "source_location": "L399",
       "target": "app_types_eventtopic",
       "weight": 1.0
     },
@@ -275371,19 +275954,8 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L401",
+      "source_location": "L406",
       "target": "app_types_streamlink",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_types",
-      "source_file": "app/types.ts",
-      "source_location": "L407",
-      "target": "app_types_streamimage",
       "weight": 1.0
     },
     {
@@ -275404,7 +275976,18 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L415",
+      "source_location": "L412",
+      "target": "app_types_streamimage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_types",
+      "source_file": "app/types.ts",
+      "source_location": "L420",
       "target": "app_types_streamevent",
       "weight": 1.0
     },
@@ -275415,7 +275998,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L449",
+      "source_location": "L454",
       "target": "app_types_communitycard",
       "weight": 1.0
     },
@@ -275426,7 +276009,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L461",
+      "source_location": "L466",
       "target": "app_types_supportlink",
       "weight": 1.0
     },
@@ -275437,7 +276020,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L468",
+      "source_location": "L473",
       "target": "app_types_supportsettings",
       "weight": 1.0
     },
@@ -275448,7 +276031,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L477",
+      "source_location": "L482",
       "target": "app_types_overlaydata",
       "weight": 1.0
     },
@@ -275459,7 +276042,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L503",
+      "source_location": "L508",
       "target": "app_types_moderationtarget",
       "weight": 1.0
     },
@@ -275470,7 +276053,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L506",
+      "source_location": "L511",
       "target": "app_types_moderation_reasons",
       "weight": 1.0
     },
@@ -275481,7 +276064,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L507",
+      "source_location": "L512",
       "target": "app_types_moderationreason",
       "weight": 1.0
     },
@@ -275492,7 +276075,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L509",
+      "source_location": "L514",
       "target": "app_types_page_actions",
       "weight": 1.0
     },
@@ -275503,7 +276086,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L510",
+      "source_location": "L515",
       "target": "app_types_pageaction",
       "weight": 1.0
     },
@@ -275514,7 +276097,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L513",
+      "source_location": "L518",
       "target": "app_types_stepupmode",
       "weight": 1.0
     },
@@ -275525,7 +276108,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L517",
+      "source_location": "L522",
       "target": "app_types_stepupneed",
       "weight": 1.0
     },
@@ -275536,7 +276119,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L519",
+      "source_location": "L524",
       "target": "app_types_stepupstatus",
       "weight": 1.0
     },
@@ -275558,7 +276141,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L534",
+      "source_location": "L539",
       "target": "app_types_securitykey",
       "weight": 1.0
     },
@@ -275569,7 +276152,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L544",
+      "source_location": "L549",
       "target": "app_types_adminperson",
       "weight": 1.0
     },
@@ -275580,7 +276163,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L551",
+      "source_location": "L556",
       "target": "app_types_moderationevent",
       "weight": 1.0
     },
@@ -275591,7 +276174,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L561",
+      "source_location": "L566",
       "target": "app_types_adminpage",
       "weight": 1.0
     },
@@ -275602,7 +276185,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L579",
+      "source_location": "L584",
       "target": "app_types_adminpagelist",
       "weight": 1.0
     },
@@ -275613,7 +276196,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L584",
+      "source_location": "L589",
       "target": "app_types_reportgroupfilter",
       "weight": 1.0
     },
@@ -275624,7 +276207,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L586",
+      "source_location": "L591",
       "target": "app_types_reportgroup",
       "weight": 1.0
     },
@@ -275635,7 +276218,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L599",
+      "source_location": "L604",
       "target": "app_types_reportgrouplist",
       "weight": 1.0
     },
@@ -275646,7 +276229,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L605",
+      "source_location": "L610",
       "target": "app_types_reportitemreport",
       "weight": 1.0
     },
@@ -275657,7 +276240,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L615",
+      "source_location": "L620",
       "target": "app_types_reportitem",
       "weight": 1.0
     },
@@ -275668,7 +276251,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L633",
+      "source_location": "L638",
       "target": "app_types_reportitemlist",
       "weight": 1.0
     },
@@ -275811,19 +276394,8 @@
       "relation": "contains",
       "source": "db_comment_answers_schema",
       "source_file": "db/comment-answers-schema.ts",
-      "source_location": "L10",
+      "source_location": "L12",
       "target": "db_comment_answers_schema_commentanswers",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "db_comment_answers_schema",
-      "source_file": "db/comment-answers-schema.ts",
-      "source_location": "L43",
-      "target": "db_comment_answers_schema_answersettings",
       "weight": 1.0
     },
     {
@@ -276735,7 +277307,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L429",
+      "source_location": "L428",
       "target": "docs_api_comment_translation",
       "weight": 1.0
     },
@@ -276746,7 +277318,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L464",
+      "source_location": "L463",
       "target": "docs_api_translation_of_new_content",
       "weight": 1.0
     },
@@ -276757,7 +277329,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L478",
+      "source_location": "L477",
       "target": "docs_api_topic_and_poll_translation",
       "weight": 1.0
     },
@@ -276768,7 +277340,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L496",
+      "source_location": "L495",
       "target": "docs_api_page_text_translation",
       "weight": 1.0
     },
@@ -276779,7 +277351,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L517",
+      "source_location": "L516",
       "target": "docs_api_markdown_in_comments",
       "weight": 1.0
     },
@@ -282742,6 +283314,17 @@
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
       "source_location": "L104",
+      "target": "tests_comment_answers_test_listed",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_comment_answers_test",
+      "source_file": "tests/comment-answers.test.ts",
+      "source_location": "L110",
       "target": "tests_comment_answers_test_twitchenv",
       "weight": 1.0
     },
@@ -282752,7 +283335,7 @@
       "relation": "contains",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L114",
+      "source_location": "L120",
       "target": "tests_comment_answers_test_connecttwitch",
       "weight": 1.0
     },
@@ -282763,7 +283346,7 @@
       "relation": "contains",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L124",
+      "source_location": "L130",
       "target": "tests_comment_answers_test_stubtwitch",
       "weight": 1.0
     },
@@ -282774,7 +283357,7 @@
       "relation": "contains",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L138",
+      "source_location": "L144",
       "target": "tests_comment_answers_test_livetwitch",
       "weight": 1.0
     },
@@ -282841,7 +283424,7 @@
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
       "source_location": "L92",
-      "target": "tests_comment_answers_test_mark",
+      "target": "tests_comment_answers_test_act",
       "weight": 1.0
     },
     {
@@ -282851,8 +283434,8 @@
       "relation": "contains",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L98",
-      "target": "tests_comment_answers_test_listed",
+      "source_location": "L99",
+      "target": "tests_comment_answers_test_mark",
       "weight": 1.0
     },
     {
@@ -283852,7 +284435,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L104",
+      "source_location": "L105",
       "target": "tests_e2e_client_ips_clientaddress",
       "weight": 1.0
     },
@@ -283874,7 +284457,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L72",
+      "source_location": "L73",
       "target": "tests_e2e_client_ips_spec",
       "weight": 1.0
     },
@@ -283885,7 +284468,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L74",
+      "source_location": "L75",
       "target": "tests_e2e_client_ips_allocations",
       "weight": 1.0
     },
@@ -283896,7 +284479,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L81",
+      "source_location": "L82",
       "target": "tests_e2e_client_ips_checkallocations",
       "weight": 1.0
     },
@@ -283907,7 +284490,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L97",
+      "source_location": "L98",
       "target": "tests_e2e_client_ips_clientip",
       "weight": 1.0
     },
@@ -301519,10 +302102,82 @@
       "confidence_score": 0.85,
       "context": "argument",
       "relation": "indirect_call",
+      "source": "tests_channel_ingest_sharing_test_live",
+      "source_file": "tests/channel-ingest-sharing.test.ts",
+      "source_location": "L101",
+      "target": "app_components_comment_answer_clock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
+      "source": "tests_channel_ingest_test",
+      "source_file": "tests/channel-ingest.test.ts",
+      "source_location": "L1814",
+      "target": "app_components_comment_answer_clock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
       "source_location": "L284",
       "target": "app_lib_activity_issupport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
+      "source": "tests_channel_ingest_test_alarm",
+      "source_file": "tests/channel-ingest.test.ts",
+      "source_location": "L2266",
+      "target": "app_components_comment_answer_clock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
+      "source": "tests_channel_ingest_test_forgedminutes",
+      "source_file": "tests/channel-ingest.test.ts",
+      "source_location": "L2279",
+      "target": "app_components_comment_answer_clock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
+      "source": "tests_channel_ingest_test_poll",
+      "source_file": "tests/channel-ingest.test.ts",
+      "source_location": "L1660",
+      "target": "app_components_comment_answer_clock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
+      "source": "tests_channel_ingest_test_run",
+      "source_file": "tests/channel-ingest.test.ts",
+      "source_location": "L2171",
+      "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
     {
@@ -305649,6 +306304,18 @@
       "relation": "indirect_call",
       "source": "tests_live_control_test",
       "source_file": "tests/live-control.test.ts",
+      "source_location": "L656",
+      "target": "app_components_comment_answer_clock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "collection",
+      "relation": "indirect_call",
+      "source": "tests_live_control_test",
+      "source_file": "tests/live-control.test.ts",
       "source_location": "L761",
       "target": "tests_board_states_test_card",
       "weight": 1.0
@@ -305723,18 +306390,6 @@
       "source_file": "tests/overlay-ui-coverage.test.ts",
       "source_location": "L1555",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "collection",
-      "relation": "indirect_call",
-      "source": "tests_overlay_ui_coverage_test",
-      "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L276",
-      "target": "tests_live_control_test_act",
       "weight": 1.0
     },
     {
@@ -306321,7 +306976,7 @@
       "relation": "references",
       "source": "docs_api_discussion_updates",
       "source_file": "docs/api.md",
-      "source_location": "L403",
+      "source_location": "L402",
       "target": "app_types_notificationsnapshot",
       "weight": 1.0
     },
@@ -306657,7 +307312,7 @@
       "relation": "references",
       "source": "docs_api_markdown_in_comments",
       "source_file": "docs/api.md",
-      "source_location": "L555",
+      "source_location": "L554",
       "target": "app_lib_comment_markdown_parsecommentmarkdown",
       "weight": 1.0
     },
@@ -307436,7 +308091,7 @@
       "label": "Draft",
       "norm_label": "draft",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L39"
+      "source_location": "L38"
     },
     {
       "_callable": true,
@@ -307448,7 +308103,7 @@
       "label": "PagePatch",
       "norm_label": "pagepatch",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L46"
+      "source_location": "L45"
     },
     {
       "_callable": true,
@@ -307665,18 +308320,6 @@
       "norm_label": "demorun",
       "source_file": "app/components/commands/demos.ts",
       "source_location": "L221"
-    },
-    {
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_components_comment_answer_answerlead",
-      "label": "AnswerLead",
-      "norm_label": "answerlead",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L7"
     },
     {
       "_callable": true,
@@ -312712,6 +313355,18 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_youtube_youtubevideo",
+      "label": "YoutubeVideo",
+      "norm_label": "youtubevideo",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L4"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_zoned_localdate",
       "label": "LocalDate",
       "norm_label": "localdate",
@@ -313796,7 +314451,7 @@
       "label": "AnswerAction",
       "norm_label": "answeraction",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L26"
+      "source_location": "L32"
     },
     {
       "_callable": true,
@@ -315404,7 +316059,7 @@
       "label": "AdminPage",
       "norm_label": "adminpage",
       "source_file": "app/types.ts",
-      "source_location": "L561"
+      "source_location": "L566"
     },
     {
       "_callable": true,
@@ -315416,7 +316071,7 @@
       "label": "AdminPageList",
       "norm_label": "adminpagelist",
       "source_file": "app/types.ts",
-      "source_location": "L579"
+      "source_location": "L584"
     },
     {
       "_callable": true,
@@ -315428,7 +316083,7 @@
       "label": "AdminPerson",
       "norm_label": "adminperson",
       "source_file": "app/types.ts",
-      "source_location": "L544"
+      "source_location": "L549"
     },
     {
       "_callable": true,
@@ -315440,7 +316095,7 @@
       "label": "AnsweredStream",
       "norm_label": "answeredstream",
       "source_file": "app/types.ts",
-      "source_location": "L249"
+      "source_location": "L252"
     },
     {
       "_callable": true,
@@ -315452,7 +316107,7 @@
       "label": "ApplicationQueue",
       "norm_label": "applicationqueue",
       "source_file": "app/types.ts",
-      "source_location": "L362"
+      "source_location": "L367"
     },
     {
       "_callable": true,
@@ -315464,7 +316119,7 @@
       "label": "ApplicationReviewItem",
       "norm_label": "applicationreviewitem",
       "source_file": "app/types.ts",
-      "source_location": "L356"
+      "source_location": "L361"
     },
     {
       "_callable": true,
@@ -315476,7 +316131,7 @@
       "label": "ApplicationStatus",
       "norm_label": "applicationstatus",
       "source_file": "app/types.ts",
-      "source_location": "L338"
+      "source_location": "L343"
     },
     {
       "_callable": true,
@@ -315488,7 +316143,7 @@
       "label": "BoardSnapshot",
       "norm_label": "boardsnapshot",
       "source_file": "app/types.ts",
-      "source_location": "L270"
+      "source_location": "L275"
     },
     {
       "_callable": true,
@@ -315572,7 +316227,7 @@
       "label": "CommentThread",
       "norm_label": "commentthread",
       "source_file": "app/types.ts",
-      "source_location": "L264"
+      "source_location": "L269"
     },
     {
       "_callable": true,
@@ -315584,7 +316239,7 @@
       "label": "CommunityCard",
       "norm_label": "communitycard",
       "source_file": "app/types.ts",
-      "source_location": "L449"
+      "source_location": "L454"
     },
     {
       "_callable": true,
@@ -315596,7 +316251,7 @@
       "label": "ContentReport",
       "norm_label": "contentreport",
       "source_file": "app/types.ts",
-      "source_location": "L371"
+      "source_location": "L376"
     },
     {
       "_callable": true,
@@ -315608,7 +316263,7 @@
       "label": "DiscussionSnapshot",
       "norm_label": "discussionsnapshot",
       "source_file": "app/types.ts",
-      "source_location": "L278"
+      "source_location": "L283"
     },
     {
       "_callable": true,
@@ -315680,7 +316335,7 @@
       "label": "EventTopic",
       "norm_label": "eventtopic",
       "source_file": "app/types.ts",
-      "source_location": "L394"
+      "source_location": "L399"
     },
     {
       "_callable": true,
@@ -315692,7 +316347,7 @@
       "label": "LiveSnapshot",
       "norm_label": "livesnapshot",
       "source_file": "app/types.ts",
-      "source_location": "L289"
+      "source_location": "L294"
     },
     {
       "_callable": true,
@@ -315728,7 +316383,7 @@
       "label": "MashTick",
       "norm_label": "mashtick",
       "source_file": "app/types.ts",
-      "source_location": "L302"
+      "source_location": "L307"
     },
     {
       "_callable": true,
@@ -315752,7 +316407,7 @@
       "label": "ModerationEvent",
       "norm_label": "moderationevent",
       "source_file": "app/types.ts",
-      "source_location": "L551"
+      "source_location": "L556"
     },
     {
       "_callable": true,
@@ -315764,7 +316419,7 @@
       "label": "ModerationReason",
       "norm_label": "moderationreason",
       "source_file": "app/types.ts",
-      "source_location": "L507"
+      "source_location": "L512"
     },
     {
       "_callable": true,
@@ -315776,7 +316431,7 @@
       "label": "ModerationTarget",
       "norm_label": "moderationtarget",
       "source_file": "app/types.ts",
-      "source_location": "L503"
+      "source_location": "L508"
     },
     {
       "_callable": true,
@@ -315824,7 +316479,7 @@
       "label": "OverlayData",
       "norm_label": "overlaydata",
       "source_file": "app/types.ts",
-      "source_location": "L477"
+      "source_location": "L482"
     },
     {
       "_callable": true,
@@ -315860,7 +316515,7 @@
       "label": "OverlayPublic",
       "norm_label": "overlaypublic",
       "source_file": "app/types.ts",
-      "source_location": "L336"
+      "source_location": "L341"
     },
     {
       "_callable": true,
@@ -315896,7 +316551,7 @@
       "label": "OverlaySourceRef",
       "norm_label": "overlaysourceref",
       "source_file": "app/types.ts",
-      "source_location": "L318"
+      "source_location": "L323"
     },
     {
       "_callable": true,
@@ -315908,7 +316563,7 @@
       "label": "OverlayState",
       "norm_label": "overlaystate",
       "source_file": "app/types.ts",
-      "source_location": "L324"
+      "source_location": "L329"
     },
     {
       "_callable": true,
@@ -315920,7 +316575,7 @@
       "label": "PageAction",
       "norm_label": "pageaction",
       "source_file": "app/types.ts",
-      "source_location": "L510"
+      "source_location": "L515"
     },
     {
       "_callable": true,
@@ -315956,7 +316611,7 @@
       "label": "ReportGroup",
       "norm_label": "reportgroup",
       "source_file": "app/types.ts",
-      "source_location": "L586"
+      "source_location": "L591"
     },
     {
       "_callable": true,
@@ -315968,7 +316623,7 @@
       "label": "ReportGroupFilter",
       "norm_label": "reportgroupfilter",
       "source_file": "app/types.ts",
-      "source_location": "L584"
+      "source_location": "L589"
     },
     {
       "_callable": true,
@@ -315980,7 +316635,7 @@
       "label": "ReportGroupList",
       "norm_label": "reportgrouplist",
       "source_file": "app/types.ts",
-      "source_location": "L599"
+      "source_location": "L604"
     },
     {
       "_callable": true,
@@ -315992,7 +316647,7 @@
       "label": "ReportItem",
       "norm_label": "reportitem",
       "source_file": "app/types.ts",
-      "source_location": "L615"
+      "source_location": "L620"
     },
     {
       "_callable": true,
@@ -316004,7 +316659,7 @@
       "label": "ReportItemList",
       "norm_label": "reportitemlist",
       "source_file": "app/types.ts",
-      "source_location": "L633"
+      "source_location": "L638"
     },
     {
       "_callable": true,
@@ -316016,7 +316671,7 @@
       "label": "ReportItemReport",
       "norm_label": "reportitemreport",
       "source_file": "app/types.ts",
-      "source_location": "L605"
+      "source_location": "L610"
     },
     {
       "_callable": true,
@@ -316028,7 +316683,7 @@
       "label": "ReportQueue",
       "norm_label": "reportqueue",
       "source_file": "app/types.ts",
-      "source_location": "L389"
+      "source_location": "L394"
     },
     {
       "_callable": true,
@@ -316040,7 +316695,7 @@
       "label": "ReportReason",
       "norm_label": "reportreason",
       "source_file": "app/types.ts",
-      "source_location": "L367"
+      "source_location": "L372"
     },
     {
       "_callable": true,
@@ -316052,7 +316707,7 @@
       "label": "ReportStatus",
       "norm_label": "reportstatus",
       "source_file": "app/types.ts",
-      "source_location": "L368"
+      "source_location": "L373"
     },
     {
       "_callable": true,
@@ -316064,7 +316719,7 @@
       "label": "ReportTargetKind",
       "norm_label": "reporttargetkind",
       "source_file": "app/types.ts",
-      "source_location": "L369"
+      "source_location": "L374"
     },
     {
       "_callable": true,
@@ -316076,7 +316731,7 @@
       "label": "SecurityKey",
       "norm_label": "securitykey",
       "source_file": "app/types.ts",
-      "source_location": "L534"
+      "source_location": "L539"
     },
     {
       "_callable": true,
@@ -316100,7 +316755,7 @@
       "label": "StepUpMode",
       "norm_label": "stepupmode",
       "source_file": "app/types.ts",
-      "source_location": "L513"
+      "source_location": "L518"
     },
     {
       "_callable": true,
@@ -316112,7 +316767,7 @@
       "label": "StepUpNeed",
       "norm_label": "stepupneed",
       "source_file": "app/types.ts",
-      "source_location": "L517"
+      "source_location": "L522"
     },
     {
       "_callable": true,
@@ -316124,7 +316779,7 @@
       "label": "StepUpStatus",
       "norm_label": "stepupstatus",
       "source_file": "app/types.ts",
-      "source_location": "L519"
+      "source_location": "L524"
     },
     {
       "_callable": true,
@@ -316148,7 +316803,7 @@
       "label": "StreamerAccess",
       "norm_label": "streameraccess",
       "source_file": "app/types.ts",
-      "source_location": "L350"
+      "source_location": "L355"
     },
     {
       "_callable": true,
@@ -316160,7 +316815,7 @@
       "label": "StreamerApplication",
       "norm_label": "streamerapplication",
       "source_file": "app/types.ts",
-      "source_location": "L340"
+      "source_location": "L345"
     },
     {
       "_callable": true,
@@ -316196,7 +316851,7 @@
       "label": "StreamEvent",
       "norm_label": "streamevent",
       "source_file": "app/types.ts",
-      "source_location": "L415"
+      "source_location": "L420"
     },
     {
       "_callable": true,
@@ -316220,7 +316875,7 @@
       "label": "StreamImage",
       "norm_label": "streamimage",
       "source_file": "app/types.ts",
-      "source_location": "L407"
+      "source_location": "L412"
     },
     {
       "_callable": true,
@@ -316232,7 +316887,7 @@
       "label": "StreamLink",
       "norm_label": "streamlink",
       "source_file": "app/types.ts",
-      "source_location": "L401"
+      "source_location": "L406"
     },
     {
       "_callable": true,
@@ -316256,7 +316911,7 @@
       "label": "SupportLink",
       "norm_label": "supportlink",
       "source_file": "app/types.ts",
-      "source_location": "L461"
+      "source_location": "L466"
     },
     {
       "_callable": true,
@@ -316280,7 +316935,7 @@
       "label": "SupportSettings",
       "norm_label": "supportsettings",
       "source_file": "app/types.ts",
-      "source_location": "L468"
+      "source_location": "L473"
     },
     {
       "_callable": true,
@@ -316292,7 +316947,7 @@
       "label": "ThreadSnapshot",
       "norm_label": "threadsnapshot",
       "source_file": "app/types.ts",
-      "source_location": "L284"
+      "source_location": "L289"
     },
     {
       "_callable": true,
@@ -316544,7 +317199,7 @@
       "label": "Spec",
       "norm_label": "spec",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L72"
+      "source_location": "L73"
     },
     {
       "_callable": true,
@@ -317835,7 +318490,7 @@
       "label": "BackgroundPreview()",
       "norm_label": "backgroundpreview()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L76"
+      "source_location": "L75"
     },
     {
       "_callable": true,
@@ -317846,7 +318501,7 @@
       "label": "EditPageDialog()",
       "norm_label": "editpagedialog()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L117"
+      "source_location": "L116"
     },
     {
       "_callable": true,
@@ -317857,7 +318512,7 @@
       "label": "applyCrop()",
       "norm_label": "applycrop()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L211"
+      "source_location": "L205"
     },
     {
       "_callable": true,
@@ -317868,7 +318523,7 @@
       "label": "objectUrl()",
       "norm_label": "objecturl()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L151"
+      "source_location": "L150"
     },
     {
       "_callable": true,
@@ -317879,7 +318534,7 @@
       "label": "save()",
       "norm_label": "save()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L173"
+      "source_location": "L168"
     },
     {
       "_callable": true,
@@ -317890,7 +318545,7 @@
       "label": "saveImages()",
       "norm_label": "saveimages()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L168"
+      "source_location": "L163"
     },
     {
       "_callable": true,
@@ -317901,7 +318556,7 @@
       "label": "nextHandleChange()",
       "norm_label": "nexthandlechange()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L28"
+      "source_location": "L27"
     },
     {
       "_callable": true,
@@ -317912,7 +318567,7 @@
       "label": "PageActions()",
       "norm_label": "pageactions()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L86"
+      "source_location": "L85"
     },
     {
       "_callable": true,
@@ -317923,7 +318578,7 @@
       "label": "pageChanges()",
       "norm_label": "pagechanges()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L65"
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -317934,7 +318589,7 @@
       "label": "pagePatch()",
       "norm_label": "pagepatch()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L48"
+      "source_location": "L47"
     },
     {
       "_callable": true,
@@ -317945,7 +318600,7 @@
       "label": "pagePreview()",
       "norm_label": "pagepreview()",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L81"
+      "source_location": "L80"
     },
     {
       "_callable": true,
@@ -319305,11 +319960,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_components_comment_answer_answerleadfield",
-      "label": "AnswerLeadField()",
-      "norm_label": "answerleadfield()",
+      "id": "app_components_comment_answer_answertext",
+      "label": "AnswerText()",
+      "norm_label": "answertext()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L45"
+      "source_location": "L34"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_comment_answer_clock",
+      "label": "clock()",
+      "norm_label": "clock()",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L8"
     },
     {
       "_callable": true,
@@ -319320,7 +319986,7 @@
       "label": "CommentAnswerLine()",
       "norm_label": "commentanswerline()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L67"
+      "source_location": "L60"
     },
     {
       "_callable": true,
@@ -319331,18 +319997,18 @@
       "label": "send()",
       "norm_label": "send()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L76"
+      "source_location": "L70"
     },
     {
       "_callable": true,
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_components_comment_answer_useanswerlead",
-      "label": "useAnswerLead()",
-      "norm_label": "useanswerlead()",
+      "id": "app_components_comment_answer_timecodefield",
+      "label": "TimeCodeField()",
+      "norm_label": "timecodefield()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L15"
+      "source_location": "L13"
     },
     {
       "_callable": true,
@@ -319408,7 +320074,7 @@
       "label": "block()",
       "norm_label": "block()",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L45"
+      "source_location": "L47"
     },
     {
       "_callable": true,
@@ -319419,7 +320085,7 @@
       "label": "blocks()",
       "norm_label": "blocks()",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L12"
+      "source_location": "L14"
     },
     {
       "_callable": true,
@@ -319430,7 +320096,7 @@
       "label": "CommentMarkdown()",
       "norm_label": "commentmarkdown()",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L68"
+      "source_location": "L71"
     },
     {
       "_callable": true,
@@ -319441,7 +320107,7 @@
       "label": "inline()",
       "norm_label": "inline()",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L16"
+      "source_location": "L18"
     },
     {
       "_callable": true,
@@ -319452,7 +320118,7 @@
       "label": "inlines()",
       "norm_label": "inlines()",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L8"
+      "source_location": "L10"
     },
     {
       "_callable": true,
@@ -328847,7 +329513,7 @@
       "label": "EntryActions()",
       "norm_label": "entryactions()",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L16"
+      "source_location": "L18"
     },
     {
       "_callable": true,
@@ -328858,7 +329524,7 @@
       "label": "EntryDetail()",
       "norm_label": "entrydetail()",
       "source_file": "app/components/streamer/entry-detail.tsx",
-      "source_location": "L66"
+      "source_location": "L68"
     },
     {
       "_callable": true,
@@ -330578,6 +331244,17 @@
       "norm_label": "updaterow()",
       "source_file": "app/components/waitlist.tsx",
       "source_location": "L77"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_youtube_embeds_youtubeembeds",
+      "label": "YoutubeEmbeds()",
+      "norm_label": "youtubeembeds()",
+      "source_file": "app/components/youtube-embeds.tsx",
+      "source_location": "L6"
     },
     {
       "_callable": true,
@@ -337807,6 +338484,83 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_youtube_inlinelinks",
+      "label": "inlineLinks()",
+      "norm_label": "inlinelinks()",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L67"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_markdownlinks",
+      "label": "markdownLinks()",
+      "norm_label": "markdownlinks()",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L75"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_startseconds",
+      "label": "startSeconds()",
+      "norm_label": "startseconds()",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L22"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_textlinks",
+      "label": "textLinks()",
+      "norm_label": "textlinks()",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L63"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_youtubeembedurl",
+      "label": "youtubeEmbedUrl()",
+      "norm_label": "youtubeembedurl()",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L58"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_youtubevideo_de280865ffc4",
+      "label": "youtubeVideo()",
+      "norm_label": "youtubevideo()",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L29"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_youtubevideos",
+      "label": "youtubeVideos()",
+      "norm_label": "youtubevideos()",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L47"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_zoned_adddays",
       "label": "addDays()",
       "norm_label": "adddays()",
@@ -338504,7 +339258,7 @@
       "label": "Privacy()",
       "norm_label": "privacy()",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L690"
+      "source_location": "L697"
     },
     {
       "_callable": true,
@@ -343754,29 +344508,7 @@
       "label": "answerComment()",
       "norm_label": "answercomment()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L228"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_comment_answers_server_answerlead",
-      "label": "answerLead()",
-      "norm_label": "answerlead()",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L173"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_comment_answers_server_answerleadminutes",
-      "label": "answerLeadMinutes()",
-      "norm_label": "answerleadminutes()",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L278"
+      "source_location": "L245"
     },
     {
       "_callable": true,
@@ -343787,7 +344519,7 @@
       "label": "answerLink()",
       "norm_label": "answerlink()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L66"
+      "source_location": "L65"
     },
     {
       "_callable": true,
@@ -343809,7 +344541,7 @@
       "label": "answerValue()",
       "norm_label": "answervalue()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L86"
+      "source_location": "L85"
     },
     {
       "_callable": true,
@@ -343820,7 +344552,18 @@
       "label": "attachAnswerTranslations()",
       "norm_label": "attachanswertranslations()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L283"
+      "source_location": "L269"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_comment_answers_server_endreply",
+      "label": "endReply()",
+      "norm_label": "endreply()",
+      "source_file": "app/server/comment-answers.server.ts",
+      "source_location": "L219"
     },
     {
       "_callable": true,
@@ -343860,11 +344603,11 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_server_comment_answers_server_markcomment",
-      "label": "markComment()",
-      "norm_label": "markcomment()",
+      "id": "app_server_comment_answers_server_movetimecodes",
+      "label": "moveTimeCodes()",
+      "norm_label": "movetimecodes()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L199"
+      "source_location": "L230"
     },
     {
       "_callable": true,
@@ -343875,18 +344618,7 @@
       "label": "ownedComment()",
       "norm_label": "ownedcomment()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L181"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_comment_answers_server_ownpage",
-      "label": "ownPage()",
-      "norm_label": "ownpage()",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L257"
+      "source_location": "L174"
     },
     {
       "_callable": true,
@@ -343897,18 +344629,18 @@
       "label": "readAnswer()",
       "norm_label": "readanswer()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L192"
+      "source_location": "L185"
     },
     {
       "_callable": true,
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_server_comment_answers_server_setanswerlead",
-      "label": "setAnswerLead()",
-      "norm_label": "setanswerlead()",
+      "id": "app_server_comment_answers_server_startreply",
+      "label": "startReply()",
+      "norm_label": "startreply()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L264"
+      "source_location": "L193"
     },
     {
       "_callable": true,
@@ -343919,7 +344651,7 @@
       "label": "translateAnswers()",
       "norm_label": "translateanswers()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L298"
+      "source_location": "L284"
     },
     {
       "_callable": true,
@@ -343930,7 +344662,7 @@
       "label": "twitchTime()",
       "norm_label": "twitchtime()",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L56"
+      "source_location": "L55"
     },
     {
       "_callable": true,
@@ -353421,6 +354153,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_comment_answers_test_act",
+      "label": "act()",
+      "norm_label": "act()",
+      "source_file": "tests/comment-answers.test.ts",
+      "source_location": "L92"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_comment_answers_test_answer",
       "label": "answer()",
       "norm_label": "answer()",
@@ -353436,7 +354179,7 @@
       "label": "connectTwitch()",
       "norm_label": "connecttwitch()",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L114"
+      "source_location": "L120"
     },
     {
       "_callable": true,
@@ -353447,7 +354190,7 @@
       "label": "listed()",
       "norm_label": "listed()",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L98"
+      "source_location": "L104"
     },
     {
       "_callable": true,
@@ -353458,7 +354201,7 @@
       "label": "liveTwitch()",
       "norm_label": "livetwitch()",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L138"
+      "source_location": "L144"
     },
     {
       "_callable": true,
@@ -353469,7 +354212,7 @@
       "label": "mark()",
       "norm_label": "mark()",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L92"
+      "source_location": "L99"
     },
     {
       "_callable": true,
@@ -353502,7 +354245,7 @@
       "label": "stubTwitch()",
       "norm_label": "stubtwitch()",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L124"
+      "source_location": "L130"
     },
     {
       "_callable": true,
@@ -353513,7 +354256,7 @@
       "label": "twitchEnv()",
       "norm_label": "twitchenv()",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L104"
+      "source_location": "L110"
     },
     {
       "_callable": true,
@@ -354412,7 +355155,7 @@
       "label": "allocations()",
       "norm_label": "allocations()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L74"
+      "source_location": "L75"
     },
     {
       "_callable": true,
@@ -354423,7 +355166,7 @@
       "label": "checkAllocations()",
       "norm_label": "checkallocations()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L81"
+      "source_location": "L82"
     },
     {
       "_callable": true,
@@ -354434,7 +355177,7 @@
       "label": "clientAddress()",
       "norm_label": "clientaddress()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L104"
+      "source_location": "L105"
     },
     {
       "_callable": true,
@@ -354445,7 +355188,7 @@
       "label": "clientIp()",
       "norm_label": "clientip()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L97"
+      "source_location": "L98"
     },
     {
       "_callable": true,
@@ -362584,7 +363327,7 @@
       "label": "HANDLE_CHANGE_DAYS",
       "norm_label": "handle_change_days",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L24"
+      "source_location": "L23"
     },
     {
       "_origin": "ast",
@@ -362594,7 +363337,7 @@
       "label": "LOGO_CHOICES",
       "norm_label": "logo_choices",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L34"
+      "source_location": "L33"
     },
     {
       "_origin": "ast",
@@ -362604,7 +363347,7 @@
       "label": "NO_SUPPORT",
       "norm_label": "no_support",
       "source_file": "app/components/account/edit-page-dialog.tsx",
-      "source_location": "L44"
+      "source_location": "L43"
     },
     {
       "_origin": "ast",
@@ -363094,7 +363837,7 @@
       "label": "USER_LINK_REL",
       "norm_label": "user_link_rel",
       "source_file": "app/components/comment-markdown.tsx",
-      "source_location": "L5"
+      "source_location": "L7"
     },
     {
       "_origin": "ast",
@@ -366194,6 +366937,16 @@
       "label": "waitlist.tsx",
       "norm_label": "waitlist.tsx",
       "source_file": "app/components/waitlist.tsx",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_youtube_embeds",
+      "label": "youtube-embeds.tsx",
+      "norm_label": "youtube-embeds.tsx",
+      "source_file": "app/components/youtube-embeds.tsx",
       "source_location": "L1"
     },
     {
@@ -371121,6 +371874,36 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_youtube",
+      "label": "youtube.ts",
+      "norm_label": "youtube.ts",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_max_youtube_embeds",
+      "label": "MAX_YOUTUBE_EMBEDS",
+      "norm_label": "max_youtube_embeds",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L10"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_youtube_youtube_hosts",
+      "label": "YOUTUBE_HOSTS",
+      "norm_label": "youtube_hosts",
+      "source_file": "app/lib/youtube.ts",
+      "source_location": "L13"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_zoned",
       "label": "zoned.ts",
       "norm_label": "zoned.ts",
@@ -372015,7 +372798,7 @@
       "label": "entryRoutes",
       "norm_label": "entryroutes",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L48"
+      "source_location": "L45"
     },
     {
       "_origin": "ast",
@@ -372025,7 +372808,7 @@
       "label": "replyCursor",
       "norm_label": "replycursor",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L34"
+      "source_location": "L31"
     },
     {
       "_origin": "ast",
@@ -372035,7 +372818,7 @@
       "label": "replyQuerySchema",
       "norm_label": "replyqueryschema",
       "source_file": "app/server/api/entries.ts",
-      "source_location": "L43"
+      "source_location": "L40"
     },
     {
       "_origin": "ast",
@@ -373855,7 +374638,7 @@
       "label": "ANSWER_COLUMN",
       "norm_label": "answer_column",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L39"
+      "source_location": "L35"
     },
     {
       "_origin": "ast",
@@ -373871,41 +374654,11 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_server_comment_answers_server_answerleadschema",
-      "label": "answerLeadSchema",
-      "norm_label": "answerleadschema",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L28"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_comment_answers_server_default_answer_lead_s",
-      "label": "DEFAULT_ANSWER_LEAD_S",
-      "norm_label": "default_answer_lead_s",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L16"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "app_server_comment_answers_server_eventof",
       "label": "eventOf",
       "norm_label": "eventof",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L54"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_comment_answers_server_max_answer_lead_s",
-      "label": "MAX_ANSWER_LEAD_S",
-      "norm_label": "max_answer_lead_s",
-      "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L19"
+      "source_location": "L53"
     },
     {
       "_origin": "ast",
@@ -373915,7 +374668,7 @@
       "label": "MAX_ANSWER_OFFSET_S",
       "norm_label": "max_answer_offset_s",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L18"
+      "source_location": "L17"
     },
     {
       "_origin": "ast",
@@ -373925,7 +374678,17 @@
       "label": "storedAnswer",
       "norm_label": "storedanswer",
       "source_file": "app/server/comment-answers.server.ts",
-      "source_location": "L43"
+      "source_location": "L40"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_comment_answers_server_timecode",
+      "label": "timeCode",
+      "norm_label": "timecode",
+      "source_file": "app/server/comment-answers.server.ts",
+      "source_location": "L19"
     },
     {
       "_origin": "ast",
@@ -376385,7 +377148,7 @@
       "label": "MODERATION_REASONS",
       "norm_label": "moderation_reasons",
       "source_file": "app/types.ts",
-      "source_location": "L506"
+      "source_location": "L511"
     },
     {
       "_origin": "ast",
@@ -376395,7 +377158,7 @@
       "label": "PAGE_ACTIONS",
       "norm_label": "page_actions",
       "source_file": "app/types.ts",
-      "source_location": "L509"
+      "source_location": "L514"
     },
     {
       "_origin": "ast",
@@ -376531,21 +377294,11 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "db_comment_answers_schema_answersettings",
-      "label": "answerSettings",
-      "norm_label": "answersettings",
-      "source_file": "db/comment-answers-schema.ts",
-      "source_location": "L43"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "db_comment_answers_schema_commentanswers",
       "label": "commentAnswers",
       "norm_label": "commentanswers",
       "source_file": "db/comment-answers-schema.ts",
-      "source_location": "L10"
+      "source_location": "L12"
     },
     {
       "_origin": "ast",
@@ -381109,6 +381862,16 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_e2e_youtube_embeds_spec",
+      "label": "youtube-embeds.spec.ts",
+      "norm_label": "youtube-embeds.spec.ts",
+      "source_file": "tests/e2e/youtube-embeds.spec.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_entry_activity_counts_test",
       "label": "entry-activity-counts.test.ts",
       "norm_label": "entry-activity-counts.test.ts",
@@ -383593,6 +384356,16 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_youtube_test",
+      "label": "youtube.test.ts",
+      "norm_label": "youtube.test.ts",
+      "source_file": "tests/youtube.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "worker_index",
       "label": "worker/index.ts",
       "norm_label": "worker/index.ts",
@@ -383765,7 +384538,7 @@
       "node_kind": "heading",
       "norm_label": "comment translation",
       "source_file": "docs/api.md",
-      "source_location": "L429"
+      "source_location": "L428"
     },
     {
       "_origin": "ast",
@@ -383798,7 +384571,7 @@
       "node_kind": "heading",
       "norm_label": "markdown in comments",
       "source_file": "docs/api.md",
-      "source_location": "L517"
+      "source_location": "L516"
     },
     {
       "_origin": "ast",
@@ -383853,7 +384626,7 @@
       "node_kind": "heading",
       "norm_label": "page text translation",
       "source_file": "docs/api.md",
-      "source_location": "L496"
+      "source_location": "L495"
     },
     {
       "_origin": "ast",
@@ -383897,7 +384670,7 @@
       "node_kind": "heading",
       "norm_label": "topic and poll translation",
       "source_file": "docs/api.md",
-      "source_location": "L478"
+      "source_location": "L477"
     },
     {
       "_origin": "ast",
@@ -383908,7 +384681,7 @@
       "node_kind": "heading",
       "norm_label": "translation of new content",
       "source_file": "docs/api.md",
-      "source_location": "L464"
+      "source_location": "L463"
     },
     {
       "_origin": "ast",
