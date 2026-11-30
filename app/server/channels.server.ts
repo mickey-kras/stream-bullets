@@ -21,7 +21,6 @@ import {
   moderationGranted,
   postGranted,
   type ChatBotSettings,
-  type ModerationState,
   type PostingState,
 } from "../lib/chat-bot";
 import { moderationState, postingState, readChatBotSettings } from "./chat-bot.server";
@@ -65,7 +64,7 @@ export interface ChannelConnectionView {
   /** Whether the chatbot can post on the platform (docs/chat-bot.md). Never names a scope. */
   posting: PostingState;
   /** Whether the owner can moderate the chat of the platform in Live (docs/chat-bot.md#moderation). */
-  moderation: ModerationState;
+  moderation: PostingState;
 }
 
 /**
