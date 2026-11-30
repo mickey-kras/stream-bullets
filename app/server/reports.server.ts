@@ -3,7 +3,13 @@ import type { AppEnv } from "../env";
 import type { ContentReport, ReportQueue, ReportReason, ReportStatus, ReportTargetKind } from "../types";
 import { requireAdmin } from "./access.server";
 import { deleteComment } from "./comments.server";
-import { type CheckedRemoval, consumeMutationQuota, deleteEntry, NothingRemoved } from "./data.server";
+import {
+  type CheckedRemoval,
+  consumeMutationQuota,
+  deleteEntry,
+  NothingRemoved,
+  type RemovalGuard,
+} from "./data.server";
 import { auditStatement } from "./audit.server";
 import { HttpError } from "./http.server";
 import {
@@ -179,7 +185,12 @@ async function removeTarget(
   report: ReportRow,
   after: D1PreparedStatement[],
 ): Promise<{ streamerId: string | null; after: D1Result[] | null }> {
-  const checked: CheckedRemoval = { audit: null, after };
+  // Only while a report is still open: a parallel dismissal wins, and the content stays.
+  const open: RemovalGuard = {
+    sql: "EXISTS(SELECT 1 FROM content_reports WHERE target_kind=? AND target_id=? AND status='open')",
+    params: [report.target_kind, report.target_id],
+  };
+  const checked: CheckedRemoval = { audit: null, after, when: open };
   try {
     if (report.target_kind === "entry")
       return {
@@ -241,6 +252,8 @@ export async function resolveOpenReports(
   ];
   const removed = action === "remove" ? await removeTarget(env, resolver.actorId, report, closure) : null;
   const [result] = removed?.after ?? (await env.DB.batch(closure));
+  // A parallel decision closed the reports first.
+  if (result.meta.changes === 0) throw new HttpError(409, "This report is already resolved.");
   return { status, resolved: result.meta.changes, streamerId: removed?.streamerId ?? null };
 }
 

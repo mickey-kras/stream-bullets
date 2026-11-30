@@ -680,6 +680,14 @@ export type AdminRemovalGate = StepUpGate | CheckedRemoval;
 export interface CheckedRemoval {
   audit: AuditEntry | null;
   after: D1PreparedStatement[];
+  // A condition the removal also needs (for example, an open report still exists), so a parallel decision wins.
+  when?: RemovalGuard;
+}
+
+// A SQL condition with its bindings.
+export interface RemovalGuard {
+  sql: string;
+  params: string[];
 }
 
 // The removal batch ran but the item was already gone. `after` holds the results of the checked statements,
@@ -707,7 +715,12 @@ export async function adminRemoval(
   owners: { authorId: string; ownerId: string; denied: string },
   gate: AdminRemovalGate | undefined,
   audit: RemovalAudit,
-): Promise<{ admin: boolean; audit: D1PreparedStatement | null; after: D1PreparedStatement[] }> {
+): Promise<{
+  admin: boolean;
+  audit: D1PreparedStatement | null;
+  after: D1PreparedStatement[];
+  when: RemovalGuard | null;
+}> {
   // A checked removal keeps its statements even when the admin also wrote the item or owns the page.
   if (typeof gate === "object") {
     if (!(await isAdmin(env, viewerId))) throw new HttpError(403, owners.denied);
@@ -715,13 +728,15 @@ export async function adminRemoval(
       admin: true,
       audit: gate.audit ? auditStatement(env, gate.audit, { afterChange: true }) : null,
       after: gate.after,
+      when: gate.when ?? null,
     };
   }
-  if (owners.authorId === viewerId || owners.ownerId === viewerId) return { admin: false, audit: null, after: [] };
+  if (owners.authorId === viewerId || owners.ownerId === viewerId)
+    return { admin: false, audit: null, after: [], when: null };
   if (!gate || !(await isAdmin(env, viewerId))) throw new HttpError(403, owners.denied);
   const { stepUp } = await gate();
   const entry = { ...audit, actorId: viewerId, metadata: { ...audit.metadata, stepUp } };
-  return { admin: true, audit: auditStatement(env, entry, { afterChange: true }), after: [] };
+  return { admin: true, audit: auditStatement(env, entry, { afterChange: true }), after: [], when: null };
 }
 
 async function removeEntry(
@@ -761,12 +776,14 @@ async function removeEntry(
   const audited = removal.audit ? [removal.audit] : [];
   const results = await env.DB.batch([
     env.DB.prepare(`DELETE FROM entries WHERE id=? AND streamer_id=?
-    AND (?=1 OR author_id=? OR EXISTS(SELECT 1 FROM streamers s WHERE s.id=entries.streamer_id AND s.owner_id=?))`).bind(
+    AND (?=1 OR author_id=? OR EXISTS(SELECT 1 FROM streamers s WHERE s.id=entries.streamer_id AND s.owner_id=?))
+    AND ${removal.when?.sql ?? "1"}`).bind(
       permission.id,
       permission.streamer_id,
       admin ? 1 : 0,
       viewerId,
       viewerId,
+      ...(removal.when?.params ?? []),
     ),
     ...audited,
     ...removal.after,

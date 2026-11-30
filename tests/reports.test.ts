@@ -407,6 +407,47 @@ describe("reviewing reports", (): void => {
     ]);
   });
 
+  it("keeps the content when a parallel dismissal closed the report first", async (): Promise<void> => {
+    const topic = await seedEntry();
+    const comment = await seedComment(topic);
+    for (const target of [
+      { targetKind: "entry" as const, targetId: topic },
+      { targetKind: "comment" as const, targetId: comment },
+    ]) {
+      const { id } = await report("reporter", target);
+      // The other admin's dismissal lands after this removal read the open report.
+      const raced: AppEnv = {
+        ...env,
+        DB: new Proxy(env.DB, {
+          get(db: D1Database, key: string | symbol): unknown {
+            if (key === "batch")
+              return async (statements: D1PreparedStatement[]): Promise<D1Result[]> => {
+                await db
+                  .prepare(
+                    "UPDATE content_reports SET status='dismissed', resolved_at=?, resolved_by='admin' WHERE target_id=? AND status='open'",
+                  )
+                  .bind(Date.now(), target.targetId)
+                  .run();
+                return db.batch(statements);
+              };
+            const value: unknown = Reflect.get(db, key);
+            return typeof value === "function" ? value.bind(db) : value;
+          },
+        }),
+      };
+      await expect(resolveReport(raced, "admin", { id, action: "remove" })).rejects.toMatchObject({ status: 409 });
+      expect(await statuses(target.targetId)).toEqual(["dismissed"]);
+    }
+    expect(await env.DB.prepare("SELECT id FROM entries WHERE id=?").bind(topic).first()).not.toBeNull();
+    expect(await env.DB.prepare("SELECT removed_at FROM entry_comments WHERE id=?").bind(comment).first()).toEqual({
+      removed_at: null,
+    });
+    const audits = await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions WHERE target_id IN (?, ?)")
+      .bind(`entry:${topic}`, `comment:${comment}`)
+      .first<{ n: number }>();
+    expect(audits?.n).toBe(0);
+  });
+
   it("keeps the content and the open report when the audit row fails", async (): Promise<void> => {
     const topic = await seedEntry();
     const { id } = await report("reporter", { targetKind: "entry", targetId: topic });
