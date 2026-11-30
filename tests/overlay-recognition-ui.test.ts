@@ -111,6 +111,7 @@ describe("the alerts layer in the editor", () => {
       "Gift of 5 subscriptions",
       "500 Bits",
       "Super Chat",
+      "Tip",
       "Raid with 38 viewers",
       "Featured topic",
       "Anonymous gift",

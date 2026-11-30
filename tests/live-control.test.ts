@@ -1882,7 +1882,7 @@ describe("overlay control", (): void => {
       for (const control of [
         {},
         { op: "play" },
-        { op: "test", kind: "tip" },
+        { op: "test", kind: "reactions" },
         { op: "mute" },
         { op: "mute", on: 1 },
         { op: "replay" },

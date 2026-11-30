@@ -105,6 +105,10 @@ const codeMessages: Readonly<Record<string, MessageId>> = {
   channel_conflict: "channels.conflict",
   page_frozen: "error.pageFrozen",
   page_suspended: "error.pageSuspended",
+  tip_connected: "tips.alreadyConnected",
+  tip_not_connected: "tips.notConnected",
+  tip_secret_invalid: "tips.secretInvalid",
+  tip_unavailable: "tips.unavailable",
   // The refusals of the alert host (ALERT_REFUSALS in app/lib/alert-control.ts).
   alerts_off_stream: "overlay.alerts.refusal.alertsOffStream",
   goal_off: "overlay.alerts.refusal.goalOff",

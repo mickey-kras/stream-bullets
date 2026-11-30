@@ -11,6 +11,33 @@ import { feedEventSchema, isSupport, type ActivityEvent, type ActivitySupport } 
 export type TipService = (typeof TIP_SERVICES)[number];
 export type TipEntryKind = (typeof TIP_ENTRY_KINDS)[number];
 
+/** Brand names stay as they are in every language. */
+export const TIP_SERVICE_NAMES: Readonly<Record<TipService, string>> = { kofi: "Ko-fi", bmc: "Buy Me a Coffee" };
+
+/** A Ko-fi verification token or a Buy Me a Coffee signing secret: printable ASCII without spaces. */
+export const TIP_SECRET: RegExp = /^[\x21-\x7e]{8,256}$/;
+
+/** The state of the connection of a page to a tip service. It never has the key, its hash, or the secret. */
+export interface TipConnectionView {
+  /** The owner saved the secret of the service: the webhook can check notifications. */
+  secretSaved: boolean;
+  connectedAt: number;
+  /** When the key or the secret last changed. */
+  updatedAt: number;
+}
+
+/** One tip service in the owner API: `available` is false while the server cannot keep a secret. */
+export interface TipServiceView {
+  service: TipService;
+  available: boolean;
+  connection: TipConnectionView | null;
+}
+
+/** The webhook URL of a connection. The owner sees it one time, when the key is made. */
+export function tipHookUrl(origin: string, service: TipService, key: string): string {
+  return `${origin}/hooks/tips/${service}/${key}`;
+}
+
 /** The ID of a payment at the service: a Ko-fi `message_id` or a Buy Me a Coffee `data.id`. */
 export const TIP_EXTERNAL_ID: RegExp = /^[\w.-]{1,64}$/;
 

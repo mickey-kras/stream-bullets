@@ -144,6 +144,28 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           or YouTube for the schedule. A copy goes when no scheduled stream uses it any more: for YouTube, at the latest
           30 days after the last read.
         </p>
+        <h3>From tip services a streamer connects (Ko-fi or Buy Me a Coffee)</h3>
+        <p>
+          StreamBullets processes no payments and holds no money. A streamer can connect their own Ko-fi or Buy Me a
+          Coffee account in Streamer tools. The tip service is the payment processor, and its own terms and privacy
+          policy apply to the payment. It sends us a notice of each tip. For the connection we keep a one-way hash of
+          the private webhook address, the verification token or signing secret of the service, encrypted with keys kept
+          apart from the database, and when the connection was made and last changed. For each tip we keep:
+        </p>
+        <ul>
+          <li>
+            the name and the message of the supporter, unless the supporter asked the tip service for privacy. Then we
+            keep no name, or no message, as the service reports it;
+          </li>
+          <li>the amount and its currency, and the fee where the service reports it (Buy Me a Coffee only);</li>
+          <li>the payment ID at the service, the time of the payment, and the time we received the notice;</li>
+          <li>a refund, where the service reports it (Buy Me a Coffee only).</li>
+        </ul>
+        <p>
+          We do not keep the email address of the supporter, their account ID at the service, or their payment details.
+          We never see card data. The streamer sees the tip in Streamer tools. The alert on the overlay shows the name
+          and the amount, never the message.
+        </p>
         <h3>YouTube channels</h3>
         <p>
           The YouTube connection uses YouTube API Services. By connecting a YouTube channel, you agree to the{" "}
@@ -260,6 +282,16 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
                 <td>Contract: we need it to give you the service you asked for (Art. 6(1)(b)).</td>
               </tr>
               <tr>
+                <td>
+                  Show the tips that the tip service of a streamer reports: in Streamer tools, in alerts on the overlay,
+                  and in the records of the streamer.
+                </td>
+                <td>
+                  Contract with the streamer (Art. 6(1)(b)), and legitimate interests in showing the support that a
+                  supporter sent for the stream (Art. 6(1)(f)).
+                </td>
+              </tr>
+              <tr>
                 <td>Keep the service secure: sessions, rate limits, abuse and spam prevention, and fixing errors.</td>
                 <td>Legitimate interests in a safe, working service (Art. 6(1)(f)).</td>
               </tr>
@@ -303,7 +335,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         Streamer pages and overlays are public. Your email address, sign-in tokens, IP address, and session details are
         never shown publicly. Administrators can see the email address of people who apply to the streamer waitlist and
         the details of reports. A frozen streamer page stays public but read-only. A suspended page is hidden from
-        everyone except its owner and administrators. Support links a streamer adds are public on their page. The AI
+        everyone except its owner and administrators. Support links a streamer adds are public on their page. A tip
+        alert on the overlay shows the name of the supporter, unless they asked for privacy, and the amount. The AI
         interest counter shows only totals.
       </p>
     ),
@@ -353,6 +386,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             Support links take you to the provider’s own site, such as Ko-fi or Patreon. We send them nothing. What you
             do there is between you and that provider. StreamBullets never handles payments.
           </li>
+          <li>
+            <strong>Ko-fi</strong> and <strong>Buy Me a Coffee</strong> send us the notice of each tip when a streamer
+            connects them. We send them nothing. They process the payment, and their own terms and privacy policies
+            apply to it.
+          </li>
           <li>Authorities, courts, or advisers, only when the law requires it or to protect rights and safety.</li>
           <li>A successor, if the service is ever transferred. We will tell you before that happens.</li>
         </ul>
@@ -399,6 +437,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           message, and a ban or timeout until it ends.
         </li>
         <li>
+          <strong>Tips</strong>: the hourly task removes the message of a tip 90 days after we received it. The rest of
+          the record stays until the streamer deletes the page or the account. A disconnect of the tip service deletes
+          its webhook address and its secret at once, and keeps the tips that came in.
+        </li>
+        <li>
           <strong>AI interest votes</strong> are deleted after 30 days by the hourly task.
         </li>
         <li>
@@ -426,8 +469,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         <li>
           <strong>Your account</strong> and everything linked to it stay until you delete the account. Deletion removes
           your profile, preferences, sessions, sign-in links, content, votes, reactions, Mash Battle taps, uploaded
-          images, streamer page with its logo, schedule, community cards, support links and channel connections,
-          waitlist application, security keys, and reports.
+          images, streamer page with its logo, schedule, community cards, support links, channel connections, tip
+          service connections and tips, waitlist application, security keys, and reports.
         </li>
         <li>
           <strong>Reports</strong> stay open until an administrator decides. We keep a resolved report for one year as a
