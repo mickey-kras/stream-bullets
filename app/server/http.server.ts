@@ -2,6 +2,9 @@ import { z } from "zod";
 import type { AppEnv } from "../env";
 import { EMOTE_HOSTS } from "../lib/activity";
 
+/** The longest wait for a provider or other external API, so one stalled host cannot hold a request or an alarm. */
+export const EXTERNAL_TIMEOUT_MS = 10_000;
+
 export class HttpError extends Error {
   // `code` is a stable, machine-readable reason (for example `step_up_required`) sent next to the message.
   // `details` holds values for that code (for example `retryAt`), so the client can format them.

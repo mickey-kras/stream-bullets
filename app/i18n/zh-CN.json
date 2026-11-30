@@ -1094,6 +1094,7 @@
   "poll.endedByHost": "主持人已结束",
   "poll.final": "最终",
   "poll.finalResults": "最终结果",
+  "poll.frozen": "页面冻结期间暂停投票。",
   "poll.leftHours": "剩余 {h} 小时 {m} 分钟",
   "poll.leftMinutes": "剩余 {m} 分钟",
   "poll.leftSeconds": "剩余 {s} 秒",

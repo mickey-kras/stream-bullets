@@ -1139,6 +1139,7 @@
   "poll.endedByHost": "Завершено ведущим",
   "poll.final": "Итог",
   "poll.finalResults": "Итоговые результаты",
+  "poll.frozen": "Голосование приостановлено, пока страница заморожена.",
   "poll.leftHours": "Осталось {h} ч {m} мин",
   "poll.leftMinutes": "Осталось {m} мин",
   "poll.leftSeconds": "Осталось {s} с",

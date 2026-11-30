@@ -1139,6 +1139,7 @@
   "poll.endedByHost": "Zakończona przez gospodarza",
   "poll.final": "Wynik końcowy",
   "poll.finalResults": "Wyniki końcowe",
+  "poll.frozen": "Głosowanie jest wstrzymane, gdy strona jest zamrożona.",
   "poll.leftHours": "Zostało {h} godz. {m} min",
   "poll.leftMinutes": "Zostało {m} min",
   "poll.leftSeconds": "Zostało {s} s",

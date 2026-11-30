@@ -1139,6 +1139,7 @@
   "poll.endedByHost": "Завершено ведучим",
   "poll.final": "Підсумок",
   "poll.finalResults": "Остаточні результати",
+  "poll.frozen": "Голосування призупинено, поки сторінку заморожено.",
   "poll.leftHours": "Залишилося {h} год {m} хв",
   "poll.leftMinutes": "Залишилося {m} хв",
   "poll.leftSeconds": "Залишилося {s} с",

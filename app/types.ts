@@ -445,11 +445,6 @@ export interface StreamEvent {
   translation?: { title: string; notes: string } | null;
 }
 
-export interface ScheduleSnapshot {
-  events: StreamEvent[];
-  serverNow: number;
-}
-
 // `buttonTarget`: `tab:<view>` or HTTPS URL.
 export interface CommunityCard {
   id: string;
@@ -640,9 +635,4 @@ export interface ReportItemList {
   items: ReportItem[];
   // Null on the last page.
   next: string | null;
-}
-
-export interface IdeaStatusInput {
-  status: EntryStatus | null;
-  reason?: string;
 }

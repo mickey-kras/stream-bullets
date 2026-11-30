@@ -143,6 +143,21 @@ describe("streamer applications", (): void => {
     expect(row?.reviewed_by).toBeNull();
   });
 
+  it("decides only the version of the application that the admin saw", async (): Promise<void> => {
+    const created = await submit("applicant", { links: [link] });
+    // The applicant resubmits new links after the admin opened the queue.
+    await env.DB.prepare("UPDATE streamer_applications SET links=?, updated_at=updated_at+1 WHERE id=?")
+      .bind(JSON.stringify(["https://twitch.tv/someone-else"]), created.id)
+      .run();
+    await expect(
+      reviewApplication(env, "admin", { id: created.id, decision: "approved", updatedAt: created.updatedAt }),
+    ).rejects.toMatchObject({ status: 409, message: "The application changed after you opened it. Review it again." });
+    expect(await getApplication(env, "applicant")).toMatchObject({ status: "pending" });
+    const current = await getApplication(env, "applicant");
+    await reviewApplication(env, "admin", { id: created.id, decision: "approved", updatedAt: current?.updatedAt });
+    expect(await getApplication(env, "applicant")).toMatchObject({ status: "approved" });
+  });
+
   it("refuses changes after approval or once the user owns a streamer", async (): Promise<void> => {
     const created = await submit("applicant", { links: [link] });
     await reviewApplication(env, "admin", { id: created.id, decision: "approved" });

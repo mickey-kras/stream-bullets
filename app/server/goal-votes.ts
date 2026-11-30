@@ -15,8 +15,6 @@ const COUNT_KEY = new RegExp(`^(?:vote:${ENTRY_ID}:${USER_ID}|topic:${ENTRY_ID})
 
 /** The body of `/goal-count`. */
 export const goalCountSchema = z.object({ op: z.literal("count"), key: z.string().max(200).regex(COUNT_KEY) }).strict();
-export type GoalCountRequest = z.infer<typeof goalCountSchema>;
-
 /** The key of the vote of one viewer in one poll: a changed vote has the same key. */
 export function voteKey(entryId: string, userId: string): string {
   return `vote:${entryId}:${userId}`;
