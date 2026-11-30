@@ -1,6 +1,7 @@
 import { useContext, useId, useState, type ReactNode } from "react";
-import { intlLocale, t, type MessageId } from "../../i18n";
+import { t, type MessageId } from "../../i18n";
 import { TIMEOUT_CHOICES, type ChatModeration, type TimeoutSeconds } from "../../lib/chat-moderation";
+import { lengthText } from "../timeout-length";
 import type { LiveChatRow } from "../../lib/live-chat";
 import { detached } from "../../lib/detached";
 import { ApiError, errorMessage } from "../api";
@@ -22,13 +23,6 @@ const PROBLEMS: Readonly<Record<string, MessageId>> = {
 function problemText(error: unknown): string {
   const id: MessageId | undefined = error instanceof ApiError && error.code ? PROBLEMS[error.code] : undefined;
   return id ? t(id) : errorMessage(error);
-}
-
-/** A timeout length in words of the locale, for example "10 minutes" or "1 hour". */
-function lengthText(seconds: TimeoutSeconds): string {
-  const unit: "minute" | "hour" = seconds < 3600 ? "minute" : "hour";
-  const count: number = unit === "minute" ? seconds / 60 : seconds / 3600;
-  return new Intl.NumberFormat(intlLocale(), { style: "unit", unit, unitDisplay: "long" }).format(count);
 }
 
 /**

@@ -3,7 +3,8 @@ import type { AppEnv } from "../env";
 import { MODERATION_RESULTS, type ChatModeration, type ModerationResult } from "../lib/chat-moderation";
 import type { Streamer } from "../types";
 import { assertStreamerWritable } from "./access.server";
-import { recordAudit } from "./audit.server";
+import type { ChatFilter } from "../lib/chat-filters";
+import { recordAudit, type AuditEntry } from "./audit.server";
 import { activityAvailable } from "./channel-tokens.server";
 import { consumeMutationQuota } from "./data.server";
 import { HttpError } from "./http.server";
@@ -15,8 +16,11 @@ import { callIngest } from "./ingest-call.server";
  * the length of a timeout and where it came from. It never has the message text, the viewer, or a token.
  */
 
-/** Where a moderation came from: Streamer tools (the owner's session) or the OBS dock (the dock key). */
-export type ModerationSource = "tools" | "dock";
+/**
+ * Where a moderation came from: Streamer tools (the owner's session), the OBS dock (the dock key), or an automatic
+ * filter of the chatbot (docs/chat-bot.md#automatic-filters).
+ */
+export type ModerationSource = "tools" | "dock" | "filter";
 
 /** The audit action of each moderation. */
 const AUDIT_ACTIONS: Readonly<Record<ChatModeration["action"], string>> = {
@@ -66,16 +70,31 @@ export async function moderateLiveChat(
     const refusal = REFUSALS[result];
     throw new HttpError(refusal.status, refusal.message, `moderation_${result}`);
   }
-  await recordAudit(env, {
+  await recordAudit(env, chatAuditEntry(streamer.id, streamer.ownerId, moderation, source, null));
+}
+
+/**
+ * The audit row of a moderation that the platform took: the owner acts on the page, as the streamer's account. The
+ * metadata has the platform, the source, the filter of an automatic action and the length of a timeout.
+ */
+export function chatAuditEntry(
+  streamerId: string,
+  ownerId: string,
+  moderation: ChatModeration,
+  source: ModerationSource,
+  filter: ChatFilter | null,
+): AuditEntry {
+  return {
     targetKind: "streamer",
-    targetId: streamer.id,
-    streamerId: streamer.id,
+    targetId: streamerId,
+    streamerId,
     action: AUDIT_ACTIONS[moderation.action],
-    actorId: streamer.ownerId,
+    actorId: ownerId,
     metadata: {
       platform: moderation.platform,
       source,
+      ...(filter === null ? {} : { filter }),
       ...(moderation.action === "timeout" ? { durationSec: moderation.durationSec } : {}),
     },
-  });
+  };
 }

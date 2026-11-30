@@ -21,16 +21,29 @@ import {
   type ChatBotSettings,
   type ChatBotTimer,
 } from "../lib/chat-bot";
-import type { ChatModeration, ModerationResult } from "../lib/chat-moderation";
+import {
+  AUTO_ACTIONS_MAX,
+  AUTO_ACTION_WINDOW_MS,
+  RepeatTracker,
+  brokenFilter,
+  exempt,
+  type ChatFilter,
+} from "../lib/chat-filters";
+import { chatModerationSchema, type ChatModeration, type ModerationResult } from "../lib/chat-moderation";
+import { recordAudit } from "./audit.server";
 import { commandAnswer } from "./chat-bot-answers.server";
 import { moderateChat, postChat } from "./chat-bot-send.server";
 import { readChatBotSettings } from "./chat-bot.server";
+import { chatAuditEntry } from "./chat-moderation.server";
 import {
   YOUTUBE_BAN_UNITS,
   YOUTUBE_DELETE_UNITS,
+  YOUTUBE_FILTER_POOL,
   YOUTUBE_LOW_BUDGET_SHARE,
   YOUTUBE_POST_UNITS,
+  YOUTUBE_REPLY_POOL,
   spendYoutubeQuota,
+  type YoutubePool,
 } from "./channel-ingest-limits";
 import type { Connection } from "./channel-ingest-state";
 import { ProviderError, ReauthRequired } from "./channel-providers.server";
@@ -101,6 +114,8 @@ interface Delivery {
   still: (config: Config) => boolean;
   text: () => Promise<string>;
   replyTo: string | null;
+  /** The YouTube pool that the post also spends: YOUTUBE_REPLY_POOL for an answer, as viewers set its pace. */
+  pool: YoutubePool | null;
   /** Runs just before the post goes out, after every check passed: a timer marks its real send here. */
   sending?: () => Promise<void>;
 }
@@ -134,12 +149,14 @@ interface Config {
   streamerId: string;
   settings: ChatBotSettings;
   handle: string | null;
+  /** The owner of the page: the actor of the audit rows of the filters. */
+  ownerId: string | null;
   /** The stored scopes of each connection. Missing: no connection. */
   scopes: Partial<Record<ActivityPlatform, string[]>>;
   at: number;
 }
 
-type DropReason = "rate" | "quota" | "failed";
+type DropReason = "rate" | "quota" | "failed" | "filter_cap";
 
 export class ChatBotHost {
   private config: Config | null = null;
@@ -167,6 +184,10 @@ export class ChatBotHost {
   private running: Promise<void> | null = null;
   /** Counts wipes: a timer run that a wipe overtook writes nothing back. */
   private wipes = 0;
+  /** The recent messages of each viewer, for the repeat filter. */
+  private readonly repeats = new RepeatTracker();
+  /** When each platform had its automatic actions in the last AUTO_ACTION_WINDOW_MS. */
+  private readonly autoActions = new Map<ActivityPlatform, number[]>();
 
   constructor(private readonly deps: ChatBotDeps) {}
 
@@ -183,6 +204,8 @@ export class ChatBotHost {
       if (this.nextDueAt === null || this.waiting || now >= this.nextDueAt || this.configStale(now))
         this.track(this.runTimers());
     }
+    // A filter acts on the messages of viewers only: never on the streamer, a moderator, or the channel owner.
+    if (!exempt(event)) this.track(this.filter(event, now));
     const name: string | null = commandName(event.text);
     if (name !== null) this.track(this.answer(event, name, now));
   }
@@ -247,6 +270,8 @@ export class ChatBotHost {
     this.sentAt.clear();
     this.blockedUntil.clear();
     this.heard.clear();
+    this.repeats.clear();
+    this.autoActions.clear();
     this.marks = null;
     this.waiting = false;
   }
@@ -263,12 +288,15 @@ export class ChatBotHost {
       DB.prepare("SELECT platform, scopes FROM channel_connections WHERE streamer_id=?")
         .bind(streamerId)
         .all<{ platform: ActivityPlatform; scopes: string }>(),
-      DB.prepare("SELECT handle FROM streamers WHERE id=?").bind(streamerId).first<{ handle: string }>(),
+      DB.prepare("SELECT handle, owner_id FROM streamers WHERE id=?")
+        .bind(streamerId)
+        .first<{ handle: string; owner_id: string }>(),
     ]);
     const config: Config = {
       streamerId,
       settings,
       handle: page?.handle ?? null,
+      ownerId: page?.owner_id ?? null,
       scopes: Object.fromEntries(rows.results.map((row) => [row.platform, row.scopes.split(" ")])),
       at: now,
     };
@@ -359,6 +387,7 @@ export class ChatBotHost {
         still: (current: Config): boolean => this.allowed(current, platform, job),
         text: (): Promise<string> => commandAnswer(this.deps.env, command, { streamerId, handle }, now),
         replyTo: platform === "youtube" ? null : event.messageId,
+        pool: YOUTUBE_REPLY_POOL,
       });
     }
     // A reply that the owner changed while the answer waited is not sent: the answer with the new reply goes next time.
@@ -371,6 +400,7 @@ export class ChatBotHost {
         this.allowed(current, platform, job) && current.settings.custom[job.id]?.reply === reply,
       text: (): Promise<string> => Promise.resolve(safeReply(reply)),
       replyTo: platform === "youtube" ? null : event.messageId,
+      pool: YOUTUBE_REPLY_POOL,
     });
   }
 
@@ -396,6 +426,7 @@ export class ChatBotHost {
             YOUTUBE_POST_UNITS,
             at,
             YOUTUBE_LOW_BUDGET_SHARE,
+            post.pool,
           );
           if (spent === null) return this.dropped(platform, "quota", at);
         }
@@ -422,7 +453,7 @@ export class ChatBotHost {
    * switch that the owner just turned off stops it. Just before the call it checks the connection again, as a post
    * does. YouTube units go only for a call that goes out. The answer names why nothing happened.
    */
-  async moderate(moderation: ChatModeration): Promise<ModerationResult> {
+  async moderate(moderation: ChatModeration, filter: ChatFilter | null = null): Promise<ModerationResult> {
     if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return "unavailable";
     const { platform } = moderation;
     const config: Config | null = await this.load(Date.now(), true);
@@ -430,6 +461,7 @@ export class ChatBotHost {
       config,
       await this.deps.connection(platform),
       moderation,
+      filter,
     );
     if (typeof ready === "string") return ready;
     const { connection } = ready;
@@ -447,7 +479,8 @@ export class ChatBotHost {
         await this.deps.connection(platform),
       );
       if (changed !== null) return changed;
-      if (platform === "youtube" && !(await this.spendModeration(ready.config.streamerId, moderation))) return "paused";
+      if (platform === "youtube" && !(await this.spendModeration(ready.config.streamerId, moderation, filter)))
+        return "paused";
       await moderateChat(this.deps.env, {
         moderation,
         channelId: connection.externalId,
@@ -463,6 +496,50 @@ export class ChatBotHost {
     }
   }
 
+  /**
+   * The automatic filters (docs/chat-bot.md#automatic-filters): a live message of a viewer that breaks a filter that
+   * is on gets the action of the filter, through the same moderation as a click in Live chat. The check uses the
+   * copy of the settings; the moderation reads them again from D1, so a filter that the owner just turned off stops
+   * it. Each platform takes at most AUTO_ACTIONS_MAX actions in AUTO_ACTION_WINDOW_MS. An action that the platform
+   * took gets an audit row with the platform, the filter and the length, never the text or the viewer.
+   */
+  private async filter(event: ActivityChat, now: number): Promise<void> {
+    const { platform } = event;
+    const config: Config | null = await this.load(now);
+    if (!config?.settings.moderation[platform]) return;
+    const scopes: string[] | undefined = config.scopes[platform];
+    if (!scopes || !moderationGranted(platform, scopes)) return;
+    const { filters, blockedWords } = config.settings;
+    const filter: ChatFilter | null = brokenFilter(event, filters, Object.keys(blockedWords), this.repeats, now);
+    if (filter === null) return;
+    if (!this.autoActionAllowed(platform, now)) {
+      this.dropped(platform, "filter_cap", now);
+      return;
+    }
+    const { action, durationSec } = filters[filter];
+    const parsed = chatModerationSchema.safeParse({
+      platform,
+      messageId: event.messageId,
+      userId: event.user.id,
+      ...(action === "timeout" ? { action, durationSec } : { action }),
+    });
+    if (!parsed.success) return;
+    const result: ModerationResult = await this.moderate(parsed.data, filter);
+    if (result !== "done" || config.ownerId === null) return;
+    await recordAudit(this.deps.env, chatAuditEntry(config.streamerId, config.ownerId, parsed.data, "filter", filter));
+  }
+
+  /** Counts an automatic action on the platform, or false when the platform had AUTO_ACTIONS_MAX of them just now. */
+  private autoActionAllowed(platform: ActivityPlatform, now: number): boolean {
+    const recent: number[] = (this.autoActions.get(platform) ?? []).filter(
+      (at: number): boolean => now - at < AUTO_ACTION_WINDOW_MS,
+    );
+    const allowed: boolean = recent.length < AUTO_ACTIONS_MAX;
+    if (allowed) recent.push(now);
+    this.autoActions.set(platform, recent);
+    return allowed;
+  }
+
   /** What stops a moderation just before its call: another connection, a new authorization, a suspension, a 429. */
   private changedBeforeCall(
     platform: ActivityPlatform,
@@ -474,10 +551,25 @@ export class ChatBotHost {
     return (this.blockedUntil.get(platform) ?? 0) > Date.now() ? "rate" : null;
   }
 
-  /** Spends the YouTube units of a moderation, up to YOUTUBE_LOW_BUDGET_SHARE of each budget. False: none left. */
-  private async spendModeration(streamerId: string, moderation: ChatModeration): Promise<boolean> {
+  /**
+   * Spends the YouTube units of a moderation, up to YOUTUBE_LOW_BUDGET_SHARE of each budget. An automatic action also
+   * spends YOUTUBE_FILTER_POOL, as viewers set its pace. False: none left.
+   */
+  private async spendModeration(
+    streamerId: string,
+    moderation: ChatModeration,
+    filter: ChatFilter | null,
+  ): Promise<boolean> {
     const units: number = moderation.action === "delete" ? YOUTUBE_DELETE_UNITS : YOUTUBE_BAN_UNITS;
-    const spent = await spendYoutubeQuota(this.deps.env.DB, streamerId, units, Date.now(), YOUTUBE_LOW_BUDGET_SHARE);
+    const pool = filter === null ? null : YOUTUBE_FILTER_POOL;
+    const spent = await spendYoutubeQuota(
+      this.deps.env.DB,
+      streamerId,
+      units,
+      Date.now(),
+      YOUTUBE_LOW_BUDGET_SHARE,
+      pool,
+    );
     return spent !== null;
   }
 
@@ -622,6 +714,8 @@ export class ChatBotHost {
         },
         text: (): Promise<string> => Promise.resolve(safeReply(message)),
         replyTo: null,
+        // A timer is the owner's own post: it spends no viewer pool.
+        pool: null,
         sending: (): Promise<void> => this.markSent(key, platform, wipes),
       }),
     );
@@ -779,16 +873,20 @@ export class ChatBotHost {
 
 /**
  * The settings and the connection of a moderation that can start, or why it stops: moderation off, an authorization
- * without its scopes, a connection that needs a new authorization, a suspended page, or a message of the streamer.
+ * without its scopes, a connection that needs a new authorization, a suspended page, or a message of the streamer. An
+ * automatic action also stops when the owner turned its filter off.
  * The platforms refuse the last one too, but a click on it must not cost YouTube units.
  */
 function moderationReady(
   config: Config | null,
   connection: Connection | null,
   moderation: ChatModeration,
+  filter: ChatFilter | null,
 ): ModerationResult | { config: Config; connection: Connection } {
   const { platform } = moderation;
   if (!config?.settings.moderation[platform]) return "off";
+  // An automatic action also needs its filter still on.
+  if (filter !== null && !config.settings.filters[filter].enabled) return "off";
   const scopes: string[] | undefined = config.scopes[platform];
   if (!scopes || !moderationGranted(platform, scopes)) return "reconnect";
   if (!connection || connection.status === "needs_reauth") return "reconnect";

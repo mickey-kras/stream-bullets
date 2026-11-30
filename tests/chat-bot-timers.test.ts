@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ActivityChat, ActivityPlatform } from "../app/lib/activity";
+import { quotaDay, type ActivityChat, type ActivityPlatform } from "../app/lib/activity";
+import { YOUTUBE_REPLY_POOL } from "../app/server/channel-ingest-limits";
 import { POST_SCOPES, TIMER_MESSAGES_MIN } from "../app/lib/chat-bot";
 import type { ChannelIngest } from "../app/server/channel-ingest";
 import { tokenStatement } from "../app/server/channel-tokens.server";
@@ -224,6 +225,26 @@ describe("the timers", (): void => {
     await deliver(viewers(TIMER_MESSAGES_MIN, "youtube"), "youtube");
     expect(posts()).toHaveLength(1);
     expect(posts()[0].body).toMatchObject({ snippet: { liveChatId: "chat-1" } });
+  });
+
+  it("posts on YouTube when the answers used up their part of the budget", async (): Promise<void> => {
+    await timer(["youtube"], { timersOnYoutube: true });
+    await state().storage.put("youtube", {
+      liveChatId: "chat-1",
+      pageToken: null,
+      backoffMs: 0,
+      nextPollAt: Date.now() + day,
+      nameAt: Date.now(),
+      live: true,
+    });
+    const { day: quota, resetAt } = quotaDay(Date.now());
+    await h.env.DB.prepare("INSERT OR REPLACE INTO app_rate_limits (key,count,window_start) VALUES (?,?,?)")
+      .bind(`youtube-pool:reply:${quota}:${page}`, YOUTUBE_REPLY_POOL.pageBudget, resetAt)
+      .run();
+    await deliver(viewers(1, "youtube"), "youtube");
+    vi.advanceTimersByTime(5 * MINUTE);
+    await deliver(viewers(TIMER_MESSAGES_MIN, "youtube"), "youtube");
+    expect(posts()).toHaveLength(1);
   });
 
   it("posts nothing on a platform with posting off, and nothing for a timer that is off", async (): Promise<void> => {

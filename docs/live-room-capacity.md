@@ -93,6 +93,8 @@ A page that posts on YouTube has less of its budget for chat. Each post takes 20
 [Moderation in Live chat](chat-bot.md#moderation) takes from the same 7,200 units: 20 units for a delete, and 200 for a timeout or a ban.
 The owner makes each moderation by hand, so the model has no rate for it. 36 bans take a full page budget for the chatbot.
 
+The [automatic filters](chat-bot.md#automatic-filters) take at most 20 actions each minute on a platform. With the timeout action, a raid of spam can use the 7,200 units in 2 minutes. Moderation then stops at 80% of the budget, and chat reading keeps the rest.
+
 Timers post on YouTube only when the owner turns them on there. With 5 timers at the shortest interval, a stream spends 1,800 units for chat and 1,200 units for timers each hour.
 Thus the page gets to the 80% line after 2.4 hours. The timers and the answers then stop for the quota day, and chat reading keeps the rest of the budget.
 
@@ -351,3 +353,12 @@ Production sharding remains outside this issue.
 
 The test-only [abort method](https://developers.cloudflare.com/durable-objects/api/state/#abort) resets the object instance.
 Recovery checks use real journal and D1 persistence. Reset endpoints and counters exist only in the test bundle.
+
+## Signed-out page loads
+
+In production, each Worker isolate keeps the loader data of a streamer page for 5 seconds (`ANONYMOUS_CACHE_MS`) for signed-out visitors.
+The key is the address of the page and the language of the visitor. Visitors who arrive while one load runs share that load.
+Thus a popular page reads D1 one time in 5 seconds for each isolate and address, not one time for each visitor.
+
+A signed-in viewer always gets a fresh load. The isolate does not keep the HTML: it has a CSP nonce and parts that depend on cookies.
+A signed-out visitor can see data that is up to 5 seconds old. The live room still sends poll changes at once.
