@@ -51,6 +51,7 @@ See [Authentication setup](docs/auth-setup.md) for production sign-in and admini
 - See [interactive characters](docs/characters.md) for the character playground, its commands, and its controls.
 - See [stream reports](docs/stream-reports.md) for the rules of a stream session, the report metrics, and the CSV format.
 - See [chatbot](docs/chat-bot.md) for the opt-in chatbot of the **Channels** section: `!topic`, `!poll`, `!schedule`, custom commands, and timers.
+- See [tip services](docs/tip-services.md) for the decision on direct tips: the supported services, their checks, and the ledger rules.
 - **Schedule** supports one-off and weekly streams, platform links, linked topics, edits, cancellation, deletion, and replay links.
 - Viewers see upcoming and past streams in local time. Desktop adds day, week, and month views.
 - `/@handle/schedule.ics` provides a subscribable calendar feed.
