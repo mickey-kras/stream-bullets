@@ -158,8 +158,19 @@ export interface YoutubePool {
   budget: number;
 }
 
-/** Automatic filter actions: 20 deletes or 2 timeouts a day on one page, and 1,800 units for all pages. */
-export const YOUTUBE_FILTER_POOL: YoutubePool = { name: "filter", pageBudget: 400, budget: 1_800 };
+/** A pool as shares of the page budget and of the shared budget, so a larger daily quota raises it too. */
+function youtubePool(name: string, pageShare: number, share: number): YoutubePool {
+  return {
+    name,
+    pageBudget: Math.floor(YOUTUBE_PAGE_DAILY_BUDGET * pageShare),
+    budget: Math.floor(YOUTUBE_DAILY_BUDGET * share),
+  };
+}
+
+/** Automatic filter actions. At 9,000 units: 450 a day on one page (22 deletes or 2 timeouts), 1,800 for all pages. */
+export const YOUTUBE_FILTER_POOL: YoutubePool = youtubePool("filter", 0.05, 0.2);
+/** Answers to viewers' commands. At 9,000 units: 900 a day on one page (45 answers), 1,800 for all pages. */
+export const YOUTUBE_REPLY_POOL: YoutubePool = youtubePool("reply", 0.1, 0.2);
 
 /**
  * Spends units of today's YouTube quota: the page's own budget first, then the shared one. Returns the larger spent

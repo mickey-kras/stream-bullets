@@ -41,7 +41,9 @@ import {
   YOUTUBE_FILTER_POOL,
   YOUTUBE_LOW_BUDGET_SHARE,
   YOUTUBE_POST_UNITS,
+  YOUTUBE_REPLY_POOL,
   spendYoutubeQuota,
+  type YoutubePool,
 } from "./channel-ingest-limits";
 import type { Connection } from "./channel-ingest-state";
 import { ProviderError, ReauthRequired } from "./channel-providers.server";
@@ -112,6 +114,8 @@ interface Delivery {
   still: (config: Config) => boolean;
   text: () => Promise<string>;
   replyTo: string | null;
+  /** The YouTube pool that the post also spends: YOUTUBE_REPLY_POOL for an answer, as viewers set its pace. */
+  pool: YoutubePool | null;
   /** Runs just before the post goes out, after every check passed: a timer marks its real send here. */
   sending?: () => Promise<void>;
 }
@@ -383,6 +387,7 @@ export class ChatBotHost {
         still: (current: Config): boolean => this.allowed(current, platform, job),
         text: (): Promise<string> => commandAnswer(this.deps.env, command, { streamerId, handle }, now),
         replyTo: platform === "youtube" ? null : event.messageId,
+        pool: YOUTUBE_REPLY_POOL,
       });
     }
     // A reply that the owner changed while the answer waited is not sent: the answer with the new reply goes next time.
@@ -395,6 +400,7 @@ export class ChatBotHost {
         this.allowed(current, platform, job) && current.settings.custom[job.id]?.reply === reply,
       text: (): Promise<string> => Promise.resolve(safeReply(reply)),
       replyTo: platform === "youtube" ? null : event.messageId,
+      pool: YOUTUBE_REPLY_POOL,
     });
   }
 
@@ -420,6 +426,7 @@ export class ChatBotHost {
             YOUTUBE_POST_UNITS,
             at,
             YOUTUBE_LOW_BUDGET_SHARE,
+            post.pool,
           );
           if (spent === null) return this.dropped(platform, "quota", at);
         }
@@ -707,6 +714,8 @@ export class ChatBotHost {
         },
         text: (): Promise<string> => Promise.resolve(safeReply(message)),
         replyTo: null,
+        // A timer is the owner's own post: it spends no viewer pool.
+        pool: null,
         sending: (): Promise<void> => this.markSent(key, platform, wipes),
       }),
     );
