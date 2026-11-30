@@ -134,7 +134,7 @@ Each filter deletes the message, or times out its sender for one of the lengths 
 | Capitals | It has at least 15 letters, and at least 70% of them are capitals. | `CAPS_MIN_LETTERS`, `CAPS_MIN_SHARE` |
 
 The object checks the filters in the order of the table. One message gets one action: the action of the first filter that it breaks.
-The text of a message for the filters has no emotes, so an emote name such as `KEKW` is not a capital or a word.
+The text of a message for the filters has no emotes, so an emote name such as `KEKW` is not a capital or a word. Kick emotes show as their names, and the normalizer marks those names as emotes (`emote: true` on the text fragment), so the filters also leave them out.
 The repeat filter counts each message also when an earlier filter acts on it.
 
 The checks use letters of all scripts. The filters first change the text to NFKC and to lowercase, so `ＢＡＤ` and `bad` are the same word.
@@ -155,7 +155,7 @@ Each platform takes at most 20 automatic actions each minute (`AUTO_ACTIONS_MAX`
 With this limit, a raid of spam cannot use all of the YouTube budget, and it cannot cause many 429 answers.
 An action that the platform took writes an audit row, as a moderation does. The source is `filter`, and the metadata also has the name of the filter.
 
-The repeat filter keeps the recent messages of each viewer in memory only. It keeps at most 5 messages of each viewer, for at most 60 seconds, and at most 5,000 viewers. When the platform evicts the object, the memory starts again.
+The repeat filter keeps the recent messages of each viewer in memory only. It keeps at most 5 messages of each viewer, for at most 60 seconds, and at most 5,000 viewers. A timer forgets a viewer 60 seconds after the last message, also when the chat is quiet. When the platform evicts the object, the memory starts again.
 
 ## Limits
 

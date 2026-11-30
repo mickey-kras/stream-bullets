@@ -110,7 +110,9 @@ export const blockedWordKeySchema = z
 /** The text of a message without its emotes: an emote name such as `KEKW` is no capitals and no word. */
 export function messageText(event: Pick<ActivityChat, "text" | "fragments">): string {
   if (event.fragments.length === 0) return event.text;
-  return event.fragments.map((fragment) => (fragment.type === "text" ? fragment.text : " ")).join("");
+  return event.fragments
+    .map((fragment) => (fragment.type === "text" && !fragment.emote ? fragment.text : " "))
+    .join("");
 }
 
 /** True when the words of the text have a blocked word or phrase, as whole words. */
@@ -155,6 +157,8 @@ interface Seen {
  */
 export class RepeatTracker {
   private readonly viewers = new Map<string, Seen[]>();
+  /** Forgets the expired messages while chat is quiet. */
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
   /** Adds the message and says whether the viewer sent the same text REPEAT_COUNT times in REPEAT_WINDOW_MS. */
   repeats(viewer: string, text: string, now: number): boolean {
@@ -177,16 +181,38 @@ export class RepeatTracker {
 
   clear(): void {
     this.viewers.clear();
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
   }
 
+  /**
+   * Forgets each viewer whose newest message is REPEAT_WINDOW_MS old, then the oldest viewers past
+   * REPEAT_VIEWERS_MAX. The map is in the order of each viewer's newest message, so the expired viewers come first.
+   */
   private prune(now: number): void {
-    if (this.viewers.size <= REPEAT_VIEWERS_MAX) return;
-    for (const [viewer, seen] of this.viewers)
-      if (seen.every((item: Seen): boolean => now - item.at >= REPEAT_WINDOW_MS)) this.viewers.delete(viewer);
+    for (const [viewer, seen] of this.viewers) {
+      if (now - seen[seen.length - 1].at < REPEAT_WINDOW_MS) break;
+      this.viewers.delete(viewer);
+    }
     for (const viewer of this.viewers.keys()) {
       if (this.viewers.size <= REPEAT_VIEWERS_MAX) break;
       this.viewers.delete(viewer);
     }
+    this.arm(now);
+  }
+
+  /** A timer for the next expiry, so a viewer who stops writing is forgotten after REPEAT_WINDOW_MS. */
+  private arm(now: number): void {
+    if (this.timer !== null) return;
+    const oldest: Seen[] | undefined = this.viewers.values().next().value;
+    if (oldest === undefined) return;
+    this.timer = setTimeout(
+      (): void => {
+        this.timer = null;
+        this.prune(Date.now());
+      },
+      Math.max(0, oldest[oldest.length - 1].at + REPEAT_WINDOW_MS - now),
+    );
   }
 }
 

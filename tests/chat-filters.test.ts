@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import type { ActivityChat, ActivityPlatform } from "../app/lib/activity";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { activityEventSchema, type ActivityChat, type ActivityPlatform } from "../app/lib/activity";
 import {
   CAPS_MIN_LETTERS,
   REPEAT_MEMORY,
@@ -16,6 +16,11 @@ import {
   tooManyCaps,
   type ChatFiltersSettings,
 } from "../app/lib/chat-filters";
+import { kickEvents } from "../app/server/channel-normalize";
+
+afterEach((): void => {
+  vi.useRealTimers();
+});
 
 /** The automatic filters (issue #1044, docs/chat-bot.md#automatic-filters): what each filter finds. */
 
@@ -110,6 +115,28 @@ describe("the caps filter", (): void => {
     expect(messageText(event)).toBe("  lol");
     expect(brokenFilter(event, on("caps"), [], new RepeatTracker(), 0)).toBe(null);
   });
+
+  it("does not count Kick emote names, which the feed shows as text", (): void => {
+    const [event] = kickEvents(
+      "chat.message.sent",
+      {
+        message_id: "k-1",
+        broadcaster: { user_id: 111 },
+        sender: { user_id: 222, username: "fan" },
+        content: "[emote:4148074:HYPERCLAP] [emote:4148074:HYPERCLAP] ok",
+      },
+      0,
+    );
+    expect(event?.kind).toBe("chat");
+    if (event?.kind !== "chat") return;
+    expect(event.text).toBe("HYPERCLAP HYPERCLAP ok");
+    // The ingest object takes the marked fragment from the Worker.
+    expect(activityEventSchema.parse(event)).toEqual(event);
+    expect(messageText(event).trim()).toBe("ok");
+    expect(brokenFilter({ ...event, live: true }, on("caps", "words"), ["hyperclap"], new RepeatTracker(), 0)).toBe(
+      null,
+    );
+  });
 });
 
 describe("the repeat filter", (): void => {
@@ -147,6 +174,23 @@ describe("the repeat filter", (): void => {
     one.repeats("v", "spam", 1);
     for (let index = 0; index < REPEAT_MEMORY; index += 1) one.repeats("v", `other ${index}`, 2);
     expect(one.repeats("v", "spam", 3)).toBe(false);
+  });
+
+  it("forgets a viewer one minute after the last message, also while chat is quiet", (): void => {
+    vi.useFakeTimers({ now: 0 });
+    const tracker = new RepeatTracker();
+    tracker.repeats("left", "hi", Date.now());
+    vi.advanceTimersByTime(REPEAT_WINDOW_MS / 2);
+    tracker.repeats("stays", "hi", Date.now());
+    vi.advanceTimersByTime(REPEAT_WINDOW_MS / 2);
+    expect(tracker.size).toBe(1);
+    vi.advanceTimersByTime(REPEAT_WINDOW_MS / 2);
+    expect(tracker.size).toBe(0);
+    // Another viewer's message also forgets the expired viewers.
+    tracker.repeats("a", "hi", Date.now());
+    tracker.repeats("b", "hi", Date.now() + REPEAT_WINDOW_MS);
+    expect(tracker.size).toBe(1);
+    tracker.clear();
   });
 
   it("does not count a message without words", (): void => {

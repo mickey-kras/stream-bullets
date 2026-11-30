@@ -194,7 +194,11 @@ describe("Kick normalization", (): void => {
         messageId: "k-1",
         user: { id: "444", login: "fan_slug", displayName: "fan", color: "#00FF00" },
         text: "Hello HYPERCLAP",
-        fragments: [{ type: "text", text: "Hello HYPERCLAP" }],
+        // The emote stays its name as text, marked as an emote, so the filters leave it out.
+        fragments: [
+          { type: "text", text: "Hello " },
+          { type: "text", text: "HYPERCLAP", emote: true },
+        ],
         badges: [{ id: "moderator", label: "Moderator" }],
         sentAt: Date.parse("2025-01-14T16:08:06Z"),
         receivedAt: now,

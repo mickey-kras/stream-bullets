@@ -14,8 +14,9 @@ import { addDays, formatDate, localDateOf, zonedTime } from "./zoned";
 export type ActivityPlatform = (typeof CHANNEL_PLATFORMS)[number];
 export type ChannelStatus = (typeof CHANNEL_STATUSES)[number];
 
+/** A text fragment with `emote` is the name of an emote that has no image here (Kick): it shows as text, and no filter reads it. */
 export type ActivityFragment =
-  | { type: "text"; text: string }
+  | { type: "text"; text: string; emote?: true }
   | { type: "emote"; id: string; name: string; url: string };
 
 export interface ActivityChat {
@@ -240,7 +241,7 @@ const chatSchema = z.object({
   fragments: z
     .array(
       z.union([
-        z.object({ type: z.literal("text"), text: z.string().max(MAX_TEXT_LENGTH) }),
+        z.object({ type: z.literal("text"), text: z.string().max(MAX_TEXT_LENGTH), emote: z.literal(true).optional() }),
         z.object({ type: z.literal("emote"), id, name: z.string().max(100), url: emoteUrl }),
       ]),
     )

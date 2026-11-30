@@ -61,7 +61,7 @@ function boundFragments(fragments: ActivityFragment[]): { text: string; fragment
     if (fragment.type === "text") {
       const text = cleanText(fragment.text, MAX_TEXT_LENGTH - length);
       if (!text) continue;
-      kept.push({ type: "text", text });
+      kept.push(fragment.emote ? { type: "text", text, emote: true } : { type: "text", text });
       length += text.length;
     } else {
       // An emote name counts against the same text budget. One that does not fit ends the message.
@@ -223,13 +223,26 @@ const kickBanSchema = z.object({
 /** `[emote:123:Name]` in Kick chat text. Kick documents no emote image host, so the feed shows the name. */
 const KICK_EMOTE = /\[emote:\d{1,20}:([\w-]{1,100})\]/g;
 
+/** Kick chat text as fragments: an emote becomes its name, marked as an emote, so the filters leave it out. */
+function kickFragments(content: string): ActivityFragment[] {
+  const fragments: ActivityFragment[] = [];
+  let at = 0;
+  for (const match of content.matchAll(KICK_EMOTE)) {
+    if (match.index > at) fragments.push({ type: "text", text: content.slice(at, match.index) });
+    fragments.push({ type: "text", text: match[1], emote: true });
+    at = match.index + match[0].length;
+  }
+  if (at < content.length) fragments.push({ type: "text", text: content.slice(at) });
+  return fragments;
+}
+
 /** Events from one Kick webhook delivery. */
 export function kickEvents(eventType: string, body: unknown, receivedAt: number): ActivityEvent[] {
   if (eventType === "chat.message.sent") {
     const parsed = kickChatSchema.safeParse(body);
     if (!parsed.success) return [];
     const value = parsed.data;
-    const { text, fragments } = boundFragments([{ type: "text", text: value.content.replaceAll(KICK_EMOTE, "$1") }]);
+    const { text, fragments } = boundFragments(kickFragments(value.content));
     const userColor = color.parse(value.sender.identity?.username_color);
     return [
       {
