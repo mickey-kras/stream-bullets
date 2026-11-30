@@ -792,7 +792,7 @@ describe("a test and a replay", (): void => {
     for (const body of [
       {},
       { op: "play" },
-      { op: "test", kind: "tip" },
+      { op: "test", kind: "reactions" },
       { op: "mute" },
       { op: "mute", on: "yes" },
       { op: "replay" },

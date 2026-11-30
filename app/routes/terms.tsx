@@ -133,6 +133,19 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
     ),
   },
   {
+    id: "tips",
+    title: "Tips through a tip service",
+    body: (
+      <p>
+        A streamer can connect their own Ko-fi or Buy Me a Coffee account. A tip that a supporter sends there then shows
+        in the streamer’s Streamer tools and alerts. StreamBullets processes no payments, holds no money, and takes no
+        fee. The tip service is the payment processor, and its own terms apply to the payment, refunds, fees, and
+        payouts. The streamer is responsible for their account with the tip service. We may remove a connection that
+        breaks these terms.
+      </p>
+    ),
+  },
+  {
     id: "channel-connections",
     title: "Channel connections",
     body: (

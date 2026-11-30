@@ -28,6 +28,7 @@ import * as overlayKey from "../app/server/overlay-key.server";
 import * as overlayLayouts from "../app/server/overlay-layouts.server";
 import * as channels from "../app/server/channels.server";
 import * as chatBot from "../app/server/chat-bot.server";
+import * as tipConnections from "../app/server/tip-connections.server";
 import { DEFAULT_CHAT_BOT } from "../app/lib/chat-bot";
 import * as account from "../app/server/api/account";
 import * as featured from "../app/server/featured-streamer.server";
@@ -124,6 +125,10 @@ vi.mock("../app/server/channels.server", async (original) => ({
 vi.mock("../app/server/chat-bot.server", async (original) => ({
   ...(await original<typeof import("../app/server/chat-bot.server")>()),
   readChatBotSettings: vi.fn(),
+}));
+vi.mock("../app/server/tip-connections.server", async (original) => ({
+  ...(await original<typeof import("../app/server/tip-connections.server")>()),
+  listTipConnections: vi.fn(),
 }));
 vi.mock("../app/server/api/account", async (original) => ({
   ...(await original<typeof import("../app/server/api/account")>()),
@@ -300,6 +305,7 @@ beforeEach((): void => {
   vi.mocked(overlayKey.overlayKeyOutput).mockResolvedValue(null);
   vi.mocked(channels.listConnections).mockResolvedValue([]);
   vi.mocked(chatBot.readChatBotSettings).mockResolvedValue(DEFAULT_CHAT_BOT);
+  vi.mocked(tipConnections.listTipConnections).mockResolvedValue([]);
   vi.mocked(account.signInProvider).mockResolvedValue(null);
   vi.mocked(featured.getFeaturedStreamer).mockResolvedValue(null);
 });
@@ -861,6 +867,7 @@ describe("overlay loader contracts", (): void => {
       layouts: EMPTY_LAYOUTS,
       hasDockKey: false,
       channels: [],
+      tips: [],
       chatBot: DEFAULT_CHAT_BOT,
     });
     expect(result.state.layers).toEqual({ ...picked, orientation: "vertical" });

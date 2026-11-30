@@ -3,6 +3,7 @@ import { TIP_SERVICES } from "../../db/enums";
 import type { AppEnv } from "../env";
 import { TIP_EXTERNAL_ID, TIP_MESSAGE_LENGTH, TIP_NAME_LENGTH, parseMicros, type TipService } from "../lib/tips";
 import { cut } from "../lib/alerts";
+import { controlAlerts } from "./alert-control.server";
 import type { SealedSecret } from "./channel-tokens.server";
 import { HttpError, readBody } from "./http.server";
 import { constantTimeEqual, hashOverlayKey, hex } from "./overlay-key.server";
@@ -14,7 +15,8 @@ import { recordTip, type TipEntry, type TipResult } from "./tip-ledger.server";
  * refuses a body over 64 KiB first. It then finds the connection by the hash of the key and checks the
  * notification: the HMAC of the raw body for Buy Me a Coffee, the verification token for Ko-fi. Only a checked
  * notification is parsed further, written to the ledger, or sent. The logs have the service, a fixed code, and the
- * HTTP status: never a token, a secret, a signature, a name, a message, an email address, or an amount.
+ * HTTP status: never a token, a secret, a signature, a name, a message, an email address, or an amount. A signed
+ * test event of Buy Me a Coffee plays the test alert of a tip and makes no entry.
  */
 
 export const MAX_TIP_BODY_BYTES = 64 * 1024;
@@ -39,7 +41,8 @@ type TipCode =
   | "token"
   | "payload"
   | "unavailable"
-  | "send_failed";
+  | "send_failed"
+  | "test_refused";
 
 /**
  * A refused notification. `forged` marks what a sender without the URL or the secret causes: only those count
@@ -181,16 +184,19 @@ async function bmcSignature(secret: string, body: Uint8Array<ArrayBuffer>): Prom
   return hex(await crypto.subtle.sign("HMAC", key, body));
 }
 
+/** What a checked notification asks for: an entry, the test alert of a tip, or nothing. */
+type Checked = TipEntry | "test" | null;
+
 /**
  * Buy Me a Coffee: HMAC-SHA256 of the raw body, checked before the JSON parse. Null for an event that version 1
- * does not use, and for a test event (`live_mode: false`).
+ * does not use, and for the test event of a refund. `test` for the test event of a donation (`live_mode: false`).
  */
 async function bmcEntry(
   request: Request,
   body: Uint8Array<ArrayBuffer>,
   connection: TipConnection,
   secret: string,
-): Promise<TipEntry | null> {
+): Promise<Checked> {
   const signature: string = (request.headers.get("x-signature-sha256") ?? "").slice(0, 256).toLowerCase();
   if (!constantTimeEqual(await bmcSignature(secret, body), signature)) throw refused(401, "signature", true);
   let value: unknown;
@@ -201,7 +207,8 @@ async function bmcEntry(
   }
   const envelope = bmcEnvelopeSchema.safeParse(value);
   if (!envelope.success) throw refused(400, "payload", false);
-  if (!BMC_EVENTS.includes(envelope.data.type) || !envelope.data.live_mode) return null;
+  if (!BMC_EVENTS.includes(envelope.data.type)) return null;
+  if (!envelope.data.live_mode) return envelope.data.type === "donation.created" ? "test" : null;
   const parsed = bmcDataSchema.safeParse(value);
   if (!parsed.success) throw refused(400, "payload", false);
   const data = parsed.data.data;
@@ -247,6 +254,25 @@ async function secretOf(env: AppEnv, connection: TipConnection): Promise<string>
   return secret;
 }
 
+/**
+ * The test alert of a tip for a signed test event (docs/tip-services.md, "Test events"). It is the test of the owner
+ * (app/server/alert-control.server.ts): the fixed sample of a tip, never a field of the event. It makes no ledger
+ * entry and no support event, and it has the checks of that test: a writable page, the alerts on, and the write
+ * quota of the owner. A refusal is logged with its status, and the service gets 200 for its test.
+ */
+async function testAlert(env: AppEnv, connection: TipConnection): Promise<void> {
+  const ownerId: string | null = await env.DB.prepare("SELECT owner_id FROM streamers WHERE id=?")
+    .bind(connection.streamerId)
+    .first<string>("owner_id");
+  try {
+    if (ownerId === null) throw new HttpError(404, "Streamer not found.");
+    await controlAlerts(env, connection.streamerId, ownerId, { op: "test", kind: "tip" });
+  } catch (error: unknown) {
+    if (!(error instanceof HttpError)) throw error;
+    logTip(connection.service, "test_refused", error.status);
+  }
+}
+
 async function handle(request: Request, env: AppEnv, path: string, now: number): Promise<Response> {
   if (request.method !== "POST") throw refused(405, "method", true);
   if (new URL(request.url).search) throw refused(400, "payload", true);
@@ -266,10 +292,11 @@ async function handle(request: Request, env: AppEnv, path: string, now: number):
   const connection: TipConnection | null = await tipConnectionForKey(env, url.service, url.key);
   if (connection === null) throw refused(404, "unknown_url", true);
   const secret: string = await secretOf(env, connection);
-  const entry: TipEntry | null =
+  const entry: Checked =
     url.service === "kofi" ? kofiEntry(body, connection, secret) : await bmcEntry(request, body, connection, secret);
   // An event type that version 1 does not use, or a test event: 200, so the service counts no failure.
-  if (entry === null) return new Response(null, { status: 200 });
+  if (entry === "test") await testAlert(env, connection);
+  if (entry === null || entry === "test") return new Response(null, { status: 200 });
   const result: TipResult = await recordTip(env, entry, now);
   // A new entry whose event did not reach the object: the service sends the notification again.
   if (result === "send_failed") throw refused(503, "send_failed", false);

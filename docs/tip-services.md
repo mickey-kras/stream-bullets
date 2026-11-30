@@ -4,8 +4,8 @@ This record gives the decision for direct tips (#1048).
 StreamBullets never holds money. A creator connects a tip service that they already use.
 The service sends a signed notification for each tip. StreamBullets checks the notification and then uses it for alerts, goals, and reports.
 
-The server part is in place: the ledger, the webhook, and the event (see [Implementation](#implementation)).
-A later change adds the owner controls and the changes to Terms, Privacy, and the README.
+The feature is in place: the ledger, the webhook, the event, the owner setup, and the tip alert.
+See [Owner setup](#owner-setup) and [Implementation](#implementation).
 
 ## Decision
 
@@ -70,6 +70,7 @@ The creator adds a webhook in Buy Me a Coffee with the StreamBullets URL. The cr
 - **Secret change:** a new secret in Buy Me a Coffee stops the old one at once. The creator must paste the new secret into StreamBullets.
 - **Duplicates:** the key is `data.id`, the payment ID. Do not use `event_id`: each delivery try has a new `event_id`, and test events always have `1`.
 - **Test events:** an event with `live_mode: false` gets 200 and makes no entry.
+  A signed test event of `donation.created` plays the test alert of a tip. A test event of a refund plays nothing.
 - **Refunds:** `donation.refunded` makes a refund entry. The refund uses `data.id` and the kind `refund` as its key. Thus a refund that comes first, or two times, still makes one entry.
 - **Other events:** the 14 other event types get 200 and make no entry. Thus they do not count as failures.
 
@@ -157,7 +158,11 @@ The tip service is the processor of the payment. Thus these questions apply to t
 
 ## Before release
 
-Terms, Privacy, and the payments line in the README must change before the release of the feature. The implementation change updates them, not this record.
+Terms, Privacy, and the payments line in the README changed with the owner setup:
+
+- The Terms have the section "Tips through a tip service".
+- The Privacy Policy tells what tip data StreamBullets keeps, how long it keeps the message, and who processes the payment.
+- The README tells that StreamBullets processes no payments and holds no money.
 
 ## The open questions
 
@@ -165,12 +170,55 @@ The owner gave these answers:
 
 - A goal with an amount counts only the tips in the currency of the goal. Today no goal counts money, so nothing changes yet.
 - The ledger keeps the message for 90 days. The hourly cleanup then removes it. The amount stays.
-- A Buy Me a Coffee test event shows no test alert. It makes no entry. The test path of the alerts has no sample for a tip.
+- A Buy Me a Coffee test event shows a test alert. It makes no entry.
+  This answer replaces an earlier answer, which was "no test alert". See [Test alert](#test-alert).
+
+## Owner setup
+
+The owner connects a service in the **Channels** section of **Streamer tools**. The **Tips** part has one card for each service.
+
+1. The owner selects **Connect**. The card shows the webhook URL with a copy button.
+2. The card tells the owner to copy the URL now. The URL shows only one time.
+3. For Ko-fi, the owner pastes the URL into the API settings of Ko-fi. Then the owner copies the verification token of Ko-fi into the field of the card.
+4. For Buy Me a Coffee, the owner adds a webhook with the URL. The owner selects `donation.created` and `donation.refunded`. Then the owner copies the signing secret into the field of the card.
+5. The owner selects **Save**. The tooltip of the status icon then tells that tips reach the page.
+
+The field of the secret is a password field. The page never fills it.
+A saved secret stays hidden. A new secret replaces it.
+
+- **New URL** makes a new key after a confirmation. The old URL stops at once. The card shows the new URL one time.
+- **Disconnect** removes the connection after a confirmation. The URL and the secret go. The ledger entries stay.
+- After a new URL, focus goes to the field of the URL. After a disconnect, focus goes to **Connect**.
+- A change needs a recent sign-in. Without it, the page sends the owner to the provider of the account. Back on the page, the owner selects the button again.
+
+The API is in [Tip services](api.md#tip-services).
+
+## Tip alert
+
+- A tip uses the alert rule `paid`, with the Super Chat and the Super Sticker. The rule row is "Super Chat, Super Sticker, tip".
+- The banner shows the name and the amount in the currency of the service, as for a Super Chat. It shows a heart icon. It never shows the message.
+- A supporter who asked for privacy shows as "Anonymous". A hidden message makes no text in the activity list.
+- An output that shows only Twitch also shows a tip. A tip does not come from a platform.
+- The list of test alerts has a tip. The sample is 3 EUR.
+
+## Test alert
+
+A signed test event of a Buy Me a Coffee donation plays the test alert of a tip.
+
+- The Worker checks the signature first, as for a live event.
+- The Worker then sends the test control of the owner to the alert host: `{op: "test", kind: "tip"}`.
+- The alert is the fixed sample of a tip. No field of the event goes into the alert.
+- The test has the checks of the test of the owner. The page must be writable, the alerts must be on, and the test uses the write quota of the owner.
+- The test makes no ledger entry and no support event.
+- When the alert host refuses the test, the log has the code `test_refused` and the status of the refusal. The service still gets 200.
+
+Thus a caller without the URL and the secret cannot play an alert. A caller with them can play only the sample, within the quota.
 
 ## Implementation
 
 - `drizzle/0059_tip_ledger.sql` makes the tables `tip_connections` and `tip_ledger`. Each row goes with its page: a page delete removes it.
-- `app/server/tip-connections.server.ts` makes a URL, makes a new URL, and saves the secret. The owner API of the later change uses these functions.
+- `app/server/tip-connections.server.ts` makes a URL, makes a new URL, saves the secret, and removes a connection. Each change writes an audit row.
+- `app/server/api/tips.ts` is the owner API. `app/components/channels/tip-panel.tsx` is the **Tips** part of **Channels**.
 - `app/server/tip-webhooks.server.ts` checks each notification. `app/server/tip-ledger.server.ts` writes the ledger and sends the event.
 - Only the tip route of the Worker sends to the object path `/tip`. That path takes only a live tip event. The routes of the owner and of the dock never forward to it.
 - When the event of a new tip does not reach the object, the Worker answers 503. The service then sends the notification again.
@@ -181,8 +229,8 @@ The owner gave these answers:
 
 A later change must still add these parts:
 
-- A tip makes no alert. The alert rules have no kind for a tip. That needs an icon and a label in the overlay.
 - Stream reports do not count direct events. The ledger has the tips for a later report.
+- The data export does not have the tip connections and the ledger.
 
 ## Facts not checked
 

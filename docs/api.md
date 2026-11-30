@@ -107,7 +107,7 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 | `GET /channels/callback/:platform` | provider query | A redirect to `/tools?view=channels&channel=<platform>&result=<code>`. |
 | `GET /api/activity/:handle` | WebSocket upgrade, optional `key`, optional `characters=1` | The activity feed. Only the current overlay key or the signed-in owner can connect. With `characters=1` the socket also gets the character playground frames. `400` for another `characters` value or another parameter. `426` without a WebSocket upgrade, `403` without a key or owner session. A wrong or revoked key gets a socket that the server closes at once with the code `4403`. `404` for a missing or suspended page, `503` while the `CHANNELS_OFF` secret exists. |
 | `POST /hooks/twitch`, `POST /hooks/kick` | signed provider webhook | `204`, or `200` with the challenge for a Twitch subscription check. `410` for a signed Twitch notification of an unknown channel. Twitch counts it as a failed delivery. It revokes the subscription after repeated failures. `403` for a bad signature or an old timestamp. `413` for a large body. `429` when an address with too many forged webhooks reaches the per-address limit. `503` when the server cannot check the webhook. |
-| `POST /hooks/tips/:service/:key` | a signed notification of a [tip service](tip-services.md): a Ko-fi form or Buy Me a Coffee JSON | `200` for a tip, a refund, a known notification, a test event, and an event type that version 1 does not use. `:service` is `kofi` or `bmc`. `400` for a bad payload or a query. `401` for a bad signature or token, or a connection without a saved secret. `404` for an unknown service or URL. `405` for a method other than `POST`. `413` for a body over 64 KiB. `429` when the URL or the address reaches its limit. `503` when the event of a new tip does not reach the page. The service then sends the notification again. |
+| `POST /hooks/tips/:service/:key` | a signed notification of a [tip service](tip-services.md): a Ko-fi form or Buy Me a Coffee JSON | `200` for a tip, a refund, a known notification, a test event, and an event type that version 1 does not use. A test event of a Buy Me a Coffee donation plays the test alert of a tip. `:service` is `kofi` or `bmc`. `400` for a bad payload or a query. `401` for a bad signature or token, or a connection without a saved secret. `404` for an unknown service or URL. `405` for a method other than `POST`. `413` for a body over 64 KiB. `429` when the URL or the address reaches its limit. `503` when the event of a new tip does not reach the page. The service then sends the notification again. |
 
 - `:platform` is `twitch`, `youtube` or `kick`.
 - The writes need a session from the last 10 minutes. Otherwise they answer `403` with the code
@@ -122,6 +122,34 @@ English also shows `error` for `step_up_required` and `other_key_required`.
   moderate that the chatbot asked for. A reconnect tries again.
 - No route turns support events on or off. Each connected channel reads them.
 - See [Channel connections and activity](channel-connections.md) for the event contract and the limits.
+
+## Tip services
+
+See [Tip services](tip-services.md#owner-setup).
+
+| Endpoint | Body | Response |
+| --- | --- | --- |
+| `GET /api/tips` | none | `{tips: [{service, available, connection}]}` for the page of the owner. `connection` is null or `{secretSaved, connectedAt, updatedAt}`. |
+| `POST /api/tips/:service/connect` | `{}` | `{url, tip}`. `url` is the webhook URL `<origin>/hooks/tips/:service/:key`. Only this answer has it. `409` (`tip_connected`) when the page has the service. |
+| `POST /api/tips/:service/rotate` | `{}` | `{url, tip}` with a new key. The old URL stops at once. Only this answer has the new URL. |
+| `PUT /api/tips/:service/secret` | `{secret}` | `{tip}`. The server encrypts the secret and saves it. A new secret replaces the old one at once. |
+| `DELETE /api/tips/:service` | none, or `{}` | `{tip}` with `connection: null`. The URL stops at once, and the secret goes with the row. The ledger entries stay. |
+
+- `:service` is `kofi` or `bmc`.
+- `tip` is the state of the service after the change, as in `GET /api/tips`.
+- No answer has the key alone, the hash of the key, or the secret. The secret is write-only.
+- `secret` is the Ko-fi verification token or the Buy Me a Coffee signing secret.
+  It has 8 to 256 printable ASCII characters, without spaces.
+  Another value gives `400` with the code `tip_secret_invalid`, before the quota counts.
+- `available` is false when the server has no valid `CHANNEL_TOKEN_KEYS`.
+  Then a save of a secret answers `503` with the code `tip_unavailable`.
+- A rotate, a save, and a disconnect of a service without a connection answer `404` with the code `tip_not_connected`.
+- The writes need a session from the last 10 minutes. Otherwise they answer `403` with the code `reauth_required`.
+  They count against the content quota of 6 changes each minute.
+- A connect, a rotate, and a save answer `423` for a frozen or suspended page. A disconnect works on a frozen page too.
+- Each change writes an audit row with the service and the owner: `tip_connected`, `tip_url_rotated`, `tip_secret_saved`, or `tip_disconnected`.
+  The row has no key, no hash, and no secret.
+- Other errors: `400` for an invalid body or a query, `401` without sign-in, `403` from another site, and `404` without a streamer page.
 
 ## Overlay layers
 
@@ -289,7 +317,7 @@ The alert host of the page plays the alerts on stream. See [Alert host](channel-
 | `goal` | `{counts, value, startedAt}`: the count of the goal. `null` when the goal layer has no place on a grid. |
 
 - See [Alerts and the goal](channel-connections.md#alerts-and-the-goal) for the fields of a view.
-- `kind` is `follow`, `subscription`, `gift`, `bits`, `super_chat`, `raid`, `topic`, or `anonymous`. Without `kind`, the test is a `gift`.
+- `kind` is `follow`, `subscription`, `gift`, `bits`, `super_chat`, `tip`, `raid`, `topic`, or `anonymous`. Without `kind`, the test is a `gift`.
   `anonymous` is a gift from a supporter who asked for no name.
 - `id` is the `id` of a support event of the activity feed, with 1 to 160 characters.
   The server replays only an event that it still keeps: the newest 50 support events of the last 10 minutes.
