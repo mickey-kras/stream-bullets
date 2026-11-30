@@ -37,7 +37,7 @@
     "@lexical/selection": "0.53.0",
     "@modelcontextprotocol/server": "2.4.0",
     "@simplewebauthn/server": "14.1.0",
-    "better-auth": "1.7.26",
+    "better-auth": "1.7.27",
     "drizzle-orm": "0.45.4",
     "eld": "2.1.1",
     "image-size": "2.1.0",
