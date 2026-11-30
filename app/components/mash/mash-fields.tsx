@@ -68,6 +68,7 @@ export function MashFields(): ReactNode {
         />
       </div>
       <p className="muted">{t("mash.create.help")}</p>
+      <p className="muted">{t("mash.experimentalHelp")}</p>
     </>
   );
 }

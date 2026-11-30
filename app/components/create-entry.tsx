@@ -187,7 +187,15 @@ export function CreateEntry({
                     checked={kind === value}
                     onChange={() => setKind(value)}
                   />
-                  <span>{label === "mash" ? MASH_NAME : t(label)}</span>
+                  <span>
+                    {label === "mash" ? (
+                      <>
+                        {MASH_NAME} <small className="muted">· {t("mash.experimental")}</small>
+                      </>
+                    ) : (
+                      t(label)
+                    )}
+                  </span>
                 </label>
               ))}
             </fieldset>
