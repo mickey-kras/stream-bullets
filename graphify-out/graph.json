@@ -293012,7 +293012,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L131",
+      "source_location": "L132",
       "target": "docs_tip_services_data",
       "weight": 1.0
     },
@@ -293023,7 +293023,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L139",
+      "source_location": "L140",
       "target": "docs_tip_services_not_applicable",
       "weight": 1.0
     },
@@ -293034,7 +293034,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L149",
+      "source_location": "L150",
       "target": "docs_tip_services_currencies",
       "weight": 1.0
     },
@@ -293045,7 +293045,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L155",
+      "source_location": "L156",
       "target": "docs_tip_services_before_release",
       "weight": 1.0
     },
@@ -293056,7 +293056,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L159",
+      "source_location": "L160",
       "target": "docs_tip_services_the_open_questions",
       "weight": 1.0
     },
@@ -293067,7 +293067,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L165",
+      "source_location": "L166",
       "target": "docs_tip_services_facts_not_checked",
       "weight": 1.0
     },
@@ -293078,7 +293078,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L178",
+      "source_location": "L179",
       "target": "docs_tip_services_sources",
       "weight": 1.0
     },
@@ -406541,7 +406541,7 @@
       "node_kind": "heading",
       "norm_label": "before release",
       "source_file": "docs/tip-services.md",
-      "source_location": "L155"
+      "source_location": "L156"
     },
     {
       "_origin": "ast",
@@ -406563,7 +406563,7 @@
       "node_kind": "heading",
       "norm_label": "currencies",
       "source_file": "docs/tip-services.md",
-      "source_location": "L149"
+      "source_location": "L150"
     },
     {
       "_origin": "ast",
@@ -406574,7 +406574,7 @@
       "node_kind": "heading",
       "norm_label": "data",
       "source_file": "docs/tip-services.md",
-      "source_location": "L131"
+      "source_location": "L132"
     },
     {
       "_origin": "ast",
@@ -406596,7 +406596,7 @@
       "node_kind": "heading",
       "norm_label": "facts not checked",
       "source_file": "docs/tip-services.md",
-      "source_location": "L165"
+      "source_location": "L166"
     },
     {
       "_origin": "ast",
@@ -406629,7 +406629,7 @@
       "node_kind": "heading",
       "norm_label": "not applicable",
       "source_file": "docs/tip-services.md",
-      "source_location": "L139"
+      "source_location": "L140"
     },
     {
       "_origin": "ast",
@@ -406662,7 +406662,7 @@
       "node_kind": "heading",
       "norm_label": "sources",
       "source_file": "docs/tip-services.md",
-      "source_location": "L178"
+      "source_location": "L179"
     },
     {
       "_origin": "ast",
@@ -406673,7 +406673,7 @@
       "node_kind": "heading",
       "norm_label": "the open questions",
       "source_file": "docs/tip-services.md",
-      "source_location": "L159"
+      "source_location": "L160"
     },
     {
       "_origin": "ast",

@@ -120,9 +120,10 @@ Before we add Throne, a real delivery must answer these questions:
 
 ## Security
 
-- Check the signature or the token before the JSON parse and before any other work.
+- Refuse a body larger than 64 KiB before any other work.
+- For a service that signs the raw body (Buy Me a Coffee, Throne), check the signature before the JSON parse.
+- Ko-fi puts its `verification_token` in the JSON of the `data` form field. Thus the Worker reads the form and parses that JSON first, with the 64 KiB limit. It then compares the token before it reads any other field, writes anything, or sends anything. A parse error gets 400.
 - Compare tokens, HMAC values, and URL keys in constant time.
-- Refuse a body larger than 64 KiB.
 - Use a rate limit for each IP address and for each URL.
 - An unknown URL gets 404. A failed check gets 401. A failed check makes no entry and no event.
 - An event type that version 1 does not use gets 200. Thus the service does not count it as a failure and does not turn the webhook off.
