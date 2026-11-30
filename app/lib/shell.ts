@@ -17,6 +17,8 @@ export interface ShellData {
     statusReason: string | null;
     statusChangedAt: number | null;
   } | null;
+  // An admin approved the viewer's host request and the viewer has no page yet: the account menu says so.
+  hostApproved: boolean;
   // Locale priority: account, cookie, browser, English.
   locale: Locale;
   // Saved account preferences; otherwise browser cookie.
@@ -33,6 +35,7 @@ export function useShell(): ShellData {
       providers: [],
       admin: false,
       ownStreamer: null,
+      hostApproved: false,
       locale: getLocale(),
       prefs: {},
       origin: "",

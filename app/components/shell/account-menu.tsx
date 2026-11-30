@@ -71,6 +71,12 @@ export function accountMenuRows(
 
 // Avatar disclosure opens links and focuses the first. Escape, outside click, focus exit, navigation or
 // avatar close it. Escape restores focus.
+/** The label of the menu button: it says when the menu holds a notice. */
+function menuLabel(moderated: boolean, approved: boolean): MessageId {
+  if (moderated) return "account.menuForNotice";
+  return approved ? "account.menuForApproved" : "account.menuFor";
+}
+
 export function AccountMenu({ streamerHeader = false }: Readonly<{ streamerHeader?: boolean }>): ReactNode {
   const shell: ShellData = useShell();
   const here = useLocation();
@@ -138,6 +144,7 @@ export function AccountMenu({ streamerHeader = false }: Readonly<{ streamerHeade
   if (shell.ownStreamer) roleLine = t("account.roleStreamer", { handle: shell.ownStreamer.handle });
   if (shell.admin) roleLine = t("account.roleAdmin");
   const moderated: boolean = Boolean(shell.ownStreamer && shell.ownStreamer.status !== "active");
+  const notice: boolean = moderated || shell.hostApproved;
 
   return (
     <>
@@ -149,11 +156,11 @@ export function AccountMenu({ streamerHeader = false }: Readonly<{ streamerHeade
           className="profile"
           aria-expanded={open}
           aria-controls={menuId}
-          aria-label={t(moderated ? "account.menuForNotice" : "account.menuFor", { name: viewer.name })}
+          aria-label={t(menuLabel(moderated, shell.hostApproved), { name: viewer.name })}
           onClick={() => setOpenAt((value: string | null) => (value === location ? null : location))}
         >
           <Avatar name={viewer.name} url={viewer.avatar} preset={viewer.avatarPreset} />
-          {moderated && <span className="notice-dot" aria-hidden="true" />}
+          {notice && <span className="notice-dot" aria-hidden="true" />}
         </button>
         <div className="account-menu" id={menuId} ref={panel} tabIndex={-1} hidden={!open}>
           <div className="account-id">
@@ -163,6 +170,12 @@ export function AccountMenu({ streamerHeader = false }: Readonly<{ streamerHeade
               <span>{roleLine}</span>
             </div>
           </div>
+          {shell.hostApproved && (
+            <p className="owner-notice approved">
+              <Icon name="mic" size={16} />
+              <span>{t("account.hostApproved")}</span>
+            </p>
+          )}
           {shell.ownStreamer && (
             <OwnerNotice
               status={shell.ownStreamer.status}

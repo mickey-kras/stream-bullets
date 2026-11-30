@@ -7,6 +7,7 @@ import { ownerNotice } from "../lib/moderation";
 import { isPlaceholderEmail } from "./validation";
 
 // Moderation email requires admin selection, `NOTIFY_EMAIL`, and `NOTIFY_FROM`. Always show in-app notices.
+// The host approval email needs only the binding and the sender.
 // Send failures never undo moderation.
 
 export interface NotifyMessage {
@@ -53,6 +54,34 @@ export async function ownerEmail(env: AppEnv, streamerId: string, action: PageAc
       text: lines.join("\n\n"),
     });
   });
+}
+
+// Emails an applicant that an admin approved their host request. Returns whether an email went out.
+export async function notifyApplicant(env: AppEnv, userId: string): Promise<boolean> {
+  if (!env.NOTIFY_EMAIL || !env.NOTIFY_FROM?.trim()) return false;
+  try {
+    const row = await env.DB.prepare("SELECT email, locale FROM user WHERE id=?")
+      .bind(userId)
+      .first<{ email: string; locale: string | null }>();
+    if (!row?.email || isPlaceholderEmail(row.email)) return false;
+    const locale = isLocale(row.locale) ? row.locale : DEFAULT_LOCALE;
+    const message: NotifyMessage = await withLocale(locale, () =>
+      Promise.resolve({
+        to: row.email,
+        subject: t("notify.subjectApproved"),
+        text: [
+          t("notify.approvedBody", { url: `${env.APP_ORIGIN}/?dialog=host` }),
+          t("notify.contactLine", { email: contactEmails.support }),
+        ].join("\n\n"),
+      }),
+    );
+    await env.NOTIFY_EMAIL.send({ from: env.NOTIFY_FROM.trim(), ...message });
+    return true;
+  } catch (error_: unknown) {
+    // No addresses or message text in logs.
+    console.error("applicant_notify_failed", { cause: error_ instanceof Error ? error_.name : "unknown" });
+    return false;
+  }
 }
 
 // Emails the owner about a moderation action. Returns whether an email went out.
