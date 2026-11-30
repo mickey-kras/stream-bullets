@@ -34,6 +34,7 @@ import * as featured from "../app/server/featured-streamer.server";
 import * as ai from "../app/server/ai.server";
 import * as adminRoute from "../app/routes/admin";
 import * as streamerRoute from "../app/routes/streamer";
+import { ANONYMOUS_CACHE_MS, resetAnonymousCache } from "../app/server/anonymous-cache.server";
 import * as overlayRoute from "../app/routes/overlay";
 import * as controlRoute from "../app/routes/tools";
 import * as legacyControlRoute from "../app/routes/overlay-control";
@@ -258,6 +259,7 @@ function signedIn(person: Viewer = viewer): void {
 
 beforeEach((): void => {
   vi.resetAllMocks();
+  resetAnonymousCache();
   vi.spyOn(Date, "now").mockReturnValue(now);
   vi.mocked(auth.getViewerSession).mockResolvedValue(null);
   vi.mocked(access.isAdmin).mockResolvedValue(false);
@@ -427,6 +429,42 @@ describe("streamer route data and visibility", (): void => {
     await expect(streamerRoute.loader(args("/@zed", { handle: "@zed" }))).rejects.toMatchObject({ status: 404 });
     expect(data.getVisibleStreamer).toHaveBeenCalledWith(expect.anything(), "zed", null);
     expect(data.listEntries).not.toHaveBeenCalled();
+  });
+
+  it("shares the data of a page between signed-out visitors for a few seconds in production", async (): Promise<void> => {
+    const production = (path: string, headers?: HeadersInit): LoaderFunctionArgs => {
+      const input: LoaderFunctionArgs = args(path, { handle: "@zed" }, headers);
+      input.context.get(appContext).env.APP_ENV = "production";
+      return input;
+    };
+    const first = await streamerRoute.loader(production("/@zed?view=polls"));
+    const second = await streamerRoute.loader(production("/@zed?view=polls"));
+    expect(data.listEntries).toHaveBeenCalledTimes(1);
+    expect(second.board).toBe(first.board);
+    // A different address or language, and a later visit, load again.
+    await streamerRoute.loader(production("/@zed?view=topics"));
+    await streamerRoute.loader(production("/@zed?view=polls", { "Accept-Language": "de" }));
+    expect(data.listEntries).toHaveBeenCalledTimes(3);
+    vi.mocked(Date.now).mockReturnValue(now + ANONYMOUS_CACHE_MS);
+    const later = await streamerRoute.loader(production("/@zed?view=polls"));
+    expect(data.listEntries).toHaveBeenCalledTimes(4);
+    expect(later.serverNow).toBe(now + ANONYMOUS_CACHE_MS);
+    // A signed-in viewer always gets a fresh load, and a failed load is not kept.
+    signedIn();
+    await streamerRoute.loader(production("/@zed?view=polls"));
+    expect(data.listEntries).toHaveBeenCalledTimes(5);
+    vi.mocked(auth.getViewerSession).mockResolvedValue(null);
+    vi.mocked(data.getVisibleStreamer).mockRejectedValueOnce(new Error("D1 down"));
+    vi.spyOn(console, "error").mockImplementation((): void => undefined);
+    await expect(streamerRoute.loader(production("/@zed?view=community"))).rejects.toMatchObject({ status: 500 });
+    await streamerRoute.loader(production("/@zed?view=community"));
+    expect(data.getVisibleStreamer).toHaveBeenCalledTimes(7);
+  });
+
+  it("does not share page data outside production", async (): Promise<void> => {
+    await streamerRoute.loader(args("/@zed", { handle: "@zed" }));
+    await streamerRoute.loader(args("/@zed", { handle: "@zed" }));
+    expect(data.listEntries).toHaveBeenCalledTimes(2);
   });
 
   it("defaults invalid views, sort and status on ordinary public pages", async (): Promise<void> => {
