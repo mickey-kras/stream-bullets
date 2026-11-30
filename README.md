@@ -383,9 +383,9 @@ Cache errors log their class and fall back to R2. D1 and R2 failures block deliv
 
 ## License
 
-Copyright (c) 2026 Mikhail Krasilnikov. The source is public so that you can read and examine it.
+Copyright (c) 2026 Mikhail Krasilnikov. The source is public so that you can read it and check it.
 The [PolyForm Strict License 1.0.0](LICENSE.md) applies. You can use the software only for noncommercial purposes.
 You cannot change or distribute the software.
 
 Third-party packages keep their own licenses. See [Third-party notices](THIRD_PARTY_NOTICES.md)
-and [Stream Deck plugin notices](streamdeck/com.streambullets.deck.sdPlugin/THIRD_PARTY_NOTICES.md).
+and [Notices for the Stream Deck plugin](streamdeck/com.streambullets.deck.sdPlugin/THIRD_PARTY_NOTICES.md).
