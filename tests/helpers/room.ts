@@ -210,8 +210,9 @@ export class RoomState {
     this.background.push(promise);
   }
 
+  /** Waits for the background work, also for work that background work starts while the room waits. */
   async drain(): Promise<void> {
-    await Promise.all(this.background.splice(0));
+    while (this.background.length > 0) await Promise.all(this.background.splice(0));
   }
 
   acceptWebSocket(socket: FakeSocket, tags: string[] = []): void {

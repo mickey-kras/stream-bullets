@@ -78201,7 +78201,7 @@
       "relation": "calls",
       "source": "tests_helpers_room_liverows_addbattle",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L332",
+      "source_location": "L333",
       "target": "tests_helpers_room_liverows_addpoll",
       "weight": 1.0
     },
@@ -78213,7 +78213,7 @@
       "relation": "calls",
       "source": "tests_helpers_room_roomnamespace_entry",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L280",
+      "source_location": "L281",
       "target": "tests_helpers_room_roomnamespace_idfromname",
       "weight": 1.0
     },
@@ -78225,7 +78225,7 @@
       "relation": "calls",
       "source": "tests_helpers_room_roomnamespace_entry",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L280",
+      "source_location": "L281",
       "target": "tests_helpers_room_roomstate",
       "weight": 1.0
     },
@@ -78237,7 +78237,7 @@
       "relation": "calls",
       "source": "tests_helpers_room_roomnamespace_get",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L262",
+      "source_location": "L263",
       "target": "tests_helpers_room_roomnamespace_entry",
       "weight": 1.0
     },
@@ -78249,7 +78249,7 @@
       "relation": "calls",
       "source": "tests_helpers_room_roomstate_gettags",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L235",
+      "source_location": "L236",
       "target": "tests_helpers_room_roomstate_tagsof",
       "weight": 1.0
     },
@@ -173792,6 +173792,18 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_room_drain_test",
+      "source_file": "tests/room-drain.test.ts",
+      "source_location": "L2",
+      "target": "tests_helpers_room_roomstate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "tests_route_errors_test",
       "source_file": "tests/route-errors.test.ts",
       "source_location": "L11",
@@ -224141,6 +224153,30 @@
       "source_file": "tests/room-connections.test.ts",
       "source_location": "L3",
       "target": "app_server_room_connections",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_room_drain_test",
+      "source_file": "tests/room-drain.test.ts",
+      "source_location": "L1",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_room_drain_test",
+      "source_file": "tests/room-drain.test.ts",
+      "source_location": "L2",
+      "target": "tests_helpers_room",
       "weight": 1.0
     },
     {
@@ -291581,7 +291617,7 @@
       "relation": "contains",
       "source": "tests_helpers_room",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L245",
+      "source_location": "L246",
       "target": "tests_helpers_room_roomlike",
       "weight": 1.0
     },
@@ -291603,7 +291639,7 @@
       "relation": "contains",
       "source": "tests_helpers_room",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L250",
+      "source_location": "L251",
       "target": "tests_helpers_room_roomnamespace",
       "weight": 1.0
     },
@@ -291614,7 +291650,7 @@
       "relation": "contains",
       "source": "tests_helpers_room",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L289",
+      "source_location": "L290",
       "target": "tests_helpers_room_live_schema",
       "weight": 1.0
     },
@@ -291625,7 +291661,7 @@
       "relation": "contains",
       "source": "tests_helpers_room",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L304",
+      "source_location": "L305",
       "target": "tests_helpers_room_liverows",
       "weight": 1.0
     },
@@ -291636,7 +291672,7 @@
       "relation": "contains",
       "source": "tests_helpers_room",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L377",
+      "source_location": "L378",
       "target": "tests_helpers_room_faultydatabase",
       "weight": 1.0
     },
@@ -291713,7 +291749,7 @@
       "relation": "contains",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L305",
+      "source_location": "L306",
       "target": "tests_helpers_room_liverows_addpoll",
       "weight": 1.0
     },
@@ -291724,7 +291760,7 @@
       "relation": "contains",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L328",
+      "source_location": "L329",
       "target": "tests_helpers_room_liverows_addbattle",
       "weight": 1.0
     },
@@ -291735,7 +291771,7 @@
       "relation": "contains",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L349",
+      "source_location": "L350",
       "target": "tests_helpers_room_liverows_vote",
       "weight": 1.0
     },
@@ -291746,7 +291782,7 @@
       "relation": "contains",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L358",
+      "source_location": "L359",
       "target": "tests_helpers_room_liverows_battlerow",
       "weight": 1.0
     },
@@ -291757,7 +291793,7 @@
       "relation": "contains",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L365",
+      "source_location": "L366",
       "target": "tests_helpers_room_liverows_storedtaps",
       "weight": 1.0
     },
@@ -303370,7 +303406,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomlike",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L246",
+      "source_location": "L247",
       "target": "tests_helpers_room_roomlike_fetch",
       "weight": 1.0
     },
@@ -303381,7 +303417,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomnamespace",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L253",
+      "source_location": "L254",
       "target": "tests_helpers_room_roomnamespace_constructor",
       "weight": 1.0
     },
@@ -303392,7 +303428,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomnamespace",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L255",
+      "source_location": "L256",
       "target": "tests_helpers_room_roomnamespace_idfromname",
       "weight": 1.0
     },
@@ -303403,7 +303439,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomnamespace",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L259",
+      "source_location": "L260",
       "target": "tests_helpers_room_roomnamespace_get",
       "weight": 1.0
     },
@@ -303414,7 +303450,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomnamespace",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L270",
+      "source_location": "L271",
       "target": "tests_helpers_room_roomnamespace_restart",
       "weight": 1.0
     },
@@ -303425,7 +303461,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomnamespace",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L277",
+      "source_location": "L278",
       "target": "tests_helpers_room_roomnamespace_entry",
       "weight": 1.0
     },
@@ -303491,7 +303527,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomstate",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L213",
+      "source_location": "L214",
       "target": "tests_helpers_room_roomstate_drain",
       "weight": 1.0
     },
@@ -303502,7 +303538,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomstate",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L217",
+      "source_location": "L218",
       "target": "tests_helpers_room_roomstate_acceptwebsocket",
       "weight": 1.0
     },
@@ -303513,7 +303549,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomstate",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L221",
+      "source_location": "L222",
       "target": "tests_helpers_room_roomstate_getwebsockets",
       "weight": 1.0
     },
@@ -303524,7 +303560,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomstate",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L225",
+      "source_location": "L226",
       "target": "tests_helpers_room_roomstate_getwebsocketautoresponsetimestamp",
       "weight": 1.0
     },
@@ -303535,7 +303571,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomstate",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L229",
+      "source_location": "L230",
       "target": "tests_helpers_room_roomstate_tagsof",
       "weight": 1.0
     },
@@ -303546,7 +303582,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomstate",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L234",
+      "source_location": "L235",
       "target": "tests_helpers_room_roomstate_gettags",
       "weight": 1.0
     },
@@ -303557,7 +303593,7 @@
       "relation": "method",
       "source": "tests_helpers_room_roomstate",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L239",
+      "source_location": "L240",
       "target": "tests_helpers_room_roomstate_ping",
       "weight": 1.0
     },
@@ -308876,7 +308912,7 @@
       "relation": "calls",
       "source": "tests_helpers_room_roomnamespace_restart",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L273",
+      "source_location": "L274",
       "target": "tests_helpers_room_fakesocket_close",
       "weight": 1.0
     },
@@ -309836,7 +309872,7 @@
       "relation": "indirect_call",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L373",
+      "source_location": "L374",
       "target": "tests_helpers_room_liverows_addbattle",
       "weight": 1.0
     },
@@ -309848,7 +309884,7 @@
       "relation": "indirect_call",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L373",
+      "source_location": "L374",
       "target": "tests_helpers_room_liverows_addpoll",
       "weight": 1.0
     },
@@ -309860,7 +309896,7 @@
       "relation": "indirect_call",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L373",
+      "source_location": "L374",
       "target": "tests_helpers_room_liverows_battlerow",
       "weight": 1.0
     },
@@ -309872,7 +309908,7 @@
       "relation": "indirect_call",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L373",
+      "source_location": "L374",
       "target": "tests_helpers_room_liverows_storedtaps",
       "weight": 1.0
     },
@@ -309884,7 +309920,7 @@
       "relation": "indirect_call",
       "source": "tests_helpers_room_liverows",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L373",
+      "source_location": "L374",
       "target": "tests_helpers_room_liverows_vote",
       "weight": 1.0
     },
@@ -311502,7 +311538,7 @@
       "label": "RoomNamespace",
       "norm_label": "roomnamespace",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L250"
+      "source_location": "L251"
     },
     {
       "_callable": true,
@@ -321488,7 +321524,7 @@
       "label": "RoomLike",
       "norm_label": "roomlike",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L245"
+      "source_location": "L246"
     },
     {
       "_callable": true,
@@ -362299,49 +362335,49 @@
             "callee": "bind",
             "file": "tests/helpers/room.ts",
             "lang": "typescript",
-            "line": "L403",
+            "line": "L404",
             "receiver_type": "D1PreparedStatement"
           },
           {
             "callee": "first",
             "file": "tests/helpers/room.ts",
             "lang": "typescript",
-            "line": "L406",
+            "line": "L407",
             "receiver_type": "D1PreparedStatement"
           },
           {
             "callee": "all",
             "file": "tests/helpers/room.ts",
             "lang": "typescript",
-            "line": "L410",
+            "line": "L411",
             "receiver_type": "D1PreparedStatement"
           },
           {
             "callee": "run",
             "file": "tests/helpers/room.ts",
             "lang": "typescript",
-            "line": "L414",
+            "line": "L415",
             "receiver_type": "D1PreparedStatement"
           },
           {
             "callee": "prepare",
             "file": "tests/helpers/room.ts",
             "lang": "typescript",
-            "line": "L422",
+            "line": "L423",
             "receiver_type": "D1Database"
           },
           {
             "callee": "batch",
             "file": "tests/helpers/room.ts",
             "lang": "typescript",
-            "line": "L425",
+            "line": "L426",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "faultydatabase()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L377"
+      "source_location": "L378"
     },
     {
       "_callable": true,
@@ -362363,7 +362399,7 @@
       "label": "liveRows()",
       "norm_label": "liverows()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L304"
+      "source_location": "L305"
     },
     {
       "_callable": true,
@@ -362374,7 +362410,7 @@
       "label": "addBattle()",
       "norm_label": "addbattle()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L328"
+      "source_location": "L329"
     },
     {
       "_callable": true,
@@ -362385,7 +362421,7 @@
       "label": "addPoll()",
       "norm_label": "addpoll()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L305"
+      "source_location": "L306"
     },
     {
       "_callable": true,
@@ -362396,7 +362432,7 @@
       "label": "battleRow()",
       "norm_label": "battlerow()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L358"
+      "source_location": "L359"
     },
     {
       "_callable": true,
@@ -362407,7 +362443,7 @@
       "label": "storedTaps()",
       "norm_label": "storedtaps()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L365"
+      "source_location": "L366"
     },
     {
       "_callable": true,
@@ -362418,7 +362454,7 @@
       "label": "vote()",
       "norm_label": "vote()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L349"
+      "source_location": "L350"
     },
     {
       "_callable": true,
@@ -362429,7 +362465,7 @@
       "label": ".fetch()",
       "norm_label": ".fetch()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L246"
+      "source_location": "L247"
     },
     {
       "_callable": true,
@@ -362440,7 +362476,7 @@
       "label": ".constructor()",
       "norm_label": ".constructor()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L253"
+      "source_location": "L254"
     },
     {
       "_callable": true,
@@ -362451,7 +362487,7 @@
       "label": ".entry()",
       "norm_label": ".entry()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L277"
+      "source_location": "L278"
     },
     {
       "_callable": true,
@@ -362462,7 +362498,7 @@
       "label": ".get()",
       "norm_label": ".get()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L259"
+      "source_location": "L260"
     },
     {
       "_callable": true,
@@ -362473,7 +362509,7 @@
       "label": ".idFromName()",
       "norm_label": ".idfromname()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L255"
+      "source_location": "L256"
     },
     {
       "_callable": true,
@@ -362484,7 +362520,7 @@
       "label": ".restart()",
       "norm_label": ".restart()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L270"
+      "source_location": "L271"
     },
     {
       "_callable": true,
@@ -362517,7 +362553,7 @@
       "label": ".acceptWebSocket()",
       "norm_label": ".acceptwebsocket()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L217"
+      "source_location": "L218"
     },
     {
       "_callable": true,
@@ -362550,7 +362586,7 @@
       "label": ".drain()",
       "norm_label": ".drain()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L213"
+      "source_location": "L214"
     },
     {
       "_callable": true,
@@ -362561,7 +362597,7 @@
       "label": ".getTags()",
       "norm_label": ".gettags()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L234"
+      "source_location": "L235"
     },
     {
       "_callable": true,
@@ -362572,7 +362608,7 @@
       "label": ".getWebSocketAutoResponseTimestamp()",
       "norm_label": ".getwebsocketautoresponsetimestamp()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L225"
+      "source_location": "L226"
     },
     {
       "_callable": true,
@@ -362583,7 +362619,7 @@
       "label": ".getWebSockets()",
       "norm_label": ".getwebsockets()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L221"
+      "source_location": "L222"
     },
     {
       "_callable": true,
@@ -362594,7 +362630,7 @@
       "label": ".ping()",
       "norm_label": ".ping()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L239"
+      "source_location": "L240"
     },
     {
       "_callable": true,
@@ -362616,7 +362652,7 @@
       "label": ".tagsOf()",
       "norm_label": ".tagsof()",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L229"
+      "source_location": "L230"
     },
     {
       "_callable": true,
@@ -386986,7 +387022,7 @@
       "label": "LIVE_SCHEMA",
       "norm_label": "live_schema",
       "source_file": "tests/helpers/room.ts",
-      "source_location": "L289"
+      "source_location": "L290"
     },
     {
       "_origin": "ast",
@@ -388217,6 +388253,16 @@
       "norm_label": "overlay",
       "source_file": "tests/room-connections.test.ts",
       "source_location": "L19"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_room_drain_test",
+      "label": "room-drain.test.ts",
+      "norm_label": "room-drain.test.ts",
+      "source_file": "tests/room-drain.test.ts",
+      "source_location": "L1"
     },
     {
       "_origin": "ast",
