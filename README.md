@@ -256,9 +256,9 @@ Browser-only prototype topics and profiles never reached the server.
 - Regeneration closes old-key connections. Frozen overlays remain read-only. Suspension refuses overlays and closes live connections.
 - At capacity, signed-in viewers displace the oldest signed-out connection. Snapshots include at most 50 polls and the newest active poll of the page owner.
 - Private overlay connections receive only the polls of the page owner and the poll of the poll layer.
-- Leases last one hour. Clients ping every 20 seconds. 60 seconds without a ping closes the connection.
+- Leases last one hour. Clients ping every 20 seconds. The next resync after 60 seconds without a ping closes the connection.
 - Mash taps enter durable storage before acknowledgement. Totals flush to D1 each second and recover after restart.
-- Rooms resync every 15 seconds. Reconnect loads current state. Disconnected views refresh HTTP every 30 seconds.
+- Rooms resync every 15 seconds while a Mash Battle or a timed poll runs. A quiet room resyncs every minute, so it can hibernate. Reconnect loads current state. Disconnected views refresh HTTP every 30 seconds.
 - See [live capacity](docs/live-room-capacity.md) for retry budgets and measured limits.
 - HTTP limits are approximate per Cloudflare location. D1 mutation limits apply per account across targets. Neither stops coordinated multi-account abuse.
 - Pages allow 1,000 topics and polls. Discussions allow 10,000 comments. The app caps the HTTP bodies and page sizes.
