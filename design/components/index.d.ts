@@ -364,7 +364,7 @@ export interface TabsProps {
   onValueChange?: (value: string) => void;
   /** Hidden legend of the fieldset. */
   label?: ReactNode;
-  /** Classes after "tabs". Default "sort-switch". */
+  /** Classes after "tabs". Default "segmented sort-switch". */
   className?: string;
 }
 /** Segmented toggle: a fieldset of pressed buttons. */

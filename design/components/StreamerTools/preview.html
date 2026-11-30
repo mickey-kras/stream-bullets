@@ -49,7 +49,7 @@ body{padding:24px;margin:0;color:var(--cream);font-family:var(--body)}
 </head><body>
 <div id="root"></div>
 <script type="text/babel">
-const { Button, Icon, IconButton, Tabs } = window.StreamBulletsDesignSystem_e1d9fa;
+const { Button, Icon, IconButton } = window.StreamBulletsDesignSystem_e1d9fa;
 
 const State = ({ kind, icon, label }) => (
   <span className={`state state-${kind}`} role="img" aria-label={label} title={label}>
@@ -87,8 +87,14 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     </section>
     <section className="two-wide">
       <h2>Overlay toolbar</h2>
-      <div className="toolbar">
-        <Tabs label="Output" items={[{ value: "h", label: "Horizontal" }, { value: "v", label: "Vertical" }]} />
+      <div className="toolbar ov-comp-bar">
+        <fieldset className="ov-seg-field">
+          <legend className="sr-only">Output</legend>
+          <div className="seg">
+            <button type="button" aria-pressed="true">Horizontal</button>
+            <button type="button" aria-pressed="false">Vertical</button>
+          </div>
+        </fieldset>
         <span className="tools">
           <IconButton label="Save as a new layout" icon="save" />
           <IconButton label="Reset to the preset" icon="reset" />
