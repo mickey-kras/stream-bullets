@@ -1155,6 +1155,7 @@
   "poll.endedByHost": "होस्ट ने समाप्त किया",
   "poll.final": "अंतिम",
   "poll.finalResults": "अंतिम नतीजे",
+  "poll.frozen": "यह पेज फ़्रीज़ रहने के दौरान वोटिंग रुकी रहेगी।",
   "poll.leftHours": "{h} घं {m} मि बाकी",
   "poll.leftMinutes": "{m} मि बाकी",
   "poll.leftSeconds": "{s} सेकंड बाकी",

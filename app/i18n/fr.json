@@ -1155,6 +1155,7 @@
   "poll.endedByHost": "Terminé par l’hôte",
   "poll.final": "Final",
   "poll.finalResults": "Résultats finaux",
+  "poll.frozen": "Les votes sont en pause tant que la page est gelée.",
   "poll.leftHours": "Encore {h} h {m} min",
   "poll.leftMinutes": "Encore {m} min",
   "poll.leftSeconds": "Encore {s} s",

@@ -426,7 +426,11 @@ function TapButton({
           {t("mash.assistLink")}
         </DialogLink>
       </div>
-      {view.denied === "pick" && <p className="form-error">{t("mash.noSide")}</p>}
+      {view.denied === "pick" && (
+        <p className="form-error" role="alert">
+          {t("mash.noSide")}
+        </p>
+      )}
     </>
   );
 }
@@ -437,6 +441,7 @@ export function MashCard({
   now,
   signedIn,
   owner,
+  frozen = false,
   pending,
   onAction,
 }: Readonly<{
@@ -444,6 +449,8 @@ export function MashCard({
   now: number;
   signedIn: boolean;
   owner: boolean;
+  /** The page is frozen: nobody can join, so a sign-in would not help. */
+  frozen?: boolean;
   pending: boolean;
   onAction: Action;
 }>): ReactNode {
@@ -513,7 +520,8 @@ export function MashCard({
       <Headline view={view} title={entry.title} titleId={titleId} />
       <EntryTranslationControl entry={entry} />
       {body}
-      {!signedIn && (
+      {frozen && <p className="muted mash-status center">{t("poll.frozen")}</p>}
+      {!signedIn && !frozen && (
         <div className="mash-signin">
           <p>
             <Icon name="lock" size={18} />

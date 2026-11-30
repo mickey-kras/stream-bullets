@@ -6,6 +6,7 @@ import { isStreamerListed } from "../app/server/access.server";
 import { getViewer } from "../app/server/auth.server";
 import { getStreamer } from "../app/server/data.server";
 import {
+  EXTERNAL_TIMEOUT_MS,
   HttpError,
   errorResponse,
   getOrigin,
@@ -322,8 +323,16 @@ export default {
     if (failed.length > 0) throw new Error(`Cron jobs failed: ${failed.join(", ")}`);
     // Heartbeat alerts also detect cron jobs that never run.
     if (env.CRON_HEARTBEAT_URL) {
-      const ping = await fetch(env.CRON_HEARTBEAT_URL, { method: "POST" });
-      if (!ping.ok) console.error("cron_heartbeat_failed", { status: ping.status });
+      try {
+        const ping = await fetch(env.CRON_HEARTBEAT_URL, {
+          method: "POST",
+          signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
+        });
+        if (!ping.ok) console.error("cron_heartbeat_failed", { status: ping.status });
+      } catch (error: unknown) {
+        // The jobs ran: a missed ping is the monitor's alert, not a failed cron run.
+        logError("cron_heartbeat_failed", error);
+      }
     }
   },
   async fetch(request: Request, env: AppEnv): Promise<Response> {
