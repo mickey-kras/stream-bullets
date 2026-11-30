@@ -3,7 +3,7 @@ import type { ActivityChat, ActivityPlatform } from "../app/lib/activity";
 import { POST_SCOPES, TIMER_MESSAGES_MIN } from "../app/lib/chat-bot";
 import type { ChannelIngest } from "../app/server/channel-ingest";
 import { tokenStatement } from "../app/server/channel-tokens.server";
-import { RATE_LIMIT_WAIT_MS, TIMER_MARKS_KEY } from "../app/server/chat-bot-host";
+import { CONFIG_TTL_MS, RATE_LIMIT_WAIT_MS, TIMER_MARKS_KEY } from "../app/server/chat-bot-host";
 import { READ_SCOPES, day, page, useChatBotHarness, type SettingsInput } from "./helpers/chat-bot";
 
 vi.mock("cloudflare:workers", () => import("./helpers/room"));
@@ -256,6 +256,51 @@ describe("the timers", (): void => {
     release();
     await state().drain();
     expect(posts()).toHaveLength(0);
+  });
+
+  it("sends no post that waited while the owner turned the timer off and on again", async (): Promise<void> => {
+    await timer(["kick"]);
+    await dueTimer();
+    const release: () => void = await holdRefresh();
+    await send(viewers(TIMER_MESSAGES_MIN));
+    // The post waits for the token refresh. The owner turns the timer off and on: it starts again.
+    expect((await saveSettings({ timers: { t1: { enabled: false } } })).status).toBe(200);
+    expect((await saveSettings({ timers: { t1: { enabled: true } } })).status).toBe(200);
+    release();
+    await state().drain();
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("sends no post that waited while the owner made the interval of the timer longer", async (): Promise<void> => {
+    await timer(["kick"]);
+    await dueTimer();
+    const release: () => void = await holdRefresh();
+    await send(viewers(TIMER_MESSAGES_MIN));
+    // Five minutes passed, but the timer now waits an hour: the waiting post would be too early.
+    expect((await saveSettings({ timers: { t1: { intervalMin: 60 } } })).status).toBe(200);
+    release();
+    await state().drain();
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("plans the timers again when its copy of the settings expires, also without a notice", async (): Promise<void> => {
+    await timer(["kick"], { timers: {} });
+    // No timer: the plan has no next timer.
+    await deliver(viewers(1));
+    // A save whose notice to the object failed: the row changes, and the object hears nothing.
+    const row = await h.env.DB.prepare("SELECT settings FROM chat_bot_settings WHERE streamer_id=?")
+      .bind(page)
+      .first<{ settings: string }>();
+    const stored = JSON.parse(row?.settings ?? "{}") as Record<string, unknown>;
+    stored.timers = { t1: { message: "Follow the page", intervalMin: 5, enabled: true, startedAt: Date.now() } };
+    await h.env.DB.prepare("UPDATE chat_bot_settings SET settings=? WHERE streamer_id=?")
+      .bind(JSON.stringify(stored), page)
+      .run();
+    vi.advanceTimersByTime(CONFIG_TTL_MS + 1);
+    await deliver(viewers(1));
+    vi.advanceTimersByTime(5 * MINUTE);
+    await deliver(viewers(TIMER_MESSAGES_MIN));
+    expect(posts()).toHaveLength(1);
   });
 
   it("sends no post that waited while an admin suspended the page", async (): Promise<void> => {

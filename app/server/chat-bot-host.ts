@@ -11,6 +11,7 @@ import {
   safeReply,
   type ChatBotCommand,
   type ChatBotSettings,
+  type ChatBotTimer,
 } from "../lib/chat-bot";
 import { commandAnswer } from "./chat-bot-answers.server";
 import { postChat } from "./chat-bot-send.server";
@@ -141,7 +142,8 @@ export class ChatBotHost {
     if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return;
     if (event.user.id !== event.channelId) {
       this.heard.set(event.platform, (this.heard.get(event.platform) ?? 0) + 1);
-      if (this.nextDueAt === null || this.waiting || now >= this.nextDueAt) this.track(this.runTimers());
+      if (this.nextDueAt === null || this.waiting || now >= this.nextDueAt || this.configStale(now))
+        this.track(this.runTimers());
     }
     const name: string | null = commandName(event.text);
     if (name !== null) this.track(this.answer(event, name, now));
@@ -153,11 +155,19 @@ export class ChatBotHost {
    */
   async alarm(): Promise<void> {
     if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return;
-    if (this.nextDueAt !== null && Date.now() < this.nextDueAt) {
+    if (this.nextDueAt !== null && Date.now() < this.nextDueAt && !this.configStale(Date.now())) {
       if (Number.isFinite(this.nextDueAt)) await this.deps.schedule(this.nextDueAt);
       return;
     }
     await this.runTimers();
+  }
+
+  /**
+   * The copy of the settings is older than CONFIG_TTL_MS, or there is none. A save whose notice to the object failed
+   * then reaches the timers at the next message or alarm: the plan of the timers does not wait for a notice.
+   */
+  private configStale(now: number): boolean {
+    return this.config === null || now - this.config.at >= CONFIG_TTL_MS;
   }
 
   private track(task: Promise<void>): void {
@@ -425,13 +435,22 @@ export class ChatBotHost {
         marks.set(key, { at: now, heard });
         changed = true;
         next = Math.min(next, now + timer.intervalMin * 60_000);
-        const { message } = timer;
+        const { message, intervalMin, startedAt } = timer;
         this.track(
           this.deliver({
             platform,
             epoch,
             streamerId: config.streamerId,
-            still: (current: Config): boolean => this.timerAllowed(current, platform, id, message),
+            // The timer must be the same when the post goes out: a new message, interval or start (the owner turned it
+            // off and on again) while the post waited drops the post, and the timer waits its interval again.
+            still: (current: Config): boolean => {
+              const latest: ChatBotTimer | undefined = current.settings.timers[id];
+              return (
+                this.timerAllowed(current, platform, id, message) &&
+                latest?.intervalMin === intervalMin &&
+                latest.startedAt === startedAt
+              );
+            },
             text: async (): Promise<string> => safeReply(message),
             replyTo: null,
           }),
