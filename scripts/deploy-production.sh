@@ -7,6 +7,8 @@ config=build/server/wrangler.json
 # Each smoke check reads the page until it comes from the expected Worker version, at most this many times.
 smoke_attempts=${SMOKE_ATTEMPTS:-12}
 smoke_delay=${SMOKE_DELAY:-5}
+# Each smoke check also stops after this many seconds, so a slow edge leaves the job time to roll back.
+smoke_budget=${SMOKE_BUDGET:-300}
 
 current_version() {
   pnpm exec wrangler deployments list --config "$config" --json |
@@ -43,15 +45,15 @@ pnpm exec wrangler d1 migrations apply DB --env production --remote
 # Both versions serve the landing page, so the content checks count only once the page comes from `expected`.
 # Each return has its status: in the ERR trap, a bare `return` would give the status from before the trap.
 smoke() {
-  local expected=$1 page served attempt
-  for ((attempt = 1; attempt <= smoke_attempts; attempt++)); do
-    page=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 10 --max-time 30 \
-      --header 'Cache-Control: no-cache' --include https://streambullets.com/) || return 1
+  local expected=$1 page served attempt deadline=$((SECONDS + smoke_budget))
+  for ((attempt = 1; attempt <= smoke_attempts && (attempt == 1 || SECONDS < deadline); attempt++)); do
+    page=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 60 \
+      --max-time 30 --header 'Cache-Control: no-cache' --include https://streambullets.com/) || return 1
     served=$(revision_of "$page")
     if [[ "$served" == "$expected" ]]; then
       grep -Fq 'id="landing-title"' <<< "$page" || return 1
-      curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 10 --max-time 30 \
-        https://streambullets.com/fonts.css --output /dev/null || return 1
+      curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 60 \
+        --max-time 30 https://streambullets.com/fonts.css --output /dev/null || return 1
       return 0
     fi
     echo "Attempt $attempt: production serves revision ${served:-none}, not ${expected:-none} yet."
