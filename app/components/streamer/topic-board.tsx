@@ -274,7 +274,7 @@ export function TopicBoard({
               </button>
             </form>
             <div className="list-toolbar">
-              <fieldset className="tabs sort-switch">
+              <fieldset className="tabs segmented sort-switch">
                 <legend className="sr-only">{t("entry.sorting")}</legend>
                 {(["top", "newest"] as const).map((value: SortOrder) => (
                   <button
