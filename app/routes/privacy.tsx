@@ -88,8 +88,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             Moderation in Live chat is also off for each channel until you turn it on. When it is on, the platform asks
             you for the permission to delete chat messages and to time out and ban viewers as your account. On YouTube
             this is the same permission as for posting. We use it only when you delete a message, or time out or ban its
-            sender, in Live or in the OBS dock. For each action we keep a moderation record with the platform, the
-            action and the length of a timeout. It has no message text and no viewer ID.
+            sender, in Live or in the OBS dock, and when an automatic filter that you turned on finds a message with a
+            link, a blocked word, too many capitals or the same text again. For each action we keep a moderation record
+            with the platform, the action, the filter and the length of a timeout. It has no message text and no viewer
+            ID. To find repeated text, we keep the last messages of each viewer in memory for one minute, and never
+            store them.
           </li>
         </ul>
         <p>

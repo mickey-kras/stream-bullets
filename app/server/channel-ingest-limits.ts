@@ -148,10 +148,24 @@ export const YOUTUBE_DELETE_UNITS = 20;
 export const YOUTUBE_BAN_UNITS = 200;
 
 /**
+ * A part of the YouTube budgets that one kind of spend can take at most: `pageBudget` for each page and `budget` for
+ * all pages. Viewers set the pace of automatic filter actions, so these get their own part: a raid on one page can
+ * use up that part, but not the units of the owners' own work and of the other pages (docs/chat-bot.md#youtube-quota).
+ */
+export interface YoutubePool {
+  name: string;
+  pageBudget: number;
+  budget: number;
+}
+
+/** Automatic filter actions: 20 deletes or 2 timeouts a day on one page, and 1,800 units for all pages. */
+export const YOUTUBE_FILTER_POOL: YoutubePool = { name: "filter", pageBudget: 400, budget: 1_800 };
+
+/**
  * Spends units of today's YouTube quota: the page's own budget first, then the shared one. Returns the larger spent
- * share of the two budgets (0 to 1), or null when either is used up; a refused shared spend gives the page's
- * units back. `share` is the part of each budget that the spend may reach: a chatbot post stops at
- * YOUTUBE_LOW_BUDGET_SHARE, so chat reading keeps the rest.
+ * share of the two budgets (0 to 1), or null when either is used up; a refused spend gives the units of the budgets
+ * before it back. `share` is the part of each budget that the spend may reach: a chatbot post stops at
+ * YOUTUBE_LOW_BUDGET_SHARE, so chat reading keeps the rest. A `pool` is spent first, for the page and for all pages.
  */
 export async function spendYoutubeQuota(
   db: D1Database,
@@ -159,6 +173,7 @@ export async function spendYoutubeQuota(
   units: number,
   now: number,
   share = 1,
+  pool: YoutubePool | null = null,
 ): Promise<number | null> {
   const { day, resetAt } = quotaDay(now);
   const spend = (key: string, budget: number): Promise<{ count: number } | null> =>
@@ -172,13 +187,29 @@ export async function spendYoutubeQuota(
       // The row starts at the day's reset, so the 24-hour cleanup never removes it before the day ends.
       .bind(key, units, resetAt, budget)
       .first<{ count: number }>();
-  const pageKey = `youtube-quota:${day}:${streamerId}`;
-  const own = await spend(pageKey, Math.floor(YOUTUBE_PAGE_DAILY_BUDGET * share));
-  if (!own) return null;
-  const shared = await spend(`youtube-quota:${day}`, Math.floor(YOUTUBE_DAILY_BUDGET * share));
-  if (shared) return Math.max(own.count / YOUTUBE_PAGE_DAILY_BUDGET, shared.count / YOUTUBE_DAILY_BUDGET);
-  await db.prepare("UPDATE app_rate_limits SET count = count - ? WHERE key = ?").bind(units, pageKey).run();
-  return null;
+  const budgets: [key: string, budget: number][] = [
+    ...(pool
+      ? ([
+          [`youtube-pool:${pool.name}:${day}:${streamerId}`, pool.pageBudget],
+          [`youtube-pool:${pool.name}:${day}`, pool.budget],
+        ] as [string, number][])
+      : []),
+    [`youtube-quota:${day}:${streamerId}`, Math.floor(YOUTUBE_PAGE_DAILY_BUDGET * share)],
+    [`youtube-quota:${day}`, Math.floor(YOUTUBE_DAILY_BUDGET * share)],
+  ];
+  const counts: number[] = [];
+  for (const [key, budget] of budgets) {
+    const row = await spend(key, budget);
+    if (row) {
+      counts.push(row.count);
+      continue;
+    }
+    for (const [spentKey] of budgets.slice(0, counts.length))
+      await db.prepare("UPDATE app_rate_limits SET count = count - ? WHERE key = ?").bind(units, spentKey).run();
+    return null;
+  }
+  const [own, shared] = counts.slice(-2);
+  return Math.max(own / YOUTUBE_PAGE_DAILY_BUDGET, shared / YOUTUBE_DAILY_BUDGET);
 }
 
 /**

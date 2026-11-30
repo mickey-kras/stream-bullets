@@ -133,7 +133,7 @@ function Field({
 }
 
 /** The Delete button of an item, which asks one time before it deletes. */
-function DeleteItem({
+export function DeleteItem({
   editor,
   label,
   question,
@@ -236,7 +236,7 @@ function CustomCommand({
 }
 
 /** A list of items: its title and count, its rows, and the form that adds an item until the list is full. */
-function ItemList({
+export function ItemList({
   editor,
   data,
   title,
