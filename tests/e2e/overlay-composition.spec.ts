@@ -9,6 +9,8 @@ import {
   defaultLayers,
   layersSql,
   noKeysSql,
+  OBS_KEY,
+  obsKeySql,
   verticalKeySql,
 } from "./grid-helpers";
 import { signedIn } from "./live-helpers";
@@ -30,8 +32,12 @@ const shotDir: string | undefined = process.env.OBS_SHOT_DIR;
 const CHAT_ON: LayersPatch = { chat: { enabled: true }, cells: { horizontal: { chat: DEFAULT_CHAT_CELL } } };
 const resetLayers: string = layersSql(CHAT_ON);
 
+test.beforeEach(async () => {
+  await runSql("overlay-composition-key", [obsKeySql]);
+});
+
 test.afterAll(async () => {
-  await runSql("overlay-composition-cleanup", [defaultLayers]);
+  await runSql("overlay-composition-cleanup", [defaultLayers, noKeysSql]);
 });
 
 function chat(index: number, receivedAt: number): ActivityChat {
@@ -62,7 +68,7 @@ test("a per-layer chat source shows and hides the chat live when the owner chang
     const first: ActivityChat = { ...chat(1, Date.now()), badges: [{ id: "moderator", label: "MOD" }] };
     socket.send(JSON.stringify({ type: "snapshot", events: [first], replay: true }));
   });
-  await obs.goto("/@feature_host/overlay?key=e2e-key&layer=chat");
+  await obs.goto(`/@feature_host/overlay?key=${OBS_KEY}&layer=chat`);
   const chatLayer = obs.locator("[data-overlay-chat]");
   await expect(chatLayer.getByText("Hello from the bunker 1")).toBeVisible();
   // A chat source renders the chat alone: no content layer.
@@ -159,7 +165,7 @@ interface ChatSource {
 async function chatSource(
   browser: Browser,
   opened: (index: number) => string = () => snapshot([]),
-  path: string = "/@feature_host/overlay?key=e2e-key&layer=chat",
+  path: string = `/@feature_host/overlay?key=${OBS_KEY}&layer=chat`,
   // A source sized like the default chat layer.
   viewport: { width: number; height: number } = { width: DEFAULT_CHAT.w, height: DEFAULT_CHAT.h },
 ): Promise<ChatSource> {
@@ -629,7 +635,7 @@ test("the chat layer has the same geometry on the OBS composition and in the edi
           text: "geometry",
         }),
       ]),
-    "/@feature_host/overlay?key=e2e-key",
+    `/@feature_host/overlay?key=${OBS_KEY}`,
     { width: 1920, height: 1080 },
   );
   const obsLayer = source.page.locator('.ov-layer[data-layer="chat"]');
@@ -808,7 +814,7 @@ test("with chat on, the OBS composition matches the editor preview at 1280x720 a
         message({ platform: "youtube", id: "d2", user: "Mika", text: "Fire Giant is the real boss 🔥" }),
         message({ platform: "kick", id: "d3", user: "Rook", text: "Malenia or nothing" }),
       ];
-      const source = await chatSource(browser, () => snapshot(rows), "/@feature_host/overlay?key=e2e-key", viewport);
+      const source = await chatSource(browser, () => snapshot(rows), `/@feature_host/overlay?key=${OBS_KEY}`, viewport);
       const page: Page = source.page;
       await expect(page.locator(".ov-design")).toHaveAttribute("data-scaled", "true");
       const poll = page.locator(".ov-stage > *").first();
@@ -836,7 +842,7 @@ test("turning the chat on live keeps the content layers in place, without a remo
     viewport: { width: 1280, height: 720 },
     extraHTTPHeaders: { "CF-Connecting-IP": `192.0.2.${DESIGN_IP}` },
   });
-  await page.goto("/@feature_host/overlay?key=e2e-key");
+  await page.goto(`/@feature_host/overlay?key=${OBS_KEY}`);
   // The composition always uses the design canvas, also without a chat or characters layer.
   await expect(page.locator("main.overlay-screen.ov-design-screen")).toBeAttached();
   await expect(page.locator(".ov-design")).toHaveAttribute("data-scaled", "true");
@@ -967,7 +973,7 @@ test("an output with the Twitch switch on shows Twitch chat only, and the other 
     await expect(only.chat).not.toContainText("kick again");
     await expect(only.chat).not.toContainText("from youtube");
     // The horizontal output has the switch off: the same feed shows as the merged chat.
-    const merged = await chatSource(browser, rows, "/@feature_host/overlay?key=e2e-key", { width: 960, height: 540 });
+    const merged = await chatSource(browser, rows, `/@feature_host/overlay?key=${OBS_KEY}`, { width: 960, height: 540 });
     await expect(merged.rows).toHaveCount(3);
     await expect(merged.page.locator(".ov-composition")).not.toHaveAttribute("data-overlay-platform");
     // The owner turns the switch on for the horizontal output during the stream. The Twitch row stays on screen and
@@ -1191,7 +1197,7 @@ test.describe("alerts and the goal on the overlay", () => {
   }) => {
     const size = { width: 1280, height: 720 };
     const tall = { width: 540, height: 960 };
-    const horizontal = await chatSource(browser, () => snapshot([]), "/@feature_host/overlay?key=e2e-key", size);
+    const horizontal = await chatSource(browser, () => snapshot([]), `/@feature_host/overlay?key=${OBS_KEY}`, size);
     const vertical = await chatSource(browser, () => snapshot([]), `/@feature_host/overlay?key=${VERTICAL_KEY}`, tall);
     const outputs: ChatSource[] = [horizontal, vertical];
     try {
@@ -1262,7 +1268,7 @@ test.describe("alerts and the goal on the overlay", () => {
     const now: number = Date.now();
     // The alert started 4 seconds ago: 2 seconds are left.
     const running: AlertView = alertView({ startsAt: now - 4_000, endsAt: now + 2_000 });
-    const source = await feedSource(browser, "/@feature_host/overlay?key=e2e-key&layer=content", {
+    const source = await feedSource(browser, `/@feature_host/overlay?key=${OBS_KEY}&layer=content`, {
       width: 1280,
       height: 720,
     });
@@ -1297,7 +1303,7 @@ test.describe("alerts and the goal on the overlay", () => {
     browser,
   }) => {
     await runSql("overlay-alerts-twitch", [layersSql({ ...RECOGNITION, twitchOnly: { horizontal: true } })]);
-    const source = await chatSource(browser, () => snapshot([]), "/@feature_host/overlay?key=e2e-key", {
+    const source = await chatSource(browser, () => snapshot([]), `/@feature_host/overlay?key=${OBS_KEY}`, {
       width: 1280,
       height: 720,
     });

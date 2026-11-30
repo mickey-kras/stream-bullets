@@ -93,30 +93,17 @@ for (const [label, width, height] of [
   });
 }
 
-test("landing clicks emit one anonymous receipt; failed tracking does not block navigation", async ({ page }) => {
-  const events: { event: string; id: string }[] = [];
+test("landing clicks send no click report", async ({ page }) => {
+  const events: unknown[] = [];
   await page.route("**/api/conversions", async (route) => {
-    events.push(route.request().postDataJSON() as { event: string; id: string });
-    await route.fulfill({ status: 503, body: "unavailable" });
+    events.push(route.request().postData());
+    await route.fulfill({ status: 404, body: "" });
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.getByRole("link", { name: "Browse streamers", exact: true }).click();
   await expect(page).toHaveURL(/\/streamers$/);
+  await page.goto("/privacy#cookies");
+  await expect(page.getByRole("button", { name: /click statistics/ })).toHaveCount(0);
   expect(events).toHaveLength(0);
-  await page.goto("/privacy#cookies");
-  await page.getByRole("button", { name: "Allow click statistics" }).click();
-  await expect(page.getByText("Homepage click statistics are on in this browser.")).toBeVisible();
-  await page.goto("/");
-  await page.getByRole("link", { name: "Browse streamers", exact: true }).click();
-  await expect(page).toHaveURL(/\/streamers$/);
-  expect(events).toHaveLength(1);
-  expect(events[0]).toEqual({ event: "cta_browse", id: expect.any(String), permission: "v1" });
-  await page.goto("/privacy#cookies");
-  await page.getByRole("button", { name: "Turn off click statistics" }).click();
-  await expect(page.getByText("Homepage click statistics are off in this browser.")).toBeVisible();
-  await page.goto("/");
-  await page.getByRole("link", { name: "Browse streamers", exact: true }).click();
-  await expect(page).toHaveURL(/\/streamers$/);
-  expect(events).toHaveLength(1);
 });

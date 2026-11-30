@@ -1,12 +1,20 @@
 import { canonicalMeta } from "../lib/seo";
 import type { ReactNode } from "react";
-import { Link, useLoaderData, type MetaArgs } from "react-router";
+import { Link, useLoaderData, type LoaderFunctionArgs, type MetaArgs } from "react-router";
 import { LegalDocument, type LegalSection } from "../components/common";
-import { contactEmails, legal, type LegalDetails } from "../legal";
+import { contactEmails, legal, legalPlaceholdersRemain, type LegalDetails } from "../legal";
 import { paths } from "../lib/shell";
 import { legalLoader } from "../server/legal.server";
+import { signupPolicy } from "../signup-policy";
 
-export const loader = legalLoader;
+// The date on the page is the terms version that sign-up records, as on the privacy page.
+export function loader(args: LoaderFunctionArgs): LegalDetails {
+  const details: LegalDetails = legalLoader(args);
+  return {
+    ...details,
+    policyEffectiveDate: legalPlaceholdersRemain(details) ? details.policyEffectiveDate : signupPolicy.termsVersion,
+  };
+}
 
 export function meta({ matches }: MetaArgs) {
   return [

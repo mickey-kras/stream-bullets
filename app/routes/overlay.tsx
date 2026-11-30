@@ -1,6 +1,13 @@
 import { withRouteErrors } from "../server/route-errors.server";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useLoaderData, useRevalidator, useSearchParams, type LoaderFunctionArgs } from "react-router";
+import {
+  isRouteErrorResponse,
+  useLoaderData,
+  useRevalidator,
+  useRouteError,
+  useSearchParams,
+  type LoaderFunctionArgs,
+} from "react-router";
 import { appContext } from "../env";
 import { t } from "../i18n";
 import { getOverlaySnapshot, getStreamer } from "../server/data.server";
@@ -43,8 +50,12 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
   // `?poll=` shows that poll in place of the content layers (shownLayers).
   const search: URLSearchParams = new URL(request.url).searchParams;
   const override: string | null = search.get("poll") || null;
-  // The key of the link gives the output. A page without a valid key shows the horizontal output.
-  const output: Orientation = (await overlayKeyOutput(app.env, streamer.id, search.get("key"))) ?? "horizontal";
+  // The key of the link gives the output. A link without a key shows the horizontal output. A link with a wrong or
+  // replaced key shows only a notice: an old OBS source must not put the layout of the other output on stream.
+  const key: string | null = search.get("key");
+  const keyed: Orientation | null = await overlayKeyOutput(app.env, streamer.id, key);
+  if (key !== null && keyed === null) throw new Response("This overlay link is no longer valid.", { status: 410 });
+  const output: Orientation = keyed ?? "horizontal";
   const overlay: OverlayPublic = overlayPublic(await getOverlayState(app.env, streamer.id));
   // The content layers on stream load their polls and topics. A null ref is the automatic poll. The first snapshot
   // is the poll of `?poll=`, or the automatic poll.
@@ -86,6 +97,22 @@ function mergeOverlayPolls(current: readonly OverlayPoll[], initial: readonly Ov
   const polls: OverlayPoll[] = [...current];
   for (const poll of initial) if (!polls.some((item: OverlayPoll): boolean => item.id === poll.id)) polls.push(poll);
   return polls;
+}
+
+/** The overlay link has a wrong or replaced key. The notice tells the streamer, who sees it in OBS, what to do. */
+function ExpiredOverlay(): ReactNode {
+  return (
+    <main className="overlay-screen ov-screen" id="main-content">
+      <output className="overlay-key-expired">
+        <img src="/assets/stream-bullets-icon.svg" alt="" width="32" height="34" />
+        <span>
+          <strong>{t("overlay.keyExpired")}</strong>
+          <br />
+          {t("overlay.keyExpiredHelp")}
+        </span>
+      </output>
+    </main>
+  );
 }
 
 export default function Overlay(): ReactNode {
@@ -134,6 +161,8 @@ export default function Overlay(): ReactNode {
     now,
   };
   const label: string = t("overlay.label", { name: loaded.name });
+  // The server refused the key of an open page: the streamer made a new link.
+  if (feed.status === "refused") return <ExpiredOverlay />;
   if (!known) return <main className="overlay-screen ov-screen" id="main-content" aria-label={label} />;
   const composition: ReactNode = (
     <OverlayComposition
@@ -174,9 +203,15 @@ const ERROR_RELOAD_AFTER = 6;
 
 /**
  * An OBS source runs unattended, so a failed load (a 429, a network blip, a deploy) must not leave the site's error
- * page on stream. This shows nothing over the stream and retries with backoff until the overlay loads again.
+ * page on stream. This shows nothing over the stream and retries with backoff until the overlay loads again. A wrong or
+ * replaced key (410) never works again: the page shows the notice and does not retry.
  */
 export function ErrorBoundary(): ReactNode {
+  const error: unknown = useRouteError();
+  return isRouteErrorResponse(error) && error.status === 410 ? <ExpiredOverlay /> : <RetryingOverlay />;
+}
+
+function RetryingOverlay(): ReactNode {
   const { revalidate } = useRevalidator();
   const retry = useRef<() => Promise<void>>(revalidate);
   useEffect(() => {
