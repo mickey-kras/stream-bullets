@@ -50,8 +50,6 @@ export const PEOPLE_LOOKBACK_DAYS: Readonly<Record<ActivityPlatform, number>> = 
  * browser saves (docs/stream-reports.md#pdf).
  */
 export const REPORT_FORMATS = ["csv", "pdf"] as const;
-export type ReportFormat = (typeof REPORT_FORMATS)[number];
-
 /**
  * When a stream of the schedule without a session gets a report. The current value: only with activity, that is
  * one poll vote, one featured topic, or one event at least.

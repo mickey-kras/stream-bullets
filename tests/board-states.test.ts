@@ -182,6 +182,25 @@ describe("poll states", (): void => {
       expect(markup).toContain("Voting is closed");
     }
   });
+
+  it("tells viewers of a frozen page that voting is paused, not to sign in", (): void => {
+    // The board passes `signedIn` as "can act", which a frozen page denies to signed-in viewers too.
+    const markup: string = renderToStaticMarkup(
+      createElement(PollCard, {
+        entry: entry({ ...options, endsAt: null }),
+        now: NOW,
+        signedIn: false,
+        owner: false,
+        frozen: true,
+        pending: false,
+        onAction: (): void => undefined,
+        onDiscuss: (): void => undefined,
+        onDelete: (): Promise<void> => Promise.resolve(undefined),
+      }),
+    );
+    expect(markup).toContain("Voting is paused while this page is frozen.");
+    expect(markup).not.toContain("Sign in to vote");
+  });
 });
 
 

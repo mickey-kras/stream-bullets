@@ -38,6 +38,7 @@ button.gold:hover { background:var(--gold-hover); }
 .category svg { width:23px; height:23px; }
 .author { display:flex; align-items:center; gap:10px; font:400 1.25rem Figtree,Onest,sans-serif; color:var(--c-c0c9c2); margin-top:12px; }
 .author strong { color:var(--gold); font-weight:600; }
+.author .byline { min-width:0; overflow-wrap:anywhere; }
 .description { font:400 1.312rem/1.35 Figtree,Onest,sans-serif; letter-spacing:.1px; margin:19px 0 18px; color:var(--c-e7e9e2); white-space:pre-wrap; overflow-wrap:anywhere; }
 .votes { display:flex; gap:19px; }
 .votes button { justify-content:center; min-width:201px; min-height:55px; padding:8px 20px; font:600 1.438rem/1.2 Oswald,sans-serif; gap: 12px; display: inline-flex; align-items: center; line-height: 1; }
@@ -1559,7 +1560,7 @@ output.intent-prompt, output.handle-warn { color: inherit; }
 .polls-page .poll-card, .polls-page .poll-toolbar { max-width: none; }
 .connection-status .conn-off svg { color: var(--error); }
 .mash-teaser { display: flex; align-items: center; gap: 18px; padding: 20px 24px; border-color: var(--gold); color: var(--cream); }
-.mash-teaser > span { display: grid; gap: 4px; flex: 1; }
+.mash-teaser > span { display: grid; gap: 4px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mash-teaser strong { font: 600 24px/1.2 var(--heading); }
 .mash-teaser > svg:first-child { color: var(--gold); }
 .mash-teaser:hover { background: var(--c-1b353b); }

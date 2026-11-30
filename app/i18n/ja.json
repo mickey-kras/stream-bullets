@@ -1101,6 +1101,7 @@
   "poll.endedByHost": "配信者が終了",
   "poll.final": "確定",
   "poll.finalResults": "最終結果",
+  "poll.frozen": "このページが凍結中のため、投票は一時停止しています。",
   "poll.leftHours": "残り {h} 時間 {m} 分",
   "poll.leftMinutes": "残り {m} 分",
   "poll.leftSeconds": "残り {s} 秒",
