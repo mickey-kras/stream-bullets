@@ -55,6 +55,7 @@ vi.mock("../app/server/auth.server", async (original) => ({
 vi.mock("../app/server/access.server", async (original) => ({
   ...(await original<typeof import("../app/server/access.server")>()),
   isAdmin: vi.fn(),
+  hostApproved: vi.fn(),
   listApplications: vi.fn(),
 }));
 vi.mock("../app/server/stepup.server", async (original) => ({
@@ -260,6 +261,7 @@ beforeEach((): void => {
   vi.spyOn(Date, "now").mockReturnValue(now);
   vi.mocked(auth.getViewerSession).mockResolvedValue(null);
   vi.mocked(access.isAdmin).mockResolvedValue(false);
+  vi.mocked(access.hostApproved).mockResolvedValue(false);
   vi.mocked(access.listApplications).mockResolvedValue({ applications: [], nextCursor: null });
   vi.mocked(stepup.getStepUpStatus).mockResolvedValue(ready);
   vi.mocked(stepup.listKeys).mockResolvedValue([]);
@@ -894,6 +896,7 @@ describe("directory, sign-in and root server boundaries", (): void => {
       viewer: null,
       admin: false,
       ownStreamer: null,
+      hostApproved: false,
       locale: "de",
       prefs: { contrast: "high" },
       origin: "https://stream.example.test",
@@ -926,6 +929,11 @@ describe("directory, sign-in and root server boundaries", (): void => {
       },
     });
     expect(result.ownStreamer).not.toHaveProperty("ownerId");
+    // An approved host request shows only while the viewer has no page.
+    vi.mocked(access.hostApproved).mockResolvedValue(true);
+    expect((await rootRoute.loader(args("/streamers"))).hostApproved).toBe(false);
+    vi.mocked(data.getOwnStreamer).mockResolvedValue(null);
+    expect((await rootRoute.loader(args("/streamers"))).hostApproved).toBe(true);
   });
 });
 

@@ -791,6 +791,8 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .owner-notice.suspended { border-left-color: var(--error); }
 .owner-notice svg { flex: none; margin-top: 2px; color: var(--frozen); }
 .owner-notice.suspended svg { color: var(--error); }
+.owner-notice.approved { border-left-color: var(--gold); }
+.owner-notice.approved svg { color: var(--gold); }
 .profile { position: relative; }
 .notice-dot { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border: 2px solid var(--bg); border-radius: 50%; background: var(--error); }
 .sheet-body .person p { margin: 0; }

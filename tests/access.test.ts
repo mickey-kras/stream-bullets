@@ -321,6 +321,71 @@ describe("reviews", (): void => {
   );
 });
 
+describe("the approval email", (): void => {
+  const sent: { from: string; to: string; subject: string; text: string }[] = [];
+  function mailing(): AppEnv {
+    return {
+      ...env,
+      APP_ORIGIN: "https://streambullets.example",
+      NOTIFY_FROM: "notices@streambullets.example",
+      NOTIFY_EMAIL: {
+        send: (message: { from: string; to: string; subject: string; text: string }): Promise<{ messageId: string }> => {
+          sent.push(message);
+          return Promise.resolve({ messageId: "test" });
+        },
+      },
+    };
+  }
+
+  beforeEach((): void => {
+    sent.length = 0;
+  });
+
+  it("emails the applicant in their language once, at the first approval", async (): Promise<void> => {
+    await env.DB.prepare("UPDATE user SET locale='de' WHERE id='applicant'").run();
+    const created = await submit("applicant", { links: [link] });
+    await reviewApplication(mailing(), "admin", { id: created.id, decision: "approved" });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      from: "notices@streambullets.example",
+      to: "applicant@example.test",
+      subject: "Du kannst jetzt eine Community auf StreamBullets gründen",
+    });
+    expect(sent[0].text).toContain("https://streambullets.example/?dialog=host");
+    expect(sent[0].text).toContain("support@streambullets.com");
+    // Approving again sends no second email, and a rejection sends none.
+    await reviewApplication(mailing(), "admin", { id: created.id, decision: "approved" });
+    expect(sent).toHaveLength(1);
+    await reviewApplication(mailing(), "admin", { id: created.id, decision: "rejected" });
+    expect(sent).toHaveLength(1);
+  });
+
+  it("sends nothing for a rejection, a placeholder address, or without the binding", async (): Promise<void> => {
+    const created = await submit("applicant", { links: [link] });
+    await reviewApplication(mailing(), "admin", { id: created.id, decision: "rejected" });
+    await reviewApplication(env, "admin", { id: created.id, decision: "approved" });
+    expect(sent).toEqual([]);
+    await seedUser("tiktok", true, "123@tiktok.invalid");
+    const other = await submit("tiktok", { links: [link] });
+    await reviewApplication(mailing(), "admin", { id: other.id, decision: "approved" });
+    expect(sent).toEqual([]);
+  });
+
+  it("keeps the approval when the email fails, and logs no address", async (): Promise<void> => {
+    const logged = vi.spyOn(console, "error").mockImplementation((): void => undefined);
+    const created = await submit("applicant", { links: [link] });
+    const failing: AppEnv = {
+      ...mailing(),
+      NOTIFY_EMAIL: { send: (): Promise<never> => Promise.reject(new Error("relay down")) },
+    };
+    expect(await reviewApplication(failing, "admin", { id: created.id, decision: "approved" })).toMatchObject({
+      status: "approved",
+    });
+    expect(logged).toHaveBeenCalledWith("applicant_notify_failed", { cause: "Error" });
+    expect(JSON.stringify(logged.mock.calls)).not.toContain("@example.test");
+  });
+});
+
 describe("streamer access", (): void => {
   it("describes access for admins, applicants, and viewers", async (): Promise<void> => {
     expect(await getStreamerAccess(env, "viewer")).toEqual({
