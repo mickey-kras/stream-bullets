@@ -124,6 +124,7 @@ describe("the working defaults", (): void => {
       kicks: "bits",
       super_chat: "paid",
       super_sticker: "paid",
+      tip: "paid",
       topic: "topic",
     });
     expect(Object.keys(KIND_RULES).sort()).toEqual([...ALERT_KINDS].sort());
@@ -246,13 +247,60 @@ describe("the alert of a support event", (): void => {
     }
   });
 
-  it("makes no alert for a direct tip and for reactions: they have no rule", (): void => {
-    expect(ALERT_KINDS).not.toContain("tip");
+  it("makes no alert for reactions: they have no rule", (): void => {
     expect(ALERT_KINDS).not.toContain("reactions");
-    for (const origin of ALERT_ORIGINS) {
-      expect(alertFor(support("tip"), DEFAULT_RULES, origin)).toBeNull();
-      expect(alertFor(support("reactions"), DEFAULT_RULES, origin)).toBeNull();
-    }
+    for (const origin of ALERT_ORIGINS) expect(alertFor(support("reactions"), DEFAULT_RULES, origin)).toBeNull();
+  });
+
+  it("plays a direct tip with its amount and currency under the rule of paid messages", (): void => {
+    const tip: ActivitySupport = support("tip", {
+      deliveryId: "tip:kofi:m1",
+      sender: { id: "tip:kofi:m1", displayName: "Mira" },
+      amount: 4_990_000,
+      currency: "EUR",
+      text: "For the coffee",
+    });
+    const alert: PendingAlert | null = alertFor(tip, DEFAULT_RULES);
+    expect(alert?.view).toEqual({
+      id: "direct:tip:kofi:m1",
+      origin: "live",
+      kind: "tip",
+      platform: "direct",
+      name: "Mira",
+      anonymous: false,
+      amount: 4_990_000,
+      currency: "EUR",
+      text: "For the coffee",
+      banner: true,
+      chat: true,
+    });
+    // A tip is not from a platform: no character of a viewer, so the crowd cheers.
+    expect(alert?.subject).toBeNull();
+    expect(alert?.action).toBe("jump");
+    expect(pendingAlertSchema.safeParse(alert).success).toBe(true);
+    // The rule of paid messages decides: with its three switches off, a tip makes no alert.
+    const off = { min: 1, banner: false, chat: false, character: false };
+    expect(alertFor(tip, rulesWith("paid", off))).toBeNull();
+    // A tip is direct, never from a platform.
+    expect(alertViewSchema.safeParse({ ...alert?.view, startsAt: 1, endsAt: 2 }).success).toBe(true);
+    expect(alertViewSchema.safeParse({ ...alert?.view, platform: "twitch", startsAt: 1, endsAt: 2 }).success).toBe(
+      false,
+    );
+  });
+
+  it("shows no name for an anonymous tip and no text for a tip with a hidden message", (): void => {
+    const anonymous: PendingAlert | null = alertFor(
+      support("tip", { sender: null, anonymous: true, amount: 1_000_000, currency: "USD" }),
+      DEFAULT_RULES,
+    );
+    expect(anonymous?.view).toMatchObject({ name: null, anonymous: true, amount: 1_000_000, currency: "USD" });
+    // The ledger keeps no hidden message, so the event of the tip has no text, and the alert has none.
+    const hidden: PendingAlert | null = alertFor(
+      support("tip", { sender: { id: "tip:bmc:58", displayName: "Mira" }, amount: 1_000_000, currency: "USD" }),
+      DEFAULT_RULES,
+    );
+    expect(hidden?.view.name).toBe("Mira");
+    expect(hidden?.view).not.toHaveProperty("text");
   });
 
   it("gives each play its own ID: the event ID, and the number of a replay", (): void => {
@@ -412,17 +460,21 @@ describe("what a client gets", (): void => {
 describe("an output that shows one platform", (): void => {
   const twitch: AlertView = { ...banner("b1").view, startsAt: 0, endsAt: 1 };
 
-  it("shows the alerts of that platform and each topic credit, and no other alert", (): void => {
+  it("shows the alerts of that platform, each direct tip, and each topic credit, and no other alert", (): void => {
     const youtube: AlertView = { ...twitch, kind: "super_chat", platform: "youtube" };
     const credit: AlertView = { ...twitch, kind: "topic", platform: "direct", amount: null };
+    const tip: AlertView = { ...twitch, kind: "tip", platform: "direct", amount: 1_000_000, currency: "EUR" };
     // An output for all platforms.
     for (const alert of [twitch, youtube, credit]) expect(alertShownOn(alert, null)).toBe(true);
     expect(alertShownOn(twitch, "twitch")).toBe(true);
     expect(alertShownOn(youtube, "twitch")).toBe(false);
     expect(alertShownOn(youtube, "youtube")).toBe(true);
     expect(alertShownOn(twitch, "kick")).toBe(false);
-    // A topic credit is content of StreamBullets.
-    for (const platform of ["twitch", "youtube", "kick"] as const) expect(alertShownOn(credit, platform)).toBe(true);
+    // A topic credit and a direct tip come through StreamBullets, not from a platform.
+    for (const platform of ["twitch", "youtube", "kick"] as const) {
+      expect(alertShownOn(credit, platform)).toBe(true);
+      expect(alertShownOn(tip, platform)).toBe(true);
+    }
   });
 });
 
@@ -541,8 +593,18 @@ describe("the line of alerts", (): void => {
 });
 
 describe("the test alerts", (): void => {
-  it("has the eight tests of the design, and selects the gift first", (): void => {
-    expect(TEST_ALERTS).toEqual(["follow", "subscription", "gift", "bits", "super_chat", "raid", "topic", "anonymous"]);
+  it("has the nine tests of the design, and selects the gift first", (): void => {
+    expect(TEST_ALERTS).toEqual([
+      "follow",
+      "subscription",
+      "gift",
+      "bits",
+      "super_chat",
+      "tip",
+      "raid",
+      "topic",
+      "anonymous",
+    ]);
     expect(DEFAULT_TEST_ALERT).toBe("gift");
   });
 
@@ -561,6 +623,13 @@ describe("the test alerts", (): void => {
     expect(testSupport("raid", 1, 0)).toMatchObject({ kind: "raid", amount: 38 });
     expect(testSupport("super_chat", 1, 0)).toMatchObject({ platform: "youtube", amount: 5_000_000, currency: "USD" });
     expect(testSupport("topic", 1, 0)).toMatchObject({ kind: "topic", platform: "direct", id: "direct:test-1" });
+    expect(testSupport("tip", 1, 0)).toMatchObject({
+      kind: "tip",
+      platform: "direct",
+      amount: 3_000_000,
+      currency: "EUR",
+      anonymous: false,
+    });
     expect(testSupport("follow", 1, 0)).not.toHaveProperty("text");
   });
 

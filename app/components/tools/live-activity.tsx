@@ -40,7 +40,7 @@ import { useToast } from "../ui/toast";
 import { LivePart } from "./live-part";
 
 /** The icon of each kind of row. It is decoration: the title tells what the event is. */
-const ROW_ICONS: Readonly<Record<SupportKind, IconName>> = { ...ALERT_ICONS, tip: "heart", reactions: "heart" };
+const ROW_ICONS: Readonly<Record<SupportKind, IconName>> = { ...ALERT_ICONS, reactions: "heart" };
 
 /** The text of a failed control: the refusal of the alert host, or the general text of the error. */
 export function failedText(error: unknown): string {

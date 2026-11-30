@@ -3,10 +3,12 @@ import { t } from "../../i18n";
 import { healthChanges, type ChannelView, type HealthChange } from "../../lib/channel-health";
 import type { Provider } from "../../types";
 import type { ChatBotSettings } from "../../lib/chat-bot";
+import type { TipServiceView } from "../../lib/tips";
 import { announce } from "../a11y/announcer";
 import { StepHeading } from "../overlay/step-heading";
 import { useToast } from "../ui/toast";
 import { ChannelPanel, PLATFORM_NAMES, channelProblem } from "./channel-panel";
+import { TipPanel } from "./tip-panel";
 
 /**
  * What the owner hears when the health of connected platforms changes: one message for all changes, or null
@@ -42,8 +44,9 @@ export function useChannelNews(channels: readonly ChannelView[]): void {
 }
 
 /**
- * The Channels section of Streamer tools: the heading and the channel cards. The cards always show. The heading is
- * the target of the "Connect channels" links (`#channels-title`), and the panel moves focus to it.
+ * The Channels section of Streamer tools: the heading, the channel cards, and the cards of the tip services. The
+ * cards always show. The heading is the target of the "Connect channels" links (`#channels-title`), and the panel
+ * moves focus to it.
  */
 export function ChannelsStep({
   channels,
@@ -52,6 +55,7 @@ export function ChannelsStep({
   signInProvider,
   result,
   chatBot = null,
+  tips = null,
 }: Readonly<{
   /** The live list: it changes while the page is open (use-live-channels.ts). */
   channels: ChannelView[];
@@ -61,6 +65,8 @@ export function ChannelsStep({
   result: string | null;
   /** The saved chatbot settings (docs/chat-bot.md). Null: no chatbot panel. */
   chatBot?: ChatBotSettings | null;
+  /** The state of each tip service (docs/tip-services.md). Null: no tips part. */
+  tips?: TipServiceView[] | null;
 }>): ReactNode {
   return (
     <section className="ov-step" aria-labelledby="channels-title" data-step="channels">
@@ -73,6 +79,7 @@ export function ChannelsStep({
         result={result}
         chatBot={chatBot}
       />
+      {tips && <TipPanel tips={tips} providers={providers} signInProvider={signInProvider} />}
     </section>
   );
 }
