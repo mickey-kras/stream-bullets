@@ -153,6 +153,8 @@ export const CONNECT_RESULTS = [
   "scope_missing",
   // The channel is connected and reads chat, but the provider did not give the permissions for support events.
   "support_denied",
+  // The channel is connected, but the provider did not give the permission to post that the chatbot needs.
+  "chat_denied",
   "failed",
 ] as const;
 export type ConnectResult = (typeof CONNECT_RESULTS)[number];

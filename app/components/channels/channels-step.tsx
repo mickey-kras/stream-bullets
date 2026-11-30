@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { t } from "../../i18n";
 import { healthChanges, type ChannelView, type HealthChange } from "../../lib/channel-health";
 import type { Provider } from "../../types";
+import type { ChatBotSettings } from "../../lib/chat-bot";
 import { announce } from "../a11y/announcer";
 import { StepHeading } from "../overlay/step-heading";
 import { useToast } from "../ui/toast";
@@ -50,6 +51,7 @@ export function ChannelsStep({
   providers,
   signInProvider,
   result,
+  chatBot = null,
 }: Readonly<{
   /** The live list: it changes while the page is open (use-live-channels.ts). */
   channels: ChannelView[];
@@ -57,6 +59,8 @@ export function ChannelsStep({
   providers: Provider[];
   signInProvider: Provider | null;
   result: string | null;
+  /** The saved chatbot settings (docs/chat-bot.md). Null: no chatbot panel. */
+  chatBot?: ChatBotSettings | null;
 }>): ReactNode {
   return (
     <section className="ov-step" aria-labelledby="channels-title" data-step="channels">
@@ -67,6 +71,7 @@ export function ChannelsStep({
         providers={providers}
         signInProvider={signInProvider}
         result={result}
+        chatBot={chatBot}
       />
     </section>
   );

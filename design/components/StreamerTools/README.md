@@ -81,6 +81,9 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
 - A card without a connection has the platform pill and the **Connect** button on one line.
 - Alerts and goals read the support events from each connected channel. There is no switch.
   Twitch asks for three more permissions at the connection. A Twitch channel from before this change must connect again one time.
+- The **Chatbot** panel is below the cards. It has a switch to post in chat for each connected platform, and a switch and a wait in seconds for each command (`!topic`, `!poll`, `!schedule`).
+  A platform that needs a new permission shows a short line and a **Reconnect** button. A closed `details` element explains the chatbot.
+  The behavior is in `docs/chat-bot.md`.
 
 ## Reports
 

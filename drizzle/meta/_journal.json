@@ -383,8 +383,15 @@
     {
       "idx": 54,
       "version": "6",
-      "when": 1795996174720,
-      "tag": "0054_assistant_oauth",
+      "when": 1795988898873,
+      "tag": "0054_chat_bot_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "6",
+      "when": 1795999075516,
+      "tag": "0055_assistant_oauth",
       "breakpoints": true
     }
   ]

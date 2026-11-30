@@ -222,7 +222,13 @@ beforeAll(async (): Promise<void> => {
     applied.filter((file: string): boolean => file >= "0040" && file < "0044"),
   );
   // Before 0044: one stream with a different title on each platform shows two times.
-  const event = (id: string, startsAt: number, platform: string, imported: number, createdAt: number): D1PreparedStatement =>
+  const event = (
+    id: string,
+    startsAt: number,
+    platform: string,
+    imported: number,
+    createdAt: number,
+  ): D1PreparedStatement =>
     db
       .prepare(
         `INSERT INTO stream_events (id,streamer_id,title,starts_at,duration_min,platform,url,tz,imported,created_at,updated_at)
@@ -266,7 +272,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0054", (): void => {
+  it("covers 0006 to 0055", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -317,6 +323,7 @@ describe("migrations 0006 onwards", (): void => {
       "0052",
       "0053",
       "0054",
+      "0055",
     ]);
   });
 
@@ -341,7 +348,7 @@ describe("migrations 0006 onwards", (): void => {
     ]);
   });
 
-  it("adds the OAuth tables (0054), and a grant and its tokens go with the account", async (): Promise<void> => {
+  it("adds the OAuth tables (0055), and a grant and its tokens go with the account", async (): Promise<void> => {
     const own: TestDatabase = await createTestDatabase();
     const count = async (table: string): Promise<number> =>
       (await own.db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())?.n ?? -1;
@@ -378,6 +385,31 @@ describe("migrations 0006 onwards", (): void => {
     }
   });
 
+  it("adds the chatbot settings (0054) with their check, and their row goes with the page", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase();
+    try {
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','host','host@example.test',1,1,1)",
+        ),
+        own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
+        own.db.prepare("INSERT INTO chat_bot_settings (streamer_id,settings,updated_at) VALUES ('page','{\"v\":1}',1)"),
+      ]);
+      for (const settings of ["[]", "not json", `{"a":"${"x".repeat(4000)}"}`])
+        await expect(
+          own.db
+            .prepare("INSERT OR REPLACE INTO chat_bot_settings (streamer_id,settings,updated_at) VALUES ('page',?,2)")
+            .bind(settings)
+            .run(),
+        ).rejects.toThrow(/CHECK constraint failed/);
+      await own.db.prepare("DELETE FROM streamers WHERE id='page'").run();
+      const left = await own.db.prepare("SELECT count(*) AS n FROM chat_bot_settings").first<{ n: number }>();
+      expect(left?.n).toBe(0);
+    } finally {
+      await own.dispose();
+    }
+  });
+
   it("adds the times of deleted reports (0053) with their check, and their rows go with the page", async (): Promise<void> => {
     const own: TestDatabase = await createTestDatabase();
     try {
@@ -389,7 +421,9 @@ describe("migrations 0006 onwards", (): void => {
         own.db.prepare("INSERT INTO stream_report_deletions (streamer_id,started_at,ended_at) VALUES ('page',10,20)"),
       ]);
       await expect(
-        own.db.prepare("INSERT INTO stream_report_deletions (streamer_id,started_at,ended_at) VALUES ('page',30,20)").run(),
+        own.db
+          .prepare("INSERT INTO stream_report_deletions (streamer_id,started_at,ended_at) VALUES ('page',30,20)")
+          .run(),
       ).rejects.toThrow(/CHECK constraint failed/);
       await own.db.prepare("DELETE FROM streamers WHERE id='page'").run();
       const left = await own.db.prepare("SELECT count(*) AS n FROM stream_report_deletions").first<{ n: number }>();
@@ -472,9 +506,18 @@ describe("migrations 0006 onwards", (): void => {
       await rejects(
         "INSERT INTO stream_session_topics (session_id,entry_id,first_featured_at,times) VALUES ('large','topic',10,0)",
       );
-      await rejects("INSERT INTO stream_session_polls (session_id,entry_id,votes) VALUES ('none','poll',1)", /FOREIGN KEY/);
-      await rejects("INSERT INTO stream_features (streamer_id,entry_id,featured_at) VALUES ('page','none',12)", /FOREIGN KEY/);
-      await rejects("INSERT INTO stream_features (streamer_id,entry_id,featured_at) VALUES ('page','topic',10)", /UNIQUE/);
+      await rejects(
+        "INSERT INTO stream_session_polls (session_id,entry_id,votes) VALUES ('none','poll',1)",
+        /FOREIGN KEY/,
+      );
+      await rejects(
+        "INSERT INTO stream_features (streamer_id,entry_id,featured_at) VALUES ('page','none',12)",
+        /FOREIGN KEY/,
+      );
+      await rejects(
+        "INSERT INTO stream_features (streamer_id,entry_id,featured_at) VALUES ('page','topic',10)",
+        /UNIQUE/,
+      );
       // A deleted stream of the schedule keeps its session. A deleted session takes its polls and topics.
       await run("DELETE FROM stream_events WHERE id='ev'");
       expect(await own.db.prepare("SELECT event_id FROM stream_sessions WHERE id='live'").first()).toEqual({
@@ -542,16 +585,19 @@ describe("migrations 0006 onwards", (): void => {
           )
           .bind(pages),
         own.db
-          .prepare("INSERT INTO streamers (id,owner_id,handle,name) SELECT value, value, 'page_'||value, 'Host' FROM json_each(?)")
+          .prepare(
+            "INSERT INTO streamers (id,owner_id,handle,name) SELECT value, value, 'page_'||value, 'Host' FROM json_each(?)",
+          )
           .bind(pages),
-        ...rows.map(([page, platform, scopes, on]: [string, string, string, number]): D1PreparedStatement =>
-          own.db
-            .prepare(
-              `INSERT INTO channel_connections
+        ...rows.map(
+          ([page, platform, scopes, on]: [string, string, string, number]): D1PreparedStatement =>
+            own.db
+              .prepare(
+                `INSERT INTO channel_connections
                 (id,streamer_id,platform,external_id,display_name,scopes,status,created_at,updated_at,support_events)
                 VALUES (?1,?2,?3,?1,'Host',?4,'active',1,7,?5)`,
-            )
-            .bind(`${page}-${platform}`, page, platform, scopes, on),
+              )
+              .bind(`${page}-${platform}`, page, platform, scopes, on),
         ),
         own.db.prepare(
           `INSERT INTO channel_tokens (connection_id,key_id,access_token,updated_at)
@@ -580,9 +626,13 @@ describe("migrations 0006 onwards", (): void => {
       // Nothing else of a row changes: the old Twitch channel keeps its chat, and the status clock stands.
       expect(after.results.every((row): boolean => row.status === "active" && row.updated_at === 7)).toBe(true);
       expect(after.results.map((row): string => row.scopes).sort()).toEqual(rows.map((row): string => row[2]).sort());
-      const tokens = await own.db.prepare("SELECT connection_id, access_token FROM channel_tokens ORDER BY connection_id").all();
+      const tokens = await own.db
+        .prepare("SELECT connection_id, access_token FROM channel_tokens ORDER BY connection_id")
+        .all();
       expect(tokens.results).toEqual(
-        after.results.map((row): Record<string, string> => ({ connection_id: row.id, access_token: `sealed-${row.id}` })),
+        after.results.map(
+          (row): Record<string, string> => ({ connection_id: row.id, access_token: `sealed-${row.id}` }),
+        ),
       );
     } finally {
       await own.dispose();
@@ -598,7 +648,12 @@ describe("migrations 0006 onwards", (): void => {
         own.db,
         files.filter((file: string): boolean => file < "0049"),
       );
-      const connection = (id: string, external: string, columns: string = "", values: string = ""): D1PreparedStatement =>
+      const connection = (
+        id: string,
+        external: string,
+        columns: string = "",
+        values: string = "",
+      ): D1PreparedStatement =>
         own.db
           .prepare(
             `INSERT INTO channel_connections (id,streamer_id,platform,external_id,display_name,scopes,created_at,updated_at${columns})
@@ -606,10 +661,14 @@ describe("migrations 0006 onwards", (): void => {
           )
           .bind(id, id, external);
       await own.db.batch([
-        own.db.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)"),
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)",
+        ),
         own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
         connection("twitch", "111"),
-        own.db.prepare("INSERT INTO channel_tokens (connection_id,key_id,access_token,updated_at) VALUES ('twitch','k1','sealed',1)"),
+        own.db.prepare(
+          "INSERT INTO channel_tokens (connection_id,key_id,access_token,updated_at) VALUES ('twitch','k1','sealed',1)",
+        ),
       ]);
       await applyMigrations(
         own.db,
@@ -623,22 +682,33 @@ describe("migrations 0006 onwards", (): void => {
         results: [{ connection_id: "twitch", access_token: "sealed" }],
       });
       const column = await own.db
-        .prepare("SELECT name, \"notnull\", dflt_value FROM pragma_table_info('channel_connections') WHERE name='support_events'")
+        .prepare(
+          "SELECT name, \"notnull\", dflt_value FROM pragma_table_info('channel_connections') WHERE name='support_events'",
+        )
         .all();
       expect(column.results).toEqual([{ name: "support_events", notnull: 1, dflt_value: "false" }]);
       // A row from a Worker from before the migration has no value: the switch is off.
       await connection("youtube", "UC1").run();
       await connection("kick", "333", ",support_events", ",1").run();
-      expect((await own.db.prepare("SELECT id, support_events FROM channel_connections ORDER BY id").all()).results).toEqual([
+      expect(
+        (await own.db.prepare("SELECT id, support_events FROM channel_connections ORDER BY id").all()).results,
+      ).toEqual([
         { id: "kick", support_events: 1 },
         { id: "twitch", support_events: 0 },
         { id: "youtube", support_events: 0 },
       ]);
-      await expect(own.db.prepare("UPDATE channel_connections SET support_events=2 WHERE id='kick'").run()).rejects.toThrow(/CHECK/);
+      await expect(
+        own.db.prepare("UPDATE channel_connections SET support_events=2 WHERE id='kick'").run(),
+      ).rejects.toThrow(/CHECK/);
       // The unique indexes of the table are still there.
-      const indexes = await own.db.prepare("SELECT name FROM pragma_index_list('channel_connections') WHERE \"unique\"=1 ORDER BY name").all();
+      const indexes = await own.db
+        .prepare("SELECT name FROM pragma_index_list('channel_connections') WHERE \"unique\"=1 ORDER BY name")
+        .all();
       expect(indexes.results.map((row) => row.name)).toEqual(
-        expect.arrayContaining(["channel_connections_platform_external_idx", "channel_connections_streamer_platform_idx"]),
+        expect.arrayContaining([
+          "channel_connections_platform_external_idx",
+          "channel_connections_streamer_platform_idx",
+        ]),
       );
     } finally {
       await own.dispose();
@@ -675,12 +745,18 @@ describe("migrations 0006 onwards", (): void => {
             .bind(id, `host-${index}`, `page_${index}`, id),
           ...(layers === null
             ? []
-            : [own.db.prepare("INSERT INTO overlay_state (streamer_id,updated_at,layers) VALUES (?,1,?)").bind(id, layers)]),
+            : [
+                own.db
+                  .prepare("INSERT INTO overlay_state (streamer_id,updated_at,layers) VALUES (?,1,?)")
+                  .bind(id, layers),
+              ]),
           ...(id === "tall-no-key"
             ? []
             : [
                 own.db
-                  .prepare("INSERT INTO overlay_keys (streamer_id,key_hash,key_sealed,key_id,created_at) VALUES (?,?,?,?,?)")
+                  .prepare(
+                    "INSERT INTO overlay_keys (streamer_id,key_hash,key_sealed,key_id,created_at) VALUES (?,?,?,?,?)",
+                  )
                   .bind(id, hash(String(index)), `sealed-${id}`, "a", 100 + index),
               ]),
         ]),
@@ -733,15 +809,10 @@ describe("migrations 0006 onwards", (): void => {
   it("joins a stream that each platform holds with a different title into the older entry (0044)", async (): Promise<void> => {
     const rows = async (sql: string): Promise<unknown[]> => (await db.prepare(sql).all()).results;
     expect(
-      await rows("SELECT id FROM stream_events WHERE id IN ('tw1','yt1','yt2','tw2','own','yt3','chA','chB','chC') ORDER BY id"),
-    ).toEqual([
-      { id: "chA" },
-      { id: "chC" },
-      { id: "own" },
-      { id: "tw1" },
-      { id: "tw2" },
-      { id: "yt2" },
-    ]);
+      await rows(
+        "SELECT id FROM stream_events WHERE id IN ('tw1','yt1','yt2','tw2','own','yt3','chA','chB','chC') ORDER BY id",
+      ),
+    ).toEqual([{ id: "chA" }, { id: "chC" }, { id: "own" }, { id: "tw1" }, { id: "tw2" }, { id: "yt2" }]);
     expect(
       await rows(
         "SELECT external_id, event_id FROM stream_event_sources WHERE external_id LIKE 'seg%' OR external_id LIKE 'vid%' ORDER BY external_id",
@@ -759,9 +830,9 @@ describe("migrations 0006 onwards", (): void => {
     ]);
     expect(await rows("SELECT name FROM sqlite_master WHERE name='merge_0044'")).toEqual([]);
 
-    expect(await rows("SELECT event_id FROM stream_event_topics WHERE entry_id='topic' AND event_id IN ('tw1','yt1')")).toEqual([
-      { event_id: "tw1" },
-    ]);
+    expect(
+      await rows("SELECT event_id FROM stream_event_topics WHERE entry_id='topic' AND event_id IN ('tw1','yt1')"),
+    ).toEqual([{ event_id: "tw1" }]);
   });
 
   it("moves the answered mark of a joined entry to the entry that stays (0044)", async (): Promise<void> => {
@@ -782,7 +853,9 @@ describe("migrations 0006 onwards", (): void => {
           .bind(id, id, startsAt, platform, createdAt);
       const hour = 3_600_000;
       await own.db.batch([
-        own.db.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)"),
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)",
+        ),
         own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
         own.db.prepare(
           "INSERT INTO entries (id,streamer_id,author_id,kind,title,body,category,options,created_at) VALUES ('topic','page','host','topic','T','','','[]',1)",
@@ -805,8 +878,11 @@ describe("migrations 0006 onwards", (): void => {
         files.filter((file: string): boolean => file === "0044_schedule_merge_platforms.sql"),
       );
       expect(
-        (await own.db.prepare("SELECT comment_id, event_id, offset_s, title FROM comment_answers ORDER BY comment_id").all())
-          .results,
+        (
+          await own.db
+            .prepare("SELECT comment_id, event_id, offset_s, title FROM comment_answers ORDER BY comment_id")
+            .all()
+        ).results,
       ).toEqual([
         { comment_id: "joined", event_id: "tw", offset_s: 30, title: "Tube title" },
         { comment_id: "kept", event_id: "other", offset_s: 45, title: "Other title" },
@@ -823,7 +899,9 @@ describe("migrations 0006 onwards", (): void => {
   });
 
   it("adds the category and the picture of a stream source (0045), empty for old rows", async (): Promise<void> => {
-    expect(await db.prepare("SELECT category, image_url FROM stream_event_sources WHERE external_id='seg1'").first()).toEqual({
+    expect(
+      await db.prepare("SELECT category, image_url FROM stream_event_sources WHERE external_id='seg1'").first(),
+    ).toEqual({
       category: null,
       image_url: null,
     });
@@ -895,7 +973,9 @@ describe("migrations 0006 onwards", (): void => {
       db.prepare("INSERT INTO answer_settings (streamer_id,lead_s) VALUES ('page',3601)").run(),
     ).rejects.toThrow(/CHECK constraint failed/);
     await db.prepare("DELETE FROM entry_comments WHERE id='c10'").run();
-    expect(await db.prepare("SELECT count(*) AS n FROM comment_answers WHERE comment_id='c10'").first()).toEqual({ n: 0 });
+    expect(await db.prepare("SELECT count(*) AS n FROM comment_answers WHERE comment_id='c10'").first()).toEqual({
+      n: 0,
+    });
   });
 
   it("deletes each stored translation (0036 and 0038), so the job makes them again", (): void => {
@@ -918,8 +998,9 @@ describe("migrations 0006 onwards", (): void => {
     const now: OverlayTable = await overlayTable();
     const added = (column: Record<string, unknown>): boolean => column.name === "layouts";
     expect(now.columns.filter(added)).toMatchObject([{ name: "layouts", notnull: 1, dflt_value: "'{}'", pk: 0 }]);
-    const rows: Record<string, unknown>[] = now.rows.map((row: Record<string, unknown>): Record<string, unknown> =>
-      Object.fromEntries(Object.entries(row).filter(([name]: [string, unknown]): boolean => name !== "layouts")),
+    const rows: Record<string, unknown>[] = now.rows.map(
+      (row: Record<string, unknown>): Record<string, unknown> =>
+        Object.fromEntries(Object.entries(row).filter(([name]: [string, unknown]): boolean => name !== "layouts")),
     );
     expect({ ...now, rows, columns: now.columns.filter((column) => !added(column)) }).toEqual(overlayBefore);
     expect(await db.prepare("SELECT name FROM sqlite_master WHERE name='overlay_state_rows'").first()).toBeNull();

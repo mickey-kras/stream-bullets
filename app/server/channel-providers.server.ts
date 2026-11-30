@@ -108,10 +108,10 @@ export function configuredPlatform(env: AppEnv, platform: ActivityPlatform): boo
 export function authorizationUrl(
   env: AppEnv,
   platform: ActivityPlatform,
-  input: { state: string; redirectUri: string; codeChallenge: string },
+  input: { state: string; redirectUri: string; codeChallenge: string; extraScopes?: readonly string[] },
 ): string {
   const provider = PROVIDERS[platform];
-  const scopes: readonly string[] = [...provider.scopes, ...SUPPORT_SCOPES[platform]];
+  const scopes: readonly string[] = [...provider.scopes, ...SUPPORT_SCOPES[platform], ...(input.extraScopes ?? [])];
   const url = new URL(provider.authorizeUrl);
   url.search = new URLSearchParams({
     client_id: providerClient(env, platform).id,

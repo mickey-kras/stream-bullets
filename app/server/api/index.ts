@@ -3,6 +3,7 @@ import { assistantRoutes } from "./assistants";
 import { adminRoutes } from "./admin";
 import { aiRoutes } from "./ai";
 import { channelRoutes } from "./channels";
+import { chatBotRoutes } from "./chat-bot";
 import { communityRoutes } from "./community";
 import { conversionRoutes } from "./conversions";
 import { cookieRoutes } from "./cookies";
@@ -33,6 +34,7 @@ export const apiRoutes: readonly ApiRoute[] = [
   ...liveRoutes,
   ...dockRoutes,
   ...channelRoutes,
+  ...chatBotRoutes,
   ...adminRoutes,
   ...aiRoutes,
   ...cookieRoutes,
