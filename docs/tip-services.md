@@ -108,10 +108,15 @@ Before we add Throne, a real delivery must answer these questions:
 - The creator can make a new URL. The old URL then stops at once.
 - The Worker encrypts the secret of the service with `CHANNEL_TOKEN_KEYS`, as it does for channel tokens. See [channel connections](channel-connections.md).
 - The ledger has a unique key: page, service, external ID, and kind (`tip` or `refund`).
-- The Worker writes the ledger entry first. It sends the recognition event to the `ChannelIngest` object of the page only when the write added a row. Thus a duplicate delivery gets 200, and no second alert shows.
+- The Worker writes the ledger entry first, with `delivered_at` empty. Then it sends the recognition event to the `ChannelIngest` object of the page, and it sets `delivered_at` after the object accepts the event.
+- The ID of the recognition event comes from the ledger key. The object removes a support event that has an ID that it saw in the last 15 minutes (`SEEN_TTL_MS`). Thus a second send of the same event in that time shows no second alert.
+- A delivery of an entry that the ledger has gets 200. If `delivered_at` of that entry is empty and the entry is less than 15 minutes old, the Worker sends the event again first. Thus a retry of the service repairs a send that failed after the write.
+- A scheduled task runs each minute. It sends the events of entries that stay without `delivered_at` for one minute. Thus a send that failed also gets a repair when the service sends no retry.
+- No send happens after an entry is 15 minutes old. The object then no longer knows the ID, so a late send can show a second alert. Such an entry has no alert, but it stays in the ledger and in the reports.
 - A replay of an alert uses the stored event. It writes nothing to the ledger.
 - The amount is an integer in minor units, with its ISO 4217 currency code. The Worker does not use floating-point numbers for money.
 - The test of the implementation must send the same notification two times. Then it must replay the alert. It must find one ledger entry and one recognition event.
+- A second test must make the send to the object fail after the ledger write. A retry of the same notification must then send the event one time, and set `delivered_at`.
 
 ## Security
 
