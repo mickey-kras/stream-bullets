@@ -5,6 +5,7 @@ import { deleteComment, listComments, mutateComment } from "../app/server/commen
 import {
   ACCOUNT_DAILY_STARTS,
   attachTranslations,
+  startsToday,
   pruneTranslationAttempts,
   TRANSLATION_ATTEMPT_RETENTION_MS,
   TRANSLATION_DAILY_LIMIT,
@@ -66,6 +67,7 @@ beforeEach(async (): Promise<void> => {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM user"),
     env.DB.prepare("DELETE FROM translation_attempts"),
+    env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'translation%'"),
     ...["host", "fan", "bob"].map(
       (id: string): D1PreparedStatement =>
         env.DB.prepare("INSERT INTO user (id,name,email,created_at,updated_at) VALUES (?,?,?,1,1)").bind(
@@ -178,7 +180,7 @@ describe("comment translation", (): void => {
       const row = await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key='translation-day:fan'").first();
       expect(row).toEqual({ count: 1 });
     } finally {
-      await env.DB.prepare("DELETE FROM app_rate_limits WHERE key='translation-day:fan'").run();
+      await env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'translation%'").run();
     }
   });
 
@@ -211,6 +213,9 @@ describe("comment translation", (): void => {
     expect(await first).not.toBeNull();
     expect(await translateComment(env, id, "host", "de", NOW + 2)).not.toBeNull();
     expect(run).toHaveBeenCalledTimes(1);
+    // Only the reserved start counts: the request that got 409, and the stored result, cost the host nothing.
+    expect(await startsToday(env, "translation-day:host", NOW)).toBe(0);
+    expect(await startsToday(env, "translation-day:fan", NOW)).toBe(1);
   });
 
   it("lets a later request try again after the model failed", async (): Promise<void> => {

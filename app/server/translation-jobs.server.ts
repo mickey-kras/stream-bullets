@@ -4,7 +4,7 @@ import type { AppEnv } from "../env";
 import type { Locale } from "../i18n";
 import { translateEntry } from "./entry-translation.server";
 import { translatePendingPages } from "./page-translation.server";
-import { translateComment } from "./translation.server";
+import { DAY_STARTS_KEY, startsToday, translateComment } from "./translation.server";
 
 // The cron trigger of the translation run. See wrangler.jsonc.
 export const TRANSLATION_CRON = "*/10 * * * *";
@@ -24,7 +24,6 @@ export const FILL_FROM_HOUR = 20;
 /** The starts of one fill run, inside the 1000 database statements of one run of the Worker. */
 export const FILL_RUN_STARTS = 100;
 
-const DAY = 86_400_000;
 type Kind = "comment" | "entry";
 
 const MISSING: Readonly<Record<Kind, string>> = {
@@ -53,17 +52,21 @@ interface Run {
   failed: number;
 }
 
-/** Translates up to `limit` comments and then entries without a result for `locale`. One item starts at most one model. */
+/**
+ * Translates comments, entries and page texts without a result for `locale`, newest first. One item starts at most
+ * one model. With `each`, each kind takes up to `limit` items; without it, all kinds together take `limit` at most.
+ */
 async function runLocale(env: AppEnv, locale: Locale, limit: number, now: number, each: boolean): Promise<Run> {
   const comments: string[] = await missing(env, "comment", locale, limit);
   const entries: string[] = await missing(env, "entry", locale, each ? limit : limit - comments.length);
+  const left: number = each ? limit : limit - comments.length - entries.length;
   const work: Promise<unknown>[] = [
     ...comments.map((id: string): Promise<unknown> => translate(env, "comment", id, locale, now)),
     ...entries.map((id: string): Promise<unknown> => translate(env, "entry", id, locale, now)),
   ];
   const results = await Promise.allSettled(work);
   const failed: number = results.filter((result): boolean => result.status === "rejected").length;
-  const pages = await translatePendingPages(env, now, [locale]);
+  const pages = left > 0 ? await translatePendingPages(env, now, [locale], left) : { starts: 0, failed: 0 };
   return { starts: work.length + pages.starts, failed: failed + pages.failed };
 }
 
@@ -85,12 +88,8 @@ export async function localesByReaders(env: AppEnv): Promise<Locale[]> {
 /** The starts that this run of the end-of-day fill may use. Zero before FILL_FROM_HOUR. */
 export async function fillBudget(env: AppEnv, now: number): Promise<number> {
   if (new Date(now).getUTCHours() < FILL_FROM_HOUR) return 0;
-  const used = await env.DB.prepare(
-    "SELECT COALESCE(SUM(starts), 0) AS count FROM translation_attempts WHERE created_at >= ?",
-  )
-    .bind(now - (now % DAY))
-    .first<{ count: number }>();
-  return Math.max(0, Math.min(FILL_RUN_STARTS, DAILY_FILL_STARTS - (used?.count ?? 0)));
+  const used: number = await startsToday(env, DAY_STARTS_KEY, now);
+  return Math.max(0, Math.min(FILL_RUN_STARTS, DAILY_FILL_STARTS - used));
 }
 
 /**

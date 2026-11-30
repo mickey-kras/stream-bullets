@@ -68,6 +68,7 @@ beforeEach(async (): Promise<void> => {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM user"),
     env.DB.prepare("DELETE FROM translation_attempts"),
+    env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'translation%'"),
     ...["host", "fan"].map(
       (id: string): D1PreparedStatement =>
         env.DB.prepare("INSERT INTO user (id,name,email,created_at,updated_at) VALUES (?,?,?,1,1)").bind(
@@ -173,10 +174,8 @@ describe("the end-of-day fill", (): void => {
   }
 
   async function startsToday(n: number): Promise<void> {
-    await env.DB.prepare(
-      "INSERT INTO translation_attempts (comment_id, locale, source_hash, created_at, starts) VALUES ('other','de','h',?,?)",
-    )
-      .bind(dayStart + 1, n)
+    await env.DB.prepare("INSERT INTO app_rate_limits (key, count, window_start) VALUES ('translation-starts', ?, ?)")
+      .bind(n, dayStart)
       .run();
   }
 
@@ -212,6 +211,33 @@ describe("the end-of-day fill", (): void => {
     expect(await locales("comment_translations")).toEqual(["de", "en", "fr"]);
     expect(await locales("entry_translations")).toEqual(["en", "fr"]);
     expect(await fillBudget(env, evening + 1)).toBe(0);
+  });
+
+  it("counts only the starts of today: a retry of a start from yesterday does not shrink the fill", async (): Promise<void> => {
+    await env.DB.prepare(
+      "INSERT INTO translation_attempts (comment_id, locale, source_hash, created_at, starts) VALUES ('other','de','h',?,?)",
+    )
+      .bind(dayStart + 1, 650)
+      .run();
+    expect(await fillBudget(env, evening)).toBe(FILL_RUN_STARTS);
+  });
+
+  it("keeps the page texts inside the budget that the items left", async (): Promise<void> => {
+    await readers("fr", 1);
+    await env.DB.prepare("UPDATE streamers SET about='Wir spielen jeden Abend.' WHERE id='page'").run();
+    await env.DB.prepare(
+      "INSERT INTO community_cards (id,streamer_id,position,title,body,button_label,button_target) VALUES ('card','page',0,'Regeln','Seid nett.','Mehr','tab:about')",
+    ).run();
+    await addComment("Hallo Welt");
+    // English for the comment, the entry and one page text leaves 1 start: it goes to the newest item in French.
+    await startsToday(DAILY_FILL_STARTS - 4);
+    await translatePending(env, evening);
+    const french = await env.DB.prepare(
+      `SELECT (SELECT COUNT(*) FROM comment_translations WHERE locale='fr')
+        + (SELECT COUNT(*) FROM entry_translations WHERE locale='fr')
+        + (SELECT COUNT(*) FROM page_translations WHERE locale='fr') AS n`,
+    ).first<{ n: number }>();
+    expect(french?.n).toBe(1);
   });
 
   it("caps one run at FILL_RUN_STARTS", async (): Promise<void> => {

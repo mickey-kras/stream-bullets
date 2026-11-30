@@ -144,6 +144,7 @@ export async function translatePendingPages(
   env: AppEnv,
   now: number,
   locales: readonly Locale[] = LOCALES,
+  maxStarts: number = Infinity,
 ): Promise<{ starts: number; failed: number }> {
   const { results } = await env.DB.prepare(
     `SELECT id FROM (SELECT s.id FROM streamers s
@@ -161,7 +162,10 @@ export async function translatePendingPages(
     .all<{ id: string }>();
   const total = { starts: 0, failed: 0 };
   for (const page of results) {
-    const result = await translatePage(env, page.id, now, PAGE_TEXT_BATCH, locales);
+    // One text starts the model at most one time for each locale.
+    const texts: number = Math.min(PAGE_TEXT_BATCH, Math.floor((maxStarts - total.starts) / locales.length));
+    if (texts <= 0) break;
+    const result = await translatePage(env, page.id, now, texts, locales);
     total.starts += result.starts;
     total.failed += result.failed;
   }
