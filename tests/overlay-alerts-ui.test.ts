@@ -94,9 +94,13 @@ describe("the banner of an alert", (): void => {
 
   it("has a line and an icon for each kind of alert", (): void => {
     const lines: string[] = ALERT_KINDS.map((kind: AlertKind): string => {
-      const direct: boolean = kind === "topic";
+      const direct: boolean = kind === "topic" || kind === "tip";
       const html: string = banner(
-        face({ kind, platform: direct ? "direct" : "youtube", amount: direct || kind === "follow" ? null : 3 }),
+        face({
+          kind,
+          platform: direct ? "direct" : "youtube",
+          amount: kind === "topic" || kind === "follow" ? null : 3,
+        }),
       );
       expect(html).toContain(`icon-${ALERT_ICONS[kind]}`);
       return /<h1[^>]*>(.*)<\/h1>/.exec(html)?.[1] ?? "";
@@ -116,6 +120,20 @@ describe("the banner of an alert", (): void => {
     );
     expect(paid).toContain("LanternFox Super Chat: $5.00");
     expect(paid).toContain("YouTube · Thank you");
+    // A direct tip shows its money as a Super Chat does, in the currency of the service, and names no platform.
+    const tip: string = banner(face({ kind: "tip", platform: "direct", amount: 4_990_000, currency: "EUR" }));
+    expect(textOf(tip)).toContain("LanternFox tip: €4.99");
+    expect(tip).toContain('<p class="ov-meta" data-alert-meta="true">Thank you</p>');
+    expect(tip).toContain("icon-heart");
+    // A supporter who asked for privacy: the word for Anonymous, no name.
+    const hidden: string = banner(
+      face({ kind: "tip", platform: "direct", anonymous: true, name: null, amount: 4_990_000, currency: "EUR" }),
+    );
+    expect(hidden).toContain("<bdi>Anonymous</bdi> tip:");
+    expect(hidden).not.toContain("LanternFox");
+    expect(textOf(banner(face({ kind: "tip", platform: "direct", amount: 2_500_000, currency: "JPY" })))).toContain(
+      "tip: ¥3",
+    );
   });
 
   it("names no platform for a topic credit: it is not from a platform", (): void => {
@@ -128,7 +146,7 @@ describe("the banner of an alert", (): void => {
 
   it("never shows the text of the supporter", (): void => {
     for (const kind of ALERT_KINDS) {
-      const direct: boolean = kind === "topic";
+      const direct: boolean = kind === "topic" || kind === "tip";
       const html: string = banner(face({ kind, platform: direct ? "direct" : "twitch" }), { showMs: 6000 });
       expect(html).not.toContain(SUPPORTER_TEXT);
     }

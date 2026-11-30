@@ -25,6 +25,7 @@ export const ALERT_ICONS: Readonly<Record<AlertKind, IconName>> = {
   kicks: "zap",
   super_chat: "megaphone",
   super_sticker: "megaphone",
+  tip: "heart",
   topic: "topics",
 };
 
@@ -36,7 +37,7 @@ export function alertWho(alert: Pick<AlertFace, "name" | "anonymous">): string {
   return alert.anonymous || !alert.name ? t("overlay.alerts.anonymous") : alert.name;
 }
 
-/** The line below the title: the platform and the thanks. A topic credit is not from a platform. */
+/** The line below the title: the platform and the thanks. A direct tip and a topic credit are not from a platform. */
 function alertMeta(alert: Pick<AlertFace, "platform">): string {
   const thanks: string = t("overlay.alerts.thanks");
   return alert.platform === "direct" ? thanks : `${PLATFORM_NAMES[alert.platform]} · ${thanks}`;

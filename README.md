@@ -51,12 +51,13 @@ See [Authentication setup](docs/auth-setup.md) for production sign-in and admini
 - See [interactive characters](docs/characters.md) for the character playground, its commands, and its controls.
 - See [stream reports](docs/stream-reports.md) for the rules of a stream session, the report metrics, and the CSV format.
 - See [chatbot](docs/chat-bot.md) for the opt-in chatbot of the **Channels** section: `!topic`, `!poll`, `!schedule`, custom commands, and timers.
-- See [tip services](docs/tip-services.md) for the decision on direct tips: the supported services, their checks, and the ledger rules.
+- See [tip services](docs/tip-services.md) for direct tips: the supported services, their checks, the ledger rules, and the owner setup.
 - **Schedule** supports one-off and weekly streams, platform links, linked topics, edits, cancellation, deletion, and replay links.
 - Viewers see upcoming and past streams in local time. Desktop adds day, week, and month views.
 - `/@handle/schedule.ics` provides a subscribable calendar feed.
 - Owners can save up to 8 cards on **Community** and 4 support links in **Edit your page**.
-- Support links open external providers. StreamBullets processes no payments.
+- Support links open external providers. StreamBullets processes no payments and holds no money.
+- Owners can connect Ko-fi or Buy Me a Coffee in **Channels** for direct tips. The tip service takes each payment. StreamBullets shows the tip.
 - Migration `0020` seeds the official `@streambullets` Ideas board. Its system principal has no email, credentials, or sessions.
 - Administrators manage ideas. Signed-in users submit improvements and bugs. Everyone can vote. **Suggest an improvement** opens the board.
 - The board uses no personal profile slot and survives administrator deletion.

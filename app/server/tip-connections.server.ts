@@ -1,6 +1,8 @@
+import { TIP_SERVICES } from "../../db/enums";
 import type { AppEnv } from "../env";
-import type { TipService } from "../lib/tips";
-import { openSecret, sealSecret, type SealedSecret } from "./channel-tokens.server";
+import { TIP_SECRET, type TipConnectionView, type TipService, type TipServiceView } from "../lib/tips";
+import { auditStatement } from "./audit.server";
+import { openSecret, sealSecret, tokenKeysConfigured, type SealedSecret } from "./channel-tokens.server";
 import { HttpError } from "./http.server";
 import { constantTimeEqual, hashOverlayKey, newOverlayKey } from "./overlay-key.server";
 
@@ -10,13 +12,12 @@ import { constantTimeEqual, hashOverlayKey, newOverlayKey } from "./overlay-key.
  * the key: the owner sees the key one time, when it is made. The secret of the service is encrypted with
  * CHANNEL_TOKEN_KEYS and bound to its page and service, so a copy in another row does not open.
  *
- * The owner API (a later change) wires these functions. They do not check the owner.
+ * The owner API (app/server/api/tips.ts) wires these functions. They do not check the owner. Each change writes an
+ * audit row with the service and the actor, never the key, its hash, or the secret.
  */
 
 /** A key of a webhook URL: 32 bytes in base64url without padding. */
 export const TIP_KEY: RegExp = /^[\w-]{43}$/;
-/** A Ko-fi verification token or a Buy Me a Coffee signing secret: printable ASCII without spaces. */
-const TIP_SECRET: RegExp = /^[\x21-\x7e]{8,256}$/;
 
 /** The connection that a webhook URL names. `secret` is null until the owner saves the secret of the service. */
 export interface TipConnection {
@@ -36,6 +37,59 @@ function secretContext(streamerId: string, service: TipService): string {
   return `tip-secret|${streamerId}|${service}`;
 }
 
+/** The audit row of a change, in the batch of the change: it goes in only when the change changed a row. */
+function auditTip(
+  env: AppEnv,
+  streamerId: string,
+  service: TipService,
+  action: string,
+  actorId: string | null,
+  now: number,
+): D1PreparedStatement {
+  return auditStatement(
+    env,
+    {
+      targetKind: "streamer",
+      targetId: streamerId,
+      streamerId,
+      action,
+      actorId,
+      metadata: { service },
+      createdAt: now,
+    },
+    { afterChange: true },
+  );
+}
+
+interface StateRow {
+  service: TipService;
+  has_secret: number;
+  created_at: number;
+  updated_at: number;
+}
+
+/**
+ * The state of each tip service for the page: connected or not, secret saved or not, and the times. It never has
+ * the key, its hash, or the secret. `available` is false while the deployment has no valid encryption keys: then no
+ * secret can be saved.
+ */
+export async function listTipConnections(env: AppEnv, streamerId: string): Promise<TipServiceView[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT service, secret_sealed IS NOT NULL AS has_secret, created_at, updated_at
+      FROM tip_connections WHERE streamer_id=?`,
+  )
+    .bind(streamerId)
+    .all<StateRow>();
+  const available: boolean = tokenKeysConfigured(env);
+  return TIP_SERVICES.map((service: TipService): TipServiceView => {
+    const row: StateRow | undefined = results.find((item: StateRow): boolean => item.service === service);
+    const connection: TipConnectionView | null = row
+      ? { secretSaved: row.has_secret === 1, connectedAt: row.created_at, updatedAt: row.updated_at }
+      : null;
+    return { service, available, connection };
+  });
+}
+
 /**
  * Connects a page to a tip service and gives the key of its webhook URL. Only this answer has the key. A page that
  * already has the service gets a 409: the owner makes a new URL with `rotateTipKey`.
@@ -45,14 +99,16 @@ export async function createTipConnection(
   streamerId: string,
   service: TipService,
   now: number = Date.now(),
+  actorId: string | null = null,
 ): Promise<string> {
   const key: string = newOverlayKey();
-  const result = await env.DB.prepare(
-    `INSERT INTO tip_connections (streamer_id, service, key_hash, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)
-      ON CONFLICT (streamer_id, service) DO NOTHING`,
-  )
-    .bind(streamerId, service, await hashOverlayKey(key), now)
-    .run();
+  const [result] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO tip_connections (streamer_id, service, key_hash, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)
+        ON CONFLICT (streamer_id, service) DO NOTHING`,
+    ).bind(streamerId, service, await hashOverlayKey(key), now),
+    auditTip(env, streamerId, service, "tip_connected", actorId, now),
+  ]);
   if (result.meta.changes === 0) throw new HttpError(409, "This tip service is already connected.", "tip_connected");
   return key;
 }
@@ -63,13 +119,18 @@ export async function rotateTipKey(
   streamerId: string,
   service: TipService,
   now: number = Date.now(),
+  actorId: string | null = null,
 ): Promise<string> {
   const key: string = newOverlayKey();
-  const result = await env.DB.prepare(
-    "UPDATE tip_connections SET key_hash=?1, updated_at=?2 WHERE streamer_id=?3 AND service=?4",
-  )
-    .bind(await hashOverlayKey(key), now, streamerId, service)
-    .run();
+  const [result] = await env.DB.batch([
+    env.DB.prepare("UPDATE tip_connections SET key_hash=?1, updated_at=?2 WHERE streamer_id=?3 AND service=?4").bind(
+      await hashOverlayKey(key),
+      now,
+      streamerId,
+      service,
+    ),
+    auditTip(env, streamerId, service, "tip_url_rotated", actorId, now),
+  ]);
   if (result.meta.changes === 0) throw new HttpError(404, "Connect this tip service first.", "tip_not_connected");
   return key;
 }
@@ -84,17 +145,37 @@ export async function saveTipSecret(
   service: TipService,
   secret: string,
   now: number = Date.now(),
+  actorId: string | null = null,
 ): Promise<void> {
   if (!TIP_SECRET.test(secret)) throw new HttpError(400, "Paste the secret of the tip service.", "tip_secret_invalid");
   const sealed: SealedSecret | null = await sealSecret(env, secretContext(streamerId, service), secret);
   if (sealed === null) throw new HttpError(503, "Tip services are not configured.", "tip_unavailable");
-  const result = await env.DB.prepare(
-    `UPDATE tip_connections SET secret_sealed=?1, secret_key_id=?2, updated_at=?3
-      WHERE streamer_id=?4 AND service=?5`,
-  )
-    .bind(sealed.sealed, sealed.keyId, now, streamerId, service)
-    .run();
+  const [result] = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE tip_connections SET secret_sealed=?1, secret_key_id=?2, updated_at=?3
+        WHERE streamer_id=?4 AND service=?5`,
+    ).bind(sealed.sealed, sealed.keyId, now, streamerId, service),
+    auditTip(env, streamerId, service, "tip_secret_saved", actorId, now),
+  ]);
   if (result.meta.changes === 0) throw new HttpError(404, "Connect this tip service first.", "tip_not_connected");
+}
+
+/**
+ * Removes the connection: the URL stops at once, and the secret goes with the row. The ledger entries of the page
+ * stay. A page without the connection gets a 404.
+ */
+export async function disconnectTip(
+  env: AppEnv,
+  streamerId: string,
+  service: TipService,
+  now: number = Date.now(),
+  actorId: string | null = null,
+): Promise<void> {
+  const [result] = await env.DB.batch([
+    env.DB.prepare("DELETE FROM tip_connections WHERE streamer_id=? AND service=?").bind(streamerId, service),
+    auditTip(env, streamerId, service, "tip_disconnected", actorId, now),
+  ]);
+  if (result.meta.changes === 0) throw new HttpError(404, "This tip service is not connected.", "tip_not_connected");
 }
 
 /**

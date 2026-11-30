@@ -19,12 +19,12 @@ export const ALERT_TEXT_LENGTH = 200;
 
 /**
  * The rules of the alerts layer, in the sequence of the editor. `subscription` is also for a membership, `bits`
- * also for KICKs, and `paid` is for a Super Chat and a Super Sticker.
+ * also for KICKs, and `paid` is for a Super Chat, a Super Sticker, and a direct tip.
  */
 export const ALERT_RULES = ["follow", "subscription", "gift", "bits", "paid", "raid", "topic"] as const;
 export type AlertRuleId = (typeof ALERT_RULES)[number];
 
-/** The support kinds that can make an alert. A direct tip and reactions have no rule, so they make no alert. */
+/** The support kinds that can make an alert. Reactions have no rule, so they make no alert. */
 export const ALERT_KINDS = [
   "follow",
   "subscription",
@@ -35,6 +35,7 @@ export const ALERT_KINDS = [
   "super_chat",
   "super_sticker",
   "kicks",
+  "tip",
   "topic",
 ] as const satisfies readonly SupportKind[];
 export type AlertKind = (typeof ALERT_KINDS)[number];
@@ -50,6 +51,7 @@ export const KIND_RULES: Readonly<Record<AlertKind, AlertRuleId>> = {
   super_chat: "paid",
   super_sticker: "paid",
   kicks: "bits",
+  tip: "paid",
   topic: "topic",
 };
 
@@ -146,7 +148,7 @@ export interface AlertView {
   id: string;
   origin: AlertOrigin;
   kind: AlertKind;
-  /** `direct` for a topic credit, and only for it. */
+  /** `direct` for a direct tip and a topic credit, and only for them. */
   platform: SupportSource;
   /** The display name of the supporter. Null: anonymous, or the platform does not say. */
   name: string | null;
@@ -212,9 +214,14 @@ function nameless(view: AlertDraft): boolean {
   return !view.anonymous || view.name === null;
 }
 
-/** A topic credit is direct, and no other alert is. */
+/** The kinds that do not come from a platform: a direct tip and a topic credit. */
+function directKind(kind: AlertKind): boolean {
+  return kind === "tip" || kind === "topic";
+}
+
+/** A direct tip and a topic credit are direct, and no other alert is. */
 function sourced(view: AlertDraft): boolean {
-  return (view.kind === "topic") === (view.platform === "direct");
+  return directKind(view.kind) === (view.platform === "direct");
 }
 
 /** A view from a socket message or from storage. The parser drops each field that is not a field of a view. */
@@ -287,11 +294,11 @@ export function alertFor(
 }
 
 /**
- * True when an output that shows only `platform` shows the alert. Null is an output for all platforms. A topic
- * credit is content of StreamBullets, so each output shows it.
+ * True when an output that shows only `platform` shows the alert. Null is an output for all platforms. A direct tip
+ * and a topic credit come through StreamBullets, not from a platform, so each output shows them.
  */
 export function alertShownOn(alert: Pick<AlertView, "kind" | "platform">, platform: ActivityPlatform | null): boolean {
-  return platform === null || alert.platform === platform || alert.kind === "topic";
+  return platform === null || alert.platform === platform || directKind(alert.kind);
 }
 
 /** The alert on stream and the alerts that wait, the oldest first. Only an alert with a banner is in the line. */
@@ -380,6 +387,7 @@ export const TEST_ALERTS = [
   "gift",
   "bits",
   "super_chat",
+  "tip",
   "raid",
   "topic",
   "anonymous",
@@ -410,6 +418,14 @@ const TEST_SAMPLES: Readonly<Record<TestAlert, TestSample>> = {
     amount: 5_000_000,
     currency: "USD",
     text: "Greetings from Lagos 👋🏾",
+  },
+  tip: {
+    kind: "tip",
+    platform: "direct",
+    name: "Mira Kowalska",
+    amount: 3_000_000,
+    currency: "EUR",
+    text: "For the next coffee ☕",
   },
   raid: { kind: "raid", platform: "twitch", name: "Long Haul Trucker", amount: 38 },
   topic: { kind: "topic", platform: "direct", name: "Zoë_Ünter", text: "Which boss first?" },

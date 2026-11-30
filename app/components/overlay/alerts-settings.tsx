@@ -80,6 +80,8 @@ export function testName(test: TestAlert): string {
       return tn("tools.live.support.bits", amount);
     case "super_chat":
       return t("overlay.alerts.testKind.superChat");
+    case "tip":
+      return t("overlay.alerts.testKind.tip");
     case "raid":
       return tn("overlay.alerts.testKind.raid", amount);
     case "topic":
