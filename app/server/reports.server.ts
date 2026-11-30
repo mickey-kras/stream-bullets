@@ -3,7 +3,13 @@ import type { AppEnv } from "../env";
 import type { ContentReport, ReportQueue, ReportReason, ReportStatus, ReportTargetKind } from "../types";
 import { requireAdmin } from "./access.server";
 import { deleteComment } from "./comments.server";
-import { consumeMutationQuota, deleteEntry } from "./data.server";
+import {
+  type CheckedRemoval,
+  consumeMutationQuota,
+  deleteEntry,
+  NothingRemoved,
+  type RemovalGuard,
+} from "./data.server";
 import { auditStatement } from "./audit.server";
 import { HttpError } from "./http.server";
 import {
@@ -171,16 +177,31 @@ export async function listReports(env: AppEnv, adminId: string, query: ReportQue
   };
 }
 
-async function removeTarget(env: AppEnv, adminId: string, report: ReportRow): Promise<string | null> {
+// Removes the reported content in one batch with `after` (the report closure and its audit row). When the content
+// is already gone, `streamerId` is null; `after` is null too when the batch did not run.
+async function removeTarget(
+  env: AppEnv,
+  adminId: string,
+  report: ReportRow,
+  after: D1PreparedStatement[],
+): Promise<{ streamerId: string | null; after: D1Result[] | null }> {
+  // Only while a report is still open: a parallel dismissal wins, and the content stays.
+  const open: RemovalGuard = {
+    sql: "EXISTS(SELECT 1 FROM content_reports WHERE target_kind=? AND target_id=? AND status='open')",
+    params: [report.target_kind, report.target_id],
+  };
+  const checked: CheckedRemoval = { audit: null, after, when: open };
   try {
-    if (report.target_kind === "entry") {
-      await deleteEntry(env, adminId, report.streamer_id, report.target_id, "checked");
-      return report.streamer_id;
-    }
-    return (await deleteComment(env, adminId, report.target_id, "checked")).streamerId;
+    if (report.target_kind === "entry")
+      return {
+        streamerId: report.streamer_id,
+        after: await deleteEntry(env, adminId, report.streamer_id, report.target_id, checked),
+      };
+    return await deleteComment(env, adminId, report.target_id, checked);
   } catch (error: unknown) {
     // The author or streamer may have removed the content already; the report can still be closed.
-    if (error instanceof HttpError && error.status === 404) return null;
+    if (error instanceof NothingRemoved) return { streamerId: null, after: error.after };
+    if (error instanceof HttpError && error.status === 404) return { streamerId: null, after: null };
     throw error;
   }
 }
@@ -207,24 +228,33 @@ export async function resolveOpenReports(
     .bind(targetKind, targetId)
     .first<ReportRow>();
   if (!report) throw new HttpError(409, "This report is already resolved.");
-  const streamerId = action === "remove" ? await removeTarget(env, resolver.actorId, report) : null;
   const status: ReportStatus = action === "remove" ? "actioned" : "dismissed";
-  const [result] = await env.DB.batch([
+  // The audit row follows the closure only when this request closed reports, so a retry or a parallel decision
+  // never logs twice.
+  const closure: D1PreparedStatement[] = [
     env.DB.prepare(`
       UPDATE content_reports SET status=?, resolved_at=?, resolved_by=?
       WHERE target_kind=? AND target_id=? AND status='open'
     `).bind(status, now, resolver.actorId, targetKind, targetId),
-    auditStatement(env, {
-      targetKind: "report",
-      targetId: `${targetKind}:${targetId}`,
-      streamerId: report.streamer_id,
-      action: action === "remove" ? "report_removed" : "report_dismissed",
-      actorId: resolver.actorId,
-      metadata: { stepUp: resolver.stepUp },
-      createdAt: now,
-    }),
-  ]);
-  return { status, resolved: result.meta.changes, streamerId };
+    auditStatement(
+      env,
+      {
+        targetKind: "report",
+        targetId: `${targetKind}:${targetId}`,
+        streamerId: report.streamer_id,
+        action: action === "remove" ? "report_removed" : "report_dismissed",
+        actorId: resolver.actorId,
+        metadata: { stepUp: resolver.stepUp },
+        createdAt: now,
+      },
+      { afterChange: true },
+    ),
+  ];
+  const removed = action === "remove" ? await removeTarget(env, resolver.actorId, report, closure) : null;
+  const [result] = removed?.after ?? (await env.DB.batch(closure));
+  // A parallel decision closed the reports first.
+  if (result.meta.changes === 0) throw new HttpError(409, "This report is already resolved.");
+  return { status, resolved: result.meta.changes, streamerId: removed?.streamerId ?? null };
 }
 
 // Records an administrator decision on one report. Either decision closes every open report about the same
