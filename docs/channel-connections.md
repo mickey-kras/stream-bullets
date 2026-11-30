@@ -640,7 +640,8 @@ It also accepts a `messageDeletedDetails.deletedMessageId` field. We did not che
 
 ## Permissions
 
-The feed asks only for read permissions. It never asks for permission to post chat or to moderate.
+The feed asks only for read permissions. It never asks for permission to moderate.
+The [chatbot](chat-bot.md) asks for the permission to post chat, only for a platform where the owner turns posting on.
 
 | Platform | Scopes | Notes |
 | --- | --- | --- |
@@ -891,6 +892,7 @@ follows this reset, also across summer time.
 | One live page at the 20-second floor | 900 each hour |
 | One open overlay, channel not live | 6 each hour, and a maximum of 30 in the first 30 minutes |
 | Schedule reads of one page | 1 for each read: at most 4 each day from the hourly job, and 1 for each 10 minutes of owner visits |
+| Chatbot post | 20 for each post. Posts stop at 80% of a budget (see [Chatbot](chat-bot.md#youtube-quota)) |
 | Budget for one page | 9,000 each day: about 5 hours of live chat at the floor |
 | Budget for all pages | 9,000 each day: about 5 hours of live chat at the floor |
 

@@ -1,0 +1,75 @@
+/* The chatbot panel below the channel cards (app/components/channels/chat-bot-panel.tsx). */
+.ch-bot {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+}
+.ch-bot h3 {
+  margin: 0;
+}
+.ch-bot p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ch-bot .choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ch-bot-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-bot-list > li {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.ch-bot-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.ch-bot-commands {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+.ch-bot-commands > legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+.ch-bot-command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-width: 0;
+}
+.ch-bot-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ch-bot-wait input {
+  width: 6em;
+}
+.ch-bot .ch-more {
+  margin: 0;
+}

@@ -12,6 +12,8 @@ import { useToast } from "../ui/toast";
 import { paths, toolsPath, useShell } from "../../lib/shell";
 import { detached } from "../../lib/detached";
 import { PlatformIcon } from "../overlay/wasteland/glyphs";
+import type { ChatBotSettings } from "../../lib/chat-bot";
+import { ChatBotPanel } from "./chat-bot-panel";
 
 export type { ChannelView } from "../../lib/channel-health";
 
@@ -35,6 +37,7 @@ const RESULT_MESSAGES: Readonly<Record<ConnectResult, MessageId>> = {
   disconnect_first: "channels.result.disconnectFirst",
   scope_missing: "channels.result.scopeMissing",
   support_denied: "channels.result.supportDenied",
+  chat_denied: "channels.result.chatDenied",
   failed: "channels.result.failed",
 };
 
@@ -273,6 +276,7 @@ export function ChannelPanel({
   providers,
   signInProvider,
   result: initialResult,
+  chatBot = null,
 }: Readonly<{
   channels: ChannelView[];
   /** The last reads of the channels failed, so the status on screen can be old. */
@@ -280,6 +284,8 @@ export function ChannelPanel({
   providers: Provider[];
   signInProvider: Provider | null;
   result: string | null;
+  /** The saved chatbot settings. Null: the panel shows no chatbot. */
+  chatBot?: ChatBotSettings | null;
 }>): ReactNode {
   const toast = useToast();
   // The page that gets the channel. A stored intent is valid only for this owner.
@@ -559,6 +565,15 @@ export function ChannelPanel({
           );
         })}
       </ul>
+      {chatBot && (
+        <ChatBotPanel
+          channels={channels}
+          names={PLATFORM_NAMES}
+          initial={chatBot}
+          busy={busy !== null}
+          onReconnect={(platform: ActivityPlatform) => void connect(platform, true)}
+        />
+      )}
       <Dialog
         open={confirming !== null}
         returnFocus={focusConnect === null}

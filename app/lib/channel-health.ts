@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CHANNEL_PLATFORMS, CHANNEL_STATUSES } from "../../db/enums";
 import type { ActivityPlatform, ChannelStatus } from "./activity";
+import { POSTING_STATES, type PostingState } from "./chat-bot";
 
 /** One platform as GET /api/channels and the Streamer tools loader list it. */
 export interface ChannelView {
@@ -19,6 +20,8 @@ export interface ChannelView {
    * has no permission for them, and after the provider refused them.
    */
   support: boolean;
+  /** Whether the chatbot can post on the platform (docs/chat-bot.md). */
+  posting: PostingState;
 }
 
 /** The body of GET /api/channels. Fields that the panel does not read are dropped. */
@@ -38,6 +41,7 @@ export const channelsResponseSchema: z.ZodType<{ channels: ChannelView[] }> = z.
         })
         .nullable(),
       support: z.boolean(),
+      posting: z.enum(POSTING_STATES).catch("off"),
     }),
   ),
 });
