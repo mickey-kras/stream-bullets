@@ -21,6 +21,8 @@ The plugin needs Node.js 24. The build reads `app/lib/stream-deck.ts` and its `z
 2. Go to the folder of the plugin: `cd streamdeck`.
 3. Install the packages of the plugin: `npm ci`.
 4. Build the plugin: `npm run build`. Rollup writes `com.streambullets.deck.sdPlugin/bin/plugin.js`.
+   If `com.streambullets.deck.sdPlugin/THIRD_PARTY_NOTICES.md` is out of date, the build stops.
+   After a dependency change, run `node scripts/notices.mjs` and review the diff.
 5. Check the manifest: `npm run validate`.
 6. Make the file for the Marketplace: `npm run pack`. The CLI writes `dist/com.streambullets.deck.streamDeckPlugin`.
 
@@ -35,8 +37,8 @@ To try the plugin on your computer, run `npx streamdeck link com.streambullets.d
 
 ## Pictures
 
-- The key and action pictures are the Lucide icons of the web app (ISC license), in the colors of the brand.
+- The key and action pictures are the Lucide icons of the web app (ISC license, `imgs/lucide-LICENSE.txt`), in the colors of the brand.
 - The plugin icon, the category icon, and the Marketplace pictures use the StreamBullets logo of `public/favicon.svg`.
 - The property inspectors use sdpi-components 4.0.1 by Corsair Memory Inc. (MIT license, `ui/sdpi-components-LICENSE.txt`).
-  It includes Lit (BSD-3-Clause license). `npm run build` downloads it from the release tag on GitHub and checks its SHA-256.
+  It includes Lit (BSD-3-Clause license, `ui/lit-LICENSE.txt`). `npm run build` downloads it from the release tag on GitHub and checks its SHA-256.
   Git does not keep the file. The packed plugin has it.

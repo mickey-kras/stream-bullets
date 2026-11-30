@@ -290493,6 +290493,17 @@
       "relation": "contains",
       "source": "readme_streambullets",
       "source_file": "README.md",
+      "source_location": "L384",
+      "target": "readme_license",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "readme_streambullets",
+      "source_file": "README.md",
       "source_location": "L73",
       "target": "readme_local_use",
       "weight": 1.0
@@ -402892,6 +402903,17 @@
       "norm_label": "legal pages",
       "source_file": "README.md",
       "source_location": "L278"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "document",
+      "id": "readme_license",
+      "label": "License",
+      "node_kind": "heading",
+      "norm_label": "license",
+      "source_file": "README.md",
+      "source_location": "L384"
     },
     {
       "_origin": "ast",
