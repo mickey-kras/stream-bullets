@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 // Segmented toggle of the app (the Top/New sort of the topic board): a fieldset of pressed buttons.
-// The active button has the active class and aria-pressed. sort-switch removes the fieldset frame.
-export function Tabs({ items, value, defaultValue, onValueChange, label, className = "sort-switch" }) {
+// The active button has the active class and aria-pressed. segmented gives the look of the section tabs of
+// Streamer tools, and sort-switch removes the fieldset frame.
+export function Tabs({ items, value, defaultValue, onValueChange, label, className = "segmented sort-switch" }) {
   const [inner, setInner] = useState(defaultValue ?? items[0]?.value);
   const current = value ?? inner;
   return (

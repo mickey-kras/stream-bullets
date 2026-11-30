@@ -85,10 +85,11 @@ The UI kits put the parts together:
 - `WebsiteKit` is a streamer page that you can click through. It has the topic board, the polls, the directory, and the landing page.
 - `ObsOverlayKit` is the 1920×1080 overlay with a live poll and chat that moves.
 
-Two pages show Streamer tools:
+Three pages show Streamer tools:
 
+- `StreamerToolsMockup` has each screen of the approved mockup.
+- `StreamerTools` has the rules of each section, where the app differs from the mockup, and a live preview of its patterns.
 - `OverlayControl` has screenshots of the Overlay section of the app.
-- `StreamerTools` has the approved design of all the sections and a live preview of its patterns. The app does not have all of this design yet.
 
 ## Text
 
