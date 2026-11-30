@@ -83,6 +83,13 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
   Twitch asks for three more permissions at the connection. A Twitch channel from before this change must connect again one time.
 - The **Chatbot** panel is below the cards. It has a switch to post in chat for each connected platform, and a switch and a wait in seconds for each command (`!topic`, `!poll`, `!schedule`).
   A platform that needs a new permission shows a short line and a **Reconnect** button. A closed `details` element explains the chatbot.
+- Below the built-in commands, **Custom commands** and **Timers** are lists. Each list shows its count, for example "3 of 20".
+  - A row has a switch with the command or the timer number, and a **Delete** button that asks one time.
+  - The fields of a row (name, reply, wait, message, interval) save on Enter and when the field loses focus.
+  - A short form at the end of each list adds an item. When the list is full, a line says so.
+  - **Timers also post on YouTube** shows only with a connected YouTube channel. It is off by default.
+  - On a phone, the fields of a row stack, and no field makes the page scroll sideways.
+
   The behavior is in `docs/chat-bot.md`.
 
 ## Reports

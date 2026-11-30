@@ -132,9 +132,9 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
         Streamers can connect their own Twitch, YouTube, or Kick channel to show its chat on their overlay. Our YouTube
         channel connection uses YouTube API Services. By connecting a YouTube channel you agree to be bound by the{" "}
         <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Each platform’s own terms also apply to
-        the channel. A streamer can turn on the chatbot for a connected channel. It then posts answers to chat commands
-        in that chat as the streamer’s own account. The streamer is responsible for these posts as for their own
-        messages, and can turn the chatbot off at any time.
+        the channel. A streamer can turn on the chatbot for a connected channel. It then posts answers to chat commands,
+        and the replies and timer messages that the streamer writes, in that chat as the streamer’s own account. The
+        streamer is responsible for these posts as for their own messages, and can turn the chatbot off at any time.
       </p>
     ),
   },
