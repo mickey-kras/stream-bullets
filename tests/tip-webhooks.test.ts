@@ -355,7 +355,32 @@ describe("a Ko-fi donation", (): void => {
     const [event] = tipEvents(socket);
     expect(event).toMatchObject({ sender: null, anonymous: true });
     expect(event).not.toHaveProperty("text");
+    // The alert of the tip shows the word for Anonymous: it has no name and no message.
+    const alert = socket.ofType<{ current: Record<string, unknown> | null }>("alerts").at(-1)?.current;
+    expect(alert).toMatchObject({ kind: "tip", anonymous: true, name: null, amount: 4_990_000, currency: "USD" });
+    expect(alert).not.toHaveProperty("text");
     expect(JSON.stringify(socket.sent)).not.toContain(NAME);
+    expect(JSON.stringify(socket.sent)).not.toContain(NOTE);
+  });
+
+  it("plays the alert of the tip with the name, the amount and the currency, and never the message", async (): Promise<void> => {
+    const socket = await listen();
+    expect(await send(kofiRequest(kofiData()))).toBe(200);
+    const alert = socket.ofType<{ current: Record<string, unknown> | null }>("alerts").at(-1)?.current;
+    expect(alert).toMatchObject({
+      id: "direct:tip:kofi:3a1fac0c-f960-4506-a60e-824979a74e74",
+      origin: "live",
+      kind: "tip",
+      platform: "direct",
+      name: NAME,
+      anonymous: false,
+      amount: 4_990_000,
+      currency: "USD",
+      banner: true,
+    });
+    // The message stays in the activity list of the owner. It never goes on stream with an alert.
+    expect(alert).not.toHaveProperty("text");
+    expect(tipEvents(socket)[0]?.text).toBe(NOTE);
   });
 
   it("makes no entry for a type that version 1 does not use", async (): Promise<void> => {
@@ -465,14 +490,54 @@ describe("a Buy Me a Coffee event", (): void => {
     expect(await ledger()).toHaveLength(1);
   });
 
-  it("answers 200 with no entry for a test event and for an event that version 1 does not use", async (): Promise<void> => {
+  it("answers 200 with no entry for the test event of a refund and for an event that version 1 does not use", async (): Promise<void> => {
     const socket = await listen();
-    expect(await send(await bmcRequest(bmcPayload("donation.created", {}, false)))).toBe(200);
-    for (const type of ["membership.started", "extra_purchase.created", "wishlist.paid"])
+    expect(await send(await bmcRequest(bmcPayload("donation.refunded", {}, false)))).toBe(200);
+    for (const type of ["membership.started", "extra_purchase.created", "wishlist.paid"]) {
       expect(await send(await bmcRequest({ type, live_mode: true, data: { id: 1 } }))).toBe(200);
+      expect(await send(await bmcRequest({ type, live_mode: false, data: { id: 1 } }))).toBe(200);
+    }
     expect(await ledger()).toEqual([]);
     expect(tipEvents(socket)).toEqual([]);
     expect(ingestPaths).toEqual([]);
+  });
+
+  it("plays the test alert of a tip for a signed test event of a donation, with no entry and no tip event", async (): Promise<void> => {
+    const socket = await listen();
+    expect(await send(await bmcRequest(bmcPayload("donation.created", {}, false)))).toBe(200);
+    expect(await ledger()).toEqual([]);
+    expect(tipEvents(socket)).toEqual([]);
+    expect(ingestPaths).toEqual(["/alerts"]);
+    // The fixed sample of a tip plays, as the test of the owner: never the name, the note or the amount of the event.
+    const states = socket.ofType<{ current: Record<string, unknown> | null }>("alerts");
+    expect(states.at(-1)?.current).toMatchObject({
+      origin: "test",
+      kind: "tip",
+      platform: "direct",
+      name: "Mira Kowalska",
+      amount: 3_000_000,
+      currency: "EUR",
+    });
+    const sent: string = JSON.stringify(socket.sent);
+    for (const value of [NAME, NOTE, "5000000"]) expect(sent).not.toContain(value);
+    // A test event with a wrong signature plays nothing.
+    const signature = await hmac("another-secret-123", JSON.stringify(bmcPayload("donation.created", {}, false)));
+    expect(await send(await bmcRequest(bmcPayload("donation.created", {}, false), { signature }))).toBe(401);
+    expect(ingestPaths).toEqual(["/alerts"]);
+  });
+
+  it("plays no test alert for a frozen page, and still answers 200", async (): Promise<void> => {
+    const warnings: unknown[][] = [];
+    vi.spyOn(console, "warn").mockImplementation((...args: unknown[]): void => {
+      warnings.push(args);
+    });
+    const socket = await listen();
+    await env.DB.prepare("UPDATE streamers SET status='frozen' WHERE id=?").bind(page).run();
+    expect(await send(await bmcRequest(bmcPayload("donation.created", {}, false)))).toBe(200);
+    expect(ingestPaths).toEqual([]);
+    expect(socket.ofType<{ current: unknown }>("alerts").every((state) => state.current === null)).toBe(true);
+    expect(warnings).toEqual([["tip_webhook", { service: "bmc", code: "test_refused", status: 423 }]]);
+    await env.DB.prepare("UPDATE streamers SET status='active' WHERE id=?").bind(page).run();
   });
 
   it("makes one refund entry and no event, also for a refund that comes first or two times", async (): Promise<void> => {

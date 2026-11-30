@@ -154,7 +154,7 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
     "Subscription, membership Twitch, YouTube, Kick",
     "Gift One alert for the bundle",
     "Bits, KICKs Twitch, Kick",
-    "Super Chat, Super Sticker YouTube",
+    "Super Chat, Super Sticker, tip YouTube, Ko-fi, Buy Me a Coffee",
     "Raid Twitch · viewers",
     "Featured topic Credits the author",
   ]);

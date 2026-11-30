@@ -10,16 +10,19 @@ export function CopyField({
   label,
   copyLabel,
   dock = false,
+  copied,
 }: Readonly<{
   value: string;
   label: string;
   copyLabel: string;
   /** True for the link of the OBS dock: it is not an overlay URL. */
   dock?: boolean;
+  /** The toast after a copy. Without it, the toast names the overlay URL. */
+  copied?: string;
 }>): ReactNode {
   const toast = useToast();
   async function copy(): Promise<void> {
-    toast((await copyText(value)) ? t("overlay.copied") : t("contact.copyFallback"));
+    toast((await copyText(value)) ? (copied ?? t("overlay.copied")) : t("contact.copyFallback"));
   }
   return (
     <div className="contact-address">

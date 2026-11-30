@@ -176,7 +176,7 @@ const ChatRowItem = memo(function ChatRowItem({
   );
 });
 
-/** The icon of a mark: the platform of the alert. A topic credit is not from a platform, so it has a heart. */
+/** The icon of a mark: the platform of the alert. A direct tip and a topic credit are not from a platform: a heart. */
 function MarkIcon({ platform }: Readonly<{ platform: AlertFace["platform"] }>): ReactNode {
   if (platform === "direct") return <Icon name="heart" size={24} className="wl-icon" />;
   return <PlatformIcon className="wl-icon" platform={platform} label={PLATFORM_NAMES[platform]} />;

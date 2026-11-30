@@ -148,7 +148,7 @@ The parser refuses a support event that does not agree with its kind.
 Examples are a follow with an amount, money without a currency, and a tip that is not direct.
 
 The server makes a `topic` event when the owner features a topic. See [Topic credit](#topic-credit).
-`tip` and `reactions` have no source in this version.
+A connected [tip service](tip-services.md) makes a `tip` event. `reactions` has no source in this version.
 
 A consumer ignores the kinds that it does not know.
 An `event` message of an unknown kind is not valid for the parser, and the consumer ignores it.
@@ -181,14 +181,14 @@ A rule tells what a support event does. The alerts layer holds the rules. See [O
 | `subscription` | `subscription`, `membership` | Each event | On | `jump` |
 | `gift` | `gift` | A bundle of 1 gift | On | `jump` |
 | `bits` | `bits`, `kicks` | 100 Bits or 100 KICKs | On | `jump` |
-| `paid` | `super_chat`, `super_sticker` | Each event | On | `jump` |
+| `paid` | `super_chat`, `super_sticker`, `tip` | Each event | On | `jump` |
 | `raid` | `raid` | 5 viewers | On | `crowd` |
 | `topic` | `topic` | Each event | On | `wave` |
 
 - The table gives the defaults. Each rule has three switches: `banner`, `chat`, and `character`. The defaults of `chat` and `character` are on.
 - `gift`, `bits`, and `raid` have the amount `min`. A live event below `min` makes no alert. Bits and KICKs use one amount.
 - A rule with the three switches off makes no alert.
-- `tip` and `reactions` have no rule. They make no alert.
+- `reactions` has no rule. It makes no alert.
 - `crowd` makes each character on screen cheer. An alert without a known participant also gets `crowd`.
 - One alert shows at a time, for 6 seconds (`ALERT_SHOW_MS`). The next alerts wait in a line.
   `ALERT_QUEUE_MAX` sets no limit for the line. The alert host holds at most 100 alerts that wait.
@@ -228,7 +228,7 @@ The socket messages are:
 - `{"type":"alert","alert"}`: one view without a banner.
 
 `alertShownOn` tells whether an output for one platform shows a view.
-Such an output shows the alerts of its platform and each topic credit. See [Twitch chat only](overlay-composition.md#twitch-chat-only).
+Such an output shows the alerts of its platform, each direct tip, and each topic credit. See [Twitch chat only](overlay-composition.md#twitch-chat-only).
 `messageForPlatform` does not remove an alert message.
 
 A goal counts one thing (`counts`):

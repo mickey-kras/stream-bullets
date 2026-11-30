@@ -7,7 +7,7 @@ Only the owner of the page can open it.
 | --- | --- | --- |
 | **Live** | `/tools` or `/tools?view=live` | Run the stream. |
 | **Overlay** | `/tools?view=overlay` | Build the overlay and add it to OBS. See [overlay composition](overlay-composition.md). |
-| **Channels** | `/tools?view=channels` | Connect the channels. Each connected channel reads its support events: the section has no switch for them. See [channel connections](channel-connections.md). |
+| **Channels** | `/tools?view=channels` | Connect the channels. Each connected channel reads its support events: the section has no switch for them. See [channel connections](channel-connections.md). The **Tips** part connects Ko-fi or Buy Me a Coffee. See [tip services](tip-services.md#owner-setup). |
 
 The page opens the **Live** section. The old address `/overlay-control` opens the **Overlay** section.
 

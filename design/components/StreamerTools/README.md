@@ -95,6 +95,13 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
   - On a phone, the fields of a row stack, and no field makes the page scroll sideways.
 
   The behavior is in `docs/chat-bot.md`.
+- The **Tips** part is below the **Chatbot** panel. It has one channel card for each tip service: Ko-fi and Buy Me a Coffee.
+  - A card without a connection has the service pill and the **Connect** button on one line.
+  - A connected card shows the icon of its status and the word **Connected** at the right of the pill.
+    The tooltip of the icon tells whether the card has the secret.
+  - After **Connect** and **New URL**, the card shows the webhook URL one time, with a copy button and a bold note.
+  - The secret has a password field with a visible label and a **Save** button. The page never fills the field.
+  - **New URL** (`refresh`) and **Disconnect** (`close`) fill one line in two equal columns. Each one asks first in a dialog. **Disconnect** uses the `danger-*` tokens.
 
 ## Reports
 

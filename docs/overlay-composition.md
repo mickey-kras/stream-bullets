@@ -118,7 +118,7 @@ With the switch on, the output shows only what comes from Twitch:
 
 - The chat layer shows Twitch messages. This includes the sample chat of a test.
 - The characters layer shows the characters of Twitch viewers. The playground on the server does not change.
-- The alerts layer shows the banner of an alert from Twitch, and of a topic credit. The chat marks the same alerts.
+- The alerts layer shows the banner of an alert from Twitch, of a direct tip, and of a topic credit. The chat marks the same alerts.
 - Each other event of the activity feed that is not from Twitch does not show.
 
 A change of the switch during a stream applies at once.
@@ -755,7 +755,7 @@ The settings of the alerts layer have these parts:
 
 - **Test alert** and **Send test**, at the right of the name of the layer.
   The list has the samples of the server: a follow, a subscription, a gift of 5 subscriptions, and 500 Bits.
-  It also has a Super Chat, a raid with 38 viewers, a featured topic, and an anonymous gift.
+  It also has a Super Chat, a tip of 3 EUR, a raid with 38 viewers, a featured topic, and an anonymous gift.
   **Send test** sends `{op: "test", kind}`. See [Alert controls](api.md#alert-controls).
 - **Show on stream**.
 - A table with one row for each rule: **Event**, **Starts at**, **Banner**, **In chat**, and **Character**.
@@ -779,7 +779,8 @@ The text comes from the code of the refusal:
 | `429` | Too many changes in one minute. |
 | `503` | The server has no alerts, or the alert host cannot answer. |
 
-The table has a row for these rules: follow, subscription and membership, gift, Bits and KICKs, Super Chat and Super Sticker, raid, and featured topic.
+The table has a row for each rule: follow, subscription and membership, gift, Bits and KICKs, paid messages and tips, raid, and featured topic.
+The row of paid messages and tips is "Super Chat, Super Sticker, tip".
 The **Featured topic** rule is for the credit of the author of a topic that you feature on stream.
 See [Topic credit](channel-connections.md#topic-credit).
 
