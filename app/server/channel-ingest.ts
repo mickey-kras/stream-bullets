@@ -154,6 +154,11 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       waitUntil: (work: Promise<unknown>): void => ctx.waitUntil(work),
       storage: ctx.storage,
       schedule: this.scheduleAlarm.bind(this),
+      // The owner's own delete: no admission bucket, as for the object's own events.
+      deleted: (platform: ActivityPlatform, messageId: string): void => {
+        const now: number = Date.now();
+        this.ingest([{ kind: "delete", platform, messageId, receivedAt: now }], now);
+      },
     });
     this.sessions = sessionsOf(
       ctx,

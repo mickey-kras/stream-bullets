@@ -145,6 +145,23 @@ describe("POST /api/chat-bot/moderate", (): void => {
     expect(JSON.parse(ban.body)).toEqual({ broadcaster_user_id: 111, user_id: 222 });
   });
 
+  it("removes a deleted Kick message from the feed itself, as Kick sends no event for a delete", async (): Promise<void> => {
+    await moderating("kick");
+    const feed = (): string[] =>
+      state()
+        .storage.sql.exec<{ message_id: string }>("SELECT message_id FROM events WHERE platform='kick'")
+        .toArray()
+        .map((row: { message_id: string }): string => row.message_id);
+    await h.deliver([h.chat("hello", { id: MESSAGE, user: "222", platform: "kick" })], "kick");
+    expect(feed()).toEqual([MESSAGE]);
+    expect((await moderate(request("kick"))).status).toBe(200);
+    await state().drain();
+    expect(feed()).toEqual([]);
+    // A late copy of the deleted message never enters again.
+    await h.deliver([h.chat("hello", { id: MESSAGE, user: "222", platform: "kick" })], "kick");
+    expect(feed()).toEqual([]);
+  });
+
   it("deletes a YouTube message and bans in the live chat, and spends 20 and 200 units", async (): Promise<void> => {
     await moderating("youtube");
     await youtubeLive();

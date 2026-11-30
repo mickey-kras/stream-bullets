@@ -75,7 +75,7 @@ The platform then needs one reconnect, because the reconnect asks for the permis
 2. The button opens a bar with **Delete message**, a timeout length with **Time out**, and **Ban**. **Ban** asks one time.
 3. Streamer tools sends `POST /api/chat-bot/moderate`. The dock sends `POST /api/dock/:handle/moderate` with the dock key.
 4. The Worker checks the body and the page, and counts one write of the owner. It then asks the `ChannelIngest` object of the page.
-5. The object makes the call to the platform. The platform then sends its moderation event, and the feed removes the message from each view.
+5. The object makes the call to the platform. The platform then sends its moderation event, and the feed removes the message from each view. Kick sends no event for a delete. After a Kick delete, the object removes the message from the feed itself.
 6. A refusal gives a code, and the bar shows its reason.
 
 The timeout lengths are 1 minute, 10 minutes, 1 hour, and 24 hours (`TIMEOUT_CHOICES`). Kick takes minutes, so each length is a whole number of minutes.

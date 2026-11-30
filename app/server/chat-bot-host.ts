@@ -1,6 +1,13 @@
 import { CHANNEL_PLATFORMS } from "../../db/enums";
 import type { AppEnv } from "../env";
-import type { ActivityChat, ActivityEvent, ActivityPlatform, ChannelStatus, ChannelStatusCode } from "../lib/activity";
+import {
+  PLATFORM_CAPABILITIES,
+  type ActivityChat,
+  type ActivityEvent,
+  type ActivityPlatform,
+  type ChannelStatus,
+  type ChannelStatusCode,
+} from "../lib/activity";
 import {
   POST_SCOPES,
   TIMER_MESSAGES_MIN,
@@ -79,6 +86,8 @@ export interface ChatBotDeps {
   storage: DurableObjectStorage;
   /** Sets the alarm of the object to `at`, unless it already runs earlier. */
   schedule: (at: number) => Promise<void>;
+  /** Removes a message from the feed of the object, for a platform that sends no event for a delete. */
+  deleted: (platform: ActivityPlatform, messageId: string) => void;
 }
 
 /** What a chat message asks for: a built-in command, or a custom command with its id and name. */
@@ -445,6 +454,9 @@ export class ChatBotHost {
         accessToken: tokens.accessToken,
         liveChatId,
       });
+      // Kick sends no event for a delete: without this, the message stays in Live, the dock and the overlay.
+      if (moderation.action === "delete" && !PLATFORM_CAPABILITIES[platform].delete)
+        this.deps.deleted(platform, moderation.messageId);
       return "done";
     } catch (error: unknown) {
       return this.moderationFailed(moderation, error, used);
