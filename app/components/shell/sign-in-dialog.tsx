@@ -145,65 +145,20 @@ export function SignIn({
 }
 
 /**
- * The provider buttons for a signed-in account that must sign in again. The request sends no eligibility consent
- * and no display name: the server reads them only when it creates an account. Thus a provider account without a
- * StreamBullets account cannot sign up here, and the error page then shows the full form.
- * `onStart` runs before the browser leaves for the provider.
+ * Sends a signed-in account to its provider to sign in again, for a change that needs a recent sign-in. The request
+ * sends no eligibility consent and no display name: the server reads them only when it creates an account. Thus a
+ * provider account without a StreamBullets account cannot sign up here, and the error page then shows the full form.
+ * Rejects when the provider request fails; on success the browser leaves the page.
  */
-export function Reauthenticate({
-  providers,
-  callbackURL,
-  onStart,
-}: Readonly<{
-  providers: Provider[];
-  callbackURL: string;
-  onStart?: () => void;
-}>): ReactNode {
-  const [pending, setPending] = useState<Provider | null>(null);
-  const [error, setError] = useState<string>("");
-  async function signIn(provider: Provider): Promise<void> {
-    setError("");
-    setPending(provider);
-    onStart?.();
-    try {
-      const result = await authClient.signIn.social({
-        provider,
-        callbackURL,
-        errorCallbackURL: `/sign-in?${new URLSearchParams({ next: callbackURL }).toString()}`,
-      });
-      if (result.error) throw new Error(t("signIn.failed"));
-    } catch (error_: unknown) {
-      setError(errorMessage(error_));
-    } finally {
-      setPending(null);
-    }
-  }
-  return (
-    <div className="reauth-options">
-      {providers.map((provider: Provider) => (
-        <button
-          type="button"
-          key={provider}
-          disabled={pending !== null}
-          onClick={() => {
-            void signIn(provider);
-          }}
-        >
-          <Icon name={providerIcon[provider]} size={18} />
-          {pending === provider
-            ? t("signIn.connecting")
-            : t("signIn.continueWith", { provider: providerName[provider] })}
-        </button>
-      ))}
-      {providers.length === 0 && <output>{t("signIn.off")}</output>}
-      <p className="form-error" role="alert">
-        {error}
-      </p>
-    </div>
-  );
+export async function signInAgain(provider: Provider, callbackURL: string): Promise<void> {
+  const result = await authClient.signIn.social({
+    provider,
+    callbackURL,
+    errorCallbackURL: `/sign-in?${new URLSearchParams({ next: callbackURL }).toString()}`,
+  });
+  if (result.error) throw new Error(t("signIn.failed"));
 }
 
-// One OAuth flow signs in or creates an account. reason explains interrupted actions.
 export function SignInDialog({
   open,
   onOpenChange,

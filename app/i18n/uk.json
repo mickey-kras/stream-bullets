@@ -238,8 +238,6 @@
   "channels.readsSupport.kick": "Для сповіщень і цілей: відстеження, підписки, подаровані підписки й KICKs.",
   "channels.readsSupport.twitch": "Для сповіщень і цілей: відстеження, підписки, подаровані підписки, Bits і рейди. Twitch просить право читати ваших фоловерів, ваших підписників і Bits.",
   "channels.readsSupport.youtube": "Для сповіщень і цілей: Суперчати, Суперстікери, спонсорство й подароване спонсорство.",
-  "channels.reauth.connect": "Щоб підключити {platform}, спершу підтвердьте, що це ви. Увійдіть у StreamBullets ще раз через {provider}. Після цього підключення {platform} продовжиться саме.",
-  "channels.reauth.disconnect": "Щоб відключити {platform}, спершу підтвердьте, що це ви. Увійдіть у StreamBullets ще раз через {provider}. Після цього відключіть {platform} тут.",
   "channels.reconnect": "Перепідключити {platform}",
   "channels.reconnectShort": "Перепідключити",
   "channels.refreshFailed": "Не вдалося оновити статус. Наступна спроба за мить.",
