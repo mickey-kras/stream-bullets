@@ -46,6 +46,8 @@ import {
 import { channelsOff } from "../app/server/channel-tokens.server";
 import { expireYoutubeConnections, repairChannelSubscriptions } from "../app/server/channels.server";
 import { callIngest } from "../app/server/ingest-call.server";
+import { isTipHook, tipWebhookResponse } from "../app/server/tip-webhooks.server";
+import { TIP_REPAIR_CRON, repairTips } from "../app/server/tip-ledger.server";
 
 export { PollRoom } from "../app/server/poll-room";
 export { ChannelIngest } from "../app/server/channel-ingest";
@@ -216,6 +218,16 @@ async function webhookResponse(request: Request, env: AppEnv, path: string, key:
   }
 }
 
+/** True for the path of a provider webhook or of a tip webhook. The per-address quota does not apply to them. */
+function isHook(path: string): boolean {
+  return path === "/hooks/twitch" || path === "/hooks/kick" || isTipHook(path);
+}
+
+/** A provider webhook (Twitch, Kick) or a tip webhook (docs/tip-services.md). */
+function hookResponse(request: Request, env: AppEnv, path: string, key: string): Promise<Response> {
+  return isTipHook(path) ? tipWebhookResponse(request, env, path, key) : webhookResponse(request, env, path, key);
+}
+
 /**
  * A plain-HTTP read of the application host goes to the same address on HTTPS. Link checkers, such as the one for
  * the Google consent screen, start with HTTP. Another host or port gets no redirect.
@@ -283,8 +295,8 @@ async function routeResponse(
   } else if (path === "/hooks/kick" && channelsOff(env)) {
     // Ingestion is off: acknowledge and drop, so Kick does not retry. Twitch still reports revocations.
     return new Response(null, { status: 204 });
-  } else if (path === "/hooks/twitch" || path === "/hooks/kick") {
-    return await webhookResponse(request, env, path, key);
+  } else if (isHook(path)) {
+    return await hookResponse(request, env, path, key);
   } else if (activity) {
     if (channelsOff(env)) throw new HttpError(503, "The activity feed is off.");
     return await activityResponse(request, env, activity[1], nonce, responseHeaders);
@@ -320,6 +332,11 @@ export default {
     // This trigger only translates content. A failure of all its work fails the run, so the cron alert shows it.
     if (controller.cron === TRANSLATION_CRON) {
       await translatePending(env, controller.scheduledTime);
+      return;
+    }
+    // This trigger runs each minute and only sends the events of tips that a failed send left (docs/tip-services.md).
+    if (controller.cron === TIP_REPAIR_CRON) {
+      await repairTips(env, controller.scheduledTime);
       return;
     }
     const jobs: Record<string, (env: AppEnv, now: number) => Promise<unknown>> = {
@@ -379,9 +396,8 @@ export default {
       // the limit. A stale or unparsable signed Twitch delivery does not: only Twitch has our secret. For Kick, a
       // stale or unparsable copy and a repeated message id do count: Kick signs every app's webhooks with one key.
       // A forged request still costs a body read and a signature check. The ingest object's admission buckets
-      // bound signed deliveries.
-      const hook = path === "/hooks/twitch" || path === "/hooks/kick";
-      const scope: QuotaScope | null = hook ? null : quotaScope(request, path);
+      // bound signed deliveries. A tip webhook also has a limit for each URL (app/server/tip-webhooks.server.ts).
+      const scope: QuotaScope | null = isHook(path) ? null : quotaScope(request, path);
       if (scope && !(await env.REQUEST_LIMITER.limit({ key: `${scope}:${key}` })).success)
         throw new HttpError(429, "Too many requests. Please try again in a minute.");
       if (path !== "/__test") await requireTestAccess(request, env);

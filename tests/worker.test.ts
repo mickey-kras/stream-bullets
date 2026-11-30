@@ -994,7 +994,46 @@ describe("Worker activity feed and provider webhooks", (): void => {
   });
 });
 
+describe("Worker tip webhooks", (): void => {
+  it("routes a tip webhook past the router and the write quota, and counts a forged one against the address", async (): Promise<void> => {
+    const warn = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
+    try {
+      limiter.refused = "write:";
+      const unknown = await fetchPath(`/hooks/tips/kofi/${"A".repeat(43)}`, { method: "POST", body: "data=%7B%7D" });
+      expect(unknown.status).toBe(404);
+      expect(router.calls).toEqual([]);
+      expect(limiter.keys.some((key: string): boolean => key.startsWith("write:"))).toBe(false);
+      expect(limiter.keys.filter((key: string): boolean => key.startsWith("tip-ip:"))).toHaveLength(1);
+      expect(warn.mock.calls).toEqual([["tip_webhook", { service: "kofi", code: "unknown_url", status: 404 }]]);
+      // A path that only looks like a tip webhook keeps the normal write quota.
+      expect((await fetchPath("/hooks/tipsx/kofi", { method: "POST" })).status).toBe(429);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
+
 describe("Worker cron", (): void => {
+  it("runs only the repair of tip events each minute, apart from the hourly jobs", async (): Promise<void> => {
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE session SET expires_at=? WHERE user_id='viewer'").bind(now - 1),
+      env.DB.prepare(
+        `INSERT INTO tip_ledger (streamer_id,service,external_id,kind,amount,currency,occurred_at,created_at)
+          VALUES (?,'kofi','late','tip',1000000,'USD',?,?)`,
+      ).bind(pageId, now - 2 * 60_000, now - 2 * 60_000),
+    ]);
+    env.CHANNEL_INGEST = capturingRooms() as unknown as DurableObjectNamespace;
+    try {
+      await worker.scheduled({ scheduledTime: now, cron: "* * * * *", noRetry: () => undefined }, env);
+      expect(forwarded.map((request: Request): string => new URL(request.url).pathname)).toEqual(["/tip"]);
+      // The hourly cleanup did not run.
+      expect(await env.DB.prepare("SELECT count(*) AS n FROM session WHERE user_id='viewer'").first("n")).toBe(1);
+    } finally {
+      await env.DB.prepare("DELETE FROM tip_ledger").run();
+    }
+  });
+
   it("removes expired data and tops up weekly series", async (): Promise<void> => {
     const tomorrow = new Date(Date.now() + day).toISOString().slice(0, 10);
     const series = await createEvents(env, "owner", {

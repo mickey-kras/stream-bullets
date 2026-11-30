@@ -57,6 +57,11 @@ export const CHANNEL_PLATFORMS = ["twitch", "youtube", "kick"] as const;
 /** `needs_reauth`: the provider revoked access or the refresh failed; the owner must reconnect. */
 export const CHANNEL_STATUSES = ["active", "needs_reauth", "error"] as const;
 
+/** Tip services that send a signed notification for each tip (docs/tip-services.md). */
+export const TIP_SERVICES = ["kofi", "bmc"] as const;
+/** The kinds of a tip ledger entry. Only Buy Me a Coffee reports a refund. */
+export const TIP_ENTRY_KINDS = ["tip", "refund"] as const;
+
 export const MASH_PHASES = ["setup", "countdown", "live", "finished"] as const;
 
 // SQL `IN (...)` values must be constants, never user input.

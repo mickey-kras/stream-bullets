@@ -4,7 +4,8 @@ This record gives the decision for direct tips (#1048).
 StreamBullets never holds money. A creator connects a tip service that they already use.
 The service sends a signed notification for each tip. StreamBullets checks the notification and then uses it for alerts, goals, and reports.
 
-This record is the decision only. A later change adds the code.
+The server part is in place: the ledger, the webhook, and the event (see [Implementation](#implementation)).
+A later change adds the owner controls and the changes to Terms, Privacy, and the README.
 
 ## Decision
 
@@ -114,7 +115,8 @@ Before we add Throne, a real delivery must answer these questions:
 - A scheduled task runs each minute. It sends the events of entries that stay without `delivered_at` for one minute. Thus a send that failed also gets a repair when the service sends no retry.
 - No send happens after an entry is 10 minutes old. The object then possibly no longer knows the ID, so a late send can show a second alert. Such an entry has no alert, but it stays in the ledger and in the reports.
 - A replay of an alert uses the stored event. It writes nothing to the ledger.
-- The amount is an integer in minor units, with its ISO 4217 currency code. The Worker does not use floating-point numbers for money.
+- The amount is an integer in micros of the currency, as for the other money kinds: 1 000 000 is one unit. The currency is an ISO 4217 code.
+- The Worker does not use floating-point numbers for money. It parses the decimal text with integer arithmetic. It refuses an amount with more than 6 decimals, and an amount that is not positive.
 - The test of the implementation must send the same notification two times. Then it must replay the alert. It must find one ledger entry and one recognition event.
 - A second test must make the send to the object fail after the ledger write. A retry of the same notification must then send the event one time, and set `delivered_at`.
 
@@ -124,7 +126,7 @@ Before we add Throne, a real delivery must answer these questions:
 - For a service that signs the raw body (Buy Me a Coffee, Throne), check the signature before the JSON parse.
 - Ko-fi puts its `verification_token` in the JSON of the `data` form field. Thus the Worker reads the form and parses that JSON first, with the 64 KiB limit. It then compares the token before it reads any other field, writes anything, or sends anything. A parse error gets 400.
 - Compare tokens, HMAC values, and URL keys in constant time.
-- Use a rate limit for each IP address and for each URL.
+- Use a rate limit for each IP address and for each URL. Each call to a valid URL counts against the limit of the URL. Only a refused call counts against the limit of the address. The services send from a few shared addresses, so a valid notification must not use up that limit.
 - An unknown URL gets 404. A failed check gets 401. A failed check makes no entry and no event.
 - An event type that version 1 does not use gets 200. Thus the service does not count it as a failure and does not turn the webhook off.
 - The logs have the service, a fixed code, and the HTTP status. They never have a token, a secret, a signature, a name, a message, an email address, or an amount.
@@ -159,9 +161,28 @@ Terms, Privacy, and the payments line in the README must change before the relea
 
 ## The open questions
 
-- How a goal with an amount counts tips in other currencies. Without conversion, a goal has one currency.
-- How long the ledger keeps the supporter name and the message.
-- Whether a Buy Me a Coffee test event shows a test alert to the creator. It makes no entry in all cases.
+The owner gave these answers:
+
+- A goal with an amount counts only the tips in the currency of the goal. Today no goal counts money, so nothing changes yet.
+- The ledger keeps the message for 90 days. The hourly cleanup then removes it. The amount stays.
+- A Buy Me a Coffee test event shows no test alert. It makes no entry. The test path of the alerts has no sample for a tip.
+
+## Implementation
+
+- `drizzle/0059_tip_ledger.sql` makes the tables `tip_connections` and `tip_ledger`. Each row goes with its page: a page delete removes it.
+- `app/server/tip-connections.server.ts` makes a URL, makes a new URL, and saves the secret. The owner API of the later change uses these functions.
+- `app/server/tip-webhooks.server.ts` checks each notification. `app/server/tip-ledger.server.ts` writes the ledger and sends the event.
+- Only the tip route of the Worker sends to the object path `/tip`. That path takes only a live tip event. The routes of the owner and of the dock never forward to it.
+- When the event of a new tip does not reach the object, the Worker answers 503. The service then sends the notification again.
+- The scheduled repair runs each minute (`* * * * *`), apart from the hourly jobs.
+- A failed send sets `attempted_at`. The repair sends entries without a failure first. After them, it sends the entry with the oldest failure. Thus entries that keep failing do not fill each batch.
+- A refund makes a ledger entry and no event. A report or a goal has no negative event.
+- A suspended page takes in no tip event. The ledger still keeps the tip.
+
+A later change must still add these parts:
+
+- A tip makes no alert. The alert rules have no kind for a tip. That needs an icon and a label in the overlay.
+- Stream reports do not count direct events. The ledger has the tips for a later report.
 
 ## Facts not checked
 
