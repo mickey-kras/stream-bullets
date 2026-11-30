@@ -3,7 +3,7 @@ import { createMcpHandler, McpServer, type CallToolResult } from "@modelcontextp
 import { z } from "zod";
 import { ASSISTANT_SCOPES, assistantName, MCP_PATH, READ_SCOPE } from "../lib/assistant";
 import type { AppEnv } from "../env";
-import { mashPhaseAt } from "../lib/mash";
+import { mashPhaseAt, mashWinner } from "../lib/mash";
 import type { Comment, CommentThread, Entry, MashPhase, Streamer } from "../types";
 import { isStreamerListed } from "./access.server";
 import { createAuth } from "./auth.server";
@@ -87,7 +87,8 @@ function pollItem(origin: string, handle: string, entry: Entry, now: number): Re
         phase,
         taps: entry.mash.totals,
         players: entry.mash.players,
-        winner: entry.mash.winner,
+        // Until the room stores the end, the taps decide the winner, as on the poll card. -1 is a draw.
+        winner: phase === "finished" ? (entry.mash.winner ?? mashWinner(entry.mash.totals)) : entry.mash.winner,
       },
     };
   }

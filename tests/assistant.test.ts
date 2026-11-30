@@ -529,7 +529,7 @@ describe("tools", () => {
           VALUES (?,?,'owner','choice','Red or blue','["Red","Blue"]',5)`,
       ).bind(battle, page),
       env.DB.prepare(
-        "INSERT INTO entry_mash (entry_id,duration_s,phase,starts_at,ends_at,winner) VALUES (?,30,'live',?,?,1)",
+        "INSERT INTO entry_mash (entry_id,duration_s,phase,starts_at,ends_at,winner) VALUES (?,30,'live',?,?,NULL)",
       ).bind(battle, now - 60_000, now - 30_000),
       env.DB.prepare(
         "INSERT INTO mash_taps (entry_id,user_id,side,taps) VALUES (?1,'fan',1,40),(?1,'viewer',0,12)",
@@ -538,7 +538,7 @@ describe("tools", () => {
     const client: Client = await mcpClient((await connect("owner")).access_token);
     const polls = (await callTool(client, "list_polls")) as { polls: Record<string, unknown>[] };
     const item = polls.polls.find((entry) => entry.id === battle);
-    // The stored phase is still `live`, but the battle ended 30 seconds ago.
+    // The stored phase is still `live` and has no winner, but the battle ended 30 seconds ago. The taps decide.
     expect(item).toMatchObject({
       open: false,
       endsAt: new Date(now - 30_000).toISOString(),
