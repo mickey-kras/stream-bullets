@@ -38,6 +38,7 @@ import { chatAuditEntry } from "./chat-moderation.server";
 import {
   YOUTUBE_BAN_UNITS,
   YOUTUBE_DELETE_UNITS,
+  YOUTUBE_FILTER_POOL,
   YOUTUBE_LOW_BUDGET_SHARE,
   YOUTUBE_POST_UNITS,
   spendYoutubeQuota,
@@ -471,7 +472,8 @@ export class ChatBotHost {
         await this.deps.connection(platform),
       );
       if (changed !== null) return changed;
-      if (platform === "youtube" && !(await this.spendModeration(ready.config.streamerId, moderation))) return "paused";
+      if (platform === "youtube" && !(await this.spendModeration(ready.config.streamerId, moderation, filter)))
+        return "paused";
       await moderateChat(this.deps.env, {
         moderation,
         channelId: connection.externalId,
@@ -542,10 +544,25 @@ export class ChatBotHost {
     return (this.blockedUntil.get(platform) ?? 0) > Date.now() ? "rate" : null;
   }
 
-  /** Spends the YouTube units of a moderation, up to YOUTUBE_LOW_BUDGET_SHARE of each budget. False: none left. */
-  private async spendModeration(streamerId: string, moderation: ChatModeration): Promise<boolean> {
+  /**
+   * Spends the YouTube units of a moderation, up to YOUTUBE_LOW_BUDGET_SHARE of each budget. An automatic action also
+   * spends YOUTUBE_FILTER_POOL, as viewers set its pace. False: none left.
+   */
+  private async spendModeration(
+    streamerId: string,
+    moderation: ChatModeration,
+    filter: ChatFilter | null,
+  ): Promise<boolean> {
     const units: number = moderation.action === "delete" ? YOUTUBE_DELETE_UNITS : YOUTUBE_BAN_UNITS;
-    const spent = await spendYoutubeQuota(this.deps.env.DB, streamerId, units, Date.now(), YOUTUBE_LOW_BUDGET_SHARE);
+    const pool = filter === null ? null : YOUTUBE_FILTER_POOL;
+    const spent = await spendYoutubeQuota(
+      this.deps.env.DB,
+      streamerId,
+      units,
+      Date.now(),
+      YOUTUBE_LOW_BUDGET_SHARE,
+      pool,
+    );
     return spent !== null;
   }
 

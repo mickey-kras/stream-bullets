@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ActivityChat, ActivityPlatform } from "../app/lib/activity";
+import { quotaDay, type ActivityChat, type ActivityPlatform } from "../app/lib/activity";
 import { MODERATION_SCOPES } from "../app/lib/chat-bot";
 import { AUTO_ACTIONS_MAX, BLOCKED_WORDS_MAX } from "../app/lib/chat-filters";
+import {
+  YOUTUBE_DAILY_BUDGET,
+  YOUTUBE_DELETE_UNITS,
+  YOUTUBE_FILTER_POOL,
+  YOUTUBE_LOW_BUDGET_SHARE,
+} from "../app/server/channel-ingest-limits";
 import type { ProviderCall } from "./helpers/channels";
 import { READ_SCOPES, page, useChatBotHarness, type SettingsInput } from "./helpers/chat-bot";
 
@@ -118,6 +124,59 @@ describe("the automatic filters", (): void => {
       message("example.com", "twitch", { live: false }),
     ]);
     expect(calls()).toEqual([]);
+  });
+
+  it("spend only their own part of the YouTube budget, so the owner can still moderate", async (): Promise<void> => {
+    await filtering("youtube", { filters: { words: { enabled: true } }, blockedWords: { bad: true } });
+    const { day, resetAt } = quotaDay(Date.now());
+    await h.env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'youtube-%'").run();
+    // One delete is left in the part of the page.
+    await h.env.DB.prepare("INSERT INTO app_rate_limits (key,count,window_start) VALUES (?,?,?)")
+      .bind(`youtube-pool:filter:${day}:${page}`, YOUTUBE_FILTER_POOL.pageBudget - YOUTUBE_DELETE_UNITS, resetAt)
+      .run();
+    await h.deliver([message("bad", "youtube"), message("bad", "youtube")], "youtube");
+    expect(calls()).toHaveLength(1);
+    const owner = await h.call("POST", "chat-bot/moderate", {
+      user: "owner",
+      body: { platform: "youtube", action: "delete", messageId: "LCC.Cg8KDQoLabc-def_2", userId: VIEWER_YOUTUBE },
+    });
+    expect(owner.status).toBe(200);
+    expect(calls()).toHaveLength(2);
+  });
+
+  it("stop on each page when all pages used the YouTube part of the filters", async (): Promise<void> => {
+    await filtering("youtube", { filters: { words: { enabled: true } }, blockedWords: { bad: true } });
+    const { day, resetAt } = quotaDay(Date.now());
+    await h.env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'youtube-%'").run();
+    await h.env.DB.prepare("INSERT INTO app_rate_limits (key,count,window_start) VALUES (?,?,?)")
+      .bind(`youtube-pool:filter:${day}`, YOUTUBE_FILTER_POOL.budget - YOUTUBE_DELETE_UNITS + 1, resetAt)
+      .run();
+    await h.deliver([message("bad", "youtube")], "youtube");
+    expect(calls()).toHaveLength(0);
+    // The refused spend gave the part of the page back.
+    const own = await h.env.DB.prepare("SELECT count FROM app_rate_limits WHERE key=?")
+      .bind(`youtube-pool:filter:${day}:${page}`)
+      .first<{ count: number }>();
+    expect(own?.count ?? 0).toBe(0);
+  });
+
+  it("give their part back when the shared YouTube budget refuses", async (): Promise<void> => {
+    await filtering("youtube", { filters: { words: { enabled: true } }, blockedWords: { bad: true } });
+    const { day, resetAt } = quotaDay(Date.now());
+    await h.env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'youtube-%'").run();
+    await h.env.DB.prepare("INSERT INTO app_rate_limits (key,count,window_start) VALUES (?,?,?)")
+      .bind(`youtube-quota:${day}`, YOUTUBE_DAILY_BUDGET * YOUTUBE_LOW_BUDGET_SHARE - 1, resetAt)
+      .run();
+    await h.deliver([message("bad", "youtube")], "youtube");
+    expect(calls()).toHaveLength(0);
+    const { results } = await h.env.DB.prepare(
+      "SELECT key, count FROM app_rate_limits WHERE key LIKE 'youtube-pool:%' OR key = ?",
+    )
+      .bind(`youtube-quota:${day}:${page}`)
+      .all<{ key: string; count: number }>();
+    // The two parts of the filters and the page budget were spent, then given back.
+    expect(results).toHaveLength(3);
+    expect(results.every((row: { count: number }): boolean => row.count === 0)).toBe(true);
   });
 
   it(`take at most ${AUTO_ACTIONS_MAX} actions on a platform each minute`, async (): Promise<void> => {

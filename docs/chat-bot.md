@@ -256,6 +256,11 @@ The moderation state is `paused` when a delete would pass 80%. A ban can stop ea
 
 An automatic action of a filter costs the same units as a moderation. At most 20 actions each minute cost 400 units for deletes and 4,000 units for timeouts.
 
+Viewers set the pace of automatic actions, so these actions also have their own part of the budget (`YOUTUBE_FILTER_POOL`).
+Each page can spend 400 units on them each day: 20 deletes or 2 timeouts. All pages together can spend 1,800 units on them each day.
+A raid on one page can thus use up only this part. The units for the owners' own posts and moderation, and for the other pages, stay.
+When a budget refuses a spend, the budgets before it get their units back.
+
 Answers on YouTube cost a maximum of one post each second: 72,000 units each hour.
 Five timers at the shortest interval cost 60 posts each hour: 1,200 units.
 The budget of a page is 9,000 units, so posting stops when that budget gets to 7,200 units.
