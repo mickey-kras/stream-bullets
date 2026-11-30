@@ -12,6 +12,10 @@ export const TRANSLATION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 // Starts of the model in 24 hours, for all accounts together. A stored translation starts no model.
 export const TRANSLATION_DAILY_LIMIT = 20_000;
 export const TRANSLATION_LIMIT_KEY = "translation";
+// Model starts that one account can ask for in a UTC day. A stored translation starts no model.
+export const ACCOUNT_DAILY_STARTS = 500;
+// The count of model starts in the UTC day, for all accounts and the server, in `app_rate_limits`.
+export const DAY_STARTS_KEY = `${TRANSLATION_LIMIT_KEY}-starts`;
 const DAY = 86_400_000;
 // A reservation without a stored result is open again after this time.
 const CLAIM_MS = 60_000;
@@ -204,6 +208,11 @@ export async function reserveStart(
     .bind(now - DAY)
     .first<{ count: number }>();
   if ((recent?.count ?? 0) >= TRANSLATION_DAILY_LIMIT) throw new HttpError(503, "Translation is not available.");
+  // The account pays for the start before the reservation, in one statement with the check of its limit, so
+  // requests at the same time cannot go above it. A refused reservation gives the start back.
+  const accountKey: string | null = viewerId === null ? null : `${TRANSLATION_LIMIT_KEY}-day:${viewerId}`;
+  if (accountKey !== null && (await countStart(env, accountKey, now, ACCOUNT_DAILY_STARTS).run()).meta.changes === 0)
+    throw new HttpError(429, "You reached today's translation limit. Try again tomorrow.");
   // Reserve this text and locale. A second request for them does not start the model again.
   // The statement also examines the daily limit, so requests at the same time cannot go above it.
   const claim = await env.DB.prepare(
@@ -215,7 +224,41 @@ export async function reserveStart(
   )
     .bind(subjectId, locale, hash, now, now - DAY, TRANSLATION_DAILY_LIMIT, CLAIM_MS)
     .run();
-  if (claim.meta.changes === 0) throw new HttpError(409, "The translation is not ready. Try again in a moment.");
+  if (claim.meta.changes === 0) {
+    if (accountKey !== null)
+      await env.DB.prepare("UPDATE app_rate_limits SET count = count - 1 WHERE key=? AND window_start=? AND count > 0")
+        .bind(accountKey, now - (now % DAY))
+        .run();
+    throw new HttpError(409, "The translation is not ready. Try again in a moment.");
+  }
+  await countStart(env, DAY_STARTS_KEY, now).run();
+}
+
+/** The model starts that `key` counted in the UTC day of `now`. */
+export async function startsToday(env: AppEnv, key: string, now: number): Promise<number> {
+  const row = await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key=? AND window_start=?")
+    .bind(key, now - (now % DAY))
+    .first<{ count: number }>();
+  return row?.count ?? 0;
+}
+
+/**
+ * Counts one model start for `key` in the UTC day of `now`, while the day has fewer than `limit`. No change at
+ * the limit. The hourly cleanup keeps a row for 24 hours.
+ */
+function countStart(
+  env: AppEnv,
+  key: string,
+  now: number,
+  limit: number = Number.MAX_SAFE_INTEGER,
+): D1PreparedStatement {
+  return env.DB.prepare(
+    `INSERT INTO app_rate_limits (key, count, window_start) VALUES (?1, 1, ?2)
+      ON CONFLICT(key) DO UPDATE SET
+        count = CASE WHEN app_rate_limits.window_start < excluded.window_start THEN 1 ELSE app_rate_limits.count + 1 END,
+        window_start = excluded.window_start
+      WHERE app_rate_limits.window_start < excluded.window_start OR app_rate_limits.count < ?3`,
+  ).bind(key, now - (now % DAY), limit);
 }
 
 // The comment can change while the model runs. Only the translation of the current text is stored.
