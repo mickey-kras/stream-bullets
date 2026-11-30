@@ -61,12 +61,11 @@ export const MODERATION_SCOPES: Readonly<Record<ActivityPlatform, readonly strin
  * The posting state of a platform, as GET /api/channels gives it. `off`: posting is off. `ready`: on, and the
  * authorization allows it. `reconnect`: on, but the authorization does not allow it (no connection, an old
  * authorization, or the platform refused a post). `paused`: YouTube posting stopped for the quota day, so chat
- * reading keeps the rest of the quota.
+ * reading keeps the rest of the quota. The moderation state of a platform has the same values: `paused` is YouTube
+ * at the same daily limit.
  */
 export const POSTING_STATES = ["off", "ready", "reconnect", "paused"] as const;
 export type PostingState = (typeof POSTING_STATES)[number];
-/** The moderation state of a platform has the same values: `paused` is YouTube at the same daily limit. */
-export type ModerationState = PostingState;
 
 const cooldownSchema = z.number().int().min(COMMAND_COOLDOWN_MIN_SEC).max(COMMAND_COOLDOWN_MAX_SEC);
 
