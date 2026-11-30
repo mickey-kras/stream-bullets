@@ -7,7 +7,7 @@ import { markWebhookAccepted, markWebhookRejected, resetWebhookHealth } from "./
 import { kickSupport, twitchSupport } from "./channel-support";
 import { kickLiveSignal, twitchLiveSignal } from "./channel-live";
 import { connectionForChannel, forgetRoutes, routeFor } from "./channels.server";
-import { HttpError, readBody } from "./http.server";
+import { EXTERNAL_TIMEOUT_MS, HttpError, readBody } from "./http.server";
 import { callIngest } from "./ingest-call.server";
 import { constantTimeEqual, hex } from "./overlay-key.server";
 
@@ -325,8 +325,10 @@ export function resetKickKey(): void {
 }
 
 async function fetchKickKey(now: number): Promise<CryptoKey> {
+  // Every Kick delivery in the isolate waits on this one request: it must not hang.
   const response = await fetch("https://api.kick.com/public/v1/public-key", {
     headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`Kick key answered ${response.status}`);
   const pem = z.object({ data: z.object({ public_key: z.string().max(4096) }) }).parse(await response.json())
