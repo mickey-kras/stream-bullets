@@ -3,7 +3,9 @@ import type { AppEnv } from "../app/env";
 import type { Locale } from "../app/i18n";
 import { deleteComment, listComments, mutateComment } from "../app/server/comments.server";
 import {
+  ACCOUNT_DAILY_STARTS,
   attachTranslations,
+  startsToday,
   pruneTranslationAttempts,
   TRANSLATION_ATTEMPT_RETENTION_MS,
   TRANSLATION_DAILY_LIMIT,
@@ -65,6 +67,7 @@ beforeEach(async (): Promise<void> => {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM user"),
     env.DB.prepare("DELETE FROM translation_attempts"),
+    env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'translation%'"),
     ...["host", "fan", "bob"].map(
       (id: string): D1PreparedStatement =>
         env.DB.prepare("INSERT INTO user (id,name,email,created_at,updated_at) VALUES (?,?,?,1,1)").bind(
@@ -163,6 +166,52 @@ describe("comment translation", (): void => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
+  it("stops an account at ACCOUNT_DAILY_STARTS model starts in a UTC day, and opens again the next day", async (): Promise<void> => {
+    const day: number = NOW - (NOW % 86_400_000);
+    await env.DB.prepare(
+      "INSERT OR REPLACE INTO app_rate_limits (key, count, window_start) VALUES ('translation-day:fan', ?, ?)",
+    )
+      .bind(ACCOUNT_DAILY_STARTS, day)
+      .run();
+    try {
+      const id: string = await seedComment();
+      await expect(translateComment(env, id, "fan", "de", NOW)).rejects.toMatchObject({ status: 429 });
+      expect(run).not.toHaveBeenCalled();
+      run.mockResolvedValue(answer("**Hallo** @Bob Lee, siehe `x`"));
+      expect(await translateComment(env, id, "fan", "de", day + 86_400_000)).not.toBeNull();
+      const row = await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key='translation-day:fan'").first();
+      expect(row).toEqual({ count: 1 });
+    } finally {
+      await env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'translation%'").run();
+    }
+  });
+
+  it("keeps an account at ACCOUNT_DAILY_STARTS when requests for different comments come at the same time", async (): Promise<void> => {
+    const day: number = NOW - (NOW % 86_400_000);
+    await env.DB.prepare(
+      "INSERT OR REPLACE INTO app_rate_limits (key, count, window_start) VALUES ('translation-day:fan', ?, ?)",
+    )
+      .bind(ACCOUNT_DAILY_STARTS - 1, day)
+      .run();
+    try {
+      run.mockResolvedValue(answer("**Hallo** @Bob Lee, siehe `x`"));
+      const ids: string[] = [await seedComment(), await seedComment(), await seedComment()];
+      const results = await Promise.allSettled(ids.map((id: string) => translateComment(env, id, "fan", "de", NOW)));
+      expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+      const refused: PromiseRejectedResult[] = results.filter(
+        (result): result is PromiseRejectedResult => result.status === "rejected",
+      );
+      expect(refused.map((result: PromiseRejectedResult): unknown => result.reason)).toEqual([
+        expect.objectContaining({ status: 429 }),
+        expect.objectContaining({ status: 429 }),
+      ]);
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(await startsToday(env, "translation-day:fan", NOW)).toBe(ACCOUNT_DAILY_STARTS);
+    } finally {
+      await env.DB.prepare("DELETE FROM app_rate_limits WHERE key LIKE 'translation%'").run();
+    }
+  });
+
   it("stops at the daily limit of model starts, also after edits and removals", async (): Promise<void> => {
     const id: string = await seedComment();
     await env.DB.prepare(
@@ -192,6 +241,9 @@ describe("comment translation", (): void => {
     expect(await first).not.toBeNull();
     expect(await translateComment(env, id, "host", "de", NOW + 2)).not.toBeNull();
     expect(run).toHaveBeenCalledTimes(1);
+    // Only the reserved start counts: the request that got 409, and the stored result, cost the host nothing.
+    expect(await startsToday(env, "translation-day:host", NOW)).toBe(0);
+    expect(await startsToday(env, "translation-day:fan", NOW)).toBe(1);
   });
 
   it("lets a later request try again after the model failed", async (): Promise<void> => {
