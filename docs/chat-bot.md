@@ -93,7 +93,7 @@ When another save wrote first, the server tries again, up to 3 times, and then a
 A result that breaks a rule changes nothing and gives 400. Examples are a 21st command, a name of another command, or a new item without its name.
 
 The table keeps up to 16,000 characters of settings (`SETTINGS_TEXT_MAX`).
-Migration 0055 makes the table again for this limit, because SQLite cannot change a CHECK.
+Migration 0056 makes the table again for this limit, because SQLite cannot change a CHECK.
 The longest settings take about 13,000 characters:
 
 | Part | Characters |
