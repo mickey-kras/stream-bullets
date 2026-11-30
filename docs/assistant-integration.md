@@ -134,7 +134,7 @@ The token and revocation endpoints take requests without an `Origin`, because th
 4. The access token is a JWT for `/mcp` with the scope `read`, for one hour. The refresh token rotates.
 5. The profile lists the connected assistants. The disconnect button deletes the grant and its tokens in one batch.
    `/mcp` checks the grant on each call, so an access token stops working at once.
-   A token from before the grant does not work, so a new connection does not accept the tokens of an old one.
+   A token from before the grant does not work. Thus a new connection refuses the tokens of an old one.
 
 A second authorization of the same assistant by the same streamer skips the consent page while the grant exists.
 
@@ -187,7 +187,7 @@ These points are not in the documents or need the real clients. They must pass b
 - A workspace of ChatGPT can add the server and use the read tools.
 - Is there a limit on the number of tools in Claude or in ChatGPT, or on the size or time of a ChatGPT tool result?
 - The rate limit of `better-auth` allows 60 requests a minute from one address, also for `/oauth2/token`.
-  The servers of an assistant send the token requests of all streamers. Find out if this limit is too low.
+  The servers of an assistant send the token requests of all streamers. Learn if this limit is too low.
 
 ## Next steps
 
