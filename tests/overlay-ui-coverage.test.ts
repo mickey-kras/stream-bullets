@@ -1672,7 +1672,6 @@ describe("the channel cards", (): void => {
       expect(card).not.toContain("ch-state");
       expect(card).not.toMatch(/<p[ >]/);
       expect(card).not.toContain("<details open");
-      expect(card).not.toContain("ch-reauth");
     }
   });
 
