@@ -89,12 +89,13 @@ async function readBounded(readable: ReadableStream<Uint8Array>): Promise<Uint8A
 
 const HEAD_END: Uint8Array = new TextEncoder().encode("\r\n\r\n");
 
+function headEndAt(bytes: Uint8Array, index: number): boolean {
+  return HEAD_END.every((byte: number, offset: number): boolean => bytes[index + offset] === byte);
+}
+
 function indexOfHeadEnd(bytes: Uint8Array): number {
-  outer: for (let index = 0; index + HEAD_END.length <= bytes.length; index++) {
-    for (let offset = 0; offset < HEAD_END.length; offset++) {
-      if (bytes[index + offset] !== HEAD_END[offset]) continue outer;
-    }
-    return index;
+  for (let index = 0; index + HEAD_END.length <= bytes.length; index++) {
+    if (headEndAt(bytes, index)) return index;
   }
   return -1;
 }
