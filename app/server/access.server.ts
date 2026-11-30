@@ -9,6 +9,7 @@ import type {
   StreamerStatus,
 } from "../types";
 import { HttpError } from "./http.server";
+import { notifyApplicant } from "./notify.server";
 import {
   applicationQuerySchema,
   applicationReviewSchema,
@@ -167,6 +168,14 @@ export async function getStreamerAccess(env: AppEnv, userId: string): Promise<St
   return { admin, application, canCreateStreamer: admin || application?.status === "approved" };
 }
 
+// An admin approved the user's host request. The shell shows it until the user has a page.
+export async function hostApproved(env: AppEnv, userId: string): Promise<boolean> {
+  const row = await env.DB.prepare("SELECT 1 AS found FROM streamer_applications WHERE user_id=? AND status='approved'")
+    .bind(userId)
+    .first<{ found: number }>();
+  return row !== null;
+}
+
 export async function canCreateStreamer(env: AppEnv, userId: string): Promise<boolean> {
   return (await getStreamerAccess(env, userId)).canCreateStreamer;
 }
@@ -241,7 +250,8 @@ export async function listApplications(env: AppEnv, query: ApplicationQuery): Pr
 }
 
 // Records an admin decision. Approval lets the applicant create one streamer profile. With `updatedAt`, the
-// decision applies only to the version the admin saw.
+// decision applies only to the version the admin saw. The first approval emails the applicant; the account menu
+// shows the approval in any case (app/lib/shell.server.ts).
 export async function reviewApplication(
   env: AppEnv,
   reviewerId: string,
@@ -251,13 +261,19 @@ export async function reviewApplication(
   await requireAdmin(env, reviewerId);
   const now = Date.now();
   const seen: number | null = value.updatedAt ?? null;
-  const row = await env.DB.prepare(`
-    UPDATE streamer_applications SET status=?, reviewed_at=?, reviewed_by=?, updated_at=?
-    WHERE id=? AND (?6 IS NULL OR updated_at=?6) RETURNING *
-  `)
-    .bind(value.decision, now, reviewerId, now, value.id, seen)
-    .first<ApplicationRow>();
-  if (row) return applicationValue(row);
+  // One batch is one transaction: the status read is the status the update replaced.
+  const [before, updated] = await env.DB.batch<ApplicationRow>([
+    env.DB.prepare("SELECT * FROM streamer_applications WHERE id=?").bind(value.id),
+    env.DB.prepare(`
+      UPDATE streamer_applications SET status=?, reviewed_at=?, reviewed_by=?, updated_at=?
+      WHERE id=? AND (?6 IS NULL OR updated_at=?6) RETURNING *
+    `).bind(value.decision, now, reviewerId, now, value.id, seen),
+  ]);
+  const row: ApplicationRow | undefined = updated.results[0];
+  if (row) {
+    if (row.status === "approved" && before.results[0]?.status !== "approved") await notifyApplicant(env, row.user_id);
+    return applicationValue(row);
+  }
   const exists = await env.DB.prepare("SELECT 1 AS found FROM streamer_applications WHERE id=?")
     .bind(value.id)
     .first<{ found: number }>();
