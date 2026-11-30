@@ -5,7 +5,7 @@ import { KICK_SUPPORT_EVENTS, TWITCH_SUPPORT_TYPES, type TwitchSubscription } fr
 import { KICK_EVENTS, twitchSubscriptions } from "./channel-subscription-types";
 import { KICK_LIVE_EVENTS, TWITCH_LIVE_TYPES, liveRefused } from "./channel-live";
 import type { ChannelTokens } from "./channel-tokens.server";
-import { HttpError } from "./http.server";
+import { EXTERNAL_TIMEOUT_MS, HttpError } from "./http.server";
 
 /**
  * The official OAuth and API calls for channel connections. Endpoints, scopes and fields follow each provider's
@@ -138,6 +138,7 @@ async function postForm(url: string, body: Record<string, string>): Promise<Resp
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
     body: new URLSearchParams(body),
+    signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
   });
 }
 
@@ -230,7 +231,10 @@ export async function revokeToken(env: AppEnv, platform: ActivityPlatform, token
 }
 
 async function getJson(url: string, headers: Record<string, string>): Promise<unknown> {
-  const response = await fetch(url, { headers: { Accept: "application/json", ...headers } });
+  const response = await fetch(url, {
+    headers: { Accept: "application/json", ...headers },
+    signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
+  });
   if (response.status === 401) throw new ReauthRequired();
   if (!response.ok) {
     const body: unknown = await response.json().catch((): null => null);
@@ -353,7 +357,7 @@ async function listTwitchSubscriptions(
     const url = new URL(TWITCH_SUBSCRIPTIONS_URL);
     url.searchParams.set("user_id", externalId);
     if (cursor) url.searchParams.set("after", cursor);
-    const response = await fetch(url, { headers });
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS) });
     if (!response.ok) return null;
     const body = twitchListSchema.parse(await response.json());
     for (const item of body.data)
@@ -388,6 +392,7 @@ export async function listSubscriptions(
       if (!accessToken) return null;
       const response = await fetch(`${KICK_SUBSCRIPTIONS_URL}?broadcaster_user_id=${encodeURIComponent(externalId)}`, {
         headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
       });
       if (!response.ok) return null;
       return kickListSchema
@@ -453,6 +458,7 @@ async function subscribeTwitch(
           secret: env.TWITCH_EVENTSUB_SECRET,
         },
       }),
+      signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
     });
     if (response.status === 409) {
       conflicts.push(subscription.type);
@@ -488,6 +494,7 @@ async function subscribeKick(
       events: events.map((name: string) => ({ name, version: 1 })),
       method: "webhook",
     }),
+    signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
   });
   if (response.status === 401 || response.status === 403) return "refused";
   if (!response.ok) throw new ProviderError(response.status);
@@ -565,7 +572,11 @@ export async function unsubscribe(
   const failed: string[] = [];
   for (const id of ids) {
     try {
-      const response = await fetch(`${base}?id=${encodeURIComponent(id)}`, { method: "DELETE", headers });
+      const response = await fetch(`${base}?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers,
+        signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
+      });
       // 404: the provider already removed it.
       if (!response.ok && response.status !== 404) failed.push(id);
     } catch {

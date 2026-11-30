@@ -10,7 +10,7 @@ import { isAdmin } from "./access.server";
 import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
 
-const RETENTION_MS = 90 * 86_400_000;
+export const NOTIFICATION_RETENTION_MS = 90 * 86_400_000;
 const INBOX_LIMIT = 200;
 
 interface CandidateRow {
@@ -137,7 +137,7 @@ export function notificationStatements(env: AppEnv, id: string, actorId: string,
       SELECT 'notify-recipient:'||json_array(?,user_id),1,? FROM notifications WHERE comment_id=?
       ON CONFLICT(key) DO UPDATE SET count=CASE WHEN app_rate_limits.window_start=excluded.window_start
         THEN app_rate_limits.count+1 ELSE 1 END,window_start=excluded.window_start`).bind(actorId, window, id),
-    env.DB.prepare("DELETE FROM notifications WHERE created_at<?").bind(now - RETENTION_MS),
+    env.DB.prepare("DELETE FROM notifications WHERE created_at<?").bind(now - NOTIFICATION_RETENTION_MS),
     env.DB.prepare(`DELETE FROM notifications WHERE user_id IN
       (SELECT user_id FROM notifications WHERE comment_id=?) AND id NOT IN
       (SELECT keep.id FROM notifications keep WHERE keep.user_id=notifications.user_id
@@ -170,7 +170,7 @@ export async function listNotifications(
 ): Promise<NotificationSnapshot> {
   const now = Date.now();
   const admin = await isAdmin(env, viewerId);
-  const scope: (string | number)[] = [viewerId, now - RETENTION_MS, viewerId, admin ? 1 : 0];
+  const scope: (string | number)[] = [viewerId, now - NOTIFICATION_RETENTION_MS, viewerId, admin ? 1 : 0];
   let after = "";
   const bindings = [...scope];
   if (cursor) {

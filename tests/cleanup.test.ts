@@ -5,6 +5,7 @@ import {
   REPORT_RETENTION_MS,
   VOTE_TIME_RETENTION_MS,
 } from "../app/server/cleanup.server";
+import { NOTIFICATION_RETENTION_MS } from "../app/server/discussion-notifications.server";
 import { createTestDatabase } from "./helpers/database";
 import type { AppEnv } from "../app/env";
 
@@ -148,8 +149,40 @@ it("finds old features of topics with the index of the feature time, without a s
       .bind(Date.now() - FEATURE_RETENTION_MS)
       .all<{ detail: string }>();
     expect(plan.results.map((row) => row.detail)).toEqual([
-      expect.stringMatching(/^SEARCH stream_features USING (COVERING )?INDEX stream_features_time_idx \(featured_at<\?\)$/),
+      expect.stringMatching(
+        /^SEARCH stream_features USING (COVERING )?INDEX stream_features_time_idx \(featured_at<\?\)$/,
+      ),
     ]);
+  } finally {
+    await database.dispose();
+  }
+});
+
+it("removes notices older than the retention period on the hourly run, without a new comment", async () => {
+  const database = await createTestDatabase();
+  const db: D1Database = database.db;
+  const now = Date.now();
+  try {
+    await db.batch([
+      db.prepare(
+        `INSERT INTO user (id,name,email,created_at,updated_at)
+          SELECT value, value, value||'@example.test', 1, 1 FROM json_each('["host","fan"]')`,
+      ),
+      db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
+      db.prepare(`INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at) VALUES
+        ('topic','page','host','topic','Topic','[]',1)`),
+      db.prepare(`INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES
+        ('old','topic','fan','Old',1), ('edge','topic','fan','Edge',1), ('new','topic','fan','New',1)`),
+      db
+        .prepare(
+          `INSERT INTO notifications (id,user_id,actor_id,comment_id,kind,created_at) VALUES
+            ('old','host','fan','old','reply',?1), ('edge','host','fan','edge','reply',?2), ('new','host','fan','new','reply',?3)`,
+        )
+        .bind(now - NOTIFICATION_RETENTION_MS - 1, now - NOTIFICATION_RETENTION_MS, now),
+    ]);
+    await cleanExpiredData({ DB: db } as AppEnv, now);
+    const { results } = await db.prepare("SELECT id FROM notifications ORDER BY id").all<{ id: string }>();
+    expect(results.map((row: { id: string }): string => row.id)).toEqual(["edge", "new"]);
   } finally {
     await database.dispose();
   }

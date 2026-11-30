@@ -11,12 +11,11 @@ test("mobile landing is one screen with Browse streamers and the scene under the
   await page.goto("/");
   const heading = page.getByRole("heading", { name: "YOUR VOICE, ON AIR." });
   await expect(heading).toBeVisible();
-  // Show the loading atom, then the station or its failure message.
+  // Show the station or its failure message.
   const station = page.locator(".landing-station");
   await expect(station.locator(".landing-canvas canvas").or(station.locator(".station-status"))).toHaveCount(1, {
     timeout: 60_000,
   });
-  await expect(station.locator(".station-loader")).toHaveCount(0);
   if ((await station.locator(".landing-canvas canvas").count()) === 1) {
     // The first frame shows the canvas; reduced motion removes the poster at once.
     await expect(station).toHaveAttribute("data-live", "", { timeout: 60_000 });

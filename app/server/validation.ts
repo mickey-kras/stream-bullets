@@ -17,27 +17,18 @@ import { isPlainUrlText } from "../lib/url-text";
 import { isValidZone, parseDate } from "../lib/zoned";
 
 const id = z.string().uuid();
-export const line = (max: number): z.ZodString =>
-  z
-    .string()
-    .trim()
-    .min(1)
-    .max(max)
-    .regex(/^[^\p{Cc}]+$/u);
-const text = (max: number): z.ZodString =>
-  z
-    .string()
-    .trim()
-    .min(1)
-    .max(max)
-    .regex(/^(?:[^\p{Cc}]|[\t\n\r])*$/u);
+// Bidi embeddings, overrides and isolates reorder the text around them, so a title or a name can show something
+// other than what it says. ZWJ, ZWNJ and the bidi marks stay: emoji sequences, Devanagari and Arabic need them.
+const BIDI_CONTROLS = String.raw`\u202A-\u202E\u2066-\u2069`;
+// Invisible spaces that make two single-line values (titles, names) look the same.
+const INVISIBLE = String.raw`\u200B\u2060\uFEFF`;
+const SINGLE_LINE = new RegExp(String.raw`^[^\p{Cc}${BIDI_CONTROLS}${INVISIBLE}]+$`, "u");
+const MULTI_LINE = new RegExp(String.raw`^(?:[^\p{Cc}${BIDI_CONTROLS}]|[\t\n\r])*$`, "u");
+const NAME = new RegExp(String.raw`^[^\p{Cc}\p{Zl}\p{Zp}${BIDI_CONTROLS}${INVISIBLE}]+$`, "u");
+export const line = (max: number): z.ZodString => z.string().trim().min(1).max(max).regex(SINGLE_LINE);
+const text = (max: number): z.ZodString => z.string().trim().min(1).max(max).regex(MULTI_LINE);
 
-export const displayNameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(40)
-  .regex(/^[^\p{Cc}\p{Zl}\p{Zp}]+$/u, "Use a single-line display name.");
+export const displayNameSchema = z.string().trim().min(1).max(40).regex(NAME, "Use a single-line display name.");
 
 export const streamerSchema = z
   .object({
@@ -51,7 +42,7 @@ const commentText = z
   .string()
   .min(1)
   .max(2000)
-  .regex(/^(?:[^\p{Cc}]|[\t\n\r])*$/u)
+  .regex(MULTI_LINE)
   .refine((value: string): boolean => value.trim().length > 0, "Write a comment.");
 export const commentMentionsSchema = z
   .array(
@@ -178,12 +169,7 @@ export const applicationSchema = z
         (links: string[]): boolean => new Set(links.map((link: string) => link.toLowerCase())).size === links.length,
         "Remove duplicate links.",
       ),
-    note: z
-      .string()
-      .trim()
-      .max(1000)
-      .regex(/^(?:[^\p{Cc}]|[\t\n\r])*$/u)
-      .default(""),
+    note: z.string().trim().max(1000).regex(MULTI_LINE).default(""),
   })
   .strict();
 
@@ -194,7 +180,14 @@ export const applicationQuerySchema = z
   })
   .strict();
 
-export const applicationReviewSchema = z.object({ id, decision: z.enum(["approved", "rejected"]) }).strict();
+// `updatedAt` is the version the admin reviewed: a resubmission after it makes the decision a 409.
+export const applicationReviewSchema = z
+  .object({
+    id,
+    decision: z.enum(["approved", "rejected"]),
+    updatedAt: z.number().int().nonnegative().optional(),
+  })
+  .strict();
 
 export const reportReasons = ["illegal", "harassment", "spam", "privacy", "other"] as const;
 
@@ -203,12 +196,7 @@ export const reportSchema = z
     targetKind: z.enum(["entry", "comment"]),
     targetId: id,
     reason: z.enum(reportReasons),
-    details: z
-      .string()
-      .trim()
-      .max(1000, "Keep the details under 1000 characters.")
-      .regex(/^(?:[^\p{Cc}]|[\t\n\r])*$/u)
-      .default(""),
+    details: z.string().trim().max(1000, "Keep the details under 1000 characters.").regex(MULTI_LINE).default(""),
   })
   .strict()
   .refine(
@@ -358,12 +346,7 @@ const localDate = z.string().refine((value: string): boolean => parseDate(value)
 export const eventInputSchema = z
   .object({
     title: line(100),
-    notes: z
-      .string()
-      .trim()
-      .max(1000)
-      .regex(/^(?:[^\p{Cc}]|[\t\n\r])*$/u)
-      .default(""),
+    notes: z.string().trim().max(1000).regex(MULTI_LINE).default(""),
     date: localDate,
     time: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u, "Pick a valid start time."),
     tz: z.string().refine(isValidZone, "Pick a valid time zone."),
