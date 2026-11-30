@@ -22,7 +22,8 @@ describe("a tab from before a deploy", (): void => {
   });
 
   it("reloads once a minute at most", (): void => {
-    const storage = memory();
+    const kept = memory();
+    const storage = (): Pick<Storage, "getItem" | "setItem"> => kept;
     const reload = vi.fn<() => void>();
     expect(reloadForNewBuild({ storage, now: 1_000_000, reload })).toBe(true);
     expect(reloadForNewBuild({ storage, now: 1_059_999, reload })).toBe(false);
@@ -33,13 +34,18 @@ describe("a tab from before a deploy", (): void => {
 
   it("does not reload without storage for the guard", (): void => {
     const reload = vi.fn<() => void>();
-    const storage = {
+    const readOnly = (): Pick<Storage, "getItem" | "setItem"> => ({
       getItem: (): string | null => null,
       setItem: (): void => {
         throw new Error("blocked");
       },
+    });
+    expect(reloadForNewBuild({ storage: readOnly, now: 1, reload })).toBe(false);
+    // A browser that blocks storage throws a SecurityError when the page reads sessionStorage.
+    const blocked = (): never => {
+      throw new DOMException("The operation is insecure.", "SecurityError");
     };
-    expect(reloadForNewBuild({ storage, now: 1, reload })).toBe(false);
+    expect(reloadForNewBuild({ storage: blocked, now: 1, reload })).toBe(false);
     expect(reload).not.toHaveBeenCalled();
   });
 });

@@ -1098,15 +1098,15 @@ these conditions are true:
 
 - A consumer listened for 10 minutes, and the channel accepted no delivery in that time.
 - At least 3 sampled refusals arrived, each less than 10 minutes after the one before.
-- The refusals are signed deliveries for this channel: the provider signed them, and the webhook refused their body.
+- The refusals are for this channel: the provider signed each delivery, and the webhook refused its body.
 - The object did not report this channel in the last hour.
 
 The object then writes one `channel_webhooks_all_rejected` warning. The warning holds only the platform. The
 object sets `error` with `webhooks_rejected`. The usual check follows. While the provider list is healthy, later
 checks keep this code and change no subscription. An accepted delivery ends the code.
 
-A refusal without a valid signature counts for nothing, so forged deliveries cannot change any channel, and they
-never cause a delete or a create at the provider. The cost: a wrong webhook secret refuses every delivery without a
+A refusal without a valid signature counts for nothing. Thus forged deliveries cannot change any channel. They never
+cause a delete or a create at the provider. The cost: a wrong webhook secret refuses every delivery without a
 valid signature, so the watchdog does not report it. It shows as a channel that gets no chat or events.
 
 ### Account deletion

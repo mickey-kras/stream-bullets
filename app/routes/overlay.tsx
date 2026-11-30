@@ -103,7 +103,7 @@ function mergeOverlayPolls(current: readonly OverlayPoll[], initial: readonly Ov
 function ExpiredOverlay(): ReactNode {
   return (
     <main className="overlay-screen ov-screen" id="main-content">
-      <output className="overlay-empty overlay-key-expired">
+      <output className="overlay-key-expired">
         <img src="/assets/stream-bullets-icon.svg" alt="" width="32" height="34" />
         <span>
           <strong>{t("overlay.keyExpired")}</strong>

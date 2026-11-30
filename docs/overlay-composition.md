@@ -90,9 +90,9 @@ The two outputs are on stream at the same time. A streamer can use one output or
 
 - Each output has its own private link with its own key. The key of a link gives the output that the page shows.
 - A link without a key shows the horizontal output.
-- A link with a wrong or replaced key shows only a notice: "This overlay link is no longer valid." An OBS source
-  with an old link thus never shows the layout of the other output. A page that is open when its key is replaced
-  shows the notice as soon as the server refuses the key.
+- A link with a wrong or old key shows only a notice: "This overlay link is no longer valid." An OBS source
+  with an old link thus never shows the layout of the other output. When the owner makes a new link, an open page
+  with the old key shows the notice as soon as the server refuses that key.
 - The `orientation` value of the layers is the output that the editor shows. It does not change the picture in OBS.
 - The settings of a layer, such as `enabled` and `ref`, are the same in the two outputs. Only the cells are different.
 - The two outputs use the same live room, the same activity feed, and the same chat. A second output adds no call to Twitch, YouTube, or Kick.

@@ -31,8 +31,8 @@ Totals store UTC day, fixed event name, and count only.
 They contain no account IDs, IPs, URLs, provider details, or content and remain after account deletion.
 Exports include both account flags. Account deletion removes them.
 
-Homepage click counts (`cta_*`) are off: no report reads them. The client sends no click, `/api/conversions` is gone,
-and Privacy has no opt-in. The `conversion_clicks` table stays empty, and its trigger stays for a later report.
+Homepage click counts (`cta_*`) are off: no report reads them. The client sends no click, the Worker has no
+`/api/conversions` route, and Privacy has no opt-in. The `conversion_clicks` table stays empty, and its trigger stays for a later report.
 To count clicks again, restore the endpoint, the client and the opt-in from the commit that removed them, and update
 the privacy policy.
 

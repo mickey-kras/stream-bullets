@@ -17,19 +17,21 @@ export function isStaleChunkError(error: unknown): boolean {
 }
 
 interface ReloadDeps {
-  storage: Pick<Storage, "getItem" | "setItem">;
+  // A browser that blocks storage throws when the page reads `sessionStorage`, so the storage comes from a function.
+  storage: () => Pick<Storage, "getItem" | "setItem">;
   now: number;
   reload: () => void;
 }
 
 /** Reloads the page unless this tab reloaded for this reason in the last minute. Returns whether it reloads. */
 export function reloadForNewBuild(deps?: ReloadDeps): boolean {
-  const { storage, now, reload }: ReloadDeps = deps ?? {
-    storage: globalThis.sessionStorage,
+  const { storage: open, now, reload }: ReloadDeps = deps ?? {
+    storage: () => globalThis.sessionStorage,
     now: Date.now(),
     reload: (): void => globalThis.location.reload(),
   };
   try {
+    const storage = open();
     const last = Number(storage.getItem(RELOADED_AT));
     if (Number.isFinite(last) && now - last >= 0 && now - last < GUARD_MS) return false;
     storage.setItem(RELOADED_AT, String(now));

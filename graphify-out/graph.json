@@ -265478,7 +265478,7 @@
       "relation": "contains",
       "source": "app_lib_stale_build",
       "source_file": "app/lib/stale-build.ts",
-      "source_location": "L26",
+      "source_location": "L27",
       "target": "app_lib_stale_build_reloadfornewbuild",
       "weight": 1.0
     },
@@ -349447,7 +349447,7 @@
       "label": "reloadForNewBuild()",
       "norm_label": "reloadfornewbuild()",
       "source_file": "app/lib/stale-build.ts",
-      "source_location": "L26"
+      "source_location": "L27"
     },
     {
       "_callable": true,
