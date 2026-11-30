@@ -171,7 +171,12 @@ export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): 
       description: "Topics on the streamer's page, 50 per page, with links to the originals.",
       inputSchema: z.object({
         sort: z.enum(["newest", "top"]).default("newest"),
-        query: z.string().trim().max(100).default("").describe("Words in the title or text."),
+        query: z
+          .string()
+          .trim()
+          .max(100)
+          .default("")
+          .describe("Words in the title. The search does not read the text."),
         cursor: cursorSchema,
       }),
       annotations: { title: "List topics", ...READ_ANNOTATIONS },
@@ -257,10 +262,15 @@ export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): 
     {
       title: "List Ideas suggestions",
       description:
-        "Suggestions on the official StreamBullets Ideas board, 50 per page. Search before suggesting an idea " +
-        "so that it is not a duplicate.",
+        "Suggestions on the official StreamBullets Ideas board, 50 per page. Search the titles before suggesting " +
+        "an idea so that it is not a duplicate. A match in the text alone is not found.",
       inputSchema: z.object({
-        query: z.string().trim().max(100).default("").describe("Words in the title or text."),
+        query: z
+          .string()
+          .trim()
+          .max(100)
+          .default("")
+          .describe("Words in the title. The search does not read the text."),
         status: z.enum(["review", "planned", "progress", "shipped", "declined"]).optional(),
         cursor: cursorSchema,
       }),

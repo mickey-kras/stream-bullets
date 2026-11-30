@@ -602,6 +602,17 @@ describe("tools", () => {
     expect(ideas.suggestions).toHaveLength(1);
   });
 
+  it("searches titles only, as the tool descriptions say", async () => {
+    const client: Client = await mcpClient((await connect("owner")).access_token);
+    const byTitle = (await callTool(client, "list_topics", { query: "new map" })) as { topics: { id: string }[] };
+    expect(byTitle.topics.map((item) => item.id)).toEqual([topic]);
+    // "Please" is only in the text of the topic.
+    const byText = (await callTool(client, "list_topics", { query: "Please" })) as { topics: unknown[] };
+    expect(byText.topics).toEqual([]);
+    const { tools } = await client.listTools();
+    expect(JSON.stringify(tools)).toContain("Words in the title. The search does not read the text.");
+  });
+
   it("answers a stale cursor with an actionable error", async () => {
     const client: Client = await mcpClient((await connect("owner")).access_token);
     const response = await client.callTool({
