@@ -974,6 +974,21 @@ test("a channel without support events shows it on its card only, and the icon o
     const page = await newPage(owner);
     // The page reads the channels every 20 seconds. The test moves the page clock in place of a wait.
     await page.clock.install({ time: now });
+    // A reload of the page data replaces the read list with the list of the loader, which has no Twitch channel.
+    // The live connection starts one reload when it is live, and one each 30 seconds until then.
+    const reload = (request: Request): boolean => new URL(request.url()).pathname === "/tools.data";
+    let reloadsDone: number = 0;
+    let reloadsOpen: number = 0;
+    page.on("request", (request: Request): void => {
+      if (reload(request)) reloadsOpen += 1;
+    });
+    const ended = (request: Request): void => {
+      if (!reload(request)) return;
+      reloadsOpen -= 1;
+      reloadsDone += 1;
+    };
+    page.on("requestfinished", ended);
+    page.on("requestfailed", ended);
     await page.goto("/tools?view=channels");
     const section = page.getByRole("region", { name: "Connect channels" });
     const kick = section.locator('[data-channel="kick"]');
@@ -994,6 +1009,9 @@ test("a channel without support events shows it on its card only, and the icon o
     // This test server offers only Kick. The next reads of the channels give the list of a site that also offers
     // Twitch: a Twitch channel from before the support events, without the three permissions for them.
     await page.waitForLoadState("networkidle");
+    // The connection is live and its reload is done, so no reload comes during the moves of the clock.
+    await expect.poll((): number => reloadsDone).toBeGreaterThan(0);
+    await expect.poll((): number => reloadsOpen).toBe(0);
     const connection = { status: "active", code: null, connectedAt: now, lastEventAt: null, updatedAt: now };
     let list: Listed[] = [
       { platform: "twitch", available: true, connection: { ...connection, displayName: "Old Twitch" }, support: false },
