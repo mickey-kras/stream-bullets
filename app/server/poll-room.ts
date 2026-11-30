@@ -178,14 +178,11 @@ export class PollRoom extends DurableObject<AppEnv> {
   }
 
   private requestFailure(error: unknown, path: string): Response {
-    // Open sockets may hold old data, and a failed join may leave its socket accepted: each reconnects and loads again.
     this.disconnect();
-    if (!(error instanceof PageSuspended)) {
-      // Log only the class; D1 messages can expose stored values.
-      console.error("live_request_failed", { path, cause: error instanceof Error ? error.name : "unknown" });
-      return response("Live updates unavailable", 503);
-    }
-    return path === "/subscribe" ? response("Stream not found", 404) : new Response(null, { status: 204 });
+    if (error instanceof PageSuspended)
+      return path === "/subscribe" ? response("Stream not found", 404) : new Response(null, { status: 204 });
+    console.error("live_request_failed", { path, cause: error instanceof Error ? error.name : "unknown" });
+    return response("Live updates unavailable", 503);
   }
 
   private async resetTestState(request: Request): Promise<Response> {
@@ -733,7 +730,6 @@ export class PollRoom extends DurableObject<AppEnv> {
     battle.flushing = true;
     const users: string[] = [...battle.pending];
     battle.pending = new Set();
-    // The lock opens and the taps stay pending on every failure, also of a side lookup.
     try {
       const deltas: TapDelta[] = [];
       for (const userId of users) {

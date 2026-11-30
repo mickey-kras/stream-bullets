@@ -387,11 +387,12 @@ async function grantResponse(
 }
 
 /**
- * Whether this deployment serves assistants: the MCP endpoint, its OAuth metadata, and the consent page. Off unless
- * `ASSISTANTS=on`, so a deployment does not release them before the checks and the policies are ready.
+ * Whether this deployment serves assistants: the MCP endpoint, its OAuth metadata, and the consent page. The test
+ * deployment always does. Production does only with `ASSISTANTS=on`, so it does not release them before the checks
+ * and the policies are ready.
  */
 export function assistantsOn(env: AppEnv): boolean {
-  return env.ASSISTANTS === "on";
+  return env.APP_ENV === "test" || env.ASSISTANTS === "on";
 }
 
 export async function mcpResponse(request: Request, env: AppEnv): Promise<Response> {

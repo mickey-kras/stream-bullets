@@ -859,7 +859,10 @@ export class ChannelIngest extends DurableObject<AppEnv> {
         await run();
       } catch (error: unknown) {
         failed.push(name);
-        console.error("channel_alarm_step_failed", { step: name, cause: error instanceof Error ? error.name : "unknown" });
+        console.error("channel_alarm_step_failed", {
+          step: name,
+          cause: error instanceof Error ? error.name : "unknown",
+        });
       }
     };
     await step("alerts", () => this.alerts.alarm());

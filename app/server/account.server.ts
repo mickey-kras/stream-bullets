@@ -701,7 +701,10 @@ function accountProfile(account: UserRow): AccountExport["account"] {
   };
 }
 
-async function exportChatBot(env: AppEnv, streamerId: string): Promise<{ settings: unknown; updatedAt: string } | null> {
+async function exportChatBot(
+  env: AppEnv,
+  streamerId: string,
+): Promise<{ settings: unknown; updatedAt: string } | null> {
   const row = await env.DB.prepare("SELECT settings, updated_at FROM chat_bot_settings WHERE streamer_id=?")
     .bind(streamerId)
     .first<{ settings: string; updated_at: number }>();

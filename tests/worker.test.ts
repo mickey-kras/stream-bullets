@@ -414,6 +414,7 @@ describe("Worker assistant routes", (): void => {
   it("admits the assistant endpoints of the test deployment without its access cookie", async (): Promise<void> => {
     const testOrigin = "https://test.streambullets.com";
     const identity = "e475eb5b-db31-43bd-8692-5926711e8faa";
+    // The test deployment serves assistants without the ASSISTANTS variable.
     const testEnv: AppEnv = {
       ...env,
       APP_ENV: "test",
@@ -421,6 +422,7 @@ describe("Worker assistant routes", (): void => {
       ADMIN_EMAILS: "admin@example.test",
       TEST_ACCESS_SECRET: "test-access-secret-with-at-least-32-bytes",
       TEST_DATABASE_ID: identity,
+      ASSISTANTS: undefined,
     };
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS test_environment_identity(id TEXT PRIMARY KEY)").run();
     await env.DB.prepare("INSERT OR IGNORE INTO test_environment_identity VALUES(?)").bind(identity).run();

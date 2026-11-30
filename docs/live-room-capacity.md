@@ -358,7 +358,7 @@ Recovery checks use real journal and D1 persistence. Reset endpoints and counter
 
 In production, each Worker isolate keeps the loader data of a streamer page for 5 seconds (`ANONYMOUS_CACHE_MS`) for signed-out visitors.
 The key is the address of the page and the language of the visitor. The isolate keeps only finished data, not a load that runs.
-The D1 reads of a load belong to its request, and Workers cancels them when that request ends.
+The D1 reads of a load belong to the visit that started it, and Workers cancels them when that visit ends.
 Thus visitors who arrive while the first load runs load the page too.
 After that, a popular page reads D1 one time in 5 seconds for each isolate and address, not one time for each visitor.
 

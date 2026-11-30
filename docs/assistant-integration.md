@@ -2,8 +2,10 @@
 
 Status: approved by the owner on 29 November 2026, with two revisions (below). Issue: #673.
 Step 1 (read tools) exists. The checks on the test deployment are open, so do not release step 1 yet.
-A deployment serves `/mcp`, its OAuth metadata, and `/assistants/consent` only with the variable `ASSISTANTS=on`.
-`wrangler.jsonc` sets it for local development and the test deployment, not for production. Set it at the release.
+
+The test deployment serves `/mcp`, its OAuth metadata, and `/assistants/consent`.
+Another deployment serves them only with the variable `ASSISTANTS=on`.
+`wrangler.jsonc` sets it for local development, not for production. Set it at the release.
 
 This record answers one question: how can a streamer connect StreamBullets to Claude and to ChatGPT?
 It gives the facts from the vendor documents, the decision, and what the build of step 1 found.
