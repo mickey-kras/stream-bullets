@@ -969,7 +969,8 @@ export class PollRoom extends DurableObject<AppEnv> {
     const now = Date.now();
     const timed = (this.latestSnapshot?.polls ?? []).filter((poll) => poll.endsAt !== null && poll.endsAt > now);
     const live: boolean = retry || this.battles.size > 0 || timed.length > 0;
-    let deadline = retry || sockets.length > 0 ? now + (live ? RESYNC_INTERVAL_MS : IDLE_RESYNC_MS) : Infinity;
+    const interval: number = live ? RESYNC_INTERVAL_MS : IDLE_RESYNC_MS;
+    let deadline = retry || sockets.length > 0 ? now + interval : Infinity;
     for (const socket of sockets) deadline = Math.min(deadline, leaseOf(socket).expiresAt);
     if (sockets.length > 0) {
       for (const poll of timed) if (!poll.revealed) deadline = Math.min(deadline, poll.endsAt ?? Infinity);
