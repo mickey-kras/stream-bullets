@@ -1,6 +1,6 @@
 import type { AppContext } from "../env";
 import { readCookie, requestLocale } from "../i18n/resolve";
-import { isAdmin } from "../server/access.server";
+import { hostApproved, isAdmin } from "../server/access.server";
 import { configuredProviders, getViewerSession } from "../server/auth.server";
 import { getOwnStreamer } from "../server/data.server";
 import { readDisplayPrefs } from "../server/validation";
@@ -34,8 +34,12 @@ export async function loadShell(request: Request, app: AppContext): Promise<Shel
   const prefs: DisplayPrefs =
     viewer?.displayPrefs ?? readDisplayPrefs(readCookie(request.headers.get("Cookie"), PREFS_COOKIE)) ?? {};
   const page = { providers, locale, prefs, origin: app.env.APP_ORIGIN };
-  if (!viewer) return { viewer: null, admin: false, ownStreamer: null, ...page };
-  const [admin, own] = await Promise.all([isAdmin(app.env, viewer.id), getOwnStreamer(app.env, viewer.id)]);
+  if (!viewer) return { viewer: null, admin: false, ownStreamer: null, hostApproved: false, ...page };
+  const [admin, own, approved] = await Promise.all([
+    isAdmin(app.env, viewer.id),
+    getOwnStreamer(app.env, viewer.id),
+    hostApproved(app.env, viewer.id),
+  ]);
   const ownStreamer = own
     ? {
         handle: own.handle,
@@ -45,5 +49,5 @@ export async function loadShell(request: Request, app: AppContext): Promise<Shel
         statusChangedAt: own.statusChangedAt,
       }
     : null;
-  return { viewer, admin, ownStreamer, ...page };
+  return { viewer, admin, ownStreamer, hostApproved: !own && approved, ...page };
 }

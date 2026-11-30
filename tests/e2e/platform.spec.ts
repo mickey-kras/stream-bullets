@@ -275,6 +275,9 @@ test("a viewer joins the waitlist, an admin approves, and the viewer creates a s
 
   await page.reload();
   await expect(host.getByText("You're approved to host a community.", { exact: false })).toBeVisible();
+  // The account menu marks the approval until the page exists.
+  const approvedMenu = page.locator('button[aria-label="Account menu for newcomer. Your host request was approved."]');
+  await expect(approvedMenu.locator(".notice-dot")).toBeAttached();
   await host.getByRole("textbox", { name: "Handle", exact: true }).fill("new_host");
   await host.getByRole("textbox", { name: "Streamer name", exact: true }).fill("New community");
   await host.getByLabel("About your stream").fill("Games and technology.");
@@ -282,6 +285,7 @@ test("a viewer joins the waitlist, an admin approves, and the viewer creates a s
   await expect(page.getByText("Your page /@new_host is live.").first()).toBeVisible();
   await expect(host).toBeHidden();
   await page.goto("/streamers?dialog=page");
+  await expect(page.locator('button[aria-label*="Your host request was approved"]')).toHaveCount(0);
   const edit = page.getByRole("dialog", { name: "Edit your page" });
   await edit
     .getByLabel("Background image")
