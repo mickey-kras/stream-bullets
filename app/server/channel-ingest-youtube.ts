@@ -111,6 +111,11 @@ export class YoutubePoller {
     return (await this.host.storage.get<YoutubeState>("youtube"))?.live ?? null;
   }
 
+  /** The live chat of the broadcast that the last poll found, or null: the chatbot posts there. */
+  async liveChatId(): Promise<string | null> {
+    return (await this.host.storage.get<YoutubeState>("youtube"))?.liveChatId ?? null;
+  }
+
   /** One YouTube poll, when one is due. Returns the wait before the next one, or null for none. */
   async poll(now: number): Promise<number | null> {
     const { env, storage } = this.host;
