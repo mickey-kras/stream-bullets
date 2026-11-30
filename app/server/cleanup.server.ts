@@ -1,6 +1,7 @@
 import type { AppEnv } from "../env";
 import { pruneAiInterest } from "./ai.server";
 import { REVISION_RETENTION_MS } from "./comments.server";
+import { NOTIFICATION_RETENTION_MS } from "./discussion-notifications.server";
 import { pruneTranslationAttempts } from "./translation.server";
 
 // Resolved reports are deleted after 365 days.
@@ -35,6 +36,10 @@ export async function cleanExpiredData(env: AppEnv, now: number): Promise<void> 
     env.DB.prepare("DELETE FROM conversion_daily WHERE day < date(?, 'unixepoch', '-90 days')").bind(
       Math.floor(now / 1000),
     ),
+    // Notices stay for 90 days. A new comment also prunes them, but a quiet site has none.
+    env.DB.prepare(
+      "DELETE FROM notifications WHERE id IN (SELECT id FROM notifications WHERE created_at < ? LIMIT 5000)",
+    ).bind(now - NOTIFICATION_RETENTION_MS),
     // Earlier texts of edited comments stay for 90 days.
     env.DB.prepare(
       "DELETE FROM comment_revisions WHERE id IN (SELECT id FROM comment_revisions WHERE edited_at < ? LIMIT 5000)",

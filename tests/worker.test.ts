@@ -1053,8 +1053,30 @@ describe("Worker cron", (): void => {
         { scheduledTime: Date.now(), cron: "17 * * * *", noRetry: () => undefined },
         { ...env, CRON_HEARTBEAT_URL: "https://hc.example/ping" },
       );
-      expect(ping).toHaveBeenCalledWith("https://hc.example/ping", { method: "POST" });
+      const [url, init] = ping.mock.calls[0] ?? [];
+      expect(url).toBe("https://hc.example/ping");
+      expect(init?.method).toBe("POST");
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
       expect(log.mock.calls).toEqual([["cron_heartbeat_failed", { status: 503 }]]);
+    } finally {
+      log.mockRestore();
+      ping.mockRestore();
+    }
+  });
+
+  it("logs a ping that times out and still finishes the run", async (): Promise<void> => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const ping = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError"));
+    try {
+      await expect(
+        worker.scheduled(
+          { scheduledTime: Date.now(), cron: "17 * * * *", noRetry: () => undefined },
+          { ...env, CRON_HEARTBEAT_URL: "https://hc.example/ping" },
+        ),
+      ).resolves.toBeUndefined();
+      expect(log.mock.calls.map((call: unknown[]): unknown => call[0])).toEqual(["cron_heartbeat_failed"]);
     } finally {
       log.mockRestore();
       ping.mockRestore();

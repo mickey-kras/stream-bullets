@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AppEnv } from "../env";
 import type { ActivityPlatform } from "../lib/activity";
 import { ProviderError, ReauthRequired, providerClient } from "./channel-providers.server";
+import { EXTERNAL_TIMEOUT_MS } from "./http.server";
 
 /**
  * Posts one chat message as the streamer's own account (docs/chat-bot.md). The caller gives a reply that
@@ -28,6 +29,7 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json", ...headers },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
   });
   if (response.status === 401) throw new ReauthRequired();
   if (!response.ok) throw new ProviderError(response.status);

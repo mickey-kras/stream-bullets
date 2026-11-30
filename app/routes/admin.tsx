@@ -263,7 +263,11 @@ function ReviewQueue({ status, queue }: Readonly<{ status: ApplicationStatus; qu
     setError("");
     setNotice("");
     try {
-      await postJson<unknown>("/api/admin/applications", { id: application.id, decision });
+      await postJson<unknown>("/api/admin/applications", {
+        id: application.id,
+        decision,
+        updatedAt: application.updatedAt,
+      });
       setDecided((current: Set<string>) => new Set(current).add(application.id));
       setNotice(`${decision === "approved" ? "Approved" : "Rejected"} ${application.name}.`);
       await revalidator.revalidate();

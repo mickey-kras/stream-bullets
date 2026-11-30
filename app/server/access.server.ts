@@ -240,7 +240,8 @@ export async function listApplications(env: AppEnv, query: ApplicationQuery): Pr
   };
 }
 
-// Records an admin decision. Approval lets the applicant create one streamer profile.
+// Records an admin decision. Approval lets the applicant create one streamer profile. With `updatedAt`, the
+// decision applies only to the version the admin saw.
 export async function reviewApplication(
   env: AppEnv,
   reviewerId: string,
@@ -249,11 +250,17 @@ export async function reviewApplication(
   const value = parsed(applicationReviewSchema, input);
   await requireAdmin(env, reviewerId);
   const now = Date.now();
+  const seen: number | null = value.updatedAt ?? null;
   const row = await env.DB.prepare(`
-    UPDATE streamer_applications SET status=?, reviewed_at=?, reviewed_by=?, updated_at=? WHERE id=? RETURNING *
+    UPDATE streamer_applications SET status=?, reviewed_at=?, reviewed_by=?, updated_at=?
+    WHERE id=? AND (?6 IS NULL OR updated_at=?6) RETURNING *
   `)
-    .bind(value.decision, now, reviewerId, now, value.id)
+    .bind(value.decision, now, reviewerId, now, value.id, seen)
     .first<ApplicationRow>();
-  if (!row) throw new HttpError(404, "Application not found.");
-  return applicationValue(row);
+  if (row) return applicationValue(row);
+  const exists = await env.DB.prepare("SELECT 1 AS found FROM streamer_applications WHERE id=?")
+    .bind(value.id)
+    .first<{ found: number }>();
+  if (!exists) throw new HttpError(404, "Application not found.");
+  throw new HttpError(409, "The application changed after you opened it. Review it again.");
 }
