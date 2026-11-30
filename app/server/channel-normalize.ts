@@ -223,16 +223,21 @@ const kickBanSchema = z.object({
 /** `[emote:123:Name]` in Kick chat text. Kick documents no emote image host, so the feed shows the name. */
 const KICK_EMOTE = /\[emote:\d{1,20}:([\w-]{1,100})\]/g;
 
-/** Kick chat text as fragments: an emote becomes its name, marked as an emote, so the filters leave it out. */
+/**
+ * Kick chat text as fragments: an emote becomes its name, marked as an emote, so the filters leave it out. Near
+ * MAX_FRAGMENTS the rest of the text becomes one fragment with the emote names unmarked, so no text is lost and the
+ * filters still read it.
+ */
 function kickFragments(content: string): ActivityFragment[] {
   const fragments: ActivityFragment[] = [];
   let at = 0;
   for (const match of content.matchAll(KICK_EMOTE)) {
+    if (fragments.length >= MAX_FRAGMENTS - 2) break;
     if (match.index > at) fragments.push({ type: "text", text: content.slice(at, match.index) });
     fragments.push({ type: "text", text: match[1], emote: true });
     at = match.index + match[0].length;
   }
-  if (at < content.length) fragments.push({ type: "text", text: content.slice(at) });
+  if (at < content.length) fragments.push({ type: "text", text: content.slice(at).replaceAll(KICK_EMOTE, "$1") });
   return fragments;
 }
 
