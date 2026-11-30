@@ -71,7 +71,7 @@ Each action acts as the streamer's own account. Moderation is off on each platfo
 The owner turns it on for each platform with the switch **Moderate ... chat in Live** in the **Channels** section.
 The platform then needs one reconnect, because the reconnect asks for the permission to moderate.
 
-1. When moderation is `ready` for its platform, a message of a viewer gets a moderation button. The messages of the streamer and the removed messages get no button.
+1. When the moderation state of its platform is `ready`, a message of a viewer gets a moderation button. A message of the streamer gets no button. A message that a moderator or the platform took away also gets no button.
 2. The button opens a bar with **Delete message**, a timeout length with **Time out**, and **Ban**. **Ban** asks one time.
 3. Streamer tools sends `POST /api/chat-bot/moderate`. The dock sends `POST /api/dock/:handle/moderate` with the dock key.
 4. The Worker checks the body and the page, and counts one write of the owner. It then asks the `ChannelIngest` object of the page.
