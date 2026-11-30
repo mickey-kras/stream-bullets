@@ -3,7 +3,7 @@ import type { AppEnv } from "../env";
 import type { ContentReport, ReportQueue, ReportReason, ReportStatus, ReportTargetKind } from "../types";
 import { requireAdmin } from "./access.server";
 import { deleteComment } from "./comments.server";
-import { type CheckedRemoval, consumeMutationQuota, deleteEntry } from "./data.server";
+import { type CheckedRemoval, consumeMutationQuota, deleteEntry, NothingRemoved } from "./data.server";
 import { auditStatement } from "./audit.server";
 import { HttpError } from "./http.server";
 import {
@@ -171,14 +171,14 @@ export async function listReports(env: AppEnv, adminId: string, query: ReportQue
   };
 }
 
-// Removes the reported content in one batch with `after` (the report closure and its audit row). Null when the
-// content is already gone: nothing was written.
+// Removes the reported content in one batch with `after` (the report closure and its audit row). When the content
+// is already gone, `streamerId` is null; `after` is null too when the batch did not run.
 async function removeTarget(
   env: AppEnv,
   adminId: string,
   report: ReportRow,
   after: D1PreparedStatement[],
-): Promise<{ streamerId: string; after: D1Result[] } | null> {
+): Promise<{ streamerId: string | null; after: D1Result[] | null }> {
   const checked: CheckedRemoval = { audit: null, after };
   try {
     if (report.target_kind === "entry")
@@ -189,7 +189,8 @@ async function removeTarget(
     return await deleteComment(env, adminId, report.target_id, checked);
   } catch (error: unknown) {
     // The author or streamer may have removed the content already; the report can still be closed.
-    if (error instanceof HttpError && error.status === 404) return null;
+    if (error instanceof NothingRemoved) return { streamerId: null, after: error.after };
+    if (error instanceof HttpError && error.status === 404) return { streamerId: null, after: null };
     throw error;
   }
 }

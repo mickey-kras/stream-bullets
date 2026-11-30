@@ -682,6 +682,17 @@ export interface CheckedRemoval {
   after: D1PreparedStatement[];
 }
 
+// The removal batch ran but the item was already gone. `after` holds the results of the checked statements,
+// which ran in that batch.
+export class NothingRemoved extends HttpError {
+  constructor(
+    message: string,
+    readonly after: D1Result[],
+  ) {
+    super(404, message);
+  }
+}
+
 // Runs the admin step-up check and says how the request met the policy, for the audit row.
 export type StepUpGate = () => Promise<{ stepUp: string }>;
 
@@ -761,8 +772,9 @@ async function removeEntry(
     ...removal.after,
     env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(permission.streamer_id),
   ]);
-  if (results[0].meta.changes === 0) throw new HttpError(404, "Topic or poll not found.");
-  return results.slice(1 + audited.length, 1 + audited.length + removal.after.length);
+  const after = results.slice(1 + audited.length, 1 + audited.length + removal.after.length);
+  if (results[0].meta.changes === 0) throw new NothingRemoved("Topic or poll not found.", after);
+  return after;
 }
 
 // Removes a topic or poll with the same rules as a delete action, without consuming the caller's quota. Returns

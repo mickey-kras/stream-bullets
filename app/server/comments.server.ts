@@ -21,6 +21,7 @@ import {
   type AdminRemovalGate,
   type StepUpGate,
   getVisibleEntry,
+  NothingRemoved,
 } from "./data.server";
 import { HttpError } from "./http.server";
 import { VISIBLE_REPLIES } from "../lib/threads";
@@ -349,8 +350,9 @@ async function removeComment(
   const result = await env.DB.batch(statements);
   const placeholder = result[0].meta.changes;
   const deleted = result[2 + audited.length].meta.changes;
-  if (placeholder === 0 && deleted === 0) throw new HttpError(404, "Comment not found.");
-  return result.slice(-1 - after.length, -1);
+  const results = result.slice(-1 - after.length, -1);
+  if (placeholder === 0 && deleted === 0) throw new NothingRemoved("Comment not found.", results);
+  return results;
 }
 
 // Removes a comment with the same rules as a delete action. Returns the streamer page it belonged to and the
