@@ -591,7 +591,8 @@ test("Streamer tools has the Overlay section with two numbered steps and the Cha
     // A card without a connection has the platform and Connect on one line, then the closed notes.
     // This site offers only Kick: the other two cards say so, and they have no button and no notes.
     await expect(channels.getByText("This platform is not set up on this site yet.")).toHaveCount(2);
-    await expect(channels.getByRole("button")).toHaveCount(1);
+    // Only the cards count: the Chatbot panel below them has buttons of its own.
+    await expect(channels.locator(".ch-list").getByRole("button")).toHaveCount(1);
     const connectKick = kick.getByRole("button", { name: "Connect Kick", exact: true });
     await expect(connectKick).toHaveText("Connect");
     await expect(kick.locator(".ch-state")).toHaveCount(0);

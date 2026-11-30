@@ -118,9 +118,10 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             The chatbot is off for each channel until you turn it on in Streamer tools. When it is on, the platform asks
             you for one more permission: to post chat messages as your account. On YouTube this permission also allows
             other changes to the channel. The chatbot uses it only to post. It answers the commands !topic, !poll and
-            !schedule with the title of the topic, the poll or the next stream on your page, and a link to your page. To
-            stop it, turn it off in Streamer tools. To remove the permission, also remove StreamBullets in the settings
-            of the platform.
+            !schedule with the title of the topic, the poll or the next stream on your page, and a link to your page. It
+            also posts the replies of your own commands and the messages of your timers. We keep these texts with the
+            settings of your page until you delete them or the page. To stop it, turn it off in Streamer tools. To
+            remove the permission, also remove StreamBullets in the settings of the platform.
           </li>
         </ul>
         <p>
