@@ -257,6 +257,20 @@ describe("profile, language and preferences", (): void => {
     });
     expect(await shellOf("admin")).toMatchObject({ viewer: { id: "admin" }, admin: true, ownStreamer: null });
     expect((await shellOf("hidden")).ownStreamer).toMatchObject({ handle: "hidden_page", status: "suspended" });
+    // An approved host request shows in the shell until the viewer has a page.
+    expect((await shellOf("viewer")).hostApproved).toBe(false);
+    await env.DB.prepare(
+      `INSERT INTO streamer_applications (id,user_id,links,status,created_at,updated_at,reviewed_at)
+        VALUES (?1,'viewer','["https://twitch.tv/a"]','approved',1,1,1), (?2,'owner','["https://twitch.tv/b"]','approved',1,1,1)`,
+    )
+      .bind(crypto.randomUUID(), crypto.randomUUID())
+      .run();
+    try {
+      expect((await shellOf("viewer")).hostApproved).toBe(true);
+      expect((await shellOf("owner")).hostApproved).toBe(false);
+    } finally {
+      await env.DB.prepare("DELETE FROM streamer_applications WHERE user_id IN ('viewer','owner')").run();
+    }
   });
 });
 
