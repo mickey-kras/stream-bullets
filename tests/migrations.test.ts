@@ -272,7 +272,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0055", (): void => {
+  it("covers 0006 to 0056", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -324,6 +324,7 @@ describe("migrations 0006 onwards", (): void => {
       "0053",
       "0054",
       "0055",
+      "0056",
     ]);
   });
 
@@ -348,7 +349,7 @@ describe("migrations 0006 onwards", (): void => {
     ]);
   });
 
-  it("adds the OAuth tables (0055), and a grant and its tokens go with the account", async (): Promise<void> => {
+  it("adds the OAuth tables (0056), and a grant and its tokens go with the account", async (): Promise<void> => {
     const own: TestDatabase = await createTestDatabase();
     const count = async (table: string): Promise<number> =>
       (await own.db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())?.n ?? -1;
@@ -835,6 +836,78 @@ describe("migrations 0006 onwards", (): void => {
     ).toEqual([{ event_id: "tw1" }]);
   });
 
+  it("completes each earlier mark (0055), checks the end, and drops the lead", async (): Promise<void> => {
+    // A database of its own: the marks must exist before the migration runs.
+    const own: TestDatabase = await createTestDatabase({ migrate: false });
+    try {
+      const files: string[] = await migrationFiles();
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file < "0055"),
+      );
+      await own.db.batch([
+        own.db.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)"),
+        own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
+        own.db.prepare("INSERT INTO answer_settings (streamer_id,lead_s) VALUES ('page',600)"),
+        own.db.prepare(
+          "INSERT INTO entries (id,streamer_id,author_id,kind,title,body,category,options,created_at) VALUES ('topic','page','host','topic','T','','','[]',1)",
+        ),
+        own.db.prepare(
+          "INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES ('live','topic','host','Q1',1),('plain','topic','host','Q2',1),('new','topic','host','Q3',1)",
+        ),
+        own.db.prepare(
+          `INSERT INTO comment_answers (comment_id,streamer_id,marked_at,platform,url,title,started_at,offset_s)
+            VALUES ('live','page',50,'twitch','https://www.twitch.tv/host','Show',0,30),('plain','page',70,NULL,NULL,NULL,NULL,NULL)`,
+        ),
+      ]);
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file.startsWith("0055")),
+      );
+      expect(
+        (await own.db.prepare("SELECT comment_id, ended_at, offset_s, end_offset_s FROM comment_answers ORDER BY comment_id").all())
+          .results,
+      ).toEqual([
+        { comment_id: "live", ended_at: 50, offset_s: 30, end_offset_s: null },
+        { comment_id: "plain", ended_at: 70, offset_s: null, end_offset_s: null },
+      ]);
+      expect(
+        await own.db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name='answer_settings'").first(),
+      ).toEqual({ n: 0 });
+      const insert = (endedAt: number | null, endOffset: number | null, offset: number | null): Promise<unknown> =>
+        own.db
+          .prepare(
+            `INSERT INTO comment_answers (comment_id,streamer_id,marked_at,platform,url,title,started_at,offset_s,ended_at,end_offset_s)
+              VALUES ('new','page',100,?,?,?,?,?,?,?)`,
+          )
+          .bind(
+            offset === null ? null : "twitch",
+            offset === null ? null : "https://www.twitch.tv/host",
+            offset === null ? null : "Show",
+            offset === null ? null : 0,
+            offset,
+            endedAt,
+            endOffset,
+          )
+          .run();
+      // An end before the start, an end time code before the start time code, and an end time code without an end
+      // or without a stream.
+      for (const [endedAt, endOffset, offset] of [
+        [99, null, 30],
+        [200, 29, 30],
+        [null, 40, 30],
+        [200, 40, null],
+        [200, 172_801, 30],
+      ] as const)
+        await expect(insert(endedAt, endOffset, offset), `${endedAt} ${endOffset} ${offset}`).rejects.toThrow(
+          /CHECK constraint failed/,
+        );
+      await insert(200, 30, 30);
+    } finally {
+      await own.dispose();
+    }
+  }, 60_000);
+
   it("moves the answered mark of a joined entry to the entry that stays (0044)", async (): Promise<void> => {
     // A database of its own: the marks must exist before the migration runs.
     const own: TestDatabase = await createTestDatabase({ migrate: false });
@@ -969,9 +1042,6 @@ describe("migrations 0006 onwards", (): void => {
           VALUES ('c10','page',1,'twitch','https://www.twitch.tv/host','Show',0,30)`,
       )
       .run();
-    await expect(
-      db.prepare("INSERT INTO answer_settings (streamer_id,lead_s) VALUES ('page',3601)").run(),
-    ).rejects.toThrow(/CHECK constraint failed/);
     await db.prepare("DELETE FROM entry_comments WHERE id='c10'").run();
     expect(await db.prepare("SELECT count(*) AS n FROM comment_answers WHERE comment_id='c10'").first()).toEqual({
       n: 0,
