@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
+import unicorn from 'eslint-plugin-unicorn';
 
 export default tseslint.config(
   { ignores: ['build/**', '.react-router/**', '.wrangler/**', 'playwright-report/**', 'test-results/**', 'coverage/**'] },
@@ -29,6 +30,13 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  // The same rules as SonarQube S7718 (an error parameter is named error, or error_ when error is taken) and S7764
+  // (globalThis in place of window, self and global), on the SonarQube sources only.
+  {
+    files: ['app/**', 'worker/**', 'db/**'],
+    plugins: { unicorn },
+    rules: { 'unicorn/catch-error-name': 'error', 'unicorn/prefer-global-this': 'error' },
   },
   { rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }], '@typescript-eslint/no-explicit-any': 'error', '@typescript-eslint/only-throw-error': ['error', { allow: [{ from: 'lib', name: 'Response' }] }] } },
 );
