@@ -13,9 +13,10 @@ import {
   type ShouldRevalidateFunctionArgs,
 } from "react-router";
 import { ENTRY_STATUSES } from "../../db/enums";
-import { appContext, type AppEnv } from "../env";
+import { appContext, type AppContext, type AppEnv } from "../env";
 import { configuredProviders } from "../server/auth.server";
 import { requestViewer } from "../lib/shell.server";
+import { cachedForAnonymous } from "../server/anonymous-cache.server";
 import { getEntry, getVisibleStreamer, listEntries } from "../server/data.server";
 import { attachEntryTranslations } from "../server/entry-translation.server";
 import { attachPageTranslations } from "../server/page-translation.server";
@@ -197,12 +198,9 @@ function ownerVisit(env: AppEnv, streamer: Streamer, owner: boolean, view: View)
   if (owner && view === "schedule" && !streamer.isOfficial) importAfterVisit(env, streamer.id);
 }
 
-export const loader = withRouteErrors(async ({ request, context, params }: LoaderFunctionArgs) => {
-  const app = context.get(appContext);
-  if (!params.handle?.startsWith("@")) throw new Response("Page not found.", { status: 404 });
-  const viewer = await requestViewer(request, app);
+async function loadPage(request: Request, app: AppContext, handle: string, viewer: Viewer | null) {
   // Suspended pages return 404 except to owner and admins.
-  const streamer = await getVisibleStreamer(app.env, params.handle.slice(1), viewer?.id ?? null);
+  const streamer = await getVisibleStreamer(app.env, handle.slice(1), viewer?.id ?? null);
   if (!streamer) throw new Response("Streamer not found.", { status: 404 });
   const official = streamer.isOfficial;
   const url: URL = new URL(request.url);
@@ -255,6 +253,21 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
     topicChoices,
     intent: readIntent(url.searchParams.get("intent")),
   };
+}
+
+export const loader = withRouteErrors(async ({ request, context, params }: LoaderFunctionArgs) => {
+  const app = context.get(appContext);
+  const handle: string | undefined = params.handle;
+  if (!handle?.startsWith("@")) throw new Response("Page not found.", { status: 404 });
+  const viewer = await requestViewer(request, app);
+  if (viewer || app.env.APP_ENV !== "production") return loadPage(request, app, handle, viewer);
+  // A signed-out visitor: the data depends only on the address and the language (app/server/anonymous-cache.server.ts).
+  const url: URL = new URL(request.url);
+  const key: string = `streamer|${url.pathname}${url.search}|${requestLocale(request, null)}`;
+  const now: number = Date.now();
+  const data = await cachedForAnonymous(key, now, () => loadPage(request, app, handle, null));
+  // The page clocks start from these times: each visitor gets the time of its own request, on a copy.
+  return { ...data, board: { ...data.board, serverNow: now }, serverNow: now };
 });
 
 function mergeLiveEntry(entry: Entry | null, snapshot: LiveSnapshot | null, revision: number): Entry | null {
