@@ -185,6 +185,29 @@ describe("comment history", (): void => {
   });
 });
 
+describe("the answer marks in the data export", (): void => {
+  it("adds the stream mark of each answered comment, and null for the others", async (): Promise<void> => {
+    const answered = await seedComment();
+    const plain = await seedComment();
+    await env.DB.prepare(
+      `INSERT INTO comment_answers (comment_id,streamer_id,marked_at,marked_by,platform,url,title,started_at,offset_s)
+        VALUES (?,?,5000,'owner','twitch','https://www.twitch.tv/videos/1','Stream',4000,61)`,
+    )
+      .bind(answered, page)
+      .run();
+    const data = await exportAccount(env, "author");
+    expect(data.comments.find((item) => item.id === answered)?.answeredOnStream).toEqual({
+      markedAt: new Date(5000).toISOString(),
+      streamUrl: "https://www.twitch.tv/videos/1",
+      streamTitle: "Stream",
+      offsetSeconds: 61,
+    });
+    expect(data.comments.find((item) => item.id === plain)?.answeredOnStream).toBeNull();
+    // Who marked it is the streamer's data, not the author's.
+    expect(JSON.stringify(data.comments)).not.toContain('"owner"');
+  });
+});
+
 describe("the replies of a thread", (): void => {
   async function replies(path: string): Promise<Response> {
     return call("GET", path);

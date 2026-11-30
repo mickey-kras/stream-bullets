@@ -10,6 +10,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { appContext, type AppContext, type AppEnv } from "../app/env";
 import { RouteErrorBoundary } from "../app/components/route-error";
+import { ErrorBoundary as OverlayError } from "../app/routes/overlay";
 import { HttpError } from "../app/server/http.server";
 import { withRouteErrors } from "../app/server/route-errors.server";
 
@@ -83,5 +84,32 @@ describe("traceable route failures", () => {
     await expect(withRouteErrors((): Promise<never> => { return Promise.reject(new Error("cancelled")); })(input))
       .rejects.toMatchObject({ status: 500 });
     expect(log).not.toHaveBeenCalled();
+  });
+});
+
+describe("the overlay error page", () => {
+  async function render(status: number): Promise<string> {
+    const input: LoaderFunctionArgs = args();
+    const loader = (): never => {
+      throw new Response("failed", { status });
+    };
+    const handler = createStaticHandler([{ id: "overlay", path: "/streamers", loader, ErrorBoundary: OverlayError }]);
+    const result = await handler.query(input.request, { requestContext: input.context });
+    if (result instanceof Response) throw new Error("Expected a route render, not a redirect.");
+    return renderToStaticMarkup(
+      createElement(StaticRouterProvider, { router: createStaticRouter(handler.dataRoutes, result), context: result }),
+    );
+  }
+
+  it("shows only the notice for a wrong or replaced key", async () => {
+    const markup: string = await render(410);
+    expect(markup).toContain("This overlay link is no longer valid.");
+    expect(markup).not.toContain("aria-busy");
+  });
+
+  it("shows nothing and retries for any other failure", async () => {
+    const markup: string = await render(503);
+    expect(markup).toContain('aria-busy="true"');
+    expect(markup).not.toContain("no longer valid");
   });
 });

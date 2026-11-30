@@ -17,10 +17,6 @@ This change leaves Cloudflare settings and CSP intact.
 
 | Event | Count trigger | Repeat handling |
 | --- | --- | --- |
-| `cta_browse` | Visitor clicks Browse | One receipt per opted-in click |
-| `cta_suggest`, `cta_vote`, `cta_discuss` | Visitor activates a link or 3D sign | One receipt per action |
-| `cta_sign_in` | Visitor clicks Sign in | One receipt per opted-in click |
-| `cta_your_page` | Visitor clicks Your page | One receipt per opted-in click |
 | `sign_in_completed` | Database stores a new session | Excludes session updates |
 | `streamer_application` | Database stores an application | Excludes application edits |
 | `first_vote` | Account stores its first poll vote | Once per account |
@@ -35,25 +31,18 @@ Totals store UTC day, fixed event name, and count only.
 They contain no account IDs, IPs, URLs, provider details, or content and remain after account deletion.
 Exports include both account flags. Account deletion removes them.
 
-Each click report contains a fixed button name, a random UUID, and the consent version.
-The endpoint rejects completion events and extra fields. The endpoint counts each receipt once.
+Homepage click counts (`cta_*`) are off: no report reads them. The client sends no click, the Worker has no
+`/api/conversions` route, and Privacy has no opt-in. The `conversion_clicks` table stays empty, and its trigger stays for a later report.
+To count clicks again, restore the endpoint, the client and the opt-in from the commit that removed them, and update
+the privacy policy.
 
-Homepage clicks count only after the visitor enables statistics in Privacy. The choice expires after 180 days.
-DNT and GPC suppress these counts. Clients send no cookies or referrer.
-
-Worker limits do not prevent fraud. The client never retries failed calls, which can undercount. Navigation still works.
-
-Hourly cleanup removes receipts after one day and totals after 90 days.
-Receipt batches hold 5,000 rows. Backlogs can extend retention. Replays after deletion can count again.
-Browsers store no visitor identifier.
+Hourly cleanup removes old receipts and totals after 90 days. Browsers store no visitor identifier.
 
 ## Production privacy checks
 
 1. After deployment, open the home page in a new browser profile. Check the document for the `no-transform` directive.
 2. Check the network panel for a beacon or traffic to `/cdn-cgi/rum`. If the edge adds a beacon, disable automatic Web Analytics installation in the dashboard.
-3. Select a homepage action. A new profile must send no click report.
-4. Enable click statistics under Privacy and repeat the action. Check that the browser sends one report.
-5. Disable the statistics and repeat the action. Check that the browser sends no report.
+3. Select a homepage action. The browser must send no click report.
 
 After changes to a tag, analytics provider, or Cloudflare setting, repeat these checks.
 

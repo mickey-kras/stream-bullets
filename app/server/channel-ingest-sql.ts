@@ -204,7 +204,11 @@ export const ALERTS = {
   person(sql: SqlStorage, key: string): boolean {
     return sql.exec("INSERT OR IGNORE INTO goal_people (key) VALUES (?) RETURNING 1", key).toArray().length > 0;
   },
-  /** Removes the people of the goal: a new count starts. */
+  /** The goal has a person. */
+  hasPeople(sql: SqlStorage): boolean {
+    return sql.exec("SELECT 1 FROM goal_people LIMIT 1").toArray().length > 0;
+  },
+  /** Removes the people of the goal: a new count starts, or the goal stored no person for 30 days. */
   forgetPeople(sql: SqlStorage): void {
     sql.exec("DELETE FROM goal_people");
   },

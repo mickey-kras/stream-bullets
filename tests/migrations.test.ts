@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0057", (): void => {
+  it("covers 0006 to 0058", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -335,7 +335,20 @@ describe("migrations 0006 onwards", (): void => {
       "0055",
       "0056",
       "0057",
+      "0058",
     ]);
+  });
+
+  it("marks each old YouTube source as unlisted until the next read, and keeps the others listed (0058)", async (): Promise<void> => {
+    const { results } = await db
+      .prepare("SELECT platform, MIN(unlisted) AS low, MAX(unlisted) AS high FROM stream_event_sources GROUP BY platform")
+      .all<{ platform: string; low: number; high: number }>();
+    expect(results).toEqual(
+      expect.arrayContaining([
+        { platform: "youtube", low: 1, high: 1 },
+        { platform: "twitch", low: 0, high: 0 },
+      ]),
+    );
   });
 
   it("keeps each old vote and its count, without a time (0052)", async (): Promise<void> => {

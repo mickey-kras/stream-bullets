@@ -36,6 +36,11 @@ function textHash(kind: Kind, text: EntryText): Promise<string> {
   return sha256(JSON.stringify([kind, text.title, text.body, text.options]));
 }
 
+// A scheduled stream from an unlisted YouTube broadcast: its title does not go to AI translation, and its stored
+// results go at the next translation of the page.
+const LISTED_EVENT =
+  "NOT EXISTS (SELECT 1 FROM stream_event_sources x WHERE x.event_id=stream_events.id AND x.unlisted=1)";
+
 // The texts that the page has now, by their hash. Equal cards are one text. Streams of one series are one text.
 async function pageTexts(env: AppEnv, streamerId: string): Promise<Map<string, { kind: Kind; text: EntryText }>> {
   const [page, cards, events] = await env.DB.batch<Record<string, string | null>>([
@@ -43,7 +48,9 @@ async function pageTexts(env: AppEnv, streamerId: string): Promise<Map<string, {
     env.DB.prepare(
       'SELECT DISTINCT title, body, button_label AS "buttonLabel" FROM community_cards WHERE streamer_id=?',
     ).bind(streamerId),
-    env.DB.prepare("SELECT DISTINCT title, notes FROM stream_events WHERE streamer_id=?").bind(streamerId),
+    env.DB.prepare(`SELECT DISTINCT title, notes FROM stream_events WHERE streamer_id=? AND ${LISTED_EVENT}`).bind(
+      streamerId,
+    ),
   ]);
   const about: string = page.results[0]?.about ?? "";
   const all: { kind: Kind; text: EntryText }[] = [
@@ -138,7 +145,8 @@ export async function translatePendingPages(env: AppEnv, now: number): Promise<{
       WHERE (SELECT COUNT(*) FROM page_translations t WHERE t.streamer_id=s.id) < ?1 * (
         (s.about != '')
         + (SELECT COUNT(*) FROM (SELECT DISTINCT title, body, button_label FROM community_cards WHERE streamer_id=s.id))
-        + (SELECT COUNT(*) FROM (SELECT DISTINCT title, notes FROM stream_events WHERE streamer_id=s.id)))
+        + (SELECT COUNT(*) FROM (SELECT DISTINCT title, notes FROM stream_events
+          WHERE streamer_id=s.id AND ${LISTED_EVENT})))
       ORDER BY random() LIMIT ?2)
       UNION
       SELECT id FROM (SELECT DISTINCT streamer_id AS id FROM page_translations ORDER BY random() LIMIT 1)`,
