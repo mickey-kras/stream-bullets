@@ -25,6 +25,7 @@ import { EVENTS, ID_SQL, SUPPORT, nextExpiry, type IdTable } from "./channel-ing
 import { type PlaygroundHost, playgroundOf } from "./playground-host";
 import { type AlertHost, alertsOf, earliestAt } from "./alert-host";
 import { type SessionHost, sessionsOf } from "./session-host";
+import { tipEventSchema } from "../lib/tips";
 import { ChatBotHost } from "./chat-bot-host";
 import { chatModerationSchema } from "../lib/chat-moderation";
 import { detached } from "../lib/detached";
@@ -71,6 +72,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/playground-config": "POST",
   "/alerts": "POST",
   "/alert-credit": "POST",
+  "/tip": "POST",
   "/alert-latest": "POST",
   "/goal-count": "POST",
   "/test-chat": "POST",
@@ -218,11 +220,12 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (url.pathname === "/close") return this.closeAll();
     if (url.pathname === "/refresh") return Response.json(await this.youtube.refreshRequested());
     if (url.pathname === "/chat-moderate") return this.chatModerate(request);
-    if (/^\/(alert|goal-count|playground)/.test(url.pathname)) return this.hostRequest(url.pathname, request);
+    if (/^\/(alert|goal-count|playground|tip$)/.test(url.pathname)) return this.hostRequest(url.pathname, request);
     return this.platformRequest(url.pathname, platform, request);
   }
-  /** A request for the alert host or for the playground. */
+  /** A request for the alert host or for the playground, or a tip, which goes to the alerts too. */
   private async hostRequest(pathname: string, request: Request): Promise<Response> {
+    if (pathname === "/tip") return this.tip(request);
     if (pathname.startsWith("/alert")) return this.alerts.route(pathname, request, this.ingest.bind(this));
     if (pathname === "/goal-count") return this.alerts.goalCount(request);
     if (pathname === "/playground-config") await this.alerts.layersChanged();
@@ -497,6 +500,28 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     await this.scheduleAlarm(Math.min(now + SNAPSHOT_MAX_AGE_MS + 1, this.playground.wakeAt() ?? Infinity));
     await this.alerts.wake();
     await this.accepted(platform, connection, now);
+    return new Response(null, { status: 204 });
+  }
+
+  /**
+   * A direct tip from the tip route of the Worker (docs/tip-services.md). The routes of the owner and of the dock
+   * never send it, and the schema takes only a live tip event. The tip goes through `ingest` as the support event
+   * of a platform does: the same dedupe, support table, snapshot, sockets, alerts, and goal. It takes no token of
+   * the admission bucket: the service signed it, and the Worker limits each URL. An event ID that the object knows
+   * is a success, so the Worker sets `delivered_at`. A suspended page takes in no tip event.
+   */
+  private async tip(request: Request): Promise<Response> {
+    const parsed = tipEventSchema.safeParse(await request.json().catch((): null => null));
+    if (!parsed.success) return reply("Invalid tip", 400);
+    const now = Date.now();
+    this.prune(now);
+    if (this.known("seen", `support:${parsed.data.id}`)) return new Response(null, { status: 204 });
+    if (await pageSuspended(this.env.DB, this.streamerId)) return new Response(null, { status: 204 });
+    if (!(await this.alerts.ready(earliestAt([parsed.data], now)))) return reply("Alerts unavailable", 503);
+    this.ingest([parsed.data], now);
+    // The alarm expires the stored event on time, also when no other event comes.
+    await this.scheduleAlarm(Math.min(now + SNAPSHOT_MAX_AGE_MS + 1, this.playground.wakeAt() ?? Infinity));
+    await this.alerts.wake();
     return new Response(null, { status: 204 });
   }
 

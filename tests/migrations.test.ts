@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0058", (): void => {
+  it("covers 0006 to 0059", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -336,7 +336,17 @@ describe("migrations 0006 onwards", (): void => {
       "0056",
       "0057",
       "0058",
+      "0059",
     ]);
+  });
+
+  it("removes the tip connections and the tip ledger with their page (0059)", async (): Promise<void> => {
+    for (const table of ["tip_connections", "tip_ledger"]) {
+      const keys = await db
+        .prepare(`SELECT "table" AS target, "from" AS source, on_delete FROM pragma_foreign_key_list('${table}')`)
+        .all<{ target: string; source: string; on_delete: string }>();
+      expect(keys.results).toEqual([{ target: "streamers", source: "streamer_id", on_delete: "CASCADE" }]);
+    }
   });
 
   it("marks each old YouTube source as unlisted until the next read, and keeps the others listed (0058)", async (): Promise<void> => {

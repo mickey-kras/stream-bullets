@@ -17,6 +17,7 @@ export type IngestPath =
   | "playground-config"
   | "alerts"
   | "alert-credit"
+  | "tip"
   | "alert-latest"
   | "goal-count"
   | "test-chat"
