@@ -3,7 +3,7 @@ import type { AppEnv } from "../app/env";
 import { MASH_FLUSH_MS, MASH_TICK_MS } from "../app/lib/mash";
 import { DEFAULT_LAYERS, emptyCells, type Orientation } from "../app/lib/overlay-layers";
 import { MAX_PENDING_MESSAGES } from "../app/server/message-gate";
-import { PollRoom } from "../app/server/poll-room";
+import { IDLE_RESYNC_MS, PollRoom, RESYNC_INTERVAL_MS } from "../app/server/poll-room";
 import type { LiveSnapshot } from "../app/types";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 import {
@@ -869,15 +869,33 @@ describe("live room snapshots", (): void => {
     expect(lastOf<LiveSnapshot>(socket, "snapshot")).toMatchObject({ revision: 1, polls: [{ id: kept }] });
   });
 
-  it("repairs a missed refresh at the 15 second resync", async (): Promise<void> => {
+  it("repairs a missed refresh at the resync of a quiet room, once a minute", async (): Promise<void> => {
+    // A poll without an end time keeps the room quiet: it can stay open for days.
     const id = await rows.addPoll();
     const socket = await join();
     const opened = Date.now();
-    expect(state().storage.alarm).toBe(opened + 15_000);
+    expect(state().storage.alarm).toBe(opened + IDLE_RESYNC_MS);
     await rows.vote(id, 1);
-    await alarmAfter(15_000);
+    // The client pings every 20 seconds; the runtime answers without waking the room.
+    state().ping(socket, opened + IDLE_RESYNC_MS - 20_000);
+    await alarmAfter(IDLE_RESYNC_MS);
     expect(lastOf<LiveSnapshot>(socket, "snapshot")?.polls[0].counts).toEqual([0, 1]);
-    expect(state().storage.alarm).toBe(Date.now() + 15_000);
+    expect(state().storage.alarm).toBe(Date.now() + IDLE_RESYNC_MS);
+  });
+
+  it("resyncs every 15 seconds while a timed poll takes votes, then once a minute", async (): Promise<void> => {
+    const endsAt = Date.now() + 40_000;
+    const id = await rows.addPoll("choice", endsAt);
+    const socket = await join();
+    expect(state().storage.alarm).toBe(Date.now() + RESYNC_INTERVAL_MS);
+    await rows.vote(id, 1);
+    await alarmAfter(RESYNC_INTERVAL_MS);
+    expect(lastOf<LiveSnapshot>(socket, "snapshot")?.polls[0].counts).toEqual([0, 1]);
+    // The poll ends before the next 15 second resync: the room wakes at its end, then rests.
+    await alarmAfter(RESYNC_INTERVAL_MS);
+    expect(state().storage.alarm).toBe(endsAt);
+    await alarmAfter(endsAt - Date.now());
+    expect(state().storage.alarm).toBe(Date.now() + IDLE_RESYNC_MS);
   });
 
   it("wakes at a poll's end when that comes before the next resync", async (): Promise<void> => {
@@ -898,9 +916,9 @@ describe("live room snapshots", (): void => {
   });
 
   it("brings a later alarm forward to the next resync", async (): Promise<void> => {
-    await state().storage.setAlarm(Date.now() + MINUTE);
+    await state().storage.setAlarm(Date.now() + 2 * IDLE_RESYNC_MS);
     await join();
-    expect(state().storage.alarm).toBe(Date.now() + 15_000);
+    expect(state().storage.alarm).toBe(Date.now() + IDLE_RESYNC_MS);
   });
 
   it("does no snapshot work for a refresh with nobody watching, and sleeps with no alarm", async (): Promise<void> => {
