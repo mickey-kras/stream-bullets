@@ -13,7 +13,7 @@ import { alertRefusal, alertsReplySchema, type AlertsReply } from "../app/lib/al
 import { ALERT_SHOW_MS, DEFAULT_RULES, type AlertRules, type AlertView, type AlertsMessage } from "../app/lib/alerts";
 import type { GoalCount } from "../app/lib/goals";
 import { DEFAULT_LAYERS, emptyCells, storedLayersText, type OverlayLayers } from "../app/lib/overlay-layers";
-import { ALERT_LINE_MAX, AlertHost, GOAL_PEOPLE_MAX, earliestAt } from "../app/server/alert-host";
+import { ALERT_LINE_MAX, AlertHost, GOAL_PEOPLE_IDLE_MS, GOAL_PEOPLE_MAX, earliestAt } from "../app/server/alert-host";
 import { ChannelSubscriptions } from "../app/server/channel-ingest-subscriptions";
 import { ChannelIngest } from "../app/server/channel-ingest";
 import { SEEN_TTL_MS, SNAPSHOT_MAX_AGE_MS } from "../app/server/channel-ingest-limits";
@@ -1253,6 +1253,39 @@ describe("the goal", (): void => {
     const again: { key: string }[] = sql.exec<{ key: string }>("SELECT key FROM goal_people").toArray();
     expect(again).toHaveLength(1);
     expect(people.map((person): string => person.key)).not.toContain(again[0].key);
+  });
+
+  it("forgets the people of a goal that stored no person for 30 days, and keeps the count", async (): Promise<void> => {
+    const { host, storage, schedule, restart, socket } = standalone(withGoal("chatters"));
+    await host.layersChanged();
+    host.receive(chat("m1", "chatter-id-1"));
+    await host.wake();
+    expect(schedule).toHaveBeenCalledWith(T0 + GOAL_PEOPLE_IDLE_MS);
+    vi.setSystemTime(T0 + GOAL_PEOPLE_IDLE_MS - 1);
+    await host.alarm();
+    expect(storage.sql.exec("SELECT key FROM goal_people").toArray()).toHaveLength(1);
+    vi.setSystemTime(T0 + GOAL_PEOPLE_IDLE_MS);
+    await host.alarm();
+    expect(storage.sql.exec("SELECT key FROM goal_people").toArray()).toEqual([]);
+    const stored = storage.sql.exec<{ body: string }>("SELECT body FROM alert_state WHERE key='goal'").toArray()[0];
+    expect(JSON.parse(stored.body)).not.toHaveProperty("peopleAt");
+    // The count stays, and the person counts again.
+    restart().receive(chat("m2", "chatter-id-1"));
+    expect(last(socket).goal?.value).toBe(2);
+  });
+
+  it("starts the 30 days at the next wake for people stored before the goal kept their time", async (): Promise<void> => {
+    const { host, storage, schedule, restart } = standalone(withGoal("chatters"));
+    await host.layersChanged();
+    host.receive(chat("m1", "chatter-id-1"));
+    const stored = storage.sql.exec<{ body: string }>("SELECT body FROM alert_state WHERE key='goal'").toArray()[0];
+    const old = JSON.parse(stored.body) as { peopleAt?: number };
+    delete old.peopleAt;
+    storage.sql.exec("UPDATE alert_state SET body=? WHERE key='goal'", JSON.stringify(old));
+    vi.setSystemTime(T0 + 5000);
+    schedule.mockClear();
+    await restart().wake();
+    expect(schedule).toHaveBeenCalledWith(T0 + 5000 + GOAL_PEOPLE_IDLE_MS);
   });
 
   it("stops the count of chatters at GOAL_PEOPLE_MAX", async (): Promise<void> => {
