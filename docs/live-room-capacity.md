@@ -76,6 +76,19 @@ The feed uses the 20-second interval after a page spends 80% of its budget.
 Thus one YouTube stream spends its page budget in 6 hours: 4 hours at 1,800 units and 2 hours at 900 units.
 See [YouTube quota](channel-connections.md#youtube-quota) for the procedure to get a higher quota.
 
+The [chatbot](chat-bot.md) also spends YouTube units: 20 for each post. It spends none until the owner turns it on.
+A chatbot post does not go out when it takes a budget past 80%. Thus chatbot posts never take the 20% that chat reading keeps.
+
+| Row | Quantity | Value | Source |
+| --- | --- | ---: | --- |
+| 11 | Units of one chatbot post | 20 | `YOUTUBE_POST_UNITS` |
+| 12 | Chatbot posts each hour at the shortest wait | 2,160 | 3 commands, one post each 5 seconds |
+| 13 | Units that the chatbot can spend each hour | 43,200 | `row 11 × row 12` |
+| 14 | Units of a page budget that the chatbot can spend | 7,200 | `YOUTUBE_PAGE_DAILY_BUDGET × YOUTUBE_LOW_BUDGET_SHARE` |
+
+The chatbot does not change the targets of issue #1028: the target `YOUTUBE_UNITS_PER_LIVE_HOUR` counts chat reading only.
+A page that posts on YouTube has less of its budget for chat. Each post takes 20 units, the same as 4 polls.
+
 The public page gets its live data from the live room (`PollRoom`). The model uses the live-room measurements of this document for it.
 On November 26, 2026, a full room of 200 clients connected in 277.42 ms at `p95`.
 A burst of 20 votes reached each of the 200 sockets in 402.01 ms at `p95`.

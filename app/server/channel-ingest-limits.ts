@@ -140,16 +140,21 @@ export const WATCHDOG_COOLDOWN_MS = 60 * 60_000;
 /** Sampled refusals inside WATCHDOG_QUIET_MS before the watchdog counts them: one a minute for each isolate. */
 export const WATCHDOG_MIN_REFUSALS = 3;
 
+/** The units of one YouTube chat post (liveChatMessages.insert). */
+export const YOUTUBE_POST_UNITS = 20;
+
 /**
  * Spends units of today's YouTube quota: the page's own budget first, then the shared one. Returns the larger spent
  * share of the two budgets (0 to 1), or null when either is used up; a refused shared spend gives the page's
- * units back.
+ * units back. `share` is the part of each budget that the spend may reach: a chatbot post stops at
+ * YOUTUBE_LOW_BUDGET_SHARE, so chat reading keeps the rest.
  */
 export async function spendYoutubeQuota(
   db: D1Database,
   streamerId: string | undefined,
   units: number,
   now: number,
+  share = 1,
 ): Promise<number | null> {
   const { day, resetAt } = quotaDay(now);
   const spend = (key: string, budget: number): Promise<{ count: number } | null> =>
@@ -164,10 +169,29 @@ export async function spendYoutubeQuota(
       .bind(key, units, resetAt, budget)
       .first<{ count: number }>();
   const pageKey = `youtube-quota:${day}:${streamerId}`;
-  const own = await spend(pageKey, YOUTUBE_PAGE_DAILY_BUDGET);
+  const own = await spend(pageKey, Math.floor(YOUTUBE_PAGE_DAILY_BUDGET * share));
   if (!own) return null;
-  const shared = await spend(`youtube-quota:${day}`, YOUTUBE_DAILY_BUDGET);
+  const shared = await spend(`youtube-quota:${day}`, Math.floor(YOUTUBE_DAILY_BUDGET * share));
   if (shared) return Math.max(own.count / YOUTUBE_PAGE_DAILY_BUDGET, shared.count / YOUTUBE_DAILY_BUDGET);
   await db.prepare("UPDATE app_rate_limits SET count = count - ? WHERE key = ?").bind(units, pageKey).run();
   return null;
+}
+
+/**
+ * True when a chatbot post would take a YouTube budget past YOUTUBE_LOW_BUDGET_SHARE today: posting stops until the
+ * next quota day, and chat reading keeps the rest.
+ */
+export async function youtubePostPaused(db: D1Database, streamerId: string, now: number): Promise<boolean> {
+  const { day } = quotaDay(now);
+  const pageKey = `youtube-quota:${day}:${streamerId}`;
+  const sharedKey = `youtube-quota:${day}`;
+  const { results } = await db
+    .prepare("SELECT key, count FROM app_rate_limits WHERE key IN (?, ?)")
+    .bind(pageKey, sharedKey)
+    .all<{ key: string; count: number }>();
+  const spent = (key: string): number => results.find((row) => row.key === key)?.count ?? 0;
+  return (
+    spent(pageKey) + YOUTUBE_POST_UNITS > YOUTUBE_PAGE_DAILY_BUDGET * YOUTUBE_LOW_BUDGET_SHARE ||
+    spent(sharedKey) + YOUTUBE_POST_UNITS > YOUTUBE_DAILY_BUDGET * YOUTUBE_LOW_BUDGET_SHARE
+  );
 }
