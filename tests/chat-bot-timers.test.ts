@@ -283,6 +283,27 @@ describe("the timers", (): void => {
     expect(posts()).toHaveLength(0);
   });
 
+  it("starts the interval and the count of a timer at its real send, also after a long wait", async (): Promise<void> => {
+    await timer(["kick"]);
+    await dueTimer();
+    const release: () => void = await holdRefresh();
+    // The post is queued at minute 5 and waits for a token refresh until minute 9. Chat goes on meanwhile.
+    await send(viewers(TIMER_MESSAGES_MIN));
+    vi.advanceTimersByTime(4 * MINUTE);
+    await send(viewers(TIMER_MESSAGES_MIN, "kick", "waiting"));
+    release();
+    await state().drain();
+    expect(posts()).toHaveLength(1);
+    // Minute 10: five minutes after the queue, but one minute after the real send, and no message since then.
+    vi.advanceTimersByTime(MINUTE);
+    await deliver(viewers(1, "kick", "after"));
+    expect(posts()).toHaveLength(1);
+    // Minute 14: the interval from the real send passed, and 10 messages came after it.
+    vi.advanceTimersByTime(4 * MINUTE);
+    await deliver(viewers(TIMER_MESSAGES_MIN, "kick", "later"));
+    expect(posts()).toHaveLength(2);
+  });
+
   it("plans the timers again when its copy of the settings expires, also without a notice", async (): Promise<void> => {
     await timer(["kick"], { timers: {} });
     // No timer: the plan has no next timer.

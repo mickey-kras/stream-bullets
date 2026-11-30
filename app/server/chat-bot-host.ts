@@ -84,6 +84,8 @@ interface Delivery {
   still: (config: Config) => boolean;
   text: () => Promise<string>;
   replyTo: string | null;
+  /** Runs just before the post goes out, after every check passed: a timer marks its real send here. */
+  sending?: () => Promise<void>;
 }
 
 /** When a timer last posted on a platform, and the count of messages of viewers there at that time. */
@@ -379,6 +381,7 @@ export class ChatBotHost {
           );
           if (spent === null) return this.dropped(platform, "quota", at);
         }
+        await post.sending?.();
         await postChat(this.deps.env, {
           platform,
           channelId: connection.externalId,
@@ -429,7 +432,7 @@ export class ChatBotHost {
    * Posts each timer that is due on each platform where it may post: its interval passed since its last post there,
    * and the viewers there sent at least TIMER_MESSAGES_MIN messages since then. A timer that starts (a new timer, or
    * one that the owner turned on) waits one interval first. The mark of a post is set before the post waits, so two
-   * runs cannot post one timer twice. Then the alarm is set to the next timer.
+   * runs cannot post one timer twice, and moves to the real send (markSent). Then the alarm is set to the next timer.
    */
   private async timerRun(now: number): Promise<void> {
     const epoch: number = this.epoch;
@@ -485,6 +488,8 @@ export class ChatBotHost {
    */
   private postTimer({ config, epoch, id, timer, platform }: TimerStep): void {
     const { message, intervalMin, startedAt } = timer;
+    const key = `${id}:${platform}`;
+    const wipes: number = this.wipes;
     this.track(
       this.deliver({
         platform,
@@ -500,8 +505,21 @@ export class ChatBotHost {
         },
         text: (): Promise<string> => Promise.resolve(safeReply(message)),
         replyTo: null,
+        sending: (): Promise<void> => this.markSent(key, platform, wipes),
       }),
     );
+  }
+
+  /**
+   * The post of a timer goes out now. Its mark moved when the post was queued, so a second run cannot post it twice.
+   * The post can wait (for a token refresh or the post before it), so the mark moves again to the real send: the
+   * interval and the count of viewer messages start from it. A post that is dropped keeps the mark of its queue.
+   */
+  private async markSent(key: string, platform: ActivityPlatform, wipes: number): Promise<void> {
+    const marks: Map<string, TimerMark> | null = this.marks;
+    if (!marks?.has(key) || wipes !== this.wipes) return;
+    marks.set(key, { at: Date.now(), heard: this.heard.get(platform) ?? 0 });
+    await this.deps.storage.put(TIMER_MARKS_KEY, Object.fromEntries([...marks].map(([name, mark]) => [name, mark.at])));
   }
 
   /**

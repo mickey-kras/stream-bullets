@@ -60,6 +60,8 @@ The object stores the time of the last post of each timer on each platform (`cha
 Thus an eviction of the object never makes a timer post too early.
 After an eviction, the messages count from the start of the object. Each message after the start counts, also the first ones.
 
+A post can wait for a token refresh or for the post before it. The time and the count of messages then start from the real send, not from the time when the post started to wait.
+
 ## Limits
 
 | Limit | Value | Constant |
