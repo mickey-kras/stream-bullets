@@ -122,12 +122,15 @@ export function hasBlockedWord(text: string, blocked: readonly string[]): boolea
   return blocked.some((key: string): boolean => line.includes(` ${key} `));
 }
 
+/** A URL with a scheme or `www.`. */
+const URL_START = /\b(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S/iu;
+
 /**
- * A URL with a scheme or `www.`, or a bare domain: labels of letters, digits and `-`, and a last label (the top-level
- * domain) of 2 to 24 letters. `3.14` is no link; a file name such as `notes.txt` counts as one.
+ * A bare domain: labels of letters, digits and `-`, and a last label (the top-level domain) of 2 to 24 letters.
+ * `3.14` is no link; a file name such as `notes.txt` counts as one.
  */
-const LINK =
-  /(?:\b[a-z][a-z\d+.-]*:\/\/\S|\bwww\.\S|(?<![\p{L}\p{N}@.-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24}(?![\p{L}\p{N}-]))/iu;
+const DOMAIN =
+  /(?<![\p{L}\p{N}@.-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24}(?![\p{L}\p{N}-])/iu;
 
 /**
  * An email address. It goes before the link check, so its local part (`john.doe`) is no bare domain. An address
@@ -136,7 +139,8 @@ const LINK =
 const EMAIL = /(?<![\p{L}\p{N}._%+\-/:@])[\p{L}\p{N}._%+-]+@(?:[\p{L}\p{N}-]+\.)+\p{L}{2,24}/gu;
 
 export function hasLink(text: string): boolean {
-  return LINK.test(text.normalize("NFKC").replaceAll(EMAIL, " "));
+  const clean: string = text.normalize("NFKC").replaceAll(EMAIL, " ");
+  return URL_START.test(clean) || DOMAIN.test(clean);
 }
 
 /** At least CAPS_MIN_LETTERS letters, and at least CAPS_MIN_SHARE of them in uppercase. */
@@ -155,6 +159,11 @@ export function exempt(event: Pick<ActivityChat, "user" | "channelId" | "badges"
 interface Seen {
   text: string;
   at: number;
+}
+
+/** When the viewer last wrote. A list with no message counts as long expired. */
+function lastAt(seen: readonly Seen[]): number {
+  return seen.at(-1)?.at ?? -Infinity;
 }
 
 /**
@@ -197,7 +206,7 @@ export class RepeatTracker {
    */
   private prune(now: number): void {
     for (const [viewer, seen] of this.viewers) {
-      if (now - seen[seen.length - 1].at < REPEAT_WINDOW_MS) break;
+      if (now - lastAt(seen) < REPEAT_WINDOW_MS) break;
       this.viewers.delete(viewer);
     }
     for (const viewer of this.viewers.keys()) {
@@ -217,7 +226,7 @@ export class RepeatTracker {
         this.timer = null;
         this.prune(Date.now());
       },
-      Math.max(0, oldest[oldest.length - 1].at + REPEAT_WINDOW_MS - now),
+      Math.max(0, lastAt(oldest) + REPEAT_WINDOW_MS - now),
     );
   }
 }
