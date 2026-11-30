@@ -35,14 +35,19 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
   return loadShell(request, context.get(appContext));
 });
 
+// The OBS overlay and dock: no site chrome, so no shell data.
+const OBS_PATH = /^\/[^/]+\/(?:overlay|dock)\/?$/;
+
 // Reuse shell data across navigation. Refresh after submissions, explicit same-URL revalidation or full
-// reload.
+// reload. The overlay and dock reload their data often and unattended: without the shell in the request, a failed
+// reload reaches their own error boundary, which retries quietly, instead of this one with the site's error page.
 export function shouldRevalidate({
   formMethod,
   currentUrl,
   nextUrl,
   defaultShouldRevalidate,
 }: ShouldRevalidateFunctionArgs): boolean {
+  if (!formMethod && OBS_PATH.test(nextUrl.pathname)) return false;
   if (formMethod || currentUrl.href === nextUrl.href) return defaultShouldRevalidate;
   return false;
 }

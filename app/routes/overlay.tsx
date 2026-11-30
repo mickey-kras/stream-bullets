@@ -1,5 +1,5 @@
 import { withRouteErrors } from "../server/route-errors.server";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
   useLoaderData,
@@ -26,6 +26,7 @@ import {
 } from "../components/overlay/overlay-composition";
 import type { OverlayPoll, OverlayScene } from "../components/overlay/overlay-stage";
 import { useRevalidateAt } from "../components/use-clock";
+import { useLoadRetry } from "../components/use-load-retry";
 import { ServerOffset } from "../lib/clock";
 import { withPollOverride } from "../lib/overlay-legacy";
 import {
@@ -198,9 +199,6 @@ export default function Overlay(): ReactNode {
   );
 }
 
-/** Attempts reload the data first; after this many a full page load also recovers a failed route module. */
-const ERROR_RELOAD_AFTER = 6;
-
 /**
  * An OBS source runs unattended, so a failed load (a 429, a network blip, a deploy) must not leave the site's error
  * page on stream. This shows nothing over the stream and retries with backoff until the overlay loads again. A wrong or
@@ -212,27 +210,6 @@ export function ErrorBoundary(): ReactNode {
 }
 
 function RetryingOverlay(): ReactNode {
-  const { revalidate } = useRevalidator();
-  const retry = useRef<() => Promise<void>>(revalidate);
-  useEffect(() => {
-    retry.current = revalidate;
-  }, [revalidate]);
-  const attempts = useRef<number>(0);
-  /** Counts finished attempts: one that fails and leaves this boundary up schedules the next. */
-  const [settled, setSettled] = useState<number>(0);
-  useEffect(() => {
-    attempts.current += 1;
-    const attempt: number = attempts.current;
-    const jitter: number = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
-    const delay: number = Math.min(60_000, 5000 * 2 ** (Math.min(attempt, 8) - 1)) * (0.5 + jitter * 0.5);
-    function finishAttempt(): void {
-      setSettled((value: number) => value + 1);
-    }
-    const timer = setTimeout(() => {
-      if (attempt > ERROR_RELOAD_AFTER) globalThis.location.reload();
-      else retry.current().then(finishAttempt, finishAttempt);
-    }, delay);
-    return (): void => clearTimeout(timer);
-  }, [settled]);
+  useLoadRetry(true);
   return <main className="overlay-screen ov-screen" id="main-content" aria-busy="true" />;
 }

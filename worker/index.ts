@@ -299,10 +299,17 @@ async function routeResponse(
   } else if (path.startsWith("/images/")) {
     return await imageResponse(request, env, path);
   } else {
-    const routerContext = new RouterContextProvider();
-    routerContext.set(appContext, context);
-    return await handler(request, routerContext);
+    return await routerResponse(request, path, context);
   }
+}
+
+async function routerResponse(request: Request, path: string, context: AppContext): Promise<Response> {
+  // Static assets answer before the Worker, so this file does not exist, often one of a build before the last deploy.
+  // A plain 404, not the HTML page of the router: a stylesheet or script cannot use a page.
+  if (path.startsWith("/assets/")) throw new HttpError(404, "Not found.");
+  const routerContext = new RouterContextProvider();
+  routerContext.set(appContext, context);
+  return await handler(request, routerContext);
 }
 
 export default {
