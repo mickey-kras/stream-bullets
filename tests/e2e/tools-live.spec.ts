@@ -244,6 +244,10 @@ test("Live has a link to Overlay beside the preview title, the poll actions in o
   await expect(row.getByRole("button")).toHaveText(["Reveal results", "Close voting", "Take off air"]);
   await expect(feature).toHaveText(["Feature on stream", "Feature on stream", "Feature on stream"]);
   await expect(put).toHaveText("Put on stream");
+  // The state icons are outlines: a fill would hide the check and the cross inside their circles.
+  const state = page.locator('[data-live-obs] .ch-state svg');
+  await expect(state).toHaveCSS("fill", "none");
+  await expect(state).toHaveCSS("stroke", /rgb/);
 
   /** The poll actions are one line of equal columns that fills the part. Each one is a touch target. */
   const oneRow = async (): Promise<void> => {

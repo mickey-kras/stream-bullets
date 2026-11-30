@@ -229,7 +229,13 @@
 .tl-status .ch-state[data-state="none"] {
   color: var(--muted);
 }
-.tl-status .icon,
+/* The platform logos are filled shapes. The other icons are outlines: a fill hides the check and the cross of the
+   state icons. */
+.tl-status .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
 .tl-chat-icon {
   flex: none;
   width: 16px;

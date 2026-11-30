@@ -55,7 +55,7 @@ const HEALTH_ICONS: Readonly<Record<ShownHealth, IconName>> = {
 function HealthIcon({ health, text }: Readonly<{ health: ShownHealth; text: string }>): ReactNode {
   return (
     <span className="ch-state" data-state={health} title={text}>
-      <Icon name={HEALTH_ICONS[health]} size={18} />
+      <Icon name={HEALTH_ICONS[health]} size={16} />
       <span className="sr-only">{text}</span>
     </span>
   );

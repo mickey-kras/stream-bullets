@@ -75957,7 +75957,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1121",
+      "source_location": "L1125",
       "target": "tests_e2e_tools_live_spec_alertsstate",
       "weight": 1.0
     },
@@ -75981,7 +75981,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1163",
+      "source_location": "L1167",
       "target": "tests_e2e_tools_live_spec_alertof",
       "weight": 1.0
     },
@@ -75993,7 +75993,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1198",
+      "source_location": "L1202",
       "target": "tests_e2e_tools_live_spec_outputkeyssql",
       "weight": 1.0
     },
@@ -76005,7 +76005,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L250",
+      "source_location": "L254",
       "target": "tests_e2e_tools_live_spec_content",
       "weight": 1.0
     },
@@ -76017,7 +76017,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L251",
+      "source_location": "L255",
       "target": "tests_e2e_tools_live_spec_boxes",
       "weight": 1.0
     },
@@ -76029,7 +76029,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L371",
+      "source_location": "L375",
       "target": "tests_e2e_tools_live_spec_chat",
       "weight": 1.0
     },
@@ -76041,7 +76041,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L449",
+      "source_location": "L453",
       "target": "tests_e2e_tools_live_spec_said",
       "weight": 1.0
     },
@@ -76065,7 +76065,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L690",
+      "source_location": "L694",
       "target": "tests_e2e_tools_live_spec_phone",
       "weight": 1.0
     },
@@ -76077,7 +76077,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L716",
+      "source_location": "L720",
       "target": "tests_e2e_tools_live_spec_wakerecord",
       "weight": 1.0
     },
@@ -76101,7 +76101,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L981",
+      "source_location": "L985",
       "target": "tests_e2e_tools_live_spec_support",
       "weight": 1.0
     },
@@ -76125,7 +76125,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec_phone",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L621",
+      "source_location": "L625",
       "target": "tests_e2e_coverage_newpage",
       "weight": 1.0
     },
@@ -76137,7 +76137,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec_phone",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L672",
+      "source_location": "L676",
       "target": "tests_e2e_tools_live_spec_chat",
       "weight": 1.0
     },
@@ -76149,7 +76149,7 @@
       "relation": "calls",
       "source": "tests_e2e_tools_live_spec_said",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L432",
+      "source_location": "L436",
       "target": "tests_e2e_tools_live_spec_chat",
       "weight": 1.0
     },
@@ -287059,7 +287059,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1053",
+      "source_location": "L1057",
       "target": "tests_e2e_tools_live_spec_activity_ip",
       "weight": 1.0
     },
@@ -287070,7 +287070,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1054",
+      "source_location": "L1058",
       "target": "tests_e2e_tools_live_spec_alerts_owner_ip",
       "weight": 1.0
     },
@@ -287081,7 +287081,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1055",
+      "source_location": "L1059",
       "target": "tests_e2e_tools_live_spec_alerts_obs_ip",
       "weight": 1.0
     },
@@ -287092,7 +287092,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1058",
+      "source_location": "L1062",
       "target": "tests_e2e_tools_live_spec_alertlayers",
       "weight": 1.0
     },
@@ -287103,7 +287103,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1068",
+      "source_location": "L1072",
       "target": "tests_e2e_tools_live_spec_alertsstate",
       "weight": 1.0
     },
@@ -287114,7 +287114,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1073",
+      "source_location": "L1077",
       "target": "tests_e2e_tools_live_spec_alertof",
       "weight": 1.0
     },
@@ -287125,7 +287125,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1185",
+      "source_location": "L1189",
       "target": "tests_e2e_tools_live_spec_outputkeyssql",
       "weight": 1.0
     },
@@ -287312,7 +287312,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L343",
+      "source_location": "L347",
       "target": "tests_e2e_tools_live_spec_chat",
       "weight": 1.0
     },
@@ -287367,7 +287367,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L431",
+      "source_location": "L435",
       "target": "tests_e2e_tools_live_spec_said",
       "weight": 1.0
     },
@@ -287389,19 +287389,8 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L617",
+      "source_location": "L621",
       "target": "tests_e2e_tools_live_spec_phone",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_tools_live_spec",
-      "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L678",
-      "target": "tests_e2e_tools_live_spec_wakerecord",
       "weight": 1.0
     },
     {
@@ -287422,6 +287411,17 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
+      "source_location": "L682",
+      "target": "tests_e2e_tools_live_spec_wakerecord",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_tools_live_spec",
+      "source_file": "tests/e2e/tools-live.spec.ts",
       "source_location": "L74",
       "target": "tests_e2e_tools_live_spec_obspage",
       "weight": 1.0
@@ -287433,7 +287433,7 @@
       "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L950",
+      "source_location": "L954",
       "target": "tests_e2e_tools_live_spec_support",
       "weight": 1.0
     },
@@ -356884,7 +356884,7 @@
       "label": "alertOf()",
       "norm_label": "alertof()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1073"
+      "source_location": "L1077"
     },
     {
       "_callable": true,
@@ -356895,7 +356895,7 @@
       "label": "alertsState()",
       "norm_label": "alertsstate()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1068"
+      "source_location": "L1072"
     },
     {
       "_callable": true,
@@ -356935,7 +356935,7 @@
       "label": "chat()",
       "norm_label": "chat()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L343"
+      "source_location": "L347"
     },
     {
       "_callable": true,
@@ -356997,7 +356997,7 @@
       "label": "outputKeysSql()",
       "norm_label": "outputkeyssql()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1185"
+      "source_location": "L1189"
     },
     {
       "_callable": true,
@@ -357023,21 +357023,21 @@
             "callee": "dispatchEvent",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L634",
+            "line": "L638",
             "receiver_type": "EventTarget"
           },
           {
             "callee": "send",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L673",
+            "line": "L677",
             "receiver_type": "WebSocketRoute"
           }
         ]
       },
       "norm_label": "phone()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L617"
+      "source_location": "L621"
     },
     {
       "_callable": true,
@@ -357048,7 +357048,7 @@
       "label": "said()",
       "norm_label": "said()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L431"
+      "source_location": "L435"
     },
     {
       "_callable": true,
@@ -357059,7 +357059,7 @@
       "label": "support()",
       "norm_label": "support()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L950"
+      "source_location": "L954"
     },
     {
       "_callable": true,
@@ -357070,7 +357070,7 @@
       "label": "wakeRecord()",
       "norm_label": "wakerecord()",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L678"
+      "source_location": "L682"
     },
     {
       "_callable": true,
@@ -381859,70 +381859,70 @@
             "callee": "send",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L372",
+            "line": "L376",
             "receiver_type": "WebSocketRoute"
           },
           {
             "callee": "locator",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L378",
+            "line": "L382",
             "receiver_type": "Locator"
           },
           {
             "callee": "evaluate",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L383",
+            "line": "L387",
             "receiver_type": "Locator"
           },
           {
             "callee": "focus",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L425",
+            "line": "L429",
             "receiver_type": "Locator"
           },
           {
             "callee": "close",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L583",
+            "line": "L587",
             "receiver_type": "WebSocketRoute"
           },
           {
             "callee": "connectToServer",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L586",
+            "line": "L590",
             "receiver_type": "WebSocketRoute"
           },
           {
             "callee": "boundingBox",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L722",
+            "line": "L726",
             "receiver_type": "Locator"
           },
           {
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L797",
+            "line": "L801",
             "receiver_type": "Element"
           },
           {
             "callee": "querySelectorAll",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L798",
+            "line": "L802",
             "receiver_type": "Element"
           },
           {
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/tools-live.spec.ts",
             "lang": "typescript",
-            "line": "L799",
+            "line": "L803",
             "receiver_type": "Locator"
           }
         ]
@@ -381939,7 +381939,7 @@
       "label": "ACTIVITY_IP",
       "norm_label": "activity_ip",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1053"
+      "source_location": "L1057"
     },
     {
       "_origin": "ast",
@@ -381949,7 +381949,7 @@
       "label": "alertLayers",
       "norm_label": "alertlayers",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1058"
+      "source_location": "L1062"
     },
     {
       "_origin": "ast",
@@ -381959,7 +381959,7 @@
       "label": "ALERTS_OBS_IP",
       "norm_label": "alerts_obs_ip",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1055"
+      "source_location": "L1059"
     },
     {
       "_origin": "ast",
@@ -381969,7 +381969,7 @@
       "label": "ALERTS_OWNER_IP",
       "norm_label": "alerts_owner_ip",
       "source_file": "tests/e2e/tools-live.spec.ts",
-      "source_location": "L1054"
+      "source_location": "L1058"
     },
     {
       "_origin": "ast",
