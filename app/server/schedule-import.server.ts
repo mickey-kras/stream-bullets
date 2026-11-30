@@ -151,12 +151,13 @@ function outdated(source: SourceRow, stream: ImportedStream): boolean {
 function readAgain(sync: Sync, source: SourceRow, stream: ImportedStream): void {
   const { env } = sync;
   sync.statements.push(
-    env.DB.prepare(`UPDATE stream_event_sources SET url=?, category=?, image_url=?, read_at=?
+    env.DB.prepare(`UPDATE stream_event_sources SET url=?, category=?, image_url=?, read_at=?, unlisted=?
       WHERE streamer_id=? AND platform=? AND external_id=?`).bind(
       stream.url,
       stream.category ?? null,
       stream.imageUrl ?? null,
       sync.now,
+      stream.unlisted === true ? 1 : 0,
       sync.streamerId,
       sync.platform,
       stream.externalId,
@@ -223,7 +224,7 @@ function readNew(sync: Sync, stream: ImportedStream): void {
   sync.changed = true;
   sync.statements.push(
     sync.env.DB.prepare(`INSERT INTO stream_event_sources (streamer_id,platform,external_id,event_id,url,category,
-        image_url,read_at) VALUES (?,?,?,?,?,?,?,?)`).bind(
+        image_url,read_at,unlisted) VALUES (?,?,?,?,?,?,?,?,?)`).bind(
       sync.streamerId,
       sync.platform,
       stream.externalId,
@@ -232,6 +233,7 @@ function readNew(sync: Sync, stream: ImportedStream): void {
       stream.category ?? null,
       stream.imageUrl ?? null,
       sync.now,
+      stream.unlisted === true ? 1 : 0,
     ),
   );
 }

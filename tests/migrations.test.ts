@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0057", (): void => {
+  it("covers 0006 to 0058", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -335,7 +335,16 @@ describe("migrations 0006 onwards", (): void => {
       "0055",
       "0056",
       "0057",
+      "0058",
     ]);
+  });
+
+  it("keeps each old stream source as listed (0058)", async (): Promise<void> => {
+    const row = await db
+      .prepare("SELECT count(*) AS n, COALESCE(SUM(unlisted), -1) AS unlisted FROM stream_event_sources")
+      .first<{ n: number; unlisted: number }>();
+    expect(row?.n).toBeGreaterThan(0);
+    expect(row?.unlisted).toBe(0);
   });
 
   it("keeps each old vote and its count, without a time (0052)", async (): Promise<void> => {

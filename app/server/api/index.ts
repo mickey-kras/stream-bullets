@@ -5,7 +5,6 @@ import { aiRoutes } from "./ai";
 import { channelRoutes } from "./channels";
 import { chatBotRoutes } from "./chat-bot";
 import { communityRoutes } from "./community";
-import { conversionRoutes } from "./conversions";
 import { cookieRoutes } from "./cookies";
 import { entryRoutes } from "./entries";
 import { imageRoutes } from "./images";
@@ -38,7 +37,6 @@ export const apiRoutes: readonly ApiRoute[] = [
   ...adminRoutes,
   ...aiRoutes,
   ...cookieRoutes,
-  ...conversionRoutes,
   ...streamReportRoutes,
 ];
 

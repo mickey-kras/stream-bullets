@@ -304,6 +304,9 @@ html:has(.overlay-screen) { background: transparent; }
 .overlay-card .poll-topline { margin-top: 20px; }
 .overlay-total { margin: 20px 0 0; color: var(--muted); }
 .overlay-connection, .overlay-empty { display: inline-block; color: var(--cream); background: var(--c-0a2025ed); border-radius: var(--radius-control); padding: 8px 14px; font-size: 0.875rem; }
+.overlay-key-expired { display: flex; align-items: center; gap: 12px; max-width: 32rem; }
+.overlay-key-expired span { display: block; }
+.overlay-key-expired img { flex: none; }
 @media (max-width: 43.75em) {
   .topic-workspace .detail { display: none; }
   .topic-workspace.has-selection .browse { display: none; }

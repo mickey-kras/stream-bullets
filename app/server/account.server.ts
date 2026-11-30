@@ -8,6 +8,7 @@ import { getOrigin, HttpError } from "./http.server";
 import { cleanUpImages, imageStorageKey, IMAGE_KINDS, type ImageKind } from "./images.server";
 import { exportNotifications, type NotificationExport } from "./discussion-notifications.server";
 import { notifyRoom } from "./live.server";
+import { commentExport, commentsSql, type CommentExport, type CommentRow } from "./account-comments.server";
 import { exportStreamReports, type StreamReportExport } from "./stream-reports.server";
 
 // Bound export memory to one page per query.
@@ -176,19 +177,6 @@ interface EntryRow extends PagedRow {
   created_at: number;
   ends_at: number | null;
   revealed: number;
-}
-
-interface CommentRow extends PagedRow {
-  id: string;
-  entry_id: string;
-  entry_title: string;
-  handle: string;
-  text: string;
-  created_at: number;
-  parent_id: string | null;
-  removed_at: number | null;
-  edited_at: number | null;
-  revisions: string;
 }
 
 interface ReactionRow extends PagedRow {
@@ -370,20 +358,7 @@ export interface AccountExport {
     revealed: boolean;
     url: string;
   }[];
-  comments: {
-    id: string;
-    entryId: string;
-    entryTitle: string;
-    streamerHandle: string;
-    text: string;
-    createdAt: string;
-    parentId: string | null;
-    // Deleted while it had replies: the text is gone and the thread shows "Comment removed".
-    removed: boolean;
-    editedAt: string | null;
-    // The texts before each edit, oldest first. Kept for 90 days after the edit.
-    earlierTexts: { text: string; writtenAt: string; editedAt: string }[];
-  }[];
+  comments: CommentExport[];
   reactions: { entryId: string; entryTitle: string; streamerHandle: string; reaction: "like" | "dislike" }[];
   // `votedAt`: the time of the latest vote write. It is null after the hourly task removes it, 7 days after the
   // vote, and for a vote from before migration 0052.
@@ -499,14 +474,7 @@ async function readHistory(env: AppEnv, userId: string, now: number) {
       FROM entries x JOIN streamers s ON s.id=x.streamer_id WHERE x.author_id=?1 AND ${page}`,
     userId,
   );
-  const comments = await readAll<CommentRow>(
-    env,
-    `SELECT x.rowid AS row_cursor,x.id,x.entry_id,e.title AS entry_title,s.handle,x.text,x.created_at,x.parent_id,x.removed_at,
-        x.edited_at,(SELECT json_group_array(json_object('text',r.text,'writtenAt',r.written_at,'editedAt',r.edited_at))
-          FROM (SELECT * FROM comment_revisions WHERE comment_id=x.id ORDER BY edited_at,id) r) AS revisions
-      FROM entry_comments x ${entryJoin} WHERE x.author_id=?1 AND ${page}`,
-    userId,
-  );
+  const comments = await readAll<CommentRow>(env, commentsSql(entryJoin, page), userId);
   const reactions = await readAll<ReactionRow>(
     env,
     `SELECT x.rowid AS row_cursor,x.entry_id,e.title AS entry_title,s.handle,x.value
@@ -842,20 +810,7 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
       revealed: row.revealed === 1,
       url: `${origin}/@${row.handle}`,
     })),
-    comments: history.comments.map((row: CommentRow) => ({
-      id: row.id,
-      entryId: row.entry_id,
-      entryTitle: row.entry_title,
-      streamerHandle: row.handle,
-      text: row.text,
-      createdAt: iso(row.created_at),
-      parentId: row.parent_id,
-      removed: row.removed_at !== null,
-      editedAt: optionalIso(row.edited_at),
-      earlierTexts: (JSON.parse(row.revisions) as { text: string; writtenAt: number; editedAt: number }[]).map(
-        (revision) => ({ text: revision.text, writtenAt: iso(revision.writtenAt), editedAt: iso(revision.editedAt) }),
-      ),
-    })),
+    comments: history.comments.map(commentExport),
     reactions: history.reactions.map((row: ReactionRow) => ({
       entryId: row.entry_id,
       entryTitle: row.entry_title,

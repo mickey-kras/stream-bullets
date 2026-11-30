@@ -9,6 +9,8 @@ import {
   defaultLayers,
   layersSql,
   noKeysSql,
+  OBS_KEY,
+  obsKeySql,
   saved,
   settings,
   storedLayers,
@@ -46,8 +48,12 @@ const CHARACTERS_ON: LayersPatch = {
 /** The characters on the grid and off stream. */
 const CHARACTERS_OFF: LayersPatch = { cells: { horizontal: { characters: CHARACTERS_CELL } } };
 
+test.beforeEach(async () => {
+  await runSql("characters-key", [obsKeySql]);
+});
+
 test.afterAll(async () => {
-  await runSql("characters-cleanup", [defaultLayers]);
+  await runSql("characters-cleanup", [defaultLayers, noKeysSql]);
 });
 
 function chat(user: number, text: string = user % 2 === 0 ? "!wave" : "hello wasteland"): ActivityChat {
@@ -209,8 +215,8 @@ async function obsPage(browser: Browser, ip: number, viewport: { width: number; 
 }
 
 for (const [name, path, viewport] of [
-  ["the composition", "/@feature_host/overlay?key=e2e-key", { width: 1920, height: 1080 }],
-  ["a characters source", "/@feature_host/overlay?key=e2e-key&layer=characters", { width: 1920, height: 240 }],
+  ["the composition", `/@feature_host/overlay?key=${OBS_KEY}`, { width: 1920, height: 1080 }],
+  ["a characters source", `/@feature_host/overlay?key=${OBS_KEY}&layer=characters`, { width: 1920, height: 240 }],
 ] as const) {
   test(`${name} draws the playground from one activity socket with characters, on a transparent page`, async ({
     browser,
@@ -226,7 +232,7 @@ for (const [name, path, viewport] of [
     await page.goto(path);
     await expect.poll(() => sockets.length).toBe(1);
     const url = new URL(sockets[0].url());
-    expect(url.searchParams.get("key")).toBe("e2e-key");
+    expect(url.searchParams.get("key")).toBe(OBS_KEY);
     expect(url.searchParams.get("characters")).toBe("1");
     const canvas = page.locator('.ov-layer[data-layer="characters"] canvas.characters-layer');
     await expect(canvas).toHaveAttribute("width", "1920");
@@ -246,7 +252,7 @@ for (const [name, path, viewport] of [
     expect(corner).toBe(0);
     // Still one socket: chat and characters share it.
     expect(sockets).toHaveLength(1);
-    if (shotDir && path.endsWith("e2e-key")) await page.screenshot({ path: `${shotDir}/obs-chat-characters.png` });
+    if (shotDir && path.endsWith(OBS_KEY)) await page.screenshot({ path: `${shotDir}/obs-chat-characters.png` });
     await close(page);
   });
 }
@@ -296,7 +302,7 @@ test("a full frame characters layer draws the builds of the viewers: blocks, sta
   expect(frame.terrain.blocks).toMatch(/[g-l]/);
   const page = await obsPage(browser, OBS_IP, { width: 1920, height: 1080 });
   await mockFeed(page, () => [frame].map(encodeFrame));
-  await page.goto("/@feature_host/overlay?key=e2e-key");
+  await page.goto(`/@feature_host/overlay?key=${OBS_KEY}`);
   const canvas = page.locator('.ov-layer[data-layer="characters"] canvas.characters-layer');
   await expect(canvas).toHaveAttribute("height", "1080");
   await expect.poll(() => painted(canvas)).toBeGreaterThan(500);
@@ -368,7 +374,7 @@ test("a refresh draws the playground again from the new socket's full frame, nev
   const sockets = await mockFeed(page, (index: number) =>
     index === 0 ? [SNAPSHOT, before.full, ...before.ticks] : [SNAPSHOT, ...after.ticks],
   );
-  await page.goto("/@feature_host/overlay?key=e2e-key&layer=characters");
+  await page.goto(`/@feature_host/overlay?key=${OBS_KEY}&layer=characters`);
   const canvas = page.locator("canvas.characters-layer");
   await expect.poll(() => painted(canvas)).toBeGreaterThan(500);
   await page.reload();
@@ -645,7 +651,7 @@ test("the bridge round: the editor starts and stops it, follows the frames, and 
   // OBS draws the same frames: the gap, its planks and the badge of the round.
   const obs = await obsPage(browser, ROUND_IP, { width: 1920, height: 240 });
   await mockFeed(obs, () => [running]);
-  await obs.goto("/@feature_host/overlay?key=e2e-key&layer=characters");
+  await obs.goto(`/@feature_host/overlay?key=${OBS_KEY}&layer=characters`);
   const canvas = obs.locator('.ov-layer[data-layer="characters"] canvas.characters-layer');
   await expect.poll(() => painted(canvas)).toBeGreaterThan(500);
   if (shotDir) await obs.screenshot({ path: `${shotDir}/obs-bridge-round.png` });
@@ -789,7 +795,7 @@ test("a closed feed empties the layer: no names, bubbles or badges stay on strea
   const sockets = await mockFeed(page, (index: number) =>
     index === 0 ? [SNAPSHOT, frames.full, ...frames.ticks] : [],
   );
-  await page.goto("/@feature_host/overlay?key=e2e-key&layer=characters");
+  await page.goto(`/@feature_host/overlay?key=${OBS_KEY}&layer=characters`);
   const canvas = page.locator("canvas.characters-layer");
   await expect.poll(() => painted(canvas)).toBeGreaterThan(500);
   // Channels went off or the key was revoked: the server says so and closes the socket.
@@ -808,7 +814,7 @@ test("pictures that fail to load leave the layer empty and log a fixed event", a
   });
   await page.route("**/wasteland-courier.png*", (route: Route) => route.abort());
   await mockFeed(page, () => [SNAPSHOT, frames.full, ...frames.ticks]);
-  await page.goto("/@feature_host/overlay?key=e2e-key&layer=characters");
+  await page.goto(`/@feature_host/overlay?key=${OBS_KEY}&layer=characters`);
   await expect.poll(() => logged.some((text: string) => text.includes("characters_layer_failed"))).toBe(true);
   const canvas = page.locator("canvas.characters-layer");
   await expect(canvas).toHaveCount(1);
@@ -866,7 +872,7 @@ test("bubbles over a crowd: leader lines to clustered speakers, room for the tes
     const errors: string[] = [];
     page.on("pageerror", (error: Error) => errors.push(error.name));
     await mockFeed(page, () => [SNAPSHOT, crowd(scene.cellsW, scene.lines, scene)]);
-    await page.goto("/@feature_host/overlay?key=e2e-key&layer=characters");
+    await page.goto(`/@feature_host/overlay?key=${OBS_KEY}&layer=characters`);
     const canvas = page.locator("canvas.characters-layer");
     await expect(canvas).toHaveAttribute("width", String(scene.width));
     await expect.poll(() => labelPixels(canvas, "#F6ECD2")).toBeGreaterThan(500);
@@ -903,7 +909,7 @@ for (const [width, cellsW] of [
     const errors: string[] = [];
     page.on("pageerror", (error: Error) => errors.push(error.name));
     await mockFeed(page, () => [SNAPSHOT, talkers(cellsW)]);
-    await page.goto("/@feature_host/overlay?key=e2e-key&layer=characters");
+    await page.goto(`/@feature_host/overlay?key=${OBS_KEY}&layer=characters`);
     const canvas = page.locator("canvas.characters-layer");
     await expect(canvas).toHaveAttribute("width", String(width));
     await expect.poll(() => painted(canvas)).toBeGreaterThan(500);

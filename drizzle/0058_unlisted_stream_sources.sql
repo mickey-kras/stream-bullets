@@ -1,0 +1,1 @@
+ALTER TABLE `stream_event_sources` ADD `unlisted` integer DEFAULT false NOT NULL;

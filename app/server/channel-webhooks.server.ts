@@ -3,7 +3,7 @@ import type { AppEnv } from "../env";
 import type { ActivityPlatform, ChannelStatusCode, IngestEvent } from "../lib/activity";
 import { channelsOff } from "./channel-tokens.server";
 import { kickEvents, twitchEvents } from "./channel-normalize";
-import { markWebhookAccepted, markWebhookRejected, resetWebhookHealth } from "./channel-repair.server";
+import { markWebhookRejected, resetWebhookHealth } from "./channel-repair.server";
 import { kickSupport, twitchSupport } from "./channel-support";
 import { kickLiveSignal, twitchLiveSignal } from "./channel-live";
 import { connectionForChannel, forgetRoutes, routeFor } from "./channels.server";
@@ -81,16 +81,18 @@ export function logRejectedWebhook(platform: ActivityPlatform, error: unknown, n
     sampled("channel_webhook_rejected", platform, { reason: "unavailable" }, now);
 }
 
-/** Counts a `signature` or `payload` refusal for the watchdog of the ingest object. Other reasons do not count. */
+/**
+ * Counts a signed `payload` refusal for the watchdog of the ingest object, for the channel the signature named. A
+ * refusal without a valid signature does not count (see markWebhookRejected).
+ */
 export async function recordRejectedWebhook(
   env: AppEnv,
   platform: ActivityPlatform,
   error: unknown,
   now: number = Date.now(),
 ): Promise<void> {
-  if (!(error instanceof WebhookRejected)) return;
-  if (error.reason === "signature" || error.reason === "payload")
-    await markWebhookRejected(env, platform, error.channelId, now);
+  if (!(error instanceof WebhookRejected) || error.forged || error.channelId === null) return;
+  if (error.reason === "payload") await markWebhookRejected(env, platform, error.channelId, now);
 }
 
 /** The raw body, at most MAX_WEBHOOK_BYTES. */
@@ -153,8 +155,6 @@ async function forward(
       platform,
       JSON.stringify({ deliveryId, channelId: externalId, events }),
     );
-  // The watchdog reads this: a platform that accepts deliveries is not one that refuses them all.
-  await markWebhookAccepted(env, platform, now);
   return true;
 }
 

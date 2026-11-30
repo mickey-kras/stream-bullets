@@ -698,6 +698,7 @@ export const importedStreamSchema = z.object({
   // The Twitch category, and the Twitch category cover or the YouTube thumbnail (served by the stream image route).
   category: z.string().trim().min(1).max(100).nullable().optional(),
   imageUrl: z.string().regex(STREAM_IMAGE_URL).nullable().optional(),
+  unlisted: z.boolean().optional(),
 });
 export type ImportedStream = z.infer<typeof importedStreamSchema>;
 
@@ -896,6 +897,7 @@ function youtubeStreams(items: z.infer<typeof youtubeUpcomingSchema>["items"], u
       url: `https://www.youtube.com/watch?v=${item.id}`,
       category: null,
       imageUrl: youtubeThumbnail(item.snippet.thumbnails),
+      unlisted: item.status.privacyStatus === "unlisted",
     });
   }
   return streams;
@@ -905,11 +907,9 @@ function youtubeStreams(items: z.infer<typeof youtubeUpcomingSchema>["items"], u
 export const YOUTUBE_UPCOMING_PAGES = 4;
 
 /**
- * The public upcoming broadcasts of the token's channel that start before `until` (liveBroadcasts.list with
- * `broadcastStatus=upcoming`, pages of 50). `spend` takes the quota unit of each page (null: no quota). A broadcast without a planned
- * start (time 0) is left out, and so are private ones. Unlisted ones stay: the streamer planned them. Returns null when the
- * read is not complete (no quota for a page, or more than `YOUTUBE_UPCOMING_PAGES` pages): the import then removes
- * nothing that it did not read.
+ * The upcoming broadcasts of the token's channel that start before `until` (liveBroadcasts.list, upcoming, pages of
+ * 50). `spend` takes the quota unit of each page (null: no quota). Private ones and ones without a planned start are
+ * left out. Unlisted ones stay, marked `unlisted` (not machine translated). Null when the read is not complete.
  */
 export async function youtubeUpcoming(
   accessToken: string,
