@@ -193,6 +193,8 @@ export function securityHeaders(
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' blob: data:${emoteHosts}`,
       "font-src 'self'",
+      // The players of YouTube links in comments and topics (app/components/youtube-embeds.tsx).
+      "frame-src https://www.youtube-nocookie.com",
       `connect-src 'self' ${origin.replace(/^http/, "ws")}`,
       "object-src 'none'",
       "base-uri 'none'",

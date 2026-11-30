@@ -11,33 +11,30 @@ import { HttpError } from "./http.server";
 import { attachEventTitleTranslations } from "./page-translation.server";
 
 // The "Answered" mark of a comment (#984). Only the owner of the page of the comment sets, changes or removes it.
+// "Start replying" starts the mark and "End replying" completes it, each with the exact time code.
 
-/** The time code is this many seconds before the mark, unless the page owner chose another lead. */
-export const DEFAULT_ANSWER_LEAD_S = 300;
-/** The largest time code and lead: a stream is shorter than 48 hours, and the owner answers within an hour. */
+/** The largest time code: a stream is shorter than 48 hours. */
 export const MAX_ANSWER_OFFSET_S = 172_800;
-export const MAX_ANSWER_LEAD_S = 3600;
+
+const timeCode = z.number().int().min(0).max(MAX_ANSWER_OFFSET_S);
 
 export const answerActionSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("mark") }).strict(),
+  z.object({ action: z.literal("start") }).strict(),
+  z.object({ action: z.literal("end") }).strict(),
   z.object({ action: z.literal("unmark") }).strict(),
-  z.object({ action: z.literal("offset"), offsetSeconds: z.number().int().min(0).max(MAX_ANSWER_OFFSET_S) }).strict(),
+  z
+    .object({ action: z.literal("offset"), offsetSeconds: timeCode, endOffsetSeconds: timeCode.optional() })
+    .strict()
+    .refine((value) => value.endOffsetSeconds === undefined || value.endOffsetSeconds >= value.offsetSeconds, {
+      message: "The end time code is before the start.",
+    }),
 ]);
 export type AnswerAction = z.infer<typeof answerActionSchema>;
 
-export const answerLeadSchema = z
-  .object({
-    leadMinutes: z
-      .number()
-      .int()
-      .min(0)
-      .max(MAX_ANSWER_LEAD_S / 60),
-  })
-  .strict();
-
 /** The SQL column of `entry_comments c` that holds its mark as JSON, or null. */
 export const ANSWER_COLUMN = `(SELECT json_object('markedAt',a.marked_at,'platform',a.platform,'url',a.url,
-        'title',coalesce(ev.title,a.title),'startedAt',a.started_at,'offset',a.offset_s,'eventId',a.event_id)
+        'title',coalesce(ev.title,a.title),'startedAt',a.started_at,'offset',a.offset_s,'eventId',a.event_id,
+        'endedAt',a.ended_at,'endOffset',a.end_offset_s)
       FROM comment_answers a LEFT JOIN stream_events ev ON ev.id=a.event_id WHERE a.comment_id=c.id) AS answer`;
 
 const storedAnswer = z.object({
@@ -48,6 +45,8 @@ const storedAnswer = z.object({
   startedAt: z.number().nullable(),
   offset: z.number().nullable(),
   eventId: z.string().nullable(),
+  endedAt: z.number().nullable(),
+  endOffset: z.number().nullable(),
 });
 
 // The scheduled stream of each shown mark, so its title can take the stored translation of that stream.
@@ -86,16 +85,17 @@ export function answerLink(url: string, offset: number): string {
 export function answerValue(json: string): CommentAnswer {
   const row = storedAnswer.parse(JSON.parse(json));
   if (row.platform === null || row.url === null || row.startedAt === null || row.offset === null)
-    return { markedAt: row.markedAt, stream: null };
+    return { markedAt: row.markedAt, endedAt: row.endedAt, stream: null };
   const stream: AnsweredStream = {
     platform: row.platform,
     title: row.title ?? "",
     startedAt: row.startedAt,
     offsetSeconds: row.offset,
+    endOffsetSeconds: row.endOffset,
     link: answerLink(row.url, row.offset),
   };
   if (row.eventId) eventOf.set(stream, row.eventId);
-  return { markedAt: row.markedAt, stream };
+  return { markedAt: row.markedAt, endedAt: row.endedAt, stream };
 }
 
 interface LiveSource {
@@ -165,16 +165,9 @@ export async function liveSource(env: AppEnv, streamerId: string, now: number): 
   };
 }
 
-/** The time code of a mark: `lead` seconds before the mark, never before the start of the stream. */
-export function answerOffset(markedAt: number, startedAt: number, lead: number): number {
-  return Math.min(MAX_ANSWER_OFFSET_S, Math.max(0, Math.floor((markedAt - startedAt) / 1000) - lead));
-}
-
-async function answerLead(env: AppEnv, streamerId: string): Promise<number> {
-  const row = await env.DB.prepare("SELECT lead_s FROM answer_settings WHERE streamer_id=?")
-    .bind(streamerId)
-    .first<{ lead_s: number }>();
-  return row?.lead_s ?? DEFAULT_ANSWER_LEAD_S;
+/** The time code of `at` in the stream that started at `startedAt`: never before the start, never past the limit. */
+export function answerOffset(at: number, startedAt: number): number {
+  return Math.min(MAX_ANSWER_OFFSET_S, Math.max(0, Math.floor((at - startedAt) / 1000)));
 }
 
 // The page of a comment that the viewer owns. Everyone else gets the 404 of a missing comment.
@@ -196,15 +189,16 @@ async function readAnswer(env: AppEnv, id: string): Promise<CommentAnswer | null
   return row?.answer ? answerValue(row.answer) : null;
 }
 
-async function markComment(env: AppEnv, viewerId: string, id: string, streamerId: string, now: number): Promise<void> {
-  const [live, lead] = await Promise.all([liveSource(env, streamerId, now), answerLead(env, streamerId)]);
+// A new start replaces an earlier mark of the comment, also a complete one.
+async function startReply(env: AppEnv, viewerId: string, id: string, streamerId: string, now: number): Promise<void> {
+  const live = await liveSource(env, streamerId, now);
   // The guard in the statement keeps a comment removed during the read without a mark.
   await env.DB.prepare(
     `INSERT INTO comment_answers (comment_id,streamer_id,marked_at,marked_by,platform,url,title,event_id,started_at,offset_s)
       SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10 WHERE EXISTS(SELECT 1 FROM entry_comments WHERE id=?1 AND removed_at IS NULL)
       ON CONFLICT(comment_id) DO UPDATE SET marked_at=excluded.marked_at, marked_by=excluded.marked_by,
         platform=excluded.platform, url=excluded.url, title=excluded.title, event_id=excluded.event_id,
-        started_at=excluded.started_at, offset_s=excluded.offset_s`,
+        started_at=excluded.started_at, offset_s=excluded.offset_s, ended_at=NULL, end_offset_s=NULL`,
   )
     .bind(
       id,
@@ -216,14 +210,37 @@ async function markComment(env: AppEnv, viewerId: string, id: string, streamerId
       live ? live.title.slice(0, 100) : null,
       live?.eventId ?? null,
       live?.startedAt ?? null,
-      live ? answerOffset(now, live.startedAt, lead) : null,
+      live ? answerOffset(now, live.startedAt) : null,
     )
     .run();
 }
 
+// The end time code is never before the start time code, which the owner may have moved later.
+async function endReply(env: AppEnv, id: string, now: number): Promise<void> {
+  const result = await env.DB.prepare(
+    `UPDATE comment_answers SET ended_at=max(?2,marked_at), end_offset_s=CASE WHEN started_at IS NULL THEN NULL
+      ELSE min(?3,max(offset_s,CAST((?2-started_at)/1000 AS INTEGER))) END WHERE comment_id=?1 AND ended_at IS NULL`,
+  )
+    .bind(id, now, MAX_ANSWER_OFFSET_S)
+    .run();
+  if (result.meta.changes === 0) throw new HttpError(409, "This comment has no reply in progress.");
+}
+
+// Without a new end time code, the end moves with a start that passes it.
+async function moveTimeCodes(env: AppEnv, id: string, start: number, end: number | undefined): Promise<void> {
+  const result = await env.DB.prepare(
+    `UPDATE comment_answers SET offset_s=?2, end_offset_s=CASE WHEN ?3 IS NOT NULL THEN ?3
+        WHEN end_offset_s IS NULL THEN NULL ELSE max(end_offset_s,?2) END
+      WHERE comment_id=?1 AND started_at IS NOT NULL AND (?3 IS NULL OR ended_at IS NOT NULL)`,
+  )
+    .bind(id, start, end ?? null)
+    .run();
+  if (result.meta.changes === 0) throw new HttpError(409, "This mark has no stream, or its reply has not ended.");
+}
+
 /**
- * Sets, changes or removes the mark of a comment. The owner of its page only; a removed comment has no mark.
- * Returns the mark, or null after "unmark".
+ * Starts, ends, changes or removes the mark of a comment. The owner of its page only; a removed comment has no
+ * mark. Returns the mark, or null after "unmark".
  */
 export async function answerComment(
   env: AppEnv,
@@ -240,43 +257,12 @@ export async function answerComment(
     await env.DB.prepare("DELETE FROM comment_answers WHERE comment_id=?").bind(id).run();
     return null;
   }
-  if (action.action === "mark") await markComment(env, viewerId, id, comment.streamer_id, now);
-  else {
-    const result = await env.DB.prepare(
-      "UPDATE comment_answers SET offset_s=? WHERE comment_id=? AND started_at IS NOT NULL",
-    )
-      .bind(action.offsetSeconds, id)
-      .run();
-    if (result.meta.changes === 0) throw new HttpError(409, "This mark has no stream.");
-  }
+  if (action.action === "start") await startReply(env, viewerId, id, comment.streamer_id, now);
+  else if (action.action === "end") await endReply(env, id, now);
+  else await moveTimeCodes(env, id, action.offsetSeconds, action.endOffsetSeconds);
   const answer = await readAnswer(env, id);
   if (!answer) throw new HttpError(404, "Comment not found.");
   return answer;
-}
-
-async function ownPage(env: AppEnv, viewerId: string): Promise<string> {
-  const page = await env.DB.prepare("SELECT id FROM streamers WHERE owner_id=?").bind(viewerId).first<{ id: string }>();
-  if (!page) throw new HttpError(404, "Create your streamer page first.");
-  return page.id;
-}
-
-/** Saves the lead of the time code of the viewer's page, in minutes. */
-export async function setAnswerLead(env: AppEnv, viewerId: string, input: unknown): Promise<{ leadMinutes: number }> {
-  const { leadMinutes } = parsed(answerLeadSchema, input);
-  const pageId = await ownPage(env, viewerId);
-  await assertStreamerWritable(env, pageId, viewerId);
-  await consumeMutationQuota(env, viewerId);
-  await env.DB.prepare(
-    "INSERT INTO answer_settings (streamer_id,lead_s) VALUES (?,?) ON CONFLICT(streamer_id) DO UPDATE SET lead_s=excluded.lead_s",
-  )
-    .bind(pageId, leadMinutes * 60)
-    .run();
-  return { leadMinutes };
-}
-
-/** The lead of the time code of the viewer's page, in minutes. */
-export async function answerLeadMinutes(env: AppEnv, viewerId: string): Promise<number> {
-  return Math.round((await answerLead(env, await ownPage(env, viewerId))) / 60);
 }
 
 /** Puts the stored translation for `locale` on the title of each mark that names a scheduled stream. */
