@@ -96,7 +96,8 @@ function pollItem(origin: string, handle: string, entry: Entry, now: number): Re
     // Binary polls keep their counts hidden until the owner reveals them.
     counts: entry.counts,
     total: entry.total,
-    open: entry.endsAt === null || entry.endsAt > now,
+    // A reveal ends the poll at once: voting refuses it, whatever its timer says.
+    open: !entry.revealed && (entry.endsAt === null || entry.endsAt > now),
     endsAt: isoTime(entry.endsAt),
   };
 }

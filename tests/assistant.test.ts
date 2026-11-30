@@ -548,6 +548,19 @@ describe("tools", () => {
     expect(JSON.stringify((item?.mash as { taps: unknown }).taps)).toMatch(/40/);
   });
 
+  it("reports a revealed poll as closed before its timer ends", async () => {
+    const revealed = "40000000-0000-4000-8000-000000000016";
+    await env.DB.prepare(
+      `INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at,ends_at,revealed)
+        VALUES (?,?,'owner','choice','Early reveal','["Yes","No"]',6,?,1)`,
+    )
+      .bind(revealed, page, Date.now() + 3_600_000)
+      .run();
+    const client: Client = await mcpClient((await connect("owner")).access_token);
+    const polls = (await callTool(client, "list_polls")) as { polls: Record<string, unknown>[] };
+    expect(polls.polls.find((entry) => entry.id === revealed)).toMatchObject({ open: false });
+  });
+
   it("returns viewer text as marked data and changes nothing", async () => {
     const before = await env.DB.prepare("SELECT count(*) AS n FROM entries WHERE ends_at IS NOT NULL").first<number>(
       "n",
