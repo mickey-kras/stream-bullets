@@ -4,6 +4,7 @@ import { t } from "../i18n";
 import { paths } from "../lib/shell";
 import { isStaleChunkError, reloadForNewBuild } from "../lib/stale-build";
 import { StreamerSearch } from "./shell/directory-search";
+import { isNetworkError, useLoadRetry } from "./use-load-retry";
 import { SiteHeader } from "./shell/site-header";
 import { Icon } from "./ui/icon";
 
@@ -16,6 +17,9 @@ export function RouteErrorBoundary(): ReactNode {
   useEffect((): void => {
     if (isStaleChunkError(error)) reloadForNewBuild();
   }, [error]);
+  // The data request failed on the way, for example when the computer woke up or changed networks: this page shows
+  // until a retry loads the page again.
+  useLoadRetry(!isStaleChunkError(error) && isNetworkError(error));
   return (
     <>
       <SiteHeader />

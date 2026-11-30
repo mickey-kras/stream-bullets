@@ -358,6 +358,14 @@ describe("Worker request checks", (): void => {
     expect(response.headers.get("Retry-After")).toBe("60");
     expect(router.calls).toHaveLength(0);
   });
+
+  it("answers a missing build file with a plain 404, not the HTML page of the router", async (): Promise<void> => {
+    const response = await fetchPath("/assets/root-KhJQB7k0.css");
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Content-Type")).not.toContain("text/html");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(router.calls).toHaveLength(0);
+  });
 });
 
 describe("Worker assistant routes", (): void => {
