@@ -56925,7 +56925,7 @@
       "relation": "calls",
       "source": "app_server_client_metadata_fetch_server_clientmetadatafetch",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L150",
+      "source_location": "L151",
       "target": "app_server_client_metadata_fetch_server_readbounded",
       "weight": 1.0
     },
@@ -56937,7 +56937,7 @@
       "relation": "calls",
       "source": "app_server_client_metadata_fetch_server_clientmetadatafetch",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L152",
+      "source_location": "L153",
       "target": "app_server_client_metadata_fetch_server_parseresponse",
       "weight": 1.0
     },
@@ -56959,9 +56959,21 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "app_server_client_metadata_fetch_server_indexofheadend",
+      "source_file": "app/server/client-metadata-fetch.server.ts",
+      "source_location": "L98",
+      "target": "app_server_client_metadata_fetch_server_headendat",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "app_server_client_metadata_fetch_server_parseresponse",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L104",
+      "source_location": "L105",
       "target": "app_server_client_metadata_fetch_server_indexofheadend",
       "weight": 1.0
     },
@@ -273360,7 +273372,7 @@
       "relation": "contains",
       "source": "app_server_client_metadata_fetch_server",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L103",
+      "source_location": "L104",
       "target": "app_server_client_metadata_fetch_server_parseresponse",
       "weight": 1.0
     },
@@ -273382,7 +273394,7 @@
       "relation": "contains",
       "source": "app_server_client_metadata_fetch_server",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L124",
+      "source_location": "L125",
       "target": "app_server_client_metadata_fetch_server_clientmetadatafetch",
       "weight": 1.0
     },
@@ -273482,6 +273494,17 @@
       "source": "app_server_client_metadata_fetch_server",
       "source_file": "app/server/client-metadata-fetch.server.ts",
       "source_location": "L92",
+      "target": "app_server_client_metadata_fetch_server_headendat",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_client_metadata_fetch_server",
+      "source_file": "app/server/client-metadata-fetch.server.ts",
+      "source_location": "L96",
       "target": "app_server_client_metadata_fetch_server_indexofheadend",
       "weight": 1.0
     },
@@ -312692,7 +312715,7 @@
       "relation": "calls",
       "source": "app_server_client_metadata_fetch_server_clientmetadatafetch",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L134",
+      "source_location": "L135",
       "target": "app_server_client_metadata_fetch_server_metadatanetwork_resolve",
       "weight": 1.0
     },
@@ -312704,7 +312727,7 @@
       "relation": "calls",
       "source": "app_server_client_metadata_fetch_server_clientmetadatafetch",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L138",
+      "source_location": "L139",
       "target": "app_server_client_metadata_fetch_server_metadatanetwork_connect",
       "weight": 1.0
     },
@@ -353669,7 +353692,7 @@
       "label": "clientMetadataFetch()",
       "norm_label": "clientmetadatafetch()",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L124"
+      "source_location": "L125"
     },
     {
       "_callable": true,
@@ -353687,11 +353710,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_client_metadata_fetch_server_headendat",
+      "label": "headEndAt()",
+      "norm_label": "headendat()",
+      "source_file": "app/server/client-metadata-fetch.server.ts",
+      "source_location": "L92"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_client_metadata_fetch_server_indexofheadend",
       "label": "indexOfHeadEnd()",
       "norm_label": "indexofheadend()",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L92"
+      "source_location": "L96"
     },
     {
       "_callable": true,
@@ -353739,14 +353773,14 @@
             "callee": "subarray",
             "file": "app/server/client-metadata-fetch.server.ts",
             "lang": "typescript",
-            "line": "L106",
+            "line": "L107",
             "receiver_type": "Uint8Array"
           }
         ]
       },
       "norm_label": "parseresponse()",
       "source_file": "app/server/client-metadata-fetch.server.ts",
-      "source_location": "L103"
+      "source_location": "L104"
     },
     {
       "_callable": true,
