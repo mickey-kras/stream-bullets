@@ -1,7 +1,7 @@
 // Writes com.streambullets.deck.sdPlugin/THIRD_PARTY_NOTICES.md: the name, version, license and license text of each
 // runtime package in package-lock.json, which Rollup bundles into bin/plugin.js. `--check` fails when the file is out
 // of date. `npm run build` runs the check, so the plugin cannot be packed without the notices of its packages.
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
 const target = new URL("../com.streambullets.deck.sdPlugin/THIRD_PARTY_NOTICES.md", import.meta.url);
@@ -44,7 +44,9 @@ const expected = lines.join("\n");
 if (process.argv.includes("--check")) {
   const current = await readFile(target, "utf8").catch(() => "");
   if (current !== expected) {
-    console.error("THIRD_PARTY_NOTICES.md of the plugin is out of date. Run `node scripts/notices.mjs` and review the diff.");
+    console.error(
+      "THIRD_PARTY_NOTICES.md of the plugin is out of date. Run `node scripts/notices.mjs` and review the diff.",
+    );
     process.exitCode = 1;
   }
 } else {
