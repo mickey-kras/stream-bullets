@@ -109,7 +109,7 @@ test("a change in one tab keeps the change of another tab, and the panel shows t
 });
 
 test("the owner adds, changes and deletes a custom command and a timer", async ({ browser }) => {
-  const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 23));
+  const owner = await signedIn(browser, "featureowner", clientIp("chat-bot", 24));
   try {
     const page = await newPage(owner);
     await page.goto("/tools?view=channels");
