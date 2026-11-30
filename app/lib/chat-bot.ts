@@ -284,7 +284,7 @@ const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
  */
 export function safeReply(text: string): string {
   const trimmed: string = text.replaceAll(/[\r\n\t]+/g, " ").trim();
-  const line: string = /^[\p{Cf}]*[!！/]/u.test(trimmed) ? `» ${trimmed}` : trimmed;
+  const line: string = /^\p{Cf}*[!！/]/u.test(trimmed) ? `» ${trimmed}` : trimmed;
   const parts: string[] = graphemes(line);
   return parts.length > REPLY_MAX ? `${parts.slice(0, REPLY_MAX - 1).join("")}…` : line;
 }
@@ -300,6 +300,7 @@ function graphemes(text: string): string[] {
 export function fitReply(build: (title: string) => string, title: string): string {
   const line: string[] = graphemes(title.replaceAll(/[\r\n\t]+/g, " ").trim());
   const room: number = REPLY_MAX - graphemes(safeReply(build(""))).length;
-  const short: string = line.length <= room ? line.join("") : room > 1 ? `${line.slice(0, room - 1).join("")}…` : "";
+  let short: string = line.join("");
+  if (line.length > room) short = room > 1 ? `${line.slice(0, room - 1).join("")}…` : "";
   return safeReply(build(short));
 }

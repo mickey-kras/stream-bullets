@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { catch as withFallback, z } from "zod";
 import { CHANNEL_PLATFORMS, CHANNEL_STATUSES } from "../../db/enums";
 import type { ActivityPlatform, ChannelStatus } from "./activity";
 import { POSTING_STATES, type PostingState } from "./chat-bot";
@@ -41,7 +41,7 @@ export const channelsResponseSchema: z.ZodType<{ channels: ChannelView[] }> = z.
         })
         .nullable(),
       support: z.boolean(),
-      posting: z.enum(POSTING_STATES).catch("off"),
+      posting: withFallback(z.enum(POSTING_STATES), "off"),
     }),
   ),
 });

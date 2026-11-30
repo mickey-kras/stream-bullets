@@ -335,6 +335,17 @@ describe("edit your page", (): void => {
     expect((await call("PATCH", "streamer", { user: "owner", body: { handle: "zed_again" } })).status).toBe(200);
   });
 
+  it("lets only one of two parallel handle changes through the cooldown", async (): Promise<void> => {
+    const results = await Promise.all(
+      ["zed_one", "zed_two"].map((handle: string) => call("PATCH", "streamer", { user: "owner", body: { handle } })),
+    );
+    expect(results.map((result: Response): number => result.status).sort()).toEqual([200, 409]);
+    const page = (await (await call("PATCH", "streamer", { user: "owner", body: { about: "Bio" } })).json<{
+      streamer: Streamer;
+    }>()).streamer;
+    expect(page.handleChangedAt).toEqual(expect.any(Number));
+  });
+
   it("validates input and needs a page", async (): Promise<void> => {
     for (const body of [{}, { handle: "No" }, { logoMode: "other" }, { name: "x".repeat(41) }, { status: "active" }]) {
       expect((await call("PATCH", "streamer", { user: "owner", body })).status).toBe(400);

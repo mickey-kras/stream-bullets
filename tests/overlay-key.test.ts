@@ -888,11 +888,14 @@ describe("the overlay page", (): void => {
     expect(headers("/@key_page/overlay?key=abc").get("Referrer-Policy")).toBe("no-referrer");
     expect(headers("/@key_page").get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(headers("/tools").get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
+    // The router serves these too: a trailing slash, other letter case, or a key on another path.
+    for (const path of ["/@key_page/dock/?key=abc", "/@Key_Page/OVERLAY?key=abc", "/@key_page/dock", "/x?key=abc"])
+      expect(headers(path).get("Referrer-Policy")).toBe("no-referrer");
   });
 
   it("keeps the layer in the query, so a layer URL also sends no Referer", (): void => {
     expect(headers("/@key_page/overlay?key=abc&layer=chat").get("Referrer-Policy")).toBe("no-referrer");
-    expect(headers("/@key_page/overlay/chat?key=abc").get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
+    expect(headers("/@key_page/overlay/chat?key=abc").get("Referrer-Policy")).toBe("no-referrer");
   });
 
   const imageSources = (path: string): string[] | undefined =>
