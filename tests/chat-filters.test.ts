@@ -58,12 +58,24 @@ describe("the link filter", (): void => {
       "sub.domain.co.uk/path?x=1",
       "пример.рф",
       "ｅｘａｍｐｌｅ．ｃｏｍ",
+      // An email address next to a link leaves the link.
+      "mail john.doe@gmail.com or see example.com",
+      "https://user:pass@example.com",
     ])
       expect(hasLink(text), text).toBe(true);
   });
 
   it("leaves numbers, short abbreviations, an email address and plain text", (): void => {
-    for (const text of ["3.14 is pi", "e.g. this", "U.S. news", "write me at a@example.com", "hello there", "a. b"])
+    for (const text of [
+      "3.14 is pi",
+      "e.g. this",
+      "U.S. news",
+      "write me at a@example.com",
+      "hello there",
+      "a. b",
+      "mail john.doe@gmail.com",
+      "first.last+tag@mail.example.org",
+    ])
       expect(hasLink(text), text).toBe(false);
   });
 });
