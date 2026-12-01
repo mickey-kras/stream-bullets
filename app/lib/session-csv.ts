@@ -205,16 +205,16 @@ function directTipRows(summary: SessionSummary, directTips: readonly DirectTipTo
       note,
     });
     const coverage: FeeCoverage = feeCoverage(totals);
+    const feesNote: string =
+      coverage === "all" ? reported : `Reported for ${totals.feesReported} of ${totals.tips} tips.`;
+    const fees: CsvRow =
+      coverage === "none"
+        ? row("fees", "", "Not reported by the tip service.")
+        : row("fees", formatMicros(totals.fees), feesNote);
     rows.push(
       row("tip_count", String(totals.tips), reported),
       row("tips", formatMicros(totals.gross), reported),
-      coverage === "none"
-        ? row("fees", "", "Not reported by the tip service.")
-        : row(
-            "fees",
-            formatMicros(totals.fees),
-            coverage === "all" ? reported : `Reported for ${totals.feesReported} of ${totals.tips} tips.`,
-          ),
+      fees,
       row("refund_count", String(totals.refunds), `${reported} Also refunds after the stream.`),
       row("refunds", formatMicros(totals.refunded), `${reported} Also refunds after the stream.`),
       row("net", formatSignedMicros(totals.net), "Tips minus the reported fees and the refunds."),
