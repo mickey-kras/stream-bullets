@@ -794,7 +794,7 @@ The test deployment reads no platform. It uses the synthetic streams of `testStr
 | Kick message IDs that a Worker isolate forwarded | The last 10,000 |
 | Connection data in the Worker and in the object | The cache keeps it for 30 seconds |
 | Live window | A chat message is live only if the platform sent it at most 30 seconds before it arrived |
-| Chat text | 500 characters, without control and format characters |
+| Chat text | 500 characters, without control and format characters. Emoji keep their joiners (👨‍👩‍👧) and the tags of the England, Scotland, and Wales flags. |
 | Badges | 16 for each message |
 | Fragments | 64 for each message |
 | Activity sockets per page | 20 |
