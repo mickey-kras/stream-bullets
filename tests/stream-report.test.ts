@@ -3,7 +3,6 @@ import { CHANNEL_PLATFORMS } from "../db/enums";
 import { PLATFORM_CAPABILITIES, type ActivityPlatform } from "../app/lib/activity";
 import { BUCKET_MS, MAX_SESSION_MS } from "../app/lib/stream-session";
 import {
-  DIRECT_TIPS_READY,
   ESTIMATE_METHOD,
   MAX_BUCKETS,
   MAX_CURRENCIES,
@@ -77,7 +76,6 @@ describe("the current values of the open decisions", (): void => {
     expect(PEOPLE_LOOKBACK_DAYS).toEqual({ twitch: 90, youtube: 30, kick: 90 });
     expect(REPORT_FORMATS).toEqual(["csv", "pdf"]);
     expect(SCHEDULE_ONLY_REPORTS).toBe("with_activity");
-    expect(DIRECT_TIPS_READY).toBe(false);
     expect(MAX_BUCKETS).toBe(MAX_SESSION_MS / BUCKET_MS);
     expect(MAX_BUCKETS).toBe(288);
   });

@@ -229,8 +229,19 @@ Thus a caller without the URL and the secret cannot play an alert. A caller with
 
 A later change must still add these parts:
 
-- Stream reports do not count direct events. The ledger has the tips for a later report.
 - The data export does not have the tip connections and the ledger.
+
+## Reports
+
+A stream report reads the ledger each time that the server sends it (issue #1049). See [Direct tips](stream-reports.md#direct-tips).
+
+- The report keeps no copy of the ledger. Thus a later refund shows in the report of its tip.
+- The report shows the tips, the fees, the refunds, and the net amount of each currency. It converts no currency.
+- A refund counts in the report of its tip. The time of the refund does not matter.
+- A fee shows only when the service reports it. The report says when some tips have no fee.
+- No version 1 service reports a payout or a dispute. Thus the report shows none.
+- The report has totals only. It never shows the name or the message of a supporter.
+- The recorder of a stream does not count a direct tip. Thus the support of the platforms does not change.
 
 ## Facts not checked
 
