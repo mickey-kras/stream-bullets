@@ -9,6 +9,7 @@ overrides:
   miniflare>sharp: 0.35.5
   '@esbuild-kit/core-utils>esbuild': 0.28.2
   minimatch@10.2.6: 11.0.1
+  cross-spawn@<7.1.0: 7.1.2
 
 patchedDependencies:
   miniflare@4.20260730.0: 64b7b7d84730fbe8f5551a4117dd9a3b85cf1eb19b5ae64ff72440ca3710d410
@@ -157,8 +158,8 @@ importers:
         specifier: 4.20260730.0
         version: 4.20260730.0(patch_hash=64b7b7d84730fbe8f5551a4117dd9a3b85cf1eb19b5ae64ff72440ca3710d410)(@types/node@26.6.6)
       monocart-coverage-reports:
-        specifier: 3.2.1
-        version: 3.2.1
+        specifier: 3.3.1
+        version: 3.3.1
       react-server-dom-webpack:
         specifier: 19.3.1
         version: 19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.112.2(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.6)))
@@ -2692,8 +2693,8 @@ packages:
     resolution: {integrity: sha512-52r6fkXgxv4GLMjmFcMWRx7X9bw071xTTdrDcdyPGRqU2oE+9pCG0bAOMifSBdLw0JRBZKEF0q3B55qPlLuE8g==}
     engines: {node: '>=6.4.0'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   csstype@3.2.3:
@@ -3489,13 +3490,13 @@ packages:
       uglify-js:
         optional: true
 
-  monocart-coverage-reports@3.2.1:
-    resolution: {integrity: sha512-iOsx8vvP4bZkmzS1v/hW7CTZNSm7PNDRdZgLdTc+WMFD2nH3TiT1oNqJBp424v9ZUpTQwgidIN5O09Cf34QMpA==}
-    engines: {node: '>=22.15.0'}
+  monocart-coverage-reports@3.3.1:
+    resolution: {integrity: sha512-olkC62pK7wWX/Ygd1Ls5pZiBo0DxObmdfkE1NWN83eeDbWjIryViG4C6wPFkWCXhjewbLoD2L72r0hrzLNJeCQ==}
+    engines: {node: '>=22.18.0'}
     hasBin: true
 
-  monocart-locator@1.0.6:
-    resolution: {integrity: sha512-P4DCDxeOhy59KexF3yx/kD7y64HVxHO0lskxjxAML9kTOvQnD2jTpZWFQFEFyyABx32at3t77mWLKftFfk1wHQ==}
+  monocart-locator@2.0.0:
+    resolution: {integrity: sha512-2T/XzDj1VKcgQdxV6J+F77sei90GOWee8zdEcx4UmXh3oLUXl1p5MQ7R4dXQdUJRVyQdQ8zADTvyBHGroWDrAw==}
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
@@ -4151,8 +4152,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.22.2:
-    resolution: {integrity: sha512-/rEZ2ejown2N5gxVTHUu9bVVC7ttu0/Tgzf5hbTOixR3Fs7mbbXgn2DbdbcKgJOmpQMtrIUWivtYuVMnp/W/yA==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -6555,7 +6556,7 @@ snapshots:
     dependencies:
       browserslist: 4.29.4
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -6770,7 +6771,7 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.9
       ajv: 6.15.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@10.2.2)
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
@@ -7224,7 +7225,7 @@ snapshots:
       postcss: 8.5.32
       sharp: 0.35.5(@types/node@26.6.6)
 
-  monocart-coverage-reports@3.2.1:
+  monocart-coverage-reports@3.3.1:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
       acorn: 8.19.0
@@ -7239,15 +7240,15 @@ snapshots:
       istanbul-lib-report: 3.0.1
       istanbul-reports: 3.2.0
       lz-utils: 2.1.1
-      monocart-locator: 1.0.6
+      monocart-locator: 2.0.0
       node-stream-zip: 1.16.0
-      ws: 8.22.2
+      ws: 8.23.1
       yazl: 3.3.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  monocart-locator@1.0.6: {}
+  monocart-locator@2.0.0: {}
 
   ms@2.1.3: {}
 
@@ -7867,7 +7868,7 @@ snapshots:
 
   ws@8.22.0: {}
 
-  ws@8.22.2: {}
+  ws@8.23.1: {}
 
   yallist@3.1.1: {}
 
