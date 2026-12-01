@@ -236,6 +236,28 @@ describe("POST /api/channels/:platform/connect", (): void => {
     expect(await kick.json()).toMatchObject({ code: "reauth_required" });
   });
 
+  it("refuses a reconnect without a recent sign-in when its connection went away before the callback", async (): Promise<void> => {
+    expect(await connectChannel("twitch")).toBe("connected");
+    await staleSession("owner");
+    for (const identity of [{ id: "999", name: "Other" }, undefined]) {
+      const reconnect = await call("POST", "channels/twitch/reconnect", { user: "owner", body: {} });
+      const state = new URL((await reconnect.json<{ authorizeUrl: string }>()).authorizeUrl).searchParams.get("state") ?? "";
+      // A disconnect in another tab, or the retention job, removes the connection meanwhile.
+      const removed = await env.DB.prepare("DELETE FROM channel_connections WHERE platform='twitch' RETURNING external_id").first<string>("external_id");
+      if (identity) fake.identity.twitch = identity;
+      fake.calls.length = 0;
+      expect(await callback("twitch", { state, code: "c" })).toBe("state_invalid");
+      expect(fake.calls.some((item) => item.url.pathname === "/oauth2/revoke")).toBe(true);
+      expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_connections").first("n")).toBe(0);
+      // Put the original connection back for the next case: the same channel is refused too.
+      await env.DB.prepare(
+        `INSERT INTO channel_connections (id, streamer_id, platform, external_id, display_name, scopes, status, created_at, updated_at, data_read_at, support_events)
+          VALUES ('restored', ?, 'twitch', ?, 'Host', '', 'active', 1, 1, 1, 1)`,
+      ).bind(page, removed).run();
+      fake.identity.twitch = { id: removed ?? "", name: "Host" };
+    }
+  });
+
   it("counts against the content quota", async (): Promise<void> => {
     await startOfQuotaWindow(env.DB);
     for (let index = 0; index < 6; index++) await startConnect("kick");
@@ -340,7 +362,7 @@ describe("the channel callback", (): void => {
     expect(await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions").first("n")).toBe(1);
     // Only the result stays with the used state, not the PKCE verifier.
     const used = await env.DB.prepare("SELECT value FROM verification").first<string>("value");
-    expect(JSON.parse(used ?? "{}")).toEqual({ userId: "owner", streamerId: page, platform: "kick", claimed: 1, result: "connected" });
+    expect(JSON.parse(used ?? "{}")).toEqual({ userId: "owner", streamerId: page, platform: "kick", channel: null, claimed: 1, result: "connected" });
     const late = (await startConnect("youtube")).searchParams.get("state") ?? "";
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + STATE_TTL_MS + 1);
     expect(await callback("youtube", { state: late, code: "c" })).toBe("state_invalid");

@@ -167,6 +167,8 @@ const stateValueSchema = z.object({
   streamerId: z.string().min(1).max(100),
   platform: platformSchema,
   codeVerifier: z.string().regex(STATE_PATTERN),
+  /** A reconnect without a recent sign-in: the channel it may take back. */
+  channel: z.string().max(200).nullable().default(null),
 });
 
 /**
@@ -179,6 +181,7 @@ export async function startConnect(
   userId: string,
   streamerId: string,
   platform: ActivityPlatform,
+  channel: string | null,
   now: number = Date.now(),
 ): Promise<string> {
   if (!tokenKeysConfigured(env))
@@ -198,7 +201,7 @@ export async function startConnect(
     .bind(
       crypto.randomUUID(),
       await stateIdentifier(state),
-      JSON.stringify({ userId, streamerId, platform, codeVerifier }),
+      JSON.stringify({ userId, streamerId, platform, codeVerifier, channel }),
       now + STATE_TTL_MS,
       now,
       now,
@@ -217,12 +220,15 @@ async function readsSupport(env: AppEnv, streamerId: string, platform: ActivityP
   return reads === 1;
 }
 
-/** Whether the page has a connection of the platform. A reconnect can take only that channel back. */
-export async function hasConnection(env: AppEnv, streamerId: string, platform: ActivityPlatform): Promise<boolean> {
-  const row = await env.DB.prepare("SELECT 1 FROM channel_connections WHERE streamer_id=? AND platform=?")
+/** The channel ID of the page's connection of the platform, or null without one. */
+export async function connectedChannel(
+  env: AppEnv,
+  streamerId: string,
+  platform: ActivityPlatform,
+): Promise<string | null> {
+  return env.DB.prepare("SELECT external_id FROM channel_connections WHERE streamer_id=? AND platform=?")
     .bind(streamerId, platform)
-    .first();
-  return row !== null;
+    .first<string>("external_id");
 }
 
 /** A repeated callback (a double click on the provider's button, or Back to it) waits this long for the first one. */
@@ -356,12 +362,43 @@ async function finishConnect(
     if (!(error instanceof ReauthRequired)) logError("channel_callback_failed", error);
     return error instanceof ReauthRequired ? "denied" : "failed";
   }
-  return connectAuthorizedChannel(env, { userId, streamerId: streamer.id }, platform, tokens, identity, now);
+  return connectAuthorizedChannel(
+    env,
+    { userId, streamerId: streamer.id, channel: state.channel },
+    platform,
+    tokens,
+    identity,
+    now,
+  );
+}
+
+interface OwnerRow {
+  id: string;
+  streamer_id: string;
+  external_id: string;
+  status_code: string | null;
+}
+
+/** Why an authorized channel cannot connect to the page, or null when it can. */
+function refusedConnect(
+  rows: readonly OwnerRow[],
+  wanted: { streamerId: string; channel: string | null },
+  externalId: string,
+): ConnectResult | null {
+  if (rows.some((row) => row.streamer_id !== wanted.streamerId)) return "channel_taken";
+  const existing: OwnerRow | undefined = rows[0];
+  // Reconnecting keeps the same channel's row and must not race a pending disconnect.
+  if (existing && (existing.status_code === "disconnecting" || existing.external_id !== externalId))
+    return "disconnect_first";
+  // A reconnect started without a recent sign-in takes back only the channel connected at its start. Removed since
+  // (a disconnect, the retention job), it would be a new connection, which needs a recent sign-in.
+  if (wanted.channel !== null && existing?.external_id !== wanted.channel) return "state_invalid";
+  return null;
 }
 
 async function connectAuthorizedChannel(
   env: AppEnv,
-  wanted: { userId: string; streamerId: string },
+  wanted: { userId: string; streamerId: string; channel: string | null },
   platform: ActivityPlatform,
   tokens: Awaited<ReturnType<typeof exchangeCode>>,
   identity: { externalId: string; displayName: string },
@@ -380,16 +417,12 @@ async function connectAuthorizedChannel(
       WHERE platform=? AND (external_id=? OR streamer_id=?)`,
   )
     .bind(platform, identity.externalId, streamerId)
-    .all<{ id: string; streamer_id: string; external_id: string; status_code: string | null }>();
-  if (owner.results.some((row) => row.streamer_id !== streamerId)) {
+    .all<OwnerRow>();
+  const existing: OwnerRow | undefined = owner.results[0];
+  const refused: ConnectResult | null = refusedConnect(owner.results, wanted, identity.externalId);
+  if (refused) {
     await refuseTokens(env, platform, tokens, identity.externalId);
-    return "channel_taken";
-  }
-  const existing = owner.results[0];
-  // Reconnecting keeps the same channel's row and must not race a pending disconnect.
-  if (existing && (existing.status_code === "disconnecting" || existing.external_id !== identity.externalId)) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
-    return "disconnect_first";
+    return refused;
   }
   const connectionId = existing?.id ?? crypto.randomUUID();
   let written: boolean;

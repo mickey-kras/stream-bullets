@@ -27,6 +27,7 @@ They never read or change the `account` table of Better Auth or the linked login
 
 A new connection and a disconnect need a sign-in from the last 10 minutes.
 A reconnect of a connected platform does not: its callback takes back only the same channel, so it needs the owner's login at the platform.
+Its state keeps that channel. When the connection is gone before the callback, the callback refuses it with `state_invalid`.
 
 With an older session, the page goes straight to the sign-in provider of the account. It shows no prompt first.
 Without a known provider, a toast shows the server message.
@@ -1319,7 +1320,7 @@ The D1 migrations `0027` and `0028` only add tables and a column. An older Worke
 | Account substitution | A channel can belong to only one page (`UNIQUE(platform, external_id)`). The callback refuses a channel of another page and revokes the new token, except for a YouTube token (see Callback failures). |
 | Different channel on reconnect | The callback refuses it. The owner must disconnect first. |
 | Redirect abuse | The callback goes only to the fixed path `/tools?view=channels` with a short result code. It sends no code, state, or token in the URL. |
-| Stolen session cookie | A new connection and a disconnect need a sign-in from the last 10 minutes (`reauth_required`). A reconnect does not: the callback refuses a different channel, so it needs the login of the connected channel at the platform. |
+| Stolen session cookie | A new connection and a disconnect need a sign-in from the last 10 minutes (`reauth_required`). A reconnect does not: the callback refuses a different channel, so it needs the login of the connected channel at the platform. A reconnect whose connection is gone before the callback is refused. |
 | Cross-streamer access | Every operation uses the own page of the viewer. Each page has its own `ChannelIngest` object. Webhooks go to the page that owns the channel. |
 | Forged webhook | Twitch: HMAC-SHA256 with a constant-time comparison. Kick: RSA PKCS#1 v1.5 SHA-256 with the public key of Kick. The check runs on the raw body before parsing. |
 | Replayed webhook | A timestamp window of 10 minutes, and deduplication of delivery IDs and message IDs for 15 minutes. |
