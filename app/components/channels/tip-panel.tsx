@@ -229,6 +229,7 @@ export function TipPanel({
           const state: string = connection?.secretSaved ? t("tips.ready", { service: name }) : t(MISSING[service]);
           const problem: string | undefined = problems[service];
           const fieldId = `tip-secret-${service}`;
+          const kept: string | undefined = connection?.secretSaved ? `${fieldId}-kept` : undefined;
           return (
             <li key={service} className="ch-item" data-tip-service={service}>
               {/* Line 1: the service at the left. At the right, the status, or Connect. */}
@@ -300,9 +301,7 @@ export function TipPanel({
                       value={drafts[service] ?? ""}
                       disabled={busy !== null}
                       aria-invalid={problem ? true : undefined}
-                      aria-describedby={
-                        problem ? `${fieldId}-problem` : connection.secretSaved ? `${fieldId}-kept` : undefined
-                      }
+                      aria-describedby={problem ? `${fieldId}-problem` : kept}
                       onChange={(event) => {
                         const value: string = event.currentTarget.value;
                         setDrafts((current) => ({ ...current, [service]: value }));
