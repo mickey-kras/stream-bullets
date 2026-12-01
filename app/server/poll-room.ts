@@ -179,6 +179,7 @@ export class PollRoom extends DurableObject<AppEnv> {
 
   private requestFailure(error: unknown, path: string): Response {
     this.disconnect();
+    if (!(error instanceof PageSuspended)) console.error("live_failed", { cause: (error as Error | null)?.name });
     if (!(error instanceof PageSuspended)) return response("Live updates unavailable", 503);
     return path === "/subscribe" ? response("Stream not found", 404) : new Response(null, { status: 204 });
   }
@@ -728,14 +729,14 @@ export class PollRoom extends DurableObject<AppEnv> {
     battle.flushing = true;
     const users: string[] = [...battle.pending];
     battle.pending = new Set();
-    const deltas: TapDelta[] = [];
-    for (const userId of users) {
-      const side = await battle.sideOf.get(userId);
-      if (typeof side !== "number") continue;
-      const taps: number = battle.mine.get(userId) ?? 0;
-      deltas.push({ userId, side, taps, assisted: battle.mineAssisted.get(userId) ?? 0 });
-    }
     try {
+      const deltas: TapDelta[] = [];
+      for (const userId of users) {
+        const side = await battle.sideOf.get(userId);
+        if (typeof side !== "number") continue;
+        const taps: number = battle.mine.get(userId) ?? 0;
+        deltas.push({ userId, side, taps, assisted: battle.mineAssisted.get(userId) ?? 0 });
+      }
       const statements = tapUpserts(battle.id, battle.startsAt, deltas).map(({ sql, params }) =>
         this.env.DB.prepare(sql).bind(...params),
       );

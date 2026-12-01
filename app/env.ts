@@ -36,6 +36,8 @@ export interface AppEnv {
   CHANNEL_TOKEN_KEYS?: string;
   /** `1` turns channel ingestion off: webhooks are dropped, polls stop, and nobody can connect or listen. */
   CHANNELS_OFF?: string;
+  /** `on` serves the MCP endpoint, its OAuth metadata, and the consent page (docs/assistant-integration.md). */
+  ASSISTANTS?: string;
   ADMIN_EMAILS?: string;
   // Admin step-up: `off`, `report`, or `enforce` (default; the test environment reports when unset). See README.
   ADMIN_STEP_UP?: string;

@@ -461,7 +461,9 @@ describe("account export", (): void => {
       streamReports: [],
       tipConnections: [],
       tips: [],
+      chatBot: null,
     });
+    expect(data.assistantGrants).toEqual([]);
     expect(data.streamerApplication).toMatchObject({
       links: ["https://www.twitch.tv/leaver"],
       note: "Please",
@@ -581,6 +583,35 @@ describe("account export", (): void => {
     const text = JSON.stringify(data);
     for (const value of ["a".repeat(64), "sealed-kofi-value", "Tip Supporter", "Private tip note", "other-page-tip"])
       expect(text).not.toContain(value);
+  });
+
+  it("includes the chatbot settings of the page and the assistant grants, without their tokens", async (): Promise<void> => {
+    const claude = "https://claude.ai/oauth/mcp-oauth-client-metadata";
+    const settings = { commands: { hi: { name: "hi", reply: "Hello" } } };
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO chat_bot_settings (streamer_id,settings,updated_at) SELECT id,?,? FROM streamers WHERE owner_id='leaver'",
+      ).bind(JSON.stringify(settings), now),
+      env.DB.prepare("INSERT INTO oauth_client (id,client_id,redirect_uris) VALUES ('claude',?,'[]')").bind(claude),
+      env.DB.prepare(
+        `INSERT INTO oauth_consent (id,client_id,user_id,scopes,created_at,updated_at) VALUES ('grant',?,'leaver',?,?,?)`,
+      ).bind(claude, JSON.stringify(["read", "offline_access"]), now, now),
+      env.DB.prepare(
+        `INSERT INTO oauth_refresh_token (id,token,client_id,user_id,expires_at,scopes)
+          VALUES ('assistant-refresh','assistant-refresh-secret',?,'leaver',?,'[]')`,
+      ).bind(claude, now + day),
+    ]);
+    const data = await exportAccount(env, "leaver");
+    expect(data.streamerPage?.chatBot).toEqual({ settings, updatedAt: new Date(now).toISOString() });
+    expect(data.assistantGrants).toEqual([
+      {
+        assistant: "Claude",
+        clientId: claude,
+        scopes: ["read", "offline_access"],
+        connectedAt: new Date(now).toISOString(),
+      },
+    ]);
+    expect(JSON.stringify(data)).not.toContain("assistant-refresh-secret");
   });
 
   it("never includes credentials or other people's private data", async (): Promise<void> => {

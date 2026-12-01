@@ -11,6 +11,7 @@ import { notifyRoom } from "./live.server";
 import { commentExport, commentsSql, type CommentExport, type CommentRow } from "./account-comments.server";
 import { exportStreamReports, type StreamReportExport } from "./stream-reports.server";
 import { exportTips, type TipConnectionExport, type TipExport } from "./tip-ledger.server";
+import { listAssistantGrants, type AssistantGrant } from "./assistants.server";
 
 // Bound export memory to one page per query.
 export const EXPORT_PAGE_SIZE = 500;
@@ -342,7 +343,11 @@ export interface AccountExport {
     tipConnections: TipConnectionExport[];
     // The tip ledger of the page: amounts in micros, with no supporter names or messages.
     tips: TipExport[];
+    // The chatbot commands and timers of the page (docs/chat-bot.md), as stored.
+    chatBot: { settings: unknown; updatedAt: string } | null;
   } | null;
+  /** Claude and ChatGPT grants (docs/assistant-integration.md). Their tokens are credentials and stay out. */
+  assistantGrants: { assistant: string; clientId: string; scopes: string[]; connectedAt: string }[];
   streamerApplication: {
     links: string[];
     note: string;
@@ -609,7 +614,7 @@ function pageExport(
   overlay: OverlayRow | undefined,
   history: History,
   origin: string,
-): Omit<NonNullable<AccountExport["streamerPage"]>, "streamReports" | "tipConnections" | "tips"> {
+): Omit<NonNullable<AccountExport["streamerPage"]>, "streamReports" | "tipConnections" | "tips" | "chatBot"> {
   return {
     handle: streamer.handle,
     name: streamer.name,
@@ -700,6 +705,16 @@ function accountProfile(account: UserRow): AccountExport["account"] {
     createdAt: iso(account.created_at),
     updatedAt: iso(account.updated_at),
   };
+}
+
+async function exportChatBot(
+  env: AppEnv,
+  streamerId: string,
+): Promise<{ settings: unknown; updatedAt: string } | null> {
+  const row = await env.DB.prepare("SELECT settings, updated_at FROM chat_bot_settings WHERE streamer_id=?")
+    .bind(streamerId)
+    .first<{ settings: string; updated_at: number }>();
+  return row ? { settings: JSON.parse(row.settings) as unknown, updatedAt: iso(row.updated_at) } : null;
 }
 
 /** Channels connected to the user's page. Their tokens are credentials and stay out of the export. */
@@ -794,8 +809,15 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
           ...pageExport(streamer, overlay, history, origin),
           streamReports: await exportStreamReports(env, streamer.id),
           ...(await exportTips(env, streamer.id)),
+          chatBot: await exportChatBot(env, streamer.id),
         }
       : null,
+    assistantGrants: (await listAssistantGrants(env, userId)).map((grant: AssistantGrant) => ({
+      assistant: grant.assistant,
+      clientId: grant.clientId,
+      scopes: grant.scopes,
+      connectedAt: iso(grant.connectedAt),
+    })),
     streamerApplication: application
       ? {
           links: JSON.parse(application.links) as string[],

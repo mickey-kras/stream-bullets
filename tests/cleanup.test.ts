@@ -187,3 +187,47 @@ it("removes notices older than the retention period on the hourly run, without a
     await database.dispose();
   }
 });
+
+it("removes expired assistant tokens and client assertions, and keeps the ones that still work", async () => {
+  const database = await createTestDatabase();
+  const db: D1Database = database.db;
+  const now = Date.now();
+  try {
+    await db.batch([
+      db.prepare("INSERT INTO user (id,name,email,created_at,updated_at) VALUES ('streamer','S','s@example.test',1,1)"),
+      db.prepare(
+        "INSERT INTO oauth_client (id,client_id,redirect_uris) VALUES ('client','https://claude.example.test/cimd','[]')",
+      ),
+    ]);
+    const refresh = (id: string, expiresAt: number): D1PreparedStatement =>
+      db
+        .prepare(
+          "INSERT INTO oauth_refresh_token (id,token,client_id,user_id,expires_at,scopes) VALUES (?,?,'https://claude.example.test/cimd','streamer',?,'[]')",
+        )
+        .bind(id, id, expiresAt);
+    const access = (id: string, expiresAt: number, refreshId: string | null): D1PreparedStatement =>
+      db
+        .prepare(
+          "INSERT INTO oauth_access_token (id,token,client_id,user_id,refresh_id,expires_at,scopes) VALUES (?,?,'https://claude.example.test/cimd','streamer',?,?,'[]')",
+        )
+        .bind(id, id, refreshId, expiresAt);
+    await db.batch([
+      refresh("refresh-expired", now - 1),
+      refresh("refresh-active", now + 60_000),
+      // An access token that has not expired goes with its expired refresh token.
+      access("access-of-expired", now + 60_000, "refresh-expired"),
+      access("access-expired", now - 1, "refresh-active"),
+      access("access-active", now + 60_000, "refresh-active"),
+      db.prepare("INSERT INTO oauth_client_assertion (id,expires_at) VALUES ('assertion-expired',?)").bind(now - 1),
+      db.prepare("INSERT INTO oauth_client_assertion (id,expires_at) VALUES ('assertion-active',?)").bind(now + 60_000),
+    ]);
+    await cleanExpiredData({ DB: db } as AppEnv, now);
+    const ids = async (table: string): Promise<string[]> =>
+      (await db.prepare(`SELECT id FROM ${table} ORDER BY id`).all<{ id: string }>()).results.map((row) => row.id);
+    expect(await ids("oauth_refresh_token")).toEqual(["refresh-active"]);
+    expect(await ids("oauth_access_token")).toEqual(["access-active"]);
+    expect(await ids("oauth_client_assertion")).toEqual(["assertion-active"]);
+  } finally {
+    await database.dispose();
+  }
+});
