@@ -227,9 +227,13 @@ Thus a caller without the URL and the secret cannot play an alert. A caller with
 - A refund makes a ledger entry and no event. A report or a goal has no negative event.
 - A suspended page takes in no tip event. The ledger still keeps the tip.
 
-A later change must still add these parts:
+## Data export
 
-- The data export does not have the tip connections and the ledger.
+The data export of the owner has the tips of the page in `streamerPage.tipConnections` and `streamerPage.tips`.
+
+- `tipConnections` has the service, whether the owner saved a secret, and the times. It never has the URL key, its hash, or the secret.
+- `tips` has each ledger entry: the service, the kind, the external ID, the amount and the fee in micros, the currency, and the times.
+- The export has no supporter name and no message. They are the personal data of another person, as the comments of other people are.
 
 ## Reports
 

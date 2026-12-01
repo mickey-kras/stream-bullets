@@ -177,3 +177,75 @@ export function pruneTipMessages(env: AppEnv, now: number): D1PreparedStatement 
       WHERE rowid IN (SELECT rowid FROM tip_ledger WHERE message IS NOT NULL AND created_at < ? LIMIT 5000)`,
   ).bind(now - TIP_MESSAGE_RETENTION_MS);
 }
+
+/** A tip service connection in the data export of the owner: never the URL key, its hash, or the secret. */
+export interface TipConnectionExport {
+  service: TipService;
+  secretSaved: boolean;
+  connectedAt: string;
+  updatedAt: string;
+}
+
+/**
+ * A ledger entry in the data export of the owner. The amount and the fee are integer micros of the currency. The
+ * name and the message of the supporter are not in it: they are the personal data of another person.
+ */
+export interface TipExport {
+  service: TipService;
+  kind: TipEntryKind;
+  externalId: string;
+  amountMicros: number;
+  currency: string;
+  feeMicros: number | null;
+  occurredAt: string;
+  receivedAt: string;
+}
+
+/** The tip service connections and the ledger of a page, for the data export of its owner. */
+export async function exportTips(
+  env: AppEnv,
+  streamerId: string,
+): Promise<{ tipConnections: TipConnectionExport[]; tips: TipExport[] }> {
+  const [connections, entries] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT service, secret_sealed IS NOT NULL AS secret_saved, created_at, updated_at FROM tip_connections
+        WHERE streamer_id=? ORDER BY service`,
+    ).bind(streamerId),
+    env.DB.prepare(
+      `SELECT service, kind, external_id, amount, currency, fee, occurred_at, created_at FROM tip_ledger
+        WHERE streamer_id=? ORDER BY occurred_at, service, external_id, kind`,
+    ).bind(streamerId),
+  ]);
+  const iso = (ms: number): string => new Date(ms).toISOString();
+  return {
+    tipConnections: (
+      connections.results as { service: TipService; secret_saved: number; created_at: number; updated_at: number }[]
+    ).map((row) => ({
+      service: row.service,
+      secretSaved: row.secret_saved === 1,
+      connectedAt: iso(row.created_at),
+      updatedAt: iso(row.updated_at),
+    })),
+    tips: (
+      entries.results as {
+        service: TipService;
+        kind: TipEntryKind;
+        external_id: string;
+        amount: number;
+        currency: string;
+        fee: number | null;
+        occurred_at: number;
+        created_at: number;
+      }[]
+    ).map((row) => ({
+      service: row.service,
+      kind: row.kind,
+      externalId: row.external_id,
+      amountMicros: row.amount,
+      currency: row.currency,
+      feeMicros: row.fee,
+      occurredAt: iso(row.occurred_at),
+      receivedAt: iso(row.created_at),
+    })),
+  };
+}
