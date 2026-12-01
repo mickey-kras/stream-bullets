@@ -313,7 +313,10 @@ describe("owned image storage", () => {
     expect(miss.headers.get("ETag")).toBe(warm.headers.get("ETag"));
     expect(new Uint8Array(await hit.arrayBuffer())).toEqual(png);
     expect(new Uint8Array(await miss.arrayBuffer())).toEqual(png);
-    expect((await env.IMAGES.list({ prefix: "avatar/viewer/" })).objects).toHaveLength(2);
+    // The failed upload removed its own object; only the published one stays.
+    expect((await env.IMAGES.list({ prefix: "avatar/viewer/" })).objects.map((object) => object.key)).toEqual([
+      published,
+    ]);
     await deleteImageObjects(env, "viewer", "avatar");
     expect((await env.IMAGES.list({ prefix: "avatar/viewer/" })).objects).toEqual([]);
   });

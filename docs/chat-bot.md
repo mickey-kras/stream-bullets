@@ -191,6 +191,8 @@ The server reads the stored settings, merges the change, and checks the result. 
 When another save wrote first, the server tries again, up to 3 times, and then answers 409.
 A result that breaks a rule changes nothing and gives 400. Examples are a 21st command, a name of another command, or a new item without its name.
 
+The data export of the owner has the stored settings in `streamerPage.chatBot`.
+
 The table keeps up to 16,000 characters of settings (`SETTINGS_TEXT_MAX`).
 Migration 0056 makes the table again for this limit, because SQLite cannot change a CHECK.
 The longest settings take about 15,600 characters:
