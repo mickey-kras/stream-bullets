@@ -5,14 +5,14 @@ updates:
     schedule:
       interval: daily
     cooldown:
-      default-days: 7
+      default-days: 3
     open-pull-requests-limit: 3
   - package-ecosystem: npm
     directory: /.github/trusted-ci
     schedule:
       interval: daily
     cooldown:
-      default-days: 7
+      default-days: 3
     open-pull-requests-limit: 3
   - package-ecosystem: npm
     directory: /streamdeck
