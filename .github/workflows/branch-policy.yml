@@ -8,7 +8,7 @@ permissions:
   pull-requests: read
 
 env:
-  WORK_BRANCH_RE: '^(feature|fix|refactor|docs|ci|security)/[a-z0-9]+(-[a-z0-9]+)*$'
+  WORK_BRANCH_RE: '^(feat|fix|refactor|docs|ci|security)/[a-z0-9]+(-[a-z0-9]+)*$'
 
 jobs:
   branch-name:
