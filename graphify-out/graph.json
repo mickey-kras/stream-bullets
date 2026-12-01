@@ -6261,7 +6261,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L132",
+      "source_location": "L137",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -6273,7 +6273,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L134",
+      "source_location": "L139",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -6285,7 +6285,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L138",
+      "source_location": "L143",
       "target": "app_components_shell_sign_in_dialog_signinagain",
       "weight": 1.0
     },
@@ -6297,7 +6297,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L138",
+      "source_location": "L143",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -6309,7 +6309,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L154",
+      "source_location": "L159",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -6321,7 +6321,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L237",
+      "source_location": "L242",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -6333,7 +6333,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L261",
+      "source_location": "L266",
       "target": "app_components_channels_tip_panel_tippanel_makeurl",
       "weight": 1.0
     },
@@ -6345,7 +6345,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L271",
+      "source_location": "L276",
       "target": "app_components_overlay_copy_field_copyfield",
       "weight": 1.0
     },
@@ -6357,7 +6357,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L291",
+      "source_location": "L296",
       "target": "app_components_channels_tip_panel_tippanel_savesecret",
       "weight": 1.0
     },
@@ -6369,7 +6369,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L338",
+      "source_location": "L343",
       "target": "app_components_channels_tip_panel_tippanel_ask",
       "weight": 1.0
     },
@@ -6381,7 +6381,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L369",
+      "source_location": "L374",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -6393,7 +6393,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L383",
+      "source_location": "L388",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -6405,7 +6405,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L390",
+      "source_location": "L395",
       "target": "app_components_channels_tip_panel_tippanel_disconnect",
       "weight": 1.0
     },
@@ -6429,7 +6429,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_disconnect",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L167",
+      "source_location": "L172",
       "target": "app_components_channels_tip_panel_tippanel_replace",
       "weight": 1.0
     },
@@ -6441,7 +6441,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_disconnect",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L168",
+      "source_location": "L173",
       "target": "app_components_channels_tip_panel_tippanel_forget",
       "weight": 1.0
     },
@@ -6453,7 +6453,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_disconnect",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L172",
+      "source_location": "L177",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -6465,7 +6465,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_disconnect",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L175",
+      "source_location": "L180",
       "target": "app_components_channels_tip_panel_tippanel_failed",
       "weight": 1.0
     },
@@ -6477,7 +6477,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_failed",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L132",
+      "source_location": "L137",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -6489,7 +6489,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_failed",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L134",
+      "source_location": "L139",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -6501,7 +6501,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_failed",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L138",
+      "source_location": "L143",
       "target": "app_components_shell_sign_in_dialog_signinagain",
       "weight": 1.0
     },
@@ -6513,7 +6513,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_failed",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L138",
+      "source_location": "L143",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -6525,7 +6525,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_makeurl",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L149",
+      "source_location": "L154",
       "target": "app_components_channels_tip_panel_tippanel_replace",
       "weight": 1.0
     },
@@ -6537,7 +6537,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_makeurl",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L154",
+      "source_location": "L159",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -6549,7 +6549,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_makeurl",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L157",
+      "source_location": "L162",
       "target": "app_components_channels_tip_panel_tippanel_failed",
       "weight": 1.0
     },
@@ -6561,7 +6561,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_savesecret",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L195",
+      "source_location": "L200",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -6573,7 +6573,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_savesecret",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L202",
+      "source_location": "L207",
       "target": "app_components_channels_tip_panel_tippanel_replace",
       "weight": 1.0
     },
@@ -6585,7 +6585,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel_savesecret",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L211",
+      "source_location": "L216",
       "target": "app_components_channels_tip_panel_tippanel_failed",
       "weight": 1.0
     },
@@ -81225,19 +81225,7 @@
       "relation": "calls",
       "source": "tests_e2e_tips_spec",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L108",
-      "target": "tests_e2e_tips_spec_kofi",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "tests_e2e_tips_spec",
-      "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L89",
+      "source_location": "L105",
       "target": "tests_e2e_tips_spec_channels",
       "weight": 1.0
     },
@@ -81249,8 +81237,32 @@
       "relation": "calls",
       "source": "tests_e2e_tips_spec",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L90",
+      "source_location": "L106",
       "target": "tests_e2e_tips_spec_card",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_tips_spec",
+      "source_file": "tests/e2e/tips.spec.ts",
+      "source_location": "L124",
+      "target": "tests_e2e_tips_spec_kofi",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_tips_spec",
+      "source_file": "tests/e2e/tips.spec.ts",
+      "source_location": "L143",
+      "target": "tests_e2e_tips_spec_hydrated",
       "weight": 1.0
     },
     {
@@ -81263,6 +81275,18 @@
       "source_file": "tests/e2e/tips.spec.ts",
       "source_location": "L75",
       "target": "tests_e2e_coverage_newpage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_tips_spec_channels",
+      "source_file": "tests/e2e/tips.spec.ts",
+      "source_location": "L77",
+      "target": "tests_e2e_tips_spec_hydrated",
       "weight": 1.0
     },
     {
@@ -249802,7 +249826,7 @@
       "relation": "contains",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L115",
+      "source_location": "L120",
       "target": "app_components_channels_tip_panel_tippanel_ask",
       "weight": 1.0
     },
@@ -249813,7 +249837,7 @@
       "relation": "contains",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L120",
+      "source_location": "L125",
       "target": "app_components_channels_tip_panel_tippanel_replace",
       "weight": 1.0
     },
@@ -249824,7 +249848,7 @@
       "relation": "contains",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L129",
+      "source_location": "L134",
       "target": "app_components_channels_tip_panel_tippanel_failed",
       "weight": 1.0
     },
@@ -249835,7 +249859,7 @@
       "relation": "contains",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L144",
+      "source_location": "L149",
       "target": "app_components_channels_tip_panel_tippanel_makeurl",
       "weight": 1.0
     },
@@ -249846,7 +249870,7 @@
       "relation": "contains",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L163",
+      "source_location": "L168",
       "target": "app_components_channels_tip_panel_tippanel_disconnect",
       "weight": 1.0
     },
@@ -249857,7 +249881,7 @@
       "relation": "contains",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L182",
+      "source_location": "L187",
       "target": "app_components_channels_tip_panel_tippanel_forget",
       "weight": 1.0
     },
@@ -249868,7 +249892,7 @@
       "relation": "contains",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L190",
+      "source_location": "L195",
       "target": "app_components_channels_tip_panel_tippanel_savesecret",
       "weight": 1.0
     },
@@ -308683,6 +308707,17 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "tests_e2e_tips_spec",
+      "source_file": "tests/e2e/tips.spec.ts",
+      "source_location": "L85",
+      "target": "tests_e2e_tips_spec_hydrated",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "tests_e2e_tools_live_spec",
       "source_file": "tests/e2e/tools-live.spec.ts",
       "source_location": "L1065",
@@ -344602,7 +344637,7 @@
       "label": "ask()",
       "norm_label": "ask()",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L115"
+      "source_location": "L120"
     },
     {
       "_callable": true,
@@ -344613,7 +344648,7 @@
       "label": "disconnect()",
       "norm_label": "disconnect()",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L163"
+      "source_location": "L168"
     },
     {
       "_callable": true,
@@ -344624,7 +344659,7 @@
       "label": "failed()",
       "norm_label": "failed()",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L129"
+      "source_location": "L134"
     },
     {
       "_callable": true,
@@ -344635,7 +344670,7 @@
       "label": "forget()",
       "norm_label": "forget()",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L182"
+      "source_location": "L187"
     },
     {
       "_callable": true,
@@ -344646,7 +344681,7 @@
       "label": "makeUrl()",
       "norm_label": "makeurl()",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L144"
+      "source_location": "L149"
     },
     {
       "_callable": true,
@@ -344657,7 +344692,7 @@
       "label": "replace()",
       "norm_label": "replace()",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L120"
+      "source_location": "L125"
     },
     {
       "_callable": true,
@@ -344668,7 +344703,7 @@
       "label": "saveSecret()",
       "norm_label": "savesecret()",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L190"
+      "source_location": "L195"
     },
     {
       "_callable": true,
@@ -383733,6 +383768,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_e2e_tips_spec_hydrated",
+      "label": "hydrated()",
+      "norm_label": "hydrated()",
+      "source_file": "tests/e2e/tips.spec.ts",
+      "source_location": "L85"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_e2e_tips_spec_kofi",
       "label": "kofi()",
       "metadata": {
@@ -411143,14 +411189,14 @@
             "callee": "grantPermissions",
             "file": "tests/e2e/tips.spec.ts",
             "lang": "typescript",
-            "line": "L87",
+            "line": "L103",
             "receiver_type": "BrowserContext"
           },
           {
             "callee": "url",
             "file": "tests/e2e/tips.spec.ts",
             "lang": "typescript",
-            "line": "L184",
+            "line": "L201",
             "receiver_type": "WebSocket"
           }
         ]

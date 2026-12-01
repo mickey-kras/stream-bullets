@@ -74,9 +74,25 @@ function card(page: Page, service: "kofi" | "bmc"): Locator {
 async function channels(owner: BrowserContext): Promise<Page> {
   const page = await newPage(owner);
   await page.goto("/tools?view=channels");
-  await expect(page.getByRole("region", { name: "Tips" })).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
   return page;
+}
+
+/**
+ * Waits until React has hydrated the page. The server sends the cards first, and a click before React commits the
+ * hydration can be lost. The root of React keeps `isDehydrated` in its state until that commit.
+ */
+async function hydrated(page: Page): Promise<void> {
+  await expect(page.getByRole("region", { name: "Tips" })).toBeVisible();
+  await page.waitForFunction((): boolean => {
+    type Root = { stateNode?: { current?: { memoizedState?: { isDehydrated?: boolean } } } };
+    const key: string | undefined = Object.keys(document).find((name: string): boolean =>
+      name.startsWith("__reactContainer$"),
+    );
+    const root: Root | undefined = key ? (document as unknown as Record<string, Root>)[key] : undefined;
+    return root?.stateNode?.current?.memoizedState?.isDehydrated === false;
+  });
+  await page.waitForLoadState("networkidle");
 }
 
 test("the owner connects Ko-fi, copies the URL, saves the token, makes a new URL, and disconnects", async ({
@@ -124,6 +140,7 @@ test("the owner connects Ko-fi, copies the URL, saves the token, makes a new URL
 
     // After a reload, the URL is hidden and the field is empty: the page has neither the key nor the token.
     await page.reload();
+    await hydrated(page);
     await expect(kofiCard.getByText("Your webhook URL is hidden.", { exact: false })).toBeVisible();
     await expect(kofiCard.getByLabel("Ko-fi verification token")).toHaveValue("");
     const html: string = await page.content();
@@ -227,7 +244,7 @@ test("the Tips cards fit a phone, and Buy Me a Coffee asks for its events and it
     const page = await newPage(owner);
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/tools?view=channels");
-    await page.waitForLoadState("networkidle");
+    await hydrated(page);
     const bmc = card(page, "bmc");
     // The keyboard reaches Connect.
     const connect = bmc.getByRole("button", { name: "Connect Buy Me a Coffee" });
