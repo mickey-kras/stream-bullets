@@ -14,6 +14,9 @@ They never read or change the `account` table of Better Auth or the linked login
 1. The owner selects **Connect** in the **Channels** section of **Streamer tools**. The API makes a single-use state and a PKCE verifier.
 2. The browser goes to the provider. The owner approves the permissions there.
 3. The provider sends the browser to `/channels/callback/:platform`. The server checks the state and the session.
+   One callback claims the state. A repeat of the redirect, after Back to the provider or a second click there, runs nothing.
+   For the same account, it waits for the first callback and shows its result. Its wait is at most 10 seconds.
+   The state row then keeps the account, the platform, and the result until it expires. It no longer keeps the PKCE verifier.
 4. The server exchanges the code for tokens. It reads the channel identity from the provider.
 5. The server stores the connection and the encrypted tokens in D1.
 6. The `ChannelIngest` Durable Object of the page makes the provider subscriptions.
@@ -22,7 +25,8 @@ They never read or change the `account` table of Better Auth or the linked login
 9. For YouTube, the `ChannelIngest` object reads the live chat with a poll while a consumer listens.
 10. Consumers connect to `/api/activity/:handle` with a WebSocket. They get a snapshot first. Live events come next.
 
-Connect, reconnect, and disconnect need a sign-in from the last 10 minutes.
+A new connection and a disconnect need a sign-in from the last 10 minutes.
+A reconnect of a connected platform does not: its callback takes back only the same channel, so it needs the owner's login at the platform.
 With an older session, the page goes straight to the sign-in provider of the account. It shows no prompt first.
 Without a known provider, a toast shows the server message.
 The sign-in sends no age confirmation and no display name. The server reads them only when it creates an account.
@@ -798,7 +802,7 @@ The test deployment reads no platform. It uses the synthetic streams of `testStr
 | Badges | 16 for each message |
 | Fragments | 64 for each message |
 | Activity sockets per page | 20 |
-| Authorization state | 10 minutes, single use |
+| Authorization state | 10 minutes, single use. A repeat of the callback shows the first result. |
 | YouTube poll interval | The larger of `pollingIntervalMillis` and the floor: 10 seconds, or 20 seconds after an empty page or with a low budget |
 | YouTube check for a live broadcast | Every minute for 30 minutes after the first consumer connects, then every 10 minutes, while the channel is not live |
 | YouTube backoff | 1 second up to 5 minutes, with jitter |
@@ -1314,7 +1318,7 @@ The D1 migrations `0027` and `0028` only add tables and a column. An older Worke
 | Account substitution | A channel can belong to only one page (`UNIQUE(platform, external_id)`). The callback refuses a channel of another page and revokes the new token, except for a YouTube token (see Callback failures). |
 | Different channel on reconnect | The callback refuses it. The owner must disconnect first. |
 | Redirect abuse | The callback goes only to the fixed path `/tools?view=channels` with a short result code. It sends no code, state, or token in the URL. |
-| Stolen session cookie | Connect, reconnect, and disconnect need a sign-in from the last 10 minutes (`reauth_required`). |
+| Stolen session cookie | A new connection and a disconnect need a sign-in from the last 10 minutes (`reauth_required`). A reconnect does not: the callback refuses a different channel, so it needs the login of the connected channel at the platform. |
 | Cross-streamer access | Every operation uses the own page of the viewer. Each page has its own `ChannelIngest` object. Webhooks go to the page that owns the channel. |
 | Forged webhook | Twitch: HMAC-SHA256 with a constant-time comparison. Kick: RSA PKCS#1 v1.5 SHA-256 with the public key of Kick. The check runs on the raw body before parsing. |
 | Replayed webhook | A timestamp window of 10 minutes, and deduplication of delivery IDs and message IDs for 15 minutes. |

@@ -110,8 +110,9 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 | `POST /hooks/tips/:service/:key` | a signed notification of a [tip service](tip-services.md): a Ko-fi form or Buy Me a Coffee JSON | `200` for a tip, a refund, a known notification, a test event, and an event type that version 1 does not use. A test event of a Buy Me a Coffee donation plays the test alert of a tip. `:service` is `kofi` or `bmc`. `400` for a bad payload or a query. `401` for a bad signature or token, or a connection without a saved secret. `404` for an unknown service or URL. `405` for a method other than `POST`. `413` for a body over 64 KiB. `429` when the URL or the address reaches its limit. `503` when the event of a new tip does not reach the page. The service then sends the notification again. |
 
 - `:platform` is `twitch`, `youtube` or `kick`.
-- The writes need a session from the last 10 minutes. Otherwise they answer `403` with the code
-  `reauth_required`. They count against the content quota of 6 changes each minute.
+- A connect of a platform without a connection and a disconnect need a session from the last 10 minutes. Otherwise
+  they answer `403` with the code `reauth_required`. A connect or reconnect of a connected platform needs no recent
+  session. The writes count against the content quota of 6 changes each minute.
 - A connect and a reconnect answer `423` for a frozen or suspended page. A disconnect works on a frozen page too.
 - A platform without credentials answers `503` with the code `platform_unavailable`.
 - The callback result is `connected`, `denied`, `state_invalid`, `session_mismatch`, `channel_taken`,
