@@ -10,6 +10,7 @@ import {
   translateItem,
   translatePending,
 } from "../app/server/translation-jobs.server";
+import { ACCOUNT_DAILY_STARTS } from "../app/server/translation.server";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
 vi.mock("cloudflare:workers", () => ({ waitUntil: vi.fn() }));
@@ -142,11 +143,24 @@ describe("translation of new and old content", (): void => {
   it("translates one posted item to English", async (): Promise<void> => {
     const posted: string = await addComment("Hallo Welt");
     await addComment("Ein anderer Kommentar");
-    await translateItem(env, "comment", posted, NOW);
+    await translateItem(env, "comment", posted, NOW, "fan");
     const rows = await env.DB.prepare("SELECT comment_id, locale FROM comment_translations").all();
     expect(rows.results).toEqual([{ comment_id: posted, locale: "en" }]);
-    await translateItem(env, "entry", entryId, NOW);
+    await translateItem(env, "entry", entryId, NOW, "fan");
     expect(await count("entry_translations")).toBe(1);
+    // Each start counts against the author's daily limit.
+    const author = await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key='translation-day:fan'").first();
+    expect(author).toEqual({ count: 2 });
+  });
+
+  it("does not translate a post or edit after the author's daily limit", async (): Promise<void> => {
+    const posted: string = await addComment("Hallo Welt");
+    await env.DB.prepare("INSERT INTO app_rate_limits (key, count, window_start) VALUES ('translation-day:fan', ?, ?)")
+      .bind(ACCOUNT_DAILY_STARTS, NOW - (NOW % 86_400_000))
+      .run();
+    await translateItem(env, "comment", posted, NOW, "fan");
+    expect(run).not.toHaveBeenCalled();
+    expect(await count("comment_translations")).toBe(0);
   });
 
   it("fails the run when each start fails", async (): Promise<void> => {

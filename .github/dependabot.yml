@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: daily
     cooldown:
-      default-days: 7
+      default-days: 3
     open-pull-requests-limit: 3
     # The @better-auth packages type against the better-auth core of their own version, so they move together.
     groups:
@@ -19,7 +19,7 @@ updates:
     schedule:
       interval: daily
     cooldown:
-      default-days: 7
+      default-days: 3
     open-pull-requests-limit: 3
   - package-ecosystem: github-actions
     directory: /
