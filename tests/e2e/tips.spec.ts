@@ -30,6 +30,9 @@ test.beforeEach(async () => {
   await runSql("tips-seed", [
     `DELETE FROM tip_connections WHERE streamer_id IN (${HOST}, ${PHONE_HOST});`,
     `DELETE FROM tip_ledger WHERE streamer_id=${HOST};`,
+    // Each test starts with the content quota of its owner unused: earlier tests of the same owner in the same
+    // minute can use it up, and a refused change (429) then keeps the card as it was.
+    `DELETE FROM app_rate_limits WHERE key IN ('content:'||${OWNER}, 'content:'||${PHONE_OWNER});`,
     // A change needs a sign-in from the last 10 minutes, also late in a long run.
     `UPDATE session SET created_at=${Date.now() + 3_600_000} WHERE user_id IN (${OWNER}, ${PHONE_OWNER});`,
     `INSERT INTO overlay_state (streamer_id, layers, revision, updated_at) SELECT id, '${LAYERS}', 0, 0 FROM streamers
@@ -196,7 +199,9 @@ test("a signed Ko-fi tip shows in Activity and plays its alert, and a private ti
       "Keep the lights on",
     );
 
-    // A private tip: Ko-fi says `is_public: false`. The rows show the word for Anonymous, and no message.
+    // A private tip: Ko-fi says `is_public: false`. The rows show the word for Anonymous, and no message. The ingest
+    // object of the page keeps the tips of an earlier run (a retry), so the check counts from the rows of now.
+    const shown: number = await rows.count();
     const status: number = await kofi(owner.request, url, {
       is_public: false,
       from_name: "Hidden Person",
@@ -205,7 +210,7 @@ test("a signed Ko-fi tip shows in Activity and plays its alert, and a private ti
       currency: "EUR",
     });
     expect(status).toBe(200);
-    await expect(rows).toHaveCount(2);
+    await expect(rows).toHaveCount(shown + 1);
     await expect(rows.first()).toContainText("Anonymous tip: €2.50");
     await expect(live.locator("body")).not.toContainText("Hidden Person");
     await expect(live.locator("body")).not.toContainText("Secret words");

@@ -81225,7 +81225,7 @@
       "relation": "calls",
       "source": "tests_e2e_tips_spec",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L105",
+      "source_location": "L108",
       "target": "tests_e2e_tips_spec_kofi",
       "weight": 1.0
     },
@@ -81237,7 +81237,7 @@
       "relation": "calls",
       "source": "tests_e2e_tips_spec",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L86",
+      "source_location": "L89",
       "target": "tests_e2e_tips_spec_channels",
       "weight": 1.0
     },
@@ -81249,7 +81249,7 @@
       "relation": "calls",
       "source": "tests_e2e_tips_spec",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L87",
+      "source_location": "L90",
       "target": "tests_e2e_tips_spec_card",
       "weight": 1.0
     },
@@ -81261,7 +81261,7 @@
       "relation": "calls",
       "source": "tests_e2e_tips_spec_channels",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L72",
+      "source_location": "L75",
       "target": "tests_e2e_coverage_newpage",
       "weight": 1.0
     },
@@ -308652,7 +308652,7 @@
       "relation": "contains",
       "source": "tests_e2e_tips_spec",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L49",
+      "source_location": "L52",
       "target": "tests_e2e_tips_spec_kofi",
       "weight": 1.0
     },
@@ -308663,7 +308663,7 @@
       "relation": "contains",
       "source": "tests_e2e_tips_spec",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L66",
+      "source_location": "L69",
       "target": "tests_e2e_tips_spec_card",
       "weight": 1.0
     },
@@ -308674,7 +308674,7 @@
       "relation": "contains",
       "source": "tests_e2e_tips_spec",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L71",
+      "source_location": "L74",
       "target": "tests_e2e_tips_spec_channels",
       "weight": 1.0
     },
@@ -383715,7 +383715,7 @@
       "label": "card()",
       "norm_label": "card()",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L66"
+      "source_location": "L69"
     },
     {
       "_callable": true,
@@ -383726,7 +383726,7 @@
       "label": "channels()",
       "norm_label": "channels()",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L71"
+      "source_location": "L74"
     },
     {
       "_callable": true,
@@ -383741,14 +383741,14 @@
             "callee": "post",
             "file": "tests/e2e/tips.spec.ts",
             "lang": "typescript",
-            "line": "L62",
+            "line": "L65",
             "receiver_type": "APIRequestContext"
           }
         ]
       },
       "norm_label": "kofi()",
       "source_file": "tests/e2e/tips.spec.ts",
-      "source_location": "L49"
+      "source_location": "L52"
     },
     {
       "_callable": true,
@@ -411143,14 +411143,14 @@
             "callee": "grantPermissions",
             "file": "tests/e2e/tips.spec.ts",
             "lang": "typescript",
-            "line": "L84",
+            "line": "L87",
             "receiver_type": "BrowserContext"
           },
           {
             "callee": "url",
             "file": "tests/e2e/tips.spec.ts",
             "lang": "typescript",
-            "line": "L181",
+            "line": "L184",
             "receiver_type": "WebSocket"
           }
         ]
