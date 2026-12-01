@@ -103,13 +103,18 @@ export function TipPanel({
   /** Where focus goes after the next render: the new URL, or the Connect button of a disconnected card. */
   const focus = useRef<{ service: TipService; target: "url" | "connect" } | null>(null);
 
-  // After the render that shows the new URL, or the card without its connection.
+  // After the render that shows the new URL, or the card without its connection. A reload of the loader can render
+  // the panel before that render (the router applies it in a transition): focus then waits for the target.
   useEffect((): void => {
     const next = focus.current;
     if (next === null) return;
-    focus.current = null;
     const selector: string = next.target === "url" ? "[data-tip-url] input" : "[data-tip-connect]";
-    panel.current?.querySelector<HTMLElement>(`[data-tip-service="${next.service}"] ${selector}`)?.focus();
+    const target: HTMLElement | null | undefined = panel.current?.querySelector<HTMLElement>(
+      `[data-tip-service="${next.service}"] ${selector}`,
+    );
+    if (!target) return;
+    focus.current = null;
+    target.focus();
   });
 
   function ask(next: Confirming): void {
