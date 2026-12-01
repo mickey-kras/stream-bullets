@@ -6321,7 +6321,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L242",
+      "source_location": "L243",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -6333,7 +6333,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L266",
+      "source_location": "L267",
       "target": "app_components_channels_tip_panel_tippanel_makeurl",
       "weight": 1.0
     },
@@ -6345,7 +6345,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L276",
+      "source_location": "L277",
       "target": "app_components_overlay_copy_field_copyfield",
       "weight": 1.0
     },
@@ -6357,7 +6357,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L296",
+      "source_location": "L297",
       "target": "app_components_channels_tip_panel_tippanel_savesecret",
       "weight": 1.0
     },
@@ -6369,7 +6369,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L343",
+      "source_location": "L342",
       "target": "app_components_channels_tip_panel_tippanel_ask",
       "weight": 1.0
     },
@@ -6381,7 +6381,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L374",
+      "source_location": "L373",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -6393,7 +6393,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L388",
+      "source_location": "L387",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -6405,7 +6405,7 @@
       "relation": "calls",
       "source": "app_components_channels_tip_panel_tippanel",
       "source_file": "app/components/channels/tip-panel.tsx",
-      "source_location": "L395",
+      "source_location": "L394",
       "target": "app_components_channels_tip_panel_tippanel_disconnect",
       "weight": 1.0
     },
@@ -41829,7 +41829,7 @@
       "relation": "calls",
       "source": "app_lib_session_csv_directtiprows",
       "source_file": "app/lib/session-csv.ts",
-      "source_location": "L210",
+      "source_location": "L213",
       "target": "app_lib_session_csv_formatmicros",
       "weight": 1.0
     },
