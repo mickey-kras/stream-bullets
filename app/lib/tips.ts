@@ -104,7 +104,7 @@ export function tipSupport(tip: TipFacts): ActivitySupport {
   };
 }
 
-const TIP_EVENT_ID: RegExp = new RegExp(`^direct:tip:(${TIP_SERVICES.join("|")}):[\\w.-]{1,64}$`);
+const TIP_EVENT_ID: RegExp = new RegExp(String.raw`^direct:tip:(${TIP_SERVICES.join("|")}):[\w.-]{1,64}$`);
 
 /** True for the live support event of a tip. */
 function isTip(event: ActivityEvent): event is ActivitySupport {
