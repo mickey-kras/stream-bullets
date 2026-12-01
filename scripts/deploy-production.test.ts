@@ -61,6 +61,8 @@ if [[ "$*" == *"--dump-header"* ]]; then
   else printf "HTTP/2 200\\r\\nx-streambullets-binary-labels: 1\\r\\n$header\\r\\n"; fi
 elif [[ "$*" == *"fonts.css"* ]]; then
   exit 0
+elif [[ "$*" == *"/api/streamers"* ]]; then
+  [ "$SCENARIO" != "api-fails" ] || [ "$revision" != "$COMMIT" ]
 elif [ "$SCENARIO" = "restored-smoke-fails" ] || { [ "$revision" = "$COMMIT" ] && [[ "$SCENARIO" == @(smoke-fails|stale-rollback|rollback-fails) ]]; }; then
   printf "HTTP/2 200\\r\\n$header\\r\\n%s\\n" 'Broken page'
 else
@@ -181,6 +183,14 @@ void describe("production deployment recovery", (): void => {
     assert.notEqual(result.status, 0);
     assert.ok(result.calls.includes(`wrangler rollback ${previousVersion}`));
     assert.equal(result.calls.match(/https:\/\/streambullets.com\/$/gm)?.length, 3);
+    assert.ok(result.output.includes("Previous Worker restored"));
+  });
+
+  void it("rolls back when the new Worker serves the page but its API cannot read the database", async (): Promise<void> => {
+    const result = await deploy("api-fails");
+    assert.notEqual(result.status, 0);
+    assert.match(result.calls, /^.* https:\/\/streambullets\.com\/api\/streamers --output \/dev\/null$/m);
+    assert.ok(result.calls.includes(`wrangler rollback ${previousVersion}`));
     assert.ok(result.output.includes("Previous Worker restored"));
   });
 

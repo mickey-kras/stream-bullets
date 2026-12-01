@@ -54,6 +54,10 @@ smoke() {
       grep -Fq 'id="landing-title"' <<< "$page" || return 1
       curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 60 \
         --max-time 30 https://streambullets.com/fonts.css --output /dev/null || return 1
+      # The signed-out landing page needs little or no D1. The streamer directory reads D1 through the API router.
+      curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 60 \
+        --max-time 30 --header 'Cache-Control: no-cache' https://streambullets.com/api/streamers --output /dev/null ||
+        return 1
       return 0
     fi
     echo "Attempt $attempt: production serves revision ${served:-none}, not ${expected:-none} yet."
