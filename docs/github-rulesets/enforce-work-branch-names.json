@@ -7,14 +7,13 @@
       "exclude": [
         "refs/heads/main",
         "refs/heads/dependabot/*",
-        "refs/heads/feat/*",
+        "refs/heads/feature/*",
         "refs/heads/fix/*",
         "refs/heads/refactor/*",
         "refs/heads/docs/*",
         "refs/heads/ci/*",
         "refs/heads/security/*",
-        "refs/heads/release/*",
-        "refs/heads/graph"
+        "refs/heads/release/*"
       ],
       "include": [
         "~ALL"
