@@ -22,7 +22,7 @@ import { recordTip, type TipEntry, type TipResult } from "./tip-ledger.server";
 export const MAX_TIP_BODY_BYTES = 64 * 1024;
 const TIP_PATH: RegExp = /^\/hooks\/tips\/([^/]*)\/([^/]*)$/;
 /** The Buy Me a Coffee events that make an entry. Each other event gets 200 and makes no entry. */
-const BMC_EVENTS: readonly string[] = ["donation.created", "donation.refunded"];
+const BMC_EVENTS: ReadonlySet<string> = new Set(["donation.created", "donation.refunded"]);
 
 /** True for a path of a tip webhook. Such a path never reaches the router. */
 export function isTipHook(path: string): boolean {
@@ -207,7 +207,7 @@ async function bmcEntry(
   }
   const envelope = bmcEnvelopeSchema.safeParse(value);
   if (!envelope.success) throw refused(400, "payload", false);
-  if (!BMC_EVENTS.includes(envelope.data.type)) return null;
+  if (!BMC_EVENTS.has(envelope.data.type)) return null;
   if (!envelope.data.live_mode) return envelope.data.type === "donation.created" ? "test" : null;
   const parsed = bmcDataSchema.safeParse(value);
   if (!parsed.success) throw refused(400, "payload", false);
