@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { assistantName, type AssistantName } from "../lib/assistant";
 import { requestViewer } from "../lib/shell.server";
 import { getOwnStreamer } from "../server/data.server";
+import { assistantsOn } from "../server/mcp.server";
 import { SiteHeader } from "../components/shell/site-header";
 import { postJson } from "../components/api";
 
@@ -21,6 +22,7 @@ export async function loader({ request, context }: LoaderFunctionArgs): Promise<
   hasPage: boolean;
 }> {
   const app = context.get(appContext);
+  if (!assistantsOn(app.env)) throw new Response("Page not found.", { status: 404 });
   const url = new URL(request.url);
   const viewer = await requestViewer(request, app);
   if (!viewer) throw redirect(`/sign-in${url.search}`);

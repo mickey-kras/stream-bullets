@@ -53,6 +53,16 @@ export async function cleanExpiredData(env: AppEnv, now: number): Promise<void> 
     env.DB.prepare(
       "UPDATE entry_votes SET voted_at=NULL WHERE rowid IN (SELECT rowid FROM entry_votes WHERE voted_at < ? LIMIT 5000)",
     ).bind(now - VOTE_TIME_RETENTION_MS),
+    // Expired assistant tokens (docs/assistant-integration.md). An expired refresh token takes its access tokens.
+    env.DB.prepare(
+      "DELETE FROM oauth_refresh_token WHERE id IN (SELECT id FROM oauth_refresh_token WHERE expires_at < ? LIMIT 5000)",
+    ).bind(now),
+    env.DB.prepare(
+      "DELETE FROM oauth_access_token WHERE id IN (SELECT id FROM oauth_access_token WHERE expires_at < ? LIMIT 5000)",
+    ).bind(now),
+    env.DB.prepare(
+      "DELETE FROM oauth_client_assertion WHERE id IN (SELECT id FROM oauth_client_assertion WHERE expires_at < ? LIMIT 5000)",
+    ).bind(now),
     // AI interest votes count for 30 days.
     ...pruneAiInterest(env, now),
     pruneTranslationAttempts(env, now),

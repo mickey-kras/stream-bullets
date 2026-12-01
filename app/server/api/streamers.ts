@@ -67,8 +67,8 @@ export const streamerRoutes: ApiRoute[] = [
     if (input.action === "vote") notifyGoalCount(env, streamer.id, voteKey(input.id, viewer.id));
     if (input.action === "create" && input.kind === "topic") notifyGoalCount(env, streamer.id, topicKey(result.id));
     // A new topic, poll or comment gets its translations after the response.
-    if (input.action === "create") translateAfterPost(env, "entry", result.id);
-    if (input.action === "comment") translateAfterPost(env, "comment", result.id);
+    if (input.action === "create") translateAfterPost(env, "entry", result.id, viewer.id);
+    if (input.action === "comment") translateAfterPost(env, "comment", result.id, viewer.id);
     return json(result);
   }),
   // PATCH /api/streamer {name?, about?, handle?, logoMode?: "profile" | "logo"} → {streamer}
