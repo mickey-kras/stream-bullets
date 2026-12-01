@@ -74037,7 +74037,7 @@
       "relation": "calls",
       "source": "tests_account_test",
       "source_file": "tests/account.test.ts",
-      "source_location": "L1148",
+      "source_location": "L1178",
       "target": "tests_account_test_calldelete",
       "weight": 1.0
     },
@@ -74049,7 +74049,7 @@
       "relation": "calls",
       "source": "tests_account_test",
       "source_file": "tests/account.test.ts",
-      "source_location": "L1171",
+      "source_location": "L1201",
       "target": "tests_account_test_cookie",
       "weight": 1.0
     },
@@ -74061,7 +74061,7 @@
       "relation": "calls",
       "source": "tests_account_test",
       "source_file": "tests/account.test.ts",
-      "source_location": "L1173",
+      "source_location": "L1203",
       "target": "tests_account_test_routecontext",
       "weight": 1.0
     },
@@ -74085,7 +74085,7 @@
       "relation": "calls",
       "source": "tests_account_test",
       "source_file": "tests/account.test.ts",
-      "source_location": "L732",
+      "source_location": "L762",
       "target": "tests_account_test_callexport",
       "weight": 1.0
     },
@@ -74097,7 +74097,7 @@
       "relation": "calls",
       "source": "tests_account_test",
       "source_file": "tests/account.test.ts",
-      "source_location": "L775",
+      "source_location": "L805",
       "target": "tests_account_test_seednewtables",
       "weight": 1.0
     },
@@ -74109,7 +74109,7 @@
       "relation": "calls",
       "source": "tests_account_test",
       "source_file": "tests/account.test.ts",
-      "source_location": "L895",
+      "source_location": "L925",
       "target": "tests_account_test_linkedrows",
       "weight": 1.0
     },
@@ -74121,7 +74121,7 @@
       "relation": "calls",
       "source": "tests_account_test",
       "source_file": "tests/account.test.ts",
-      "source_location": "L898",
+      "source_location": "L928",
       "target": "tests_account_test_zeroes",
       "weight": 1.0
     },
@@ -95030,6 +95030,30 @@
       "source_file": "app/server/tip-connections.server.ts",
       "source_location": "L26",
       "target": "app_server_channel_tokens_server_sealedsecret",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_server_tip_ledger_server_ledgerexportrow",
+      "source_file": "app/server/tip-ledger.server.ts",
+      "source_location": "L206",
+      "target": "app_lib_tips_tipservice",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_server_tip_ledger_server_ledgerexportrow",
+      "source_file": "app/server/tip-ledger.server.ts",
+      "source_location": "L207",
+      "target": "app_lib_tips_tipentrykind",
       "weight": 1.0
     },
     {
@@ -294571,7 +294595,18 @@
       "relation": "contains",
       "source": "app_server_tip_ledger_server",
       "source_file": "app/server/tip-ledger.server.ts",
-      "source_location": "L205",
+      "source_location": "L204",
+      "target": "app_server_tip_ledger_server_ledgerexportrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_tip_ledger_server",
+      "source_file": "app/server/tip-ledger.server.ts",
+      "source_location": "L221",
       "target": "app_server_tip_ledger_server_exporttips",
       "weight": 1.0
     },
@@ -301435,7 +301470,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L238",
+      "source_location": "L239",
       "target": "docs_tip_services_reports",
       "weight": 1.0
     },
@@ -301446,7 +301481,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L250",
+      "source_location": "L251",
       "target": "docs_tip_services_facts_not_checked",
       "weight": 1.0
     },
@@ -301457,7 +301492,7 @@
       "relation": "contains",
       "source": "docs_tip_services_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L263",
+      "source_location": "L264",
       "target": "docs_tip_services_sources",
       "weight": 1.0
     },
@@ -301875,7 +301910,7 @@
       "relation": "contains",
       "source": "tests_account_test",
       "source_file": "tests/account.test.ts",
-      "source_location": "L922",
+      "source_location": "L952",
       "target": "tests_account_test_verificationseed",
       "weight": 1.0
     },
@@ -324198,7 +324233,7 @@
       "relation": "references",
       "source": "docs_tip_services",
       "source_file": "docs/tip-services.md",
-      "source_location": "L240",
+      "source_location": "L241",
       "target": "docs_stream_reports",
       "weight": 1.0
     },
@@ -340245,6 +340280,18 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_tip_ledger_server_ledgerexportrow",
+      "label": "LedgerExportRow",
+      "norm_label": "ledgerexportrow",
+      "source_file": "app/server/tip-ledger.server.ts",
+      "source_location": "L204"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_tip_ledger_server_ledgerrow",
       "label": "LedgerRow",
       "norm_label": "ledgerrow",
@@ -341581,7 +341628,7 @@
       "label": "VerificationSeed",
       "norm_label": "verificationseed",
       "source_file": "tests/account.test.ts",
-      "source_location": "L922"
+      "source_location": "L952"
     },
     {
       "_callable": true,
@@ -377762,7 +377809,7 @@
       "label": "exportTips()",
       "norm_label": "exporttips()",
       "source_file": "app/server/tip-ledger.server.ts",
-      "source_location": "L205"
+      "source_location": "L221"
     },
     {
       "_callable": true,
@@ -417892,7 +417939,7 @@
       "node_kind": "heading",
       "norm_label": "facts not checked",
       "source_file": "docs/tip-services.md",
-      "source_location": "L250"
+      "source_location": "L251"
     },
     {
       "_origin": "ast",
@@ -417969,7 +418016,7 @@
       "node_kind": "heading",
       "norm_label": "reports",
       "source_file": "docs/tip-services.md",
-      "source_location": "L238"
+      "source_location": "L239"
     },
     {
       "_origin": "ast",
@@ -417991,7 +418038,7 @@
       "node_kind": "heading",
       "norm_label": "sources",
       "source_file": "docs/tip-services.md",
-      "source_location": "L263"
+      "source_location": "L264"
     },
     {
       "_origin": "ast",

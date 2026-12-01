@@ -234,6 +234,7 @@ The data export of the owner has the tips of the page in `streamerPage.tipConnec
 - `tipConnections` has the service, whether the owner saved a secret, and the times. It never has the URL key, its hash, or the secret.
 - `tips` has each ledger entry: the service, the kind, the external ID, the amount and the fee in micros, the currency, and the times.
 - The export has no supporter name and no message. They are the personal data of another person, as the comments of other people are.
+- The server reads the ledger in pages of `EXPORT_PAGE_SIZE` rows, as the other long lists of the export. The entries are in time order.
 
 ## Reports
 

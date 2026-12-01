@@ -657,6 +657,36 @@ describe("account export", (): void => {
     expect(queries.filter((sql: string) => sql.includes("FROM entry_comments x"))).toHaveLength(3);
   });
 
+  it("reads a large tip ledger in bounded pages and still lists it by time", async (): Promise<void> => {
+    const count = EXPORT_PAGE_SIZE * 2 + 3;
+    // Later rows have earlier times, so the rowid order and the time order differ.
+    await env.DB.prepare(
+      `INSERT INTO tip_ledger (streamer_id,service,external_id,kind,amount,currency,occurred_at,created_at)
+        SELECT ?, 'kofi', 'bulk-'||value, 'tip', 1000000, 'USD', ? - value, ? FROM json_each(?)`,
+    )
+      .bind(
+        ids.leaverPage,
+        now,
+        now,
+        JSON.stringify(Array.from({ length: count }, (_value: unknown, index: number) => index)),
+      )
+      .run();
+    const queries: string[] = [];
+    const recording = {
+      batch: (statements: D1PreparedStatement[]) => env.DB.batch(statements),
+      prepare: (sql: string): D1PreparedStatement => {
+        queries.push(sql);
+        return env.DB.prepare(sql);
+      },
+    } as unknown as D1Database;
+    const tips = (await exportAccount({ ...env, DB: recording }, "leaver")).streamerPage?.tips ?? [];
+    expect(tips).toHaveLength(count);
+    expect(new Set(tips.map((tip) => tip.externalId)).size).toBe(count);
+    expect(tips[0].externalId).toBe(`bulk-${count - 1}`);
+    expect(tips.at(-1)?.externalId).toBe("bulk-0");
+    expect(queries.filter((sql: string) => sql.includes("FROM tip_ledger WHERE"))).toHaveLength(3);
+  });
+
   it("exports the notification settings and the inbox, without the text of other people's comments", async (): Promise<void> => {
     expect((await exportAccount(env, "leaver")).notifications).toEqual({
       preferences: { replies: true, mentions: true },

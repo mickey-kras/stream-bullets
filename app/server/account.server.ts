@@ -808,7 +808,7 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
       ? {
           ...pageExport(streamer, overlay, history, origin),
           streamReports: await exportStreamReports(env, streamer.id),
-          ...(await exportTips(env, streamer.id)),
+          ...(await exportTips(env, streamer.id, EXPORT_PAGE_SIZE)),
           chatBot: await exportChatBot(env, streamer.id),
         }
       : null,

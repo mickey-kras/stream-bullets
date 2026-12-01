@@ -201,43 +201,63 @@ export interface TipExport {
   receivedAt: string;
 }
 
-/** The tip service connections and the ledger of a page, for the data export of its owner. */
+interface LedgerExportRow {
+  row_cursor: number;
+  service: TipService;
+  kind: TipEntryKind;
+  external_id: string;
+  amount: number;
+  currency: string;
+  fee: number | null;
+  occurred_at: number;
+  created_at: number;
+}
+
+/**
+ * The tip service connections and the ledger of a page, for the data export of its owner. The ledger is read in
+ * rowid order, `pageSize` rows per query, so a page with many tips does not load them in one result. The entries are
+ * then ordered by time.
+ */
 export async function exportTips(
   env: AppEnv,
   streamerId: string,
+  pageSize: number,
 ): Promise<{ tipConnections: TipConnectionExport[]; tips: TipExport[] }> {
-  const [connections, entries] = await env.DB.batch([
-    env.DB.prepare(
-      `SELECT service, secret_sealed IS NOT NULL AS secret_saved, created_at, updated_at FROM tip_connections
-        WHERE streamer_id=? ORDER BY service`,
-    ).bind(streamerId),
-    env.DB.prepare(
-      `SELECT service, kind, external_id, amount, currency, fee, occurred_at, created_at FROM tip_ledger
-        WHERE streamer_id=? ORDER BY occurred_at, service, external_id, kind`,
-    ).bind(streamerId),
-  ]);
+  const { results: connections } = await env.DB.prepare(
+    `SELECT service, secret_sealed IS NOT NULL AS secret_saved, created_at, updated_at FROM tip_connections
+      WHERE streamer_id=? ORDER BY service`,
+  )
+    .bind(streamerId)
+    .all<{ service: TipService; secret_saved: number; created_at: number; updated_at: number }>();
+  const entries: LedgerExportRow[] = [];
+  for (let cursor = 0; ; ) {
+    const { results } = await env.DB.prepare(
+      `SELECT rowid AS row_cursor, service, kind, external_id, amount, currency, fee, occurred_at, created_at
+        FROM tip_ledger WHERE streamer_id=?1 AND rowid>?2 ORDER BY rowid LIMIT ?3`,
+    )
+      .bind(streamerId, cursor, pageSize)
+      .all<LedgerExportRow>();
+    entries.push(...results);
+    const last: LedgerExportRow | undefined = results.at(-1);
+    if (!last || results.length < pageSize) break;
+    cursor = last.row_cursor;
+  }
+  entries.sort(
+    (a: LedgerExportRow, b: LedgerExportRow): number =>
+      a.occurred_at - b.occurred_at ||
+      a.service.localeCompare(b.service) ||
+      a.external_id.localeCompare(b.external_id) ||
+      a.kind.localeCompare(b.kind),
+  );
   const iso = (ms: number): string => new Date(ms).toISOString();
   return {
-    tipConnections: (
-      connections.results as { service: TipService; secret_saved: number; created_at: number; updated_at: number }[]
-    ).map((row) => ({
+    tipConnections: connections.map((row) => ({
       service: row.service,
       secretSaved: row.secret_saved === 1,
       connectedAt: iso(row.created_at),
       updatedAt: iso(row.updated_at),
     })),
-    tips: (
-      entries.results as {
-        service: TipService;
-        kind: TipEntryKind;
-        external_id: string;
-        amount: number;
-        currency: string;
-        fee: number | null;
-        occurred_at: number;
-        created_at: number;
-      }[]
-    ).map((row) => ({
+    tips: entries.map((row: LedgerExportRow) => ({
       service: row.service,
       kind: row.kind,
       externalId: row.external_id,
