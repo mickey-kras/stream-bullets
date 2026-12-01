@@ -495,6 +495,8 @@ A deployment without the `AI` binding has no translation.
 
 A person posts a topic, a poll or a comment, or edits a comment.
 The server then translates that item to English after the response, and stores the result.
+The start counts against the daily limit of the author (`ACCOUNT_DAILY_STARTS`), so repeated edits cannot use the starts of all accounts.
+After that limit, the item waits for the job below.
 A signed-in reader of a different language gets the translation at the time of the read, and the server stores it for the next readers.
 
 A job runs each 10 minutes. It translates to English the content that has no English result: content from before this rule, and an item whose translation failed.
