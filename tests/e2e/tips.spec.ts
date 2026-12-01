@@ -30,6 +30,9 @@ test.beforeEach(async () => {
   await runSql("tips-seed", [
     `DELETE FROM tip_connections WHERE streamer_id IN (${HOST}, ${PHONE_HOST});`,
     `DELETE FROM tip_ledger WHERE streamer_id=${HOST};`,
+    // Each test starts with the content quota of its owner unused: earlier tests of the same owner in the same
+    // minute can use it up, and a refused change (429) then keeps the card as it was.
+    `DELETE FROM app_rate_limits WHERE key IN ('content:'||${OWNER}, 'content:'||${PHONE_OWNER});`,
     // A change needs a sign-in from the last 10 minutes, also late in a long run.
     `UPDATE session SET created_at=${Date.now() + 3_600_000} WHERE user_id IN (${OWNER}, ${PHONE_OWNER});`,
     `INSERT INTO overlay_state (streamer_id, layers, revision, updated_at) SELECT id, '${LAYERS}', 0, 0 FROM streamers
@@ -71,9 +74,25 @@ function card(page: Page, service: "kofi" | "bmc"): Locator {
 async function channels(owner: BrowserContext): Promise<Page> {
   const page = await newPage(owner);
   await page.goto("/tools?view=channels");
-  await expect(page.getByRole("region", { name: "Tips" })).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
   return page;
+}
+
+/**
+ * Waits until React has hydrated the page. The server sends the cards first, and a click before React commits the
+ * hydration can be lost. The root of React keeps `isDehydrated` in its state until that commit.
+ */
+async function hydrated(page: Page): Promise<void> {
+  await expect(page.getByRole("region", { name: "Tips" })).toBeVisible();
+  await page.waitForFunction((): boolean => {
+    type Root = { stateNode?: { current?: { memoizedState?: { isDehydrated?: boolean } } } };
+    const key: string | undefined = Object.keys(document).find((name: string): boolean =>
+      name.startsWith("__reactContainer$"),
+    );
+    const root: Root | undefined = key ? (document as unknown as Record<string, Root>)[key] : undefined;
+    return root?.stateNode?.current?.memoizedState?.isDehydrated === false;
+  });
+  await page.waitForLoadState("networkidle");
 }
 
 test("the owner connects Ko-fi, copies the URL, saves the token, makes a new URL, and disconnects", async ({
@@ -121,6 +140,7 @@ test("the owner connects Ko-fi, copies the URL, saves the token, makes a new URL
 
     // After a reload, the URL is hidden and the field is empty: the page has neither the key nor the token.
     await page.reload();
+    await hydrated(page);
     await expect(kofiCard.getByText("Your webhook URL is hidden.", { exact: false })).toBeVisible();
     await expect(kofiCard.getByLabel("Ko-fi verification token")).toHaveValue("");
     const html: string = await page.content();
@@ -196,7 +216,9 @@ test("a signed Ko-fi tip shows in Activity and plays its alert, and a private ti
       "Keep the lights on",
     );
 
-    // A private tip: Ko-fi says `is_public: false`. The rows show the word for Anonymous, and no message.
+    // A private tip: Ko-fi says `is_public: false`. The rows show the word for Anonymous, and no message. The ingest
+    // object of the page keeps the tips of an earlier run (a retry), so the check counts from the rows of now.
+    const shown: number = await rows.count();
     const status: number = await kofi(owner.request, url, {
       is_public: false,
       from_name: "Hidden Person",
@@ -205,7 +227,7 @@ test("a signed Ko-fi tip shows in Activity and plays its alert, and a private ti
       currency: "EUR",
     });
     expect(status).toBe(200);
-    await expect(rows).toHaveCount(2);
+    await expect(rows).toHaveCount(shown + 1);
     await expect(rows.first()).toContainText("Anonymous tip: €2.50");
     await expect(live.locator("body")).not.toContainText("Hidden Person");
     await expect(live.locator("body")).not.toContainText("Secret words");
@@ -222,7 +244,7 @@ test("the Tips cards fit a phone, and Buy Me a Coffee asks for its events and it
     const page = await newPage(owner);
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/tools?view=channels");
-    await page.waitForLoadState("networkidle");
+    await hydrated(page);
     const bmc = card(page, "bmc");
     // The keyboard reaches Connect.
     const connect = bmc.getByRole("button", { name: "Connect Buy Me a Coffee" });
