@@ -4,7 +4,7 @@ import { createRequestHandler, RouterContextProvider } from "react-router";
 import { appContext, type AppContext, type AppEnv } from "../app/env";
 import { isStreamerListed } from "../app/server/access.server";
 import { createAuth, getViewer } from "../app/server/auth.server";
-import { mcpResponse } from "../app/server/mcp.server";
+import { assistantsOn, mcpResponse } from "../app/server/mcp.server";
 import { MCP_PATH, RESOURCE_METADATA_PATHS, SERVER_METADATA_PATHS } from "../app/lib/assistant";
 import { getStreamer } from "../app/server/data.server";
 import {
@@ -71,6 +71,7 @@ type QuotaScope = "auth" | "connect" | "write" | "private-read" | "mcp";
 
 const READ_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 const PRIVATE_READ_PATH: RegExp = /^\/api\/(admin(?:\/|$)|account\/export$|stream-reports(?:\/|$))/;
+const LIVE_SOCKET_PATH: RegExp = /^\/api\/(live|activity)\//;
 
 // The router decodes and ignores letter case, and its data URLs reach the same loader as the document path.
 // Apply the same rules, so that an encoded, upper-case, or `.data` URL cannot select a different quota.
@@ -96,7 +97,14 @@ function quotaScope(request: Request, path: string): QuotaScope | null {
   if (normalized.startsWith("/api/auth/")) return "auth";
   // The servers of an assistant share addresses across streamers; the MCP endpoint also limits each grant.
   if (normalized === MCP_PATH) return "mcp";
-  if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") return "connect";
+  // Only a real live socket counts as a connection. An `Upgrade` header on any other request cannot move it out of
+  // the write quota.
+  if (
+    request.method === "GET" &&
+    LIVE_SOCKET_PATH.test(normalized) &&
+    request.headers.get("Upgrade")?.toLowerCase() === "websocket"
+  )
+    return "connect";
   if (!READ_METHODS.has(request.method)) return "write";
   if (PRIVATE_READ_PATH.test(normalized)) return "private-read";
   return null;
@@ -275,6 +283,12 @@ async function oauthMetadataResponse(request: Request, env: AppEnv, path: string
   return await createAuth(env).handler(new Request(target, { method: request.method, headers: request.headers }));
 }
 
+/** The MCP endpoint and its OAuth metadata: 404 unless the deployment turned assistants on. */
+async function assistantResponse(request: Request, env: AppEnv, path: string, origin: string): Promise<Response> {
+  if (!assistantsOn(env)) throw new HttpError(404, "Not found.");
+  return path === MCP_PATH ? await mcpResponse(request, env) : await oauthMetadataResponse(request, env, path, origin);
+}
+
 async function routeResponse(
   request: Request,
   path: string,
@@ -288,10 +302,8 @@ async function routeResponse(
   const calendar = /^\/@([a-z0-9_]{3,30})\/schedule\.ics$/.exec(path);
   if (path === "/__test") {
     return await testEnvironmentResponse(request, env);
-  } else if (path === MCP_PATH) {
-    return await mcpResponse(request, env);
-  } else if (RESOURCE_METADATA_PATHS.includes(path) || SERVER_METADATA_PATHS.includes(path)) {
-    return await oauthMetadataResponse(request, env, path, origin);
+  } else if (path === MCP_PATH || RESOURCE_METADATA_PATHS.includes(path) || SERVER_METADATA_PATHS.includes(path)) {
+    return await assistantResponse(request, env, path, origin);
   } else if (path === "/hooks/kick" && channelsOff(env)) {
     // Ingestion is off: acknowledge and drop, so Kick does not retry. Twitch still reports revocations.
     return new Response(null, { status: 204 });

@@ -32,7 +32,7 @@ select option { background:var(--c-122b31); color:var(--cream); }
 html, body { min-width: 320px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media(prefers-reduced-motion:reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  html:not([data-motion="full"]), html:not([data-motion="full"]) *, html:not([data-motion="full"]) *::before, html:not([data-motion="full"]) *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 
 @media (max-width:43.75em) {
