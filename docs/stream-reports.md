@@ -2,9 +2,9 @@
 
 StreamBullets records each stream of a page as a stream session.
 After a session ends, the owner gets a report of that session.
-The report has the chat, the people, the poll votes, the topics, and the support of the session.
+The report has the chat, the people, the poll votes, the topics, the support, and the direct tips of the session.
 
-This document gives the rules of a session, the metrics, the estimate, the storage, and the CSV format.
+This document gives the rules of a session, the metrics, the estimate, the direct tips, the storage, and the CSV format.
 The rules, the metrics, and the CSV format are pure modules. The recorder applies them in the ingest object.
 The owner reads the reports in the **Reports** section of Streamer tools.
 
@@ -13,13 +13,14 @@ The owner reads the reports in the **Reports** section of Streamer tools.
 | Live signal and the event contract | `app/lib/activity.ts` |
 | Session rules and their constants | `app/lib/stream-session.ts` |
 | Summary, timeline, metrics, and estimate | `app/lib/stream-report.ts` |
+| Direct tips | `app/lib/direct-tips.ts`, the query in `app/server/stream-reports.server.ts` |
 | CSV format | `app/lib/session-csv.ts` |
 | Recorder | `app/server/session-host.ts`, `app/server/session-sql.ts`, `app/server/session-store.server.ts` |
 | Hourly jobs | `app/server/stream-report-jobs.server.ts` |
 | API, export, and forget | `app/server/stream-reports.server.ts`, `app/server/api/stream-reports.ts` |
 | Reports section | `app/lib/stream-report-view.ts`, `app/components/tools/reports-section.tsx`, `app/components/tools/report-body.tsx` |
 | PDF | `app/routes/report-print.tsx`, `app/components/tools/reports.css` |
-| Tables | `db/stream-sessions-schema.ts`, migrations `0052` and `0053` |
+| Tables | `db/stream-sessions-schema.ts`, migrations `0052` and `0053`. The tip ledger: `db/tip-schema.ts`, migration `0060` |
 
 ## Current values
 
@@ -33,7 +34,6 @@ Thus a decision changes one line. The table gives the current values.
 | `PEOPLE_LOOKBACK_DAYS` | Twitch 90, YouTube 30, Kick 90 | The estimate looks back this number of days. |
 | `REPORT_FORMATS` | `csv`, `pdf` | A report downloads as CSV. The browser saves the print page of a report as PDF. See [PDF](#pdf). |
 | `SCHEDULE_ONLY_REPORTS` | `with_activity` | A scheduled stream without a session gets a report only with activity. |
-| `DIRECT_TIPS_READY` | `false` | Direct tips are not in a report until payments are ready. |
 
 For `SCHEDULE_ONLY_REPORTS`, activity is one poll vote, one featured topic, or one event at a minimum.
 
@@ -204,6 +204,7 @@ These rules apply:
 - Chat and support count only while `sessionCounts` is true. Thus the grace time does not count.
 - A chat message that is not live does not count. A replay does not count.
 - Only the support kinds in `PLATFORM_SUPPORT` count. Thus a direct tip and a topic credit do not count.
+  The report reads the direct tips from the tip ledger. See [Direct tips](#direct-tips).
 - A `delete` event counts as a removed message.
 - An anonymous support event adds to a count only. It does not make a person key.
 - If the admission drops chat or support of a platform, the report says "At least this many" for that platform.
@@ -359,6 +360,45 @@ The look-back time is 90 days for Twitch and Kick, and 30 days for YouTube.
 Before the history covers the full look-back time, the report says "History starts" and the date.
 A person with two accounts counts as two people. Voters on the page and topic authors are not contributors.
 
+## Direct tips
+
+A direct tip comes from a tip service, not from a platform. [Tip services](tip-services.md) gives the services and the ledger.
+The report reads the tip ledger (`tip_ledger`) each time that the server sends a report: to the section, the CSV, and the PDF page.
+The report keeps no copy of the tips. Thus a later refund shows, and the totals always agree with the ledger.
+
+These rules select the entries of a report:
+
+1. If the `occurred_at` of a tip of the page is in the time of the report, the tip counts.
+   The time starts at `started_at` and ends at `ended_at` of the report. Both ends count.
+2. The time of a live report ends at the time of the read.
+3. A refund counts when its tip counts. The refund has the service and the `external_id` of its tip. The time of the refund does not matter.
+4. Thus a refund of a tip outside the time of the report does not count.
+
+`directTipTotals` in `app/lib/direct-tips.ts` makes one total for each currency. The totals go in the order of the currency codes.
+
+| Total | Content |
+| --- | --- |
+| `tips` | The number of tips |
+| `gross` | The sum of the tips |
+| `fees` | The sum of the fees that the services reported. A tip without a fee adds nothing. |
+| `feesReported` | The number of tips with a reported fee |
+| `refunds` | The number of refunds |
+| `refunded` | The sum of the refunds, in the currency of each refund |
+| `net` | `gross` minus `fees` minus `refunded`. It can be below zero. |
+
+- Each amount is an integer in micros. The sums use integer arithmetic only.
+- No amount converts to another currency.
+- Of the version 1 services, only Buy Me a Coffee reports a fee. When some tips have no fee, the report says so.
+- The services report no payouts and no disputes. Thus the report shows none. One line tells that the tip service pays out the tips and handles disputes.
+- The report has totals only. The query reads no name and no message.
+- The recorder does not count a direct tip. Thus the support of the platforms does not change.
+
+One query reads the ledger for each report. It uses the index `tip_ledger_tips_idx` (migration `0060`): the page and the time of each tip.
+Each refund is a lookup with the key of the ledger. A test checks the plan of the query.
+
+The **Direct tips** part shows when the page has a tip service or a tip in the time of the report.
+A page with a tip service and no tip in that time gets one line: "No direct tips in this stream."
+
 ## Storage
 
 Migration `0052` adds the tables of the sessions. It also adds two facts that a report reads later.
@@ -425,17 +465,33 @@ The CSV has the long format: one value on each row. It has these columns:
 
 | Column | Content |
 | --- | --- |
-| `section` | `session`, `totals`, `contributors`, `support`, `timeline`, `live`, `gaps`, or `markers` |
+| `section` | `session`, `totals`, `contributors`, `support`, `direct_tips`, `timeline`, `live`, `gaps`, or `markers` |
 | `platform` | `twitch`, `youtube`, `kick`, `page` for the page, or `all` for the session |
 | `metric` | The stable English key of the metric, or the gap reason |
 | `start` | The start of the time span |
 | `end` | The end of the time span. It is empty while the session is live. |
 | `value` | The value. It is empty when the value is not available. |
-| `unit` | The unit, or the ISO 4217 code for money |
+| `unit` | The unit, or the ISO 4217 code for money. In the `direct_tips` section, the ISO 4217 code of the row |
 | `note` | "Not available" with the platform name, "At least this many", "Estimate", or "As reported by" the platform |
 
 A money amount is a decimal of the native currency, for example `12.50`.
 The `timeline` rows have 5-minute buckets of chat, support, and poll votes.
+
+The `direct_tips` rows follow the counts of the page. Their platform is `page`.
+Each currency has six rows, in the order of the currency codes:
+
+| Metric | Value |
+| --- | --- |
+| `tip_count` | The number of tips |
+| `tips` | The sum of the tips |
+| `fees` | The sum of the reported fees. It is empty when the service reported no fee. The note tells when only some tips have a fee. |
+| `refund_count` | The number of refunds, also the refunds after the stream |
+| `refunds` | The sum of the refunds |
+| `net` | The tips minus the reported fees and the refunds |
+
+The `unit` of each of these rows is the currency code, also for the two counts. Thus a pivot table groups the rows by currency.
+A net below zero starts with `-`. Thus it also gets the leading apostrophe.
+A report without a **Direct tips** part has no `direct_tips` rows. The header and the other rows do not change.
 
 ## API
 
@@ -443,7 +499,8 @@ The owner of a page reads and deletes the reports of that page. [API reference](
 
 - A read needs the session of the owner. A read from another site gets `403`.
 - The list has a maximum of 50 reports, the newest first. `next` continues the list.
-- One report has its summary, its timeline, and the titles of its polls and topics.
+- One report has its summary, its timeline, the titles of its polls and topics, and its direct tips (`directTips`).
+  `directTips` is null when the report has no **Direct tips** part.
 - The CSV endpoint gives the file of [CSV](#csv).
 - The owner can delete one ended report, but not a live report: its recorder writes it again.
   The time of a deleted report stays in `stream_report_deletions` (migration `0053`), without its counts.
@@ -470,6 +527,7 @@ The owner picks the stream in a list, the newest first. A live stream shows its 
 | --- | --- |
 | Actions | **Download CSV**, **Download PDF**, and **Delete report**. The owner cannot download a PDF of a live report or delete it. |
 | Audience | Chat messages with the count of each platform, people in chat, poll votes, topics featured, and the first-time and returning contributors |
+| Direct tips | A table with one row for each currency: the tips, the fees, the refunds, and the net amount. See [Direct tips](#direct-tips). |
 | Support | The support of each platform, its money in each currency, and the anonymous count |
 | Polls and Topics | The polls with their votes, and the topics with the number of times on stream |
 | Timeline | The start, each channel that goes live or stops, each gap, each topic on stream, and the end |
@@ -489,7 +547,7 @@ The page opens the print window of the browser. In it, the owner chooses **Save 
 The browser writes the PDF. Thus each script and right-to-left text shows as on the page, with no font in the file of the app.
 
 - The page has the title of the stream, its start and end, its length, and its platforms.
-  Then it has the same parts as the section: Audience, Support, Polls and Topics, and Timeline.
+  Then it has the same parts as the section: Audience, Direct tips, Support, Polls and Topics, and Timeline.
 - The page uses the language of the owner. Times show in the time zone of the computer, with the name of the zone.
 - The page reads the report with `GET /api/stream-reports/:id`, the API of the section. Thus the access rule of the CSV applies.
   Only the owner of the page reads it, and a deleted report gives no page.
@@ -503,6 +561,8 @@ The browser writes the PDF. Thus each script and right-to-left text shows as on 
 A report has counts only. It has no names, no platform user IDs, and no person keys.
 Anonymous support is one count for each platform. No row names a supporter.
 The input types of the CSV have no names and no IDs of people. Thus the CSV cannot have them.
+
+The direct tips are totals of each currency. No row has the name or the message of a supporter.
 
 The time of a vote stays for 7 days only. The privacy policy tells this.
 The privacy policy also tells the person keys, their look-back time, the topic features, and the retention of the reports.

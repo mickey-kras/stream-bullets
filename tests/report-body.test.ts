@@ -73,6 +73,7 @@ function detail(title: string): ReportDetail {
     report,
     polls: [{ entryId: "p1", title: "מה הלאה?", votes: 42 }],
     topics: [{ entryId: "t1", title: "سؤال من الجمهور", firstFeaturedAt: T0 + 30 * MINUTE, times: 1 }],
+    directTips: null,
   };
 }
 
@@ -82,7 +83,7 @@ describe("the parts of a report", (): void => {
   it("shows the chat counts of the CSV, with the same split for each platform", (): void => {
     const value = detail("Friday show");
     const html: string = body(value);
-    const chat: CsvRow[] = reportRows(value.report).filter(
+    const chat: CsvRow[] = reportRows(value.report, null).filter(
       (row: CsvRow): boolean => row.section === "totals" && row.metric === "chat_messages",
     );
     expect(chat.length).toBeGreaterThan(0);
@@ -110,5 +111,59 @@ describe("the parts of a report", (): void => {
     const html: string = body(detail("Friday show"));
     expect(html).toContain('<span dir="auto">מה הלאה?</span>');
     expect(html).toContain('<span dir="auto">سؤال من الجمهور</span>');
+  });
+});
+
+describe("the direct tips of a report", (): void => {
+  const withTips = (directTips: ReportDetail["directTips"]): ReportDetail => ({ ...detail("Friday show"), directTips });
+
+  it("shows one row for each currency, apart from the support of the platforms", (): void => {
+    const html: string = body(
+      withTips([
+        {
+          currency: "EUR",
+          tips: 14,
+          gross: 184_500_000,
+          fees: 0,
+          feesReported: 0,
+          refunds: 0,
+          refunded: 0,
+          net: 184_500_000,
+        },
+        {
+          currency: "USD",
+          tips: 5,
+          gross: 60_000_000,
+          fees: 3_240_000,
+          feesReported: 4,
+          refunds: 1,
+          refunded: 5_000_000,
+          net: 51_760_000,
+        },
+      ]),
+    );
+    const part: string = html.slice(html.indexOf('id="report-direct-tips"'), html.indexOf('id="report-support"'));
+    // Each cell names its column for a narrow screen, hidden from a screen reader, which reads the header.
+    expect(part).toContain('<td><span class="report-stack" aria-hidden="true">Tips</span>€184.50</td>');
+    const cells: string = part.replaceAll(/<span class="report-stack" aria-hidden="true">[^<]*<\/span>/gu, "");
+    expect(part).toContain("Direct tips");
+    expect(cells).toContain('<th scope="row">EUR<span class="report-meta">14 tips</span></th><td>€184.50</td>');
+    expect(part).toContain("Not reported");
+    expect(cells).toContain('<td class="report-net">€184.50</td>');
+    expect(cells).toContain('<td>$60.00</td><td>-$3.24<span class="report-meta">For 4 of 5 tips</span></td>');
+    expect(cells).toContain(
+      '<td>-$5.00<span class="report-meta">1 refund</span></td><td class="report-net">$51.76</td>',
+    );
+    expect(part).toContain("Fees show only where the tip service reports them.");
+    expect(part).toContain("The tip service pays out the tips and handles disputes.");
+    // The money of the platforms stays in Support, and no tip is there.
+    expect(part).not.toContain("$5.00</p>");
+    expect(html.indexOf('id="report-direct-tips"')).toBeLessThan(html.indexOf('id="report-support"'));
+  });
+
+  it("says that a stream had no tips, and has no part without a tip service", (): void => {
+    expect(body(withTips([]))).toContain("No direct tips in this stream.");
+    expect(body(withTips([]))).not.toContain("Fees show only");
+    expect(body(withTips(null))).not.toContain("Direct tips");
   });
 });

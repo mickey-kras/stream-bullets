@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CHANNEL_PLATFORMS } from "../../db/enums";
 import type { AppEnv } from "../env";
 import type { ActivityPlatform } from "../lib/activity";
+import { directTipTotals, ledgerSumsSchema, type DirectTipTotals, type LedgerSums } from "../lib/direct-tips";
 import { sessionReportSchema, type SessionReport } from "../lib/stream-report";
 import { SESSION_ENDS, SESSION_STARTS, SESSION_STATUSES } from "../lib/stream-session";
 import type { ReportDetail, ReportListItem } from "../lib/stream-report-view";
@@ -86,9 +87,47 @@ function storedReport(summary: string, timeline: string): SessionReport {
   throw new HttpError(500, "This report cannot be read.");
 }
 
-/** One report of the page, or a 404 for a report of another page. */
-export async function readStreamReport(env: AppEnv, streamerId: string, id: string): Promise<ReportDetail> {
-  const [row, polls, topics] = await env.DB.batch([
+/**
+ * The sums of the direct tips of one report from the tip ledger (docs/stream-reports.md#direct-tips), for each kind
+ * and currency. The tips are the tips of the page in the time of the report: from its start to its end, or to `?3`
+ * (now) while it is live. The refunds are the refunds of those tips, whatever their own time. The query reads no
+ * name and no message. `?1` is the report, `?2` the page.
+ */
+export const DIRECT_TIPS_SQL = `WITH tips AS (
+    SELECT l.service, l.external_id, l.currency, l.amount, l.fee FROM stream_sessions s
+      JOIN tip_ledger l ON l.streamer_id = s.streamer_id AND l.kind = 'tip'
+        AND l.occurred_at >= s.started_at AND l.occurred_at <= coalesce(s.ended_at, ?3)
+     WHERE s.id = ?1 AND s.streamer_id = ?2
+  )
+  SELECT 'tip' AS kind, currency, count(*) AS entries, sum(amount) AS amount, count(fee) AS withFee,
+      coalesce(sum(fee), 0) AS fees
+    FROM tips GROUP BY currency
+  UNION ALL
+  SELECT 'refund' AS kind, r.currency, count(*) AS entries, sum(r.amount) AS amount, 0 AS withFee, 0 AS fees
+    FROM tips t JOIN tip_ledger r ON r.streamer_id = ?2 AND r.service = t.service AND r.external_id = t.external_id
+      AND r.kind = 'refund'
+   GROUP BY r.currency`;
+
+/**
+ * The direct tips of a report: one total for each currency. Null: the page has no tip service and no tip in the time
+ * of the report, so the report has no part for direct tips.
+ */
+function directTipsOf(sums: readonly LedgerSums[], connected: boolean): DirectTipTotals[] | null {
+  const totals: DirectTipTotals[] = directTipTotals(sums);
+  return connected || totals.length > 0 ? totals : null;
+}
+
+/**
+ * One report of the page, or a 404 for a report of another page. `now` ends the time of the direct tips of a live
+ * report.
+ */
+export async function readStreamReport(
+  env: AppEnv,
+  streamerId: string,
+  id: string,
+  now: number,
+): Promise<ReportDetail> {
+  const [row, polls, topics, tips, connection] = await env.DB.batch([
     env.DB.prepare(`SELECT ${COLUMNS}, summary, timeline FROM stream_sessions WHERE id = ?1 AND streamer_id = ?2`).bind(
       id,
       streamerId,
@@ -101,6 +140,10 @@ export async function readStreamReport(env: AppEnv, streamerId: string, id: stri
       `SELECT t.entry_id, e.title, t.first_featured_at, t.times FROM stream_session_topics t JOIN entries e ON e.id = t.entry_id
         WHERE t.session_id = ? ORDER BY t.first_featured_at`,
     ).bind(id),
+    env.DB.prepare(DIRECT_TIPS_SQL).bind(id, streamerId, now),
+    env.DB.prepare("SELECT EXISTS (SELECT 1 FROM tip_connections WHERE streamer_id = ?1) AS connected").bind(
+      streamerId,
+    ),
   ]);
   const found = z
     .array(rowSchema.extend({ summary: z.string(), timeline: z.string() }))
@@ -119,6 +162,13 @@ export async function readStreamReport(env: AppEnv, streamerId: string, id: stri
       firstFeaturedAt: topic.first_featured_at,
       times: topic.times,
     })),
+    directTips: directTipsOf(
+      z.array(ledgerSumsSchema).parse(tips.results),
+      z
+        .array(z.object({ connected: z.number().int() }))
+        .parse(connection.results)
+        .at(0)?.connected === 1,
+    ),
   };
 }
 

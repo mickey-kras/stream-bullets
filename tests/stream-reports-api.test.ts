@@ -1,13 +1,17 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { ReportBody } from "../app/components/tools/report-body";
 import type { AppEnv } from "../app/env";
 import type { ActivityChat } from "../app/lib/activity";
+import type { DirectTipTotals } from "../app/lib/direct-tips";
 import { CSV_BOM, CSV_COLUMNS } from "../app/lib/session-csv";
 import { BUCKET_MS } from "../app/lib/stream-session";
 import type { SessionSummary, SessionTimeline } from "../app/lib/stream-report";
 import { exportAccount } from "../app/server/account.server";
 import { ChannelIngest } from "../app/server/channel-ingest";
 import type { ReportDetail, ReportListItem } from "../app/lib/stream-report-view";
-import { forgetViewer, REPORT_PAGE_SIZE } from "../app/server/stream-reports.server";
+import { DIRECT_TIPS_SQL, forgetViewer, REPORT_PAGE_SIZE } from "../app/server/stream-reports.server";
 import { apiCaller } from "./helpers/api";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 import { installWorkersRuntime, RoomNamespace, type RoomState } from "./helpers/room";
@@ -125,6 +129,58 @@ async function body<T>(response: Response): Promise<T> {
   return await response.json();
 }
 
+/** One entry of the tip ledger. Each tip has a supporter name and a message: no report may show them. */
+interface LedgerEntry {
+  streamerId?: string;
+  service: "kofi" | "bmc";
+  externalId: string;
+  kind?: "tip" | "refund";
+  amount: number;
+  currency: string;
+  fee?: number | null;
+  at: number;
+}
+
+const SUPPORTER = "Rosalind Secretname";
+const MESSAGE = "private words for the alert only";
+
+function ledger(entry: LedgerEntry): D1PreparedStatement {
+  const kind = entry.kind ?? "tip";
+  return env.DB.prepare(
+    `INSERT INTO tip_ledger (streamer_id,service,external_id,kind,amount,currency,fee,supporter_name,message,occurred_at,created_at)
+      VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?10)`,
+  ).bind(
+    entry.streamerId ?? page,
+    entry.service,
+    entry.externalId,
+    kind,
+    entry.amount,
+    entry.currency,
+    entry.fee ?? null,
+    kind === "tip" ? SUPPORTER : null,
+    kind === "tip" ? MESSAGE : null,
+    entry.at,
+  );
+}
+
+/** The CSV of a report as rows of named fields. The fields of this report have no quotes. */
+function csvRecords(text: string): Record<string, string>[] {
+  const [header, ...lines] = text
+    .replace(/^\uFEFF/u, "")
+    .split("\r\n")
+    .filter(Boolean);
+  const names: string[] = header.split(",");
+  return lines.map((line: string) => Object.fromEntries(line.split(",").map((value, index) => [names[index], value])));
+}
+
+/** A decimal of the CSV as micros, without a float. */
+function micros(decimal: string): number {
+  const negative: boolean = decimal.startsWith("'-");
+  const [whole, fraction = ""] = decimal.replace(/^'-/u, "").split(".");
+  const value: number = Number(whole) * 1_000_000 + Number(fraction.padEnd(6, "0"));
+  return negative ? -value : value;
+}
+
 beforeAll(async (): Promise<void> => {
   database = await createTestDatabase();
 });
@@ -221,6 +277,152 @@ describe("one report", (): void => {
     expect(text.startsWith(CSV_BOM)).toBe(true);
     expect(text.slice(CSV_BOM.length).split("\r\n")[0]).toBe(CSV_COLUMNS.join(","));
     expect(text).toContain("totals,twitch,chat_messages");
+  });
+});
+
+describe("the direct tips of a report", (): void => {
+  const end: number = T0 + BUCKET_MS;
+  const expected: DirectTipTotals[] = [
+    {
+      currency: "EUR",
+      tips: 2,
+      gross: 9_500_000,
+      fees: 100_000,
+      feesReported: 1,
+      refunds: 0,
+      refunded: 0,
+      net: 9_400_000,
+    },
+    {
+      currency: "USD",
+      tips: 3,
+      gross: 18_000_000,
+      fees: 750_000,
+      feesReported: 2,
+      refunds: 1,
+      refunded: 5_000_000,
+      net: 12_250_000,
+    },
+  ];
+
+  async function seedLedger(): Promise<void> {
+    await env.DB.batch([
+      // The tips of the report, at its start, in it, and at its end. Ko-fi reports no fee.
+      ledger({ service: "kofi", externalId: "k2", amount: 7_500_000, currency: "EUR", at: T0 }),
+      ledger({ service: "bmc", externalId: "b1", amount: 10_000_000, currency: "USD", fee: 500_000, at: T0 + 60_000 }),
+      ledger({ service: "bmc", externalId: "b2", amount: 5_000_000, currency: "USD", fee: 250_000, at: T0 + 120_000 }),
+      ledger({ service: "kofi", externalId: "k1", amount: 3_000_000, currency: "USD", at: T0 + 180_000 }),
+      ledger({ service: "bmc", externalId: "b3", amount: 2_000_000, currency: "EUR", fee: 100_000, at: end }),
+      // A refund of a tip of the report that arrived a day after the stream.
+      ledger({ service: "bmc", externalId: "b2", kind: "refund", amount: 5_000_000, currency: "USD", at: T0 + day }),
+      // A tip before the report, and its refund in the time of the report: neither counts.
+      ledger({ service: "bmc", externalId: "b4", amount: 100_000_000, currency: "USD", fee: 1, at: T0 - 1 }),
+      ledger({
+        service: "bmc",
+        externalId: "b4",
+        kind: "refund",
+        amount: 100_000_000,
+        currency: "USD",
+        at: T0 + 60_000,
+      }),
+      // A tip after the report.
+      ledger({ service: "bmc", externalId: "b5", amount: 4_000_000, currency: "GBP", fee: 1, at: end + 1 }),
+      // A refund of another service with the ID of a Ko-fi tip of the report.
+      ledger({ service: "bmc", externalId: "k1", kind: "refund", amount: 3_000_000, currency: "USD", at: T0 + 60_000 }),
+      // Another page: its tip in the same time, and its refund with the ID of a tip of this page.
+      ledger({ streamerId: rivalPage, service: "bmc", externalId: "r1", amount: 50_000_000, currency: "USD", at: T0 }),
+      ledger({
+        streamerId: rivalPage,
+        service: "bmc",
+        externalId: "b1",
+        kind: "refund",
+        amount: 10_000_000,
+        currency: "USD",
+        at: T0 + 60_000,
+      }),
+    ]);
+  }
+
+  it("has the totals of the ledger for each currency, with a refund that came after the stream", async (): Promise<void> => {
+    await seedLedger();
+    const detail = await body<ReportDetail>(await call("GET", `stream-reports/${ids.ended}`, { user: "owner" }));
+    expect(detail.directTips).toEqual(expected);
+    // The tips do not change the support of the platforms.
+    expect(detail.report.summary).toEqual(summary(T0, end));
+  });
+
+  it("gives the same numbers in the CSV and in the view, and no name or message anywhere", async (): Promise<void> => {
+    await seedLedger();
+    const response = await call("GET", `stream-reports/${ids.ended}`, { user: "owner" });
+    const json: string = await response.text();
+    const detail = JSON.parse(json) as ReportDetail;
+    const csv: string = await (await call("GET", `stream-reports/${ids.ended}/csv`, { user: "owner" })).text();
+    const rows = csvRecords(csv).filter((row) => row.section === "direct_tips");
+    const value = (currency: string, metric: string): string =>
+      rows.find((row) => row.unit === currency && row.metric === metric)?.value ?? "missing";
+    const html: string = renderToStaticMarkup(createElement(ReportBody, { detail }));
+    const money = (currency: string, amount: number): string =>
+      new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 1_000_000);
+    expect(rows).toHaveLength(6 * (detail.directTips?.length ?? 0));
+    for (const totals of detail.directTips ?? []) {
+      const { currency } = totals;
+      expect(Number(value(currency, "tip_count"))).toBe(totals.tips);
+      expect(micros(value(currency, "tips"))).toBe(totals.gross);
+      expect(micros(value(currency, "fees"))).toBe(totals.fees);
+      expect(Number(value(currency, "refund_count"))).toBe(totals.refunds);
+      expect(micros(value(currency, "refunds"))).toBe(totals.refunded);
+      expect(micros(value(currency, "net"))).toBe(totals.net);
+      // The view shows the same amounts.
+      for (const amount of [totals.gross, -totals.fees, totals.net]) expect(html).toContain(money(currency, amount));
+    }
+    expect(value("USD", "fees")).toBe("0.75");
+    expect(value("USD", "net")).toBe("12.25");
+    for (const text of [json, csv, html]) {
+      expect(text).not.toContain(SUPPORTER);
+      expect(text).not.toContain(MESSAGE);
+    }
+  });
+
+  it("counts the tips of a live report up to now", async (): Promise<void> => {
+    await env.DB.batch([
+      ledger({ service: "kofi", externalId: "live-1", amount: 2_000_000, currency: "CAD", at: T0 + day + 60_000 }),
+      ledger({ service: "kofi", externalId: "live-0", amount: 9_000_000, currency: "CAD", at: T0 + day - 1 }),
+    ]);
+    const detail = await body<ReportDetail>(await call("GET", `stream-reports/${ids.live}`, { user: "owner" }));
+    expect(detail.directTips).toEqual([
+      { currency: "CAD", tips: 1, gross: 2_000_000, fees: 0, feesReported: 0, refunds: 0, refunded: 0, net: 2_000_000 },
+    ]);
+  });
+
+  it("has no part without a tip service and a tip, and an empty part with a tip service", async (): Promise<void> => {
+    const read = async (): Promise<ReportDetail> =>
+      await body<ReportDetail>(await call("GET", `stream-reports/${ids.ended}`, { user: "owner" }));
+    expect((await read()).directTips).toBeNull();
+    await env.DB.prepare(
+      "INSERT INTO tip_connections (streamer_id,service,key_hash,created_at,updated_at) VALUES (?1,'kofi',?2,1,1)",
+    )
+      .bind(page, "0".repeat(64))
+      .run();
+    expect((await read()).directTips).toEqual([]);
+    const csv: string = await (await call("GET", `stream-reports/${ids.ended}/csv`, { user: "owner" })).text();
+    expect(csv).not.toContain("direct_tips");
+  });
+
+  it("reads the tips of the report with the index of the ledger, without a scan of a table", async (): Promise<void> => {
+    const plan = await env.DB.prepare(`EXPLAIN QUERY PLAN ${DIRECT_TIPS_SQL}`)
+      .bind(ids.ended, page, T0)
+      .all<{ detail: string }>();
+    const details: string[] = plan.results.map((row) => row.detail);
+    expect(details.some((detail: string): boolean => /^SEARCH l USING INDEX tip_ledger_tips_idx/u.test(detail))).toBe(
+      true,
+    );
+    // A refund is a lookup of its tip by the key of the ledger.
+    expect(
+      details.some((detail: string): boolean => /^SEARCH r USING INDEX sqlite_autoindex_tip_ledger_1/u.test(detail)),
+    ).toBe(true);
+    expect(
+      details.filter((detail: string): boolean => /^SCAN (s|l|r|stream_sessions|tip_ledger)\b/u.test(detail)),
+    ).toEqual([]);
   });
 });
 

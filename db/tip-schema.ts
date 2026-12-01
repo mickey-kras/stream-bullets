@@ -70,6 +70,8 @@ export const tipLedger = sqliteTable(
     index("tip_ledger_undelivered_idx")
       .on(table.createdAt)
       .where(sql`${table.deliveredAt} IS NULL AND ${table.kind} = 'tip'`),
+    // A stream report reads the tips of its time (docs/stream-reports.md#direct-tips).
+    index("tip_ledger_tips_idx").on(table.streamerId, table.occurredAt).where(sql`${table.kind} = 'tip'`),
     // The cleanup reads the old messages.
     index("tip_ledger_message_idx").on(table.createdAt).where(sql`${table.message} IS NOT NULL`),
     enumCheck("tip_ledger_service_check", table.service, TIP_SERVICES),
