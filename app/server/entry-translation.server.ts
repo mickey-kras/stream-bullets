@@ -242,6 +242,7 @@ export async function translateEntry(
   locale: Locale,
   now: number,
   shown?: EntryText,
+  payer: string | null = viewerId,
 ): Promise<EntryText | null> {
   if (!env.AI) throw new HttpError(503, "Translation is not available.");
   await loadLanguageDetector();
@@ -277,7 +278,7 @@ export async function translateEntry(
     await store(null);
     return null;
   }
-  await reserveStart(env, viewerId, entryId, locale, hash, now);
+  await reserveStart(env, viewerId, entryId, locale, hash, now, payer);
 
   // If the model fails, the reservation stays in the daily count and opens again after one minute.
   const translation: EntryText | null = await translateParts(env.AI, locale, source);

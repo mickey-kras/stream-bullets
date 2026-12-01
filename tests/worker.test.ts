@@ -120,6 +120,7 @@ beforeAll(async (): Promise<void> => {
     },
     APP_ORIGIN: origin,
     BETTER_AUTH_SECRET: secret,
+    ASSISTANTS: "on",
   };
   await database.bucket.put("logo/owner", png);
 });
@@ -237,6 +238,18 @@ describe("Worker request checks", (): void => {
       ["write", "auth", "private-read", "private-read", "connect"].map(
         (scope: string): string => `${scope}:${address}`,
       ),
+    );
+  });
+
+  it("counts an Upgrade header outside a live socket against the request's own quota", async (): Promise<void> => {
+    const upgrade = { Upgrade: "websocket" };
+    await fetchPath("/api/topics", { method: "POST", headers: upgrade });
+    await fetchPath("/api/live/zed_page", { method: "POST", headers: upgrade });
+    await fetchPath("/api/account/export", { headers: upgrade });
+    await fetchPath("/api/streamers", { headers: upgrade });
+    const address: string = await sha256("local");
+    expect(limiter.keys).toEqual(
+      ["write", "write", "private-read"].map((scope: string): string => `${scope}:${address}`),
     );
   });
 
@@ -388,9 +401,20 @@ describe("Worker assistant routes", (): void => {
     expect(router.calls).toHaveLength(0);
   });
 
+  it("serves no assistant endpoint unless the deployment turned assistants on", async (): Promise<void> => {
+    const off: AppEnv = { ...env, ASSISTANTS: undefined };
+    const paths: string[] = ["/mcp", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"];
+    for (const path of paths) {
+      const response = await worker.fetch(new Request(`${origin}${path}`, { method: path === "/mcp" ? "POST" : "GET" }), off);
+      expect(response.status, path).toBe(404);
+    }
+    expect(router.calls).toHaveLength(0);
+  });
+
   it("admits the assistant endpoints of the test deployment without its access cookie", async (): Promise<void> => {
     const testOrigin = "https://test.streambullets.com";
     const identity = "e475eb5b-db31-43bd-8692-5926711e8faa";
+    // The test deployment serves assistants without the ASSISTANTS variable.
     const testEnv: AppEnv = {
       ...env,
       APP_ENV: "test",
@@ -398,6 +422,7 @@ describe("Worker assistant routes", (): void => {
       ADMIN_EMAILS: "admin@example.test",
       TEST_ACCESS_SECRET: "test-access-secret-with-at-least-32-bytes",
       TEST_DATABASE_ID: identity,
+      ASSISTANTS: undefined,
     };
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS test_environment_identity(id TEXT PRIMARY KEY)").run();
     await env.DB.prepare("INSERT OR IGNORE INTO test_environment_identity VALUES(?)").bind(identity).run();
