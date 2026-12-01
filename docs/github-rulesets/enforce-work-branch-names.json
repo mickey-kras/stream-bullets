@@ -8,6 +8,7 @@
         "refs/heads/main",
         "refs/heads/dependabot/*",
         "refs/heads/feat/*",
+        "refs/heads/feature/*",
         "refs/heads/fix/*",
         "refs/heads/refactor/*",
         "refs/heads/docs/*",
