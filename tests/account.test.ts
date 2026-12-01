@@ -459,6 +459,8 @@ describe("account export", (): void => {
       supportLinks: [],
       overlay: null,
       streamReports: [],
+      tipConnections: [],
+      tips: [],
       chatBot: null,
     });
     expect(data.assistantGrants).toEqual([]);
@@ -514,6 +516,75 @@ describe("account export", (): void => {
     });
   });
 
+  it("lists the tip services and the tip ledger of the page, never a key, a secret, or a supporter", async (): Promise<void> => {
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO tip_connections (streamer_id,service,key_hash,secret_sealed,secret_key_id,created_at,updated_at)
+          VALUES (?,'kofi',?,'sealed-kofi-value','k1',?,?), (?,'bmc',?,NULL,NULL,?,?)`,
+      ).bind(ids.leaverPage, "a".repeat(64), now - day, now, ids.leaverPage, "b".repeat(64), now, now),
+      env.DB.prepare(
+        `INSERT INTO tip_ledger (streamer_id,service,external_id,kind,amount,currency,fee,supporter_name,message,
+            occurred_at,created_at,delivered_at)
+          VALUES (?,'bmc','9001','tip',4990000,'EUR',250000,'Tip Supporter','Private tip note',?,?,?),
+                 (?,'bmc','9001','refund',4990000,'EUR',NULL,NULL,NULL,?,?,NULL),
+                 (?,'kofi','other-page-tip','tip',1000000,'USD',NULL,'Other Supporter','Other note',?,?,?)`,
+      ).bind(
+        ids.leaverPage,
+        now - 2000,
+        now - 1000,
+        now - 1000,
+        ids.leaverPage,
+        now - 500,
+        now - 400,
+        ids.hostPage,
+        now,
+        now,
+        now,
+      ),
+    ]);
+    const data = await exportAccount(env, "leaver");
+    expect(data.streamerPage?.tipConnections).toEqual([
+      {
+        service: "bmc",
+        secretSaved: false,
+        connectedAt: new Date(now).toISOString(),
+        updatedAt: new Date(now).toISOString(),
+      },
+      {
+        service: "kofi",
+        secretSaved: true,
+        connectedAt: new Date(now - day).toISOString(),
+        updatedAt: new Date(now).toISOString(),
+      },
+    ]);
+    expect(data.streamerPage?.tips).toEqual([
+      {
+        service: "bmc",
+        kind: "tip",
+        externalId: "9001",
+        amountMicros: 4990000,
+        currency: "EUR",
+        feeMicros: 250000,
+        occurredAt: new Date(now - 2000).toISOString(),
+        receivedAt: new Date(now - 1000).toISOString(),
+      },
+      {
+        service: "bmc",
+        kind: "refund",
+        externalId: "9001",
+        amountMicros: 4990000,
+        currency: "EUR",
+        feeMicros: null,
+        occurredAt: new Date(now - 500).toISOString(),
+        receivedAt: new Date(now - 400).toISOString(),
+      },
+    ]);
+    expect(data.notes).toContain("name and message of each supporter are not included");
+    const text = JSON.stringify(data);
+    for (const value of ["a".repeat(64), "sealed-kofi-value", "Tip Supporter", "Private tip note", "other-page-tip"])
+      expect(text).not.toContain(value);
+  });
+
   it("includes the chatbot settings of the page and the assistant grants, without their tokens", async (): Promise<void> => {
     const claude = "https://claude.ai/oauth/mcp-oauth-client-metadata";
     const settings = { commands: { hi: { name: "hi", reply: "Hello" } } };
@@ -533,7 +604,12 @@ describe("account export", (): void => {
     const data = await exportAccount(env, "leaver");
     expect(data.streamerPage?.chatBot).toEqual({ settings, updatedAt: new Date(now).toISOString() });
     expect(data.assistantGrants).toEqual([
-      { assistant: "Claude", clientId: claude, scopes: ["read", "offline_access"], connectedAt: new Date(now).toISOString() },
+      {
+        assistant: "Claude",
+        clientId: claude,
+        scopes: ["read", "offline_access"],
+        connectedAt: new Date(now).toISOString(),
+      },
     ]);
     expect(JSON.stringify(data)).not.toContain("assistant-refresh-secret");
   });
@@ -581,6 +657,36 @@ describe("account export", (): void => {
     expect(queries.filter((sql: string) => sql.includes("FROM entry_comments x"))).toHaveLength(3);
   });
 
+  it("reads a large tip ledger in bounded pages and still lists it by time", async (): Promise<void> => {
+    const count = EXPORT_PAGE_SIZE * 2 + 3;
+    // Later rows have earlier times, so the rowid order and the time order differ.
+    await env.DB.prepare(
+      `INSERT INTO tip_ledger (streamer_id,service,external_id,kind,amount,currency,occurred_at,created_at)
+        SELECT ?, 'kofi', 'bulk-'||value, 'tip', 1000000, 'USD', ? - value, ? FROM json_each(?)`,
+    )
+      .bind(
+        ids.leaverPage,
+        now,
+        now,
+        JSON.stringify(Array.from({ length: count }, (_value: unknown, index: number) => index)),
+      )
+      .run();
+    const queries: string[] = [];
+    const recording = {
+      batch: (statements: D1PreparedStatement[]) => env.DB.batch(statements),
+      prepare: (sql: string): D1PreparedStatement => {
+        queries.push(sql);
+        return env.DB.prepare(sql);
+      },
+    } as unknown as D1Database;
+    const tips = (await exportAccount({ ...env, DB: recording }, "leaver")).streamerPage?.tips ?? [];
+    expect(tips).toHaveLength(count);
+    expect(new Set(tips.map((tip) => tip.externalId)).size).toBe(count);
+    expect(tips[0].externalId).toBe(`bulk-${count - 1}`);
+    expect(tips.at(-1)?.externalId).toBe("bulk-0");
+    expect(queries.filter((sql: string) => sql.includes("FROM tip_ledger WHERE"))).toHaveLength(3);
+  });
+
   it("exports the notification settings and the inbox, without the text of other people's comments", async (): Promise<void> => {
     expect((await exportAccount(env, "leaver")).notifications).toEqual({
       preferences: { replies: true, mentions: true },
@@ -598,7 +704,13 @@ describe("account export", (): void => {
       preferences: { replies: false, mentions: true },
       items: [
         { id: "n-read", kind: "reply", commentId: "c-reply", createdAt: new Date(now).toISOString(), read: true },
-        { id: "n-new", kind: "mention", commentId: "c-reply-2", createdAt: new Date(now + 1).toISOString(), read: false },
+        {
+          id: "n-new",
+          kind: "mention",
+          commentId: "c-reply-2",
+          createdAt: new Date(now + 1).toISOString(),
+          read: false,
+        },
       ],
     });
     expect(JSON.stringify(data.notifications)).not.toContain("Other replies");
@@ -975,7 +1087,7 @@ describe("account deletion", (): void => {
 
   it("keeps no copy of a removed topic's title in the moderation records", async (): Promise<void> => {
     const admins: AppEnv = { ...env, ADMIN_EMAILS: "admin@example.test" };
-    const gate = (): Promise<{ stepUp: string }> => Promise.resolve(({ stepUp: "fresh" }));
+    const gate = (): Promise<{ stepUp: string }> => Promise.resolve({ stepUp: "fresh" });
     await mutateEntry(admins, "admin", ids.hostPage, { action: "delete", id: ids.leaverTopic }, gate);
     await deleteAccount(env, "leaver");
     const rows = await env.DB.prepare(
