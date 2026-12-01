@@ -10,6 +10,7 @@ import { exportNotifications, type NotificationExport } from "./discussion-notif
 import { notifyRoom } from "./live.server";
 import { commentExport, commentsSql, type CommentExport, type CommentRow } from "./account-comments.server";
 import { exportStreamReports, type StreamReportExport } from "./stream-reports.server";
+import { exportTips, type TipConnectionExport, type TipExport } from "./tip-ledger.server";
 import { listAssistantGrants, type AssistantGrant } from "./assistants.server";
 
 // Bound export memory to one page per query.
@@ -21,7 +22,8 @@ const NOTES =
   "Uploaded images are listed by address; download them from those addresses while your account exists. " +
   "Other people's comments and votes are not included; a notification names the comment by its ID only. " +
   "The AI page counter stores only a keyed daily hash of an IP address, which cannot be linked to your account, so it is not included. " +
-  "Stream reports hold counts only; the keyed hashes of viewers that count people are not included, as they cannot be linked to an account.";
+  "Stream reports hold counts only; the keyed hashes of viewers that count people are not included, as they cannot be linked to an account. " +
+  "Tips list the amount, currency, fee, and times; the name and message of each supporter are not included, as they are another person's data.";
 
 interface UserRow {
   id: string;
@@ -337,6 +339,10 @@ export interface AccountExport {
     } | null;
     // The stream reports of the page: counts only, with no names, platform user IDs, or person keys.
     streamReports: StreamReportExport[];
+    // The tip services of the page: never the URL key, its hash, or the secret.
+    tipConnections: TipConnectionExport[];
+    // The tip ledger of the page: amounts in micros, with no supporter names or messages.
+    tips: TipExport[];
     // The chatbot commands and timers of the page (docs/chat-bot.md), as stored.
     chatBot: { settings: unknown; updatedAt: string } | null;
   } | null;
@@ -608,7 +614,7 @@ function pageExport(
   overlay: OverlayRow | undefined,
   history: History,
   origin: string,
-): Omit<NonNullable<AccountExport["streamerPage"]>, "streamReports" | "chatBot"> {
+): Omit<NonNullable<AccountExport["streamerPage"]>, "streamReports" | "tipConnections" | "tips" | "chatBot"> {
   return {
     handle: streamer.handle,
     name: streamer.name,
@@ -802,6 +808,7 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
       ? {
           ...pageExport(streamer, overlay, history, origin),
           streamReports: await exportStreamReports(env, streamer.id),
+          ...(await exportTips(env, streamer.id, EXPORT_PAGE_SIZE)),
           chatBot: await exportChatBot(env, streamer.id),
         }
       : null,
