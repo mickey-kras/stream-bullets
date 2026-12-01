@@ -62,14 +62,20 @@ export async function uploadImage(request: Request, env: AppEnv, userId: string,
   const publish = env.DB.prepare(
     "INSERT INTO image_versions (owner_id,kind,version) VALUES (?,?,?) ON CONFLICT(owner_id,kind) DO UPDATE SET version=excluded.version",
   ).bind(userId, kind, version);
-  if (kind === "avatar") {
-    await env.DB.batch([
-      env.DB.prepare("UPDATE user SET image = ?, updated_at = ? WHERE id = ?").bind(url, Date.now(), userId),
-      env.DB.prepare("UPDATE streamers SET avatar = ? WHERE owner_id = ?").bind(url, userId),
-      publish,
-    ]);
-  } else {
-    await env.DB.batch([env.DB.prepare(`UPDATE streamers SET ${kind}=? WHERE owner_id=?`).bind(url, userId), publish]);
+  const statements: D1PreparedStatement[] =
+    kind === "avatar"
+      ? [
+          env.DB.prepare("UPDATE user SET image = ?, updated_at = ? WHERE id = ?").bind(url, Date.now(), userId),
+          env.DB.prepare("UPDATE streamers SET avatar = ? WHERE owner_id = ?").bind(url, userId),
+          publish,
+        ]
+      : [env.DB.prepare(`UPDATE streamers SET ${kind}=? WHERE owner_id=?`).bind(url, userId), publish];
+  try {
+    await env.DB.batch(statements);
+  } catch (error: unknown) {
+    // Nothing refers to the new object: remove it, so a failed save leaves no file behind.
+    await env.IMAGES.delete(key).catch((): void => console.error("Unpublished image cleanup failed."));
+    throw error;
   }
   try {
     await env.IMAGES.delete(previous);

@@ -3,6 +3,10 @@
 Status: approved by the owner on 29 November 2026, with two revisions (below). Issue: #673.
 Step 1 (read tools) exists. The checks on the test deployment are open, so do not release step 1 yet.
 
+The test deployment serves `/mcp`, its OAuth metadata, and `/assistants/consent`.
+Another deployment serves them only with the variable `ASSISTANTS=on`.
+`wrangler.jsonc` sets it for local development, not for production. Set it at the release.
+
 This record answers one question: how can a streamer connect StreamBullets to Claude and to ChatGPT?
 It gives the facts from the vendor documents, the decision, and what the build of step 1 found.
 
@@ -137,6 +141,8 @@ The token and revocation endpoints take requests without an `Origin`, because th
    A token from before the grant does not work. Thus a new connection refuses the tokens of an old one.
 
 A second authorization of the same assistant by the same streamer skips the consent page while the grant exists.
+The hourly job deletes expired refresh tokens, access tokens and client assertions.
+The data export of the streamer has the grants in `assistantGrants`, without tokens.
 
 The CIMD plugin keeps its cache in the plugin instance. The application makes a new instance for each HTTP call,
 because a shared instance would share promises between calls, and Workers forbids that. Thus each call to the
