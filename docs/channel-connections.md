@@ -27,6 +27,7 @@ They never read or change the `account` table of Better Auth or the linked login
 
 A new connection and a disconnect need a sign-in from the last 10 minutes.
 A reconnect of a connected platform does not: its callback takes back only the same channel, so it needs the owner's login at the platform.
+
 With an older session, the page goes straight to the sign-in provider of the account. It shows no prompt first.
 Without a known provider, a toast shows the server message.
 The sign-in sends no age confirmation and no display name. The server reads them only when it creates an account.
