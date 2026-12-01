@@ -356,7 +356,14 @@ describe("the answers in live chat", (): void => {
     const held = new Promise<void>((resolve): void => {
       release = resolve;
     });
-    h.fake.duringRefresh = (): Promise<void> => held;
+    let refreshing = (): void => undefined;
+    const started = new Promise<void>((resolve): void => {
+      refreshing = resolve;
+    });
+    h.fake.duringRefresh = (): Promise<void> => {
+      refreshing();
+      return held;
+    };
     const sentAt: number[] = [];
     const inner: typeof fetch = globalThis.fetch;
     vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -379,6 +386,9 @@ describe("the answers in live chat", (): void => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
     try {
       expect((await send("!poll")).status).toBeLessThan(300);
+      // The first answer passes its checks before it asks for the refresh. Without this wait, a slow runner can let
+      // the second command take the post slot first, and the first answer is then dropped as too soon.
+      await started;
       // The second command arrives one second later: both wait for the refresh that the first one started.
       vi.advanceTimersByTime(POST_GAP_MS);
       expect((await send("!topic")).status).toBeLessThan(300);
@@ -408,7 +418,14 @@ describe("the answers in live chat", (): void => {
     const held = new Promise<void>((resolve): void => {
       release = resolve;
     });
-    h.fake.duringRefresh = (): Promise<void> => held;
+    let refreshing = (): void => undefined;
+    const started = new Promise<void>((resolve): void => {
+      refreshing = resolve;
+    });
+    h.fake.duringRefresh = (): Promise<void> => {
+      refreshing();
+      return held;
+    };
     h.fake.chatPostStatus = 429;
     const send = (text: string): Promise<Response> =>
       h.ingest
@@ -425,6 +442,9 @@ describe("the answers in live chat", (): void => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
     try {
       expect((await send("!poll")).status).toBeLessThan(300);
+      // The first answer passes its checks before it asks for the refresh. Without this wait, a slow runner can let
+      // the second command take the post slot first, and the first answer is then dropped as too soon.
+      await started;
       vi.advanceTimersByTime(POST_GAP_MS);
       expect((await send("!topic")).status).toBeLessThan(300);
       // Both answers wait for one refresh. The first post gets a 429, so the second one is not sent.
