@@ -548,6 +548,22 @@ describe("ChannelIngest deliveries", (): void => {
     expect(state().storage.alarm).toBeNull();
   });
 
+  it("runs each host of the alarm when one fails, and comes back for it within a minute", async (): Promise<void> => {
+    const start = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(start);
+    const hosts = room() as unknown as Record<"alerts" | "chatBot" | "sessions", { alarm: () => Promise<unknown> }>;
+    vi.spyOn(hosts.alerts, "alarm").mockRejectedValue(new Error("D1 unavailable"));
+    const chatBot = vi.spyOn(hosts.chatBot, "alarm");
+    const sessions = vi.spyOn(hosts.sessions, "alarm");
+    const logged = vi.spyOn(console, "error").mockImplementation((): void => undefined);
+    await state().storage.deleteAlarm();
+    await room().alarm();
+    expect(chatBot).toHaveBeenCalledTimes(1);
+    expect(sessions).toHaveBeenCalledTimes(1);
+    expect(logged).toHaveBeenCalledWith("channel_alarm_step_failed", { step: "alerts", cause: "Error" });
+    expect(state().storage.alarm).toBeLessThanOrEqual(start + 60_000);
+  });
+
   it("keeps deleted ids and delivery ids for the whole freshness window at the admission cap", async (): Promise<void> => {
     await addConnection("twitch");
     const start = Date.now();

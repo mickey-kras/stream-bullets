@@ -42,8 +42,18 @@ async function missing(env: AppEnv, kind: Kind, locale: Locale, limit: number): 
   return results.map((row: { id: string }): string => row.id);
 }
 
-function translate(env: AppEnv, kind: Kind, id: string, locale: Locale, now: number): Promise<unknown> {
-  return kind === "comment" ? translateComment(env, id, null, locale, now) : translateEntry(env, id, null, locale, now);
+/** `payer` is the account whose daily limit counts the start, or null for the cron trigger. */
+function translate(
+  env: AppEnv,
+  kind: Kind,
+  id: string,
+  locale: Locale,
+  now: number,
+  payer: string | null = null,
+): Promise<unknown> {
+  return kind === "comment"
+    ? translateComment(env, id, null, locale, now, undefined, payer)
+    : translateEntry(env, id, null, locale, now, undefined, payer);
 }
 
 /** The items that a run sent to the model (one start each at most), and the starts that failed. */
@@ -115,13 +125,17 @@ export async function translatePending(env: AppEnv, now: number, limit: number =
   return starts;
 }
 
-/** Translates one comment or entry to POST_LOCALE. A failure leaves it for the next run of the cron trigger. */
-export async function translateItem(env: AppEnv, kind: Kind, id: string, now: number): Promise<void> {
+/**
+ * Translates one comment or entry that `author` posted or edited to POST_LOCALE. The start counts against the
+ * author's daily limit, so repeated edits cannot spend the model starts of the whole site. A failure, also at that
+ * limit, leaves a new item for the next run of the cron trigger.
+ */
+export async function translateItem(env: AppEnv, kind: Kind, id: string, now: number, author: string): Promise<void> {
   if (!env.AI) return;
-  await Promise.allSettled([translate(env, kind, id, POST_LOCALE, now)]);
+  await Promise.allSettled([translate(env, kind, id, POST_LOCALE, now, author)]);
 }
 
-/** Starts the translation of the content that a person posted or edited to POST_LOCALE, after the response. */
-export function translateAfterPost(env: AppEnv, kind: Kind, id: string): void {
-  if (env.AI) waitUntil(translateItem(env, kind, id, Date.now()));
+/** Starts the translation of the content that `author` posted or edited to POST_LOCALE, after the response. */
+export function translateAfterPost(env: AppEnv, kind: Kind, id: string, author: string): void {
+  if (env.AI) waitUntil(translateItem(env, kind, id, Date.now(), author));
 }

@@ -427,9 +427,9 @@ body:has(.landing-page)::after {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .landing-page .landing-header nav > button,
-  .landing-actions button,
-  .landing-actions .button-link {
+  html:not([data-motion="full"]) .landing-page .landing-header nav > button,
+  html:not([data-motion="full"]) .landing-actions button,
+  html:not([data-motion="full"]) .landing-actions .button-link {
     transition: none;
   }
 }

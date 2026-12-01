@@ -660,7 +660,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tl-chat-row {
+  html:not([data-motion="full"]) .tl-chat-row {
     animation: none;
   }
 }
