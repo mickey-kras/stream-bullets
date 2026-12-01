@@ -187,7 +187,8 @@ export async function translateText(ai: Ai, locale: Locale, source: string): Pro
 
 /**
  * Reserves one start of the model for a text and locale, after the limits. The subject is a comment or an entry.
- * A null `viewerId` is the server.
+ * A null `viewerId` is the server. `payer` is the account whose daily limit counts the start: the reader, or the
+ * author whose post or edit the server translates. A null `payer` (the cron trigger) counts only for the site.
  * Throws 429 at the limit of the account, 503 at the daily limit, and 409 when a different request has the
  * reservation.
  */
@@ -198,8 +199,9 @@ export async function reserveStart(
   locale: Locale,
   hash: string,
   now: number,
+  payer: string | null = viewerId,
 ): Promise<void> {
-  // The server has no account limit when it translates new content. The daily limit applies to all starts.
+  // The cron trigger has no account limit. The daily limit applies to all starts.
   if (viewerId !== null && !(await env.REQUEST_LIMITER.limit({ key: `${TRANSLATION_LIMIT_KEY}:${viewerId}` })).success)
     throw new HttpError(429, "Too many requests. Please try again in a minute.");
   const recent = await env.DB.prepare(
@@ -210,7 +212,7 @@ export async function reserveStart(
   if ((recent?.count ?? 0) >= TRANSLATION_DAILY_LIMIT) throw new HttpError(503, "Translation is not available.");
   // The account pays for the start before the reservation, in one statement with the check of its limit, so
   // requests at the same time cannot go above it. A refused reservation gives the start back.
-  const accountKey: string | null = viewerId === null ? null : `${TRANSLATION_LIMIT_KEY}-day:${viewerId}`;
+  const accountKey: string | null = payer === null ? null : `${TRANSLATION_LIMIT_KEY}-day:${payer}`;
   if (accountKey !== null && (await countStart(env, accountKey, now, ACCOUNT_DAILY_STARTS).run()).meta.changes === 0)
     throw new HttpError(429, "You reached today's translation limit. Try again tomorrow.");
   // Reserve this text and locale. A second request for them does not start the model again.
@@ -293,6 +295,7 @@ export async function translateComment(
   locale: Locale,
   now: number,
   shownText?: string,
+  payer: string | null = viewerId,
 ): Promise<CommentTranslation | null> {
   if (!env.AI) throw new HttpError(503, "Translation is not available.");
   await loadLanguageDetector();
@@ -324,7 +327,7 @@ export async function translateComment(
     return null;
   }
 
-  await reserveStart(env, viewerId, commentId, locale, hash, now);
+  await reserveStart(env, viewerId, commentId, locale, hash, now, payer);
 
   // If the model fails, the reservation stays in the daily count and opens again after CLAIM_MS.
   const answer: string | null = await askModel(env.AI, locale, comment.text, rows);
