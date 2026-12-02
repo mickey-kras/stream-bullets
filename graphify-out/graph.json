@@ -56601,7 +56601,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_abandonconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L426",
+      "source_location": "L547",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -56613,7 +56613,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_abandonconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L429",
+      "source_location": "L550",
       "target": "app_server_channel_providers_server_revoketoken",
       "weight": 1.0
     },
@@ -56625,8 +56625,8 @@
       "relation": "calls",
       "source": "app_server_channels_server_completeconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L248",
-      "target": "app_server_channels_server_consumestate",
+      "source_location": "L323",
+      "target": "app_server_channels_server_stateidentifier",
       "weight": 1.0
     },
     {
@@ -56637,8 +56637,8 @@
       "relation": "calls",
       "source": "app_server_channels_server_completeconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L250",
-      "target": "app_server_channel_tokens_server_channelsoff",
+      "source_location": "L324",
+      "target": "app_server_channels_server_claimstate",
       "weight": 1.0
     },
     {
@@ -56649,8 +56649,8 @@
       "relation": "calls",
       "source": "app_server_channels_server_completeconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L255",
-      "target": "app_server_data_server_getownstreamer",
+      "source_location": "L325",
+      "target": "app_server_channels_server_replayedresult",
       "weight": 1.0
     },
     {
@@ -56661,8 +56661,8 @@
       "relation": "calls",
       "source": "app_server_channels_server_completeconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L257",
-      "target": "app_server_access_server_assertstreamerwritable",
+      "source_location": "L329",
+      "target": "app_server_channels_server_finishconnect",
       "weight": 1.0
     },
     {
@@ -56673,56 +56673,8 @@
       "relation": "calls",
       "source": "app_server_channels_server_completeconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L261",
-      "target": "app_server_channel_providers_server_exchangecode",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_completeconnect",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L263",
-      "target": "app_server_channels_server_redirecturi",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_completeconnect",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L266",
-      "target": "app_server_channel_providers_server_channelidentity",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_completeconnect",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L268",
-      "target": "app_server_http_server_logerror",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_completeconnect",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L271",
-      "target": "app_server_channels_server_connectauthorizedchannel",
+      "source_location": "L332",
+      "target": "app_server_channels_server_recordresult",
       "weight": 1.0
     },
     {
@@ -56733,7 +56685,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L284",
+      "source_location": "L409",
       "target": "app_server_channels_server_refusetokens",
       "weight": 1.0
     },
@@ -56745,7 +56697,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L289",
+      "source_location": "L414",
       "target": "app_server_channels_server_supportgranted",
       "weight": 1.0
     },
@@ -56757,7 +56709,19 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L330",
+      "source_location": "L422",
+      "target": "app_server_channels_server_refusedconnect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_connectauthorizedchannel",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L451",
       "target": "app_server_audit_server_auditstatement",
       "weight": 1.0
     },
@@ -56769,7 +56733,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L343",
+      "source_location": "L464",
       "target": "app_server_channel_tokens_server_tokenstatement",
       "weight": 1.0
     },
@@ -56781,7 +56745,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L349",
+      "source_location": "L470",
       "target": "app_server_channels_server_connectionwritefailure",
       "weight": 1.0
     },
@@ -56793,7 +56757,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L356",
+      "source_location": "L477",
       "target": "app_server_channels_server_forgetroutes",
       "weight": 1.0
     },
@@ -56805,7 +56769,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L358",
+      "source_location": "L479",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -56817,7 +56781,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L367",
+      "source_location": "L488",
       "target": "app_server_channels_server_readssupport",
       "weight": 1.0
     },
@@ -56829,7 +56793,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L371",
+      "source_location": "L492",
       "target": "app_server_chat_bot_server_readchatbotsettings",
       "weight": 1.0
     },
@@ -56841,7 +56805,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L372",
+      "source_location": "L493",
       "target": "app_server_channels_server_writedenied",
       "weight": 1.0
     },
@@ -56853,7 +56817,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectauthorizedchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L374",
+      "source_location": "L495",
       "target": "app_server_channels_server_abandonconnect",
       "weight": 1.0
     },
@@ -56865,20 +56829,8 @@
       "relation": "calls",
       "source": "app_server_channels_server_connectionwritefailure",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L392",
+      "source_location": "L513",
       "target": "app_server_http_server_logerror",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_consumestate",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L223",
-      "target": "app_server_channels_server_stateidentifier",
       "weight": 1.0
     },
     {
@@ -56889,7 +56841,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_disconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L482",
+      "source_location": "L603",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -56901,7 +56853,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_disconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L485",
+      "source_location": "L606",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -56913,7 +56865,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_disconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L491",
+      "source_location": "L612",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -56925,7 +56877,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_disconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L496",
+      "source_location": "L617",
       "target": "app_server_audit_server_auditstatement",
       "weight": 1.0
     },
@@ -56937,7 +56889,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_disconnectallchannels",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L545",
+      "source_location": "L666",
       "target": "app_server_channels_server_within",
       "weight": 1.0
     },
@@ -56949,7 +56901,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_disconnectallchannels",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L545",
+      "source_location": "L666",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -56960,42 +56912,6 @@
       "context": "call",
       "relation": "calls",
       "source": "app_server_channels_server_disconnectallchannels",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L547",
-      "target": "app_server_http_server_logerror",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_expiredyoutuberows",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L658",
-      "target": "app_server_channels_server_within",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_expiredyoutuberows",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L659",
-      "target": "app_server_ingest_call_server_callingest",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_expiredyoutuberows",
       "source_file": "app/server/channels.server.ts",
       "source_location": "L668",
       "target": "app_server_http_server_logerror",
@@ -57007,9 +56923,45 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "app_server_channels_server_expiredyoutuberows",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L779",
+      "target": "app_server_channels_server_within",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_expiredyoutuberows",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L780",
+      "target": "app_server_ingest_call_server_callingest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_expiredyoutuberows",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L789",
+      "target": "app_server_http_server_logerror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "app_server_channels_server_expireyoutubeconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L584",
+      "source_location": "L705",
       "target": "app_server_channel_tokens_server_channelsoff",
       "weight": 1.0
     },
@@ -57021,7 +56973,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_expireyoutubeconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L595",
+      "source_location": "L716",
       "target": "app_server_channels_server_expiredyoutuberows",
       "weight": 1.0
     },
@@ -57033,7 +56985,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_expireyoutubeconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L600",
+      "source_location": "L721",
       "target": "app_server_channels_server_within",
       "weight": 1.0
     },
@@ -57045,7 +56997,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_expireyoutubeconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L601",
+      "source_location": "L722",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -57057,7 +57009,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_expireyoutubeconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L606",
+      "source_location": "L727",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -57069,8 +57021,104 @@
       "relation": "calls",
       "source": "app_server_channels_server_expireyoutubeconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L611",
+      "source_location": "L732",
       "target": "app_server_audit_server_auditstatement",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_finishconnect",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L344",
+      "target": "app_server_channel_tokens_server_channelsoff",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_finishconnect",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L349",
+      "target": "app_server_data_server_getownstreamer",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_finishconnect",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L351",
+      "target": "app_server_access_server_assertstreamerwritable",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_finishconnect",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L355",
+      "target": "app_server_channel_providers_server_exchangecode",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_finishconnect",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L357",
+      "target": "app_server_channels_server_redirecturi",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_finishconnect",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L360",
+      "target": "app_server_channel_providers_server_channelidentity",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_finishconnect",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L362",
+      "target": "app_server_http_server_logerror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_finishconnect",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L365",
+      "target": "app_server_channels_server_connectauthorizedchannel",
       "weight": 1.0
     },
     {
@@ -57081,7 +57129,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_listconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L126",
+      "source_location": "L132",
       "target": "app_server_channel_tokens_server_tokenkeysconfigured",
       "weight": 1.0
     },
@@ -57093,20 +57141,8 @@
       "relation": "calls",
       "source": "app_server_channels_server_listconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L127",
+      "source_location": "L133",
       "target": "app_server_chat_bot_server_readchatbotsettings",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channels_server_listconnections",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L129",
-      "target": "app_server_channel_ingest_limits_youtubepostpaused",
       "weight": 1.0
     },
     {
@@ -57118,6 +57154,18 @@
       "source": "app_server_channels_server_listconnections",
       "source_file": "app/server/channels.server.ts",
       "source_location": "L135",
+      "target": "app_server_channel_ingest_limits_youtubepostpaused",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_listconnections",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L141",
       "target": "app_server_channel_providers_server_configuredplatform",
       "weight": 1.0
     },
@@ -57129,7 +57177,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_listconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L148",
+      "source_location": "L154",
       "target": "app_server_chat_bot_server_postingstate",
       "weight": 1.0
     },
@@ -57141,7 +57189,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_listconnections",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L149",
+      "source_location": "L155",
       "target": "app_server_chat_bot_server_moderationstate",
       "weight": 1.0
     },
@@ -57153,8 +57201,20 @@
       "relation": "calls",
       "source": "app_server_channels_server_randomtoken",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L90",
+      "source_location": "L96",
       "target": "app_server_webauthn_server_tobase64url",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channels_server_recordresult",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L277",
+      "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
     {
@@ -57165,7 +57225,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_redirecturi",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L102",
+      "source_location": "L108",
       "target": "app_server_http_server_getorigin",
       "weight": 1.0
     },
@@ -57177,7 +57237,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_refusetokens",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L412",
+      "source_location": "L533",
       "target": "app_server_channel_providers_server_revoketoken",
       "weight": 1.0
     },
@@ -57189,7 +57249,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_repairchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L719",
+      "source_location": "L840",
       "target": "app_server_channels_server_within",
       "weight": 1.0
     },
@@ -57201,7 +57261,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_repairchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L719",
+      "source_location": "L840",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -57213,7 +57273,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_repairchannel",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L726",
+      "source_location": "L847",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -57225,7 +57285,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_repairchannelsubscriptions",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L733",
+      "source_location": "L854",
       "target": "app_server_channel_tokens_server_channelsoff",
       "weight": 1.0
     },
@@ -57237,7 +57297,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_repairchannelsubscriptions",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L745",
+      "source_location": "L866",
       "target": "app_server_channels_server_repairchannel",
       "weight": 1.0
     },
@@ -57249,7 +57309,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_routefor",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L782",
+      "source_location": "L903",
       "target": "app_server_channels_server_connectionforchannel",
       "weight": 1.0
     },
@@ -57261,7 +57321,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L178",
+      "source_location": "L187",
       "target": "app_server_channel_tokens_server_tokenkeysconfigured",
       "weight": 1.0
     },
@@ -57273,7 +57333,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L179",
+      "source_location": "L188",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -57285,7 +57345,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L180",
+      "source_location": "L189",
       "target": "app_server_channels_server_randomtoken",
       "weight": 1.0
     },
@@ -57297,7 +57357,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L182",
+      "source_location": "L191",
       "target": "app_server_channels_server_digest",
       "weight": 1.0
     },
@@ -57309,7 +57369,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L182",
+      "source_location": "L191",
       "target": "app_server_webauthn_server_tobase64url",
       "weight": 1.0
     },
@@ -57321,7 +57381,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L183",
+      "source_location": "L192",
       "target": "app_server_channel_providers_server_authorizationurl",
       "weight": 1.0
     },
@@ -57333,7 +57393,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L185",
+      "source_location": "L194",
       "target": "app_server_channels_server_redirecturi",
       "weight": 1.0
     },
@@ -57345,7 +57405,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L187",
+      "source_location": "L196",
       "target": "app_server_channels_server_writescopes",
       "weight": 1.0
     },
@@ -57357,7 +57417,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L187",
+      "source_location": "L196",
       "target": "app_server_chat_bot_server_readchatbotsettings",
       "weight": 1.0
     },
@@ -57369,7 +57429,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_startconnect",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L194",
+      "source_location": "L203",
       "target": "app_server_channels_server_stateidentifier",
       "weight": 1.0
     },
@@ -57381,7 +57441,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_stateidentifier",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L98",
+      "source_location": "L104",
       "target": "app_server_channels_server_digest",
       "weight": 1.0
     },
@@ -57393,7 +57453,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_stateidentifier",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L98",
+      "source_location": "L104",
       "target": "app_server_overlay_key_server_hex",
       "weight": 1.0
     },
@@ -57405,7 +57465,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_writedenied",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L85",
+      "source_location": "L91",
       "target": "app_lib_chat_bot_postgranted",
       "weight": 1.0
     },
@@ -57417,7 +57477,7 @@
       "relation": "calls",
       "source": "app_server_channels_server_writedenied",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L86",
+      "source_location": "L92",
       "target": "app_lib_chat_bot_moderationgranted",
       "weight": 1.0
     },
@@ -77637,7 +77697,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1023",
+      "source_location": "L1074",
       "target": "tests_channels_test_stubyoutubechannels",
       "weight": 1.0
     },
@@ -77649,7 +77709,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1159",
+      "source_location": "L1210",
       "target": "tests_channels_test_flag",
       "weight": 1.0
     },
@@ -77661,7 +77721,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1160",
+      "source_location": "L1211",
       "target": "tests_channels_test_types",
       "weight": 1.0
     },
@@ -77673,7 +77733,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1166",
+      "source_location": "L1217",
       "target": "tests_channels_test_views",
       "weight": 1.0
     },
@@ -77685,7 +77745,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1171",
+      "source_location": "L1222",
       "target": "tests_channels_test_reconnect",
       "weight": 1.0
     },
@@ -77697,7 +77757,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1175",
+      "source_location": "L1226",
       "target": "tests_channels_test_finish",
       "weight": 1.0
     },
@@ -77709,7 +77769,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1192",
+      "source_location": "L1243",
       "target": "tests_channels_test_status",
       "weight": 1.0
     },
@@ -77721,7 +77781,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1245",
+      "source_location": "L1296",
       "target": "tests_channels_test_ids",
       "weight": 1.0
     },
@@ -77733,7 +77793,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1364",
+      "source_location": "L1416",
       "target": "tests_channels_test_addchannels",
       "weight": 1.0
     },
@@ -77793,7 +77853,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L238",
+      "source_location": "L230",
       "target": "tests_channels_test_connectchannel",
       "weight": 1.0
     },
@@ -77805,19 +77865,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L305",
-      "target": "tests_channels_test_ingeststate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
-      "source_location": "L320",
+      "source_location": "L249",
       "target": "tests_channels_test_callback",
       "weight": 1.0
     },
@@ -77829,7 +77877,19 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L451",
+      "source_location": "L337",
+      "target": "tests_channels_test_ingeststate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L502",
       "target": "tests_channels_test_duringidentity",
       "weight": 1.0
     },
@@ -77841,7 +77901,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L851",
+      "source_location": "L902",
       "target": "tests_channels_test_setrow",
       "weight": 1.0
     },
@@ -77853,7 +77913,7 @@
       "relation": "calls",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L855",
+      "source_location": "L906",
       "target": "tests_channels_test_platforms",
       "weight": 1.0
     },
@@ -77901,7 +77961,7 @@
       "relation": "calls",
       "source": "tests_channels_test_finish",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1145",
+      "source_location": "L1196",
       "target": "tests_channels_test_callback",
       "weight": 1.0
     },
@@ -77913,7 +77973,7 @@
       "relation": "calls",
       "source": "tests_channels_test_views",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1154",
+      "source_location": "L1205",
       "target": "tests_channels_test_channels",
       "weight": 1.0
     },
@@ -94236,7 +94296,7 @@
       "relation": "references",
       "source": "app_server_channels_server_channelconnectionview",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L46",
+      "source_location": "L52",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -94248,7 +94308,7 @@
       "relation": "references",
       "source": "app_server_channels_server_channelconnectionview",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L49",
+      "source_location": "L55",
       "target": "app_lib_activity_channelstatus",
       "weight": 1.0
     },
@@ -94260,7 +94320,7 @@
       "relation": "references",
       "source": "app_server_channels_server_channelconnectionview",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L58",
+      "source_location": "L64",
       "target": "app_lib_activity_platform_capabilities",
       "weight": 1.0
     },
@@ -94272,7 +94332,7 @@
       "relation": "references",
       "source": "app_server_channels_server_channelconnectionview",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L65",
+      "source_location": "L71",
       "target": "app_lib_chat_bot_postingstate",
       "weight": 1.0
     },
@@ -136131,6 +136191,18 @@
       "source": "app_server_api_channels",
       "source_file": "app/server/api/channels.ts",
       "source_location": "L6",
+      "target": "app_server_channels_server_connectedchannel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_api_channels",
+      "source_file": "app/server/api/channels.ts",
+      "source_location": "L6",
       "target": "app_server_channels_server_disconnect",
       "weight": 1.0
     },
@@ -143006,8 +143078,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L17",
-      "target": "app_server_channel_tokens_server_channelsoff",
+      "source_location": "L11",
+      "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
     {
@@ -143018,8 +143090,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L17",
-      "target": "app_server_channel_tokens_server_tokenkeysconfigured",
+      "source_location": "L12",
+      "target": "app_server_audit_server_auditstatement",
       "weight": 1.0
     },
     {
@@ -143030,8 +143102,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L17",
-      "target": "app_server_channel_tokens_server_tokenstatement",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server_authorizationurl",
       "weight": 1.0
     },
     {
@@ -143042,8 +143114,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L18",
-      "target": "app_lib_chat_bot_chatbotsettings",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server_channelidentity",
       "weight": 1.0
     },
     {
@@ -143054,8 +143126,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L18",
-      "target": "app_lib_chat_bot_moderation_scopes",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server_configuredplatform",
       "weight": 1.0
     },
     {
@@ -143066,8 +143138,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L18",
-      "target": "app_lib_chat_bot_moderationgranted",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server_exchangecode",
       "weight": 1.0
     },
     {
@@ -143078,8 +143150,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L18",
-      "target": "app_lib_chat_bot_post_scopes",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server_providers",
       "weight": 1.0
     },
     {
@@ -143090,8 +143162,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L18",
-      "target": "app_lib_chat_bot_postgranted",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server_reauthrequired",
       "weight": 1.0
     },
     {
@@ -143102,8 +143174,20 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L18",
-      "target": "app_lib_chat_bot_postingstate",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server_revoketoken",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server_support_scopes",
       "weight": 1.0
     },
     {
@@ -143126,8 +143210,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L26",
-      "target": "app_server_chat_bot_server_moderationstate",
+      "source_location": "L23",
+      "target": "app_server_channel_tokens_server_channelsoff",
       "weight": 1.0
     },
     {
@@ -143138,8 +143222,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L26",
-      "target": "app_server_chat_bot_server_postingstate",
+      "source_location": "L23",
+      "target": "app_server_channel_tokens_server_tokenkeysconfigured",
       "weight": 1.0
     },
     {
@@ -143150,8 +143234,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L26",
-      "target": "app_server_chat_bot_server_readchatbotsettings",
+      "source_location": "L23",
+      "target": "app_server_channel_tokens_server_tokenstatement",
       "weight": 1.0
     },
     {
@@ -143162,8 +143246,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L27",
-      "target": "app_server_channel_ingest_limits_youtubepostpaused",
+      "source_location": "L24",
+      "target": "app_lib_chat_bot_chatbotsettings",
       "weight": 1.0
     },
     {
@@ -143174,8 +143258,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L28",
-      "target": "app_server_data_server_getownstreamer",
+      "source_location": "L24",
+      "target": "app_lib_chat_bot_moderation_scopes",
       "weight": 1.0
     },
     {
@@ -143186,8 +143270,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L29",
-      "target": "app_server_http_server_getorigin",
+      "source_location": "L24",
+      "target": "app_lib_chat_bot_moderationgranted",
       "weight": 1.0
     },
     {
@@ -143198,8 +143282,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L29",
-      "target": "app_server_http_server_httperror",
+      "source_location": "L24",
+      "target": "app_lib_chat_bot_post_scopes",
       "weight": 1.0
     },
     {
@@ -143210,8 +143294,20 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L29",
-      "target": "app_server_http_server_logerror",
+      "source_location": "L24",
+      "target": "app_lib_chat_bot_postgranted",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L24",
+      "target": "app_lib_chat_bot_postingstate",
       "weight": 1.0
     },
     {
@@ -143234,20 +143330,8 @@
       "relation": "imports",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L30",
-      "target": "app_server_ingest_call_server_callingest",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L31",
-      "target": "app_server_overlay_key_server_hex",
+      "source_location": "L32",
+      "target": "app_server_chat_bot_server_moderationstate",
       "weight": 1.0
     },
     {
@@ -143259,6 +143343,114 @@
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
       "source_location": "L32",
+      "target": "app_server_chat_bot_server_postingstate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L32",
+      "target": "app_server_chat_bot_server_readchatbotsettings",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L33",
+      "target": "app_server_channel_ingest_limits_youtubepostpaused",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L34",
+      "target": "app_server_data_server_getownstreamer",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L35",
+      "target": "app_server_http_server_getorigin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L35",
+      "target": "app_server_http_server_httperror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L35",
+      "target": "app_server_http_server_logerror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L36",
+      "target": "app_server_ingest_call_server_callingest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L37",
+      "target": "app_server_overlay_key_server_hex",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L38",
       "target": "app_server_webauthn_server_tobase64url",
       "weight": 1.0
     },
@@ -143295,6 +143487,18 @@
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
       "source_location": "L4",
+      "target": "app_lib_activity_connect_results",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L4",
       "target": "app_lib_activity_connectresult",
       "weight": 1.0
     },
@@ -143308,126 +143512,6 @@
       "source_file": "app/server/channels.server.ts",
       "source_location": "L4",
       "target": "app_lib_activity_platform_capabilities",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L5",
-      "target": "app_server_access_server_assertstreamerwritable",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L6",
-      "target": "app_server_audit_server_auditstatement",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server_authorizationurl",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server_channelidentity",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server_configuredplatform",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server_exchangecode",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server_providers",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server_reauthrequired",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server_revoketoken",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server_support_scopes",
       "weight": 1.0
     },
     {
@@ -218442,8 +218526,8 @@
       "relation": "imports_from",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L17",
-      "target": "app_server_channel_tokens_server",
+      "source_location": "L11",
+      "target": "app_server_access_server",
       "weight": 1.0
     },
     {
@@ -218454,8 +218538,20 @@
       "relation": "imports_from",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L18",
-      "target": "app_lib_chat_bot",
+      "source_location": "L12",
+      "target": "app_server_audit_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L13",
+      "target": "app_server_channel_providers_server",
       "weight": 1.0
     },
     {
@@ -218478,8 +218574,8 @@
       "relation": "imports_from",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L26",
-      "target": "app_server_chat_bot_server",
+      "source_location": "L23",
+      "target": "app_server_channel_tokens_server",
       "weight": 1.0
     },
     {
@@ -218490,32 +218586,8 @@
       "relation": "imports_from",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L27",
-      "target": "app_server_channel_ingest_limits",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L28",
-      "target": "app_server_data_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L29",
-      "target": "app_server_http_server",
+      "source_location": "L24",
+      "target": "app_lib_chat_bot",
       "weight": 1.0
     },
     {
@@ -218539,7 +218611,55 @@
       "relation": "imports_from",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L30",
+      "source_location": "L32",
+      "target": "app_server_chat_bot_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L33",
+      "target": "app_server_channel_ingest_limits",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L34",
+      "target": "app_server_data_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L35",
+      "target": "app_server_http_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L36",
       "target": "app_server_ingest_call_server",
       "weight": 1.0
     },
@@ -218551,7 +218671,7 @@
       "relation": "imports_from",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L31",
+      "source_location": "L37",
       "target": "app_server_overlay_key_server",
       "weight": 1.0
     },
@@ -218563,7 +218683,7 @@
       "relation": "imports_from",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L32",
+      "source_location": "L38",
       "target": "app_server_webauthn_server",
       "weight": 1.0
     },
@@ -218577,42 +218697,6 @@
       "source_file": "app/server/channels.server.ts",
       "source_location": "L4",
       "target": "app_lib_activity",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L5",
-      "target": "app_server_access_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L6",
-      "target": "app_server_audit_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L7",
-      "target": "app_server_channel_providers_server",
       "weight": 1.0
     },
     {
@@ -285467,7 +285551,18 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L101",
+      "source_location": "L103",
+      "target": "app_server_channels_server_stateidentifier",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L107",
       "target": "app_server_channels_server_redirecturi",
       "weight": 1.0
     },
@@ -285478,7 +285573,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L109",
+      "source_location": "L115",
       "target": "app_server_channels_server_listconnections",
       "weight": 1.0
     },
@@ -285489,7 +285584,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L155",
+      "source_location": "L161",
       "target": "app_server_channels_server_supportgranted",
       "weight": 1.0
     },
@@ -285500,7 +285595,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L159",
+      "source_location": "L165",
       "target": "app_server_channels_server_statevalueschema",
       "weight": 1.0
     },
@@ -285511,7 +285606,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L171",
+      "source_location": "L179",
       "target": "app_server_channels_server_startconnect",
       "weight": 1.0
     },
@@ -285522,7 +285617,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L205",
+      "source_location": "L214",
       "target": "app_server_channels_server_readssupport",
       "weight": 1.0
     },
@@ -285533,8 +285628,8 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L215",
-      "target": "app_server_channels_server_consumestate",
+      "source_location": "L224",
+      "target": "app_server_channels_server_connectedchannel",
       "weight": 1.0
     },
     {
@@ -285544,7 +285639,51 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L241",
+      "source_location": "L239",
+      "target": "app_server_channels_server_claimedstateschema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L248",
+      "target": "app_server_channels_server_claimstate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L268",
+      "target": "app_server_channels_server_recordresult",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L286",
+      "target": "app_server_channels_server_replayedresult",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L314",
       "target": "app_server_channels_server_completeconnect",
       "weight": 1.0
     },
@@ -285555,7 +285694,40 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L274",
+      "source_location": "L336",
+      "target": "app_server_channels_server_finishconnect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L375",
+      "target": "app_server_channels_server_ownerrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L383",
+      "target": "app_server_channels_server_refusedconnect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L399",
       "target": "app_server_channels_server_connectauthorizedchannel",
       "weight": 1.0
     },
@@ -285566,18 +285738,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L384",
-      "target": "app_server_channels_server_connectionwritefailure",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L39",
+      "source_location": "L45",
       "target": "app_server_channels_server_platformschema",
       "weight": 1.0
     },
@@ -285588,29 +285749,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L400",
-      "target": "app_server_channels_server_refusetokens",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L419",
-      "target": "app_server_channels_server_abandonconnect",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L42",
+      "source_location": "L48",
       "target": "app_server_channels_server_state_ttl_ms",
       "weight": 1.0
     },
@@ -285621,7 +285760,18 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L45",
+      "source_location": "L505",
+      "target": "app_server_channels_server_connectionwritefailure",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L51",
       "target": "app_server_channels_server_channelconnectionview",
       "weight": 1.0
     },
@@ -285632,7 +285782,29 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L470",
+      "source_location": "L521",
+      "target": "app_server_channels_server_refusetokens",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L540",
+      "target": "app_server_channels_server_abandonconnect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L591",
       "target": "app_server_channels_server_disconnect",
       "weight": 1.0
     },
@@ -285643,7 +285815,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L520",
+      "source_location": "L641",
       "target": "app_server_channels_server_deletion_cleanup_ms",
       "weight": 1.0
     },
@@ -285654,7 +285826,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L523",
+      "source_location": "L644",
       "target": "app_server_channels_server_within",
       "weight": 1.0
     },
@@ -285665,7 +285837,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L532",
+      "source_location": "L653",
       "target": "app_server_channels_server_disconnectallchannels",
       "weight": 1.0
     },
@@ -285676,7 +285848,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L555",
+      "source_location": "L676",
       "target": "app_server_channels_server_youtube_reauth_retention_ms",
       "weight": 1.0
     },
@@ -285687,7 +285859,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L557",
+      "source_location": "L678",
       "target": "app_server_channels_server_youtube_data_retention_ms",
       "weight": 1.0
     },
@@ -285698,7 +285870,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L559",
+      "source_location": "L680",
       "target": "app_server_channels_server_youtube_data_refresh_ms",
       "weight": 1.0
     },
@@ -285709,7 +285881,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L561",
+      "source_location": "L682",
       "target": "app_server_channels_server_expiry_batch",
       "weight": 1.0
     },
@@ -285720,7 +285892,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L563",
+      "source_location": "L684",
       "target": "app_server_channels_server_stuck_disconnect_ms",
       "weight": 1.0
     },
@@ -285731,7 +285903,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L565",
+      "source_location": "L686",
       "target": "app_server_channels_server_youtube_data_backstop_ms",
       "weight": 1.0
     },
@@ -285742,7 +285914,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L583",
+      "source_location": "L704",
       "target": "app_server_channels_server_expireyoutubeconnections",
       "weight": 1.0
     },
@@ -285753,7 +285925,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L639",
+      "source_location": "L760",
       "target": "app_server_channels_server_expiredyoutuberows",
       "weight": 1.0
     },
@@ -285764,51 +285936,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L708",
-      "target": "app_server_channels_server_repair_batch",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L710",
-      "target": "app_server_channels_server_repair_call_ms",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L716",
-      "target": "app_server_channels_server_repairchannel",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L732",
-      "target": "app_server_channels_server_repairchannelsubscriptions",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L74",
+      "source_location": "L80",
       "target": "app_server_channels_server_writescopes",
       "weight": 1.0
     },
@@ -285819,7 +285947,51 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L753",
+      "source_location": "L829",
+      "target": "app_server_channels_server_repair_batch",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L831",
+      "target": "app_server_channels_server_repair_call_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L837",
+      "target": "app_server_channels_server_repairchannel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L853",
+      "target": "app_server_channels_server_repairchannelsubscriptions",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L874",
       "target": "app_server_channels_server_route_cache_ms",
       "weight": 1.0
     },
@@ -285830,7 +286002,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L757",
+      "source_location": "L878",
       "target": "app_server_channels_server_unknown_cache_ms",
       "weight": 1.0
     },
@@ -285841,7 +286013,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L758",
+      "source_location": "L879",
       "target": "app_server_channels_server_routes",
       "weight": 1.0
     },
@@ -285852,7 +286024,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L761",
+      "source_location": "L882",
       "target": "app_server_channels_server_forgetroutes",
       "weight": 1.0
     },
@@ -285863,7 +286035,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L772",
+      "source_location": "L893",
       "target": "app_server_channels_server_routefor",
       "weight": 1.0
     },
@@ -285874,18 +286046,7 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L789",
-      "target": "app_server_channels_server_connectionforchannel",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L84",
+      "source_location": "L90",
       "target": "app_server_channels_server_writedenied",
       "weight": 1.0
     },
@@ -285896,7 +286057,18 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L89",
+      "source_location": "L910",
+      "target": "app_server_channels_server_connectionforchannel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channels_server",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L95",
       "target": "app_server_channels_server_randomtoken",
       "weight": 1.0
     },
@@ -285907,19 +286079,8 @@
       "relation": "contains",
       "source": "app_server_channels_server",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L93",
+      "source_location": "L99",
       "target": "app_server_channels_server_digest",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_channels_server",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L97",
-      "target": "app_server_channels_server_stateidentifier",
       "weight": 1.0
     },
     {
@@ -298337,7 +298498,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L126",
+      "source_location": "L127",
       "target": "docs_api_tip_services",
       "weight": 1.0
     },
@@ -298348,7 +298509,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L154",
+      "source_location": "L155",
       "target": "docs_api_overlay_layers",
       "weight": 1.0
     },
@@ -298370,7 +298531,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L268",
+      "source_location": "L269",
       "target": "docs_api_overlay_layouts",
       "weight": 1.0
     },
@@ -298381,7 +298542,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L296",
+      "source_location": "L297",
       "target": "docs_api_alert_controls",
       "weight": 1.0
     },
@@ -298392,7 +298553,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L356",
+      "source_location": "L357",
       "target": "docs_api_obs_dock",
       "weight": 1.0
     },
@@ -298414,7 +298575,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L396",
+      "source_location": "L397",
       "target": "docs_api_stream_reports",
       "weight": 1.0
     },
@@ -298425,7 +298586,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L414",
+      "source_location": "L415",
       "target": "docs_api_later_phases",
       "weight": 1.0
     },
@@ -298436,7 +298597,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L421",
+      "source_location": "L422",
       "target": "docs_api_discussion_updates",
       "weight": 1.0
     },
@@ -298447,7 +298608,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L459",
+      "source_location": "L460",
       "target": "docs_api_comment_translation",
       "weight": 1.0
     },
@@ -298458,7 +298619,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L494",
+      "source_location": "L495",
       "target": "docs_api_translation_of_new_content",
       "weight": 1.0
     },
@@ -298469,7 +298630,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L513",
+      "source_location": "L514",
       "target": "docs_api_topic_and_poll_translation",
       "weight": 1.0
     },
@@ -298480,7 +298641,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L531",
+      "source_location": "L532",
       "target": "docs_api_page_text_translation",
       "weight": 1.0
     },
@@ -298491,7 +298652,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L553",
+      "source_location": "L554",
       "target": "docs_api_markdown_in_comments",
       "weight": 1.0
     },
@@ -298832,7 +298993,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1138",
+      "source_location": "L1144",
       "target": "docs_channel_connections_logs_and_alerts",
       "weight": 1.0
     },
@@ -298843,7 +299004,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1170",
+      "source_location": "L1176",
       "target": "docs_channel_connections_overlay_key",
       "weight": 1.0
     },
@@ -298854,7 +299015,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1185",
+      "source_location": "L1191",
       "target": "docs_channel_connections_setup",
       "weight": 1.0
     },
@@ -298876,7 +299037,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1214",
+      "source_location": "L1220",
       "target": "docs_channel_connections_runbook",
       "weight": 1.0
     },
@@ -298887,7 +299048,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1239",
+      "source_location": "L1245",
       "target": "docs_channel_connections_turn_the_feature_off",
       "weight": 1.0
     },
@@ -298898,7 +299059,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1277",
+      "source_location": "L1283",
       "target": "docs_channel_connections_rollback",
       "weight": 1.0
     },
@@ -298909,7 +299070,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1288",
+      "source_location": "L1294",
       "target": "docs_channel_connections_threat_model",
       "weight": 1.0
     },
@@ -298920,7 +299081,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1351",
+      "source_location": "L1357",
       "target": "docs_channel_connections_stored_youtube_data",
       "weight": 1.0
     },
@@ -298931,7 +299092,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1390",
+      "source_location": "L1396",
       "target": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "weight": 1.0
     },
@@ -298942,7 +299103,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1507",
+      "source_location": "L1513",
       "target": "docs_channel_connections_facts_not_checked",
       "weight": 1.0
     },
@@ -298953,7 +299114,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L557",
+      "source_location": "L563",
       "target": "docs_channel_connections_channel_health_in_streamer_tools",
       "weight": 1.0
     },
@@ -298964,18 +299125,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L57",
-      "target": "docs_channel_connections_event_contract",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "docs_channel_connections_channel_connections_and_activity",
-      "source_file": "docs/channel-connections.md",
-      "source_location": "L621",
+      "source_location": "L627",
       "target": "docs_channel_connections_capability_matrix",
       "weight": 1.0
     },
@@ -298986,7 +299136,18 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L643",
+      "source_location": "L63",
+      "target": "docs_channel_connections_event_contract",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "docs_channel_connections_channel_connections_and_activity",
+      "source_file": "docs/channel-connections.md",
+      "source_location": "L649",
       "target": "docs_channel_connections_permissions",
       "weight": 1.0
     },
@@ -298997,7 +299158,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L704",
+      "source_location": "L710",
       "target": "docs_channel_connections_scheduled_streams",
       "weight": 1.0
     },
@@ -299008,7 +299169,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L771",
+      "source_location": "L777",
       "target": "docs_channel_connections_limits_and_retention",
       "weight": 1.0
     },
@@ -299019,7 +299180,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L934",
+      "source_location": "L940",
       "target": "docs_channel_connections_token_encryption_and_rotation",
       "weight": 1.0
     },
@@ -299030,7 +299191,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L988",
+      "source_location": "L994",
       "target": "docs_channel_connections_disconnect",
       "weight": 1.0
     },
@@ -299041,7 +299202,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1014",
+      "source_location": "L1020",
       "target": "docs_channel_connections_provider_subscriptions",
       "weight": 1.0
     },
@@ -299052,7 +299213,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1036",
+      "source_location": "L1042",
       "target": "docs_channel_connections_subscription_repair",
       "weight": 1.0
     },
@@ -299063,7 +299224,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1091",
+      "source_location": "L1097",
       "target": "docs_channel_connections_refused_webhooks",
       "weight": 1.0
     },
@@ -299074,7 +299235,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1114",
+      "source_location": "L1120",
       "target": "docs_channel_connections_account_deletion",
       "weight": 1.0
     },
@@ -299085,7 +299246,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1122",
+      "source_location": "L1128",
       "target": "docs_channel_connections_callback_failures",
       "weight": 1.0
     },
@@ -299096,7 +299257,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L112",
+      "source_location": "L118",
       "target": "docs_channel_connections_support_events",
       "weight": 1.0
     },
@@ -299107,7 +299268,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L169",
+      "source_location": "L175",
       "target": "docs_channel_connections_alerts_and_the_goal",
       "weight": 1.0
     },
@@ -299118,7 +299279,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L253",
+      "source_location": "L259",
       "target": "docs_channel_connections_alert_host",
       "weight": 1.0
     },
@@ -299129,7 +299290,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L334",
+      "source_location": "L340",
       "target": "docs_channel_connections_topic_credit",
       "weight": 1.0
     },
@@ -299140,7 +299301,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L379",
+      "source_location": "L385",
       "target": "docs_channel_connections_votes_for_the_goal",
       "weight": 1.0
     },
@@ -299151,7 +299312,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L403",
+      "source_location": "L409",
       "target": "docs_channel_connections_support_events_of_each_provider",
       "weight": 1.0
     },
@@ -299162,7 +299323,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L517",
+      "source_location": "L523",
       "target": "docs_channel_connections_native_polls_predictions_and_rewards",
       "weight": 1.0
     },
@@ -299173,7 +299334,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L532",
+      "source_location": "L538",
       "target": "docs_channel_connections_rules_for_consumers",
       "weight": 1.0
     },
@@ -299184,7 +299345,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L543",
+      "source_location": "L549",
       "target": "docs_channel_connections_overlay_chat",
       "weight": 1.0
     },
@@ -299195,7 +299356,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L549",
+      "source_location": "L555",
       "target": "docs_channel_connections_interactive_characters",
       "weight": 1.0
     },
@@ -299206,7 +299367,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_limits_and_retention",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L878",
+      "source_location": "L884",
       "target": "docs_channel_connections_youtube_quota",
       "weight": 1.0
     },
@@ -299217,7 +299378,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_permissions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L684",
+      "source_location": "L690",
       "target": "docs_channel_connections_live_subscriptions",
       "weight": 1.0
     },
@@ -299228,7 +299389,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1404",
+      "source_location": "L1410",
       "target": "docs_channel_connections_instagram",
       "weight": 1.0
     },
@@ -299239,7 +299400,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1442",
+      "source_location": "L1448",
       "target": "docs_channel_connections_facebook_live",
       "weight": 1.0
     },
@@ -299250,7 +299411,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1478",
+      "source_location": "L1484",
       "target": "docs_channel_connections_tiktok",
       "weight": 1.0
     },
@@ -299261,7 +299422,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_research_for_instagram_facebook_live_and_tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1499",
+      "source_location": "L1505",
       "target": "docs_channel_connections_decisions_for_the_owner",
       "weight": 1.0
     },
@@ -299272,7 +299433,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1290",
+      "source_location": "L1296",
       "target": "docs_channel_connections_assets",
       "weight": 1.0
     },
@@ -299283,7 +299444,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1298",
+      "source_location": "L1304",
       "target": "docs_channel_connections_actors",
       "weight": 1.0
     },
@@ -299294,7 +299455,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1306",
+      "source_location": "L1312",
       "target": "docs_channel_connections_threats_and_mitigations",
       "weight": 1.0
     },
@@ -299305,7 +299466,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_threat_model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1335",
+      "source_location": "L1341",
       "target": "docs_channel_connections_residual_risks",
       "weight": 1.0
     },
@@ -299316,7 +299477,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_token_encryption_and_rotation",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L977",
+      "source_location": "L983",
       "target": "docs_channel_connections_refresh",
       "weight": 1.0
     },
@@ -304475,83 +304636,6 @@
       "relation": "contains",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1120",
-      "target": "tests_channels_test_flag",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
-      "source_location": "L1125",
-      "target": "tests_channels_test_types",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
-      "source_location": "L1132",
-      "target": "tests_channels_test_ids",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
-      "source_location": "L1137",
-      "target": "tests_channels_test_reconnect",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
-      "source_location": "L1144",
-      "target": "tests_channels_test_finish",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
-      "source_location": "L1148",
-      "target": "tests_channels_test_status",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
-      "source_location": "L1153",
-      "target": "tests_channels_test_views",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
       "source_location": "L116",
       "target": "tests_channels_test_ingeststate",
       "weight": 1.0
@@ -304563,8 +304647,8 @@
       "relation": "contains",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1345",
-      "target": "tests_channels_test_addchannels",
+      "source_location": "L1171",
+      "target": "tests_channels_test_flag",
       "weight": 1.0
     },
     {
@@ -304574,8 +304658,74 @@
       "relation": "contains",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L441",
-      "target": "tests_channels_test_duringidentity",
+      "source_location": "L1176",
+      "target": "tests_channels_test_types",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L1183",
+      "target": "tests_channels_test_ids",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L1188",
+      "target": "tests_channels_test_reconnect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L1195",
+      "target": "tests_channels_test_finish",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L1199",
+      "target": "tests_channels_test_status",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L1204",
+      "target": "tests_channels_test_views",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L1397",
+      "target": "tests_channels_test_addchannels",
       "weight": 1.0
     },
     {
@@ -304587,6 +304737,17 @@
       "source_file": "tests/channels.test.ts",
       "source_location": "L49",
       "target": "tests_channels_test_call_cookie_context",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L492",
+      "target": "tests_channels_test_duringidentity",
       "weight": 1.0
     },
     {
@@ -304629,7 +304790,18 @@
       "relation": "contains",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L822",
+      "source_location": "L86",
+      "target": "tests_channels_test_callback",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_channels_test",
+      "source_file": "tests/channels.test.ts",
+      "source_location": "L873",
       "target": "tests_channels_test_setrow",
       "weight": 1.0
     },
@@ -304640,7 +304812,7 @@
       "relation": "contains",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L830",
+      "source_location": "L881",
       "target": "tests_channels_test_stubyoutubechannels",
       "weight": 1.0
     },
@@ -304651,19 +304823,8 @@
       "relation": "contains",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L841",
+      "source_location": "L892",
       "target": "tests_channels_test_platforms",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_channels_test",
-      "source_file": "tests/channels.test.ts",
-      "source_location": "L86",
-      "target": "tests_channels_test_callback",
       "weight": 1.0
     },
     {
@@ -323773,7 +323934,7 @@
       "relation": "references",
       "source": "docs_api",
       "source_file": "docs/api.md",
-      "source_location": "L124",
+      "source_location": "L125",
       "target": "docs_channel_connections",
       "weight": 1.0
     },
@@ -323784,7 +323945,7 @@
       "relation": "references",
       "source": "docs_api",
       "source_file": "docs/api.md",
-      "source_location": "L173",
+      "source_location": "L174",
       "target": "docs_overlay_composition",
       "weight": 1.0
     },
@@ -323795,7 +323956,7 @@
       "relation": "references",
       "source": "docs_api",
       "source_file": "docs/api.md",
-      "source_location": "L234",
+      "source_location": "L235",
       "target": "docs_characters",
       "weight": 1.0
     },
@@ -323806,7 +323967,7 @@
       "relation": "references",
       "source": "docs_api",
       "source_file": "docs/api.md",
-      "source_location": "L358",
+      "source_location": "L359",
       "target": "docs_streamer_tools",
       "weight": 1.0
     },
@@ -323817,7 +323978,7 @@
       "relation": "references",
       "source": "docs_api",
       "source_file": "docs/api.md",
-      "source_location": "L398",
+      "source_location": "L399",
       "target": "docs_stream_reports",
       "weight": 1.0
     },
@@ -323850,7 +324011,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L151",
+      "source_location": "L157",
       "target": "docs_tip_services",
       "weight": 1.0
     },
@@ -323861,7 +324022,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L174",
+      "source_location": "L180",
       "target": "docs_overlay_composition",
       "weight": 1.0
     },
@@ -323872,7 +324033,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L176",
+      "source_location": "L182",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -323883,7 +324044,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L279",
+      "source_location": "L285",
       "target": "docs_characters",
       "weight": 1.0
     },
@@ -323894,7 +324055,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L421",
+      "source_location": "L427",
       "target": "docs_streamer_tools",
       "weight": 1.0
     },
@@ -323905,7 +324066,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L646",
+      "source_location": "L652",
       "target": "docs_chat_bot",
       "weight": 1.0
     },
@@ -323916,7 +324077,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L72",
+      "source_location": "L78",
       "target": "docs_stream_reports",
       "weight": 1.0
     },
@@ -323927,7 +324088,7 @@
       "relation": "references",
       "source": "docs_channel_connections",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L904",
+      "source_location": "L910",
       "target": "docs_live_room_capacity",
       "weight": 1.0
     },
@@ -325731,7 +325892,7 @@
       "relation": "indirect_call",
       "source": "tests_channels_test",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1166",
+      "source_location": "L1217",
       "target": "app_lib_channel_health_channelcardstate_48192f75b106",
       "weight": 1.0
     },
@@ -330615,7 +330776,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L203",
+      "source_location": "L209",
       "target": "app_lib_alerts_alertview",
       "weight": 1.0
     },
@@ -330627,7 +330788,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alert_host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L255",
+      "source_location": "L261",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330639,7 +330800,7 @@
       "relation": "references",
       "source": "docs_channel_connections_data_flow",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L19",
+      "source_location": "L22",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330651,7 +330812,7 @@
       "relation": "references",
       "source": "docs_channel_connections_disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L993",
+      "source_location": "L999",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330663,7 +330824,7 @@
       "relation": "references",
       "source": "docs_channel_connections_interactive_characters",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L552",
+      "source_location": "L558",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330675,7 +330836,7 @@
       "relation": "references",
       "source": "docs_channel_connections_refresh",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L979",
+      "source_location": "L985",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330687,7 +330848,7 @@
       "relation": "references",
       "source": "docs_channel_connections_rollback",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1279",
+      "source_location": "L1285",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330699,7 +330860,7 @@
       "relation": "references",
       "source": "docs_channel_connections_scheduled_streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L715",
+      "source_location": "L721",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330711,7 +330872,7 @@
       "relation": "references",
       "source": "docs_channel_connections_setup",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1204",
+      "source_location": "L1210",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330723,7 +330884,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L161",
+      "source_location": "L167",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330735,7 +330896,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events_of_each_provider",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L427",
+      "source_location": "L433",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330747,7 +330908,7 @@
       "relation": "references",
       "source": "docs_channel_connections_threats_and_mitigations",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1318",
+      "source_location": "L1324",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330759,7 +330920,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L352",
+      "source_location": "L358",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330771,7 +330932,7 @@
       "relation": "references",
       "source": "docs_channel_connections_votes_for_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L382",
+      "source_location": "L388",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -330963,7 +331124,7 @@
       "relation": "references",
       "source": "docs_api_discussion_updates",
       "source_file": "docs/api.md",
-      "source_location": "L433",
+      "source_location": "L434",
       "target": "app_types_notificationsnapshot",
       "weight": 1.0
     },
@@ -330975,7 +331136,7 @@
       "relation": "references",
       "source": "docs_api_overlay_layers",
       "source_file": "docs/api.md",
-      "source_location": "L246",
+      "source_location": "L247",
       "target": "app_types_overlaypublic",
       "weight": 1.0
     },
@@ -330987,7 +331148,7 @@
       "relation": "references",
       "source": "docs_api_overlay_layers",
       "source_file": "docs/api.md",
-      "source_location": "L158",
+      "source_location": "L159",
       "target": "app_types_overlaystate",
       "weight": 1.0
     },
@@ -331095,7 +331256,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L248",
+      "source_location": "L254",
       "target": "app_lib_activity_acceptdelivery",
       "weight": 1.0
     },
@@ -331107,7 +331268,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L160",
+      "source_location": "L166",
       "target": "app_lib_activity_acceptdelivery",
       "weight": 1.0
     },
@@ -331119,7 +331280,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alert_host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L275",
+      "source_location": "L281",
       "target": "app_lib_alerts_alertfor",
       "weight": 1.0
     },
@@ -331131,7 +331292,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L197",
+      "source_location": "L203",
       "target": "app_lib_alerts_alertfor",
       "weight": 1.0
     },
@@ -331143,7 +331304,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L230",
+      "source_location": "L236",
       "target": "app_lib_alerts_alertshownon",
       "weight": 1.0
     },
@@ -331155,7 +331316,7 @@
       "relation": "references",
       "source": "docs_api_later_phases",
       "source_file": "docs/api.md",
-      "source_location": "L419",
+      "source_location": "L420",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -331167,7 +331328,7 @@
       "relation": "references",
       "source": "docs_channel_connections_channel_health_in_streamer_tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L604",
+      "source_location": "L610",
       "target": "app_lib_channel_health_channelcardstate_48192f75b106",
       "weight": 1.0
     },
@@ -331179,7 +331340,7 @@
       "relation": "references",
       "source": "docs_channel_connections_channel_health_in_streamer_tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L605",
+      "source_location": "L611",
       "target": "app_lib_channel_health_channelhealth_40cffcc64880",
       "weight": 1.0
     },
@@ -331191,7 +331352,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L246",
+      "source_location": "L252",
       "target": "app_lib_goals_countsupport",
       "weight": 1.0
     },
@@ -331215,7 +331376,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L343",
+      "source_location": "L349",
       "target": "app_lib_topic_credit_featuredtopic",
       "weight": 1.0
     },
@@ -331251,7 +331412,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L245",
+      "source_location": "L251",
       "target": "app_lib_goals_goalamount",
       "weight": 1.0
     },
@@ -331275,7 +331436,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L232",
+      "source_location": "L238",
       "target": "app_lib_activity_messageforplatform",
       "weight": 1.0
     },
@@ -331287,7 +331448,7 @@
       "relation": "references",
       "source": "docs_api_obs_dock",
       "source_file": "docs/api.md",
-      "source_location": "L383",
+      "source_location": "L384",
       "target": "app_server_api_dock_nexttopic",
       "weight": 1.0
     },
@@ -331299,7 +331460,7 @@
       "relation": "references",
       "source": "docs_channel_connections_event_contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L59",
+      "source_location": "L65",
       "target": "app_lib_activity_parseactivitymessage",
       "weight": 1.0
     },
@@ -331311,7 +331472,7 @@
       "relation": "references",
       "source": "docs_api_markdown_in_comments",
       "source_file": "docs/api.md",
-      "source_location": "L591",
+      "source_location": "L592",
       "target": "app_lib_comment_markdown_parsecommentmarkdown",
       "weight": 1.0
     },
@@ -331371,7 +331532,7 @@
       "relation": "references",
       "source": "docs_channel_connections_support_events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L164",
+      "source_location": "L170",
       "target": "app_lib_activity_supporttotals_2290a9eb91e8",
       "weight": 1.0
     },
@@ -331383,7 +331544,7 @@
       "relation": "references",
       "source": "docs_channel_connections_scheduled_streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L769",
+      "source_location": "L775",
       "target": "app_server_schedule_import_server_teststreams",
       "weight": 1.0
     },
@@ -331395,7 +331556,7 @@
       "relation": "references",
       "source": "docs_channel_connections_alerts_and_the_goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L220",
+      "source_location": "L226",
       "target": "app_lib_alerts_testsupport",
       "weight": 1.0
     },
@@ -331419,7 +331580,7 @@
       "relation": "references",
       "source": "docs_channel_connections_topic_credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L343",
+      "source_location": "L349",
       "target": "app_server_overlay_layouts_server_updatelayouts",
       "weight": 1.0
     },
@@ -338783,7 +338944,19 @@
       "label": "ChannelConnectionView",
       "norm_label": "channelconnectionview",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L45"
+      "source_location": "L51"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_channels_server_ownerrow",
+      "label": "OwnerRow",
+      "norm_label": "ownerrow",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L375"
     },
     {
       "_callable": true,
@@ -369801,7 +369974,18 @@
       "label": "abandonConnect()",
       "norm_label": "abandonconnect()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L419"
+      "source_location": "L540"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_channels_server_claimstate",
+      "label": "claimState()",
+      "norm_label": "claimstate()",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L248"
     },
     {
       "_callable": true,
@@ -369812,7 +369996,7 @@
       "label": "completeConnect()",
       "norm_label": "completeconnect()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L241"
+      "source_location": "L314"
     },
     {
       "_callable": true,
@@ -369823,7 +370007,18 @@
       "label": "connectAuthorizedChannel()",
       "norm_label": "connectauthorizedchannel()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L274"
+      "source_location": "L399"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_channels_server_connectedchannel",
+      "label": "connectedChannel()",
+      "norm_label": "connectedchannel()",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L224"
     },
     {
       "_callable": true,
@@ -369834,7 +370029,7 @@
       "label": "connectionForChannel()",
       "norm_label": "connectionforchannel()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L789"
+      "source_location": "L910"
     },
     {
       "_callable": true,
@@ -369845,18 +370040,7 @@
       "label": "connectionWriteFailure()",
       "norm_label": "connectionwritefailure()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L384"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_channels_server_consumestate",
-      "label": "consumeState()",
-      "norm_label": "consumestate()",
-      "source_file": "app/server/channels.server.ts",
-      "source_location": "L215"
+      "source_location": "L505"
     },
     {
       "_callable": true,
@@ -369867,7 +370051,7 @@
       "label": "digest()",
       "norm_label": "digest()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L93"
+      "source_location": "L99"
     },
     {
       "_callable": true,
@@ -369878,7 +370062,7 @@
       "label": "disconnect()",
       "norm_label": "disconnect()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L470"
+      "source_location": "L591"
     },
     {
       "_callable": true,
@@ -369889,7 +370073,7 @@
       "label": "disconnectAllChannels()",
       "norm_label": "disconnectallchannels()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L532"
+      "source_location": "L653"
     },
     {
       "_callable": true,
@@ -369900,7 +370084,7 @@
       "label": "expiredYoutubeRows()",
       "norm_label": "expiredyoutuberows()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L639"
+      "source_location": "L760"
     },
     {
       "_callable": true,
@@ -369911,7 +370095,18 @@
       "label": "expireYoutubeConnections()",
       "norm_label": "expireyoutubeconnections()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L583"
+      "source_location": "L704"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_channels_server_finishconnect",
+      "label": "finishConnect()",
+      "norm_label": "finishconnect()",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L336"
     },
     {
       "_callable": true,
@@ -369922,7 +370117,7 @@
       "label": "forgetRoutes()",
       "norm_label": "forgetroutes()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L761"
+      "source_location": "L882"
     },
     {
       "_callable": true,
@@ -369933,7 +370128,7 @@
       "label": "listConnections()",
       "norm_label": "listconnections()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L109"
+      "source_location": "L115"
     },
     {
       "_callable": true,
@@ -369944,7 +370139,7 @@
       "label": "randomToken()",
       "norm_label": "randomtoken()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L89"
+      "source_location": "L95"
     },
     {
       "_callable": true,
@@ -369955,7 +370150,18 @@
       "label": "readsSupport()",
       "norm_label": "readssupport()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L205"
+      "source_location": "L214"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_channels_server_recordresult",
+      "label": "recordResult()",
+      "norm_label": "recordresult()",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L268"
     },
     {
       "_callable": true,
@@ -369966,7 +370172,18 @@
       "label": "redirectUri()",
       "norm_label": "redirecturi()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L101"
+      "source_location": "L107"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_channels_server_refusedconnect",
+      "label": "refusedConnect()",
+      "norm_label": "refusedconnect()",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L383"
     },
     {
       "_callable": true,
@@ -369977,7 +370194,7 @@
       "label": "refuseTokens()",
       "norm_label": "refusetokens()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L400"
+      "source_location": "L521"
     },
     {
       "_callable": true,
@@ -369988,7 +370205,7 @@
       "label": "repairChannel()",
       "norm_label": "repairchannel()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L716"
+      "source_location": "L837"
     },
     {
       "_callable": true,
@@ -369999,7 +370216,18 @@
       "label": "repairChannelSubscriptions()",
       "norm_label": "repairchannelsubscriptions()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L732"
+      "source_location": "L853"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_channels_server_replayedresult",
+      "label": "replayedResult()",
+      "norm_label": "replayedresult()",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L286"
     },
     {
       "_callable": true,
@@ -370010,7 +370238,7 @@
       "label": "routeFor()",
       "norm_label": "routefor()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L772"
+      "source_location": "L893"
     },
     {
       "_callable": true,
@@ -370021,7 +370249,7 @@
       "label": "startConnect()",
       "norm_label": "startconnect()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L171"
+      "source_location": "L179"
     },
     {
       "_callable": true,
@@ -370032,7 +370260,7 @@
       "label": "stateIdentifier()",
       "norm_label": "stateidentifier()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L97"
+      "source_location": "L103"
     },
     {
       "_callable": true,
@@ -370043,7 +370271,7 @@
       "label": "supportGranted()",
       "norm_label": "supportgranted()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L155"
+      "source_location": "L161"
     },
     {
       "_callable": true,
@@ -370054,7 +370282,7 @@
       "label": "within()",
       "norm_label": "within()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L523"
+      "source_location": "L644"
     },
     {
       "_callable": true,
@@ -370065,7 +370293,7 @@
       "label": "writeDenied()",
       "norm_label": "writedenied()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L84"
+      "source_location": "L90"
     },
     {
       "_callable": true,
@@ -370076,7 +370304,7 @@
       "label": "writeScopes()",
       "norm_label": "writescopes()",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L74"
+      "source_location": "L80"
     },
     {
       "_callable": true,
@@ -380858,7 +381086,7 @@
       "label": "addChannels()",
       "norm_label": "addchannels()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1345"
+      "source_location": "L1397"
     },
     {
       "_callable": true,
@@ -380902,7 +381130,7 @@
       "label": "duringIdentity()",
       "norm_label": "duringidentity()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L441"
+      "source_location": "L492"
     },
     {
       "_callable": true,
@@ -380913,7 +381141,7 @@
       "label": "finish()",
       "norm_label": "finish()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1144"
+      "source_location": "L1195"
     },
     {
       "_callable": true,
@@ -380924,7 +381152,7 @@
       "label": "flag()",
       "norm_label": "flag()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1120"
+      "source_location": "L1171"
     },
     {
       "_callable": true,
@@ -380935,7 +381163,7 @@
       "label": "ids()",
       "norm_label": "ids()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1132"
+      "source_location": "L1183"
     },
     {
       "_callable": true,
@@ -380957,7 +381185,7 @@
       "label": "platforms()",
       "norm_label": "platforms()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L841"
+      "source_location": "L892"
     },
     {
       "_callable": true,
@@ -380968,7 +381196,7 @@
       "label": "reconnect()",
       "norm_label": "reconnect()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1137"
+      "source_location": "L1188"
     },
     {
       "_callable": true,
@@ -380990,7 +381218,7 @@
       "label": "setRow()",
       "norm_label": "setrow()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L822"
+      "source_location": "L873"
     },
     {
       "_callable": true,
@@ -381023,7 +381251,7 @@
       "label": "status()",
       "norm_label": "status()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1148"
+      "source_location": "L1199"
     },
     {
       "_callable": true,
@@ -381034,7 +381262,7 @@
       "label": "stubYoutubeChannels()",
       "norm_label": "stubyoutubechannels()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L830"
+      "source_location": "L881"
     },
     {
       "_callable": true,
@@ -381045,7 +381273,7 @@
       "label": "types()",
       "norm_label": "types()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1125"
+      "source_location": "L1176"
     },
     {
       "_callable": true,
@@ -381056,7 +381284,7 @@
       "label": "views()",
       "norm_label": "views()",
       "source_file": "tests/channels.test.ts",
-      "source_location": "L1153"
+      "source_location": "L1204"
     },
     {
       "_callable": true,
@@ -403449,11 +403677,21 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_channels_server_claimedstateschema",
+      "label": "claimedStateSchema",
+      "norm_label": "claimedstateschema",
+      "source_file": "app/server/channels.server.ts",
+      "source_location": "L239"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_channels_server_deletion_cleanup_ms",
       "label": "DELETION_CLEANUP_MS",
       "norm_label": "deletion_cleanup_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L520"
+      "source_location": "L641"
     },
     {
       "_origin": "ast",
@@ -403463,7 +403701,7 @@
       "label": "EXPIRY_BATCH",
       "norm_label": "expiry_batch",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L561"
+      "source_location": "L682"
     },
     {
       "_origin": "ast",
@@ -403473,7 +403711,7 @@
       "label": "platformSchema",
       "norm_label": "platformschema",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L39"
+      "source_location": "L45"
     },
     {
       "_origin": "ast",
@@ -403483,7 +403721,7 @@
       "label": "REPAIR_BATCH",
       "norm_label": "repair_batch",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L708"
+      "source_location": "L829"
     },
     {
       "_origin": "ast",
@@ -403493,7 +403731,7 @@
       "label": "REPAIR_CALL_MS",
       "norm_label": "repair_call_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L710"
+      "source_location": "L831"
     },
     {
       "_origin": "ast",
@@ -403503,7 +403741,7 @@
       "label": "ROUTE_CACHE_MS",
       "norm_label": "route_cache_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L753"
+      "source_location": "L874"
     },
     {
       "_origin": "ast",
@@ -403513,7 +403751,7 @@
       "label": "routes",
       "norm_label": "routes",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L758"
+      "source_location": "L879"
     },
     {
       "_origin": "ast",
@@ -403523,7 +403761,7 @@
       "label": "STATE_TTL_MS",
       "norm_label": "state_ttl_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L42"
+      "source_location": "L48"
     },
     {
       "_origin": "ast",
@@ -403533,7 +403771,7 @@
       "label": "stateValueSchema",
       "norm_label": "statevalueschema",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L159"
+      "source_location": "L165"
     },
     {
       "_origin": "ast",
@@ -403543,7 +403781,7 @@
       "label": "STUCK_DISCONNECT_MS",
       "norm_label": "stuck_disconnect_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L563"
+      "source_location": "L684"
     },
     {
       "_origin": "ast",
@@ -403553,7 +403791,7 @@
       "label": "UNKNOWN_CACHE_MS",
       "norm_label": "unknown_cache_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L757"
+      "source_location": "L878"
     },
     {
       "_origin": "ast",
@@ -403563,7 +403801,7 @@
       "label": "YOUTUBE_DATA_BACKSTOP_MS",
       "norm_label": "youtube_data_backstop_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L565"
+      "source_location": "L686"
     },
     {
       "_origin": "ast",
@@ -403573,7 +403811,7 @@
       "label": "YOUTUBE_DATA_REFRESH_MS",
       "norm_label": "youtube_data_refresh_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L559"
+      "source_location": "L680"
     },
     {
       "_origin": "ast",
@@ -403583,7 +403821,7 @@
       "label": "YOUTUBE_DATA_RETENTION_MS",
       "norm_label": "youtube_data_retention_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L557"
+      "source_location": "L678"
     },
     {
       "_origin": "ast",
@@ -403593,7 +403831,7 @@
       "label": "YOUTUBE_REAUTH_RETENTION_MS",
       "norm_label": "youtube_reauth_retention_ms",
       "source_file": "app/server/channels.server.ts",
-      "source_location": "L555"
+      "source_location": "L676"
     },
     {
       "_origin": "ast",
@@ -408448,7 +408686,7 @@
             "callee": "startsWith",
             "file": "tests/channels.test.ts",
             "lang": "typescript",
-            "line": "L1397",
+            "line": "L1449",
             "receiver_type": "DurableObjectId"
           }
         ]
@@ -414718,7 +414956,7 @@
       "node_kind": "heading",
       "norm_label": "alert controls",
       "source_file": "docs/api.md",
-      "source_location": "L296"
+      "source_location": "L297"
     },
     {
       "_origin": "ast",
@@ -414762,7 +415000,7 @@
       "node_kind": "heading",
       "norm_label": "comment translation",
       "source_file": "docs/api.md",
-      "source_location": "L459"
+      "source_location": "L460"
     },
     {
       "_origin": "ast",
@@ -414773,7 +415011,7 @@
       "node_kind": "heading",
       "norm_label": "discussion updates",
       "source_file": "docs/api.md",
-      "source_location": "L421"
+      "source_location": "L422"
     },
     {
       "_origin": "ast",
@@ -414784,7 +415022,7 @@
       "node_kind": "heading",
       "norm_label": "later phases",
       "source_file": "docs/api.md",
-      "source_location": "L414"
+      "source_location": "L415"
     },
     {
       "_origin": "ast",
@@ -414795,7 +415033,7 @@
       "node_kind": "heading",
       "norm_label": "markdown in comments",
       "source_file": "docs/api.md",
-      "source_location": "L553"
+      "source_location": "L554"
     },
     {
       "_origin": "ast",
@@ -414817,7 +415055,7 @@
       "node_kind": "heading",
       "norm_label": "obs dock",
       "source_file": "docs/api.md",
-      "source_location": "L356"
+      "source_location": "L357"
     },
     {
       "_origin": "ast",
@@ -414828,7 +415066,7 @@
       "node_kind": "heading",
       "norm_label": "overlay layers",
       "source_file": "docs/api.md",
-      "source_location": "L154"
+      "source_location": "L155"
     },
     {
       "_origin": "ast",
@@ -414839,7 +415077,7 @@
       "node_kind": "heading",
       "norm_label": "overlay layouts",
       "source_file": "docs/api.md",
-      "source_location": "L268"
+      "source_location": "L269"
     },
     {
       "_origin": "ast",
@@ -414850,7 +415088,7 @@
       "node_kind": "heading",
       "norm_label": "page text translation",
       "source_file": "docs/api.md",
-      "source_location": "L531"
+      "source_location": "L532"
     },
     {
       "_origin": "ast",
@@ -414883,7 +415121,7 @@
       "node_kind": "heading",
       "norm_label": "stream reports",
       "source_file": "docs/api.md",
-      "source_location": "L396"
+      "source_location": "L397"
     },
     {
       "_origin": "ast",
@@ -414894,7 +415132,7 @@
       "node_kind": "heading",
       "norm_label": "tip services",
       "source_file": "docs/api.md",
-      "source_location": "L126"
+      "source_location": "L127"
     },
     {
       "_origin": "ast",
@@ -414905,7 +415143,7 @@
       "node_kind": "heading",
       "norm_label": "topic and poll translation",
       "source_file": "docs/api.md",
-      "source_location": "L513"
+      "source_location": "L514"
     },
     {
       "_origin": "ast",
@@ -414916,7 +415154,7 @@
       "node_kind": "heading",
       "norm_label": "translation of new content",
       "source_file": "docs/api.md",
-      "source_location": "L494"
+      "source_location": "L495"
     },
     {
       "_origin": "ast",
@@ -415246,7 +415484,7 @@
       "node_kind": "heading",
       "norm_label": "account deletion",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1114"
+      "source_location": "L1120"
     },
     {
       "_origin": "ast",
@@ -415257,7 +415495,7 @@
       "node_kind": "heading",
       "norm_label": "actors",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1298"
+      "source_location": "L1304"
     },
     {
       "_origin": "ast",
@@ -415268,7 +415506,7 @@
       "node_kind": "heading",
       "norm_label": "alert host",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L253"
+      "source_location": "L259"
     },
     {
       "_origin": "ast",
@@ -415279,7 +415517,7 @@
       "node_kind": "heading",
       "norm_label": "alerts and the goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L169"
+      "source_location": "L175"
     },
     {
       "_origin": "ast",
@@ -415290,7 +415528,7 @@
       "node_kind": "heading",
       "norm_label": "assets",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1290"
+      "source_location": "L1296"
     },
     {
       "_origin": "ast",
@@ -415301,7 +415539,7 @@
       "node_kind": "heading",
       "norm_label": "callback failures",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1122"
+      "source_location": "L1128"
     },
     {
       "_origin": "ast",
@@ -415312,7 +415550,7 @@
       "node_kind": "heading",
       "norm_label": "capability matrix",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L621"
+      "source_location": "L627"
     },
     {
       "_origin": "ast",
@@ -415334,7 +415572,7 @@
       "node_kind": "heading",
       "norm_label": "channel health in streamer tools",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L557"
+      "source_location": "L563"
     },
     {
       "_origin": "ast",
@@ -415356,7 +415594,7 @@
       "node_kind": "heading",
       "norm_label": "decisions for the owner",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1499"
+      "source_location": "L1505"
     },
     {
       "_origin": "ast",
@@ -415367,7 +415605,7 @@
       "node_kind": "heading",
       "norm_label": "disconnect",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L988"
+      "source_location": "L994"
     },
     {
       "_origin": "ast",
@@ -415378,7 +415616,7 @@
       "node_kind": "heading",
       "norm_label": "event contract",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L57"
+      "source_location": "L63"
     },
     {
       "_origin": "ast",
@@ -415389,7 +415627,7 @@
       "node_kind": "heading",
       "norm_label": "facebook live",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1442"
+      "source_location": "L1448"
     },
     {
       "_origin": "ast",
@@ -415400,7 +415638,7 @@
       "node_kind": "heading",
       "norm_label": "facts not checked",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1507"
+      "source_location": "L1513"
     },
     {
       "_origin": "ast",
@@ -415411,7 +415649,7 @@
       "node_kind": "heading",
       "norm_label": "instagram",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1404"
+      "source_location": "L1410"
     },
     {
       "_origin": "ast",
@@ -415422,7 +415660,7 @@
       "node_kind": "heading",
       "norm_label": "interactive characters",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L549"
+      "source_location": "L555"
     },
     {
       "_origin": "ast",
@@ -415433,7 +415671,7 @@
       "node_kind": "heading",
       "norm_label": "limits and retention",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L771"
+      "source_location": "L777"
     },
     {
       "_origin": "ast",
@@ -415444,7 +415682,7 @@
       "node_kind": "heading",
       "norm_label": "live subscriptions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L684"
+      "source_location": "L690"
     },
     {
       "_origin": "ast",
@@ -415455,7 +415693,7 @@
       "node_kind": "heading",
       "norm_label": "logs and alerts",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1138"
+      "source_location": "L1144"
     },
     {
       "_origin": "ast",
@@ -415466,7 +415704,7 @@
       "node_kind": "heading",
       "norm_label": "native polls, predictions, and rewards",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L517"
+      "source_location": "L523"
     },
     {
       "_origin": "ast",
@@ -415477,7 +415715,7 @@
       "node_kind": "heading",
       "norm_label": "overlay chat",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L543"
+      "source_location": "L549"
     },
     {
       "_origin": "ast",
@@ -415488,7 +415726,7 @@
       "node_kind": "heading",
       "norm_label": "overlay key",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1170"
+      "source_location": "L1176"
     },
     {
       "_origin": "ast",
@@ -415499,7 +415737,7 @@
       "node_kind": "heading",
       "norm_label": "permissions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L643"
+      "source_location": "L649"
     },
     {
       "_origin": "ast",
@@ -415510,7 +415748,7 @@
       "node_kind": "heading",
       "norm_label": "provider subscriptions",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1014"
+      "source_location": "L1020"
     },
     {
       "_origin": "ast",
@@ -415521,7 +415759,7 @@
       "node_kind": "heading",
       "norm_label": "refresh",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L977"
+      "source_location": "L983"
     },
     {
       "_origin": "ast",
@@ -415532,7 +415770,7 @@
       "node_kind": "heading",
       "norm_label": "refused webhooks",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1091"
+      "source_location": "L1097"
     },
     {
       "_origin": "ast",
@@ -415543,7 +415781,7 @@
       "node_kind": "heading",
       "norm_label": "research for instagram, facebook live, and tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1390"
+      "source_location": "L1396"
     },
     {
       "_origin": "ast",
@@ -415554,7 +415792,7 @@
       "node_kind": "heading",
       "norm_label": "residual risks",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1335"
+      "source_location": "L1341"
     },
     {
       "_origin": "ast",
@@ -415565,7 +415803,7 @@
       "node_kind": "heading",
       "norm_label": "rollback",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1277"
+      "source_location": "L1283"
     },
     {
       "_origin": "ast",
@@ -415576,7 +415814,7 @@
       "node_kind": "heading",
       "norm_label": "rules for consumers",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L532"
+      "source_location": "L538"
     },
     {
       "_origin": "ast",
@@ -415587,7 +415825,7 @@
       "node_kind": "heading",
       "norm_label": "runbook",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1214"
+      "source_location": "L1220"
     },
     {
       "_origin": "ast",
@@ -415598,7 +415836,7 @@
       "node_kind": "heading",
       "norm_label": "scheduled streams",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L704"
+      "source_location": "L710"
     },
     {
       "_origin": "ast",
@@ -415609,7 +415847,7 @@
       "node_kind": "heading",
       "norm_label": "setup",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1185"
+      "source_location": "L1191"
     },
     {
       "_origin": "ast",
@@ -415620,7 +415858,7 @@
       "node_kind": "heading",
       "norm_label": "stored youtube data",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1351"
+      "source_location": "L1357"
     },
     {
       "_origin": "ast",
@@ -415631,7 +415869,7 @@
       "node_kind": "heading",
       "norm_label": "subscription repair",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1036"
+      "source_location": "L1042"
     },
     {
       "_origin": "ast",
@@ -415642,7 +415880,7 @@
       "node_kind": "heading",
       "norm_label": "support events",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L112"
+      "source_location": "L118"
     },
     {
       "_origin": "ast",
@@ -415653,7 +415891,7 @@
       "node_kind": "heading",
       "norm_label": "support events of each provider",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L403"
+      "source_location": "L409"
     },
     {
       "_origin": "ast",
@@ -415664,7 +415902,7 @@
       "node_kind": "heading",
       "norm_label": "threat model",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1288"
+      "source_location": "L1294"
     },
     {
       "_origin": "ast",
@@ -415675,7 +415913,7 @@
       "node_kind": "heading",
       "norm_label": "threats and mitigations",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1306"
+      "source_location": "L1312"
     },
     {
       "_origin": "ast",
@@ -415686,7 +415924,7 @@
       "node_kind": "heading",
       "norm_label": "tiktok",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1478"
+      "source_location": "L1484"
     },
     {
       "_origin": "ast",
@@ -415697,7 +415935,7 @@
       "node_kind": "heading",
       "norm_label": "token encryption and rotation",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L934"
+      "source_location": "L940"
     },
     {
       "_origin": "ast",
@@ -415708,7 +415946,7 @@
       "node_kind": "heading",
       "norm_label": "topic credit",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L334"
+      "source_location": "L340"
     },
     {
       "_origin": "ast",
@@ -415719,7 +415957,7 @@
       "node_kind": "heading",
       "norm_label": "turn the feature off",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1239"
+      "source_location": "L1245"
     },
     {
       "_origin": "ast",
@@ -415730,7 +415968,7 @@
       "node_kind": "heading",
       "norm_label": "votes for the goal",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L379"
+      "source_location": "L385"
     },
     {
       "_origin": "ast",
@@ -415741,7 +415979,7 @@
       "node_kind": "heading",
       "norm_label": "youtube quota",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L878"
+      "source_location": "L884"
     },
     {
       "_origin": "ast",

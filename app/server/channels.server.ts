@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { CHANNEL_PLATFORMS } from "../../db/enums";
 import type { AppEnv } from "../env";
-import { PLATFORM_CAPABILITIES, type ActivityPlatform, type ChannelStatus, type ConnectResult } from "../lib/activity";
+import {
+  CONNECT_RESULTS,
+  PLATFORM_CAPABILITIES,
+  type ActivityPlatform,
+  type ChannelStatus,
+  type ConnectResult,
+} from "../lib/activity";
 import { assertStreamerWritable } from "./access.server";
 import { auditStatement } from "./audit.server";
 import {
@@ -161,6 +167,8 @@ const stateValueSchema = z.object({
   streamerId: z.string().min(1).max(100),
   platform: platformSchema,
   codeVerifier: z.string().regex(STATE_PATTERN),
+  /** A reconnect without a recent sign-in: the channel it may take back. */
+  channel: z.string().max(200).nullable().default(null),
 });
 
 /**
@@ -173,6 +181,7 @@ export async function startConnect(
   userId: string,
   streamerId: string,
   platform: ActivityPlatform,
+  channel: string | null,
   now: number = Date.now(),
 ): Promise<string> {
   if (!tokenKeysConfigured(env))
@@ -192,7 +201,7 @@ export async function startConnect(
     .bind(
       crypto.randomUUID(),
       await stateIdentifier(state),
-      JSON.stringify({ userId, streamerId, platform, codeVerifier }),
+      JSON.stringify({ userId, streamerId, platform, codeVerifier, channel }),
       now + STATE_TTL_MS,
       now,
       now,
@@ -211,32 +220,96 @@ async function readsSupport(env: AppEnv, streamerId: string, platform: ActivityP
   return reads === 1;
 }
 
-/** Takes the state row: it works once, before it expires, and only for its platform. */
-async function consumeState(
+/** The channel ID of the page's connection of the platform, or null without one. */
+export async function connectedChannel(
+  env: AppEnv,
+  streamerId: string,
+  platform: ActivityPlatform,
+): Promise<string | null> {
+  return env.DB.prepare("SELECT external_id FROM channel_connections WHERE streamer_id=? AND platform=?")
+    .bind(streamerId, platform)
+    .first<string>("external_id");
+}
+
+/** A repeated callback (a double click on the provider's button, or Back to it) waits this long for the first one. */
+const REPLAY_POLLS = 40;
+const REPLAY_POLL_MS = 250;
+
+/** A claimed state row: the verifier goes when the result is stored. */
+const claimedStateSchema = z.object({
+  userId: z.string(),
+  result: z.enum(CONNECT_RESULTS).optional(),
+});
+
+/**
+ * Claims the state row: one callback runs for a state, before it expires and only for its platform. The row stays
+ * until it expires, so a repeated callback answers with the result of the first one.
+ */
+async function claimState(
   env: AppEnv,
   platform: ActivityPlatform,
-  state: string | null,
+  identifier: string,
   now: number,
 ): Promise<z.infer<typeof stateValueSchema> | null> {
-  if (state === null || !STATE_PATTERN.test(state)) return null;
-  const row = await env.DB.prepare("DELETE FROM verification WHERE identifier=? RETURNING value, expires_at")
-    .bind(await stateIdentifier(state))
-    .first<{ value: string; expires_at: number }>();
-  if (!row || row.expires_at <= now) return null;
-  let value: unknown;
+  const value = await env.DB.prepare(
+    `UPDATE verification SET value=json_set(value,'$.claimed',1), updated_at=?1
+      WHERE identifier=?2 AND expires_at>?1 AND json_extract(value,'$.platform')=?3
+        AND json_extract(value,'$.claimed') IS NULL
+      RETURNING value`,
+  )
+    .bind(now, identifier, platform)
+    .first<string>("value");
+  if (value === null) return null;
+  const parsed = stateValueSchema.safeParse(JSON.parse(value));
+  return parsed.success ? parsed.data : null;
+}
+
+/** Stores the result of the claiming callback. The verifier is spent with the code: it goes. */
+async function recordResult(env: AppEnv, identifier: string, result: ConnectResult): Promise<void> {
   try {
-    value = JSON.parse(row.value);
-  } catch {
-    return null;
+    await env.DB.prepare(
+      "UPDATE verification SET value=json_set(json_remove(value,'$.codeVerifier'),'$.result',?) WHERE identifier=?",
+    )
+      .bind(result, identifier)
+      .run();
+  } catch (error: unknown) {
+    // The connection is done either way: a repeated callback then answers state_invalid after its wait.
+    logError("channel_state_result_failed", error);
   }
-  const parsed = stateValueSchema.safeParse(value);
-  return parsed.success && parsed.data.platform === platform ? parsed.data : null;
+}
+
+/**
+ * The answer to a callback whose state another callback claimed: that callback's result for the same account,
+ * after it ends. A state that is missing, expired, from another platform, or still running after the wait, is
+ * invalid. Nothing runs again.
+ */
+async function replayedResult(
+  env: AppEnv,
+  userId: string | null,
+  platform: ActivityPlatform,
+  identifier: string,
+  now: number,
+): Promise<ConnectResult> {
+  for (let poll = 0; poll < REPLAY_POLLS; poll++) {
+    const value = await env.DB.prepare(
+      "SELECT value FROM verification WHERE identifier=? AND expires_at>? AND json_extract(value,'$.platform')=?",
+    )
+      .bind(identifier, now, platform)
+      .first<string>("value");
+    if (value === null) return "state_invalid";
+    const claimed = claimedStateSchema.parse(JSON.parse(value));
+    if (userId === null || claimed.userId !== userId) return "session_mismatch";
+    if (claimed.result) return claimed.result;
+    await new Promise((resolve) => setTimeout(resolve, REPLAY_POLL_MS));
+  }
+  return "state_invalid";
 }
 
 /**
  * Completes a connection from the provider's redirect. The state must be this account's, unused and fresh; the
  * page must still be the account's and writable; the channel must not belong to another page. Tokens are stored
- * encrypted, and the ingest object then subscribes to the channel's events.
+ * encrypted, and the ingest object then subscribes to the channel's events. A repeat of the redirect gets the
+ * result of the first one.
  */
 export async function completeConnect(
   env: AppEnv,
@@ -245,8 +318,29 @@ export async function completeConnect(
   params: URLSearchParams,
   now: number = Date.now(),
 ): Promise<ConnectResult> {
-  const state = await consumeState(env, platform, params.get("state"), now);
-  if (!state) return "state_invalid";
+  const state = params.get("state");
+  if (state === null || !STATE_PATTERN.test(state)) return "state_invalid";
+  const identifier = await stateIdentifier(state);
+  const claimed = await claimState(env, platform, identifier, now);
+  if (!claimed) return replayedResult(env, userId, platform, identifier, now);
+  // A thrown error (a frozen page) shows as failed: the route answers so.
+  let result: ConnectResult = "failed";
+  try {
+    result = await finishConnect(env, userId, platform, claimed, params, now);
+    return result;
+  } finally {
+    await recordResult(env, identifier, result);
+  }
+}
+
+async function finishConnect(
+  env: AppEnv,
+  userId: string | null,
+  platform: ActivityPlatform,
+  state: z.infer<typeof stateValueSchema>,
+  params: URLSearchParams,
+  now: number,
+): Promise<ConnectResult> {
   if (channelsOff(env)) return "failed";
   // A callback in another account's session (a forged or swapped link) never connects anything.
   if (userId === null || state.userId !== userId) return "session_mismatch";
@@ -268,12 +362,43 @@ export async function completeConnect(
     if (!(error instanceof ReauthRequired)) logError("channel_callback_failed", error);
     return error instanceof ReauthRequired ? "denied" : "failed";
   }
-  return connectAuthorizedChannel(env, { userId, streamerId: streamer.id }, platform, tokens, identity, now);
+  return connectAuthorizedChannel(
+    env,
+    { userId, streamerId: streamer.id, channel: state.channel },
+    platform,
+    tokens,
+    identity,
+    now,
+  );
+}
+
+interface OwnerRow {
+  id: string;
+  streamer_id: string;
+  external_id: string;
+  status_code: string | null;
+}
+
+/** Why an authorized channel cannot connect to the page, or null when it can. */
+function refusedConnect(
+  rows: readonly OwnerRow[],
+  wanted: { streamerId: string; channel: string | null },
+  externalId: string,
+): ConnectResult | null {
+  if (rows.some((row) => row.streamer_id !== wanted.streamerId)) return "channel_taken";
+  const existing: OwnerRow | undefined = rows[0];
+  // Reconnecting keeps the same channel's row and must not race a pending disconnect.
+  if (existing && (existing.status_code === "disconnecting" || existing.external_id !== externalId))
+    return "disconnect_first";
+  // A reconnect started without a recent sign-in takes back only the channel connected at its start. Removed since
+  // (a disconnect, the retention job), it would be a new connection, which needs a recent sign-in.
+  if (wanted.channel !== null && existing?.external_id !== wanted.channel) return "state_invalid";
+  return null;
 }
 
 async function connectAuthorizedChannel(
   env: AppEnv,
-  wanted: { userId: string; streamerId: string },
+  wanted: { userId: string; streamerId: string; channel: string | null },
   platform: ActivityPlatform,
   tokens: Awaited<ReturnType<typeof exchangeCode>>,
   identity: { externalId: string; displayName: string },
@@ -292,16 +417,12 @@ async function connectAuthorizedChannel(
       WHERE platform=? AND (external_id=? OR streamer_id=?)`,
   )
     .bind(platform, identity.externalId, streamerId)
-    .all<{ id: string; streamer_id: string; external_id: string; status_code: string | null }>();
-  if (owner.results.some((row) => row.streamer_id !== streamerId)) {
+    .all<OwnerRow>();
+  const existing: OwnerRow | undefined = owner.results[0];
+  const refused: ConnectResult | null = refusedConnect(owner.results, wanted, identity.externalId);
+  if (refused) {
     await refuseTokens(env, platform, tokens, identity.externalId);
-    return "channel_taken";
-  }
-  const existing = owner.results[0];
-  // Reconnecting keeps the same channel's row and must not race a pending disconnect.
-  if (existing && (existing.status_code === "disconnecting" || existing.external_id !== identity.externalId)) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
-    return "disconnect_first";
+    return refused;
   }
   const connectionId = existing?.id ?? crypto.randomUUID();
   let written: boolean;
