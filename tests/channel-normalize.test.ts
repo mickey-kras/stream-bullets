@@ -47,6 +47,14 @@ describe("cleanText", (): void => {
     expect(cleanText("😀".repeat(10), 4)).toBe("😀😀");
   });
 
+  it("keeps the joiners and tags of emoji, and removes them elsewhere", (): void => {
+    for (const emoji of ["👨‍👩‍👧", "🏳️‍🌈", "🧑‍💻", "❤️‍🔥", "👩🏽‍🚀", "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "🏴󠁧󠁢󠁳󠁣󠁴󠁿", "🏴󠁧󠁢󠁷󠁬󠁳󠁿", "👍🏽", "1️⃣", "🇺🇦"])
+      expect(cleanText(`a ${emoji} b`)).toBe(`a ${emoji} b`);
+    expect(cleanText("b\u200Dad 😀\u200D x\u200D😀")).toBe("bad 😀 x😀");
+    // Tag characters outside an RGI flag are invisible text: they go, and the black flag stays.
+    expect(cleanText("\u{E0068}\u{E0069}🏴\u{E0061}\u{E0062}\u{E007F}")).toBe("🏴");
+  });
+
   it("keeps an emoji-only message and an emoji display name inside the schema limits", (): void => {
     const emoji = "😀".repeat(MAX_TEXT_LENGTH);
     const [event] = twitchEvents(

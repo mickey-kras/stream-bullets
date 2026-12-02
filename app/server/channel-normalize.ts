@@ -16,16 +16,28 @@ import type { YoutubeMessage } from "./channel-providers.server";
  * an allowed host, never copied from a payload.
  */
 
-// Control and format characters (bidi overrides, zero-width joiners) except tab, which becomes a space.
+// Control and format characters (bidi overrides, zero-width joiners, tags) except tab, which becomes a space.
 const CONTROL = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 /**
- * Removes control characters and cuts the text to at most `max` UTF-16 code units, which is how the activity
- * schema counts length. The cut never splits a surrogate pair.
+ * The format characters that emoji need, matched before CONTROL: a zero-width joiner between two pictographs
+ * (👨‍👩‍👧, 🏳️‍🌈) and the tag sequences of the three RGI subdivision flags (England, Scotland, Wales). A joiner
+ * elsewhere and any other tag character still go, so no invisible text or split word passes the filters.
+ */
+const EMOJI_FORMAT =
+  /(?<=\p{Extended_Pictographic}[\p{Emoji_Modifier}\uFE0F]?)\u200D(?=\p{Extended_Pictographic})|\u{1F3F4}\u{E0067}\u{E0062}(?:\u{E0065}\u{E006E}\u{E0067}|\u{E0073}\u{E0063}\u{E0074}|\u{E0077}\u{E006C}\u{E0073})\u{E007F}/u;
+const CLEAN = new RegExp(`(${EMOJI_FORMAT.source})|${CONTROL.source}`, "gu");
+
+/**
+ * Removes control characters, except inside emoji (EMOJI_FORMAT), and cuts the text to at most `max` UTF-16 code
+ * units, which is how the activity schema counts length. The cut never splits a surrogate pair.
  */
 export function cleanText(value: string, max: number = MAX_TEXT_LENGTH): string {
   let text = "";
-  for (const char of value.replaceAll("\t", " ").replaceAll(CONTROL, "")) {
+  const cleaned: string = value
+    .replaceAll("\t", " ")
+    .replaceAll(CLEAN, (_match: string, kept: string | undefined): string => kept ?? "");
+  for (const char of cleaned) {
     if (text.length + char.length > max) break;
     text += char;
   }
