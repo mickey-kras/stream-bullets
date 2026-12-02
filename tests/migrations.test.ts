@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0060", (): void => {
+  it("covers 0006 to 0061", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -338,7 +338,15 @@ describe("migrations 0006 onwards", (): void => {
       "0058",
       "0059",
       "0060",
+      "0061",
     ]);
+  });
+
+  it("keeps each stream on the schedule until the owner hides it (0061)", async (): Promise<void> => {
+    const column = await db
+      .prepare("SELECT dflt_value, \"notnull\" FROM pragma_table_info('stream_events') WHERE name = 'hidden'")
+      .first<{ dflt_value: string; notnull: number }>();
+    expect(column).toEqual({ dflt_value: "false", notnull: 1 });
   });
 
   it("indexes the tips of a page by time, and not its refunds (0060)", async (): Promise<void> => {

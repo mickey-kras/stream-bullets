@@ -543,9 +543,9 @@ The owner picks the stream in a list, the newest first. A live stream shows its 
 
 - Each action has an icon. The labels follow the width of the row, with container queries in `app/components/tools/reports.css`:
   1. A wide row shows the long labels.
-  2. A row below `64rem` shows the short labels: "CSV", "PDF", and "Delete".
-  3. A row below `44rem` shows the icons only. The stream list is then under its label, on the row of the actions.
-  4. With **Show older reports** in the row, the limits are `84rem` and `64rem`.
+  2. A row below `74rem` shows the short labels: "CSV", "PDF", and "Delete".
+  3. A row below `54rem` shows the icons only. Below `30rem`, the stream list is under its label, on the row of the actions.
+  4. With **Show older reports** in the row, the limits are `94rem` and `74rem`.
 - The long label stays the name of each action for a screen reader, and it is the tooltip.
 - A value that a limit or a gap can make low has the tag "At least this many".
 - The section marks the first-time and the returning contributors as an estimate.

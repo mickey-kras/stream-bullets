@@ -51,7 +51,7 @@
   display: none;
 }
 /* The long labels of the 11 languages do not fit: "CSV", "PDF", and "Delete". */
-@container report-pick (width < 64rem) {
+@container report-pick (width < 74rem) {
   .report-long {
     display: none;
   }
@@ -59,24 +59,27 @@
     display: inline;
   }
 }
-/* The short labels do not fit: the icons only. The picker is then on the row of the actions, under its label. */
-@container report-pick (width < 44rem) {
+/* The short labels do not fit: the icons only. The picker takes the rest of the row. */
+@container report-pick (width < 54rem) {
   .report-short {
     display: none;
   }
   .report-actions > :is(.button-link, button) {
     padding: 0;
   }
-  .report-pick > .report-meta {
-    flex-basis: 100%;
-  }
   .report-pick .cselect {
     flex: 1 1 0;
     min-width: 8rem;
   }
 }
+/* A phone: the label of the picker takes its own line, so the picker keeps a width that shows the stream. */
+@container report-pick (width < 30rem) {
+  .report-pick > .report-meta {
+    flex-basis: 100%;
+  }
+}
 /* "Show older reports" takes 20rem of the row: each step then comes at a larger width. */
-@container report-pick (width < 84rem) {
+@container report-pick (width < 94rem) {
   .report-older ~ .report-actions .report-long {
     display: none;
   }
@@ -84,7 +87,7 @@
     display: inline;
   }
 }
-@container report-pick (width < 64rem) {
+@container report-pick (width < 74rem) {
   .report-older ~ .report-actions .report-short {
     display: none;
   }
