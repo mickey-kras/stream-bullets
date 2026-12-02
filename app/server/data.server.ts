@@ -31,7 +31,7 @@ import { auditStatement, type AuditEntry } from "./audit.server";
 import { HttpError, validationError } from "./http.server";
 import { imageStorageKey } from "./images.server";
 import { HANDLE_RACE, handleConflict, handleUpdate, writeStreamerEdit } from "./streamer-handle.server";
-import { MASH_COLUMN, mashValue } from "./mash-sql";
+import { assertBattle, MASH_COLUMN, mashValue } from "./mash-sql";
 import { POLL_GROUP_AFTER, POLL_GROUP_ORDER, SQL_NOW, autoPoll, groupedPolls, notHeld, openPoll } from "./poll-sql";
 import {
   directoryQuerySchema,
@@ -423,10 +423,6 @@ const entrySelect = `
   LEFT JOIN entry_activity_counts activity ON activity.entry_id=e.id
 `;
 
-/**
- * The entry as `viewerId` may see it. The votes of a binary poll stay private until the reveal: only the owner of the
- * page gets the counts before it. Without a viewer, the entry is the public one.
- */
 function entryValue(row: EntryRow, viewerId: string | null = null): Entry {
   const options = z.array(z.string()).parse(JSON.parse(row.binary_labels ?? row.options));
   const grouped = z
@@ -906,12 +902,7 @@ export async function mutateEntry(
   const permission = await entryPermission(env, action.id, streamerId);
   switch (action.action) {
     case "vote": {
-      // The owner runs the polls of the page and sees each count as it runs, so the owner does not vote. A Mash
-      // Battle is a game: there the owner picks a side as each player does.
-      if (permission.owner_id === viewerId) {
-        const battle = await env.DB.prepare("SELECT 1 FROM entry_mash WHERE entry_id=?").bind(action.id).first();
-        if (!battle) throw new HttpError(403, "The streamer does not vote in the polls of the page.");
-      }
+      if (permission.owner_id === viewerId) await assertBattle(env.DB, action.id);
       // `voted_at` is the server time of each vote write, a new vote or a changed one (docs/stream-reports.md).
       await applyMutation(
         env,

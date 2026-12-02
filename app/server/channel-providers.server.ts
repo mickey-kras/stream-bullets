@@ -6,6 +6,7 @@ import { KICK_EVENTS, twitchSubscriptions } from "./channel-subscription-types";
 import { KICK_LIVE_EVENTS, TWITCH_LIVE_TYPES, liveRefused } from "./channel-live";
 import type { ChannelTokens } from "./channel-tokens.server";
 import { EXTERNAL_TIMEOUT_MS, HttpError } from "./http.server";
+import { unread } from "./schedule-read-log";
 
 /**
  * The official OAuth and API calls for channel connections. Endpoints, scopes and fields follow each provider's
@@ -854,8 +855,7 @@ export async function twitchSchedule(
     cursor = body.pagination?.cursor;
     if (read.past || !cursor) return await withCovers(headers, streams);
   }
-  console.warn("schedule_read_failed", { platform: "twitch", cause: "pages" });
-  return null;
+  return unread("twitch", "pages");
 }
 
 const youtubeUpcomingSchema = z.object({
@@ -910,8 +910,7 @@ export const YOUTUBE_UPCOMING_PAGES = 4;
 /**
  * The upcoming broadcasts of the token's channel that start before `until` (liveBroadcasts.list, upcoming, pages of
  * 50). `spend` takes the quota unit of each page (null: no quota). Private ones and ones without a planned start are
- * left out. Unlisted ones stay, marked `unlisted` (not machine translated). Null when the read is not complete: no
- * quota, or more pages than `YOUTUBE_UPCOMING_PAGES`. A log names the cause.
+ * left out. Unlisted ones stay, marked `unlisted` (not machine translated). Null, with a log, when the read stops.
  */
 export async function youtubeUpcoming(
   accessToken: string,
@@ -921,10 +920,7 @@ export async function youtubeUpcoming(
   const streams: ImportedStream[] = [];
   let pageToken: string | undefined;
   for (let page = 0; page < YOUTUBE_UPCOMING_PAGES; page += 1) {
-    if ((await spend()) === null) {
-      console.warn("schedule_read_failed", { platform: "youtube", cause: "quota" });
-      return null;
-    }
+    if ((await spend()) === null) return unread("youtube", "quota");
     const url = new URL("https://www.googleapis.com/youtube/v3/liveBroadcasts");
     url.search = new URLSearchParams({
       part: "id,snippet,status",
@@ -938,9 +934,7 @@ export async function youtubeUpcoming(
     pageToken = body.nextPageToken;
     if (!pageToken) return streams;
   }
-  // Private broadcasts and old ones that never started also fill the pages.
-  console.warn("schedule_read_failed", { platform: "youtube", cause: "pages" });
-  return null;
+  return unread("youtube", "pages");
 }
 
 /** A stream that runs now on a channel: where to watch it, and when it started. */

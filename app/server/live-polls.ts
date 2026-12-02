@@ -98,9 +98,8 @@ export function livePolls(rows: readonly PollRow[]): LiveSnapshot["polls"] {
 export function publicSnapshot(snapshot: LiveSnapshot): LiveSnapshot {
   return {
     ...snapshot,
-    polls: snapshot.polls.map(
-      (poll: LiveSnapshot["polls"][number]): LiveSnapshot["polls"][number] =>
-        poll.kind === "binary" && !poll.revealed ? { ...poll, counts: null } : poll,
+    polls: snapshot.polls.map((poll: LiveSnapshot["polls"][number]): LiveSnapshot["polls"][number] =>
+      poll.kind === "binary" && !poll.revealed ? { ...poll, counts: null } : poll,
     ),
   };
 }
@@ -114,5 +113,23 @@ export function overlaySnapshot(snapshot: LiveSnapshot): LiveSnapshot {
   return {
     ...snapshot,
     polls: snapshot.polls.filter((poll: LiveSnapshot["polls"][number]): boolean => poll.byOwner || poll.id === picked),
+  };
+}
+
+/**
+ * The snapshot text for each socket of a room, made one time for each kind of socket. An OBS source shows the
+ * stream, so it gets the public counts of the polls that the overlay may show. A session of the owner gets each count.
+ */
+export function snapshotTexts(snapshot: LiveSnapshot): (overlay: boolean, owner: boolean) => string {
+  const texts = new Map<string, string>();
+  return (overlay: boolean, owner: boolean): string => {
+    const kind: string = overlay ? "overlay" : owner ? "owner" : "viewer";
+    let text: string | undefined = texts.get(kind);
+    if (text === undefined) {
+      const shown: LiveSnapshot = owner && !overlay ? snapshot : publicSnapshot(snapshot);
+      text = JSON.stringify(overlay ? overlaySnapshot(shown) : shown);
+      texts.set(kind, text);
+    }
+    return text;
   };
 }
