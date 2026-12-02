@@ -256,7 +256,8 @@ export class SessionHost {
   /**
    * One event that the object stored and sent. A status changes the interruption of a channel. Live chat and
    * support that the platform sends count while the session counts. A replay, a direct tip, and a topic credit
-   * never count.
+   * never count. A support event counts one time in a session, and not when the platform says that it occurred
+   * before the session.
    */
   receive(event: ActivityEvent, now: number): void {
     if (event.kind === "status") {
@@ -361,6 +362,11 @@ export class SessionHost {
 
   private support(platform: ActivityPlatform, event: ActivitySupport, bucket: number): void {
     const sql: SqlStorage = this.options.sql;
+    // The first YouTube page after a connect can hold an old event. An event without a time counts.
+    const startedAt: number = this.stored.state.session?.startedAt ?? 0;
+    if (event.sentAt !== undefined && event.sentAt < startedAt) return;
+    // The object forgets an event ID after SEEN_TTL_MS, and a YouTube page can come again later than that.
+    if (sql.exec(SESSION_SQL.supportId, event.id).toArray().length === 0) return;
     sql.exec(SESSION_SQL.bucket, bucket, platform, 0, 1);
     sql.exec(
       SESSION_SQL.support,

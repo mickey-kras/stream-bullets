@@ -270,6 +270,18 @@ describe("a session of the ingest object", (): void => {
     expect(twitch?.peopleInChat).toBe(0);
   });
 
+  it("counts a removed message one time when its removal comes again", async (): Promise<void> => {
+    await live("twitch", true);
+    const removal: IngestEvent = { kind: "delete", platform: "twitch", messageId: "m1", receivedAt: Date.now() };
+    await deliver([chat("m1", "viewer-1"), chat("m2", "viewer-1"), removal]);
+    // A YouTube page that comes again after a reconnect has the same removal, in a new delivery.
+    await deliver([removal]);
+    await deliver([removal, { ...removal, messageId: "m2" }]);
+    await live("twitch", false);
+    await runUntil(T0 + GRACE_MS + MINUTE);
+    expect((await only()).summary.platforms.twitch).toMatchObject({ chatMessages: 2, removedMessages: 2 });
+  });
+
   it("has no support counts for a connection that does not read support events", async (): Promise<void> => {
     await env.DB.prepare("UPDATE channel_connections SET support_events=0 WHERE id='conn-t'").run();
     await live("twitch", true);
@@ -478,6 +490,44 @@ describe("the session host", (): void => {
     expect(sql.exec("SELECT kind, events, amount FROM session_support").toArray()).toEqual([
       { kind: "gift", events: 1, amount: 5 },
     ]);
+  });
+
+  it("counts a support event one time in a session, also when it comes again much later", (): void => {
+    const { host, sql } = standalone(vi.fn((): Promise<boolean | null> => Promise.resolve(null)));
+    host.signal({ kind: "stream", platform: "twitch", live: true, receivedAt: T0 }, T0);
+    host.receive(event({ sentAt: T0 + MINUTE }), T0 + MINUTE);
+    // The ingest object forgot the ID after 15 minutes, so the event of a page that comes again reaches the recorder.
+    host.receive(event({ sentAt: T0 + MINUTE }), T0 + 60 * MINUTE);
+    host.receive(support("gift", "r2", { amount: 1 }), T0 + 60 * MINUTE);
+    expect(sql.exec("SELECT kind, events, amount FROM session_support").toArray()).toEqual([
+      { kind: "gift", events: 2, amount: 6 },
+    ]);
+    expect(sql.exec("SELECT sum(support) AS n FROM session_buckets").toArray()).toEqual([{ n: 2 }]);
+  });
+
+  it("does not count a support event from before the session; an event without a time counts", (): void => {
+    const { host, sql } = standalone(vi.fn((): Promise<boolean | null> => Promise.resolve(null)));
+    host.signal({ kind: "stream", platform: "twitch", live: true, receivedAt: T0 }, T0);
+    // The first YouTube page after a connect can hold a Super Chat of an earlier stream.
+    host.receive(event({ sentAt: T0 - 1 }), T0 + MINUTE);
+    expect(sql.exec("SELECT * FROM session_support").toArray()).toEqual([]);
+    expect(sql.exec("SELECT * FROM session_people").toArray()).toEqual([]);
+    host.receive(support("gift", "r2", { amount: 2, sentAt: T0 }), T0 + MINUTE);
+    host.receive(support("gift", "r3", { amount: 3 }), T0 + MINUTE);
+    expect(sql.exec("SELECT kind, events, amount FROM session_support").toArray()).toEqual([
+      { kind: "gift", events: 2, amount: 5 },
+    ]);
+  });
+
+  it("clears the IDs of the counted support at the end of the session", async (): Promise<void> => {
+    const { host, sql } = standalone(vi.fn((): Promise<boolean | null> => Promise.resolve(null)));
+    host.signal({ kind: "stream", platform: "twitch", live: true, receivedAt: T0 }, T0);
+    host.receive(event({}), T0);
+    expect(sql.exec("SELECT id FROM session_support_ids").toArray()).toEqual([{ id: "twitch:r1" }]);
+    host.signal({ kind: "stream", platform: "twitch", live: false, receivedAt: T0 + MINUTE }, T0 + MINUTE);
+    vi.setSystemTime(T0 + MINUTE + GRACE_MS);
+    await host.alarm(Date.now());
+    expect(sql.exec("SELECT id FROM session_support_ids").toArray()).toEqual([]);
   });
 
   it("drops the person keys of a disconnected platform: its contributors are not available", async (): Promise<void> => {

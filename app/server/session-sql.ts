@@ -2,7 +2,8 @@
  * The tables of the stream session recorder in the page's ChannelIngest object (docs/stream-reports.md). The
  * `session_*` tables hold the open session only: the recorder clears them when the session ends. `page_people` holds
  * the person keys of the page for the estimate. `session_outbox` holds the D1 writes that did not succeed yet, in
- * their order. No table has a name, a platform user ID, or a message.
+ * their order. No table has a name, a platform user ID, or a message. `session_support_ids` has the event IDs of the
+ * support that the session counted: the ID of a delivery or of a YouTube message, not of a person.
  */
 
 /** Clears the tables that hold the open session. The end of a session runs it. */
@@ -10,6 +11,7 @@ const CLEAR_SESSION = [
   "DELETE FROM session_counts",
   "DELETE FROM session_buckets",
   "DELETE FROM session_support",
+  "DELETE FROM session_support_ids",
   "DELETE FROM session_people",
   "DELETE FROM session_gaps",
 ] as const;
@@ -28,6 +30,8 @@ export const SESSION_SQL = {
     // `priced`: the events with an amount. A kind without one has no sum.
     `CREATE TABLE IF NOT EXISTS session_support (platform TEXT NOT NULL, kind TEXT NOT NULL, currency TEXT NOT NULL,
       events INTEGER NOT NULL, priced INTEGER NOT NULL, amount INTEGER NOT NULL, PRIMARY KEY (platform, kind, currency))`,
+    // The IDs of the support events that the session counted, so an event that comes again counts one time.
+    "CREATE TABLE IF NOT EXISTS session_support_ids (id TEXT PRIMARY KEY)",
     `CREATE TABLE IF NOT EXISTS session_people (key TEXT PRIMARY KEY, platform TEXT NOT NULL,
       chatted INTEGER NOT NULL DEFAULT 0, supported INTEGER NOT NULL DEFAULT 0)`,
     `CREATE TABLE IF NOT EXISTS session_gaps (seq INTEGER PRIMARY KEY AUTOINCREMENT, platform TEXT NOT NULL,
@@ -49,6 +53,8 @@ export const SESSION_SQL = {
   support: `INSERT INTO session_support (platform, kind, currency, events, priced, amount) VALUES (?1, ?2, ?3, 1, ?4, ?5)
     ON CONFLICT (platform, kind, currency) DO UPDATE SET events = events + 1, priced = priced + excluded.priced,
       amount = amount + excluded.amount`,
+  /** Records the ID of a support event. It returns a row only the first time. */
+  supportId: "INSERT INTO session_support_ids (id) VALUES (?) ON CONFLICT (id) DO NOTHING RETURNING id",
   person: `INSERT INTO session_people (key, platform, chatted, supported) VALUES (?1, ?2, ?3, ?4)
     ON CONFLICT (key) DO UPDATE SET chatted = max(chatted, excluded.chatted),
       supported = max(supported, excluded.supported)`,

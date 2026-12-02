@@ -307,12 +307,12 @@ describe("the direct tips of a report", (): void => {
 
   async function seedLedger(): Promise<void> {
     await env.DB.batch([
-      // The tips of the report, at its start, in it, and at its end. Ko-fi reports no fee.
+      // The tips of the report, at its start, in it, and just before its end. Ko-fi reports no fee.
       ledger({ service: "kofi", externalId: "k2", amount: 7_500_000, currency: "EUR", at: T0 }),
       ledger({ service: "bmc", externalId: "b1", amount: 10_000_000, currency: "USD", fee: 500_000, at: T0 + 60_000 }),
       ledger({ service: "bmc", externalId: "b2", amount: 5_000_000, currency: "USD", fee: 250_000, at: T0 + 120_000 }),
       ledger({ service: "kofi", externalId: "k1", amount: 3_000_000, currency: "USD", at: T0 + 180_000 }),
-      ledger({ service: "bmc", externalId: "b3", amount: 2_000_000, currency: "EUR", fee: 100_000, at: end }),
+      ledger({ service: "bmc", externalId: "b3", amount: 2_000_000, currency: "EUR", fee: 100_000, at: end - 1 }),
       // A refund of a tip of the report that arrived a day after the stream.
       ledger({ service: "bmc", externalId: "b2", kind: "refund", amount: 5_000_000, currency: "USD", at: T0 + day }),
       // A tip before the report, and its refund in the time of the report: neither counts.
@@ -325,8 +325,8 @@ describe("the direct tips of a report", (): void => {
         currency: "USD",
         at: T0 + 60_000,
       }),
-      // A tip after the report.
-      ledger({ service: "bmc", externalId: "b5", amount: 4_000_000, currency: "GBP", fee: 1, at: end + 1 }),
+      // A tip at the end of the report: it is of the next report.
+      ledger({ service: "bmc", externalId: "b5", amount: 4_000_000, currency: "GBP", fee: 1, at: end }),
       // A refund of another service with the ID of a Ko-fi tip of the report.
       ledger({ service: "bmc", externalId: "k1", kind: "refund", amount: 3_000_000, currency: "USD", at: T0 + 60_000 }),
       // Another page: its tip in the same time, and its refund with the ID of a tip of this page.
@@ -391,6 +391,20 @@ describe("the direct tips of a report", (): void => {
     const detail = await body<ReportDetail>(await call("GET", `stream-reports/${ids.live}`, { user: "owner" }));
     expect(detail.directTips).toEqual([
       { currency: "CAD", tips: 1, gross: 2_000_000, fees: 0, feesReported: 0, refunds: 0, refunded: 0, net: 2_000_000 },
+    ]);
+  });
+
+  it("counts a tip at the end of a report in the next report only", async (): Promise<void> => {
+    const next = "61000000-0000-4000-8000-000000000004";
+    await env.DB.batch([
+      sessionRow(next, page, end, true),
+      ledger({ service: "kofi", externalId: "edge", amount: 6_000_000, currency: "CAD", at: end }),
+    ]);
+    const read = async (id: string): Promise<ReportDetail> =>
+      await body<ReportDetail>(await call("GET", `stream-reports/${id}`, { user: "owner" }));
+    expect((await read(ids.ended)).directTips).toBeNull();
+    expect((await read(next)).directTips).toEqual([
+      { currency: "CAD", tips: 1, gross: 6_000_000, fees: 0, feesReported: 0, refunds: 0, refunded: 0, net: 6_000_000 },
     ]);
   });
 

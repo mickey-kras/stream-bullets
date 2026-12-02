@@ -249,7 +249,10 @@ export function streamClock(at: number, start: number): string {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-/** The length of a stream in minutes: to its end, or to `now` while it is live. */
+/**
+ * The length of a stream in minutes, rounded: to its end, or to `now` while it is live. The section, the PDF page, and
+ * the CSV all use it, so they show the same length.
+ */
 export function streamMinutes(item: Pick<ReportListItem, "startedAt" | "endedAt">, now: number): number {
   return Math.max(0, Math.round(((item.endedAt ?? now) - item.startedAt) / 60_000));
 }
