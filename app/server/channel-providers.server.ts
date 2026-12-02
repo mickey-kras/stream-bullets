@@ -904,8 +904,7 @@ function youtubeStreams(items: z.infer<typeof youtubeUpcomingSchema>["items"], u
   return streams;
 }
 
-/** Pages of 50 broadcasts the import reads at most, 1 quota unit each. */
-export const YOUTUBE_UPCOMING_PAGES = 4;
+export const YOUTUBE_UPCOMING_PAGES = 4; // Pages of 50 broadcasts the import reads at most, 1 quota unit each.
 
 /**
  * The upcoming broadcasts of the token's channel that start before `until` (liveBroadcasts.list, upcoming, pages of

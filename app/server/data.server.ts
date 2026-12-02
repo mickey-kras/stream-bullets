@@ -414,12 +414,11 @@ const entrySelect = `
       WHERE vc.entry_id=e.id AND vc.votes>0) AS vote_counts,
     COALESCE((SELECT value FROM entry_reactions r WHERE r.entry_id=e.id AND r.user_id=?),0) AS reaction,
     (SELECT choice FROM entry_votes v WHERE v.entry_id=e.id AND v.user_id=?) AS my_vote,
-    (SELECT o.owner_id FROM streamers o WHERE o.id=e.streamer_id) AS page_owner,
-    COALESCE(activity.likes-activity.dislikes,0) AS score,
+    o.owner_id AS page_owner, COALESCE(activity.likes-activity.dislikes,0) AS score,
     EXISTS(SELECT 1 FROM content_reports cr WHERE cr.target_kind='entry' AND cr.target_id=e.id
       AND cr.reporter_id=? AND cr.status='open') AS reported,
     ${MASH_COLUMN}
-  FROM entries e JOIN user u ON u.id=e.author_id
+  FROM entries e JOIN user u ON u.id=e.author_id JOIN streamers o ON o.id=e.streamer_id
   LEFT JOIN entry_activity_counts activity ON activity.entry_id=e.id
 `;
 
