@@ -226,6 +226,38 @@ describe("POST /api/channels/:platform/connect", (): void => {
     expect(await env.DB.prepare("SELECT count(*) AS n FROM verification").first("n")).toBe(0);
   });
 
+  it("needs no recent sign-in to reconnect a connected platform", async (): Promise<void> => {
+    expect(await connectChannel("twitch")).toBe("connected");
+    await staleSession("owner");
+    expect((await call("POST", "channels/twitch/reconnect", { user: "owner", body: {} })).status).toBe(200);
+    // Kick has no connection: connecting it is a new connection, which needs one.
+    const kick = await call("POST", "channels/kick/reconnect", { user: "owner", body: {} });
+    expect(kick.status).toBe(403);
+    expect(await kick.json()).toMatchObject({ code: "reauth_required" });
+  });
+
+  it("refuses a reconnect without a recent sign-in when its connection went away before the callback", async (): Promise<void> => {
+    expect(await connectChannel("twitch")).toBe("connected");
+    await staleSession("owner");
+    for (const identity of [{ id: "999", name: "Other" }, undefined]) {
+      const reconnect = await call("POST", "channels/twitch/reconnect", { user: "owner", body: {} });
+      const state = new URL((await reconnect.json<{ authorizeUrl: string }>()).authorizeUrl).searchParams.get("state") ?? "";
+      // A disconnect in another tab, or the retention job, removes the connection meanwhile.
+      const removed = await env.DB.prepare("DELETE FROM channel_connections WHERE platform='twitch' RETURNING external_id").first<string>("external_id");
+      if (identity) fake.identity.twitch = identity;
+      fake.calls.length = 0;
+      expect(await callback("twitch", { state, code: "c" })).toBe("state_invalid");
+      expect(fake.calls.some((item) => item.url.pathname === "/oauth2/revoke")).toBe(true);
+      expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_connections").first("n")).toBe(0);
+      // Put the original connection back for the next case: the same channel is refused too.
+      await env.DB.prepare(
+        `INSERT INTO channel_connections (id, streamer_id, platform, external_id, display_name, scopes, status, created_at, updated_at, data_read_at, support_events)
+          VALUES ('restored', ?, 'twitch', ?, 'Host', '', 'active', 1, 1, 1, 1)`,
+      ).bind(page, removed).run();
+      fake.identity.twitch = { id: removed ?? "", name: "Host" };
+    }
+  });
+
   it("counts against the content quota", async (): Promise<void> => {
     await startOfQuotaWindow(env.DB);
     for (let index = 0; index < 6; index++) await startConnect("kick");
@@ -320,10 +352,29 @@ describe("the channel callback", (): void => {
     expect(await callback("kick", { code: "c" })).toBe("state_invalid");
     expect(await callback("kick", { state: "x".repeat(10), code: "c" })).toBe("state_invalid");
     expect(await callback("kick", { state, code: "c" })).toBe("connected");
-    expect(await callback("kick", { state, code: "c" })).toBe("state_invalid");
+    const exchanges = fake.calls.filter((item) => item.url.pathname.endsWith("/token")).length;
+    // A repeat (Back to the provider, or a second click there) shows the first result and runs nothing again.
+    expect(await callback("kick", { state, code: "c2" })).toBe("connected");
+    expect(await callback("kick", { state, code: "c2" }, "rival")).toBe("session_mismatch");
+    expect(await callback("kick", { state, code: "c2" }, null)).toBe("session_mismatch");
+    expect(await callback("youtube", { state, code: "c2" })).toBe("state_invalid");
+    expect(fake.calls.filter((item) => item.url.pathname.endsWith("/token"))).toHaveLength(exchanges);
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions").first("n")).toBe(1);
+    // Only the result stays with the used state, not the PKCE verifier.
+    const used = await env.DB.prepare("SELECT value FROM verification").first<string>("value");
+    expect(JSON.parse(used ?? "{}")).toEqual({ userId: "owner", streamerId: page, platform: "kick", channel: null, claimed: 1, result: "connected" });
     const late = (await startConnect("youtube")).searchParams.get("state") ?? "";
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + STATE_TTL_MS + 1);
     expect(await callback("youtube", { state: late, code: "c" })).toBe("state_invalid");
+  });
+
+  it("runs one connect for two callbacks at once, and both show its result", async (): Promise<void> => {
+    const state = (await startConnect("twitch")).searchParams.get("state") ?? "";
+    const results = await Promise.all([callback("twitch", { state, code: "first" }), callback("twitch", { state, code: "second" })]);
+    expect(results).toEqual(["connected", "connected"]);
+    const exchanges = fake.calls.filter((item) => item.body.includes("grant_type=authorization_code"));
+    expect(exchanges).toHaveLength(1);
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions").first("n")).toBe(1);
   });
 
   it("refuses a state from another platform, another account or no session (CSRF, swapped links)", async (): Promise<void> => {
@@ -334,8 +385,8 @@ describe("the channel callback", (): void => {
     expect(await callback("kick", { state: owner, code: "c" }, "rival")).toBe("session_mismatch");
     const again = (await startConnect("kick")).searchParams.get("state") ?? "";
     expect(await callback("kick", { state: again, code: "c" }, null)).toBe("session_mismatch");
-    // The state is consumed either way.
-    expect(await callback("kick", { state: again, code: "c" })).toBe("state_invalid");
+    // The state is used either way: the owner's repeat shows that result and connects nothing.
+    expect(await callback("kick", { state: again, code: "c" })).toBe("session_mismatch");
     expect((await channels()).every((item) => item.connection === null)).toBe(true);
     expect(fake.calls.some((item) => item.url.pathname.endsWith("/token"))).toBe(false);
   });
@@ -1333,7 +1384,8 @@ describe("support events of a connection", (): void => {
     }
     expect(await flag("kick")).toBe(1);
     expect(types("kick")).toEqual([...KICK_SUPPORT_EVENTS, ...KICK_CHAT_EVENTS, ...KICK_LIVE_EVENTS].sort());
-    expect(await env.DB.prepare("SELECT count(*) AS n FROM verification").first("n")).toBe(0);
+    // No new authorization started: only the used state of the connect is there.
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM verification WHERE json_extract(value,'$.claimed') IS NULL").first("n")).toBe(0);
     expect(await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions").first("n")).toBe(0);
   });
 });
