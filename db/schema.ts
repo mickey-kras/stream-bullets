@@ -592,6 +592,8 @@ export const streamEvents = sqliteTable(
     isException: integer("is_exception", { mode: "boolean" }).notNull().default(false),
     // The schedule import created the stream and the owner did not edit it: a new read updates or removes it.
     imported: integer("imported", { mode: "boolean" }).notNull().default(false),
+    // The owner took the stream off the schedule. Only the owner reads it. A new read of its source keeps the mark.
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
     // The iCalendar SEQUENCE (RFC 5545 3.8.7.4): each update adds one, so two changes in one second still differ.

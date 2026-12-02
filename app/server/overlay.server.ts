@@ -362,7 +362,7 @@ export async function getOverlayData(
     env.DB.prepare(
       "SELECT id,icon,title,body,button_label,button_target FROM community_cards WHERE streamer_id=? ORDER BY position",
     ).bind(streamerId),
-    env.DB.prepare(`SELECT title,starts_at FROM stream_events WHERE streamer_id=? AND status='scheduled' AND starts_at>?
+    env.DB.prepare(`SELECT title,starts_at FROM stream_events WHERE streamer_id=? AND status='scheduled' AND hidden=0 AND starts_at>?
       ORDER BY starts_at LIMIT 1`).bind(streamerId, Date.now()),
     env.DB.prepare("SELECT kind,label,url FROM streamer_links WHERE streamer_id=? ORDER BY position LIMIT 1").bind(
       streamerId,

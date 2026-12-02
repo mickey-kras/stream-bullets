@@ -84,6 +84,7 @@ function ViewStep({
   owner,
   onStep,
   onCalendar,
+  onChanged,
 }: Readonly<{
   event: StreamEvent;
   zone: string;
@@ -91,9 +92,18 @@ function ViewStep({
   owner: boolean;
   onStep: (step: EventStep) => void;
   onCalendar: () => void;
+  onChanged: (message: string) => Promise<void>;
 }>): ReactNode {
   const toast = useToast();
   const ended = event.status === "ended";
+  async function setHidden(hidden: boolean): Promise<void> {
+    try {
+      await sendJson("PATCH", `/api/events/${event.id}`, { action: hidden ? "hide" : "show" });
+      await onChanged(t(hidden ? "schedule.hiddenDone" : "schedule.shownDone"));
+    } catch (error: unknown) {
+      toast(errorMessage(error));
+    }
+  }
   return (
     <>
       <Facts event={event} zone={zone} handle={handle} />
@@ -129,6 +139,7 @@ function ViewStep({
       {owner && (
         <div className="owner-tools">
           <span className="eyebrow">{t("schedule.owner")}</span>
+          {event.hidden && <p className="muted">{t("schedule.hiddenNote")}</p>}
           <div className="sched-actions">
             <button type="button" onClick={() => onStep("edit")}>
               {t("common.edit")}
@@ -138,6 +149,10 @@ function ViewStep({
                 {t("schedule.cancelStream")}
               </button>
             )}
+            <button type="button" onClick={() => void setHidden(!event.hidden)}>
+              <Icon name={event.hidden ? "eye" : "eye-off"} size={18} />
+              {t(event.hidden ? "schedule.showStream" : "schedule.hideStream")}
+            </button>
             {ended && (
               <button type="button" onClick={() => onStep("replay")}>
                 {event.vodUrl ? t("schedule.changeReplay") : t("schedule.addReplay")}
@@ -307,6 +322,7 @@ export function EventDialog({
           owner={owner}
           onStep={onStep}
           onCalendar={() => downloadEvent(shown, name, `${location.origin}/@${handle}`)}
+          onChanged={onChanged}
         />
       )}
       {step === "edit" && (

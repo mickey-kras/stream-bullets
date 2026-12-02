@@ -86,6 +86,7 @@ interface EntryRow {
   vote_counts: string;
   reaction: Reaction;
   my_vote: number | null;
+  page_owner: string;
   score: number;
   status: EntryStatus | null;
   status_reason: string | null;
@@ -413,6 +414,7 @@ const entrySelect = `
       WHERE vc.entry_id=e.id AND vc.votes>0) AS vote_counts,
     COALESCE((SELECT value FROM entry_reactions r WHERE r.entry_id=e.id AND r.user_id=?),0) AS reaction,
     (SELECT choice FROM entry_votes v WHERE v.entry_id=e.id AND v.user_id=?) AS my_vote,
+    (SELECT o.owner_id FROM streamers o WHERE o.id=e.streamer_id) AS page_owner,
     COALESCE(activity.likes-activity.dislikes,0) AS score,
     EXISTS(SELECT 1 FROM content_reports cr WHERE cr.target_kind='entry' AND cr.target_id=e.id
       AND cr.reporter_id=? AND cr.status='open') AS reported,
@@ -421,7 +423,11 @@ const entrySelect = `
   LEFT JOIN entry_activity_counts activity ON activity.entry_id=e.id
 `;
 
-function entryValue(row: EntryRow): Entry {
+/**
+ * The entry as `viewerId` may see it. The votes of a binary poll stay private until the reveal: only the owner of the
+ * page gets the counts before it. Without a viewer, the entry is the public one.
+ */
+function entryValue(row: EntryRow, viewerId: string | null = null): Entry {
   const options = z.array(z.string()).parse(JSON.parse(row.binary_labels ?? row.options));
   const grouped = z
     .array(z.object({ choice: z.number().int(), count: z.number().int().nonnegative() }))
@@ -446,7 +452,7 @@ function entryValue(row: EntryRow): Entry {
     endsAt: row.ends_at,
     revealed: row.revealed === 1,
     options,
-    counts: row.kind === "binary" && !row.revealed ? null : counts,
+    counts: row.kind === "binary" && !row.revealed && row.page_owner !== viewerId ? null : counts,
     total: counts.reduce((sum: number, count: number): number => sum + count, 0),
     likes: row.likes,
     dislikes: row.dislikes,
@@ -464,7 +470,7 @@ export async function getEntry(env: AppEnv, id: string, viewerId: string | null)
   const row = await env.DB.prepare(`${entrySelect} WHERE e.id=?`)
     .bind(viewerId ?? "", viewerId ?? "", viewerId ?? "", id)
     .first<EntryRow>();
-  return row ? entryValue(row) : null;
+  return row ? entryValue(row, viewerId) : null;
 }
 
 // A topic or poll, or null when it does not exist or its page is suspended and hidden from the viewer.
@@ -629,7 +635,7 @@ export async function listEntries(
   const last = page.at(-1);
   return {
     streamer,
-    entries: page.map(entryValue),
+    entries: page.map((row: EntryRow): Entry => entryValue(row, viewerId)),
     revision,
     serverNow: Date.now(),
     nextCursor:
@@ -900,6 +906,12 @@ export async function mutateEntry(
   const permission = await entryPermission(env, action.id, streamerId);
   switch (action.action) {
     case "vote": {
+      // The owner runs the polls of the page and sees each count as it runs, so the owner does not vote. A Mash
+      // Battle is a game: there the owner picks a side as each player does.
+      if (permission.owner_id === viewerId) {
+        const battle = await env.DB.prepare("SELECT 1 FROM entry_mash WHERE entry_id=?").bind(action.id).first();
+        if (!battle) throw new HttpError(403, "The streamer does not vote in the polls of the page.");
+      }
       // `voted_at` is the server time of each vote write, a new vote or a changed one (docs/stream-reports.md).
       await applyMutation(
         env,

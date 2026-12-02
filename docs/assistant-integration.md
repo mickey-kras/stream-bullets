@@ -153,7 +153,7 @@ authorization endpoint or the token endpoint fetches the document again.
 | Tool | Reads |
 | --- | --- |
 | `list_topics` | Topics of the page of the streamer, newest or top, with search. 50 for each page. |
-| `list_polls` | Polls, open first, with results. Binary polls keep their counts hidden until the owner reveals them. |
+| `list_polls` | Polls, open first, with results. Binary polls keep their counts hidden from other accounts until the owner reveals them. |
 | `list_comments` | Comments of one topic or poll, 100 for each page. `unanswered` keeps comments without the Answered mark. |
 | `list_suggestions` | Ideas for StreamBullets, with search and status, for a check against duplicates. |
 | `get_overlay` | The overlay: layers, their layout in each output, and the message. |

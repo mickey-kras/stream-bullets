@@ -167,6 +167,7 @@ async function pageSchedule(
   streamer: Streamer,
   params: URLSearchParams,
   now: number,
+  owner: boolean,
 ): Promise<{
   events: StreamEvent[];
   linkedEvent: StreamEvent | null;
@@ -177,12 +178,12 @@ async function pageSchedule(
   const requestedMode = params.get("mode") as ScheduleMode | null;
   const events: StreamEvent[] = streamer.isOfficial
     ? []
-    : await listEvents(env, streamer.id, range.from, range.to, now);
+    : await listEvents(env, streamer.id, range.from, range.to, now, owner);
   const openEvent: string | null = params.get("event");
   // Resolve linked streams outside the loaded range only on their own page.
   const linkedEvent: StreamEvent | null =
     openEvent && !streamer.isOfficial && !events.some((event: StreamEvent): boolean => event.id === openEvent)
-      ? await getEvent(env, openEvent, now, streamer.id)
+      ? await getEvent(env, openEvent, now, streamer.id, owner)
       : null;
   return {
     events,
@@ -216,7 +217,7 @@ async function loadPage(request: Request, app: AppContext, handle: string, viewe
     entryId ? getEntry(app.env, entryId, viewer?.id || null) : null,
     viewer ? isAdmin(app.env, viewer.id) : false,
     getSupport(app.env, streamer.id),
-    pageSchedule(app.env, streamer, url.searchParams, now),
+    pageSchedule(app.env, streamer, url.searchParams, now, owner),
   ]);
   if (entryId && selected?.streamerId !== streamer.id) throw new Response("Conversation not found.", { status: 404 });
   if (selected) view = entryView(selected);
@@ -360,7 +361,9 @@ export default function StreamerPage(): ReactNode {
   const owner: boolean = viewer?.id === streamer.ownerId;
   const writable: boolean = streamer.status === "active";
   const scheduleNow: number = useScheduleClock(data.serverNow, events);
-  const liveEvent: StreamEvent | null = streamer.status === "suspended" ? null : liveEventAt(events, scheduleNow);
+  // A stream that the owner took off the schedule does not count as the scheduled stream of now.
+  const listed: StreamEvent[] = events.filter((event: StreamEvent): boolean => !event.hidden);
+  const liveEvent: StreamEvent | null = streamer.status === "suspended" ? null : liveEventAt(listed, scheduleNow);
   const boardIds: Set<string> = new Set(board.entries.map((entry: Entry) => entry.id));
   const liveEntries: Entry[] = [
     ...new Map(

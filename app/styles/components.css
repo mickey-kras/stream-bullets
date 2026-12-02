@@ -665,6 +665,7 @@ a.topic-chip:hover, .topic-chip.toggle:hover { border-color: var(--gold); }
 .sched-row-action .text-link { display: inline-flex; align-items: center; gap: 6px; }
 .sched-row.status-cancelled .sched-title { text-decoration: line-through; color: var(--muted); }
 .sched-row.status-ended { background: transparent; }
+.sched-row.is-hidden, .cal-event.is-hidden, .month-chip.is-hidden { opacity: 0.55; border-style: dashed; }
 @media (max-width:35em) {
   .sched-row { flex-wrap: wrap; }
   .sched-row .sched-picture { width: 112px; }

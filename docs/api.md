@@ -74,7 +74,7 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 | --- | --- | --- |
 | `GET /api/streamers/:handle/events?from&to` | No body. UTC-millisecond bounds, at most 200 days apart | `{events: StreamEvent[], serverNow}`. Overlapping streams, oldest first, at most 500 |
 | `POST /api/events` | `{title, notes?, date, time, tz, durationMin, platform, url, repeatDays?, repeatUntil?, topicIds?}` | `{event}` for the first stream. Owner only |
-| `PATCH /api/events/:id` | `{action: "edit", scope: "one" \| "following", ...}`, `{action: "cancel"}`, or `{action: "replay", vodUrl}` | `{event}` |
+| `PATCH /api/events/:id` | `{action: "edit", scope: "one" \| "following", ...}`, `{action: "cancel"}`, `{action: "hide"}`, `{action: "show"}`, or `{action: "replay", vodUrl}` | `{event}` |
 | `DELETE /api/events/:id` | Optional `{scope: "one" \| "following"}` | `{deleted: true}` |
 | `GET /@handle/schedule.ics` | None | `text/calendar`, `Cache-Control: public, max-age=300`. Suspended pages return `404` |
 | `PUT /api/community-cards` | `{cards: [{icon, title, body, buttonLabel, buttonTarget}]}`. At most 8 | `{cards}`. Replaces the list atomically |
@@ -84,6 +84,7 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 - Weekly `repeatDays` uses bit 0 for Sunday. The server includes `date`'s weekday. `repeatUntil` is optional.
 - Each occurrence gets a row, generated 12 weeks ahead and extended hourly. Local times survive daylight-saving changes.
 - `StreamEvent.status`: `scheduled`, `live`, `ended`, or `cancelled`. Cancellation keeps the stream and sets calendar `STATUS:CANCELLED`.
+- `StreamEvent.hidden`: the owner took the stream off the schedule with `hide`. Only the owner gets such a stream. The calendar feed, the overlay and the chatbot do not show it. `show` puts it back. A stream from a connected channel keeps the mark when the schedule is read again.
 - `scope: "following"` replaces this and later series occurrences. `"one"` changes only this occurrence.
 - Card targets: `tab:topics`, `tab:polls`, `tab:schedule`, `tab:about`, `tab:community`, or HTTPS.
 - Unsaved pages show two default cards. First save stores the visible cards.

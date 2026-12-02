@@ -226,6 +226,7 @@ const event: StreamEvent = {
   image: null,
   updatedAt: now,
   sequence: 0,
+  hidden: false,
 };
 const ready: StepUpStatus = {
   mode: "enforce",
@@ -520,7 +521,7 @@ describe("streamer route data and visibility", (): void => {
       moderator: true,
       topicChoices: [],
     });
-    expect(schedule.getEvent).toHaveBeenCalledWith(expect.anything(), "event", now, "page");
+    expect(schedule.getEvent).toHaveBeenCalledWith(expect.anything(), "event", now, "page", true);
     expect(schedule.listTopicChoices).toHaveBeenCalledWith(expect.anything(), "page");
     expect(data.getVisibleStreamer).toHaveBeenCalledWith(expect.anything(), "zed", "owner");
   });

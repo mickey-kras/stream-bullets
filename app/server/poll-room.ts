@@ -13,7 +13,14 @@ import {
 } from "../lib/mash";
 import type { Orientation } from "../lib/overlay-layers";
 import type { LiveSnapshot, MashPhase, MashTick, OverlayPublic } from "../types";
-import { LIVE_POLLS_SQL, livePolls, optionsFromJson, overlaySnapshot, type PollRow } from "./live-polls";
+import {
+  LIVE_POLLS_SQL,
+  livePolls,
+  optionsFromJson,
+  overlaySnapshot,
+  publicSnapshot,
+  type PollRow,
+} from "./live-polls";
 import { OVERLAY_COLUMNS, overlayPublic, overlayValue, type OverlayRow } from "./overlay-state";
 import { validateTestEnvironment } from "./test-environment-config";
 import { detached } from "../lib/detached";
@@ -273,7 +280,10 @@ export class PollRoom extends DurableObject<AppEnv> {
     server.serializeAttachment(lease);
     const first: LiveSnapshot = this.withBattles(snapshot);
     const source: Orientation | null = sourceOutput(overlayKey);
-    this.send(server, JSON.stringify(source ? overlaySnapshot(first) : first));
+    // A session of the owner and the dock get each count. An OBS source shows the stream, so it gets the public counts.
+    let own: LiveSnapshot = role === "owner" ? first : publicSnapshot(first);
+    if (source) own = overlaySnapshot(publicSnapshot(first));
+    this.send(server, JSON.stringify(own));
     if (source) await this.overlaySourcesChanged(source);
     else if (role === "owner") this.send(server, await this.overlaySources());
     this.startTicker();
@@ -875,16 +885,25 @@ export class PollRoom extends DurableObject<AppEnv> {
     };
   }
 
-  // OBS overlay sockets receive only the polls that the overlay may show (see `overlaySnapshot`).
+  // OBS overlay sockets receive only the polls that the overlay may show (see `overlaySnapshot`). Only a session of
+  // the owner and the dock receive the votes of a binary poll before its reveal (see `publicSnapshot`).
   private broadcast(snapshot: LiveSnapshot): void {
     const full: LiveSnapshot = this.withBattles(snapshot);
-    const message = JSON.stringify(full);
+    let ownerMessage: string | undefined;
+    let publicMessage: string | undefined;
     let overlayMessage: string | undefined;
     for (const socket of this.activeSockets()) {
-      if (this.ctx.getTags(socket).includes("overlay-key")) {
-        overlayMessage ??= JSON.stringify(overlaySnapshot(full));
+      const tags: string[] = this.ctx.getTags(socket);
+      if (tags.includes("overlay-key")) {
+        overlayMessage ??= JSON.stringify(overlaySnapshot(publicSnapshot(full)));
         this.send(socket, overlayMessage);
-      } else this.send(socket, message);
+      } else if (tags.includes("role:owner")) {
+        ownerMessage ??= JSON.stringify(full);
+        this.send(socket, ownerMessage);
+      } else {
+        publicMessage ??= JSON.stringify(publicSnapshot(full));
+        this.send(socket, publicMessage);
+      }
     }
   }
 

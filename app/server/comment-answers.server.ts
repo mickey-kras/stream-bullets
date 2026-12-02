@@ -113,7 +113,7 @@ async function liveEvent(
   now: number,
 ): Promise<{ id: string; title: string; platform: StreamPlatform; url: string; starts_at: number } | null> {
   return env.DB.prepare(
-    `SELECT id,title,platform,url,starts_at FROM stream_events WHERE streamer_id=?1 AND status IN ('scheduled','live')
+    `SELECT id,title,platform,url,starts_at FROM stream_events WHERE streamer_id=?1 AND hidden=0 AND status IN ('scheduled','live')
       AND (status='live' OR starts_at <= ?2) AND ?2 < starts_at + duration_min*60000 ORDER BY starts_at DESC, id LIMIT 1`,
   )
     .bind(streamerId, now)

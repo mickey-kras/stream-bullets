@@ -362,6 +362,8 @@ export const eventInputSchema = z
 export const eventPatchSchema = z.discriminatedUnion("action", [
   eventInputSchema.extend({ action: z.literal("edit"), scope: z.enum(["one", "following"]).default("one") }).strict(),
   z.object({ action: z.literal("cancel") }).strict(),
+  z.object({ action: z.literal("hide") }).strict(),
+  z.object({ action: z.literal("show") }).strict(),
   z.object({ action: z.literal("replay"), vodUrl: httpsLink.nullable() }).strict(),
 ]);
 

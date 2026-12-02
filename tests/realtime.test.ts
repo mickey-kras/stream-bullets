@@ -113,9 +113,11 @@ function mashReply(socket: LiveSocket): Promise<MashReply> {
 async function connectAs(
   userId: string | null,
   key: string = clientKey,
+  owner: boolean = false,
 ): Promise<{ socket: LiveSocket; snapshot: LiveSnapshot }> {
   const headers: Record<string, string> = { Upgrade: "websocket", Origin: origin, "X-Stream-Bullets-Client": key };
   if (userId) headers["X-SB-User"] = userId;
+  if (owner) headers["X-SB-Owner"] = "1";
   const result = await runtime.dispatchFetch(`${origin}/${streamerId}/subscribe?streamerId=${streamerId}`, { headers });
   expect(result.status).toBe(101);
   const socket = result.webSocket;
@@ -290,6 +292,25 @@ describe("public poll updates", (): void => {
     ]);
     await request("refresh");
     expect((await update).polls[0]).toMatchObject({ revealed: true, counts: [1, 0] });
+  });
+
+  it("gives the votes of a binary poll before the reveal to a session of the owner only", async (): Promise<void> => {
+    const id = await rows.addPoll("binary");
+    await rows.vote(id, 0);
+    const viewer = await connect();
+    const owner = await connectAs("owner-1", seat(2), true);
+    expect(viewer.snapshot.polls[0].counts).toBeNull();
+    expect(owner.snapshot.polls[0]).toMatchObject({ counts: [1, 0], total: 1 });
+    // The owner also gets the OBS sources after the first snapshot: wait for the next snapshot by its type.
+    const updates = [
+      nextSnapshot(viewer.socket),
+      nextMessage<LiveSnapshot>(owner.socket, (message) => message.type === "snapshot"),
+    ];
+    await rows.vote(id, 1);
+    expect((await request("refresh")).status).toBe(204);
+    const [toViewer, toOwner] = await Promise.all(updates);
+    expect(toViewer.polls[0]).toMatchObject({ counts: null, total: 2 });
+    expect(toOwner.polls[0]).toMatchObject({ counts: [1, 1], total: 2 });
   });
 
   it("repairs a missed mutation notification during the scheduled resync", async (): Promise<void> => {

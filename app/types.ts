@@ -446,6 +446,8 @@ export interface StreamEvent {
   updatedAt: number;
   // iCalendar SEQUENCE: each update raises it by one.
   sequence: number;
+  // The owner took the stream off the schedule. Only the owner gets such a stream.
+  hidden: boolean;
   // The text in the language of the reader. Null: no translation is necessary. Absent: not translated yet.
   translation?: { title: string; notes: string } | null;
 }

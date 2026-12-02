@@ -32,6 +32,7 @@ interface EventRow {
   tz: string;
   is_exception: number;
   imported: number;
+  hidden: number;
   created_at: number;
   updated_at: number;
   sequence: number;
@@ -143,6 +144,7 @@ function eventValue(row: EventRow, topics: EventTopic[], sources: SourceInfo, no
     image: sources.image,
     updatedAt: row.updated_at,
     sequence: row.sequence,
+    hidden: row.hidden === 1,
   };
 }
 
@@ -152,14 +154,15 @@ export const UPCOMING_LIMIT = 500;
 export const PAST_LIMIT = 200;
 
 // Read upcoming/past separately to prevent history displacing upcoming streams. Return `[from, to)` oldest
-// first; retain only the newest `past` historical rows.
+// first; retain only the newest `past` historical rows. Without `limits.hidden`, leave out the streams that the
+// owner took off the schedule.
 async function eventRows(
   env: AppEnv,
   streamerId: string,
   range: { from: number; to: number; now: number },
-  limits: { upcoming: number; past: number },
+  limits: { upcoming: number; past: number; hidden: boolean },
 ): Promise<EventRow[]> {
-  const overlap = "streamer_id=? AND starts_at < ? AND starts_at + duration_min * 60000 > ?";
+  const overlap = `streamer_id=? AND starts_at < ? AND starts_at + duration_min * 60000 > ?${limits.hidden ? "" : " AND hidden=0"}`;
   const [upcoming, past] = await env.DB.batch<EventRow>([
     env.DB.prepare(`SELECT * FROM stream_events WHERE ${overlap} AND starts_at >= ?
       ORDER BY starts_at, id LIMIT ?`).bind(streamerId, range.to, range.from, range.now, limits.upcoming),
@@ -169,15 +172,18 @@ async function eventRows(
   return [...past.results].reverse().concat(upcoming.results);
 }
 
-// Streams that overlap `[from, to)`, oldest first: up to 500 from `now` on and the 200 latest before it.
+// Streams that overlap `[from, to)`, oldest first: up to 500 from `now` on and the 200 latest before it. `hidden`:
+// with the streams that the owner took off the schedule, for the owner.
 export async function listEvents(
   env: AppEnv,
   streamerId: string,
   from: number,
   to: number,
   now: number = Date.now(),
+  hidden: boolean = false,
 ): Promise<StreamEvent[]> {
-  const results = await eventRows(env, streamerId, { from, to, now }, { upcoming: UPCOMING_LIMIT, past: PAST_LIMIT });
+  const limits = { upcoming: UPCOMING_LIMIT, past: PAST_LIMIT, hidden };
+  const results = await eventRows(env, streamerId, { from, to, now }, limits);
   return eventValues(env, results, now);
 }
 
@@ -452,15 +458,19 @@ export async function createEvents(env: AppEnv, viewerId: string, value: unknown
   return created;
 }
 
-// One stream by id; with `streamerId`, only when it belongs to that page (a shared link names any id).
+// One stream by id; with `streamerId`, only when it belongs to that page (a shared link names any id). Without
+// `hidden`, not a stream that the owner took off the schedule.
 export async function getEvent(
   env: AppEnv,
   id: string,
   now: number = Date.now(),
   streamerId: string | null = null,
+  hidden: boolean = true,
 ): Promise<StreamEvent | null> {
-  const row = await env.DB.prepare("SELECT * FROM stream_events WHERE id=?1 AND (?2 IS NULL OR streamer_id=?2)")
-    .bind(id, streamerId)
+  const row = await env.DB.prepare(
+    "SELECT * FROM stream_events WHERE id=?1 AND (?2 IS NULL OR streamer_id=?2) AND (?3 OR hidden=0)",
+  )
+    .bind(id, streamerId, hidden ? 1 : 0)
     .first<EventRow>();
   if (!row) return null;
   return (await eventValues(env, [row], now))[0];
@@ -483,6 +493,14 @@ export async function patchEvent(env: AppEnv, viewerId: string, id: string, valu
       "UPDATE stream_events SET status='cancelled', imported=0, updated_at=?, sequence=sequence+1 WHERE id=?",
     )
       .bind(now, id)
+      .run();
+    return (await getEvent(env, id, now))!;
+  }
+  if (patch.action === "hide" || patch.action === "show") {
+    // The mark is not an edit: the entry stays with the import, so a new read still updates it, and removes it
+    // when its source leaves.
+    await env.DB.prepare("UPDATE stream_events SET hidden=?, updated_at=?, sequence=sequence+1 WHERE id=?")
+      .bind(patch.action === "hide" ? 1 : 0, now, id)
       .run();
     return (await getEvent(env, id, now))!;
   }
@@ -769,7 +787,7 @@ export async function topUpSeries(env: AppEnv, now: number, maxSeries = 50): Pro
 export const FEED_PAST_LIMIT = 100;
 
 // Calendar feed includes 30 days back and 12 weeks ahead: all upcoming streams, latest past streams, and
-// `STATUS:CANCELLED` records.
+// `STATUS:CANCELLED` records. It leaves out the streams that the owner took off the schedule.
 export async function scheduleCalendar(
   env: AppEnv,
   streamer: { id: string; name: string; handle: string },
@@ -780,7 +798,7 @@ export async function scheduleCalendar(
     env,
     streamer.id,
     { from: now - 30 * 86_400_000, to: now + SERIES_HORIZON_MS + 7 * 86_400_000, now },
-    { upcoming: UPCOMING_LIMIT, past: FEED_PAST_LIMIT },
+    { upcoming: UPCOMING_LIMIT, past: FEED_PAST_LIMIT, hidden: false },
   );
   const events: IcsEvent[] = results.map(
     (row: EventRow): IcsEvent => ({

@@ -11,8 +11,9 @@ import {
   hourLabel,
   longDay,
   platformsLabel,
+  eventIcon,
+  eventWord,
   statusIcon,
-  statusWord,
   timeOf,
   weekdayShort,
   zoneLabel,
@@ -212,7 +213,7 @@ function EventBlock({
   return (
     <button
       type="button"
-      className={`cal-event status-${event.status}${place.lanes > 1 ? " is-split" : ""}`}
+      className={`cal-event status-${event.status}${place.lanes > 1 ? " is-split" : ""}${event.hidden ? " is-hidden" : ""}`}
       style={{ top, minHeight: height, height, ...laneStyle(place) }}
       onClick={() => onOpen(event.id)}
     >
@@ -342,11 +343,11 @@ function MonthCell({
           <button
             key={event.id}
             type="button"
-            className={`month-chip status-${event.status}`}
+            className={`month-chip status-${event.status}${event.hidden ? " is-hidden" : ""}`}
             onClick={() => onOpen(event.id)}
           >
-            <Icon name={statusIcon[event.status]} size={16} />
-            <span className="sr-only">{statusWord(event.status)}, </span>
+            <Icon name={eventIcon(event)} size={16} />
+            <span className="sr-only">{eventWord(event)}, </span>
             <span className="chip-time">{hourLabel(event.startsAt, zone)}</span> {event.title}
           </button>
         ))}

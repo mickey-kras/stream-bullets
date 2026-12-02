@@ -62,7 +62,7 @@ async function pollAnswer(env: AppEnv, streamerId: string, handle: string): Prom
 
 async function scheduleAnswer(env: AppEnv, streamerId: string, handle: string, now: number): Promise<string> {
   const next = await env.DB.prepare(
-    `SELECT title, starts_at FROM stream_events WHERE streamer_id=? AND status='scheduled' AND starts_at>?
+    `SELECT title, starts_at FROM stream_events WHERE streamer_id=? AND status='scheduled' AND hidden=0 AND starts_at>?
       ORDER BY starts_at LIMIT 1`,
   )
     .bind(streamerId, now)
