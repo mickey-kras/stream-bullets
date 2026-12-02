@@ -415,14 +415,21 @@ test("a goal for poll votes counts each vote and each new topic one time", async
     return ((await response.json()) as { id: string }).id;
   }
   const created: string[] = [];
+  const viewer = await signedIn(browser, "viewer", GOAL_IP);
   try {
     const poll: string = await write({ action: "create", kind: "binary", title: "A poll for the goal of votes" });
     created.push(poll);
-    // A new poll is not a vote.
-    await write({ action: "vote", id: poll, choice: 0 });
+    // A new poll is not a vote. The owner of the page does not vote in its polls: a viewer votes.
+    const vote = async (choice: number): Promise<void> => {
+      const response = await viewer.request.post("/api/streamers/feature_host", {
+        data: { action: "vote", id: poll, choice },
+      });
+      expect(response.status()).toBe(200);
+    };
+    await vote(0);
     await expect(progress).toHaveText("1 of 10");
     // A changed vote counts for nothing. A new topic counts.
-    await write({ action: "vote", id: poll, choice: 1 });
+    await vote(1);
     created.push(
       await write({ action: "create", kind: "topic", title: "A goal topic", body: "Details.", category: "Gaming" }),
     );
@@ -430,7 +437,7 @@ test("a goal for poll votes counts each vote and each new topic one time", async
   } finally {
     for (const id of created) await write({ action: "delete", id });
   }
-  await close(owner);
+  await Promise.all([close(owner), close(viewer)]);
 });
 
 test("the keyboard alone places the Alerts layer and reaches and changes each of its settings", async ({ browser }) => {

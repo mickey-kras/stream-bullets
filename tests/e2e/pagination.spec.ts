@@ -5,15 +5,15 @@ import { z } from "zod";
 import { clientAddress } from "./client-ips";
 import { commentBox, expectCommentText } from "./fixtures";
 
-async function signedIn(browser: Browser): Promise<BrowserContext> {
+async function signedIn(browser: Browser, role: string = "paginationowner", ip: number = 50): Promise<BrowserContext> {
   const sessions = z
     .record(z.string(), z.object({ id: z.string().uuid(), cookie: z.string().min(1) }))
     .parse(JSON.parse(await readFile(".wrangler/e2e/sessions.json", "utf8")));
-  const session = sessions.paginationowner;
+  const session = sessions[role];
   if (!session) throw new Error("Pagination test account is missing.");
   const context = await browser.newContext({
     baseURL: "http://localhost:5173",
-    extraHTTPHeaders: { "CF-Connecting-IP": clientAddress("pagination", 50) },
+    extraHTTPHeaders: { "CF-Connecting-IP": clientAddress("pagination", ip) },
   });
   await context.addCookies([
     {
@@ -111,7 +111,9 @@ test("the OBS overlay keeps retrying, refreshes over HTTP, and recovers on its o
   await expect(page.locator(".overlay-connection")).toHaveText("Reconnecting…");
   await expect(page.getByText("Live updates offline.", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Reconnect", exact: true })).toHaveCount(0);
-  const voted = await owner.request.post("/api/streamers/pagination_host", {
+  // The owner of the page does not vote in its polls: a viewer votes.
+  const viewer = await signedIn(browser, "viewer", 51);
+  const voted = await viewer.request.post("/api/streamers/pagination_host", {
     headers: { Origin: "http://localhost:5173" },
     data: { action: "vote", id: poll.id, choice: 0 },
   });
@@ -126,6 +128,7 @@ test("the OBS overlay keeps retrying, refreshes over HTTP, and recovers on its o
   await expect(page.getByRole("button", { name: "Reconnect", exact: true })).toHaveCount(0);
   await close(context);
   await close(owner);
+  await close(viewer);
 });
 
 test("briefly accepted connections do not renew the controller's automatic retry budget", async ({ browser }) => {
