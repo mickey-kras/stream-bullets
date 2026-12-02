@@ -77,12 +77,16 @@ describe("the call of a key", (): void => {
   });
 });
 
-/** The tags of an SVG file, in order. Each entry is the name, with "/" in front for an end tag and after for an empty one. */
+/**
+ * The tags of an SVG file, in order. Each entry is the name, with "/" in front for an end tag and after for an
+ * empty one.
+ */
 function svgTags(text: string): string[] {
-  const body: string = text.replace(/<\?xml[^>]*\?>|<!--[\s\S]*?-->/g, "");
-  return [...body.matchAll(/<(\/?)([A-Za-z][\w:.-]*)[^>]*?(\/?)>/g)].map(
-    ([, end, name, empty]: RegExpExecArray): string => `${end}${name}${empty}`,
-  );
+  // One pass: a comment or a declaration is a token of its own and is skipped, so its text is never read as tags.
+  const tags: string[] = [];
+  const token: RegExp = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<(\/?)([A-Za-z][\w:.-]*)[^>]*?(\/?)>/g;
+  for (const [, end, name, empty] of text.matchAll(token)) if (name !== undefined) tags.push(`${end}${name}${empty}`);
+  return tags;
 }
 
 describe("the images of the plugin", (): void => {

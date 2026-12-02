@@ -88041,7 +88041,7 @@
       "relation": "calls",
       "source": "tests_stream_deck_plugin_test",
       "source_file": "tests/stream-deck-plugin.test.ts",
-      "source_location": "L99",
+      "source_location": "L103",
       "target": "tests_stream_deck_plugin_test_svgtags",
       "weight": 1.0
     },
@@ -315550,7 +315550,7 @@
       "relation": "contains",
       "source": "tests_stream_deck_plugin_test",
       "source_file": "tests/stream-deck-plugin.test.ts",
-      "source_location": "L81",
+      "source_location": "L84",
       "target": "tests_stream_deck_plugin_test_svgtags",
       "weight": 1.0
     },
@@ -389641,7 +389641,7 @@
       "label": "svgTags()",
       "norm_label": "svgtags()",
       "source_file": "tests/stream-deck-plugin.test.ts",
-      "source_location": "L81"
+      "source_location": "L84"
     },
     {
       "_callable": true,
