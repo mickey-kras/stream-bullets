@@ -88039,6 +88039,18 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "tests_stream_deck_plugin_test",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L103",
+      "target": "tests_stream_deck_plugin_test_svgtags",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "tests_stream_report_jobs_test",
       "source_file": "tests/stream-report-jobs.test.ts",
       "source_location": "L157",
@@ -239960,7 +239972,7 @@
       "source": "tests_stream_deck_plugin_test",
       "source_file": "tests/stream-deck-plugin.test.ts",
       "source_location": "L2",
-      "target": "ref_streamdeck_src_deck_client",
+      "target": "ref_node_fs",
       "weight": 1.0
     },
     {
@@ -239972,6 +239984,18 @@
       "source": "tests_stream_deck_plugin_test",
       "source_file": "tests/stream-deck-plugin.test.ts",
       "source_location": "L3",
+      "target": "ref_streamdeck_src_deck_client",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_stream_deck_plugin_test",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L4",
       "target": "ref_streamdeck_src_dock_link",
       "weight": 1.0
     },
@@ -315515,8 +315539,19 @@
       "relation": "contains",
       "source": "tests_stream_deck_plugin_test",
       "source_file": "tests/stream-deck-plugin.test.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "target": "tests_stream_deck_plugin_test_link",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_stream_deck_plugin_test",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L84",
+      "target": "tests_stream_deck_plugin_test_svgtags",
       "weight": 1.0
     },
     {
@@ -389602,6 +389637,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_stream_deck_plugin_test_svgtags",
+      "label": "svgTags()",
+      "norm_label": "svgtags()",
+      "source_file": "tests/stream-deck-plugin.test.ts",
+      "source_location": "L84"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_stream_report_jobs_test_addevent",
       "label": "addEvent()",
       "norm_label": "addevent()",
@@ -414231,7 +414277,7 @@
       "label": "link",
       "norm_label": "link",
       "source_file": "tests/stream-deck-plugin.test.ts",
-      "source_location": "L7"
+      "source_location": "L8"
     },
     {
       "_origin": "ast",
