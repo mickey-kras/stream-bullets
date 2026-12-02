@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
 import { sendDeckAction } from "../streamdeck/src/deck-client";
 import { type DockLink, parseDockLink } from "../streamdeck/src/dock-link";
 
@@ -73,5 +74,41 @@ describe("the call of a key", (): void => {
       ok: false,
       reason: "network",
     });
+  });
+});
+
+/** The tags of an SVG file, in order. Each entry is the name, with "/" in front for an end tag and after for an empty one. */
+function svgTags(text: string): string[] {
+  const body: string = text.replace(/<\?xml[^>]*\?>|<!--[\s\S]*?-->/g, "");
+  return [...body.matchAll(/<(\/?)([A-Za-z][\w:.-]*)[^>]*?(\/?)>/g)].map(
+    ([, end, name, empty]: RegExpExecArray): string => `${end}${name}${empty}`,
+  );
+}
+
+describe("the images of the plugin", (): void => {
+  it("are well-formed SVG files with one root element, so Stream Deck can draw them", (): void => {
+    const root = "streamdeck/com.streambullets.deck.sdPlugin/imgs";
+    const files: string[] = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((file: string): boolean =>
+      file.endsWith(".svg"),
+    );
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const text: string = readFileSync(`${root}/${file}`, "utf8");
+      const open: string[] = [];
+      let roots = 0;
+      for (const tag of svgTags(text)) {
+        if (tag.endsWith("/")) {
+          if (open.length === 0) roots += 1;
+        } else if (tag.startsWith("/")) {
+          expect(open.pop(), `${file}: ${tag}`).toBe(tag.slice(1));
+        } else {
+          if (open.length === 0) roots += 1;
+          open.push(tag);
+        }
+      }
+      expect(open, file).toEqual([]);
+      expect(roots, file).toBe(1);
+      expect(svgTags(text)[0], file).toBe("svg");
+    }
   });
 });
