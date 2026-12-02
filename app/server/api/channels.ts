@@ -3,7 +3,7 @@ import type { AppEnv } from "../../env";
 import type { Streamer } from "../../types";
 import { assertStreamerWritable } from "../access.server";
 import { requireRecentSignIn } from "../auth.server";
-import { disconnect, listConnections, platformSchema, startConnect } from "../channels.server";
+import { connectedChannel, disconnect, listConnections, platformSchema, startConnect } from "../channels.server";
 import { consumeMutationQuota, getOwnStreamer } from "../data.server";
 import { HttpError, json, queryParams, readJson } from "../http.server";
 import { get, requireViewer, write, type ApiRoute } from "./router";
@@ -40,9 +40,13 @@ export const channelRoutes: ApiRoute[] = [
     await readJson(request, emptySchema);
     const streamer = await ownStreamer(env, viewer.id);
     await assertStreamerWritable(env, streamer.id, viewer.id);
-    await requireRecentSignIn(request, env, Date.now(), RECENT_SIGN_IN);
+    const platform = platformOf(match);
+    // A reconnect needs no recent sign-in: its callback takes back only the connected channel, so it needs the
+    // owner's own login at the platform. A new connection does need one.
+    const channel: string | null = await connectedChannel(env, streamer.id, platform);
+    if (channel === null) await requireRecentSignIn(request, env, Date.now(), RECENT_SIGN_IN);
     await consumeMutationQuota(env, viewer.id, true);
-    return json({ authorizeUrl: await startConnect(env, viewer.id, streamer.id, platformOf(match)) });
+    return json({ authorizeUrl: await startConnect(env, viewer.id, streamer.id, platform, channel) });
   }),
   // DELETE /api/channels/:platform → {revoked}. A frozen page may still disconnect: it only removes access.
   write("DELETE", /channels\/(twitch|youtube|kick)/, async ({ request, env, match, viewer }) => {
