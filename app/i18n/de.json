@@ -617,6 +617,7 @@
   "error.pageSuspended": "Diese Seite ist gesperrt. Wende dich vor Änderungen an einen Administrator.",
   "error.rateLimit": "Zu viele Anfragen. Warte eine Minute und versuche es erneut.",
   "error.requestId": "Anfrage-ID: {id}",
+  "error.retrying": "Diese Seite versucht es von selbst noch einmal. Du kannst sie auch jetzt neu laden.",
   "error.scheduleDate": "Wähle ein gültiges Startdatum und ein Enddatum, das nicht davor liegt.",
   "error.scheduleDays": "Vor dem Enddatum liegt kein Stream an den gewählten Tagen. Ändere die Tage oder das Enddatum.",
   "error.signIn": "Melde dich an, um fortzufahren.",

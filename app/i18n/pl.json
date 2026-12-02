@@ -641,6 +641,7 @@
   "error.pageSuspended": "Ta strona jest zawieszona. Przed wprowadzeniem zmian skontaktuj się z administratorem.",
   "error.rateLimit": "Zbyt wiele żądań. Poczekaj minutę i spróbuj ponownie.",
   "error.requestId": "Identyfikator żądania: {id}",
+  "error.retrying": "Ta strona sama spróbuje ponownie. Możesz też odświeżyć ją teraz.",
   "error.scheduleDate": "Wybierz poprawną datę rozpoczęcia i datę zakończenia, która nie jest wcześniejsza.",
   "error.scheduleDays": "Przed datą zakończenia nie ma transmisji w wybrane dni. Zmień dni lub datę zakończenia.",
   "error.signIn": "Zaloguj się, aby kontynuować.",

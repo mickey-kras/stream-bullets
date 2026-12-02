@@ -8,6 +8,8 @@ import { tokenStatement } from "../app/server/channel-tokens.server";
 import { deleteEvent, listEvents, MAX_UPCOMING_EVENTS, patchEvent } from "../app/server/schedule.server";
 import {
   CRON_PAGES,
+  CRON_READ_INTERVAL_MS,
+  FAILED_READ_RETRY_MS,
   importOnVisit,
   importPageSchedule,
   importSchedules,
@@ -318,8 +320,10 @@ describe("reading the platforms", (): void => {
     fake.twitchSchedule = Array.from({ length: 5 }, (_, index: number) =>
       schedule([segment(`other-${index}`, "Other", now + day + index * hour)], String(index + 1)),
     );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     await importPageSchedule(env, page, now + 60_000);
     expect((await events()).map((event: StreamEvent) => event.title)).toEqual(["Show"]);
+    expect(warn.mock.calls).toEqual([["schedule_read_failed", { platform: "twitch", cause: "pages" }]]);
   });
 
   it("reads each page of YouTube broadcasts, one quota unit for each", async (): Promise<void> => {
@@ -347,8 +351,12 @@ describe("reading the platforms", (): void => {
     fake.upcoming = Array.from({ length: 50 * YOUTUBE_UPCOMING_PAGES + 1 }, (_, index: number) =>
       broadcast(`priv-${index}`, "Private", now + day, "private"),
     );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     await importPageSchedule(env, page, now + 60_000);
     expect((await events()).map((event: StreamEvent) => event.title)).toEqual(["Show"]);
+    // The log names the cause, and no title or ID of a broadcast.
+    expect(warn.mock.calls).toEqual([["schedule_read_failed", { platform: "youtube", cause: "pages" }]]);
+    warn.mockClear();
     // Quota for the first page only: the same.
     fake.upcoming = Array.from({ length: 51 }, (_, index: number) =>
       broadcast(`priv-${index}`, "Private", now + day, "private"),
@@ -358,6 +366,7 @@ describe("reading the platforms", (): void => {
       .run();
     await importPageSchedule(env, page, now + 120_000);
     expect((await events()).map((event: StreamEvent) => event.title)).toEqual(["Show"]);
+    expect(warn.mock.calls).toEqual([["schedule_read_failed", { platform: "youtube", cause: "quota" }]]);
   });
 
   it("treats a Twitch channel without a schedule as an empty schedule", async (): Promise<void> => {
@@ -625,6 +634,45 @@ describe("when the import runs", (): void => {
     // A page without a channel reads nothing.
     await importOnVisit(env, otherPage, now);
     expect(providerCalls("api.twitch.tv/helix/schedule")).toBe(2);
+  });
+
+  it("lets the owner's visit read again 1 minute after a read that got no list", async (): Promise<void> => {
+    await addConnection("youtube");
+    // More pages than the import reads: the read gives no list.
+    fake.upcoming = Array.from({ length: 50 * YOUTUBE_UPCOMING_PAGES + 1 }, (_, index: number) =>
+      broadcast(`priv-${index}`, "Private", now + day, "private"),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await importOnVisit(env, page, now);
+    expect(providerCalls("www.googleapis.com/youtube/v3/liveBroadcasts")).toBe(YOUTUBE_UPCOMING_PAGES);
+    // Not at once: a visit in the first minute reads nothing.
+    await importOnVisit(env, page, now + FAILED_READ_RETRY_MS - 1);
+    expect(providerCalls("www.googleapis.com/youtube/v3/liveBroadcasts")).toBe(YOUTUBE_UPCOMING_PAGES);
+    fake.upcoming = [broadcast("vid-1", "Show", now + 2 * day)];
+    await importOnVisit(env, page, now + FAILED_READ_RETRY_MS);
+    expect((await events()).map((event: StreamEvent) => event.title)).toEqual(["Show"]);
+    // A read that gave a list keeps its claim for 10 minutes.
+    const read: number = providerCalls("www.googleapis.com/youtube/v3/liveBroadcasts");
+    await importOnVisit(env, page, now + FAILED_READ_RETRY_MS + OWNER_READ_INTERVAL_MS - 1);
+    expect(providerCalls("www.googleapis.com/youtube/v3/liveBroadcasts")).toBe(read);
+  });
+
+  it("keeps the claim when one platform gave a list, and the 6 hours of the hourly job", async (): Promise<void> => {
+    await addConnection("twitch");
+    await addConnection("youtube");
+    fake.twitchSchedule = [schedule([segment("s1", "Show", now + 2 * day)])];
+    fake.upcoming = 403;
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await importOnVisit(env, page, now);
+    await importOnVisit(env, page, now + FAILED_READ_RETRY_MS);
+    expect(providerCalls("api.twitch.tv/helix/schedule")).toBe(1);
+    // No platform gives a list: the hourly job reads the page, and not again before its 6 hours.
+    fake.twitchSchedule = 500;
+    const later: number = now + CRON_READ_INTERVAL_MS;
+    expect(await importSchedules(env, later)).toBe(1);
+    expect(await importSchedules(env, later + hour)).toBe(0);
+    expect(await importSchedules(env, later + 5 * hour)).toBe(0);
+    expect(await importSchedules(env, later + 6 * hour)).toBe(1);
   });
 
   it("does not read when channels are off", async (): Promise<void> => {

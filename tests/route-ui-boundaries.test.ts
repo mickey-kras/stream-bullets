@@ -1025,6 +1025,20 @@ describe("route revalidation contracts", (): void => {
     }
   });
 
+  it.each([true, false])("keeps Streamer tools data when only the query string changes, fallback %s", (fallback): void => {
+    const revalidate = controlRoute.shouldRevalidate;
+    // A section tab, the full-screen chat, and the address without the result of a channel callback.
+    expect(revalidate(navigation("/tools", "/tools?view=channels", fallback))).toBe(false);
+    expect(revalidate(navigation("/tools?view=live", "/tools?view=live&chat=full", fallback))).toBe(false);
+    expect(
+      revalidate(navigation("/tools?view=channels&channel=youtube&result=connected", "/tools?view=channels", fallback)),
+    ).toBe(false);
+    // A submission, a same-URL revalidation and another page keep the answer of the router.
+    expect(revalidate(navigation("/tools", "/tools?view=channels", fallback, "POST"))).toBe(fallback);
+    expect(revalidate(navigation("/tools?view=channels", "/tools?view=channels", fallback))).toBe(fallback);
+    expect(revalidate(navigation("/@zed", "/tools", fallback))).toBe(fallback);
+  });
+
   it("retains shell data across navigation and ignores dialog-only streamer URL changes", (): void => {
     expect(rootRoute.shouldRevalidate(navigation("/streamers", "/@zed", true))).toBe(false);
     expect(

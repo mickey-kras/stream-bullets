@@ -820,7 +820,7 @@ async function withCovers(headers: Record<string, string>, read: TwitchStream[])
  * The Twitch schedule segments that end after `from` and start before `until`, with an app token (Get Channel
  * Stream Schedule needs no scope). Cancelled segments and segments in the vacation are left out. A channel without
  * a schedule answers 404: that is an empty schedule. Returns null when more pages than `TWITCH_SCHEDULE_PAGES`
- * start before `until`: the read is not complete, so the import removes nothing.
+ * start before `until`: the read is not complete, so the import removes nothing. A log names the cause.
  */
 export async function twitchSchedule(
   env: AppEnv,
@@ -854,6 +854,7 @@ export async function twitchSchedule(
     cursor = body.pagination?.cursor;
     if (read.past || !cursor) return await withCovers(headers, streams);
   }
+  console.warn("schedule_read_failed", { platform: "twitch", cause: "pages" });
   return null;
 }
 
@@ -909,7 +910,8 @@ export const YOUTUBE_UPCOMING_PAGES = 4;
 /**
  * The upcoming broadcasts of the token's channel that start before `until` (liveBroadcasts.list, upcoming, pages of
  * 50). `spend` takes the quota unit of each page (null: no quota). Private ones and ones without a planned start are
- * left out. Unlisted ones stay, marked `unlisted` (not machine translated). Null when the read is not complete.
+ * left out. Unlisted ones stay, marked `unlisted` (not machine translated). Null when the read is not complete: no
+ * quota, or more pages than `YOUTUBE_UPCOMING_PAGES`. A log names the cause.
  */
 export async function youtubeUpcoming(
   accessToken: string,
@@ -919,7 +921,10 @@ export async function youtubeUpcoming(
   const streams: ImportedStream[] = [];
   let pageToken: string | undefined;
   for (let page = 0; page < YOUTUBE_UPCOMING_PAGES; page += 1) {
-    if ((await spend()) === null) return null;
+    if ((await spend()) === null) {
+      console.warn("schedule_read_failed", { platform: "youtube", cause: "quota" });
+      return null;
+    }
     const url = new URL("https://www.googleapis.com/youtube/v3/liveBroadcasts");
     url.search = new URLSearchParams({
       part: "id,snippet,status",
@@ -933,6 +938,8 @@ export async function youtubeUpcoming(
     pageToken = body.nextPageToken;
     if (!pageToken) return streams;
   }
+  // Private broadcasts and old ones that never started also fill the pages.
+  console.warn("schedule_read_failed", { platform: "youtube", cause: "pages" });
   return null;
 }
 

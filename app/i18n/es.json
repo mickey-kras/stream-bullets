@@ -617,6 +617,7 @@
   "error.pageSuspended": "Esta página está suspendida. Contacta con un administrador antes de hacer cambios.",
   "error.rateLimit": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
   "error.requestId": "ID de solicitud: {id}",
+  "error.retrying": "Esta página vuelve a intentarlo sola. También puedes recargarla ahora.",
   "error.scheduleDate": "Elige una fecha de inicio válida y una fecha final igual o posterior.",
   "error.scheduleDays": "No hay ninguna emisión en los días elegidos antes de la fecha final. Cambia los días o la fecha final.",
   "error.signIn": "Inicia sesión para continuar.",

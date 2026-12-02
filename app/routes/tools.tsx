@@ -1,7 +1,14 @@
 export { RouteErrorBoundary as ErrorBoundary } from "../components/route-error";
 import { withRouteErrors } from "../server/route-errors.server";
 import { useState, type ReactNode } from "react";
-import { redirect, useLoaderData, useRevalidator, useSearchParams, type LoaderFunctionArgs } from "react-router";
+import {
+  redirect,
+  useLoaderData,
+  useRevalidator,
+  useSearchParams,
+  type LoaderFunctionArgs,
+  type ShouldRevalidateFunctionArgs,
+} from "react-router";
 import { appContext } from "../env";
 import { t } from "../i18n";
 import { paths, toolsView, type ToolsView } from "../lib/shell";
@@ -98,6 +105,19 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
     initial: { ...snapshots[0], polls } satisfies LiveSnapshot,
   };
 });
+
+// The loader does not read the query string. A section tab, the full-screen chat and the result of a channel
+// callback change only the query string, so they keep the loaded data. A submission and a same-URL revalidation
+// load it again.
+export function shouldRevalidate({
+  formMethod,
+  currentUrl,
+  nextUrl,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs): boolean {
+  if (formMethod || currentUrl.href === nextUrl.href) return defaultShouldRevalidate;
+  return currentUrl.pathname === nextUrl.pathname ? false : defaultShouldRevalidate;
+}
 
 export default function ToolsPage(): ReactNode {
   const loaded = useLoaderData<typeof loader>();

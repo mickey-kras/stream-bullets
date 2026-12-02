@@ -617,6 +617,7 @@
   "error.pageSuspended": "Cette page est suspendue. Contactez un administrateur avant toute modification.",
   "error.rateLimit": "Trop de demandes. Attendez une minute et réessayez.",
   "error.requestId": "Identifiant de requête : {id}",
+  "error.retrying": "Cette page réessaie toute seule. Vous pouvez aussi la recharger maintenant.",
   "error.scheduleDate": "Choisissez une date de début valide et une date de fin égale ou ultérieure.",
   "error.scheduleDays": "Aucun direct ne correspond aux jours choisis avant la date de fin. Modifiez les jours ou la date de fin.",
   "error.signIn": "Connectez-vous pour continuer.",

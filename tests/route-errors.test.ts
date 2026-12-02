@@ -87,6 +87,42 @@ describe("traceable route failures", () => {
   });
 });
 
+describe("the site error page", () => {
+  async function render(status: number): Promise<string> {
+    const input: LoaderFunctionArgs = args();
+    const loader = (): never => {
+      throw new Response("failed", { status });
+    };
+    const handler = createStaticHandler([
+      { id: "directory", path: "/streamers", loader, ErrorBoundary: RouteErrorBoundary },
+    ]);
+    const result = await handler.query(input.request, { requestContext: input.context });
+    if (result instanceof Response) throw new Error("Expected a route render, not a redirect.");
+    return renderToStaticMarkup(
+      createElement(StaticRouterProvider, { router: createStaticRouter(handler.dataRoutes, result), context: result }),
+    );
+  }
+
+  it.each([502, 503, 504])("says that it tries again by itself after a %i answer", async (status) => {
+    const markup: string = await render(status);
+    expect(markup).toContain("Something went wrong");
+    expect(markup).toContain("This page tries again by itself.");
+    expect(markup).not.toContain("Please reload the page and try again.");
+  });
+
+  it("asks for a reload after a failure that a retry does not repair", async () => {
+    const markup: string = await render(500);
+    expect(markup).toContain("Please reload the page and try again.");
+    expect(markup).not.toContain("tries again by itself");
+  });
+
+  it("keeps the text of a missing page", async () => {
+    const markup: string = await render(404);
+    expect(markup).toContain("Page not found");
+    expect(markup).not.toContain("tries again by itself");
+  });
+});
+
 describe("the overlay error page", () => {
   async function render(status: number): Promise<string> {
     const input: LoaderFunctionArgs = args();

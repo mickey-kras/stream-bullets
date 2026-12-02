@@ -700,6 +700,7 @@
   "error.pageSuspended": "This page is suspended. Contact an administrator before making changes.",
   "error.rateLimit": "Too many requests. Wait a minute and try again.",
   "error.requestId": "Request ID: {id}",
+  "error.retrying": "This page tries again by itself. You can also reload it now.",
   "error.scheduleDate": "Choose a valid start date and an end date on or after it.",
   "error.scheduleDays": "No stream falls on the chosen days before the end date. Change the days or end date.",
   "error.signIn": "Sign in to continue.",

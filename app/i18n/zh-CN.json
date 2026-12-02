@@ -605,6 +605,7 @@
   "error.pageSuspended": "此页面已暂停。更改前请联系管理员。",
   "error.rateLimit": "请求过多，请等一分钟后重试。",
   "error.requestId": "请求 ID：{id}",
+  "error.retrying": "此页面会自动重试。你也可以现在刷新页面。",
   "error.scheduleDate": "请选择有效的开始日期，结束日期不能早于开始日期。",
   "error.scheduleDays": "结束日期前没有符合所选星期的直播，请更改星期或结束日期。",
   "error.signIn": "请登录后继续。",

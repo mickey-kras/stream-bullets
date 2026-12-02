@@ -762,10 +762,12 @@ These rules apply to a read:
 The import reads a page at these times:
 
 - When the owner opens the schedule, after the response. At most one read each 10 minutes for each page.
+  After a read that got no list from any platform, the next visit can read after 1 minute.
 - In the hourly `schedule_import` job. The job reads at most 25 pages in each run.
   It reads a page again after 6 hours, and takes the oldest reads first.
 
 `schedule_imports` keeps the time of the last read of each page.
+A read that got no list from any platform sets this time 9 minutes back. The hourly job still waits its 6 hours.
 
 The hourly job also deletes YouTube source rows that no read found for 30 days.
 It deletes the imported entries that only these rows held. Twitch rows stay with their entry.
@@ -900,7 +902,7 @@ follows this reset, also across summer time.
 | One live page at the 10-second floor | 1,800 each hour (6 polls each minute × 5 units × 60) |
 | One live page at the 20-second floor | 900 each hour |
 | One open overlay, channel not live | 6 each hour, and a maximum of 30 in the first 30 minutes |
-| Schedule reads of one page | 1 for each read: at most 4 each day from the hourly job, and 1 for each 10 minutes of owner visits |
+| Schedule reads of one page | 1 for each page of 50 broadcasts, at most 4 pages in a read: at most 4 reads each day from the hourly job, and 1 read for each 10 minutes of owner visits. After a read that got no list, 1 read for each minute of owner visits. |
 | Chatbot post | 20 for each post. Posts stop at 80% of a budget (see [Chatbot](chat-bot.md#youtube-quota)) |
 | Moderation in Live chat | 20 for a delete, 200 for a timeout or a ban. Moderation stops at 80% of a budget, as posts do |
 | Budget for one page | 9,000 each day: about 5 hours of live chat at the floor |
@@ -1170,7 +1172,7 @@ The logs hold only fixed codes, platforms, and counts. They never hold an ID, a 
 | `channel_live_refused` | A provider refused a live subscription (`platform`, `type`). The log has no token, no ID, and no name. The channel stays healthy. It gives no live signals. | Alert when it repeats for many channels: a changed rule of the provider. |
 | `channel_callback_failed`, `channel_connect_cleanup_failed`, `channel_disconnect_failed`, `channel_cleanup_failed` | A step failed. The log holds the error class. | Alert when it repeats |
 | `activity_notify_failed` | A key or suspension notice did not reach the object | Alert when it repeats |
-| `schedule_read_failed` | A schedule read of a platform failed (`platform`). The read changes nothing. The log holds the error class. | Alert when it repeats for a day |
+| `schedule_read_failed` | A schedule read of a platform failed (`platform`). The read changes nothing. `cause` holds the error class, or one of these values. `quota`: the YouTube quota of the page or of the project is used up. `pages`: the channel has more scheduled streams than the read takes: 4 pages of 25 Twitch segments, or 4 pages of 50 YouTube broadcasts, with private ones and old ones that never started. `response`: the object did not answer the read (`status`). `schema`: the answer of the object did not have the expected form. The log has no token, no ID, and no title. | Alert when it repeats for a day. For `pages`, tell the owner to delete old scheduled broadcasts on the platform. |
 | `schedule_import_failed` | The schedule import of a page failed. The log holds the error class. | Alert when it repeats |
 
 ## Overlay key

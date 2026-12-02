@@ -26,6 +26,8 @@ export const MATCH_WINDOW_MS = 15 * 60_000;
 export const KEEP_MARGIN_MS = 60 * 60_000;
 /** The owner's visits to the schedule start a read at most this often. */
 export const OWNER_READ_INTERVAL_MS = 10 * 60_000;
+/** After a read that got no list from any platform, a visit of the owner can start a read again after this time. */
+export const FAILED_READ_RETRY_MS = 60_000;
 /** The hourly job reads a page again after this time. */
 export const CRON_READ_INTERVAL_MS = 6 * 3_600_000;
 /** Pages the hourly job reads in one run. */
@@ -62,7 +64,10 @@ export function testStreams(platform: ImportPlatform, now: number): ImportedStre
   ];
 }
 
-/** The scheduled streams of the page's channel on `platform`, or null when they cannot be read now. */
+/**
+ * The scheduled streams of the page's channel on `platform`, or null when they cannot be read now. A log names the
+ * cause of each null that the object did not log.
+ */
 async function readStreams(
   env: AppEnv,
   streamerId: string,
@@ -71,8 +76,12 @@ async function readStreams(
 ): Promise<ImportedStream[] | null> {
   if (env.APP_ENV === "test") return testStreams(platform, now);
   const response = await callIngest(env, streamerId, "upcoming", { platform });
-  if (!response.ok) return null;
+  if (!response.ok) {
+    console.warn("schedule_read_failed", { platform, cause: "response", status: response.status });
+    return null;
+  }
   const body = readSchema.safeParse(await response.json());
+  if (!body.success) console.warn("schedule_read_failed", { platform, cause: "schema" });
   return body.success ? body.data.streams : null;
 }
 
@@ -321,14 +330,21 @@ async function readablePlatforms(env: AppEnv, streamerId: string): Promise<Impor
   );
 }
 
-/** Reads the scheduled streams of each connected channel of the page. A failed read changes nothing. */
+/**
+ * Reads the scheduled streams of each connected channel of the page. A failed read changes nothing. When no
+ * platform gave a list, the claim of this read (`now`) is released.
+ */
 export async function importPageSchedule(env: AppEnv, streamerId: string, now: number): Promise<void> {
   let changed = false;
-  for (const platform of await readablePlatforms(env, streamerId)) {
+  let read = 0;
+  const platforms = await readablePlatforms(env, streamerId);
+  for (const platform of platforms) {
     const streams = await readStreams(env, streamerId, platform, now);
     if (streams === null) continue;
+    read += 1;
     if (await syncPlatform(env, streamerId, platform, streams, now)) changed = true;
   }
+  if (platforms.length > 0 && read === 0) await release(env, streamerId, now);
   if (changed) await refreshPageOverlay(env, streamerId, ["next"]);
   // Optional work last: a read after a visit runs in `waitUntil`, which ends 30 seconds after the response.
   await storeStreamImages(env, streamerId);
@@ -344,12 +360,26 @@ async function claim(env: AppEnv, streamerId: string, now: number, interval: num
   return row !== null;
 }
 
+/**
+ * After a read that got no list: moves the claim of `now` back, so a visit of the owner can read again after
+ * FAILED_READ_RETRY_MS, not after 10 minutes. The hourly job still waits its 6 hours, less these 9 minutes. A newer
+ * claim stays as it is.
+ */
+async function release(env: AppEnv, streamerId: string, now: number): Promise<void> {
+  await env.DB.prepare("UPDATE schedule_imports SET read_at=? WHERE streamer_id=? AND read_at=?")
+    .bind(now - OWNER_READ_INTERVAL_MS + FAILED_READ_RETRY_MS, streamerId, now)
+    .run();
+}
+
 /** Whether the deployment can read channels: the test deployment uses `testStreams` instead. */
 function importAvailable(env: AppEnv): boolean {
   return env.APP_ENV === "test" || activityAvailable(env);
 }
 
-/** The owner opened the schedule: read the channels after the response, at most each 10 minutes. */
+/**
+ * The owner opened the schedule: read the channels after the response, at most each 10 minutes. After a read that
+ * got no list, the next visit can read after 1 minute.
+ */
 export function importAfterVisit(env: AppEnv, streamerId: string): void {
   waitUntil(importOnVisit(env, streamerId));
 }
