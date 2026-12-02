@@ -84,7 +84,7 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 - Weekly `repeatDays` uses bit 0 for Sunday. The server includes `date`'s weekday. `repeatUntil` is optional.
 - Each occurrence gets a row, generated 12 weeks ahead and extended hourly. Local times survive daylight-saving changes.
 - `StreamEvent.status`: `scheduled`, `live`, `ended`, or `cancelled`. Cancellation keeps the stream and sets calendar `STATUS:CANCELLED`.
-- `StreamEvent.hidden`: the owner took the stream off the schedule with `hide`. Only the owner gets such a stream. The calendar feed, the overlay and the chatbot do not show it. `show` puts it back. A stream from a connected channel keeps the mark when the schedule is read again.
+- `StreamEvent.hidden`: the owner took the stream off the schedule with `hide`. Only the owner gets such a stream. The calendar feed, the overlay and the chatbot do not show it. `show` puts it back. A stream from a connected channel keeps the mark after a new schedule read.
 - `scope: "following"` replaces this and later series occurrences. `"one"` changes only this occurrence.
 - Card targets: `tab:topics`, `tab:polls`, `tab:schedule`, `tab:about`, `tab:community`, or HTTPS.
 - Unsaved pages show two default cards. First save stores the visible cards.
