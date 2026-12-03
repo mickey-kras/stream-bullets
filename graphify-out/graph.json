@@ -123626,7 +123626,7 @@
       "relation": "imports",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L78",
+      "source_location": "L77",
       "target": "app_components_ui_icon_paths_localiconname",
       "weight": 1.0
     },
@@ -123638,7 +123638,7 @@
       "relation": "imports",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L78",
+      "source_location": "L77",
       "target": "app_components_ui_icon_paths_localicons",
       "weight": 1.0
     },
@@ -212564,7 +212564,7 @@
       "relation": "imports_from",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L78",
+      "source_location": "L77",
       "target": "app_components_ui_icon_paths",
       "weight": 1.0
     },
@@ -270449,7 +270449,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L157",
+      "source_location": "L155",
       "target": "app_components_ui_icon_iconname",
       "weight": 1.0
     },
@@ -270460,7 +270460,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L158",
+      "source_location": "L156",
       "target": "app_components_ui_icon_iconsize",
       "weight": 1.0
     },
@@ -270471,7 +270471,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L162",
+      "source_location": "L160",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -270482,7 +270482,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L81",
+      "source_location": "L80",
       "target": "app_components_ui_icon_lucideicons",
       "weight": 1.0
     },
@@ -343228,7 +343228,7 @@
       "label": "IconName",
       "norm_label": "iconname",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L157"
+      "source_location": "L155"
     },
     {
       "_callable": true,
@@ -343240,7 +343240,7 @@
       "label": "IconSize",
       "norm_label": "iconsize",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L158"
+      "source_location": "L156"
     },
     {
       "_callable": true,
@@ -365770,7 +365770,7 @@
       "label": "Icon()",
       "norm_label": "icon()",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L162"
+      "source_location": "L160"
     },
     {
       "_callable": true,
@@ -405570,7 +405570,7 @@
       "label": "lucideIcons",
       "norm_label": "lucideicons",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L81"
+      "source_location": "L80"
     },
     {
       "_origin": "ast",

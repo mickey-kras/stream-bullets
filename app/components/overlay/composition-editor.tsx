@@ -273,7 +273,7 @@ export function CompositionEditor({
           <IconButton
             label={t("overlay.comp.bgGame")}
             title={`${t("overlay.comp.bgGame")}\n${t("overlay.comp.bgGameHint")}`}
-            icon="gamepad"
+            icon="image"
             aria-pressed={background === "game"}
             onClick={() => setBackground(background === "game" ? "checker" : "game")}
             data-comp-background={background}
