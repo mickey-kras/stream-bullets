@@ -340,9 +340,7 @@ export function CustomCommands({ editor }: Readonly<{ editor: ChatBotEditor }>):
         empty={t("chatBot.custom.empty")}
         fullText={t("chatBot.custom.full", { max: CUSTOM_MAX })}
         addLabel={t("chatBot.custom.add")}
-        rows={items.map(([id, item]) => (
-          <CustomCommand key={id} editor={editor} id={id} item={item} />
-        ))}
+        rows={items.map(([id, item]) => <CustomCommand key={id} editor={editor} id={id} item={item} />)}
         fields={
           <>
             <label>

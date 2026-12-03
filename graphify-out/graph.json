@@ -5769,7 +5769,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_customcommands",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L344",
+      "source_location": "L343",
       "target": "app_components_channels_chat_bot_lists_customcommand",
       "weight": 1.0
     },
@@ -5949,8 +5949,20 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timer",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L395",
+      "source_location": "L393",
       "target": "app_lib_detached_detached",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_chat_bot_lists_timer",
+      "source_file": "app/components/channels/chat-bot-lists.tsx",
+      "source_location": "L396",
+      "target": "app_i18n_index_t",
       "weight": 1.0
     },
     {
@@ -5962,18 +5974,6 @@
       "source": "app_components_channels_chat_bot_lists_timer",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
       "source_location": "L398",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_channels_chat_bot_lists_timer",
-      "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L400",
       "target": "app_components_channels_chat_bot_lists_deleteitem",
       "weight": 1.0
     },
@@ -5985,7 +5985,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timer",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L410",
+      "source_location": "L408",
       "target": "app_components_channels_chat_bot_lists_field",
       "weight": 1.0
     },
@@ -5997,7 +5997,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L448",
+      "source_location": "L446",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -6009,7 +6009,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L460",
+      "source_location": "L458",
       "target": "app_components_channels_chat_bot_lists_section",
       "weight": 1.0
     },
@@ -6021,7 +6021,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L462",
+      "source_location": "L460",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -6033,7 +6033,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L465",
+      "source_location": "L463",
       "target": "app_components_channels_chat_bot_lists_itemrows",
       "weight": 1.0
     },
@@ -6045,7 +6045,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L494",
+      "source_location": "L492",
       "target": "app_components_channels_chat_bot_lists_timer",
       "weight": 1.0
     },
@@ -6057,7 +6057,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers_add",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L442",
+      "source_location": "L440",
       "target": "app_components_channels_chat_bot_lists_intervalcheck",
       "weight": 1.0
     },
@@ -6069,7 +6069,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers_add",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L442",
+      "source_location": "L440",
       "target": "app_components_channels_chat_bot_lists_textcheck",
       "weight": 1.0
     },
@@ -6081,7 +6081,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers_add",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L447",
+      "source_location": "L445",
       "target": "app_components_channels_chat_bot_lists_newid",
       "weight": 1.0
     },
@@ -6093,7 +6093,7 @@
       "relation": "calls",
       "source": "app_components_channels_chat_bot_lists_timers_add",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L448",
+      "source_location": "L446",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -256159,7 +256159,7 @@
       "relation": "contains",
       "source": "app_components_channels_chat_bot_lists",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L377",
+      "source_location": "L375",
       "target": "app_components_channels_chat_bot_lists_timer",
       "weight": 1.0
     },
@@ -256170,7 +256170,7 @@
       "relation": "contains",
       "source": "app_components_channels_chat_bot_lists",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L436",
+      "source_location": "L434",
       "target": "app_components_channels_chat_bot_lists_timers",
       "weight": 1.0
     },
@@ -256280,7 +256280,7 @@
       "relation": "contains",
       "source": "app_components_channels_chat_bot_lists_timers",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L441",
+      "source_location": "L439",
       "target": "app_components_channels_chat_bot_lists_timers_add",
       "weight": 1.0
     },
@@ -333080,7 +333080,7 @@
       "relation": "indirect_call",
       "source": "app_components_channels_chat_bot_lists_timers_add",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L442",
+      "source_location": "L440",
       "target": "app_server_room_connections_overlaysources_message",
       "weight": 1.0
     },
@@ -353958,7 +353958,7 @@
       "label": "Timer()",
       "norm_label": "timer()",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L377"
+      "source_location": "L375"
     },
     {
       "_callable": true,
@@ -353969,7 +353969,7 @@
       "label": "Timers()",
       "norm_label": "timers()",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L436"
+      "source_location": "L434"
     },
     {
       "_callable": true,
@@ -353980,7 +353980,7 @@
       "label": "add()",
       "norm_label": "add()",
       "source_file": "app/components/channels/chat-bot-lists.tsx",
-      "source_location": "L441"
+      "source_location": "L439"
     },
     {
       "_callable": true,
