@@ -537,6 +537,8 @@ export interface OverlayData {
     avatar: string | null;
     avatarPreset: number | null;
     likes: number;
+    // Only for the owner, and only for a topic with a time range: the time of the topic on stream.
+    onStream?: TopicOnStream;
   }[];
   cards: {
     id: string;

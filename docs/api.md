@@ -519,6 +519,8 @@ The overlay data has the comments of the topic card:
   `items` holds a maximum of 50 top-level comments of the topic, oldest first. `total` counts all these comments.
   `reply` is the newest automatic range of what the card shows, or `null`.
   For the owner, each item has its translation to the language of the owner. The dock gets no translations.
+- Each topic of `data.topics` that has a time range has the same `onStream` field. Only the owner and the dock get it.
+  Live shows it as a badge in the list of the topics.
 
 When `POST /api/comments/:id/translation` stores the translation that the card shows, the overlay loads the comment again.
 

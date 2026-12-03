@@ -18,7 +18,7 @@ import type { ChannelView } from "../app/lib/channel-health";
 import type { LiveChatRow, LiveSupportRow } from "../app/lib/live-chat";
 import { DEFAULT_LAYERS, emptyCells, type CellRect, type OverlayLayers } from "../app/lib/overlay-layers";
 import { EMPTY_LAYOUTS } from "../app/lib/overlay-layouts";
-import type { OverlayData, OverlayState } from "../app/types";
+import type { AnswerRange, OverlayData, OverlayState } from "../app/types";
 
 // The first section of Streamer tools and its live controls, as the server renders them for each on-air state.
 
@@ -231,6 +231,30 @@ describe("viewer topics", (): void => {
     // A topic layer that is off shows no topic, so no topic is on air.
     const off: OverlayLayers = layersWith({ topic: { ...onGrid.items.topic, ref: "t2", enabled: false } });
     expect(part(stateOf(off))).not.toContain("Take off air");
+  });
+
+  it("marks a topic that was on stream, with the comments that have an answer", (): void => {
+    const range = (endedAt: number | null): AnswerRange => ({
+      id: "r1",
+      startedAt: Date.UTC(2026, 4, 15, 12),
+      endedAt,
+      source: "auto",
+      stream: null,
+      links: [],
+    });
+    const date: string = new Date(Date.UTC(2026, 4, 15, 12)).toLocaleDateString("en");
+    const html: string = part(stateOf(onGrid), [
+      { ...topics[0], onStream: { live: false, ranges: [range(1)], answered: 3, total: 5 } },
+      { ...topics[1], onStream: { live: true, ranges: [range(1), range(null)], answered: 0, total: 2 } },
+      // Only a comment of the topic has a range.
+      { ...topics[2], onStream: { live: false, ranges: [], answered: 1, total: 1 } },
+      { ...topics[3], onStream: { live: false, ranges: [], answered: 0, total: 0 } },
+      topics[4],
+    ]);
+    const badges: string[] = [...html.matchAll(/data-live-topic-stream="(\w+)">(?:<svg.*?<\/svg>)?([^<]*)</g)].map(
+      (match: RegExpMatchArray): string => `${match[1]}: ${match[2]}`,
+    );
+    expect(badges).toEqual([`done: Discussed ${date} · 3 answered`, "live: On stream now", "done: 1 answered"]);
   });
 
   it("shows a topic in the language of the owner, and links the topic board beside the title", (): void => {

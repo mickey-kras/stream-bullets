@@ -33357,7 +33357,19 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L108",
+      "source_location": "L101",
+      "target": "app_i18n_index_tn",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_livetopics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L105",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -33369,7 +33381,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L117",
+      "source_location": "L139",
       "target": "app_components_tools_live_part_notongrid",
       "weight": 1.0
     },
@@ -33381,7 +33393,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L48",
+      "source_location": "L63",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -33393,7 +33405,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L49",
+      "source_location": "L64",
       "target": "app_components_tools_live_part_placed",
       "weight": 1.0
     },
@@ -33405,7 +33417,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L50",
+      "source_location": "L65",
       "target": "app_components_tools_live_topics_livetopics",
       "weight": 1.0
     },
@@ -33417,7 +33429,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L52",
+      "source_location": "L67",
       "target": "app_components_tools_live_part_livepart",
       "weight": 1.0
     },
@@ -33429,7 +33441,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L54",
+      "source_location": "L69",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -33441,7 +33453,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L63",
+      "source_location": "L78",
       "target": "app_components_tools_live_topic_card_livetopiccard",
       "weight": 1.0
     },
@@ -33453,7 +33465,43 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L85",
+      "source_location": "L95",
+      "target": "app_components_tools_live_topics_onstreambadge",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_onstreambadge",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L32",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_onstreambadge",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L34",
+      "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_onstreambadge",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L35",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -65097,7 +65145,7 @@
       "relation": "calls",
       "source": "app_server_overlay_server_cardcomment",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L413",
+      "source_location": "L414",
       "target": "app_server_data_server_publicavatar",
       "weight": 1.0
     },
@@ -65109,7 +65157,7 @@
       "relation": "calls",
       "source": "app_server_overlay_server_cardcomments",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L461",
+      "source_location": "L462",
       "target": "app_server_translation_server_attachtranslations",
       "weight": 1.0
     },
@@ -65121,7 +65169,7 @@
       "relation": "calls",
       "source": "app_server_overlay_server_cardcomments",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L467",
+      "source_location": "L468",
       "target": "app_server_answer_sql_answervalue",
       "weight": 1.0
     },
@@ -65133,7 +65181,7 @@
       "relation": "calls",
       "source": "app_server_overlay_server_cardcomments_3299b55dc298",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L461",
+      "source_location": "L462",
       "target": "app_server_translation_server_attachtranslations",
       "weight": 1.0
     },
@@ -65145,7 +65193,7 @@
       "relation": "calls",
       "source": "app_server_overlay_server_cardcomments_3299b55dc298",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L467",
+      "source_location": "L468",
       "target": "app_server_answer_sql_answervalue",
       "weight": 1.0
     },
@@ -65241,7 +65289,7 @@
       "relation": "calls",
       "source": "app_server_overlay_server_getoverlaydata",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L489",
+      "source_location": "L491",
       "target": "app_server_poll_sql_byowner",
       "weight": 1.0
     },
@@ -65253,7 +65301,7 @@
       "relation": "calls",
       "source": "app_server_overlay_server_getoverlaydata",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L491",
+      "source_location": "L493",
       "target": "app_server_poll_sql_notheld",
       "weight": 1.0
     },
@@ -65265,7 +65313,19 @@
       "relation": "calls",
       "source": "app_server_overlay_server_getoverlaydata",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L541",
+      "source_location": "L532",
+      "target": "app_server_answer_sql_onstreamvalue",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_overlay_server_getoverlaydata",
+      "source_file": "app/server/overlay.server.ts",
+      "source_location": "L544",
       "target": "app_server_overlay_server_cardcomments_3299b55dc298",
       "weight": 1.0
     },
@@ -90885,7 +90945,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L423",
+      "source_location": "L447",
       "target": "tests_tools_live_ui_test_view",
       "weight": 1.0
     },
@@ -90897,7 +90957,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L442",
+      "source_location": "L466",
       "target": "tests_tools_live_ui_test_model",
       "weight": 1.0
     },
@@ -90909,7 +90969,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L489",
+      "source_location": "L513",
       "target": "tests_tools_live_ui_test_sceneof",
       "weight": 1.0
     },
@@ -90921,7 +90981,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L535",
+      "source_location": "L559",
       "target": "tests_tools_live_ui_test_supportrow",
       "weight": 1.0
     },
@@ -90933,7 +90993,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L669",
+      "source_location": "L693",
       "target": "tests_tools_live_ui_test_section",
       "weight": 1.0
     },
@@ -90981,7 +91041,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L654",
+      "source_location": "L678",
       "target": "tests_tools_live_ui_test_stateof",
       "weight": 1.0
     },
@@ -90993,7 +91053,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L658",
+      "source_location": "L682",
       "target": "tests_tools_live_ui_test_sceneof",
       "weight": 1.0
     },
@@ -91005,7 +91065,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_view",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L410",
+      "source_location": "L434",
       "target": "tests_tools_live_ui_test_model",
       "weight": 1.0
     },
@@ -96312,7 +96372,7 @@
       "relation": "references",
       "source": "app_server_overlay_server_cardcomments",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L428",
+      "source_location": "L429",
       "target": "app_lib_overlay_layers_topicitem",
       "weight": 1.0
     },
@@ -96324,7 +96384,7 @@
       "relation": "references",
       "source": "app_server_overlay_server_cardcomments",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L433",
+      "source_location": "L434",
       "target": "app_i18n_index_locale",
       "weight": 1.0
     },
@@ -96336,7 +96396,7 @@
       "relation": "references",
       "source": "app_server_overlay_server_cardrow",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L379",
+      "source_location": "L380",
       "target": "app_types_cardicon",
       "weight": 1.0
     },
@@ -121995,6 +122055,18 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L2",
+      "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L2",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -122055,6 +122127,18 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L5",
+      "target": "app_types_answerrange",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L5",
       "target": "app_types_overlaydata",
       "weight": 1.0
     },
@@ -122068,6 +122152,18 @@
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L5",
       "target": "app_types_overlaystate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L5",
+      "target": "app_types_topiconstream",
       "weight": 1.0
     },
     {
@@ -151000,6 +151096,30 @@
       "source_file": "app/server/overlay.server.ts",
       "source_location": "L23",
       "target": "app_server_answer_sql_answervalue",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_overlay_server",
+      "source_file": "app/server/overlay.server.ts",
+      "source_location": "L23",
+      "target": "app_server_answer_sql_on_stream_column",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_overlay_server",
+      "source_file": "app/server/overlay.server.ts",
+      "source_location": "L23",
+      "target": "app_server_answer_sql_onstreamvalue",
       "weight": 1.0
     },
     {
@@ -193420,6 +193540,18 @@
       "source_file": "tests/tools-live-ui.test.ts",
       "source_location": "L20",
       "target": "app_lib_overlay_layouts_empty_layouts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_tools_live_ui_test",
+      "source_file": "tests/tools-live-ui.test.ts",
+      "source_location": "L21",
+      "target": "app_types_answerrange",
       "weight": 1.0
     },
     {
@@ -268218,6 +268350,17 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L28",
+      "target": "app_components_tools_live_topics_onstreambadge",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "app_components_tools_report_body",
       "source_file": "app/components/tools/report-body.tsx",
       "source_location": "L105",
@@ -296391,7 +296534,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L369",
+      "source_location": "L370",
       "target": "app_server_overlay_server_pollchoicerow",
       "weight": 1.0
     },
@@ -296402,7 +296545,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L377",
+      "source_location": "L378",
       "target": "app_server_overlay_server_cardrow",
       "weight": 1.0
     },
@@ -296413,7 +296556,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L386",
+      "source_location": "L387",
       "target": "app_server_overlay_server_commentrow",
       "weight": 1.0
     },
@@ -296424,7 +296567,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L397",
+      "source_location": "L398",
       "target": "app_server_overlay_server_mentionranges",
       "weight": 1.0
     },
@@ -296446,7 +296589,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L407",
+      "source_location": "L408",
       "target": "app_server_overlay_server_cardcomment",
       "weight": 1.0
     },
@@ -296457,7 +296600,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L419",
+      "source_location": "L420",
       "target": "app_server_overlay_server_card_ranges",
       "weight": 1.0
     },
@@ -296468,7 +296611,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L424",
+      "source_location": "L425",
       "target": "app_server_overlay_server_card_comment_limit",
       "weight": 1.0
     },
@@ -296479,7 +296622,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L427",
+      "source_location": "L428",
       "target": "app_server_overlay_server_cardcomments",
       "weight": 1.0
     },
@@ -296490,7 +296633,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L442",
+      "source_location": "L443",
       "target": "app_server_overlay_server_cardcomments_3299b55dc298",
       "weight": 1.0
     },
@@ -296512,7 +296655,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L472",
+      "source_location": "L473",
       "target": "app_server_overlay_server_sourcetopics",
       "weight": 1.0
     },
@@ -296523,7 +296666,7 @@
       "relation": "contains",
       "source": "app_server_overlay_server",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L480",
+      "source_location": "L482",
       "target": "app_server_overlay_server_getoverlaydata",
       "weight": 1.0
     },
@@ -303321,7 +303464,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L563",
+      "source_location": "L565",
       "target": "app_types_moderationtarget",
       "weight": 1.0
     },
@@ -303332,7 +303475,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L566",
+      "source_location": "L568",
       "target": "app_types_moderation_reasons",
       "weight": 1.0
     },
@@ -303343,7 +303486,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L567",
+      "source_location": "L569",
       "target": "app_types_moderationreason",
       "weight": 1.0
     },
@@ -303354,7 +303497,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L569",
+      "source_location": "L571",
       "target": "app_types_page_actions",
       "weight": 1.0
     },
@@ -303365,7 +303508,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L570",
+      "source_location": "L572",
       "target": "app_types_pageaction",
       "weight": 1.0
     },
@@ -303376,7 +303519,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L573",
+      "source_location": "L575",
       "target": "app_types_stepupmode",
       "weight": 1.0
     },
@@ -303387,7 +303530,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L577",
+      "source_location": "L579",
       "target": "app_types_stepupneed",
       "weight": 1.0
     },
@@ -303398,7 +303541,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L579",
+      "source_location": "L581",
       "target": "app_types_stepupstatus",
       "weight": 1.0
     },
@@ -303409,7 +303552,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L594",
+      "source_location": "L596",
       "target": "app_types_securitykey",
       "weight": 1.0
     },
@@ -303420,7 +303563,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L604",
+      "source_location": "L606",
       "target": "app_types_adminperson",
       "weight": 1.0
     },
@@ -303431,7 +303574,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L611",
+      "source_location": "L613",
       "target": "app_types_moderationevent",
       "weight": 1.0
     },
@@ -303442,7 +303585,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L621",
+      "source_location": "L623",
       "target": "app_types_adminpage",
       "weight": 1.0
     },
@@ -303453,7 +303596,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L639",
+      "source_location": "L641",
       "target": "app_types_adminpagelist",
       "weight": 1.0
     },
@@ -303464,7 +303607,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L644",
+      "source_location": "L646",
       "target": "app_types_reportgroupfilter",
       "weight": 1.0
     },
@@ -303475,7 +303618,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L646",
+      "source_location": "L648",
       "target": "app_types_reportgroup",
       "weight": 1.0
     },
@@ -303486,7 +303629,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L659",
+      "source_location": "L661",
       "target": "app_types_reportgrouplist",
       "weight": 1.0
     },
@@ -303497,7 +303640,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L665",
+      "source_location": "L667",
       "target": "app_types_reportitemreport",
       "weight": 1.0
     },
@@ -303508,7 +303651,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L675",
+      "source_location": "L677",
       "target": "app_types_reportitem",
       "weight": 1.0
     },
@@ -303519,7 +303662,7 @@
       "relation": "contains",
       "source": "app_types",
       "source_file": "app/types.ts",
-      "source_location": "L693",
+      "source_location": "L695",
       "target": "app_types_reportitemlist",
       "weight": 1.0
     },
@@ -304762,7 +304905,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L525",
+      "source_location": "L527",
       "target": "docs_api_comment_translation",
       "weight": 1.0
     },
@@ -304784,7 +304927,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L560",
+      "source_location": "L562",
       "target": "docs_api_translation_of_new_content",
       "weight": 1.0
     },
@@ -304795,7 +304938,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L579",
+      "source_location": "L581",
       "target": "docs_api_topic_and_poll_translation",
       "weight": 1.0
     },
@@ -304806,7 +304949,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L597",
+      "source_location": "L599",
       "target": "docs_api_page_text_translation",
       "weight": 1.0
     },
@@ -304817,7 +304960,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L619",
+      "source_location": "L621",
       "target": "docs_api_markdown_in_comments",
       "weight": 1.0
     },
@@ -307435,7 +307578,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L237",
+      "source_location": "L241",
       "target": "docs_streamer_tools_message_banner",
       "weight": 1.0
     },
@@ -307446,7 +307589,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L247",
+      "source_location": "L251",
       "target": "docs_streamer_tools_chat",
       "weight": 1.0
     },
@@ -307457,7 +307600,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L278",
+      "source_location": "L282",
       "target": "docs_streamer_tools_support_events",
       "weight": 1.0
     },
@@ -307468,7 +307611,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L301",
+      "source_location": "L305",
       "target": "docs_streamer_tools_full_screen_chat",
       "weight": 1.0
     },
@@ -307479,7 +307622,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L336",
+      "source_location": "L340",
       "target": "docs_streamer_tools_activity",
       "weight": 1.0
     },
@@ -307490,7 +307633,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L363",
+      "source_location": "L367",
       "target": "docs_streamer_tools_alert_controls",
       "weight": 1.0
     },
@@ -307523,7 +307666,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_obs_dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L417",
+      "source_location": "L421",
       "target": "docs_streamer_tools_dock_link",
       "weight": 1.0
     },
@@ -307534,7 +307677,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_obs_dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L428",
+      "source_location": "L432",
       "target": "docs_streamer_tools_what_the_dock_key_allows",
       "weight": 1.0
     },
@@ -307578,7 +307721,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L395",
+      "source_location": "L399",
       "target": "docs_streamer_tools_obs_dock",
       "weight": 1.0
     },
@@ -307600,7 +307743,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_topics_from_your_viewers",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L207",
+      "source_location": "L211",
       "target": "docs_streamer_tools_topic_card_on_stream",
       "weight": 1.0
     },
@@ -323253,19 +323396,8 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L391",
+      "source_location": "L415",
       "target": "tests_tools_live_ui_test_model",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_tools_live_ui_test",
-      "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L407",
-      "target": "tests_tools_live_ui_test_view",
       "weight": 1.0
     },
     {
@@ -323286,6 +323418,17 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
+      "source_location": "L431",
+      "target": "tests_tools_live_ui_test_view",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_tools_live_ui_test",
+      "source_file": "tests/tools-live-ui.test.ts",
       "source_location": "L46",
       "target": "tests_tools_live_ui_test_poll",
       "weight": 1.0
@@ -323297,7 +323440,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L519",
+      "source_location": "L543",
       "target": "tests_tools_live_ui_test_supportrow",
       "weight": 1.0
     },
@@ -323319,7 +323462,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L653",
+      "source_location": "L677",
       "target": "tests_tools_live_ui_test_section",
       "weight": 1.0
     },
@@ -331067,7 +331210,7 @@
       "relation": "references",
       "source": "docs_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L235",
+      "source_location": "L239",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -331078,7 +331221,7 @@
       "relation": "references",
       "source": "docs_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L450",
+      "source_location": "L454",
       "target": "docs_live_room_capacity",
       "weight": 1.0
     },
@@ -332352,7 +332495,7 @@
       "relation": "indirect_call",
       "source": "app_server_overlay_server_cardcomments_3299b55dc298",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L459",
+      "source_location": "L460",
       "target": "app_server_overlay_server_cardcomment",
       "weight": 1.0
     },
@@ -333780,7 +333923,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L295",
+      "source_location": "L319",
       "target": "app_components_tools_live_message_livemessage",
       "weight": 1.0
     },
@@ -333792,7 +333935,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L451",
+      "source_location": "L475",
       "target": "app_components_tools_live_moderation_moderationbar",
       "weight": 1.0
     },
@@ -333804,7 +333947,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L509",
+      "source_location": "L533",
       "target": "app_components_tools_live_chat_livechat",
       "weight": 1.0
     },
@@ -333816,7 +333959,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L591",
+      "source_location": "L615",
       "target": "app_components_tools_live_chat_fullchatview",
       "weight": 1.0
     },
@@ -333840,7 +333983,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L277",
+      "source_location": "L301",
       "target": "app_components_tools_live_message_livemessage",
       "weight": 1.0
     },
@@ -333852,7 +333995,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L342",
+      "source_location": "L366",
       "target": "app_components_tools_live_chat_livechat",
       "weight": 1.0
     },
@@ -333876,7 +334019,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L656",
+      "source_location": "L680",
       "target": "app_components_tools_live_section_livesection",
       "weight": 1.0
     },
@@ -333888,7 +334031,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_view",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L409",
+      "source_location": "L433",
       "target": "app_components_tools_live_chat_fullchatview",
       "weight": 1.0
     },
@@ -337524,7 +337667,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L295",
+      "source_location": "L319",
       "target": "tests_tools_live_ui_test_send",
       "weight": 1.0
     },
@@ -337548,7 +337691,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L277",
+      "source_location": "L301",
       "target": "tests_tools_live_ui_test_send",
       "weight": 1.0
     },
@@ -337572,7 +337715,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L659",
+      "source_location": "L683",
       "target": "tests_channels_test_channels",
       "weight": 1.0
     },
@@ -338412,7 +338555,7 @@
       "relation": "references",
       "source": "docs_api_markdown_in_comments",
       "source_file": "docs/api.md",
-      "source_location": "L657",
+      "source_location": "L659",
       "target": "app_lib_comment_markdown_parsecommentmarkdown",
       "weight": 1.0
     },
@@ -346820,7 +346963,7 @@
       "label": "CardComments",
       "norm_label": "cardcomments",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L427"
+      "source_location": "L428"
     },
     {
       "_callable": true,
@@ -346832,7 +346975,7 @@
       "label": "CardRow",
       "norm_label": "cardrow",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L377"
+      "source_location": "L378"
     },
     {
       "_callable": true,
@@ -346844,7 +346987,7 @@
       "label": "CommentRow",
       "norm_label": "commentrow",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L386"
+      "source_location": "L387"
     },
     {
       "_callable": true,
@@ -346916,7 +347059,7 @@
       "label": "PollChoiceRow",
       "norm_label": "pollchoicerow",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L369"
+      "source_location": "L370"
     },
     {
       "_callable": true,
@@ -348068,7 +348211,7 @@
       "label": "AdminPage",
       "norm_label": "adminpage",
       "source_file": "app/types.ts",
-      "source_location": "L621"
+      "source_location": "L623"
     },
     {
       "_callable": true,
@@ -348080,7 +348223,7 @@
       "label": "AdminPageList",
       "norm_label": "adminpagelist",
       "source_file": "app/types.ts",
-      "source_location": "L639"
+      "source_location": "L641"
     },
     {
       "_callable": true,
@@ -348092,7 +348235,7 @@
       "label": "AdminPerson",
       "norm_label": "adminperson",
       "source_file": "app/types.ts",
-      "source_location": "L604"
+      "source_location": "L606"
     },
     {
       "_callable": true,
@@ -348452,7 +348595,7 @@
       "label": "ModerationEvent",
       "norm_label": "moderationevent",
       "source_file": "app/types.ts",
-      "source_location": "L611"
+      "source_location": "L613"
     },
     {
       "_callable": true,
@@ -348464,7 +348607,7 @@
       "label": "ModerationReason",
       "norm_label": "moderationreason",
       "source_file": "app/types.ts",
-      "source_location": "L567"
+      "source_location": "L569"
     },
     {
       "_callable": true,
@@ -348476,7 +348619,7 @@
       "label": "ModerationTarget",
       "norm_label": "moderationtarget",
       "source_file": "app/types.ts",
-      "source_location": "L563"
+      "source_location": "L565"
     },
     {
       "_callable": true,
@@ -348632,7 +348775,7 @@
       "label": "PageAction",
       "norm_label": "pageaction",
       "source_file": "app/types.ts",
-      "source_location": "L570"
+      "source_location": "L572"
     },
     {
       "_callable": true,
@@ -348668,7 +348811,7 @@
       "label": "ReportGroup",
       "norm_label": "reportgroup",
       "source_file": "app/types.ts",
-      "source_location": "L646"
+      "source_location": "L648"
     },
     {
       "_callable": true,
@@ -348680,7 +348823,7 @@
       "label": "ReportGroupFilter",
       "norm_label": "reportgroupfilter",
       "source_file": "app/types.ts",
-      "source_location": "L644"
+      "source_location": "L646"
     },
     {
       "_callable": true,
@@ -348692,7 +348835,7 @@
       "label": "ReportGroupList",
       "norm_label": "reportgrouplist",
       "source_file": "app/types.ts",
-      "source_location": "L659"
+      "source_location": "L661"
     },
     {
       "_callable": true,
@@ -348704,7 +348847,7 @@
       "label": "ReportItem",
       "norm_label": "reportitem",
       "source_file": "app/types.ts",
-      "source_location": "L675"
+      "source_location": "L677"
     },
     {
       "_callable": true,
@@ -348716,7 +348859,7 @@
       "label": "ReportItemList",
       "norm_label": "reportitemlist",
       "source_file": "app/types.ts",
-      "source_location": "L693"
+      "source_location": "L695"
     },
     {
       "_callable": true,
@@ -348728,7 +348871,7 @@
       "label": "ReportItemReport",
       "norm_label": "reportitemreport",
       "source_file": "app/types.ts",
-      "source_location": "L665"
+      "source_location": "L667"
     },
     {
       "_callable": true,
@@ -348788,7 +348931,7 @@
       "label": "SecurityKey",
       "norm_label": "securitykey",
       "source_file": "app/types.ts",
-      "source_location": "L594"
+      "source_location": "L596"
     },
     {
       "_callable": true,
@@ -348812,7 +348955,7 @@
       "label": "StepUpMode",
       "norm_label": "stepupmode",
       "source_file": "app/types.ts",
-      "source_location": "L573"
+      "source_location": "L575"
     },
     {
       "_callable": true,
@@ -348824,7 +348967,7 @@
       "label": "StepUpNeed",
       "norm_label": "stepupneed",
       "source_file": "app/types.ts",
-      "source_location": "L577"
+      "source_location": "L579"
     },
     {
       "_callable": true,
@@ -348836,7 +348979,7 @@
       "label": "StepUpStatus",
       "norm_label": "stepupstatus",
       "source_file": "app/types.ts",
-      "source_location": "L579"
+      "source_location": "L581"
     },
     {
       "_callable": true,
@@ -363305,6 +363448,17 @@
       "norm_label": "replystate()",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L33"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_live_topics_onstreambadge",
+      "label": "onStreamBadge()",
+      "norm_label": "onstreambadge()",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L28"
     },
     {
       "_callable": true,
@@ -381508,7 +381662,7 @@
       "label": "cardComment()",
       "norm_label": "cardcomment()",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L407"
+      "source_location": "L408"
     },
     {
       "_callable": true,
@@ -381519,7 +381673,7 @@
       "label": "cardComments()",
       "norm_label": "cardcomments()",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L442"
+      "source_location": "L443"
     },
     {
       "_callable": true,
@@ -381585,7 +381739,7 @@
       "label": "getOverlayData()",
       "norm_label": "getoverlaydata()",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L480"
+      "source_location": "L482"
     },
     {
       "_callable": true,
@@ -381706,7 +381860,7 @@
       "label": "sourceTopics()",
       "norm_label": "sourcetopics()",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L472"
+      "source_location": "L473"
     },
     {
       "_callable": true,
@@ -398540,7 +398694,7 @@
       "label": "model()",
       "norm_label": "model()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L391"
+      "source_location": "L415"
     },
     {
       "_callable": true,
@@ -398606,7 +398760,7 @@
       "label": "section()",
       "norm_label": "section()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L653"
+      "source_location": "L677"
     },
     {
       "_callable": true,
@@ -398639,7 +398793,7 @@
       "label": "supportRow()",
       "norm_label": "supportrow()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L519"
+      "source_location": "L543"
     },
     {
       "_callable": true,
@@ -398661,7 +398815,7 @@
       "label": "view()",
       "norm_label": "view()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L407"
+      "source_location": "L431"
     },
     {
       "_callable": true,
@@ -403272,7 +403426,7 @@
       "label": "LiveTopics",
       "norm_label": "livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L29"
+      "source_location": "L44"
     },
     {
       "_origin": "ast",
@@ -413283,7 +413437,7 @@
       "label": "CARD_COMMENT_LIMIT",
       "norm_label": "card_comment_limit",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L424"
+      "source_location": "L425"
     },
     {
       "_origin": "ast",
@@ -413293,7 +413447,7 @@
       "label": "CARD_RANGES",
       "norm_label": "card_ranges",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L419"
+      "source_location": "L420"
     },
     {
       "_origin": "ast",
@@ -413323,7 +413477,7 @@
       "label": "mentionRanges",
       "norm_label": "mentionranges",
       "source_file": "app/server/overlay.server.ts",
-      "source_location": "L397"
+      "source_location": "L398"
     },
     {
       "_origin": "ast",
@@ -415403,7 +415557,7 @@
       "label": "MODERATION_REASONS",
       "norm_label": "moderation_reasons",
       "source_file": "app/types.ts",
-      "source_location": "L566"
+      "source_location": "L568"
     },
     {
       "_origin": "ast",
@@ -415413,7 +415567,7 @@
       "label": "PAGE_ACTIONS",
       "norm_label": "page_actions",
       "source_file": "app/types.ts",
-      "source_location": "L569"
+      "source_location": "L571"
     },
     {
       "_origin": "ast",
@@ -423662,7 +423816,7 @@
       "node_kind": "heading",
       "norm_label": "comment translation",
       "source_file": "docs/api.md",
-      "source_location": "L525"
+      "source_location": "L527"
     },
     {
       "_origin": "ast",
@@ -423695,7 +423849,7 @@
       "node_kind": "heading",
       "norm_label": "markdown in comments",
       "source_file": "docs/api.md",
-      "source_location": "L619"
+      "source_location": "L621"
     },
     {
       "_origin": "ast",
@@ -423750,7 +423904,7 @@
       "node_kind": "heading",
       "norm_label": "page text translation",
       "source_file": "docs/api.md",
-      "source_location": "L597"
+      "source_location": "L599"
     },
     {
       "_origin": "ast",
@@ -423816,7 +423970,7 @@
       "node_kind": "heading",
       "norm_label": "topic and poll translation",
       "source_file": "docs/api.md",
-      "source_location": "L579"
+      "source_location": "L581"
     },
     {
       "_origin": "ast",
@@ -423827,7 +423981,7 @@
       "node_kind": "heading",
       "norm_label": "translation of new content",
       "source_file": "docs/api.md",
-      "source_location": "L560"
+      "source_location": "L562"
     },
     {
       "_origin": "ast",
@@ -426544,7 +426698,7 @@
       "node_kind": "heading",
       "norm_label": "activity",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L336"
+      "source_location": "L340"
     },
     {
       "_origin": "ast",
@@ -426555,7 +426709,7 @@
       "node_kind": "heading",
       "norm_label": "alert controls",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L363"
+      "source_location": "L367"
     },
     {
       "_origin": "ast",
@@ -426577,7 +426731,7 @@
       "node_kind": "heading",
       "norm_label": "chat",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L247"
+      "source_location": "L251"
     },
     {
       "_origin": "ast",
@@ -426599,7 +426753,7 @@
       "node_kind": "heading",
       "norm_label": "dock link",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L417"
+      "source_location": "L421"
     },
     {
       "_origin": "ast",
@@ -426610,7 +426764,7 @@
       "node_kind": "heading",
       "norm_label": "full-screen chat",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L301"
+      "source_location": "L305"
     },
     {
       "_origin": "ast",
@@ -426643,7 +426797,7 @@
       "node_kind": "heading",
       "norm_label": "message banner",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L237"
+      "source_location": "L241"
     },
     {
       "_origin": "ast",
@@ -426654,7 +426808,7 @@
       "node_kind": "heading",
       "norm_label": "obs dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L395"
+      "source_location": "L399"
     },
     {
       "_origin": "ast",
@@ -426709,7 +426863,7 @@
       "node_kind": "heading",
       "norm_label": "support events",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L278"
+      "source_location": "L282"
     },
     {
       "_origin": "ast",
@@ -426731,7 +426885,7 @@
       "node_kind": "heading",
       "norm_label": "topic card on stream",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L207"
+      "source_location": "L211"
     },
     {
       "_origin": "ast",
@@ -426753,7 +426907,7 @@
       "node_kind": "heading",
       "norm_label": "what the dock key allows",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L428"
+      "source_location": "L432"
     },
     {
       "_origin": "ast",

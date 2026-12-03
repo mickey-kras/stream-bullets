@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { t, tn } from "../../i18n";
+import { intlLocale, t, tn } from "../../i18n";
 import { onAnyOutput, type OverlayLayers } from "../../lib/overlay-layers";
 import { paths } from "../../lib/shell";
-import type { OverlayData, OverlayState } from "../../types";
+import type { AnswerRange, OverlayData, OverlayState, TopicOnStream } from "../../types";
 import type { OverlayScene } from "../overlay/overlay-stage";
 import type { ControlAction } from "../overlay/use-overlay-state";
 import { Icon } from "../ui/icon";
@@ -19,6 +19,21 @@ export function liveTopics(topics: readonly Topic[], ref: string | null): Topic[
   const newest: Topic[] = topics.slice(0, LIVE_TOPICS);
   const current: Topic | undefined = topics.find((topic: Topic): boolean => topic.id === ref);
   return current && !newest.includes(current) ? [current, ...newest.slice(0, LIVE_TOPICS - 1)] : newest;
+}
+
+/**
+ * The badge of a topic that was on stream: "On stream now", or "Discussed" with the date of its last time there,
+ * then the number of its comments with an answer. Null for a topic without a time range.
+ */
+function onStreamBadge(onStream: TopicOnStream | undefined): string | null {
+  if (!onStream) return null;
+  const last: AnswerRange | undefined = onStream.ranges.at(-1);
+  const parts: string[] = [];
+  if (onStream.live) parts.push(t("entry.onStream.now"));
+  else if (last)
+    parts.push(t("tools.live.topics.discussed", { date: new Date(last.startedAt).toLocaleDateString(intlLocale()) }));
+  if (onStream.answered > 0) parts.push(tn("tools.live.topics.answered", onStream.answered));
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 /**
@@ -77,6 +92,7 @@ export function LiveTopics({
           {topics.map((topic: Topic) => {
             const featured: boolean = onAir && topic.id === ref;
             const title: string = titles[topic.id] ?? topic.title;
+            const badge: string | null = onStreamBadge(topic.onStream);
             return (
               <li key={topic.id} className="tl-row" data-live-topic={topic.id} data-on-air={featured || undefined}>
                 <div className="tl-row-text">
@@ -84,6 +100,12 @@ export function LiveTopics({
                   <span className="muted">
                     {t("tools.live.topics.by", { author: topic.author })} · {tn("entry.likes", topic.likes)}
                   </span>
+                  {badge !== null && (
+                    <span className="tl-badge" data-live-topic-stream={topic.onStream?.live ? "live" : "done"}>
+                      <Icon name={topic.onStream?.live ? "play" : "check"} size={14} />
+                      {badge}
+                    </span>
+                  )}
                 </div>
                 {featured && (
                   <span className="tl-state" data-on-air>

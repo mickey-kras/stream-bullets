@@ -809,6 +809,22 @@ describe("the data of the topic card", (): void => {
     expect(left.topicComments?.total).toBe(1);
   });
 
+  it("gives the owner the time of each topic on stream, and not to the overlay", async (): Promise<void> => {
+    await seedLiveEvent();
+    await feature();
+    await show({ comment: first });
+    const owner = await data({ locale: "en", keep: [] });
+    const byId = (list: OverlayData): Record<string, OverlayData["topics"][number]> =>
+      Object.fromEntries(list.topics.map((item) => [item.id, item]));
+    expect(byId(owner)[topic].onStream).toMatchObject({ live: true, answered: 1, total: 2 });
+    expect(byId(owner)[topic].onStream?.ranges).toHaveLength(1);
+    // A topic that was never on a live stream has no such field.
+    expect(byId(owner)[secondTopic]).not.toHaveProperty("onStream");
+    await show({ enabled: false });
+    expect(byId(await data({ locale: null, keep: [] }))[topic].onStream).toMatchObject({ live: false, answered: 1 });
+    for (const item of (await data()).topics) expect(item).not.toHaveProperty("onStream");
+  });
+
   it("lists a maximum of 50 comments and counts all of them", async (): Promise<void> => {
     await feature();
     const more: number[] = Array.from({ length: 60 }, (_: unknown, index: number): number => index + 1);

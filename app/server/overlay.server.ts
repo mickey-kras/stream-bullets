@@ -20,7 +20,7 @@ import {
 import { featuredTopic } from "../lib/topic-credit";
 import type { AnswerRange, CardIcon, OverlayComment, OverlayData, OverlayState, SupportLinkKind } from "../types";
 import { assertStreamerWritable } from "./access.server";
-import { answerValue, rangesColumn } from "./answer-sql";
+import { ON_STREAM_COLUMN, answerValue, onStreamValue, rangesColumn } from "./answer-sql";
 import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
 import { notifyOverlay } from "./live.server";
@@ -364,6 +364,7 @@ interface TopicRow {
   image: string | null;
   avatar_preset: number | null;
   likes: number;
+  on_stream: string | null;
 }
 
 interface PollChoiceRow {
@@ -476,7 +477,8 @@ export function sourceTopics(sources: readonly ContentSource[]): string[] {
 }
 
 // Source data for topics, Up next, Community, and Support. Include `topicIds` even outside the newest 50. With
-// `comments`, also the comment on the topic card.
+// `comments`, also the comment on the topic card. With the list of the owner (`comments.list`), each topic also
+// has its time on stream.
 export async function getOverlayData(
   env: AppEnv,
   streamerId: string,
@@ -494,7 +496,7 @@ export async function getOverlayData(
         OR p.id IN (SELECT id FROM p WHERE by_owner=0 ORDER BY created_at DESC,id DESC LIMIT ${LIST_LIMIT})
       ORDER BY p.by_owner DESC,p.created_at DESC,p.id DESC`).bind(streamerId),
     env.DB.prepare(`SELECT e.id,e.title,e.category,e.author_id,u.name AS author,u.image,u.avatar_preset,
-        COALESCE(activity.likes,0) AS likes
+        COALESCE(activity.likes,0) AS likes, ${comments?.list ? ON_STREAM_COLUMN : "NULL AS on_stream"}
       FROM entries e JOIN user u ON u.id=e.author_id
       LEFT JOIN entry_activity_counts activity ON activity.entry_id=e.id
       WHERE e.streamer_id=? AND e.kind='topic' AND (e.id IN (SELECT id FROM entries WHERE streamer_id=? AND kind='topic'
@@ -527,6 +529,7 @@ export async function getOverlayData(
       avatar: row.image === `/images/avatar/${encodeURIComponent(row.author_id)}` ? row.image : null,
       avatarPreset: row.avatar_preset,
       likes: row.likes,
+      ...(row.on_stream === null ? {} : { onStream: onStreamValue(row.on_stream) }),
     })),
     cards: (cards.results as CardRow[]).map((row: CardRow) => ({
       id: row.id,

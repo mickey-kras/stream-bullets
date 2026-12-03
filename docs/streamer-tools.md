@@ -189,6 +189,10 @@ The part lists the six newest topics. If the topic layer shows an older topic, t
 Each row shows the author and the number of likes of the topic.
 The link to the topic board is above the list.
 
+A topic that was on a live stream has a badge below its author.
+The badge shows **On stream now**, or **Discussed** with the date of the last time on stream.
+It also shows the number of comments with an answer, for example **3 answered**.
+
 A title shows in the language of the owner, from the stored translation of the topic, as on the topic board.
 A topic in a language that the owner reads, or without a stored translation, shows the title of its author.
 The topic layer on stream and the picture show the title of the author.

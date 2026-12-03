@@ -390,6 +390,18 @@
   min-width: 0;
   font-size: 0.875rem;
 }
+/* The time of a topic on stream, under its author. A topic on stream now has the gold of "On air". */
+.tl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.tl-badge[data-live-topic-stream="live"] {
+  color: var(--gold);
+}
 .tl-form {
   display: grid;
   gap: 12px;
