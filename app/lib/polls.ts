@@ -43,5 +43,7 @@ type LivePoll = LiveSnapshot["polls"][number];
  * until the reveal. A Mash Battle keeps its counts: they are the players of each side.
  */
 export function publicPolls(polls: readonly LivePoll[]): LivePoll[] {
-  return polls.map((poll: LivePoll): LivePoll => (poll.kind === "binary" && !poll.revealed ? { ...poll, counts: null } : poll));
+  return polls.map(
+    (poll: LivePoll): LivePoll => (poll.kind === "binary" && !poll.revealed ? { ...poll, counts: null } : poll),
+  );
 }

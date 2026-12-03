@@ -14,6 +14,11 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const IMAGE_KINDS = ["avatar", "background", "logo"] as const;
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 
+/** The address of the background or the logo of a page, only when it is the image of the owner `ownerId`. */
+export function ownedImage(kind: "background" | "logo", ownerId: string, value: string | null): string | null {
+  return value === `/images/${kind}/${encodeURIComponent(ownerId)}` ? value : null;
+}
+
 export function isImageKind(value: string): value is ImageKind {
   return (IMAGE_KINDS as readonly string[]).includes(value);
 }

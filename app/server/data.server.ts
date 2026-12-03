@@ -29,7 +29,7 @@ import { IDEA_CATEGORIES, isUntouchedTemplate, NEW_IDEA_STATUS } from "../lib/id
 import { BINARY_OPTIONS } from "../lib/polls";
 import { auditStatement, type AuditEntry } from "./audit.server";
 import { HttpError, validationError } from "./http.server";
-import { imageStorageKey } from "./images.server";
+import { imageStorageKey, ownedImage } from "./images.server";
 import { HANDLE_RACE, handleConflict, handleUpdate, writeStreamerEdit } from "./streamer-handle.server";
 import { ON_STREAM_COLUMN, onStreamValue } from "./answer-sql";
 import { assertBattle, MASH_COLUMN, mashValue } from "./mash-sql";
@@ -140,10 +140,6 @@ export function encodeCursor(cursor: Cursor): string {
     .replaceAll("+", "-")
     .replaceAll("/", "_")
     .replaceAll("=", "");
-}
-
-function ownedImage(kind: "background" | "logo", ownerId: string, value: string | null): string | null {
-  return value === `/images/${kind}/${encodeURIComponent(ownerId)}` ? value : null;
 }
 
 // Privileged API views add moderation reason and last handle change.

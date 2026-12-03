@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { ANSWER_RANGE_SOURCES, STREAM_PLATFORMS } from "../../db/enums";
-import type { AnswerRange, AnswerRangeLink, AnsweredStream, CommentAnswer, StreamPlatform, TopicOnStream } from "../types";
+import type {
+  AnswerRange,
+  AnswerRangeLink,
+  AnsweredStream,
+  CommentAnswer,
+  StreamPlatform,
+  TopicOnStream,
+} from "../types";
 
 // The SQL columns of the time ranges of the replies on stream, and their values. This module reads no data, so each
 // query of the comments and of the entries can use it.

@@ -33273,7 +33273,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_livetopiccard",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L177",
+      "source_location": "L179",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -51849,7 +51849,7 @@
       "relation": "calls",
       "source": "app_server_answer_sql_answerlink",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L77",
+      "source_location": "L84",
       "target": "app_server_answer_sql_twitchtime",
       "weight": 1.0
     },
@@ -51861,7 +51861,7 @@
       "relation": "calls",
       "source": "app_server_answer_sql_answervalue",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L89",
+      "source_location": "L96",
       "target": "app_server_answer_sql_answerlink",
       "weight": 1.0
     },
@@ -51873,7 +51873,7 @@
       "relation": "calls",
       "source": "app_server_answer_sql_onstreamvalue",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L135",
+      "source_location": "L142",
       "target": "app_server_answer_sql_answervalue",
       "weight": 1.0
     },
@@ -60813,7 +60813,7 @@
       "relation": "calls",
       "source": "app_server_data_server_adminremoval",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L733",
+      "source_location": "L729",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -60825,7 +60825,7 @@
       "relation": "calls",
       "source": "app_server_data_server_adminremoval",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L733",
+      "source_location": "L729",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -60837,7 +60837,7 @@
       "relation": "calls",
       "source": "app_server_data_server_adminremoval",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L736",
+      "source_location": "L732",
       "target": "app_server_audit_server_auditstatement",
       "weight": 1.0
     },
@@ -60849,7 +60849,7 @@
       "relation": "calls",
       "source": "app_server_data_server_applymutation",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L668",
+      "source_location": "L664",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -60861,7 +60861,7 @@
       "relation": "calls",
       "source": "app_server_data_server_consumemutationquota",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L279",
+      "source_location": "L275",
       "target": "app_server_data_server_consumequota",
       "weight": 1.0
     },
@@ -60873,7 +60873,7 @@
       "relation": "calls",
       "source": "app_server_data_server_consumequota",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L294",
+      "source_location": "L290",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -60885,7 +60885,7 @@
       "relation": "calls",
       "source": "app_server_data_server_countstreamers",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L201",
+      "source_location": "L197",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -60897,7 +60897,7 @@
       "relation": "calls",
       "source": "app_server_data_server_countstreamers",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L202",
+      "source_location": "L198",
       "target": "app_server_data_server_directoryfilter",
       "weight": 1.0
     },
@@ -60909,7 +60909,7 @@
       "relation": "calls",
       "source": "app_server_data_server_createentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L863",
+      "source_location": "L859",
       "target": "app_server_data_server_newentrystatus",
       "weight": 1.0
     },
@@ -60921,7 +60921,7 @@
       "relation": "calls",
       "source": "app_server_data_server_createentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L864",
+      "source_location": "L860",
       "target": "app_server_data_server_applymutation",
       "weight": 1.0
     },
@@ -60933,7 +60933,7 @@
       "relation": "calls",
       "source": "app_server_data_server_createentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L879",
+      "source_location": "L875",
       "target": "app_server_data_server_custombinarylabels",
       "weight": 1.0
     },
@@ -60969,7 +60969,7 @@
       "relation": "calls",
       "source": "app_server_data_server_deleteentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L813",
+      "source_location": "L809",
       "target": "app_server_data_server_entrypermission",
       "weight": 1.0
     },
@@ -60981,7 +60981,7 @@
       "relation": "calls",
       "source": "app_server_data_server_deleteentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L813",
+      "source_location": "L809",
       "target": "app_server_data_server_removeentry",
       "weight": 1.0
     },
@@ -60993,7 +60993,7 @@
       "relation": "calls",
       "source": "app_server_data_server_directorycursor",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L183",
+      "source_location": "L179",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61005,7 +61005,7 @@
       "relation": "calls",
       "source": "app_server_data_server_entrypermission",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L677",
+      "source_location": "L673",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61017,7 +61017,7 @@
       "relation": "calls",
       "source": "app_server_data_server_entryvalue",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L436",
+      "source_location": "L432",
       "target": "app_server_mash_sql_mashvalue",
       "weight": 1.0
     },
@@ -61029,7 +61029,7 @@
       "relation": "calls",
       "source": "app_server_data_server_entryvalue",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L442",
+      "source_location": "L438",
       "target": "app_server_data_server_publicavatar",
       "weight": 1.0
     },
@@ -61041,7 +61041,7 @@
       "relation": "calls",
       "source": "app_server_data_server_entryvalue",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L463",
+      "source_location": "L459",
       "target": "app_server_answer_sql_onstreamvalue",
       "weight": 1.0
     },
@@ -61053,7 +61053,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L471",
+      "source_location": "L467",
       "target": "app_server_data_server_entryvalue",
       "weight": 1.0
     },
@@ -61065,7 +61065,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getoverlaysnapshot",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L495",
+      "source_location": "L491",
       "target": "app_server_poll_sql_autopoll",
       "weight": 1.0
     },
@@ -61077,7 +61077,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getoverlaysnapshot",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L495",
+      "source_location": "L491",
       "target": "app_server_poll_sql_openpoll",
       "weight": 1.0
     },
@@ -61089,7 +61089,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getoverlaysnapshot",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L506",
+      "source_location": "L502",
       "target": "app_server_poll_sql_notheld",
       "weight": 1.0
     },
@@ -61101,7 +61101,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getoverlaysnapshot",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L510",
+      "source_location": "L506",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61113,7 +61113,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getoverlaysnapshot",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L519",
+      "source_location": "L515",
       "target": "app_server_data_server_entryvalue",
       "weight": 1.0
     },
@@ -61125,7 +61125,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getownstreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L275",
+      "source_location": "L271",
       "target": "app_server_data_server_streamervalue",
       "weight": 1.0
     },
@@ -61137,7 +61137,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getstreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L250",
+      "source_location": "L246",
       "target": "app_server_data_server_streamerrow_a13a149d5e79",
       "weight": 1.0
     },
@@ -61149,7 +61149,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getstreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L251",
+      "source_location": "L247",
       "target": "app_server_data_server_streamervalue",
       "weight": 1.0
     },
@@ -61161,7 +61161,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getvisibleentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L476",
+      "source_location": "L472",
       "target": "app_server_data_server_getentry",
       "weight": 1.0
     },
@@ -61173,7 +61173,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getvisibleentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L482",
+      "source_location": "L478",
       "target": "app_server_access_server_canviewstreamer",
       "weight": 1.0
     },
@@ -61185,7 +61185,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getvisiblestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L260",
+      "source_location": "L256",
       "target": "app_server_data_server_streamerrow_a13a149d5e79",
       "weight": 1.0
     },
@@ -61197,7 +61197,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getvisiblestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L263",
+      "source_location": "L259",
       "target": "app_server_data_server_streamervalue",
       "weight": 1.0
     },
@@ -61209,7 +61209,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getvisiblestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L264",
+      "source_location": "L260",
       "target": "app_server_access_server_streamerrole_59e663fc416c",
       "weight": 1.0
     },
@@ -61221,7 +61221,7 @@
       "relation": "calls",
       "source": "app_server_data_server_getvisiblestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L265",
+      "source_location": "L261",
       "target": "app_server_access_server_isstreamervisible",
       "weight": 1.0
     },
@@ -61233,7 +61233,7 @@
       "relation": "calls",
       "source": "app_server_data_server_groupedorder",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L555",
+      "source_location": "L551",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61245,7 +61245,7 @@
       "relation": "calls",
       "source": "app_server_data_server_listentries",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L601",
+      "source_location": "L597",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -61257,7 +61257,7 @@
       "relation": "calls",
       "source": "app_server_data_server_listentries",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L604",
+      "source_location": "L600",
       "target": "app_server_data_server_decodecursor",
       "weight": 1.0
     },
@@ -61269,7 +61269,7 @@
       "relation": "calls",
       "source": "app_server_data_server_listentries",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L606",
+      "source_location": "L602",
       "target": "app_server_data_server_listorder_7bb352d2ebb7",
       "weight": 1.0
     },
@@ -61281,7 +61281,7 @@
       "relation": "calls",
       "source": "app_server_data_server_listentries",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L630",
+      "source_location": "L626",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61293,7 +61293,7 @@
       "relation": "calls",
       "source": "app_server_data_server_listentries",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L636",
+      "source_location": "L632",
       "target": "app_server_data_server_entryvalue",
       "weight": 1.0
     },
@@ -61305,7 +61305,7 @@
       "relation": "calls",
       "source": "app_server_data_server_listentries",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L641",
+      "source_location": "L637",
       "target": "app_server_data_server_encodecursor",
       "weight": 1.0
     },
@@ -61317,7 +61317,7 @@
       "relation": "calls",
       "source": "app_server_data_server_listorder_7bb352d2ebb7",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L571",
+      "source_location": "L567",
       "target": "app_server_data_server_groupedorder",
       "weight": 1.0
     },
@@ -61329,7 +61329,7 @@
       "relation": "calls",
       "source": "app_server_data_server_liststreamers",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L213",
+      "source_location": "L209",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -61341,7 +61341,7 @@
       "relation": "calls",
       "source": "app_server_data_server_liststreamers",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L214",
+      "source_location": "L210",
       "target": "app_server_data_server_directorycursor",
       "weight": 1.0
     },
@@ -61353,7 +61353,7 @@
       "relation": "calls",
       "source": "app_server_data_server_liststreamers",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L225",
+      "source_location": "L221",
       "target": "app_server_data_server_directoryfilter",
       "weight": 1.0
     },
@@ -61365,7 +61365,7 @@
       "relation": "calls",
       "source": "app_server_data_server_liststreamers",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L232",
+      "source_location": "L228",
       "target": "app_server_data_server_streamervalue",
       "weight": 1.0
     },
@@ -61377,7 +61377,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L899",
+      "source_location": "L895",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -61389,7 +61389,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L900",
+      "source_location": "L896",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -61401,7 +61401,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L901",
+      "source_location": "L897",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -61413,7 +61413,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L903",
+      "source_location": "L899",
       "target": "app_server_data_server_createentry",
       "weight": 1.0
     },
@@ -61425,7 +61425,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L904",
+      "source_location": "L900",
       "target": "app_server_data_server_entrypermission",
       "weight": 1.0
     },
@@ -61437,7 +61437,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L907",
+      "source_location": "L903",
       "target": "app_server_mash_sql_assertbattle",
       "weight": 1.0
     },
@@ -61449,7 +61449,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L909",
+      "source_location": "L905",
       "target": "app_server_data_server_applymutation",
       "weight": 1.0
     },
@@ -61461,7 +61461,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L942",
+      "source_location": "L938",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61473,7 +61473,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L958",
+      "source_location": "L954",
       "target": "app_server_data_server_removeentry",
       "weight": 1.0
     },
@@ -61485,7 +61485,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L962",
+      "source_location": "L958",
       "target": "app_server_discussion_notifications_server_validatementions",
       "weight": 1.0
     },
@@ -61497,7 +61497,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L987",
+      "source_location": "L983",
       "target": "app_server_discussion_notifications_server_mentionstatements",
       "weight": 1.0
     },
@@ -61509,7 +61509,7 @@
       "relation": "calls",
       "source": "app_server_data_server_mutateentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L987",
+      "source_location": "L983",
       "target": "app_server_discussion_notifications_server_notificationstatements",
       "weight": 1.0
     },
@@ -61521,7 +61521,7 @@
       "relation": "calls",
       "source": "app_server_data_server_newentrystatus",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L831",
+      "source_location": "L827",
       "target": "app_server_data_server_newpollstatus",
       "weight": 1.0
     },
@@ -61533,7 +61533,7 @@
       "relation": "calls",
       "source": "app_server_data_server_newentrystatus",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L839",
+      "source_location": "L835",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61545,7 +61545,7 @@
       "relation": "calls",
       "source": "app_server_data_server_newentrystatus",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L840",
+      "source_location": "L836",
       "target": "app_lib_ideas_isuntouchedtemplate",
       "weight": 1.0
     },
@@ -61569,7 +61569,7 @@
       "relation": "calls",
       "source": "app_server_data_server_removeentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L755",
+      "source_location": "L751",
       "target": "app_server_data_server_adminremoval",
       "weight": 1.0
     },
@@ -61581,7 +61581,7 @@
       "relation": "calls",
       "source": "app_server_data_server_removeentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L781",
+      "source_location": "L777",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61593,7 +61593,7 @@
       "relation": "calls",
       "source": "app_server_data_server_removeentry",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L800",
+      "source_location": "L796",
       "target": "app_server_data_server_nothingremoved",
       "weight": 1.0
     },
@@ -61605,8 +61605,44 @@
       "relation": "calls",
       "source": "app_server_data_server_savestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L313",
+      "source_location": "L309",
       "target": "app_server_data_server_parsed",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_data_server_savestreamer",
+      "source_file": "app/server/data.server.ts",
+      "source_location": "L310",
+      "target": "app_server_data_server_consumemutationquota",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_data_server_savestreamer",
+      "source_file": "app/server/data.server.ts",
+      "source_location": "L312",
+      "target": "app_server_http_server_httperror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_data_server_savestreamer",
+      "source_file": "app/server/data.server.ts",
+      "source_location": "L313",
+      "target": "app_server_data_server_ownstreamerrow",
       "weight": 1.0
     },
     {
@@ -61618,42 +61654,6 @@
       "source": "app_server_data_server_savestreamer",
       "source_file": "app/server/data.server.ts",
       "source_location": "L314",
-      "target": "app_server_data_server_consumemutationquota",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_data_server_savestreamer",
-      "source_file": "app/server/data.server.ts",
-      "source_location": "L316",
-      "target": "app_server_http_server_httperror",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_data_server_savestreamer",
-      "source_file": "app/server/data.server.ts",
-      "source_location": "L317",
-      "target": "app_server_data_server_ownstreamerrow",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_data_server_savestreamer",
-      "source_file": "app/server/data.server.ts",
-      "source_location": "L318",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -61665,7 +61665,7 @@
       "relation": "calls",
       "source": "app_server_data_server_savestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L319",
+      "source_location": "L315",
       "target": "app_server_access_server_cancreatestreamer",
       "weight": 1.0
     },
@@ -61677,7 +61677,7 @@
       "relation": "calls",
       "source": "app_server_data_server_savestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L321",
+      "source_location": "L317",
       "target": "app_server_data_server_publicavatar",
       "weight": 1.0
     },
@@ -61689,7 +61689,7 @@
       "relation": "calls",
       "source": "app_server_data_server_savestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L322",
+      "source_location": "L318",
       "target": "app_server_streamer_handle_server_handleupdate",
       "weight": 1.0
     },
@@ -61701,7 +61701,7 @@
       "relation": "calls",
       "source": "app_server_data_server_savestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L334",
+      "source_location": "L330",
       "target": "app_server_data_server_owneravatarpreset",
       "weight": 1.0
     },
@@ -61713,7 +61713,7 @@
       "relation": "calls",
       "source": "app_server_data_server_savestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L334",
+      "source_location": "L330",
       "target": "app_server_data_server_streamervalue",
       "weight": 1.0
     },
@@ -61725,7 +61725,7 @@
       "relation": "calls",
       "source": "app_server_data_server_savestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L336",
+      "source_location": "L332",
       "target": "app_server_streamer_handle_server_handleconflict",
       "weight": 1.0
     },
@@ -61737,7 +61737,7 @@
       "relation": "calls",
       "source": "app_server_data_server_setdisplayprefs",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L401",
+      "source_location": "L397",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -61749,7 +61749,7 @@
       "relation": "calls",
       "source": "app_server_data_server_setdisplayprefs",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L402",
+      "source_location": "L398",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -61761,7 +61761,7 @@
       "relation": "calls",
       "source": "app_server_data_server_setkeeporiginal",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L390",
+      "source_location": "L386",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -61773,7 +61773,7 @@
       "relation": "calls",
       "source": "app_server_data_server_setkeeporiginal",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L391",
+      "source_location": "L387",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -61785,7 +61785,7 @@
       "relation": "calls",
       "source": "app_server_data_server_setlocale",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L382",
+      "source_location": "L378",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -61797,7 +61797,7 @@
       "relation": "calls",
       "source": "app_server_data_server_setlocale",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L383",
+      "source_location": "L379",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -61809,7 +61809,7 @@
       "relation": "calls",
       "source": "app_server_data_server_streamervalue",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L167",
+      "source_location": "L163",
       "target": "app_server_data_server_publicavatar",
       "weight": 1.0
     },
@@ -61821,8 +61821,8 @@
       "relation": "calls",
       "source": "app_server_data_server_streamervalue",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L168",
-      "target": "app_server_data_server_ownedimage",
+      "source_location": "L164",
+      "target": "app_server_images_server_ownedimage",
       "weight": 1.0
     },
     {
@@ -61833,7 +61833,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updateprofile",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L366",
+      "source_location": "L362",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -61845,7 +61845,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updateprofile",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L367",
+      "source_location": "L363",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -61857,7 +61857,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updateprofile",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L376",
+      "source_location": "L372",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61869,7 +61869,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L342",
+      "source_location": "L338",
       "target": "app_server_data_server_parsed",
       "weight": 1.0
     },
@@ -61881,7 +61881,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L343",
+      "source_location": "L339",
       "target": "app_server_data_server_ownstreamerrow",
       "weight": 1.0
     },
@@ -61893,7 +61893,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L344",
+      "source_location": "L340",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -61905,7 +61905,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L345",
+      "source_location": "L341",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -61917,7 +61917,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L346",
+      "source_location": "L342",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -61929,7 +61929,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L348",
+      "source_location": "L344",
       "target": "app_server_images_server_imagestoragekey",
       "weight": 1.0
     },
@@ -61941,7 +61941,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L349",
+      "source_location": "L345",
       "target": "app_server_streamer_handle_server_handleupdate",
       "weight": 1.0
     },
@@ -61953,7 +61953,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L355",
+      "source_location": "L351",
       "target": "app_server_streamer_handle_server_writestreameredit",
       "weight": 1.0
     },
@@ -61965,7 +61965,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L357",
+      "source_location": "L353",
       "target": "app_server_data_server_owneravatarpreset",
       "weight": 1.0
     },
@@ -61977,7 +61977,7 @@
       "relation": "calls",
       "source": "app_server_data_server_updatestreamer",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L357",
+      "source_location": "L353",
       "target": "app_server_data_server_streamervalue",
       "weight": 1.0
     },
@@ -63033,7 +63033,7 @@
       "relation": "calls",
       "source": "app_server_images_server_cleanupimages",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L148",
+      "source_location": "L153",
       "target": "app_server_images_server_deleteimageobjects",
       "weight": 1.0
     },
@@ -63045,7 +63045,7 @@
       "relation": "calls",
       "source": "app_server_images_server_deleteavatar",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L91",
+      "source_location": "L96",
       "target": "app_server_images_server_imagestoragekey",
       "weight": 1.0
     },
@@ -63057,7 +63057,7 @@
       "relation": "calls",
       "source": "app_server_images_server_deletelogo",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L107",
+      "source_location": "L112",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -63069,7 +63069,7 @@
       "relation": "calls",
       "source": "app_server_images_server_deletelogo",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L108",
+      "source_location": "L113",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -63081,7 +63081,7 @@
       "relation": "calls",
       "source": "app_server_images_server_deletelogo",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L109",
+      "source_location": "L114",
       "target": "app_server_images_server_imagestoragekey",
       "weight": 1.0
     },
@@ -63093,7 +63093,7 @@
       "relation": "calls",
       "source": "app_server_images_server_readimageresponse",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L204",
+      "source_location": "L209",
       "target": "app_server_images_server_matchimagecache",
       "weight": 1.0
     },
@@ -63105,7 +63105,7 @@
       "relation": "calls",
       "source": "app_server_images_server_readimageresponse",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L219",
+      "source_location": "L224",
       "target": "app_server_images_server_writeimagecache",
       "weight": 1.0
     },
@@ -63117,7 +63117,7 @@
       "relation": "calls",
       "source": "app_server_images_server_retryimagecleanup",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L164",
+      "source_location": "L169",
       "target": "app_server_images_server_cleanupimages",
       "weight": 1.0
     },
@@ -63129,7 +63129,7 @@
       "relation": "calls",
       "source": "app_server_images_server_serveimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L230",
+      "source_location": "L235",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -63141,7 +63141,7 @@
       "relation": "calls",
       "source": "app_server_images_server_serveimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L243",
+      "source_location": "L248",
       "target": "app_server_images_server_openimagecache",
       "weight": 1.0
     },
@@ -63153,7 +63153,7 @@
       "relation": "calls",
       "source": "app_server_images_server_serveimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L244",
+      "source_location": "L249",
       "target": "app_server_images_server_readimageresponse",
       "weight": 1.0
     },
@@ -63165,7 +63165,7 @@
       "relation": "calls",
       "source": "app_server_images_server_uploadimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L45",
+      "source_location": "L50",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -63177,7 +63177,7 @@
       "relation": "calls",
       "source": "app_server_images_server_uploadimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L45",
+      "source_location": "L50",
       "target": "app_server_images_server_isimagekind",
       "weight": 1.0
     },
@@ -63189,7 +63189,7 @@
       "relation": "calls",
       "source": "app_server_images_server_uploadimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L51",
+      "source_location": "L56",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -63201,7 +63201,7 @@
       "relation": "calls",
       "source": "app_server_images_server_uploadimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L53",
+      "source_location": "L58",
       "target": "app_server_http_server_readbody",
       "weight": 1.0
     },
@@ -63213,7 +63213,7 @@
       "relation": "calls",
       "source": "app_server_images_server_uploadimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L54",
+      "source_location": "L59",
       "target": "app_server_images_server_validateimage",
       "weight": 1.0
     },
@@ -63225,7 +63225,7 @@
       "relation": "calls",
       "source": "app_server_images_server_uploadimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L55",
+      "source_location": "L60",
       "target": "app_server_image_metadata_stripimagemetadata",
       "weight": 1.0
     },
@@ -63237,7 +63237,7 @@
       "relation": "calls",
       "source": "app_server_images_server_uploadimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L57",
+      "source_location": "L62",
       "target": "app_server_images_server_imagestoragekey",
       "weight": 1.0
     },
@@ -63249,7 +63249,7 @@
       "relation": "calls",
       "source": "app_server_images_server_validateimage",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L23",
+      "source_location": "L28",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -96132,7 +96132,7 @@
       "relation": "references",
       "source": "app_server_data_server_checkedremoval",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L688",
+      "source_location": "L684",
       "target": "app_server_audit_server_auditentry",
       "weight": 1.0
     },
@@ -148096,6 +148096,18 @@
       "source_file": "app/server/data.server.ts",
       "source_location": "L32",
       "target": "app_server_images_server_imagestoragekey",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_data_server",
+      "source_file": "app/server/data.server.ts",
+      "source_location": "L32",
+      "target": "app_server_images_server_ownedimage",
       "weight": 1.0
     },
     {
@@ -251913,7 +251925,7 @@
       "relation": "inherits",
       "source": "app_server_data_server_nothingremoved",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L702",
+      "source_location": "L698",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -287024,7 +287036,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L118",
+      "source_location": "L125",
       "target": "app_server_answer_sql_on_stream_column",
       "weight": 1.0
     },
@@ -287035,7 +287047,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L126",
+      "source_location": "L133",
       "target": "app_server_answer_sql_storedonstream",
       "weight": 1.0
     },
@@ -287046,7 +287058,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L133",
+      "source_location": "L140",
       "target": "app_server_answer_sql_onstreamvalue",
       "weight": 1.0
     },
@@ -287057,7 +287069,18 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L21",
+      "source_location": "L16",
+      "target": "app_server_answer_sql_rangescolumn",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_sql",
+      "source_file": "app/server/answer-sql.ts",
+      "source_location": "L28",
       "target": "app_server_answer_sql_answer_column",
       "weight": 1.0
     },
@@ -287068,7 +287091,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L23",
+      "source_location": "L30",
       "target": "app_server_answer_sql_storedranges",
       "weight": 1.0
     },
@@ -287079,7 +287102,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L44",
+      "source_location": "L51",
       "target": "app_server_answer_sql_link_order",
       "weight": 1.0
     },
@@ -287090,7 +287113,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L46",
+      "source_location": "L53",
       "target": "app_server_answer_sql_bylinkorder",
       "weight": 1.0
     },
@@ -287101,7 +287124,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L51",
+      "source_location": "L58",
       "target": "app_server_answer_sql_eventof",
       "weight": 1.0
     },
@@ -287112,7 +287135,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L53",
+      "source_location": "L60",
       "target": "app_server_answer_sql_twitchtime",
       "weight": 1.0
     },
@@ -287123,7 +287146,7 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L63",
+      "source_location": "L70",
       "target": "app_server_answer_sql_answerlink",
       "weight": 1.0
     },
@@ -287134,19 +287157,8 @@
       "relation": "contains",
       "source": "app_server_answer_sql",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L83",
+      "source_location": "L90",
       "target": "app_server_answer_sql_answervalue",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_answer_sql",
-      "source_file": "app/server/answer-sql.ts",
-      "source_location": "L9",
-      "target": "app_server_answer_sql_rangescolumn",
       "weight": 1.0
     },
     {
@@ -292997,18 +293009,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L145",
-      "target": "app_server_data_server_ownedimage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_data_server",
-      "source_file": "app/server/data.server.ts",
-      "source_location": "L151",
+      "source_location": "L147",
       "target": "app_server_data_server_streamerrow",
       "weight": 1.0
     },
@@ -293019,7 +293020,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L154",
+      "source_location": "L150",
       "target": "app_server_data_server_streamercolumns",
       "weight": 1.0
     },
@@ -293030,7 +293031,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L159",
+      "source_location": "L155",
       "target": "app_server_data_server_streamervalue",
       "weight": 1.0
     },
@@ -293041,7 +293042,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L179",
+      "source_location": "L175",
       "target": "app_server_data_server_directorycursor",
       "weight": 1.0
     },
@@ -293052,7 +293053,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L188",
+      "source_location": "L184",
       "target": "app_server_data_server_directoryfilter",
       "weight": 1.0
     },
@@ -293063,7 +293064,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L200",
+      "source_location": "L196",
       "target": "app_server_data_server_countstreamers",
       "weight": 1.0
     },
@@ -293074,7 +293075,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L208",
+      "source_location": "L204",
       "target": "app_server_data_server_liststreamers",
       "weight": 1.0
     },
@@ -293085,7 +293086,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L237",
+      "source_location": "L233",
       "target": "app_server_data_server_streamerrow_a13a149d5e79",
       "weight": 1.0
     },
@@ -293096,7 +293097,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L249",
+      "source_location": "L245",
       "target": "app_server_data_server_getstreamer",
       "weight": 1.0
     },
@@ -293107,7 +293108,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L255",
+      "source_location": "L251",
       "target": "app_server_data_server_getvisiblestreamer",
       "weight": 1.0
     },
@@ -293118,7 +293119,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L269",
+      "source_location": "L265",
       "target": "app_server_data_server_getownstreamer",
       "weight": 1.0
     },
@@ -293129,7 +293130,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L278",
+      "source_location": "L274",
       "target": "app_server_data_server_consumemutationquota",
       "weight": 1.0
     },
@@ -293140,7 +293141,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L283",
+      "source_location": "L279",
       "target": "app_server_data_server_consumequota",
       "weight": 1.0
     },
@@ -293151,7 +293152,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L297",
+      "source_location": "L293",
       "target": "app_server_data_server_owneravatarpreset",
       "weight": 1.0
     },
@@ -293162,7 +293163,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L306",
+      "source_location": "L302",
       "target": "app_server_data_server_ownstreamerrow",
       "weight": 1.0
     },
@@ -293173,7 +293174,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L312",
+      "source_location": "L308",
       "target": "app_server_data_server_savestreamer",
       "weight": 1.0
     },
@@ -293184,7 +293185,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L341",
+      "source_location": "L337",
       "target": "app_server_data_server_updatestreamer",
       "weight": 1.0
     },
@@ -293195,7 +293196,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L361",
+      "source_location": "L357",
       "target": "app_server_data_server_updateprofile",
       "weight": 1.0
     },
@@ -293206,7 +293207,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L381",
+      "source_location": "L377",
       "target": "app_server_data_server_setlocale",
       "weight": 1.0
     },
@@ -293217,7 +293218,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L389",
+      "source_location": "L385",
       "target": "app_server_data_server_setkeeporiginal",
       "weight": 1.0
     },
@@ -293228,7 +293229,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L400",
+      "source_location": "L396",
       "target": "app_server_data_server_setdisplayprefs",
       "weight": 1.0
     },
@@ -293239,7 +293240,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L427",
+      "source_location": "L423",
       "target": "app_server_data_server_entryvalue",
       "weight": 1.0
     },
@@ -293250,7 +293251,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L467",
+      "source_location": "L463",
       "target": "app_server_data_server_getentry",
       "weight": 1.0
     },
@@ -293261,7 +293262,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L475",
+      "source_location": "L471",
       "target": "app_server_data_server_getvisibleentry",
       "weight": 1.0
     },
@@ -293272,7 +293273,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L485",
+      "source_location": "L481",
       "target": "app_server_data_server_getoverlaysnapshot",
       "weight": 1.0
     },
@@ -293294,7 +293295,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L536",
+      "source_location": "L532",
       "target": "app_server_data_server_listvalue",
       "weight": 1.0
     },
@@ -293305,7 +293306,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L539",
+      "source_location": "L535",
       "target": "app_server_data_server_listorder",
       "weight": 1.0
     },
@@ -293316,7 +293317,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L551",
+      "source_location": "L547",
       "target": "app_server_data_server_groupedorder",
       "weight": 1.0
     },
@@ -293327,7 +293328,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L570",
+      "source_location": "L566",
       "target": "app_server_data_server_listorder_7bb352d2ebb7",
       "weight": 1.0
     },
@@ -293338,7 +293339,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L595",
+      "source_location": "L591",
       "target": "app_server_data_server_listentries",
       "weight": 1.0
     },
@@ -293349,7 +293350,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L654",
+      "source_location": "L650",
       "target": "app_server_data_server_applymutation",
       "weight": 1.0
     },
@@ -293371,8 +293372,19 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L671",
+      "source_location": "L667",
       "target": "app_server_data_server_entrypermission",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_data_server",
+      "source_file": "app/server/data.server.ts",
+      "source_location": "L679",
+      "target": "app_server_data_server_adminremovalgate",
       "weight": 1.0
     },
     {
@@ -293394,17 +293406,6 @@
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
       "source_location": "L683",
-      "target": "app_server_data_server_adminremovalgate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_data_server",
-      "source_file": "app/server/data.server.ts",
-      "source_location": "L687",
       "target": "app_server_data_server_checkedremoval",
       "weight": 1.0
     },
@@ -293415,7 +293416,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L695",
+      "source_location": "L691",
       "target": "app_server_data_server_removalguard",
       "weight": 1.0
     },
@@ -293426,7 +293427,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L702",
+      "source_location": "L698",
       "target": "app_server_data_server_nothingremoved",
       "weight": 1.0
     },
@@ -293437,7 +293438,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L712",
+      "source_location": "L708",
       "target": "app_server_data_server_stepupgate",
       "weight": 1.0
     },
@@ -293448,7 +293449,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L715",
+      "source_location": "L711",
       "target": "app_server_data_server_removalaudit",
       "weight": 1.0
     },
@@ -293459,7 +293460,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L719",
+      "source_location": "L715",
       "target": "app_server_data_server_adminremoval",
       "weight": 1.0
     },
@@ -293470,7 +293471,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L749",
+      "source_location": "L745",
       "target": "app_server_data_server_removeentry",
       "weight": 1.0
     },
@@ -293481,7 +293482,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L806",
+      "source_location": "L802",
       "target": "app_server_data_server_deleteentry",
       "weight": 1.0
     },
@@ -293492,7 +293493,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L818",
+      "source_location": "L814",
       "target": "app_server_data_server_newpollstatus",
       "weight": 1.0
     },
@@ -293503,7 +293504,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L825",
+      "source_location": "L821",
       "target": "app_server_data_server_newentrystatus",
       "weight": 1.0
     },
@@ -293514,7 +293515,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L846",
+      "source_location": "L842",
       "target": "app_server_data_server_custombinarylabels",
       "weight": 1.0
     },
@@ -293525,7 +293526,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L854",
+      "source_location": "L850",
       "target": "app_server_data_server_createentry",
       "weight": 1.0
     },
@@ -293536,7 +293537,7 @@
       "relation": "contains",
       "source": "app_server_data_server",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L892",
+      "source_location": "L888",
       "target": "app_server_data_server_mutateentry",
       "weight": 1.0
     },
@@ -294383,7 +294384,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L104",
+      "source_location": "L109",
       "target": "app_server_images_server_deletelogo",
       "weight": 1.0
     },
@@ -294394,7 +294395,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L114",
+      "source_location": "L119",
       "target": "app_server_images_server_imagestoragekey",
       "weight": 1.0
     },
@@ -294405,19 +294406,8 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L122",
+      "source_location": "L127",
       "target": "app_server_images_server_deleteimageobjects",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_images_server",
-      "source_file": "app/server/images.server.ts",
-      "source_location": "L139",
-      "target": "app_server_images_server_cleanupimages",
       "weight": 1.0
     },
     {
@@ -294438,6 +294428,17 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
+      "source_location": "L144",
+      "target": "app_server_images_server_cleanupimages",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_images_server",
+      "source_file": "app/server/images.server.ts",
       "source_location": "L15",
       "target": "app_server_images_server_imagekind",
       "weight": 1.0
@@ -294449,7 +294450,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L163",
+      "source_location": "L168",
       "target": "app_server_images_server_retryimagecleanup",
       "weight": 1.0
     },
@@ -294460,7 +294461,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L168",
+      "source_location": "L173",
       "target": "app_server_images_server_openimagecache",
       "weight": 1.0
     },
@@ -294471,8 +294472,8 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L17",
-      "target": "app_server_images_server_isimagekind",
+      "source_location": "L18",
+      "target": "app_server_images_server_ownedimage",
       "weight": 1.0
     },
     {
@@ -294482,7 +294483,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L178",
+      "source_location": "L183",
       "target": "app_server_images_server_matchimagecache",
       "weight": 1.0
     },
@@ -294493,7 +294494,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L187",
+      "source_location": "L192",
       "target": "app_server_images_server_writeimagecache",
       "weight": 1.0
     },
@@ -294504,7 +294505,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L195",
+      "source_location": "L200",
       "target": "app_server_images_server_readimageresponse",
       "weight": 1.0
     },
@@ -294515,8 +294516,8 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L21",
-      "target": "app_server_images_server_validateimage",
+      "source_location": "L22",
+      "target": "app_server_images_server_isimagekind",
       "weight": 1.0
     },
     {
@@ -294526,7 +294527,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L224",
+      "source_location": "L229",
       "target": "app_server_images_server_serveimage",
       "weight": 1.0
     },
@@ -294537,7 +294538,18 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L44",
+      "source_location": "L26",
+      "target": "app_server_images_server_validateimage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_images_server",
+      "source_file": "app/server/images.server.ts",
+      "source_location": "L49",
       "target": "app_server_images_server_uploadimage",
       "weight": 1.0
     },
@@ -294548,7 +294560,7 @@
       "relation": "contains",
       "source": "app_server_images_server",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L89",
+      "source_location": "L94",
       "target": "app_server_images_server_deleteavatar",
       "weight": 1.0
     },
@@ -327926,7 +327938,7 @@
       "relation": "method",
       "source": "app_server_data_server_nothingremoved",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L703",
+      "source_location": "L699",
       "target": "app_server_data_server_nothingremoved_constructor",
       "weight": 1.0
     },
@@ -332030,7 +332042,7 @@
       "relation": "indirect_call",
       "source": "app_server_answer_sql_answervalue",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L85",
+      "source_location": "L92",
       "target": "app_server_answer_sql_bylinkorder",
       "weight": 1.0
     },
@@ -333698,7 +333710,7 @@
       "relation": "indirect_call",
       "source": "tests_topic_card_ui_test",
       "source_file": "tests/topic-card-ui.test.ts",
-      "source_location": "L299",
+      "source_location": "L298",
       "target": "app_components_tools_live_topics_livetopics",
       "weight": 1.0
     },
@@ -333710,7 +333722,7 @@
       "relation": "indirect_call",
       "source": "tests_topic_card_ui_test",
       "source_file": "tests/topic-card-ui.test.ts",
-      "source_location": "L325",
+      "source_location": "L323",
       "target": "app_components_comment_answer_topiconstreamline",
       "weight": 1.0
     },
@@ -336698,7 +336710,7 @@
       "relation": "indirect_call",
       "source": "app_server_data_server_groupedorder",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L560",
+      "source_location": "L556",
       "target": "app_server_poll_sql_groupedpolls",
       "weight": 1.0
     },
@@ -346126,7 +346138,7 @@
       "label": "AdminRemovalGate",
       "norm_label": "adminremovalgate",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L683"
+      "source_location": "L679"
     },
     {
       "_callable": true,
@@ -346138,7 +346150,7 @@
       "label": "CheckedRemoval",
       "norm_label": "checkedremoval",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L687"
+      "source_location": "L683"
     },
     {
       "_callable": true,
@@ -346174,7 +346186,7 @@
       "label": "ListOrder",
       "norm_label": "listorder",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L539"
+      "source_location": "L535"
     },
     {
       "_callable": true,
@@ -346186,7 +346198,7 @@
       "label": "ListValue",
       "norm_label": "listvalue",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L536"
+      "source_location": "L532"
     },
     {
       "_callable": true,
@@ -346198,7 +346210,7 @@
       "label": "NothingRemoved",
       "norm_label": "nothingremoved",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L702"
+      "source_location": "L698"
     },
     {
       "_callable": true,
@@ -346222,7 +346234,7 @@
       "label": "RemovalAudit",
       "norm_label": "removalaudit",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L715"
+      "source_location": "L711"
     },
     {
       "_callable": true,
@@ -346234,7 +346246,7 @@
       "label": "RemovalGuard",
       "norm_label": "removalguard",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L695"
+      "source_location": "L691"
     },
     {
       "_callable": true,
@@ -346246,7 +346258,7 @@
       "label": "StepUpGate",
       "norm_label": "stepupgate",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L712"
+      "source_location": "L708"
     },
     {
       "_callable": true,
@@ -346258,7 +346270,7 @@
       "label": "StreamerRow",
       "norm_label": "streamerrow",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L151"
+      "source_location": "L147"
     },
     {
       "_callable": true,
@@ -374356,7 +374368,7 @@
       "label": "answerLink()",
       "norm_label": "answerlink()",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L63"
+      "source_location": "L70"
     },
     {
       "_callable": true,
@@ -374367,7 +374379,7 @@
       "label": "answerValue()",
       "norm_label": "answervalue()",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L83"
+      "source_location": "L90"
     },
     {
       "_callable": true,
@@ -374378,7 +374390,7 @@
       "label": "byLinkOrder()",
       "norm_label": "bylinkorder()",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L46"
+      "source_location": "L53"
     },
     {
       "_callable": true,
@@ -374389,7 +374401,7 @@
       "label": "onStreamValue()",
       "norm_label": "onstreamvalue()",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L133"
+      "source_location": "L140"
     },
     {
       "_callable": true,
@@ -374400,7 +374412,7 @@
       "label": "rangesColumn()",
       "norm_label": "rangescolumn()",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L9"
+      "source_location": "L16"
     },
     {
       "_callable": true,
@@ -374411,7 +374423,7 @@
       "label": "twitchTime()",
       "norm_label": "twitchtime()",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L53"
+      "source_location": "L60"
     },
     {
       "_callable": true,
@@ -378880,7 +378892,7 @@
       "label": "adminRemoval()",
       "norm_label": "adminremoval()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L719"
+      "source_location": "L715"
     },
     {
       "_callable": true,
@@ -378891,7 +378903,7 @@
       "label": "applyMutation()",
       "norm_label": "applymutation()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L654"
+      "source_location": "L650"
     },
     {
       "_callable": true,
@@ -378902,7 +378914,7 @@
       "label": "consumeMutationQuota()",
       "norm_label": "consumemutationquota()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L278"
+      "source_location": "L274"
     },
     {
       "_callable": true,
@@ -378913,7 +378925,7 @@
       "label": "consumeQuota()",
       "norm_label": "consumequota()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L283"
+      "source_location": "L279"
     },
     {
       "_callable": true,
@@ -378924,7 +378936,7 @@
       "label": "countStreamers()",
       "norm_label": "countstreamers()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L200"
+      "source_location": "L196"
     },
     {
       "_callable": true,
@@ -378935,7 +378947,7 @@
       "label": "createEntry()",
       "norm_label": "createentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L854"
+      "source_location": "L850"
     },
     {
       "_callable": true,
@@ -378946,7 +378958,7 @@
       "label": "customBinaryLabels()",
       "norm_label": "custombinarylabels()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L846"
+      "source_location": "L842"
     },
     {
       "_callable": true,
@@ -378968,7 +378980,7 @@
       "label": "deleteEntry()",
       "norm_label": "deleteentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L806"
+      "source_location": "L802"
     },
     {
       "_callable": true,
@@ -378979,7 +378991,7 @@
       "label": "directoryCursor()",
       "norm_label": "directorycursor()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L179"
+      "source_location": "L175"
     },
     {
       "_callable": true,
@@ -378990,7 +379002,7 @@
       "label": "directoryFilter()",
       "norm_label": "directoryfilter()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L188"
+      "source_location": "L184"
     },
     {
       "_callable": true,
@@ -379012,7 +379024,7 @@
       "label": "entryPermission()",
       "norm_label": "entrypermission()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L671"
+      "source_location": "L667"
     },
     {
       "_callable": true,
@@ -379023,7 +379035,7 @@
       "label": "entryValue()",
       "norm_label": "entryvalue()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L427"
+      "source_location": "L423"
     },
     {
       "_callable": true,
@@ -379034,7 +379046,7 @@
       "label": "getEntry()",
       "norm_label": "getentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L467"
+      "source_location": "L463"
     },
     {
       "_callable": true,
@@ -379045,7 +379057,7 @@
       "label": "getOverlaySnapshot()",
       "norm_label": "getoverlaysnapshot()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L485"
+      "source_location": "L481"
     },
     {
       "_callable": true,
@@ -379056,7 +379068,7 @@
       "label": "getOwnStreamer()",
       "norm_label": "getownstreamer()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L269"
+      "source_location": "L265"
     },
     {
       "_callable": true,
@@ -379067,7 +379079,7 @@
       "label": "getStreamer()",
       "norm_label": "getstreamer()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L249"
+      "source_location": "L245"
     },
     {
       "_callable": true,
@@ -379078,7 +379090,7 @@
       "label": "getVisibleEntry()",
       "norm_label": "getvisibleentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L475"
+      "source_location": "L471"
     },
     {
       "_callable": true,
@@ -379089,7 +379101,7 @@
       "label": "getVisibleStreamer()",
       "norm_label": "getvisiblestreamer()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L255"
+      "source_location": "L251"
     },
     {
       "_callable": true,
@@ -379100,7 +379112,7 @@
       "label": "groupedOrder()",
       "norm_label": "groupedorder()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L551"
+      "source_location": "L547"
     },
     {
       "_callable": true,
@@ -379111,7 +379123,7 @@
       "label": "listEntries()",
       "norm_label": "listentries()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L595"
+      "source_location": "L591"
     },
     {
       "_callable": true,
@@ -379122,7 +379134,7 @@
       "label": "listOrder()",
       "norm_label": "listorder()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L570"
+      "source_location": "L566"
     },
     {
       "_callable": true,
@@ -379133,7 +379145,7 @@
       "label": "listStreamers()",
       "norm_label": "liststreamers()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L208"
+      "source_location": "L204"
     },
     {
       "_callable": true,
@@ -379144,7 +379156,7 @@
       "label": "mutateEntry()",
       "norm_label": "mutateentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L892"
+      "source_location": "L888"
     },
     {
       "_callable": true,
@@ -379155,7 +379167,7 @@
       "label": "newEntryStatus()",
       "norm_label": "newentrystatus()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L825"
+      "source_location": "L821"
     },
     {
       "_callable": true,
@@ -379166,7 +379178,7 @@
       "label": "newPollStatus()",
       "norm_label": "newpollstatus()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L818"
+      "source_location": "L814"
     },
     {
       "_callable": true,
@@ -379177,18 +379189,7 @@
       "label": ".constructor()",
       "norm_label": ".constructor()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L703"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_data_server_ownedimage",
-      "label": "ownedImage()",
-      "norm_label": "ownedimage()",
-      "source_file": "app/server/data.server.ts",
-      "source_location": "L145"
+      "source_location": "L699"
     },
     {
       "_callable": true,
@@ -379199,7 +379200,7 @@
       "label": "ownerAvatarPreset()",
       "norm_label": "owneravatarpreset()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L297"
+      "source_location": "L293"
     },
     {
       "_callable": true,
@@ -379210,7 +379211,7 @@
       "label": "ownStreamerRow()",
       "norm_label": "ownstreamerrow()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L306"
+      "source_location": "L302"
     },
     {
       "_callable": true,
@@ -379243,7 +379244,7 @@
       "label": "removeEntry()",
       "norm_label": "removeentry()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L749"
+      "source_location": "L745"
     },
     {
       "_callable": true,
@@ -379254,7 +379255,7 @@
       "label": "saveStreamer()",
       "norm_label": "savestreamer()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L312"
+      "source_location": "L308"
     },
     {
       "_callable": true,
@@ -379265,7 +379266,7 @@
       "label": "setDisplayPrefs()",
       "norm_label": "setdisplayprefs()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L400"
+      "source_location": "L396"
     },
     {
       "_callable": true,
@@ -379276,7 +379277,7 @@
       "label": "setKeepOriginal()",
       "norm_label": "setkeeporiginal()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L389"
+      "source_location": "L385"
     },
     {
       "_callable": true,
@@ -379287,7 +379288,7 @@
       "label": "setLocale()",
       "norm_label": "setlocale()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L381"
+      "source_location": "L377"
     },
     {
       "_callable": true,
@@ -379298,7 +379299,7 @@
       "label": "streamerRow()",
       "norm_label": "streamerrow()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L237"
+      "source_location": "L233"
     },
     {
       "_callable": true,
@@ -379309,7 +379310,7 @@
       "label": "streamerValue()",
       "norm_label": "streamervalue()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L159"
+      "source_location": "L155"
     },
     {
       "_callable": true,
@@ -379320,7 +379321,7 @@
       "label": "updateProfile()",
       "norm_label": "updateprofile()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L361"
+      "source_location": "L357"
     },
     {
       "_callable": true,
@@ -379331,7 +379332,7 @@
       "label": "updateStreamer()",
       "norm_label": "updatestreamer()",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L341"
+      "source_location": "L337"
     },
     {
       "_callable": true,
@@ -380171,7 +380172,7 @@
       "label": "cleanUpImages()",
       "norm_label": "cleanupimages()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L139"
+      "source_location": "L144"
     },
     {
       "_callable": true,
@@ -380182,7 +380183,7 @@
       "label": "deleteAvatar()",
       "norm_label": "deleteavatar()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L89"
+      "source_location": "L94"
     },
     {
       "_callable": true,
@@ -380193,7 +380194,7 @@
       "label": "deleteImageObjects()",
       "norm_label": "deleteimageobjects()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L122"
+      "source_location": "L127"
     },
     {
       "_callable": true,
@@ -380204,7 +380205,7 @@
       "label": "deleteLogo()",
       "norm_label": "deletelogo()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L104"
+      "source_location": "L109"
     },
     {
       "_callable": true,
@@ -380215,7 +380216,7 @@
       "label": "imageStorageKey()",
       "norm_label": "imagestoragekey()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L114"
+      "source_location": "L119"
     },
     {
       "_callable": true,
@@ -380226,7 +380227,7 @@
       "label": "isImageKind()",
       "norm_label": "isimagekind()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L17"
+      "source_location": "L22"
     },
     {
       "_callable": true,
@@ -380237,7 +380238,7 @@
       "label": "matchImageCache()",
       "norm_label": "matchimagecache()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L178"
+      "source_location": "L183"
     },
     {
       "_callable": true,
@@ -380248,7 +380249,18 @@
       "label": "openImageCache()",
       "norm_label": "openimagecache()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L168"
+      "source_location": "L173"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_images_server_ownedimage",
+      "label": "ownedImage()",
+      "norm_label": "ownedimage()",
+      "source_file": "app/server/images.server.ts",
+      "source_location": "L18"
     },
     {
       "_callable": true,
@@ -380259,7 +380271,7 @@
       "label": "readImageResponse()",
       "norm_label": "readimageresponse()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L195"
+      "source_location": "L200"
     },
     {
       "_callable": true,
@@ -380270,7 +380282,7 @@
       "label": "retryImageCleanup()",
       "norm_label": "retryimagecleanup()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L163"
+      "source_location": "L168"
     },
     {
       "_callable": true,
@@ -380281,7 +380293,7 @@
       "label": "serveImage()",
       "norm_label": "serveimage()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L224"
+      "source_location": "L229"
     },
     {
       "_callable": true,
@@ -380292,7 +380304,7 @@
       "label": "uploadImage()",
       "norm_label": "uploadimage()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L44"
+      "source_location": "L49"
     },
     {
       "_callable": true,
@@ -380303,7 +380315,7 @@
       "label": "validateImage()",
       "norm_label": "validateimage()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L21"
+      "source_location": "L26"
     },
     {
       "_callable": true,
@@ -380314,7 +380326,7 @@
       "label": "writeImageCache()",
       "norm_label": "writeimagecache()",
       "source_file": "app/server/images.server.ts",
-      "source_location": "L187"
+      "source_location": "L192"
     },
     {
       "_callable": true,
@@ -409855,7 +409867,7 @@
       "label": "ANSWER_COLUMN",
       "norm_label": "answer_column",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L21"
+      "source_location": "L28"
     },
     {
       "_origin": "ast",
@@ -409865,7 +409877,7 @@
       "label": "eventOf",
       "norm_label": "eventof",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L51"
+      "source_location": "L58"
     },
     {
       "_origin": "ast",
@@ -409875,7 +409887,7 @@
       "label": "LINK_ORDER",
       "norm_label": "link_order",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L44"
+      "source_location": "L51"
     },
     {
       "_origin": "ast",
@@ -409885,7 +409897,7 @@
       "label": "ON_STREAM_COLUMN",
       "norm_label": "on_stream_column",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L118"
+      "source_location": "L125"
     },
     {
       "_origin": "ast",
@@ -409895,7 +409907,7 @@
       "label": "storedOnStream",
       "norm_label": "storedonstream",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L126"
+      "source_location": "L133"
     },
     {
       "_origin": "ast",
@@ -409905,7 +409917,7 @@
       "label": "storedRanges",
       "norm_label": "storedranges",
       "source_file": "app/server/answer-sql.ts",
-      "source_location": "L23"
+      "source_location": "L30"
     },
     {
       "_origin": "ast",
@@ -412355,7 +412367,7 @@
       "label": "streamerColumns",
       "norm_label": "streamercolumns",
       "source_file": "app/server/data.server.ts",
-      "source_location": "L154"
+      "source_location": "L150"
     },
     {
       "_origin": "ast",

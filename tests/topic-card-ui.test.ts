@@ -203,9 +203,9 @@ describe("the controls of the topic card in Live Studio", (): void => {
 
   it("shows the reply in progress with its time, and 'Stop replying'", (): void => {
     const html: string = card(item({ comment: "c3" }), open);
-    expect(html).toContain('role="group" aria-label="Topic card on stream" data-live-card="replying"');
+    expect(html).toContain('<section class="tl-now" aria-label="Topic card on stream" data-live-card="replying"');
     expect(html).toContain('<span class="tl-state" data-on-air="true">On air</span>');
-    expect(html).toContain("<strong data-card-title=\"true\">Comment 3 of 42</strong>");
+    expect(html).toContain('<strong data-card-title="true">Comment 3 of 42</strong>');
     expect(html).toContain("Replying · 3:23");
     expect(html).toContain(">Stop replying</button>");
     expect(html).toContain('data-card-comment="c3"');
@@ -243,7 +243,7 @@ describe("the controls of the topic card in Live Studio", (): void => {
       new RegExp(`<button type="button" class="small-button" disabled="" data-card-step="${name}"`).test(html);
     // The card shows the topic: only "Next comment" works.
     const onTopic: string = card(item(), open);
-    expect(onTopic).toContain("<strong data-card-title=\"true\">Topic</strong>");
+    expect(onTopic).toContain('<strong data-card-title="true">Topic</strong>');
     expect(onTopic).not.toContain("data-card-comment");
     expect([step(onTopic, "previous"), step(onTopic, "next"), step(onTopic, "topic")]).toEqual([true, false, true]);
     const first: string = card(item({ comment: "c1" }), open);
@@ -268,7 +268,7 @@ describe("the controls of the topic card in Live Studio", (): void => {
 
   it("names a comment that is not among the listed ones", (): void => {
     const html: string = card(item({ comment: "c77" }), open);
-    expect(html).toContain("<strong data-card-title=\"true\">A comment</strong>");
+    expect(html).toContain('<strong data-card-title="true">A comment</strong>');
     expect(html).not.toContain("data-card-comment");
     expect(html).toContain('disabled="" data-card-step="previous"');
   });
@@ -295,9 +295,7 @@ describe("the controls of the topic card in Live Studio", (): void => {
       revision: 1,
     });
     const part = (layers: OverlayLayers, more: Partial<OverlayData>): string =>
-      renderToStaticMarkup(
-        createElement(LiveTopics, { scene: sceneOf(more), state: state(layers), busy: false, run }),
-      );
+      renderToStaticMarkup(createElement(LiveTopics, { scene: sceneOf(more), state: state(layers), busy: false, run }));
     const comments = { items, total: 3, reply: open };
     const html: string = part(onGrid, { topicComments: comments });
     expect(html).toContain('data-live-card="replying"');

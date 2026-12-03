@@ -110,7 +110,7 @@ export function LiveTopicCard({
   let startLabel: MessageId = "discussion.startReplying";
   if (reply) startLabel = "discussion.startReplyingAgain";
   return (
-    <div className="tl-now" role="group" aria-label={t("tools.live.card.group")} data-live-card={state}>
+    <section className="tl-now" aria-label={t("tools.live.card.group")} data-live-card={state}>
       <div className="tl-now-head">
         <span className="tl-state" data-on-air={state === "notLive" ? undefined : true}>
           {t(state === "notLive" ? "tools.live.card.notLive" : "tools.live.onAir")}
@@ -174,7 +174,11 @@ export function LiveTopicCard({
                   disabled={busy}
                   // The translation on stream is in the language that the owner reads at this moment.
                   onClick={() =>
-                    set(value === "translated" ? { commentText: value, commentLocale: getLocale() } : { commentText: value })
+                    set(
+                      value === "translated"
+                        ? { commentText: value, commentLocale: getLocale() }
+                        : { commentText: value },
+                    )
                   }
                   data-card-text={value}
                 >
@@ -188,6 +192,6 @@ export function LiveTopicCard({
       <p className="muted tl-note" data-card-note>
         {t(state === "notLive" ? "tools.live.card.notLiveNote" : "tools.live.card.replyNote")}
       </p>
-    </div>
+    </section>
   );
 }
