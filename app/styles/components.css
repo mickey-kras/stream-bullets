@@ -469,7 +469,8 @@ button.danger:hover { background: var(--danger-hover); border-color: var(--error
 .comment:has(.comment-answer-line[data-replying]) { box-shadow: inset 3px 0 0 var(--gold); padding-inline-start: 10px; }
 .comment-answer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .comment-answer-controls .text-button { min-height: 24px; padding: 0; font-size: 0.9375rem; font-weight: 400; }
-.comment-answer-time { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+/* Each time range has its own row. */
+.comment-answer-time { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: end; gap: 8px; }
 .comment-answer-time input { width: 8rem; }
 .comment-answer-controls .form-error:empty { display: none; }
 .avatar-picker > .text-button { margin: 0 0 8px; }
