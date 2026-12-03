@@ -88,8 +88,8 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
 - The **Chatbot** panel is below the cards. A table has one row for each connected platform.
   Its columns are **Post in chat** and **Moderate chat**, with one switch in each cell.
   A platform that needs a new permission shows a short line and a **Reconnect** button below its row.
-- Below the table, four parts are closed `details` elements: **Commands**, **Custom commands**, **Timers**, and **Automatic filters**.
-  The line of each part shows its status: "On: 3" for the commands and the filters, "3 of 20" for the lists.
+- Below the table, the panel has four closed `details` elements: **Commands**, **Custom commands**, **Timers**, and **Automatic filters**.
+  The line of each element shows its status: "On: 3" for the commands and the filters, "3 of 20" for the lists.
   - Each command (`!topic`, `!poll`, `!schedule`) has a switch. A command that is on also has a wait in seconds.
   - Each filter has a switch. A filter that is on also has an action list (delete, or a timeout length).
   - The list of blocked words shows while its filter is on, and while it has words.
