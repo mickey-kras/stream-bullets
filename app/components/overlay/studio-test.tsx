@@ -10,6 +10,11 @@ import { alertsFailure } from "./alerts-settings";
 import type { CharactersControl } from "./characters-controls";
 import { ControlApiContext, type ControlApi } from "./control-api";
 
+/** The time of one turn of the ring of a test that runs. A test of the characters is longer: its turn is its time. */
+function ringTotal(charactersRunning: boolean): number {
+  return charactersRunning ? CHARACTERS_TEST_MS : CHAT_TEST_MS;
+}
+
 /** The status of a test that runs: the time left, when this tab knows it. */
 function runningStatus(left: number): string {
   return left > 0 ? t("overlay.test.left", { seconds: Math.ceil(left / 1000) }) : t("overlay.test.on");
@@ -33,8 +38,8 @@ function readyStatus(on: Readonly<{ chat: boolean; characters: boolean; paused: 
  * characters test together, each when its layer is on stream, and stops the tests that run. A start also sends one
  * test alert while the alerts layer is on stream; an alert has no time to stop, so it does not make the test run. A
  * refused alert shows in a toast and does not stop the other tests. While a test runs, the
- * button shows the stop icon in the pressed colors and has the name of the stop action, and the time left shows
- * beside it. The button has no `aria-pressed`: its name changes with its action, and a pressed "Stop test" would
+ * button shows the stop icon in the pressed colors and has the name of the stop action. The circle of the icon is
+ * the time left: it gets shorter until the test ends. The seconds left are in the tooltip and the description. The button has no `aria-pressed`: its name changes with its action, and a pressed "Stop test" would
  * tell a screen reader the opposite.
  *
  * The button never takes the `disabled` attribute: it keeps focus during its own requests and when the test ends.
@@ -150,8 +155,8 @@ export function StudioTest({
     <div className="ov-comp-test" data-test-control>
       <IconButton
         label={label}
-        // The tooltip of a test that does not run also tells what the test does, or why it cannot start.
-        title={running ? label : `${label}\n${status}`}
+        // The tooltip also tells what the test does, why it cannot start, or the time left.
+        title={`${label}\n${status}`}
         icon={running ? "stop" : "play"}
         aria-disabled={unavailable}
         aria-describedby={hintId}
@@ -159,8 +164,22 @@ export function StudioTest({
         data-test-toggle
         data-running={running || undefined}
       />
-      {/* The time left shows while a test runs. Otherwise the text is the description of the button only. */}
-      <p className={running ? "muted ov-comp-note" : "sr-only"} id={hintId} data-test-status>
+      {/* The time left: the circle of the stop icon gets shorter, as the hand of a clock goes. */}
+      {running && (
+        <svg className="ov-test-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-test-ring>
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            pathLength="100"
+            strokeDasharray="100"
+            strokeDashoffset={100 - Math.min(100, (left / ringTotal(characters.testRunning)) * 100)}
+            transform="rotate(90 12 12) translate(24 0) scale(-1 1)"
+          />
+        </svg>
+      )}
+      {/* The description of the button. No text shows beside it, so the toolbar keeps its layout. */}
+      <p className="sr-only" id={hintId} data-test-status>
         {status}
       </p>
       <p className="sr-only" aria-live="polite" data-test-news>

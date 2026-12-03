@@ -564,7 +564,10 @@ test("Streamer tools has the studio screen with the closed OBS setup and the Cha
     // "On stream" is the studio: the toolbar, the row of layers, the picture and the details panel of a layer.
     const build = control.getByRole("region", { name: "On stream" });
     await expect(build.getByRole("group", { name: "Screen orientation" })).toBeVisible();
-    await expect(build.getByRole("group", { name: "Preview background" })).toBeVisible();
+    await expect(build.getByRole("button", { name: "Sample game background" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     await expect(build.getByRole("button", { name: "Start test" })).toBeVisible();
     await expect(build.getByRole("button", { name: "Lock the layout" })).toHaveAttribute("aria-pressed", "false");
     const band = build.getByRole("group", { name: "Layers · one of each" });
