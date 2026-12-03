@@ -38,13 +38,13 @@ See [Authentication setup](docs/auth-setup.md) for production sign-in and admini
 - Newest uses stable cursors. Top sorts by likes minus dislikes. Votes can move entries between pages. Refresh for current order.
 - The Polls list has three groups in this order: active polls of the page owner, active polls of other people, all other polls.
 - Each of these groups lists the newest poll first. Top keeps the plain score order without groups.
-- The owner of a page gets **Tools** in the header. It opens **Streamer tools** at `/tools`, with the sections **Live**, **Overlay**, and **Channels**.
-- The old address `/overlay-control` redirects to the **Overlay** section.
-- See [Streamer tools](docs/streamer-tools.md) for the **Live** section: the on-air controls and the merged chat.
-- `/@handle/overlay` shows the layers on the grid of the **Overlay** section of **Streamer tools**.
+- The owner of a page gets **Tools** in the header. It opens **Streamer tools** at `/tools`, with the sections **Live Studio**, **Channels**, and **Reports**.
+- The old addresses `/overlay-control` and `/tools?view=overlay` open the **Live Studio** section.
+- See [Streamer tools](docs/streamer-tools.md) for the **Live Studio** section: the overlay studio, the on-air controls, and the merged chat.
+- `/@handle/overlay` shows the layers on the grid of the **Live Studio** section of **Streamer tools**.
 - By default, the poll layer shows the latest active poll of the page owner. It never selects a viewer poll by itself.
-- The owner picks a viewer poll for the poll layer in the **Overlay** section. `?poll=<id>` also selects a poll. Public overlays cannot vote.
-- The **Overlay** section creates a private OBS URL with a secret `key`. It grants owner-priority admission, including full rooms.
+- The owner picks a viewer poll for the poll layer in the **Live Studio** section. `?poll=<id>` also selects a poll. Public overlays cannot vote.
+- The **Live Studio** section creates a private OBS URL with a secret `key`. It grants owner-priority admission, including full rooms.
 - The server checks a key against its SHA-256 hash. With `CHANNEL_TOKEN_KEYS` set, it also keeps the key encrypted, so the owner can open the links again with **Show links**. Without that secret, the full URL appears once.
 - **Regenerate links** revokes the old key of each output. Update OBS afterward.
 - See [overlay composition](docs/overlay-composition.md) for the layers, the per-layer URLs, and the merged chat.

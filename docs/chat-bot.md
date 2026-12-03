@@ -66,7 +66,7 @@ A post can wait for a token refresh or for the post before it. The time and the 
 
 ## Moderation
 
-The owner can delete a chat message, or time out or ban its sender, from the chat of **Live** and of the OBS dock.
+The owner can delete a chat message, or time out or ban its sender, from the chat of **Live Studio** and of the OBS dock.
 Each action acts as the streamer's own account. Moderation is off on each platform.
 The owner turns it on for each platform with the switch **Moderate ... chat in Live** in the **Channels** section.
 The platform then needs one reconnect, because the reconnect asks for the permission to moderate.

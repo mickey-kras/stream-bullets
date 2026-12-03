@@ -339,7 +339,7 @@ The user ID of a supporter is only in the line, for the reaction of the characte
 
 ### Topic credit
 
-The owner features a topic in **Live**, in the dock, or in the editor. A layout that puts the topic layer on stream also features its topic.
+The owner features a topic in **Live Studio**, in the dock, or in the editor. A layout that puts the topic layer on stream also features its topic.
 The author of the topic then gets a credit.
 The credit is a support event of the kind `topic`. See [Support events](#support-events).
 
@@ -358,7 +358,7 @@ The steps of a credit are these:
 2. The API sends the event to the `ChannelIngest` object of the page, on the internal path `/alert-credit`.
    `deliveryId` is `topic:<topic ID>:<overlay revision>`. Thus each feature has one event.
 3. The object takes in the event as it takes in a support event of a platform.
-   The event has the same dedupe, `support` table, snapshot, **Live** row, and **Replay** as a platform event.
+   The event has the same dedupe, `support` table, snapshot, **Live Studio** row, and **Replay** as a platform event.
 4. The `topic` rule makes the alert. The banner shows the name of the author. The goal does not count the event.
 
 Only the API reaches `/alert-credit`. `POST /api/overlay/alerts` and `POST /api/dock/:handle/alerts` refuse the operation with `400`.
@@ -424,7 +424,7 @@ Each connect and each reconnect set the field:
 The closed notes of each card in **Streamer tools** list the support events of the platform.
 For Twitch, the notes also name the three permissions in plain words.
 
-**Live** and the dock show the support events in the chat list. See [Chat](streamer-tools.md#chat).
+**Live Studio** and the dock show the support events in the chat list. See [Chat](streamer-tools.md#chat).
 The overlay chat shows no support event. An alert with the mark in chat makes one row in the overlay chat.
 See [Alerts layer](overlay-composition.md#alerts-layer).
 
@@ -457,7 +457,7 @@ The `ChannelIngest` object keeps a connection in memory for 30 seconds. Thus it 
 
 The card of a connection with the field off shows the `rejected` status icon.
 For Twitch, the tooltip tells the owner to reconnect one time. Alerts and goals can then read follows, subscriptions, and Bits.
-This state is not a health problem. It causes no toast and no announcement, and **Live** shows the channel as connected.
+This state is not a health problem. It causes no toast and no announcement, and **Live Studio** shows the channel as connected.
 See [Channel health in Streamer tools](#channel-health-in-streamer-tools).
 
 The tables give, for each provider event: the kind, the amount, the person that the event names, and the permission.
@@ -573,7 +573,7 @@ After 3 failed reads in a row, the panel shows a short line. The next successful
 A failed read causes no toast.
 
 The cards of the platforms always show. The section has no disclosure around them.
-The heading of the section has the ID `channels-title`. The links with the text **Connect channels** in the **Overlay** section go to it.
+The heading of the section has the ID `channels-title`. The links with the text **Connect channels** in the **Live Studio** section go to it.
 
 The cards are in one row and have the same height. On a narrow screen the row wraps. A phone shows one column.
 
@@ -608,7 +608,7 @@ The tooltip of a healthy card gives the age of the last chat event, for example 
 The age changes at most one time in 15 seconds. It shows after the page has the clock of the browser.
 
 `channelCardState` in `app/lib/channel-health.ts` gives the icon of a card.
-`channelHealth` in the same file gives the health for the messages of the page and for **Live**.
+`channelHealth` in the same file gives the health for the messages of the page and for **Live Studio**.
 A connection that reads no support events is healthy for `channelHealth`. Only its card shows that state.
 
 When the list shows a change of health, the page tells the owner one time:

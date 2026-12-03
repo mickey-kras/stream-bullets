@@ -3,6 +3,7 @@
 Streamer tools is the page where a streamer runs the stream, at `/tools`.
 This page gives the design that the owner approved for its sections: Live, Overlay, Channels, and Reports.
 The app has each section of this design. Where the app differs, the section on this page says so. See [Reports](#reports).
+The app has the sections Live and Overlay as one section, Live Studio. See `docs/streamer-tools.md`.
 
 StreamerToolsMockup shows each screen of the approved mockup: <https://claude.ai/artifact/VP62UitqK7mL6hANMbq32W>.
 The link opens only for accounts that have access to it.

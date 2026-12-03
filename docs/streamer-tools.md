@@ -5,18 +5,22 @@ Only the owner of the page can open it.
 
 | Section | Address | Use |
 | --- | --- | --- |
-| **Live** | `/tools` or `/tools?view=live` | Run the stream. |
-| **Overlay** | `/tools?view=overlay` | Build the overlay and add it to OBS. See [overlay composition](overlay-composition.md). |
+| **Live Studio** | `/tools` or `/tools?view=live` | Build the overlay, add it to OBS, and run the stream. See [overlay composition](overlay-composition.md). |
 | **Channels** | `/tools?view=channels` | Connect the channels. Each connected channel reads its support events: the section has no switch for them. See [channel connections](channel-connections.md). The **Tips** part connects Ko-fi or Buy Me a Coffee. See [tip services](tip-services.md#owner-setup). |
 
-The page opens the **Live** section. The old address `/overlay-control` opens the **Overlay** section.
+The page opens the **Live Studio** section. This document also calls it the studio screen.
+The section **Reports** is at `/tools?view=reports`. See [Stream reports](stream-reports.md#reports-section).
+
+Before, the page had a **Live** section and an **Overlay** section. The studio screen has the parts of the two sections.
+The old addresses `/tools?view=overlay` and `/overlay-control` open the studio screen.
 
 | Area | File |
 | --- | --- |
 | Route and loader | `app/routes/tools.tsx` |
 | Sections and their addresses | `app/lib/shell.ts` (`toolsViews`, `toolsPath`) |
 | Title and section tabs | `app/components/tools/tools-head.tsx` |
-| Live section | `app/components/tools/live-section.tsx` and the `live-*.tsx` files beside it |
+| Studio screen | `app/components/tools/live-section.tsx` and the `live-*.tsx` files beside it |
+| Studio **On stream** | `app/components/overlay/composition-editor.tsx`. See [the editor](overlay-composition.md#editor). |
 | Chat log | `app/lib/live-chat.ts` |
 | Support events in the chat log | `app/components/tools/live-support.tsx` |
 | Overlay state and saves | `app/components/overlay/use-overlay-state.ts` |
@@ -30,7 +34,7 @@ On a desktop, the title is the name of the page. The sections are text tabs belo
 On a phone, the layout is different. A phone is a screen with a maximum width of 700 pixels.
 
 - The sections are tabs of equal width in one line below the site header. The line has the full width of the screen.
-- A tab shows only an icon: `live`, `layers`, or `channels`. The name of the section is the tooltip of the tab and its name for a screen reader.
+- A tab shows only an icon: `live`, `channels`, or `reports`. The name of the section is the tooltip of the tab and its name for a screen reader.
 - A tab is a minimum of 48 pixels high. The open tab has the gold fill.
 - The line of tabs stays below the header while the page scrolls.
   On a screen with a maximum height of 544 pixels, the line scrolls with the page.
@@ -45,28 +49,22 @@ This applies to each page with that header.
 If the header is too narrow for the pill below the name, the pill is on the lower edge of the avatar.
 That occurs on a screen that is less than 360 pixels wide, and at a larger text size on a wider phone.
 
-## Live
+## Live Studio
 
-The **Live** section has the controls for a stream on one page. It has these parts:
+The studio screen has the overlay and the controls for a stream on one page. From top to bottom, it has these parts:
 
-- **Channels and OBS**
-- **What OBS shows**
-- **Poll**
-- **Topics from your viewers**
-- **Message banner**
-- **Chat**
-- **Activity**
+1. **Channels and OBS**: one line with the state of each channel and of OBS, and **OBS setup**.
+2. **On stream**: the studio. It has a toolbar, the row of layers, the picture, and the details panel.
+3. **Chat** and **Activity**, side by side.
 
-Each part is a panel. **Channels and OBS** is one line above the two columns.
-On a wide screen, **Chat** and **Activity** are in the right column, beside the other parts.
+Each part is a panel. On a wide screen, the page is at most 1680 pixels wide.
 
 Each control saves with `POST /api/overlay`, or with the API of the poll for **Close voting**.
 The live room sends each change to OBS and to the other tabs of the owner at once. OBS does not load the page again.
-After a reconnect, the section shows the state of the server.
+After a reconnect, the screen shows the state of the server.
 
-A control changes a layer that has a place on the grid of an output.
-**Live** does not put a layer on the grid: the owner selects the place in the **Overlay** section.
-For a layer without a place, the part shows a note and a link to the **Overlay** section.
+The screen reads the activity feed of the owner through one connection.
+The picture, the chat, the activity list, the count of the goal, and the characters use that connection.
 
 ### Channels and OBS
 
@@ -79,26 +77,82 @@ The part is one line. It shows the name of each channel and of OBS with a state 
 | `rejected` | Needs attention. The words also give the problem. | Not used. |
 | `minus` | Not connected. | No source, with the time when the last source went away. |
 
-The link to the **Channels** section is at the end of the line.
+The link to the **Channels** section and the button **OBS setup** are at the end of the line.
 
-### What OBS shows
+### OBS setup
 
-The preview shows the composition of the output that the editor shows, with the real content and the real chat.
-If that output shows Twitch chat only, the preview does the same.
-See [Twitch chat only](overlay-composition.md#twitch-chat-only).
-It uses the activity feed of the owner, without an overlay key.
+**OBS setup** opens a panel below the line. The panel is closed when the page opens. Its title is **Add to OBS**.
+The button tells a screen reader if the panel is open (`aria-expanded`).
 
-The preview is read-only. A button with the `pencil` icon is beside the title of the part.
-It opens the **Overlay** section, where the owner changes the overlay.
+The panel has three numbered links, one below the other:
 
-Live reads that feed through one connection, for the preview, the chat part, and the activity.
-The page keeps the recent chat of that connection, without the messages that a moderator removed.
-When the chat layer goes on stream while Live is open, the preview shows that recent chat at once, as OBS does.
+1. **Horizontal output**: the link for a browser source of 1920 × 1080 pixels.
+2. **Vertical output**: the link for a browser source of 1080 × 1920 pixels.
+3. **Control your stream from inside OBS**: the dock link, in a closed section. See [Dock link](#dock-link).
+
+The title row has the buttons **Show links** and **Regenerate links**. A page without a link has **Create links** there.
+Each output shows the size of its browser source and its state in OBS.
+While the links show, each output also shows its link and a button that copies it.
+The panel does not show a link for each layer. See [URLs](overlay-composition.md#urls).
+
+Below the links are two closed sections: the guide for a first use of OBS, and the Twitch switches.
+See [OBS setup](obs-setup.md) and [Twitch chat only](overlay-composition.md#twitch-chat-only).
+
+### On stream
+
+**On stream** shows what OBS shows, and the owner changes it there. See [the editor](overlay-composition.md#editor) for each part.
+
+- The toolbar has the **Horizontal** and **Vertical** tabs, the list **Layout** with its icon buttons, and **Lock the layout**.
+  It also has the background of the picture and the note **Changes go live right away**.
+- The row of layers has one chip for each layer. A chip of a layer on the grid shows a dot.
+  Some chips also show a short state, such as the number of votes of the poll.
+- The picture is the grid of the selected output on the composition, with the real content and the real chat.
+  If that output shows Twitch chat only, the picture does the same.
+- The details panel is beside the picture and has the same height. It scrolls inside that height.
+  On a screen that is less than 1100 pixels wide, the panel is below the picture.
+
+The page keeps the recent chat of its connection, without the messages that a moderator removed.
+When the chat layer goes on stream while the screen is open, the picture shows that recent chat at once, as OBS does.
+
+#### Details panel
+
+Select a layer on the picture or with its chip. The details panel then shows that layer.
+Without a selected layer, the panel shows the text **No layer selected**.
+
+The head of the panel has the name of the layer, its size on stream in pixels, and **Remove from grid**.
+The body has the live controls of the layer first, and then its settings:
+
+| Layer | Live controls |
+| --- | --- |
+| Poll | See [Poll](#poll). |
+| Topic | See [Topics from your viewers](#topics-from-your-viewers). |
+| Message banner | See [Message banner](#message-banner). |
+| Alerts | **Test alert** with **Send test**, **Mute alerts**, and the alert on stream with **Skip**. See [Alert controls](#alert-controls). |
+
+The other layers have settings only. See [Settings of the selected layer](overlay-composition.md#settings-of-the-selected-layer).
+
+The poll, the topic, and the message banner go on stream and off stream with their live controls.
+Thus their settings have no **Show on stream** switch.
+A layer has its live controls only while it has a place on the grid of the selected output.
+To add a layer to the grid, select its chip.
+
+#### Lock the layout
+
+**Lock the layout** is a toggle in the toolbar. Use it during a stream, so that a wrong press does not move a layer.
+While the lock is on, these rules apply:
+
+- The picture does not move a layer, change its size, or remove it. The keys for these actions do nothing.
+  A message tells the owner to turn off the lock.
+- A chip does not add its layer. The chip of a layer that is off the grid is not available.
+- The picture shows no grid lines and no handles. **Remove from grid** does not show.
+- The owner can select a layer, and each control of the details panel works.
+
+The browser keeps the lock in its local storage (`sb.studio.locked`). The layout is open for changes by default.
 
 ### Poll
 
-The part shows the poll of the poll layer. The poll layer shows the latest active poll, or the poll that the owner
-selected in the **Overlay** section.
+These controls are in the details panel of the poll layer. They are for the poll of the poll layer.
+The poll layer shows the latest active poll, or the poll that the owner selected in the list **Poll** of the panel.
 
 The names of some controls are in code format here: the writing check of this repository reads them as text.
 
@@ -130,13 +184,14 @@ It then shows the next open poll of the owner. If no poll is open, it shows the 
 
 ### Topics from your viewers
 
+These controls are in the details panel of the topic layer.
 The part lists the six newest topics. If the topic layer shows an older topic, that topic is the first in the list.
 Each row shows the author and the number of likes of the topic.
-The link to the topic board is beside the title of the part.
+The link to the topic board is above the list.
 
 A title shows in the language of the owner, from the stored translation of the topic, as on the topic board.
 A topic in a language that the owner reads, or without a stored translation, shows the title of its author.
-The topic layer on stream and the preview show the title of the author.
+The topic layer on stream and the picture show the title of the author.
 **Feature on stream** shows a topic in the topic layer and turns the layer on.
 `Take off air` turns the topic layer off. The topic stays on the page.
 
@@ -151,7 +206,8 @@ In a part that is less than 30 rem wide, each of these buttons has the full widt
 
 ### Message banner
 
-The part has the text and the style of the message banner.
+These controls are in the details panel of the message banner layer.
+The part has the text and the style of the message banner. The text has a maximum of 120 characters.
 `Put on stream` saves the text and the style, and turns the message layer on.
 **Update on stream** saves a changed text or style. `Take off air` turns the layer off.
 The text is a draft while the layer is off: viewers do not get it.
@@ -218,7 +274,7 @@ The view is in the address: `/tools?view=live&chat=full`. Thus the Back button o
 
 The view has these controls:
 
-- **Exit** closes the view. The **Live** section is then at the same place as before. The Escape key does the same.
+- **Exit** closes the view. The studio screen is then at the same place as before. The Escape key does the same.
 - **Smaller text** and **Larger text** change the text size in five steps. The device keeps the size.
 - The platform buttons and the pause work as in the chat part.
   A paused list keeps the message that the streamer reads when the view opens and when it closes.
@@ -244,33 +300,14 @@ It then opens the full-screen chat without browser bars.
 A new message fades in. The Motion setting of the site and of the system stop this motion.
 
 The full-screen chat shows support events as the chat part does. See [Support events](#support-events).
-The full-screen chat has no activity. To control the alerts, use the **Activity** part.
+The full-screen chat has no activity. To control the alerts, use the details panel of the alerts layer.
 
 ### Activity
 
-The **Activity** part controls the alerts on stream and lists the recent support events.
-On a desktop, it is below **Chat** in the right column. On a phone, it is after **Chat**.
-It uses the activity feed of **Live** and opens no second connection.
-
-The title line has two buttons:
-
-| Control | Result |
-| --- | --- |
-| **Test alert** | Shows a sample alert on stream: a gift of 5 subscriptions. |
-| **Mute alerts** | A toggle. Pressed, no alert shows on stream. |
-
-**Mute alerts** stops the alert on stream at once and removes the alerts that wait.
-An event that comes during the mute does not show later. It still counts for the goal.
-While the mute is on, the button has the gold fill, and a line in the part tells that the mute is on.
-
-While an alert is on stream, a box with a gold border shows it, for example "On stream now: LanternFox gave 5 subscriptions".
-The box has these items:
-
-- **Skip** ends the alert on stream. The next alert that waits then starts.
-- One line gives the time until the alert ends, in seconds. When alerts wait, the line also gives their number, for example "4 s left · 2 alerts wait".
-- For a test or a replay, the line starts with "Test" or "Replay".
-
-The seconds go down with the clock of the page. The page ends the alert at its end time, also without a message of the server.
+The **Activity** part lists the recent support events.
+On a wide screen, it is beside **Chat** and has the same height. Its list scrolls inside that height.
+On a narrow screen, it is after **Chat**.
+It uses the activity feed of the screen and opens no second connection.
 
 The list has the recent support events, newest first. It keeps the newest 100.
 Each row has these parts:
@@ -287,66 +324,67 @@ If the server does not have the event any more, the button goes away from the ro
 A row for an event that the server sent again as a replay has no **Replay**.
 
 A test and a replay show an alert again. They do not count for a goal, a report, or revenue.
-The last line of the part tells this. It also has a link to the **Overlay** section, where the Alerts layer sets what each event does.
+The last line of the part tells this.
 
-**Test alert** and **Replay** need the Alerts layer on stream in an output.
-Without it, the part tells this and gives a link to the **Overlay** section. The two buttons are then off.
-**Mute alerts** and **Skip** always work, so the owner can always stop the alerts.
+**Replay** needs the Alerts layer on stream in an output. Without it, the part tells this, and the buttons are off.
+While the mute is on, a line in the part tells that the mute is on.
 
-Skip and Replay have one width and the same left and right edges: **Skip** is above the **Replay** buttons.
-The title of a row has the rest of the width. A label that is too long for its button continues on a second line.
+### Alert controls
+
+The controls of the alerts are in the details panel of the alerts layer, before the rules of the layer:
+
+| Control | Result |
+| --- | --- |
+| **Test alert** and **Send test** | Shows the selected sample alert on stream. |
+| **Mute alerts** | A toggle. Pressed, no alert shows on stream. |
+| **Skip** | Ends the alert on stream. The next alert that waits then starts. |
+
+**Mute alerts** stops the alert on stream at once and removes the alerts that wait.
+An event that comes during the mute does not show later. It still counts for the goal.
+While the mute is on, the button has the gold fill.
+
+While an alert is on stream, a box with a gold border shows it, for example "On stream now: LanternFox gave 5 subscriptions".
+The box has these items:
+
+- **Skip**.
+- One line gives the time until the alert ends, in seconds. When alerts wait, the line also gives their number, for example "4 s left · 2 alerts wait".
+- For a test or a replay, the line starts with "Test" or "Replay".
+
+The seconds go down with the clock of the page. The page ends the alert at its end time, also without a message of the server.
+
+**Send test** needs the Alerts layer on stream in an output.
+**Mute alerts** and **Skip** always work while the panel shows the alerts layer.
+The OBS dock also has them, so the owner can always stop the alerts.
 
 Each control sends `POST /api/overlay/alerts`. See [Alert controls](api.md#alert-controls).
 When the server refuses a control, a message tells the cause, and the screen reader reads it.
 For example, a test during the mute gets a message that tells the owner to stop the mute first.
 The page uses its own text for each refusal code, in the language of the page.
 
-## Overlay
-
-The **Overlay** section has two steps. See [the editor](overlay-composition.md#editor) for each part.
-
-1. **Build your overlay** is the overlay studio.
-   - The toolbar is one line: the **Horizontal** and **Vertical** tabs, the list **Layout**, and three icon buttons at its right edge.
-     The buttons are **Save as a new layout**, **Reset to the preset**, and **Start test**. Each button has a tooltip.
-   - The layer list has the groups **Picture**, **Recognition**, and **Content**. Each group starts open, and you can close it.
-     **Recognition** has the alerts layer and the goal layer.
-   - The settings of the alerts layer have a test alert with **Send test**, and a table of rules.
-     The settings of the goal layer have the title, what the goal counts, the target, the count, and **Start again**.
-     See [Alerts settings](overlay-composition.md#alerts-settings) and [Goal settings](overlay-composition.md#goal-settings).
-   - **Start test** also sends one test alert while the alerts layer is on stream.
-   - The settings of the selected layer are below the grid of the horizontal output.
-     They are beside the grid of the vertical output. On a phone, they are below the grid.
-   - The help **How the grid works** stays closed until you open it.
-2. **Add to OBS** has the links for OBS.
-   - The title row has the buttons **Show links** and **Regenerate links** at its right edge.
-   - One card for each output shows its name, its state in OBS, and the size of its browser source.
-     While the links show, the card also shows the link and a button that copies it.
-   - The step does not show a link for each layer. See [URLs](overlay-composition.md#urls).
-
 ## OBS dock
 
 The OBS dock is a small page with the live controls, for a custom browser dock in OBS.
 The streamer changes the stream there and does not go to a browser.
-The dock has these parts of **Live**, in one column: the poll, the topics, the message banner, the chat with its pause, and the activity.
+The dock has these parts of the studio screen, in one column: the poll, the topics, the message banner, the chat with its pause, and the activity.
 The chat of the dock also shows the support events.
 
-The activity of the dock has the actions of the **Activity** part of **Live**:
+The activity of the dock has the alert controls and the list of the studio screen:
 
 - **Mute alerts** is beside the title.
 - **Test alert** and **Skip alert** are in one row below the title. **Skip alert** works while an alert is on stream.
-- Each row of the list has **Replay**, with the same rules as in **Live**.
+- Each row of the list has **Replay**, with the same rules as on the studio screen.
 
 The dock shows the alert on stream in one line. Its rows have no details line, and the part has no link to **Streamer tools**.
 Each control of the dock sends `POST /api/dock/<handle>/alerts` with the dock key.
 It is usable from a width of 300 pixels. It scrolls in its panel.
 
-An action in the dock shows in **Live** at once, and an action in **Live** shows in the dock at once.
-When an action fails, the dock shows a message with the cause, as **Live** does.
-The dock does not show the preview, the channel health, and the layout. For those, use **Streamer tools** in a browser.
+An action in the dock shows on the studio screen at once, and an action there shows in the dock at once.
+When an action fails, the dock shows a message with the cause, as the studio screen does.
+The dock does not show the picture, the channel health, and the layout. For those, use **Streamer tools** in a browser.
 
 ### Dock link
 
-The step **Add to OBS** of the **Overlay** section has a closed section, **Control your stream from inside OBS**.
+The panel **OBS setup** of the studio screen has a closed section, **Control your stream from inside OBS**. It is the third link.
 **Create dock link** makes a private link: `https://<origin>/@<handle>/dock?key=<key>`.
 The link shows one time. The server keeps only the SHA-256 hash of the key.
 
