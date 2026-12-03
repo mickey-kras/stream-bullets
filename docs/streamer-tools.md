@@ -132,7 +132,11 @@ The body has the live controls of the layer first, and then its settings:
 The other layers have settings only. See [Settings of the selected layer](overlay-composition.md#settings-of-the-selected-layer).
 
 The poll, the topic, and the message banner go on stream and off stream with their live controls.
-Thus their settings have no **Show on stream** switch.
+Each other layer has one row for this in its panel: the state **On air** or **Off air**, and one button.
+The button shows `Put on air` while the layer is off stream, and `Take off air` while it is on stream.
+
+The row is the first setting of these layers: Chat, Characters, Camera frame, Up next, Community card, Support banner, Alerts, and Goal.
+The panel of the Goal layer then shows the count with **Start again**, the title, what the goal counts, and the target.
 A layer has its live controls only while it has a place on the grid of the selected output.
 To add a layer to the grid, select its chip.
 
@@ -215,6 +219,9 @@ While a topic is on stream, a card above the list shows what the topic layer sho
 - **Next comment** and **Previous comment** show the comments of the topic one at a time, the oldest first.
   The card has the first 50 top-level comments of the topic. It does not show replies and removed comments.
 - **Back to the topic** shows the topic again.
+- On the overlay, the new card moves in from the side of the step.
+  It comes from the right for the next comment, and from the left for the previous comment or the topic.
+  With reduced motion on the computer that runs OBS, the new card shows without movement.
 - The card shows a comment in the language of the owner, as on the topic board.
 - **Comment text on stream** sets the text of the comment on the overlay. **Original** is the text of the author.
   **Translated** is the translation to the language that the owner reads at that moment.
@@ -241,12 +248,30 @@ See [Replies on stream](api.md#replies-on-stream).
 ### Message banner
 
 These controls are in the details panel of the message banner layer.
-The part has the text and the style of the message banner. The text has a maximum of 120 characters.
+The part has the text, the style, and the time of the message banner. The text has a maximum of 120 characters.
 
-`Put on stream` saves the text and the style, and turns the message layer on.
-**Update on stream** saves a changed text or style. `Take off air` turns the layer off.
+`Put on stream` saves the text, the style, and the time, and turns the message layer on.
+**Update on stream** saves a changed text, style, or time. `Take off air` turns the layer off.
 The text is a draft while the layer is off: viewers do not get it.
 The state of the banner, on air or off air, is at the start of the row of the buttons.
+
+A banner without a text shows nothing in OBS: no card and no background.
+In the picture of the studio, a dashed box with **Message banner: nothing on stream** marks its place. OBS does not get this box.
+
+**Hide after** sets how long the banner stays on stream. It is one setting with these values:
+
+- **Stay until I hide it**. This is the default.
+- 15 seconds, 30 seconds, 1 minute, or 5 minutes.
+- **Custom time**: a whole number of seconds, minutes, or hours, from 5 seconds to 24 hours.
+  A value outside these limits shows an error below the field, and the button stays off. The page does not change the value.
+
+The server keeps the end of the banner in server time. Thus an OBS page that opens after the end does not show the banner.
+
+- The time starts when the banner comes on stream.
+- **Update on stream** starts the time again, also when you change only the text.
+- While the banner is on stream, the panel shows the remaining time, such as **Hides in 0:25**.
+- After the end, the panel shows **Off air** and **The time ended: the banner is off stream**. The text stays in the field.
+  `Put on stream` then shows the banner again for the same time.
 
 ### Chat
 
@@ -436,7 +461,8 @@ The key allows only these changes:
 
 - The switch for the poll results, and the end of the voting of a poll.
 - The text and the style of the message banner.
-- For the poll, the topic, and the message banner: the switch **Show on stream**, the picked item, and the QR code.
+- The **Hide after** time of the message banner.
+- For the poll, the topic, and the message banner: the state on air, the picked item, and the QR code.
 - For the topic card: the comment on the card, the text of the comment on stream, and **Stop replying**.
   The dock has no session, so its card shows each comment in the original text.
 - For the alerts: the state, a test alert, the mute, a skip of the alert on stream, and a replay of a support event.

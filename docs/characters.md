@@ -285,7 +285,7 @@ See the [capability matrix](channel-connections.md#capability-matrix).
 The characters layer is one of the layers of **On stream** in the **Live Studio** section of **Streamer tools**.
 To put it on the grid, select its chip in the row of layers. Its settings show when you select the layer:
 
-- **Show on stream** shows or hides the layer. The layer stays on the grid.
+- `Put on air` and `Take off air` show or hide the layer. The layer stays on the grid.
 - **Seconds without chat before a character walks out** sets the inactivity timeout, from 10 to 600 seconds.
   The editor saves the value in the layers (`characters.timeout`) when you leave the field or press Enter.
 - **Maximum characters on screen** sets the number of visible characters, from 5 to 40.
@@ -311,7 +311,7 @@ The characters test needs the saved characters layer on stream.
 A start of the test also resumes a paused playground, so the test shows at once.
 During a pause, the text beside the button and the start message tell you this.
 
-The layer is on stream when it has a cell in an output and **Show on stream** is on.
+The layer is on stream when it has a cell in an output and its state is **On air**.
 One playground serves the two outputs. See [Outputs](overlay-composition.md#outputs).
 The preview opens the owner's own characters socket while the characters layer is on stream.
 The editor reads the pause and the test only while the saved characters layer is on stream.

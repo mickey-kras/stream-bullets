@@ -21,6 +21,7 @@ import {
   type PlacedContent,
 } from "../../lib/overlay-layers";
 import type { LayoutAction, OverlayLayouts } from "../../lib/overlay-layouts";
+import { shownMessage } from "../../lib/overlay-message";
 import { publicPolls } from "../../lib/polls";
 import { toolsPath } from "../../lib/shell";
 import type { OverlayPublic, OverlayState } from "../../types";
@@ -162,7 +163,7 @@ function layerSummaries(
   return {
     poll: poll && tn("poll.votes", poll.total),
     topic: onAir("topic"),
-    message: onAir("message"),
+    message: shownMessage(scene.overlay, scene.now) === "" ? undefined : onAir("message"),
     alerts: alerts.waiting > 0 ? tn("tools.live.activity.waiting", alerts.waiting) : undefined,
     goal: t("overlay.goal.progress", { value: numbers.format(goal.value), target: numbers.format(goal.target) }),
   };
@@ -185,7 +186,7 @@ export function onAirTitle(scene: OverlayScene, layers: OverlayLayers): string |
     topic && scene.data.topics.find((item): boolean => item.id === topic.source.ref)?.title;
   if (topicTitle) return topicTitle;
   const message: boolean = shown.some((item: PlacedContent): boolean => item.layer === "message");
-  return message && scene.overlay.message !== "" ? scene.overlay.message : null;
+  return (message && shownMessage(scene.overlay, scene.now)) || null;
 }
 
 /**
@@ -270,7 +271,14 @@ export function LiveSection({
       return <LiveTopics scene={view} state={state} busy={busy} run={run} titles={topicTitles} embedded />;
     if (layer === "message")
       return (
-        <LiveMessage key={`${state.message}:${state.messageStyle}`} state={state} busy={busy} send={send} embedded />
+        <LiveMessage
+          key={`${state.message}:${state.messageStyle}:${state.messageHideAfter}`}
+          now={scene.now}
+          state={state}
+          busy={busy}
+          send={send}
+          embedded
+        />
       );
     if (layer !== "alerts") return null;
     return (

@@ -21,7 +21,7 @@ import type { OverlayState } from "../types";
 import { assertStreamerWritable } from "./access.server";
 import { HttpError } from "./http.server";
 import { featureRecord } from "./overlay.server";
-import { OVERLAY_COLUMNS, overlayValue, type OverlayRow } from "./overlay-state";
+import { OVERLAY_COLUMNS, messageEnd, overlayValue, type OverlayRow } from "./overlay-state";
 
 // The layouts of the overlay: `POST /api/overlay/layouts`. The rules are in app/lib/overlay-layouts.ts. A layout
 // action changes the layers and the layouts in one write, so OBS never shows a layout that the list does not have.
@@ -106,15 +106,19 @@ export async function updateLayouts(
     };
     const featured: string | null = featuredTopic(before.layers, after.layers);
     const now: number = Date.now();
+    // A layout can put the message banner on stream, or take it off: the time of the banner follows.
+    next.messageUntil = messageEnd(current, next, now, false);
     const upsert: D1PreparedStatement = env.DB.prepare(`INSERT INTO overlay_state (streamer_id,layers,layouts,
-        chat_test_until,revision,updated_at) VALUES (?,?,?,?,?,?)
+        chat_test_until,message_until,revision,updated_at) VALUES (?,?,?,?,?,?,?)
       ON CONFLICT(streamer_id) DO UPDATE SET layers=excluded.layers,layouts=excluded.layouts,
-        chat_test_until=excluded.chat_test_until,revision=excluded.revision,updated_at=excluded.updated_at
+        chat_test_until=excluded.chat_test_until,message_until=excluded.message_until,revision=excluded.revision,
+        updated_at=excluded.updated_at
       WHERE overlay_state.revision=?`).bind(
       streamerId,
       layersText,
       layoutsText,
       next.chatTestUntil,
+      next.messageUntil,
       next.revision,
       now,
       current.revision,

@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0062", (): void => {
+  it("covers 0006 to 0063", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -340,6 +340,7 @@ describe("migrations 0006 onwards", (): void => {
       "0060",
       "0061",
       "0062",
+      "0063",
     ]);
   });
 
@@ -1274,13 +1275,23 @@ describe("migrations 0006 onwards", (): void => {
 
   it("rebuilds overlay_state (0032) with every row, column, default and foreign key", async (): Promise<void> => {
     expect(overlayBefore.rows).toHaveLength(2);
-    // After the rebuild, 0047 adds one column: the saved layouts.
+    // After the rebuild, 0047 adds the saved layouts, and 0063 the time of the message banner and its end.
     const now: OverlayTable = await overlayTable();
-    const added = (column: Record<string, unknown>): boolean => column.name === "layouts";
-    expect(now.columns.filter(added)).toMatchObject([{ name: "layouts", notnull: 1, dflt_value: "'{}'", pk: 0 }]);
+    const later: readonly unknown[] = ["layouts", "message_hide_s", "message_until"];
+    const added = (column: Record<string, unknown>): boolean => later.includes(column.name);
+    expect(now.columns.filter(added)).toMatchObject([
+      { name: "layouts", notnull: 1, dflt_value: "'{}'", pk: 0 },
+      { name: "message_hide_s", notnull: 1, dflt_value: "0", pk: 0 },
+      { name: "message_until", notnull: 1, dflt_value: "0", pk: 0 },
+    ]);
+    // A row from before 0063 has a banner that stays.
+    expect(now.rows.map((row: Record<string, unknown>): unknown[] => [row.message_hide_s, row.message_until])).toEqual([
+      [0, 0],
+      [0, 0],
+    ]);
     const rows: Record<string, unknown>[] = now.rows.map(
       (row: Record<string, unknown>): Record<string, unknown> =>
-        Object.fromEntries(Object.entries(row).filter(([name]: [string, unknown]): boolean => name !== "layouts")),
+        Object.fromEntries(Object.entries(row).filter(([name]: [string, unknown]): boolean => !later.includes(name))),
     );
     expect({ ...now, rows, columns: now.columns.filter((column) => !added(column)) }).toEqual(overlayBefore);
     expect(await db.prepare("SELECT name FROM sqlite_master WHERE name='overlay_state_rows'").first()).toBeNull();

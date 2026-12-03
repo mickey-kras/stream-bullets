@@ -362,6 +362,10 @@ export interface OverlayState {
   showResults: boolean;
   message: string;
   messageStyle: OverlayMessageStyle;
+  // The seconds that the message banner stays on stream (app/lib/overlay-message.ts). 0: until the owner hides it.
+  messageHideAfter: number;
+  // Server time when the message banner hides. 0: no end. A time in the past: the banner does not show.
+  messageUntil: number;
   // Orientation, settings and grid cells of the layers. Public: OBS renders them.
   layers: OverlayLayers;
   // Server time when the chat test ends. A time in the past (0 by default) means no test.
@@ -369,7 +373,7 @@ export interface OverlayState {
   revision: number;
 }
 
-// Public state. `message` is empty unless the message layer is on stream.
+// Public state. `message` is empty unless the message layer is on stream, and after `messageUntil`.
 export type OverlayPublic = OverlayState;
 
 export type ApplicationStatus = "pending" | "approved" | "rejected";
@@ -516,6 +520,8 @@ export interface SupportSettings {
 /** A top-level comment of the topic of the topic layer, as the topic card of the overlay shows it. */
 export interface OverlayComment {
   id: string;
+  // The card steps through the comments in the order of this time, then of `id`.
+  createdAt: number;
   author: string;
   avatar: string | null;
   avatarPreset: number | null;

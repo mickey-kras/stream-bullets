@@ -155,7 +155,7 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
   await expect(frame.locator('[data-grid-box="alerts"]')).toContainText("Alerts · 480 × 180");
   // The picture shows the alerts of the page, not a sample banner: no alert plays now.
   await expect(frame.locator(".ov-layer [data-overlay-alert]")).toHaveCount(0);
-  await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
+  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
   const send = panel.getByRole("button", { name: "Send test" });
   await expect(send).toHaveAttribute("aria-disabled", "false");
 
@@ -256,10 +256,10 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
   await page.unroute("**/api/overlay/alerts");
   // Off stream: the button is unavailable, with its reason in view, and a press sends nothing.
   save = saved(page);
-  await panel.getByRole("checkbox", { name: "Show on stream" }).uncheck();
+  await panel.locator("[data-props-show]").click();
   await save;
   await expect(send).toHaveAttribute("aria-disabled", "true");
-  await expect(send).toHaveAccessibleDescription("Turn on “Show on stream” to send a test.");
+  await expect(send).toHaveAccessibleDescription("Select “Put on air” to send a test.");
   await expect(panel.locator("[data-alert-needs-layer]")).toBeVisible();
   // The reason of the old refusal goes: the reason in view is the layer.
   await expect(panel.locator("[data-alert-failed]")).toHaveCount(0);
@@ -479,7 +479,7 @@ test("the keyboard alone places the Alerts layer and reaches and changes each of
     "Gift of 5 subscriptions",
     "Send test",
     "Mute alerts",
-    "Show on stream",
+    "Take off air",
     "Banner for Follow",
     "Mark in chat for Follow",
     "Character action for Follow: Wave",

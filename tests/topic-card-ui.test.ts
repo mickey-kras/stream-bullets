@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { TopicOnStreamLine } from "../app/components/comment-answer";
-import { OverlayStage, type OverlayScene } from "../app/components/overlay/overlay-stage";
+import { OverlayStage, cardSlide, type CardStep, type OverlayScene } from "../app/components/overlay/overlay-stage";
 import type { ControlAction } from "../app/components/overlay/use-overlay-state";
 import { LiveTopicCard, elapsed, replyState } from "../app/components/tools/live-topic-card";
 import { LiveTopics } from "../app/components/tools/live-topics";
@@ -26,6 +26,7 @@ const T0 = Date.UTC(2026, 11, 4, 18, 0, 0);
 function comment(n: number, more: Partial<OverlayComment> = {}): OverlayComment {
   return {
     id: `c${n}`,
+    createdAt: T0 + n * 1000,
     author: `Viewer ${n}`,
     avatar: null,
     avatarPreset: null,
@@ -75,7 +76,7 @@ function sceneOf(more: Partial<OverlayData> = {}): OverlayScene {
     handle: "host",
     host: "stream.example.test",
     origin: "https://stream.example.test",
-    overlay: { showResults: false, message: "", messageStyle: "info" },
+    overlay: { showResults: false, message: "", messageStyle: "info", messageUntil: 0 },
     polls: [],
     data: { ...data, ...more },
     now: T0 + 50 * 60_000,
@@ -153,6 +154,25 @@ describe("the comment on the topic card of the overlay", (): void => {
     expect(stage({ type: "topic", ref: "gone", comment: { id: "c3", text: "original" } }, comment(3))).not.toContain(
       "ov-card",
     );
+  });
+
+  it("slides a new card in from the side of the step: next for a later comment, previous for an earlier one", (): void => {
+    const topic: CardStep = { topic: "t1", id: "t1", createdAt: 0 };
+    const first: CardStep = { topic: "t1", id: "c1", createdAt: 1000 };
+    const second: CardStep = { topic: "t1", id: "c2", createdAt: 2000 };
+    expect(cardSlide(topic, first)).toBe("next");
+    expect(cardSlide(first, second)).toBe("next");
+    expect(cardSlide(second, first)).toBe("previous");
+    expect(cardSlide(second, topic)).toBe("previous");
+    // Comments of one time go in the order of their ids, as in the list of the owner.
+    expect(cardSlide(first, { ...first, id: "c9" })).toBe("next");
+    expect(cardSlide({ ...first, id: "c9" }, first)).toBe("previous");
+    // A different topic is a step on.
+    expect(cardSlide(second, { topic: "t2", id: "t2", createdAt: 0 })).toBe("next");
+    // A card that comes on stream did no step, so it does not slide.
+    const html: string = stage({ type: "topic", ref: "t1", comment: { id: "c3", text: "original" } }, comment(3));
+    expect(html).not.toContain("data-slide");
+    expect(stage({ type: "topic", ref: "t1" }, null)).not.toContain("data-slide");
   });
 
   it("keeps the QR code of the topic beside the comment", (): void => {
@@ -290,6 +310,8 @@ describe("the controls of the topic card in Live Studio", (): void => {
       showResults: false,
       message: "",
       messageStyle: "info",
+      messageHideAfter: 0,
+      messageUntil: 0,
       layers,
       chatTestUntil: 0,
       revision: 1,

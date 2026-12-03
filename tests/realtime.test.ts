@@ -704,6 +704,8 @@ describe("overlay updates", (): void => {
       showResults: true,
       message: "BRB 5 min",
       messageStyle: "info",
+      messageHideAfter: 0,
+      messageUntil: 0,
       layers: {
         ...DEFAULT_LAYERS,
         cells: {

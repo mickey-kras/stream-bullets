@@ -874,6 +874,7 @@ describe("tables added by migrations 0006–0012", (): void => {
         showResults: false,
         message: "BRB 5 min",
         messageStyle: "hype",
+        messageHideAfter: 0,
         // Read leniently: the unknown key is dropped and missing settings take their defaults. The layers are from
         // before the overlay studio: the chat was on, so it keeps its cell and takes its old default vertical cell.
         layers: {

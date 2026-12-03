@@ -420,6 +420,8 @@ describe("the two layers in the composition", (): void => {
     showResults: true,
     message: "",
     messageStyle: "info",
+    messageHideAfter: 0,
+    messageUntil: 0,
     layers: DEFAULT_LAYERS,
     chatTestUntil: 0,
     revision: 1,

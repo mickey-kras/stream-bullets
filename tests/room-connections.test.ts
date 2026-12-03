@@ -20,6 +20,8 @@ const overlay: OverlayPublic = {
   showResults: true,
   message: "",
   messageStyle: "info",
+  messageHideAfter: 0,
+  messageUntil: 0,
   layers: DEFAULT_LAYERS,
   chatTestUntil: 0,
   revision: 4,

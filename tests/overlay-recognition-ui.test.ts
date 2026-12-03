@@ -132,7 +132,7 @@ describe("the alerts layer in the editor", () => {
     )?.[0];
     expect(send).toContain('aria-disabled="true"');
     const reason: string | undefined = /aria-describedby="([^"]+)"/.exec(send ?? "")?.[1];
-    expect(off).toContain(`id="${reason}" data-alert-needs-layer="true">Turn on “Show on stream” to send a test.</p>`);
+    expect(off).toContain(`id="${reason}" data-alert-needs-layer="true">Select “Put on air” to send a test.</p>`);
     // On stream: the button is available and has no reason.
     const on: string = renderToStaticMarkup(createElement(AlertTest, { onStream: true }));
     expect(on).toMatch(/aria-disabled="false" data-alert-send="true"/);

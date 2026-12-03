@@ -226,8 +226,14 @@
 .tl-air-row {
   justify-content: flex-end;
 }
-.tl-air-row > .tl-state {
+/* The state, or the time of the banner after it, pushes the buttons to the end of the row. */
+.tl-air-row > .tl-state:last-of-type,
+.tl-air-row > .tl-left {
   margin-inline-end: auto;
+}
+.tl-left {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 @container live-part (width < 30rem) {
   .tl-action {
@@ -408,6 +414,53 @@
 }
 .tl-form input {
   width: 100%;
+}
+/* The fields of the message banner look like the fields of the layer settings. */
+.tl-message input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--field);
+}
+/* The message banner: a label and its control, then the style and the time side by side while there is room. */
+.tl-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.tl-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.tl-pair > * {
+  flex: 1 1 12rem;
+}
+/* A long name of a time wraps in its list, also in the narrow dock. */
+.tl-message .cselect-trigger {
+  min-width: 0;
+  height: auto;
+}
+.tl-message .cselect-value {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+.tl-pair > .tl-custom {
+  flex-basis: 100%;
+}
+/* A time that the owner types: the number, then its unit. */
+.tl-time {
+  display: grid;
+  grid-template-columns: minmax(5rem, 8rem) minmax(8rem, 12rem);
+  gap: 8px;
+}
+.tl-field > .form-error,
+.tl-field > .tl-note {
+  margin: 0;
+  font-size: 0.875rem;
 }
 .tl-chat-filters {
   margin: 0;

@@ -55,7 +55,7 @@ The API saves their cells and their settings. See [Overlay layers](api.md#overla
 
 A layer is on stream in an output when it has a cell in the orientation of that output and its `enabled` setting is on.
 See [Outputs](#outputs).
-In the editor, the `enabled` setting is **Show on stream**.
+In the editor, the `enabled` setting is the state **On air** or **Off air**, with the button `Put on air` or `Take off air`.
 The characters are at the bottom, then the content layers, the camera frame, the alerts, and the goal, and the chat is on top.
 Layers cannot overlap, so this sequence shows only at shared edges.
 
@@ -198,6 +198,10 @@ Two more values are not in the layers. They apply to the layer that uses them:
 - `showResults` shows or hides the results of the poll in the poll layer.
 - `message` and `messageStyle` are the text and the style of the message banner.
   The public overlay state has the text only while the message layer is on stream. Otherwise the text is a draft.
+- `messageHideAfter` is the time of the banner on stream in seconds. `0` lets the banner stay.
+  `messageUntil` is the end of that time in server milliseconds, or `0` without an end.
+  After the end, the public overlay state has no text, and the overlay page hides the banner at the end itself.
+  A banner without a text has no box in OBS. See [Message banner](streamer-tools.md#message-banner).
 
 The title of the goal is a part of the layers. Thus the public overlay state has the title when the editor saves it,
 also while the goal layer is off stream. The title has no draft. The editor tells this under the title field.
@@ -322,7 +326,7 @@ The goal layer has one count that goes up to a target. The server counts, so eac
 The alert host in the `ChannelIngest` object of the page holds the count. See [Alert host](channel-connections.md#alert-host).
 The goal layer shows it. See [Goal layer](#goal-layer).
 
-- The goal counts while its layer has a place on the grid of an output. **Show on stream** does not stop the count.
+- The goal counts while its layer has a place on the grid of an output. The state **Off air** does not stop the count.
 - While the layer has no place on a grid, the page counts no goal. The server keeps the value.
   When the layer comes back to a grid, the count continues from that value. Events from the time between do not count.
 - `counts` tells what adds to the value. See [Alerts and the goal](channel-connections.md#alerts-and-the-goal) for the amounts.
@@ -390,8 +394,8 @@ The list **Layout** is in the toolbar of **On stream**. It has these entries:
 
 When you select a layout, it opens in the grid and goes on stream at once. OBS does not load the page again.
 Each edit of the grid changes the layout on stream and saves at once, as before the layouts.
-A layer that a layout adds to the grid of the output also gets **Show on stream**.
-The switch of each other layer stays.
+A layer that a layout adds to the grid of the output also goes on air.
+The state of each other layer stays.
 
 | Preset | Output | Layers |
 | --- | --- | --- |
@@ -702,7 +706,8 @@ A chip of a layer on the grid can also show a short state:
 | Layer | State |
 | --- | --- |
 | Poll | The number of votes of its poll. |
-| Topic and Message banner | **On air**, while the layer is on stream. |
+| Topic | **On air**, while the layer is on stream. |
+| Message banner | **On air**, while the banner shows on stream. A banner without a text, or after its time, has no state. |
 | Alerts | The number of alerts that wait. |
 | Goal | The count and the target, such as **17 of 25**. |
 
@@ -743,7 +748,7 @@ Then it has these settings:
 
 | Control | Layers | Result |
 | --- | --- | --- |
-| **Show on stream** | Each layer but Poll, Topic, and Message banner | Shows or hides the layer in OBS. The layer stays on the grid. |
+| **On air** or **Off air**, with `Put on air` or `Take off air` | Each layer but Poll, Topic, and Message banner | Shows or hides the layer in OBS. The layer stays on the grid. |
 | **Poll** | Poll | **Latest active poll**, or a poll of the page. The list names a Mash Battle and the author of a viewer poll. |
 | **Topic** | Topic | The topic that the layer shows. |
 | **Community card** | Community card | The card that the layer shows. |
@@ -756,7 +761,7 @@ Then it has these settings:
 | **Title on stream**, **Counts**, **Target**, the count, and **Start again** | Goal | See [Goal settings](#goal-settings). |
 
 The poll, the topic, and the message banner go on stream and off stream with their live controls.
-The live controls of the poll also have its results and its QR code. Those of the message banner have its text and its style.
+The live controls of the poll also have its results and its QR code. Those of the message banner have its text, its style, and its time.
 **Remove from grid** is in the head of the panel. It does not show while **Lock the layout** is on.
 
 Up next and the support banner have no picker. The characters layer has no background.
@@ -780,7 +785,7 @@ The details panel of the alerts layer has these parts:
   It also has a Super Chat, a tip of 3 EUR, a raid with 38 viewers, a featured topic, and an anonymous gift.
   **Send test** sends `{op: "test", kind}`. See [Alert controls](api.md#alert-controls).
 - **Mute alerts**, and the alert on stream with **Skip**. See [Alert controls](streamer-tools.md#alert-controls).
-- **Show on stream**.
+- The state on air with `Put on air` or `Take off air`.
 - A table with one row for each rule: **Event**, **Starts at**, **Banner**, **In chat**, and **Character**.
 - **How alerts behave**: a closed `details` element with the behavior of the alerts.
 
@@ -831,7 +836,8 @@ See [Topic credit](channel-connections.md#topic-credit).
 
 The settings of the goal layer have these parts:
 
-- **Show on stream**.
+- The state on air with `Put on air` or `Take off air`.
+- The count of the goal as a bar and as a text, such as **12 of 50**, with **Start again**.
 - **Title on stream**: up to 60 characters. The title saves 400 milliseconds after you stop typing.
   A text under the field tells that viewers can see the title when it saves. See [Layer settings](#layer-settings).
 - **Counts**: what the goal counts. The list has subscriptions with memberships and gifts, follows, Bits, KICKs,
@@ -848,7 +854,7 @@ The picture shows the same count in the layer. See [Goal layer](#goal-layer).
 ### Keyboard
 
 Tab moves to the toolbar, the chips of the row of layers, the grid, the details panel, and the help, in that sequence.
-In the panel of the alerts layer, Tab moves to the test list, **Send test**, **Mute alerts**, **Show on stream**, and the table.
+In the panel of the alerts layer, Tab moves to the test list, **Send test**, **Mute alerts**, `Take off air` or `Put on air`, and the table.
 Enter or Space on a chip adds its layer, or selects the layer if it is on the grid.
 Enter or Space on **How the grid works** opens or closes the help.
 
@@ -1127,6 +1133,6 @@ Thus close the overlay sources that you do not use.
 
 - The server orders only the saves of one editor. If two editors save almost together, their saves can arrive in a different sequence.
 - The overlay has one theme. There is no theme selection.
-- Layer edits go live at once. To prepare a layer, clear **Show on stream** for it first.
+- Layer edits go live at once. To prepare a layer, select `Take off air` for it first.
 - Kick has no message deletion events. YouTube has no clear events. See the capability matrix in
   [Channel connections and activity](channel-connections.md#capability-matrix).

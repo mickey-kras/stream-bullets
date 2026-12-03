@@ -39,7 +39,7 @@ export const MESSAGE_STYLES: readonly [OverlayMessageStyle, MessageId][] = [
 /** The overlay settings that are not in the layers. `POST /api/overlay` saves them. */
 export type OverlayAction =
   | { action: "showResults"; on: boolean }
-  | { action: "message"; text: string; style: OverlayMessageStyle };
+  | { action: "message"; text: string; style: OverlayMessageStyle; hideAfter?: number };
 
 /** Changes the layers as shown. `when` is "idle" for a change that saves after a pause, like a slider step. */
 export type ChangeLayers = (update: (current: OverlayLayers) => OverlayLayers, when?: EditTiming) => void;
@@ -349,6 +349,7 @@ export function LayerProperties({
       </section>
     );
   const size = cellPixels(rect);
+  const onAir: boolean = layerEnabled(layers, layer);
   return (
     <section className="ov-props" aria-labelledby={titleId} data-comp-props={layer}>
       <div className="ov-props-head">
@@ -376,19 +377,21 @@ export function LayerProperties({
           </p>
         )}
         {!LIVE_LAYERS.has(layer) && (
-          <label className="choice">
-            <input
-              type="checkbox"
-              checked={layerEnabled(layers, layer)}
+          <div className="tl-actions tl-air-row" data-props-air={onAir ? "on" : "off"}>
+            <span className="tl-state" data-on-air={onAir || undefined}>
+              {t(onAir ? "tools.live.onAir" : "tools.live.offAir")}
+            </span>
+            <button
+              type="button"
+              className="tl-action"
               disabled={layer === "characters" && !CHARACTERS_READY}
-              onChange={(event) => {
-                const enabled: boolean = event.currentTarget.checked;
-                change((current: OverlayLayers) => withEnabled(current, layer, enabled));
-              }}
+              onClick={() => change((current: OverlayLayers) => withEnabled(current, layer, !onAir))}
               data-props-show
-            />
-            <span>{t("overlay.comp.show")}</span>
-          </label>
+            >
+              <Icon name={onAir ? "stop" : "live"} size={18} />
+              {t(onAir ? "tools.live.takeOff" : "tools.live.putOn")}
+            </button>
+          </div>
         )}
         {layer === "chat" && <ChatSettings layers={layers} change={change} />}
         {layer === "characters" && (

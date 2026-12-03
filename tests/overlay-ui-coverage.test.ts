@@ -62,6 +62,8 @@ const state: OverlayState = {
   showResults: true,
   message: "Draft message",
   messageStyle: "info",
+  messageHideAfter: 0,
+  messageUntil: 0,
   layers: placed,
   chatTestUntil: 0,
   revision: 1,
@@ -770,8 +772,10 @@ describe("settings of the selected layer", () => {
     );
     // The poll, the topic and the message banner go on stream with their live controls.
     const live: boolean = layer === "poll" || layer === "topic" || layer === "message";
-    expect(html.includes("Show on stream")).toBe(!live);
+    // Each other layer has its state on air and one button that changes it.
+    expect(html.includes("data-props-air")).toBe(!live);
     expect(html.includes("data-props-show")).toBe(!live);
+    expect(html).not.toContain("Show on stream");
     // Only the chat and the content layers have a background. Only the content layers but the message banner and
     // the poll have a QR code switch here.
     const plain: boolean = layer !== "chat" && !isContentLayer(layer);
@@ -811,8 +815,15 @@ describe("settings of the selected layer", () => {
     );
   });
 
-  it("reads Show on stream from the layer", () => {
-    const shown = (html: string): boolean => html.includes('data-props-show="true" checked=""');
+  it("reads the state on air from the layer, and offers the other state", () => {
+    const shown = (html: string): boolean => {
+      const on: boolean = html.includes('data-props-air="on"><span class="tl-state" data-on-air="true">On air</span>');
+      expect(html.includes('data-props-air="off"><span class="tl-state">Off air</span>')).toBe(!on);
+      expect(/data-props-show="true">(?:<svg.*?<\/svg>)?([^<]+)<\/button>/.exec(html)?.[1]).toBe(
+        on ? "Take off air" : "Put on air",
+      );
+      return on;
+    };
     expect(shown(settings("chat"))).toBe(false);
     expect(shown(settings("chat", { layers: { ...placed, chat: { ...placed.chat, enabled: true } } }))).toBe(true);
     expect(shown(settings("characters"))).toBe(false);
@@ -888,8 +899,9 @@ describe("settings of the selected layer", () => {
     for (const layer of ["next", "support"] as const) {
       const html: string = settings(layer);
       expect(html).not.toContain('role="combobox"');
-      // "Show on stream", the QR code switch and the background.
-      expect(html.match(/<input/g)).toHaveLength(3);
+      // The QR code switch and the background. The state on air is a button.
+      expect(html.match(/<input/g)).toHaveLength(2);
+      expect(html).toContain("data-props-show");
     }
   });
 
@@ -949,7 +961,7 @@ describe("settings of the selected layer", () => {
       /<button type="button" aria-disabled="true" aria-describedby="[^"]+" data-characters-pause="true">Pause</,
     );
     expect(off).toContain("data-characters-needs-layer");
-    expect(off).toContain("Turn on “Show on stream” to see the characters here.");
+    expect(off).toContain("Select “Put on air” to see the characters here.");
     expect(off).not.toContain("data-characters-test-toggle");
     expect(off).not.toMatch(/Start (characters )?test/);
     const on: string = settings("characters", { characters: playground({ enabled: true, paused: true }) });
@@ -1454,7 +1466,20 @@ describe("overlay source fallbacks", () => {
     expect(stage({ type: "support", ref: null }, { data: { ...data, support: link } })).toContain(
       "<span>ko-fi.com/host</span>",
     );
-    expect(stage({ type: "message", ref: null }, { overlay: { ...state, message: "" } })).toContain("Your message");
+    // A banner without a text, or after its time, shows nothing on stream. Only the studio marks its place.
+    const empty: Partial<OverlayScene> = { overlay: { ...state, message: "" } };
+    const ended: Partial<OverlayScene> = { overlay: { ...state, message: "Back soon", messageUntil: scene.now } };
+    for (const override of [empty, ended]) {
+      expect(stage({ type: "message", ref: null }, override)).toBe('<div class="ov-stage" data-overlay-type="message"></div>');
+      const studio: string = renderToStaticMarkup(
+        createElement(OverlayStage, { scene: { ...scene, ...override }, source: { type: "message", ref: null }, qr: false, hints: true }),
+      );
+      expect(studio).toContain("Message banner: nothing on stream</p>");
+      expect(studio).toContain('class="ov-message-off" data-message-off="true"');
+      expect(studio).not.toContain("ov-card");
+    }
+    const running: Partial<OverlayScene> = { overlay: { ...state, message: "Back soon", messageUntil: scene.now + 1 } };
+    expect(stage({ type: "message", ref: null }, running)).toContain("Back soon");
     expect(
       stage({ type: "message", ref: null }, { overlay: { ...state, message: "Back soon", messageStyle: "hype" } }),
     ).toContain("style-hype");
@@ -1612,6 +1637,23 @@ describe("layers in the composition", () => {
     expect(composition({ ...layers, chat: { ...layers.chat, enabled: false } })).not.toContain('data-layer="chat"');
   });
 
+  it("gives a message banner that shows nothing no box on stream, and its place in the studio", () => {
+    const empty: OverlayScene = { ...shown, overlay: { ...shown.overlay, message: "" } };
+    const ended: OverlayScene = { ...shown, overlay: { ...shown.overlay, messageUntil: shown.now } };
+    for (const scene of [empty, ended]) {
+      const stream: string = renderToStaticMarkup(
+        createElement(OverlayComposition, { scene, layers, only: null, feed: null }),
+      );
+      expect(boxes(stream).map((box: string): string => box.split(" ")[0])).not.toContain("message");
+      expect(boxes(stream).length).toBe(boxes(composition(layers)).length - 1);
+      const studio: string = renderToStaticMarkup(
+        createElement(OverlayComposition, { scene, layers, only: null, feed: null, hints: true }),
+      );
+      expect(boxes(studio).map((box: string): string => box.split(" ")[0])).toContain("message");
+      expect(studio).toContain("data-message-off");
+    }
+  });
+
   it("shows one part alone for a per-layer source", () => {
     // The content layers stay at their cells in the frame.
     const content: string = composition(layers, "content");
@@ -1639,7 +1681,7 @@ describe("layers in the composition", () => {
     expect(html).toContain('<div class="ov-camera" data-overlay-camera="true"></div>');
     expect(html).not.toContain("Your OBS camera shows here");
     const preview: string = renderToStaticMarkup(
-      createElement(OverlayComposition, { scene: shown, layers: framed, only: null, feed: null, cameraHint: true }),
+      createElement(OverlayComposition, { scene: shown, layers: framed, only: null, feed: null, hints: true }),
     );
     expect(preview).toContain('<p class="ov-camera-hint" data-camera-hint="true">Your OBS camera shows here</p>');
     // The frame goes with the content layers of a per-layer source, and not with the chat.

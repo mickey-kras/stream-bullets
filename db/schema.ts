@@ -760,6 +760,11 @@ export const overlayState = sqliteTable(
     layers: text("layers", { mode: "json" }).$type<StoredLayers>().notNull().default({}),
     // Server time when the chat test ends; a past time means no test.
     chatTestUntil: integer("chat_test_until").notNull().default(0),
+    // The seconds that the message banner stays on stream: 0, or 5 to 86400. 0: until the owner hides it. The API
+    // validates the value (app/server/overlay.server.ts).
+    messageHideS: integer("message_hide_s").notNull().default(0),
+    // Server time when the message banner hides; 0 means no end.
+    messageUntil: integer("message_until").notNull().default(0),
     // The last applied layer write of up to 8 editors: [random editor id, write number] pairs, the most recent
     // editor first (app/server/overlay.server.ts).
     layersWrites: text("layers_writes", { mode: "json" }).$type<[string, number][]>().notNull().default([]),

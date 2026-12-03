@@ -603,7 +603,7 @@ export function LayoutGrid({
             feed={feed}
             testUntil={testUntil}
             serverOffset={serverOffset}
-            cameraHint
+            hints
           />
           {!locked && <div className="ov-grid-lines" aria-hidden="true" />}
           {GRID_LAYERS.map((layer: GridLayer) => {

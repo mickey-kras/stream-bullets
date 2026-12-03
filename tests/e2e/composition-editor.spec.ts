@@ -128,7 +128,7 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   await expect(chip(editor, "chat")).toHaveAttribute("aria-pressed", "true");
   await expect(grid).toBeFocused();
   await expect(panel).toHaveAttribute("data-comp-props", "chat");
-  await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
+  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
   expect(await storedLayers(page)).toMatchObject({
     chat: { enabled: true },
     cells: { horizontal: { chat: { c: 0, r: 0, w: 6, h: 4 } } },
@@ -282,7 +282,7 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   await page.reload();
   await expect(frame).toHaveAttribute("data-orientation", "vertical");
   await chip(editor, "chat").click();
-  await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
+  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
   await expect(panel.getByRole("checkbox", { name: "Hide chat commands (!jump)" })).not.toBeChecked();
   save = saved(page);
   await editor.getByRole("button", { name: "Horizontal", exact: true }).click();
@@ -502,7 +502,7 @@ test("one test button starts and stops the test from the toolbar and shows the t
   await save;
   await expect(toggle).toHaveAccessibleName("Stop test");
   save = saved(page);
-  await settings(editor).getByRole("checkbox", { name: "Show on stream" }).uncheck();
+  await settings(editor).locator("[data-props-show]").click();
   await save;
   await expect(toggle).toHaveAccessibleName("Start test");
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
@@ -552,9 +552,9 @@ test("a save sends only the changed fields, and a failure rolls back only its ow
   await expect(editor.locator('[data-grid-box="chat"]')).toHaveAttribute("data-off", "true");
   await chip(editor, "chat").click();
   const panel = settings(editor);
-  const show = panel.getByRole("checkbox", { name: "Show on stream" });
+  const show = panel.locator("[data-props-show]");
   const hide = panel.getByRole("checkbox", { name: "Hide chat commands (!jump)" });
-  await expect(show).not.toBeChecked();
+  await expect(show).toHaveText("Put on air");
   await expect(hide).toBeChecked();
   // The chat source note links to the channel cards in the Channels section.
   const connect = panel.getByRole("link", { name: "Connect channels" });
@@ -584,7 +584,7 @@ test("a save sends only the changed fields, and a failure rolls back only its ow
   await show.click();
   await expect.poll(() => bodies.length).toBe(1);
   await hide.click();
-  await expect(show).toBeChecked();
+  await expect(show).toHaveText("Take off air");
   await expect(hide).not.toBeChecked();
   expect(gate.release).toBeDefined();
   gate.release?.();
@@ -600,7 +600,7 @@ test("a save sends only the changed fields, and a failure rolls back only its ow
   const [first, second] = writes(bodies);
   expect(second.writer).toBe(first.writer);
   expect(second.seq).toBeGreaterThan(first.seq);
-  await expect(show).not.toBeChecked();
+  await expect(show).toHaveText("Put on air");
   await expect(hide).not.toBeChecked();
   await expect(editor.getByRole("status")).toHaveText("Layout saved.");
   await close(owner);

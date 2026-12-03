@@ -160,7 +160,7 @@ See [Tip services](tip-services.md#owner-setup).
 | `GET /api/overlay` | - | `{overlay, data, handle}`. The `OverlayState` of the page of the signed-in owner, and the polls, topics, and cards for the pickers. `data` also has the comments of the topic card. See [Replies on stream](#replies-on-stream). |
 | `POST /api/overlay` | `{action: "layers", write?, orientation?, chat?: {enabled?, hideCommands?, backgroundOpacity?}, characters?: {enabled?, timeout?, max?}, items?: {poll?, topic?, next?, message?, card?, support?}, camera?: {enabled?}, alerts?: {enabled?, rules?}, goal?: {enabled?, title?, counts?, target?}, cells?: {horizontal?, vertical?}, twitchOnly?: {horizontal?, vertical?}}` | `{overlay}`. The whole new `OverlayState`, with `layers` |
 | `POST /api/overlay` | `{action: "showResults", on: boolean}` | `{overlay}`. The whole new `OverlayState`, with `showResults` |
-| `POST /api/overlay` | `{action: "message", text, style: "info" \| "hype"}` | `{overlay}`. The whole new `OverlayState`, with `message` and `messageStyle` |
+| `POST /api/overlay` | `{action: "message", text, style: "info" \| "hype", hideAfter?}` | `{overlay}`. The whole new `OverlayState`, with `message`, `messageStyle`, `messageHideAfter`, and `messageUntil` |
 | `POST /api/overlay` | `{action: "chatTest", on: boolean}` | `{overlay}`. The whole new `OverlayState`, with `chatTestUntil` |
 | `POST /api/overlay/key` | `{output?: "horizontal" \| "vertical"}` | `{url}`. A new private link for one output of the page of the signed-in owner. The old link of that output stops immediately. The link of the other output stays. Without `output`, the output is `horizontal`. |
 | `POST /api/overlay/key/show` | `{output?: "horizontal" \| "vertical"}` | `{url}`. The current private link of one output, or `null` when the server kept no key for it. Only the owner can read it. |
@@ -229,6 +229,13 @@ See [Tip services](tip-services.md#owner-setup).
 - `showResults` shows (`on: true`) or hides the results of the poll in the poll layer.
 - `message` saves the text and the style of the message banner. The text has at most 120 characters on one line.
   The public overlay state has the text only while the `message` layer is on stream.
+- `hideAfter` is the time of the banner on stream: `0`, or an integer from `5` to `86400` seconds (24 hours).
+  `0` lets the banner stay. Each other value returns `400`: the API does not change a value to a valid one.
+  Without `hideAfter`, the saved time stays.
+- The server sets `messageUntil` to the server time plus `messageHideAfter` when the banner comes on stream.
+  The banner is on stream while it has a text and the `message` layer is on stream.
+  Each `message` action starts the time again. Each other action keeps `messageUntil`.
+  `messageUntil` is `0` while the banner is off stream, has no text, or has no time.
 - `chatTest` with `on: true` sets `chatTestUntil` to the server time plus 60 seconds. With `on: false` it sets 0.
   `on: true` returns `400` when the chat layer is off stream. `on: false` always applies.
   A `layers` action that takes the chat layer off stream also sets `chatTestUntil` to 0.
@@ -254,8 +261,9 @@ See [Tip services](tip-services.md#owner-setup).
 - The action changes the streamer page of the signed-in user. A user who does not own a page gets `404`.
 - Errors: `400` for an invalid body, a cell outside the grid, or overlapping layers, `401` without sign-in, and `403` for another origin.
   Also `404` without a streamer page, `409` when concurrent saves conflict, `423` for a frozen or suspended page, and `429` above the quota.
-- `OverlayState` and `OverlayPublic` are `{showResults, message, messageStyle, layers, chatTestUntil, revision}`.
+- `OverlayState` and `OverlayPublic` are `{showResults, message, messageStyle, messageHideAfter, messageUntil, layers, chatTestUntil, revision}`.
   `OverlayPublic` is what the overlay page and the live room get. Its `message` is empty unless the `message` layer is on stream.
+  Its `message` is also empty after `messageUntil`, so a page that opens late gets no text.
 - `layers` is `{orientation, chat: {enabled, hideCommands, backgroundOpacity}, characters: {enabled, timeout, max}, camera: {enabled}, alerts: {enabled, rules}, goal: {enabled, title, counts, target}, items, cells: {horizontal, vertical}, twitchOnly: {horizontal, vertical}}`.
   Each orientation in `cells` is `{chat, characters, poll, topic, next, message, card, support, camera, alerts, goal}`. Each value is a cell or `null`.
   `items` holds `{enabled, ref, backgroundOpacity, qr}` for each content layer.

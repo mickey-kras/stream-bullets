@@ -17,6 +17,7 @@ import {
   type OverlayLayers,
   type TopicItem,
 } from "../lib/overlay-layers";
+import { MESSAGE_HIDE, validHideAfter } from "../lib/overlay-message";
 import { featuredTopic } from "../lib/topic-credit";
 import type { AnswerRange, CardIcon, OverlayComment, OverlayData, OverlayState, SupportLinkKind } from "../types";
 import { assertStreamerWritable } from "./access.server";
@@ -29,6 +30,7 @@ import { attachTranslations } from "./translation.server";
 import {
   OVERLAY_COLUMNS,
   OVERLAY_MESSAGE_LENGTH,
+  messageEnd,
   overlayValue,
   placedLayerSql,
   type OverlayRow,
@@ -58,6 +60,11 @@ export const overlayActionSchema = z.discriminatedUnion("action", [
         .max(OVERLAY_MESSAGE_LENGTH)
         .regex(/^[^\p{Cc}]*$/u, "Use a single line."),
       style: z.enum(OVERLAY_MESSAGE_STYLES),
+      // The seconds that the banner stays on stream. 0: until the owner hides it. Absent: the stored time.
+      hideAfter: z
+        .number()
+        .refine(validHideAfter, `Use 0, or whole seconds from ${MESSAGE_HIDE.min} to ${MESSAGE_HIDE.max}.`)
+        .optional(),
     })
     .strict(),
   // Layer edits go live at once. `write` orders the writes of one editor (see updateOverlay).
@@ -161,8 +168,10 @@ export async function nextOverlayState(
   if (action.action === "message") {
     next.message = action.text;
     next.messageStyle = action.style;
+    next.messageHideAfter = action.hideAfter ?? current.messageHideAfter;
   }
   if (action.action === "layers") next.layers = await mergedLayers(env, streamerId, current.layers, action);
+  next.messageUntil = messageEnd(current, next, now, action.action === "message");
   // The test plays in the chat layer, so taking the layer off stream also ends a running test.
   if (!onAnyOutput(next.layers, "chat")) next.chatTestUntil = 0;
   if (action.action === "chatTest") {
@@ -328,16 +337,19 @@ export async function updateOverlay(
     const now: number = Date.now();
     // The columns from before the overlay studio keep their values: `air`, `preview`, `position`, `size`, `instant`.
     const upsert: D1PreparedStatement = env.DB.prepare(`INSERT INTO overlay_state (streamer_id,show_results,message,
-        message_style,layers,chat_test_until,layers_writes,revision,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?)
+        message_style,message_hide_s,message_until,layers,chat_test_until,layers_writes,revision,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(streamer_id) DO UPDATE SET show_results=excluded.show_results,message=excluded.message,
-        message_style=excluded.message_style,layers=excluded.layers,chat_test_until=excluded.chat_test_until,
+        message_style=excluded.message_style,message_hide_s=excluded.message_hide_s,
+        message_until=excluded.message_until,layers=excluded.layers,chat_test_until=excluded.chat_test_until,
         layers_writes=excluded.layers_writes,revision=excluded.revision,updated_at=excluded.updated_at
       WHERE overlay_state.revision=?`).bind(
       streamerId,
       next.showResults ? 1 : 0,
       next.message,
       next.messageStyle,
+      next.messageHideAfter,
+      next.messageUntil,
       layersText,
       next.chatTestUntil,
       JSON.stringify(applied),
@@ -386,6 +398,7 @@ interface CardRow {
 
 interface CommentRow {
   id: string;
+  created_at: number;
   text: string;
   author_id: string;
   author: string;
@@ -400,7 +413,7 @@ const mentionRanges = z.array(z.object({ userId: z.string(), start: z.number(), 
 /** The top-level comments of the topic `?1` of the page `?2` that are not removed: what the topic card can show. */
 const CARD_COMMENTS = `FROM entry_comments c JOIN user u ON u.id=c.author_id JOIN entries e ON e.id=c.entry_id
   WHERE c.entry_id=?1 AND e.streamer_id=?2 AND e.kind='topic' AND c.parent_id IS NULL AND c.removed_at IS NULL`;
-const CARD_COMMENT_COLUMNS = `SELECT c.id,c.text,c.author_id,u.name AS author,u.image,u.avatar_preset,
+const CARD_COMMENT_COLUMNS = `SELECT c.id,c.created_at,c.text,c.author_id,u.name AS author,u.image,u.avatar_preset,
   (SELECT count(*) FROM comment_likes l WHERE l.comment_id=c.id) AS likes,
   coalesce((SELECT json_group_array(json_object('userId',m.user_id,'start',m.start,'end',m.end))
     FROM comment_mentions m WHERE m.comment_id=c.id),'[]') AS mentions ${CARD_COMMENTS}`;
@@ -408,6 +421,7 @@ const CARD_COMMENT_COLUMNS = `SELECT c.id,c.text,c.author_id,u.name AS author,u.
 function cardComment(row: CommentRow): OverlayComment {
   return {
     id: row.id,
+    createdAt: row.created_at,
     text: row.text,
     mentions: mentionRanges.parse(JSON.parse(row.mentions)),
     author: row.author,

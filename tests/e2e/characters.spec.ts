@@ -421,10 +421,10 @@ test("the studio reads the playground through its one activity socket only while
   const layer = settings(editor);
   await expect(layer).toHaveAttribute("data-comp-props", "characters");
   await expect(layer.locator("[data-characters-empty]")).toHaveText(
-    "Turn on “Show on stream” to see the characters here.",
+    "Select “Put on air” to see the characters here.",
   );
   expect(sockets).toHaveLength(1);
-  await layer.getByRole("checkbox", { name: "Show on stream" }).check();
+  await layer.locator("[data-props-show]").click();
   // The socket opens again with the playground. It is still the one socket of the page.
   await expect.poll(() => sockets.length).toBe(2);
   const url = new URL(sockets[1].url());
@@ -451,7 +451,7 @@ test("the studio reads the playground through its one activity socket only while
     await page.setViewportSize({ width: 1440, height: 900 });
   }
   // Off again: the socket of the page opens without the playground, and no other socket opens.
-  await layer.getByRole("checkbox", { name: "Show on stream" }).uncheck();
+  await layer.locator("[data-props-show]").click();
   await expect(layer.locator("[data-characters-empty]")).toBeVisible();
   await expect.poll(() => sockets.length).toBe(3);
   expect(new URL(sockets[2].url()).searchParams.get("characters")).toBeNull();
@@ -754,7 +754,7 @@ test("the test, pause and reset are unavailable while the saved characters layer
   const toggle = editor.locator("[data-test-toggle]");
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
   await expect(toggle).toHaveAccessibleDescription("Put Chat, Characters, or Alerts on stream to start the test.");
-  const hint = "Turn on “Show on stream” to pause, reset, or test the characters.";
+  const hint = "Select “Put on air” to pause, reset, or test the characters.";
   // A press starts nothing and tells the reason; force skips Playwright's own check of aria-disabled.
   await toggle.click({ force: true });
   await expect(toggle).toBeFocused();

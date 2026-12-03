@@ -77,6 +77,10 @@ function layerNames(page: Page | Locator): Promise<(string | null)[]> {
 test("each content layer goes on the grid one time with its real content, and OBS shows the same layers", async ({
   browser,
 }) => {
+  // The message banner has a text: without one it shows nothing, and OBS gets no box for it.
+  await runSql("overlay-studio-message", [
+    `UPDATE overlay_state SET message='Back soon', revision=revision+1 WHERE streamer_id=${FEATURE_HOST};`,
+  ]);
   const owner = await signedIn(browser, "featureowner", PLACE_IP);
   const page = await newPage(owner);
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -121,13 +125,13 @@ test("each content layer goes on the grid one time with its real content, and OB
     const panel = settings(editor);
     await expect(panel).toHaveAttribute("data-comp-props", layer);
     const part: string | undefined = liveParts[layer];
-    const show = panel.getByRole("checkbox", { name: "Show on stream" });
+    const show = panel.locator("[data-props-show]");
     if (part) {
       await expect(panel.locator(`[data-live-part="${part}"]`)).toBeVisible();
       await expect(show).toHaveCount(0);
     } else {
       await expect(panel.locator("[data-live-part]")).toHaveCount(0);
-      await expect(show).toBeChecked();
+      await expect(show).toHaveText("Take off air");
     }
     // The topic, the next item, the card and the support banner have the QR code switch in their settings. The
     // poll has a button for it in its live controls. The message banner has none: it has no page to open.
@@ -142,7 +146,9 @@ test("each content layer goes on the grid one time with its real content, and OB
   // The topic layer took the newest topic of the page when it came on the grid.
   await expect(frame.locator('.ov-layer[data-layer="topic"] [data-overlay-source="topic"] h1')).toHaveText(/\S/);
   await expect(frame.locator('.ov-layer[data-layer="next"] [data-overlay-source="next"]')).toBeVisible();
-  await expect(frame.locator('.ov-layer[data-layer="message"] [data-overlay-source="message"]')).toBeVisible();
+  await expect(frame.locator('.ov-layer[data-layer="message"] [data-overlay-source="message"]')).toContainText(
+    "Back soon",
+  );
   await expect(frame.locator('.ov-layer[data-layer="card"] [data-overlay-source="card"]')).toBeVisible();
   await expect(frame.locator('.ov-layer[data-layer="support"] [data-overlay-source="support"]')).toContainText(
     "ko-fi.com/feature_host",
@@ -206,7 +212,7 @@ test("each content layer goes on the grid one time with its real content, and OB
   await close(owner);
 });
 
-test("Show on stream and the background of a layer reach the OBS page at once", async ({ browser }) => {
+test("The state on air and the background of a layer reach the OBS page at once", async ({ browser }) => {
   await runSql("overlay-studio-stream", [
     layersSql({ chat: { enabled: true }, cells: { horizontal: { chat: CHAT_CELL, poll: POLL_CELL } } }),
   ]);
@@ -249,8 +255,8 @@ test("Show on stream and the background of a layer reach the OBS page at once", 
   expect((await storedLayers(page)).items.poll.backgroundOpacity).toBe(60);
 
   // "Take off air" in the live controls of the poll: the layer leaves OBS and stays on the grid, dimmed. "Put on
-  // air": it is back. The poll has no "Show on stream" switch.
-  const show = panel.getByRole("checkbox", { name: "Show on stream" });
+  // air": it is back. The poll has no on-air button of the panel.
+  const show = panel.locator("[data-props-show]");
   await expect(show).toHaveCount(0);
   const air = panel.locator("[data-live-poll-air]");
   await expect(air).toHaveText("Take off air");
@@ -268,16 +274,16 @@ test("Show on stream and the background of a layer reach the OBS page at once", 
   await expect(obsPoll.locator("[data-overlay-mash]")).toBeVisible();
   expect(await background(obsPoll)).toBe("0.6");
 
-  // The chat has the "Show on stream" switch in its settings.
+  // The chat has the on-air button in its settings.
   await chip(editor, "chat").click();
   await expect(panel).toHaveAttribute("data-comp-props", "chat");
   save = saved(page);
-  await show.uncheck();
+  await show.click();
   await save;
   await expect(obs.locator('.ov-layer[data-layer="chat"]')).toHaveCount(0);
   await expect(obsPoll).toHaveCount(1);
   save = saved(page);
-  await show.check();
+  await show.click();
   await save;
   await expect(obs.locator('.ov-layer[data-layer="chat"]')).toHaveCount(1);
   // "Remove from grid" also takes a layer off the stream.
@@ -417,7 +423,7 @@ test("one Start test starts and stops the chat test and the characters test toge
   // With the chat off stream the button starts the characters test alone.
   await chip(editor, "chat").click();
   const save = saved(page);
-  await settings(editor).getByRole("checkbox", { name: "Show on stream" }).uncheck();
+  await settings(editor).locator("[data-props-show]").click();
   await save;
   await toggle.click();
   await expect(stop).toBeVisible();
@@ -761,17 +767,17 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   await page.keyboard.press("Tab");
   await expect(panel.getByRole("button", { name: "Remove from grid" })).toBeFocused();
   await page.keyboard.press("Tab");
-  const show = panel.getByRole("checkbox", { name: "Show on stream" });
+  const show = panel.locator("[data-props-show]");
   await expect(show).toBeFocused();
   save = saved(page);
   await page.keyboard.press("Space");
   await save;
-  await expect(show).not.toBeChecked();
+  await expect(show).toHaveText("Put on air");
   expect((await storedLayers(page)).items.card.enabled).toBe(false);
   save = saved(page);
   await page.keyboard.press("Space");
   await save;
-  await expect(show).toBeChecked();
+  await expect(show).toHaveText("Take off air");
 
   // The picker opens and takes a choice with the keyboard.
   await page.keyboard.press("Tab");
@@ -905,7 +911,7 @@ test("the camera frame has a clear window on stream at each size, and the editor
   await expect(frame.locator('[data-grid-box="camera"]')).toContainText("Camera frame · 360 × 240");
   const panel = settings(editor);
   await expect(panel).toHaveAttribute("data-comp-props", "camera");
-  await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
+  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
   await expect(panel).toContainText(
     "In OBS, put your camera under the overlay source and make it as large as the window.",
   );
@@ -954,9 +960,9 @@ test("the camera frame has a clear window on stream at each size, and the editor
   expect(await layer.boundingBox()).toEqual({ x: 1020, y: 300, width: 900, height: 540 });
   expect(await clear()).toEqual({ window: [0, 0, 0, 0, 0], band: 255 });
 
-  // "Show on stream" off takes the frame off the stream and keeps its place on the grid.
+  // "Take off air" takes the frame off the stream and keeps its place on the grid.
   const done = saved(page);
-  await panel.getByRole("checkbox", { name: "Show on stream" }).uncheck();
+  await panel.locator("[data-props-show]").click();
   await done;
   await expect(layer).toHaveCount(0);
   await expect(frame.locator('[data-grid-box="camera"]')).toHaveAttribute("data-off", "true");

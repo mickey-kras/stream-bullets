@@ -6,7 +6,7 @@ import type { OverlayPoll, OverlayScene } from "../app/components/overlay/overla
 import type { ControlAction } from "../app/components/overlay/use-overlay-state";
 import { FullChatView, LiveChat, type ChatModel } from "../app/components/tools/live-chat";
 import { ModerationBar } from "../app/components/tools/live-moderation";
-import { LiveMessage } from "../app/components/tools/live-message";
+import { LiveMessage, typedSeconds } from "../app/components/tools/live-message";
 import { NotOnGrid, placed } from "../app/components/tools/live-part";
 import { LivePoll } from "../app/components/tools/live-poll";
 import { LiveSection, onAirTitle } from "../app/components/tools/live-section";
@@ -40,7 +40,17 @@ function layersWith(items: Partial<OverlayLayers["items"]>, layers: OverlayLayer
 }
 
 function stateOf(layers: OverlayLayers, more: Partial<OverlayState> = {}): OverlayState {
-  return { showResults: false, message: "", messageStyle: "info", layers, chatTestUntil: 0, revision: 1, ...more };
+  return {
+    showResults: false,
+    message: "",
+    messageStyle: "info",
+    messageHideAfter: 0,
+    messageUntil: 0,
+    layers,
+    chatTestUntil: 0,
+    revision: 1,
+    ...more,
+  };
 }
 
 function poll(id: string, more: Partial<OverlayPoll> = {}): OverlayPoll {
@@ -297,8 +307,9 @@ describe("viewer topics", (): void => {
 });
 
 describe("message banner", (): void => {
+  const NOW = 1_800_000_000_000;
   function part(state: OverlayState): string {
-    return renderToStaticMarkup(createElement(LiveMessage, { state, busy: false, send }));
+    return renderToStaticMarkup(createElement(LiveMessage, { state, now: NOW, busy: false, send }));
   }
 
   it("offers to put a draft on stream, and not an empty text", (): void => {
@@ -316,7 +327,7 @@ describe("message banner", (): void => {
 
   it("takes no edit while a save runs, so the form that the save puts here drops none", (): void => {
     const state: OverlayState = stateOf(onGrid, { message: "BRB" });
-    const saving: string = renderToStaticMarkup(createElement(LiveMessage, { state, busy: true, send }));
+    const saving: string = renderToStaticMarkup(createElement(LiveMessage, { state, now: NOW, busy: true, send }));
     expect(saving).toMatch(/<input[^>]*readOnly=""[^>]*data-live-message="true"/);
     expect(saving.match(/<button type="button" aria-pressed="(?:true|false)" disabled=""/g)).toHaveLength(2);
     expect(part(state)).not.toContain("readOnly");
@@ -332,13 +343,80 @@ describe("message banner", (): void => {
     expect(html).toMatch(/aria-pressed="true"[^>]*>Hype/);
   });
 
+  it("shows the time that a banner on stream has left, from the end that the server keeps", (): void => {
+    const html: string = part(
+      stateOf(onGrid, { message: "BRB", messageHideAfter: 30, messageUntil: NOW + 30_000 }),
+    );
+    expect(html).toContain('data-live-message-state="on"');
+    expect(html).toMatch(/data-live-message-left="true">Hides in 0:30</);
+    expect(html).toContain('data-live-message-hide="30"');
+    expect(html).not.toContain("data-live-message-custom");
+    // A banner that stays has no time.
+    expect(part(stateOf(onGrid, { message: "BRB" }))).not.toContain("data-live-message-left");
+  });
+
+  it("shows a banner as off air after its time, and offers to put it on stream again", (): void => {
+    const html: string = part(stateOf(onGrid, { message: "BRB", messageHideAfter: 30, messageUntil: NOW - 1 }));
+    expect(html).toContain('data-live-message-state="off"');
+    expect(html).toContain("The time ended: the banner is off stream");
+    expect(html).toContain("Put on stream");
+    expect(html).not.toContain("Take off air");
+    expect(html).toMatch(/<button type="submit" class="tl-action" data-live-message-show="true">/);
+  });
+
+  it("shows a time that is not in the list in the field of the custom time, in its largest whole unit", (): void => {
+    const seconds: string = part(stateOf(onGrid, { message: "BRB", messageHideAfter: 90 }));
+    expect(seconds).toMatch(/<input[^>]*data-live-message-amount="true" value="90"/);
+    expect(seconds).toContain('data-live-message-hide="90"');
+    expect(seconds).toContain('data-live-message-range="hint"');
+    expect(seconds).toContain("From 5 seconds to 24 hours.");
+    const hours: string = part(stateOf(onGrid, { message: "BRB", messageHideAfter: 7200 }));
+    expect(hours).toMatch(/<input[^>]*data-live-message-amount="true" value="2"/);
+    expect(hours).toContain('data-live-message-hide="7200"');
+  });
+
+  it("names the limits as an error for a custom time outside them, and does not send it", (): void => {
+    const html: string = part(
+      stateOf(layersWith({ message: { ...onGrid.items.message, enabled: false } }), {
+        message: "BRB",
+        messageHideAfter: 3,
+      }),
+    );
+    expect(html).toContain('data-live-message-hide="invalid"');
+    expect(html).toMatch(/role="alert" data-live-message-range="invalid">Enter a whole number from 5 seconds to 24 hours\.</);
+    expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*data-live-message-amount="true"/);
+    expect(html).toMatch(/<button type="submit"[^>]*disabled=""/);
+  });
+
+  it("takes a typed time only as a whole number from 5 seconds to 24 hours, and changes no value", (): void => {
+    expect(typedSeconds("5", 1)).toBe(5);
+    expect(typedSeconds(" 45 ", 1)).toBe(45);
+    expect(typedSeconds("86400", 1)).toBe(86_400);
+    expect(typedSeconds("1440", 60)).toBe(86_400);
+    expect(typedSeconds("24", 3600)).toBe(86_400);
+    for (const [amount, unit] of [
+      ["4", 1],
+      ["0", 1],
+      ["0", 60],
+      ["86401", 1],
+      ["1441", 60],
+      ["25", 3600],
+      ["1.5", 60],
+      ["-5", 1],
+      ["5s", 1],
+      ["1e2", 1],
+      ["", 1],
+    ] as const)
+      expect(typedSeconds(amount, unit), `${amount} x ${unit}`).toBeNull();
+  });
+
   it("gives its buttons the class of the buttons that feature a topic, after the state", (): void => {
     const draft: string = part(
       stateOf(layersWith({ message: { ...onGrid.items.message, enabled: false } }), { message: "BRB" }),
     );
     // The state is first in the row, and the styles put the buttons at the end of the row.
     expect(draft).toMatch(
-      /<div class="tl-actions tl-air-row"><span class="tl-state">Off air<\/span><button type="submit" class="tl-action"/,
+      /<div class="tl-actions tl-air-row" data-live-message-state="off"><span class="tl-state">Off air<\/span><button type="submit" class="tl-action"/,
     );
     expect(draft.match(/class="tl-action"/g)).toHaveLength(1);
     const onAir: string = part(stateOf(onGrid, { message: "BRB" }));

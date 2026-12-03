@@ -745,6 +745,7 @@ describe("the data of the topic card", (): void => {
     const loaded = await data();
     expect(loaded.topicComment).toEqual({
       id: first,
+      createdAt: 1000,
       text: "Привет, когда следующий стрим?",
       mentions: [],
       author: "author",

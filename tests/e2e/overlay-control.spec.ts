@@ -69,9 +69,12 @@ test("the owner builds the overlay from layers and the one OBS URL follows at on
   const message = panel.locator("[data-live-message]");
   const update = panel.locator("[data-live-message-show]");
   await expect(message).toHaveAttribute("maxlength", "120");
-  await expect(obs.locator('[data-overlay-source="message"]')).toContainText("Your message");
+  // Without a text the banner shows nothing on OBS. The picture of the studio marks its place.
+  await expect(obs.locator('.ov-layer[data-layer="topic"]')).toBeVisible();
+  await expect(obs.locator('.ov-layer[data-layer="message"]')).toHaveCount(0);
+  await expect(editor.locator("[data-message-off]")).toHaveText("Message banner: nothing on stream");
   await message.fill("Back in 5 minutes 4");
-  await expect(update).toHaveText("Update on stream");
+  await expect(update).toHaveText("Put on stream");
   await update.click();
   await expect(update).toBeDisabled();
   await expect(obs.locator('[data-overlay-source="message"]')).toContainText("Back in 5 minutes 4");
@@ -85,8 +88,8 @@ test("the owner builds the overlay from layers and the one OBS URL follows at on
   await expect(obs.locator('[data-overlay-source="message"]')).toBeVisible();
 
   // "Take off air" hides the layer on OBS and keeps it on the grid. The message is then private again. The banner
-  // has no "Show on stream" switch: its live controls do that.
-  await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toHaveCount(0);
+  // has no on-air button of the panel: its live controls do that.
+  await expect(panel.locator("[data-props-show]")).toHaveCount(0);
   let done = saved(control);
   await panel.locator("[data-live-message-off]").click();
   await done;
@@ -510,9 +513,9 @@ test("the pickers of a layer change what it shows, hide poll results and recover
     // the setting can go back before `uncheck` reads it, and `uncheck` then reports that the click changed nothing.
     await chip(editor, "card").click();
     await expect(panel).toHaveAttribute("data-comp-props", "card");
-    await panel.getByRole("checkbox", { name: "Show on stream" }).click();
+    await panel.locator("[data-props-show]").click();
     await expect(editor.locator("[data-comp-error]")).toContainText("Layout not saved");
-    await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
+    await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
     await control.unroute("**/api/overlay");
     await chip(editor, "poll").click();
     await results.click();
