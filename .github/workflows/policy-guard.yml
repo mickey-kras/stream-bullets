@@ -56,13 +56,21 @@ jobs:
   guard:
     name: guard
     needs: trust
+    # Only a comment that the policy reads as a decision starts a validation: its text now, or its text before an edit.
     if: >-
       github.event_name == 'pull_request_target' ||
       (github.event.issue.pull_request && github.event.issue.state == 'open' &&
-       needs.trust.outputs.trusted == 'true')
+       needs.trust.outputs.trusted == 'true' &&
+       (startsWith(github.event.comment.body, '/approve-ci') ||
+        startsWith(github.event.comment.body, 'Approve CI policy: ') ||
+        startsWith(github.event.comment.body, 'Reject CI policy: ') ||
+        startsWith(github.event.changes.body.from, '/approve-ci') ||
+        startsWith(github.event.changes.body.from, 'Approve CI policy: ') ||
+        startsWith(github.event.changes.body.from, 'Reject CI policy: ')))
+    # A comment does not cancel a validation in progress: its validation waits and runs last, so it sets the result.
     concurrency:
       group: trusted-policy-${{ github.event.pull_request.number || github.event.issue.number }}
-      cancel-in-progress: true
+      cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
