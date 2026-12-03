@@ -217,7 +217,7 @@ describe("toolbar and layout list of the studio", () => {
     );
     expect(buttons[2].more).toContain('aria-pressed="false"');
     expect(buttons[2].more).toContain('data-comp-lock="true"');
-    expect(buttons[3].content).toContain("icon-image");
+    expect(buttons[3].content).toContain("icon-picture");
     expect(buttons[3].title).toBe(
       "Sample game background\nShows a sample game behind the layers in this preview. OBS stays transparent.",
     );

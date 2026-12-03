@@ -270537,7 +270537,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon_paths",
       "source_file": "app/components/ui/icon-paths.tsx",
-      "source_location": "L208",
+      "source_location": "L216",
       "target": "app_components_ui_icon_paths_localiconname",
       "weight": 1.0
     },
@@ -343252,7 +343252,7 @@
       "label": "LocalIconName",
       "norm_label": "localiconname",
       "source_file": "app/components/ui/icon-paths.tsx",
-      "source_location": "L208"
+      "source_location": "L216"
     },
     {
       "_callable": true,

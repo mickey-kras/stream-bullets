@@ -23,6 +23,14 @@ export const localIcons = {
       <path d="M8 8h8M8 12h5" />
     </>
   ),
+  // A picture: a frame, two mountains and the sun.
+  picture: (
+    <>
+      <rect x="3" y="4.5" width="18" height="15" rx="2" />
+      <path d="m3 17 6-6.5 4 4.5 2.5-2.5L21 18" />
+      <circle cx="16.5" cy="9" r="1.5" />
+    </>
+  ),
   polls: <path d="M5 20V10h4v10M10 20V4h4v16M15 20v-7h4v7" />,
   schedule: (
     <>

@@ -647,7 +647,7 @@ The icon buttons of the toolbar show an icon and no text. The name of a button i
 | `reset` | **Reset to the preset** | Brings back the cells of the preset. The button shows only for a preset that you changed. |
 | `play` | **Start test** | Starts the test. During a test, the button shows the `stop` icon and its name is **Stop test**. The circle of the icon is the time left. See [Test](#test). |
 | `lock` | **Lock the layout** | A toggle. See [Lock the layout](streamer-tools.md#lock-the-layout). |
-| `image` | **Sample game background** | A toggle. It shows a sample game behind the layers in the picture. OBS stays transparent. |
+| `picture` | **Sample game background** | A toggle. It shows a sample game behind the layers in the picture. OBS stays transparent. |
 
 The row of layers is above the grid, across the studio.
 On a wide screen, the details panel is beside the grid and has the height of the grid. The panel scrolls inside that height.
