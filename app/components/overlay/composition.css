@@ -185,12 +185,7 @@
 }
 /* The layouts of the output (layout-picker.tsx): the label, the list, and the icon buttons. */
 .ov-layout {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  min-width: 0;
+  display: contents;
 }
 .ov-layout .field-label {
   margin: 0;
@@ -214,9 +209,11 @@
   white-space: normal;
   text-overflow: clip;
 }
-/* The icon buttons: save as a new layout, reset to the preset, and the test. */
+/* The icon buttons at the end of the toolbar: save as a new layout, reset to the preset, the test, the lock and
+   the preview background. */
 .ov-comp-tools {
   display: flex;
+  order: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
@@ -226,13 +223,8 @@
   width: 44px;
   min-width: 44px;
 }
-/* "Lock the layout": pressed while the layout takes no change. */
-.ov-comp-lock {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.ov-comp-lock[aria-pressed="true"] {
+/* The lock and the preview background: pressed while on. */
+.ov-comp-tools .icon-button[aria-pressed="true"] {
   border-color: var(--gold-lo);
   background: linear-gradient(110deg, var(--gold-hi), var(--gold-lo));
   color: var(--on-gold);
@@ -586,12 +578,34 @@
 /* The test button (studio-test.tsx) is one of the icon buttons of the toolbar: its box does not show, so the
    button is in the row of the other buttons. The time left of a test that runs shows before the buttons. */
 .ov-comp-test {
-  display: contents;
+  position: relative;
+  display: inline-grid;
 }
-.ov-comp-test [data-test-status]:not(.sr-only) {
-  order: -1;
-  flex: 0 1 auto;
-  text-align: end;
+/* The time left of a test that runs. The circle of the stop icon is the faint track, and this arc over it gets
+   shorter. One server tick is one second, so the arc moves for one second. */
+.ov-comp-test [data-running] .icon circle {
+  opacity: 0.3;
+}
+.ov-test-ring {
+  position: absolute;
+  inset: 0;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  margin: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--on-gold);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.ov-test-ring circle {
+  transition: stroke-dashoffset 1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ov-test-ring circle {
+    transition: none;
+  }
 }
 /* A test that runs: the stop button has the colors of a pressed control. */
 .ov-comp-test [data-test-toggle][data-running] {

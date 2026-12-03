@@ -846,7 +846,7 @@ describe("Live section", (): void => {
         setLocaleSource((): Locale => locale);
         const html: string = section();
         const setup: string = /data-obs-setup="true"><svg.*?<\/svg>([^<]+)</.exec(html)?.[1] ?? "";
-        const lock: string = /data-comp-lock="true"><svg.*?<\/svg>([^<]+)</.exec(html)?.[1] ?? "";
+        const lock: string = /aria-label="([^"]+)"[^>]*data-comp-lock="true"/.exec(html)?.[1] ?? "";
         for (const name of [setup, lock]) {
           expect(name, locale).not.toBe("");
           expect(name, locale).not.toContain("!");
@@ -862,7 +862,7 @@ describe("Live section", (): void => {
 
   it("starts with the layout open for changes: the lock is not pressed, and the grid lines show", (): void => {
     const html: string = section();
-    expect(html).toMatch(/<button type="button" class="ov-comp-lock" aria-pressed="false" data-comp-lock="true">/);
+    expect(html).toMatch(/<button[^>]*aria-pressed="false" data-comp-lock="true">/);
     expect(html).toContain('class="ov-grid-lines"');
     expect(html).not.toContain("data-locked");
   });

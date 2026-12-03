@@ -613,7 +613,7 @@ test("at 390 px the studio stacks the palette, the grid and the details panel, a
   expect(
     await panel.locator(".ov-props-body").evaluate((body: Element) => getComputedStyle(body).overflowY),
   ).toBe("auto");
-  // The toolbar has the tabs, the layout list with its icon buttons, then the lock, in one line.
+  // The toolbar has the tabs, the layout list, then the icon buttons with the lock at the end, in one line.
   const bar = await rect(editor.locator("[data-comp-toolbar]"));
   const tools = await rect(editor.locator("[data-comp-tools]"));
   const firstTab = await rect(editor.getByRole("button", { name: "Horizontal", exact: true }));
@@ -621,7 +621,9 @@ test("at 390 px the studio stacks the palette, the grid and the details panel, a
   const lock = await rect(editor.getByRole("button", { name: "Lock the layout" }));
   expect(firstTab.x + firstTab.width).toBeLessThan(list.x);
   expect(list.x + list.width).toBeLessThan(tools.x);
-  expect(tools.x + tools.width).toBeLessThan(lock.x);
+  expect(lock.x).toBeGreaterThan(tools.x);
+  expect(lock.x + lock.width).toBeLessThanOrEqual(tools.x + tools.width);
+  expect(Math.abs(tools.x + tools.width - (bar.x + bar.width))).toBeLessThan(2);
   for (const box of [list, tools, lock]) expect(Math.abs(box.y + box.height / 2 - (firstTab.y + 22))).toBeLessThan(4);
   // The line "Changes go live right away" can wrap below. The toolbar is never more than two lines.
   expect(bar.height).toBeLessThanOrEqual(100);
@@ -716,12 +718,12 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   const grid = gridButton(editor, "Layout grid, 32 columns by 18 rows");
   const status = editor.locator("[data-grid-status]");
   const panel = settings(editor);
-  // Tab goes through the toolbar (the tabs, the layout list, the icon buttons, the lock), the preview background,
-  // then the chips of the row of layers in their order, then the grid. An icon button has no text: its name is its
-  // label.
+  // Tab goes through the toolbar (the tabs, the layout list, the icon buttons with the lock and the preview
+  // background), then the chips of the row of layers in their order, then the grid. An icon button has no text: its
+  // name is its label.
   await editor.getByRole("button", { name: "Horizontal", exact: true }).focus();
   const order: string[] = [];
-  for (let step = 0; step < 18; step += 1) {
+  for (let step = 0; step < 17; step += 1) {
     await page.keyboard.press("Tab");
     order.push(
       await page.evaluate((): string => {
@@ -736,8 +738,7 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
     "Save as a new layout",
     "Start test",
     "Lock the layout",
-    "Transparent",
-    "Sample game",
+    "Sample game background",
     "+Poll",
     "+Topic",
     "+Message banner",

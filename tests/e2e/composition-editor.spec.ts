@@ -404,7 +404,7 @@ test("on a 390 × 844 phone the whole vertical frame fits between the header and
   await close(owner);
 });
 
-test("one test button starts and stops the test from the toolbar and shows the time left", async ({ browser }) => {
+test("one test button starts and stops the test from the toolbar and shows the time left as a ring", async ({ browser }) => {
   const owner = await signedIn(browser, "featureowner", OWNER_IP);
   const page = await newPage(owner);
   await page.goto("/tools?view=overlay");
@@ -478,15 +478,17 @@ test("one test button starts and stops the test from the toolbar and shows the t
   await page.unroute("**/api/overlay");
   release?.();
   await save;
-  // A test that runs: the same button stops it. It has the stop icon in the pressed colors, and the time left shows.
+  // A test that runs: the same button stops it. It has the stop icon in the pressed colors. The circle of the icon
+  // is the time left, and no text shows beside the button, so the toolbar keeps its layout.
   await expect(toggle).toHaveAccessibleName("Stop test");
-  await expect(toggle).toHaveAttribute("title", "Stop test");
+  await expect(toggle).toHaveAttribute("title", /^Stop test\nThe test runs in OBS\. (60|59|58) s left\.$/);
+  await expect(editor.locator("[data-test-ring]")).toBeVisible();
   await expect(toggle).toHaveAttribute("data-running", "true");
   await expect(toggle.locator("svg")).toHaveClass(/icon-stop/);
   await expect(toggle).toBeFocused();
   await expect(news).toHaveText("Test started. OBS shows sample data.");
   await expect(status).toHaveText(/^The test runs in OBS\. (60|59|58) s left\.$/);
-  await expect(status).not.toHaveClass(/sr-only/);
+  await expect(status).toHaveClass("sr-only");
   save = saved(page);
   await page.keyboard.press("Enter");
   await expect(toggle).toBeFocused();
@@ -494,6 +496,7 @@ test("one test button starts and stops the test from the toolbar and shows the t
   await expect(toggle).toHaveAccessibleName("Start test");
   await expect(toggle).not.toHaveAttribute("data-running");
   await expect(toggle.locator("svg")).toHaveClass(/icon-play/);
+  await expect(editor.locator("[data-test-ring]")).toHaveCount(0);
   await expect(toggle).toBeFocused();
   await expect(news).toHaveText("Test stopped.");
   // Taking the chat off stream ends a running test: the server clears the end time.

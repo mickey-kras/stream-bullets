@@ -14289,7 +14289,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L171",
+      "source_location": "L167",
       "target": "app_components_overlay_composition_editor_uselayoutlock",
       "weight": 1.0
     },
@@ -14301,7 +14301,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L178",
+      "source_location": "L174",
       "target": "app_components_overlay_use_layer_draft_uselayerdraft",
       "weight": 1.0
     },
@@ -14313,7 +14313,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L194",
+      "source_location": "L190",
       "target": "app_lib_overlay_layers_onstream",
       "weight": 1.0
     },
@@ -14325,7 +14325,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L195",
+      "source_location": "L191",
       "target": "app_components_overlay_characters_controls_usecharacterscontrol",
       "weight": 1.0
     },
@@ -14337,7 +14337,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L205",
+      "source_location": "L201",
       "target": "app_components_overlay_composition_editor_placedlayers",
       "weight": 1.0
     },
@@ -14349,7 +14349,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L207",
+      "source_location": "L203",
       "target": "app_lib_layer_geometry_withremoved",
       "weight": 1.0
     },
@@ -14361,7 +14361,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L211",
+      "source_location": "L207",
       "target": "app_components_a11y_announcer_announce",
       "weight": 1.0
     },
@@ -14373,7 +14373,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L211",
+      "source_location": "L207",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -14385,7 +14385,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L233",
+      "source_location": "L229",
       "target": "app_components_overlay_step_heading_stepheading",
       "weight": 1.0
     },
@@ -14397,7 +14397,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L254",
+      "source_location": "L250",
       "target": "app_components_overlay_layout_picker_layoutpicker",
       "weight": 1.0
     },
@@ -14409,7 +14409,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L261",
+      "source_location": "L257",
       "target": "app_components_overlay_studio_test_studiotest",
       "weight": 1.0
     },
@@ -14421,7 +14421,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L265",
+      "source_location": "L261",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -14433,7 +14433,19 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L274",
+      "source_location": "L265",
+      "target": "app_components_ui_icon_button_iconbutton",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_overlay_composition_editor_compositioneditor",
+      "source_file": "app/components/overlay/composition-editor.tsx",
+      "source_location": "L270",
       "target": "app_components_overlay_composition_editor_keeplock",
       "weight": 1.0
     },
@@ -14445,19 +14457,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L277",
-      "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_overlay_composition_editor_compositioneditor",
-      "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L301",
+      "source_location": "L287",
       "target": "app_components_overlay_layer_palette_layerpalette",
       "weight": 1.0
     },
@@ -14469,7 +14469,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L312",
+      "source_location": "L298",
       "target": "app_components_overlay_layout_grid_layoutgrid",
       "weight": 1.0
     },
@@ -14481,7 +14481,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L328",
+      "source_location": "L314",
       "target": "app_components_overlay_layer_properties_layerproperties",
       "weight": 1.0
     },
@@ -14493,7 +14493,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L340",
+      "source_location": "L326",
       "target": "app_components_overlay_composition_editor_editoralert",
       "weight": 1.0
     },
@@ -14505,7 +14505,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_compositioneditor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L343",
+      "source_location": "L329",
       "target": "app_components_overlay_layout_grid_gridhelp",
       "weight": 1.0
     },
@@ -14517,7 +14517,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_editoralert",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L57",
+      "source_location": "L53",
       "target": "app_components_station_motion_motionreduced",
       "weight": 1.0
     },
@@ -14529,7 +14529,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_editoralert",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L60",
+      "source_location": "L56",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -14541,7 +14541,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_placedlayers",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L76",
+      "source_location": "L72",
       "target": "app_lib_layer_geometry_withplaced",
       "weight": 1.0
     },
@@ -14553,7 +14553,7 @@
       "relation": "calls",
       "source": "app_components_overlay_composition_editor_placedlayers",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L80",
+      "source_location": "L76",
       "target": "app_lib_layer_geometry_withitem",
       "weight": 1.0
     },
@@ -18057,7 +18057,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_readystatus",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L20",
+      "source_location": "L25",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -18069,7 +18069,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_runningstatus",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L15",
+      "source_location": "L20",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -18081,7 +18081,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L104",
+      "source_location": "L109",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -18093,32 +18093,8 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L113",
+      "source_location": "L118",
       "target": "app_components_overlay_alerts_settings_alertsfailure",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_overlay_studio_test_studiotest",
-      "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L146",
-      "target": "app_components_overlay_studio_test_runningstatus",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_overlay_studio_test_studiotest",
-      "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L147",
-      "target": "app_components_overlay_studio_test_readystatus",
       "weight": 1.0
     },
     {
@@ -18130,6 +18106,30 @@
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
       "source_location": "L151",
+      "target": "app_components_overlay_studio_test_runningstatus",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_overlay_studio_test_studiotest",
+      "source_file": "app/components/overlay/studio-test.tsx",
+      "source_location": "L152",
+      "target": "app_components_overlay_studio_test_readystatus",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_overlay_studio_test_studiotest",
+      "source_file": "app/components/overlay/studio-test.tsx",
+      "source_location": "L156",
       "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
@@ -18141,7 +18141,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L158",
+      "source_location": "L163",
       "target": "app_components_overlay_studio_test_studiotest_press",
       "weight": 1.0
     },
@@ -18153,7 +18153,19 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L65",
+      "source_location": "L176",
+      "target": "app_components_overlay_studio_test_ringtotal",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_overlay_studio_test_studiotest",
+      "source_file": "app/components/overlay/studio-test.tsx",
+      "source_location": "L70",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -18165,7 +18177,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L69",
+      "source_location": "L74",
       "target": "app_lib_chat_test_chattestleft",
       "weight": 1.0
     },
@@ -18177,7 +18189,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L91",
+      "source_location": "L96",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -18189,7 +18201,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_press",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L137",
+      "source_location": "L142",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -18201,7 +18213,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_press",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L141",
+      "source_location": "L146",
       "target": "app_components_overlay_studio_test_studiotest_startrequests",
       "weight": 1.0
     },
@@ -18213,7 +18225,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_press",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L141",
+      "source_location": "L146",
       "target": "app_components_overlay_studio_test_studiotest_stoprequests",
       "weight": 1.0
     },
@@ -18225,7 +18237,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_sendalert",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L111",
+      "source_location": "L116",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -18237,7 +18249,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_sendalert",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L113",
+      "source_location": "L118",
       "target": "app_components_overlay_alerts_settings_alertsfailure",
       "weight": 1.0
     },
@@ -18249,7 +18261,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_sendchat",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L104",
+      "source_location": "L109",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -18261,7 +18273,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_sendchat",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L104",
+      "source_location": "L109",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -18273,7 +18285,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_startrequests",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L128",
+      "source_location": "L133",
       "target": "app_components_overlay_studio_test_studiotest_sendchat",
       "weight": 1.0
     },
@@ -18285,7 +18297,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_startrequests",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L130",
+      "source_location": "L135",
       "target": "app_components_overlay_studio_test_studiotest_sendalert",
       "weight": 1.0
     },
@@ -18297,7 +18309,7 @@
       "relation": "calls",
       "source": "app_components_overlay_studio_test_studiotest_stoprequests",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L120",
+      "source_location": "L125",
       "target": "app_components_overlay_studio_test_studiotest_sendchat",
       "weight": 1.0
     },
@@ -82113,7 +82125,7 @@
       "relation": "calls",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L600",
+      "source_location": "L603",
       "target": "tests_e2e_composition_editor_spec_writes",
       "weight": 1.0
     },
@@ -82125,7 +82137,7 @@
       "relation": "calls",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L640",
+      "source_location": "L643",
       "target": "tests_e2e_composition_editor_spec_cardlook",
       "weight": 1.0
     },
@@ -82137,7 +82149,7 @@
       "relation": "calls",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L805",
+      "source_location": "L808",
       "target": "tests_e2e_composition_editor_spec_realtask",
       "weight": 1.0
     },
@@ -82149,7 +82161,7 @@
       "relation": "calls",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L833",
+      "source_location": "L836",
       "target": "tests_e2e_composition_editor_spec_nudgeright",
       "weight": 1.0
     },
@@ -82161,7 +82173,7 @@
       "relation": "calls",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L836",
+      "source_location": "L839",
       "target": "tests_e2e_composition_editor_spec_storedchatcolumn",
       "weight": 1.0
     },
@@ -82173,7 +82185,7 @@
       "relation": "calls",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L885",
+      "source_location": "L888",
       "target": "tests_e2e_composition_editor_spec_leaveinapp",
       "weight": 1.0
     },
@@ -82185,7 +82197,7 @@
       "relation": "calls",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L915",
+      "source_location": "L918",
       "target": "tests_e2e_composition_editor_spec_carryright",
       "weight": 1.0
     },
@@ -82197,7 +82209,7 @@
       "relation": "calls",
       "source": "tests_e2e_composition_editor_spec_storedchatcolumn",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L868",
+      "source_location": "L871",
       "target": "tests_e2e_grid_helpers_storedlayers",
       "weight": 1.0
     },
@@ -83001,7 +83013,7 @@
       "relation": "calls",
       "source": "tests_e2e_overlay_studio_spec",
       "source_file": "tests/e2e/overlay-studio.spec.ts",
-      "source_location": "L1012",
+      "source_location": "L1013",
       "target": "tests_e2e_overlay_studio_spec_layoutsaved",
       "weight": 1.0
     },
@@ -83049,7 +83061,7 @@
       "relation": "calls",
       "source": "tests_e2e_overlay_studio_spec",
       "source_file": "tests/e2e/overlay-studio.spec.ts",
-      "source_location": "L938",
+      "source_location": "L939",
       "target": "tests_e2e_overlay_studio_spec_alphaat",
       "weight": 1.0
     },
@@ -86685,7 +86697,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1029",
+      "source_location": "L1040",
       "target": "tests_overlay_ui_coverage_test_test",
       "weight": 1.0
     },
@@ -86697,7 +86709,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1032",
+      "source_location": "L1043",
       "target": "tests_overlay_ui_coverage_test_status",
       "weight": 1.0
     },
@@ -86709,7 +86721,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1122",
+      "source_location": "L1136",
       "target": "tests_overlay_ui_coverage_test_palette",
       "weight": 1.0
     },
@@ -86721,7 +86733,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1205",
+      "source_location": "L1219",
       "target": "tests_overlay_ui_coverage_test_layout",
       "weight": 1.0
     },
@@ -86733,7 +86745,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1282",
+      "source_location": "L1296",
       "target": "tests_overlay_ui_coverage_test_poll",
       "weight": 1.0
     },
@@ -86745,7 +86757,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1294",
+      "source_location": "L1308",
       "target": "tests_overlay_ui_coverage_test_stage",
       "weight": 1.0
     },
@@ -86757,7 +86769,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1596",
+      "source_location": "L1610",
       "target": "tests_overlay_ui_coverage_test_composition",
       "weight": 1.0
     },
@@ -86769,32 +86781,8 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1597",
+      "source_location": "L1611",
       "target": "tests_overlay_ui_coverage_test_boxes",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "tests_overlay_ui_coverage_test",
-      "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1769",
-      "target": "tests_overlay_ui_coverage_test_connected",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "tests_overlay_ui_coverage_test",
-      "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1769",
-      "target": "tests_overlay_ui_coverage_test_section",
       "weight": 1.0
     },
     {
@@ -86818,6 +86806,30 @@
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
       "source_location": "L1783",
+      "target": "tests_overlay_ui_coverage_test_connected",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_overlay_ui_coverage_test",
+      "source_file": "tests/overlay-ui-coverage.test.ts",
+      "source_location": "L1783",
+      "target": "tests_overlay_ui_coverage_test_section",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_overlay_ui_coverage_test",
+      "source_file": "tests/overlay-ui-coverage.test.ts",
+      "source_location": "L1797",
       "target": "tests_overlay_ui_coverage_test_cards",
       "weight": 1.0
     },
@@ -86829,7 +86841,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1789",
+      "source_location": "L1803",
       "target": "tests_overlay_ui_coverage_test_parts",
       "weight": 1.0
     },
@@ -86853,7 +86865,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L756",
+      "source_location": "L767",
       "target": "tests_overlay_ui_coverage_test_settings",
       "weight": 1.0
     },
@@ -86865,7 +86877,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L800",
+      "source_location": "L811",
       "target": "tests_overlay_ui_coverage_test_playground",
       "weight": 1.0
     },
@@ -86877,7 +86889,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test_cards",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1746",
+      "source_location": "L1760",
       "target": "tests_overlay_ui_coverage_test_section",
       "weight": 1.0
     },
@@ -86889,7 +86901,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test_settings",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L741",
+      "source_location": "L752",
       "target": "tests_overlay_ui_coverage_test_ongrid",
       "weight": 1.0
     },
@@ -86901,7 +86913,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test_settings",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L744",
+      "source_location": "L755",
       "target": "tests_overlay_ui_coverage_test_playground",
       "weight": 1.0
     },
@@ -86913,7 +86925,7 @@
       "relation": "calls",
       "source": "tests_overlay_ui_coverage_test_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1015",
+      "source_location": "L1026",
       "target": "tests_overlay_ui_coverage_test_playground",
       "weight": 1.0
     },
@@ -109347,7 +109359,7 @@
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
       "source_location": "L19",
-      "target": "app_components_ui_icon_icon",
+      "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
     {
@@ -123614,7 +123626,7 @@
       "relation": "imports",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L76",
+      "source_location": "L77",
       "target": "app_components_ui_icon_paths_localiconname",
       "weight": 1.0
     },
@@ -123626,7 +123638,7 @@
       "relation": "imports",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L76",
+      "source_location": "L77",
       "target": "app_components_ui_icon_paths_localicons",
       "weight": 1.0
     },
@@ -203692,7 +203704,7 @@
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
       "source_location": "L19",
-      "target": "app_components_ui_icon",
+      "target": "app_components_ui_icon_button",
       "weight": 1.0
     },
     {
@@ -212552,7 +212564,7 @@
       "relation": "imports_from",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L76",
+      "source_location": "L77",
       "target": "app_components_ui_icon_paths",
       "weight": 1.0
     },
@@ -260911,7 +260923,7 @@
       "relation": "contains",
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L106",
+      "source_location": "L102",
       "target": "app_components_overlay_composition_editor_keeplock",
       "weight": 1.0
     },
@@ -260922,7 +260934,7 @@
       "relation": "contains",
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L117",
+      "source_location": "L113",
       "target": "app_components_overlay_composition_editor_uselayoutlock",
       "weight": 1.0
     },
@@ -260933,7 +260945,7 @@
       "relation": "contains",
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L137",
+      "source_location": "L133",
       "target": "app_components_overlay_composition_editor_compositioneditor",
       "weight": 1.0
     },
@@ -260945,17 +260957,6 @@
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
       "source_location": "L39",
-      "target": "app_components_overlay_composition_editor_backgrounds",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_overlay_composition_editor",
-      "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L43",
       "target": "app_components_overlay_composition_editor_orientation_names",
       "weight": 1.0
     },
@@ -260966,7 +260967,7 @@
       "relation": "contains",
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L52",
+      "source_location": "L48",
       "target": "app_components_overlay_composition_editor_editoralert",
       "weight": 1.0
     },
@@ -260977,7 +260978,7 @@
       "relation": "contains",
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L74",
+      "source_location": "L70",
       "target": "app_components_overlay_composition_editor_placedlayers",
       "weight": 1.0
     },
@@ -260988,7 +260989,7 @@
       "relation": "contains",
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L87",
+      "source_location": "L83",
       "target": "app_components_overlay_composition_editor_locklisteners",
       "weight": 1.0
     },
@@ -260999,7 +261000,7 @@
       "relation": "contains",
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L89",
+      "source_location": "L85",
       "target": "app_components_overlay_composition_editor_subscribelock",
       "weight": 1.0
     },
@@ -261010,7 +261011,7 @@
       "relation": "contains",
       "source": "app_components_overlay_composition_editor",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L96",
+      "source_location": "L92",
       "target": "app_components_overlay_composition_editor_storedlock",
       "weight": 1.0
     },
@@ -262672,7 +262673,7 @@
       "source": "app_components_overlay_studio_test",
       "source_file": "app/components/overlay/studio-test.tsx",
       "source_location": "L14",
-      "target": "app_components_overlay_studio_test_runningstatus",
+      "target": "app_components_overlay_studio_test_ringtotal",
       "weight": 1.0
     },
     {
@@ -262683,6 +262684,17 @@
       "source": "app_components_overlay_studio_test",
       "source_file": "app/components/overlay/studio-test.tsx",
       "source_location": "L19",
+      "target": "app_components_overlay_studio_test_runningstatus",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_overlay_studio_test",
+      "source_file": "app/components/overlay/studio-test.tsx",
+      "source_location": "L24",
       "target": "app_components_overlay_studio_test_readystatus",
       "weight": 1.0
     },
@@ -262693,7 +262705,7 @@
       "relation": "contains",
       "source": "app_components_overlay_studio_test",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L45",
+      "source_location": "L50",
       "target": "app_components_overlay_studio_test_studiotest",
       "weight": 1.0
     },
@@ -262704,7 +262716,18 @@
       "relation": "contains",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L108",
+      "source_location": "L103",
+      "target": "app_components_overlay_studio_test_studiotest_sendchat",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_overlay_studio_test_studiotest",
+      "source_file": "app/components/overlay/studio-test.tsx",
+      "source_location": "L113",
       "target": "app_components_overlay_studio_test_studiotest_sendalert",
       "weight": 1.0
     },
@@ -262715,7 +262738,7 @@
       "relation": "contains",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L117",
+      "source_location": "L122",
       "target": "app_components_overlay_studio_test_studiotest_stoprequests",
       "weight": 1.0
     },
@@ -262726,7 +262749,7 @@
       "relation": "contains",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L125",
+      "source_location": "L130",
       "target": "app_components_overlay_studio_test_studiotest_startrequests",
       "weight": 1.0
     },
@@ -262737,19 +262760,8 @@
       "relation": "contains",
       "source": "app_components_overlay_studio_test_studiotest",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L134",
+      "source_location": "L139",
       "target": "app_components_overlay_studio_test_studiotest_press",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_overlay_studio_test_studiotest",
-      "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L98",
-      "target": "app_components_overlay_studio_test_studiotest_sendchat",
       "weight": 1.0
     },
     {
@@ -270437,7 +270449,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L153",
+      "source_location": "L155",
       "target": "app_components_ui_icon_iconname",
       "weight": 1.0
     },
@@ -270448,7 +270460,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L154",
+      "source_location": "L156",
       "target": "app_components_ui_icon_iconsize",
       "weight": 1.0
     },
@@ -270459,7 +270471,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L158",
+      "source_location": "L160",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -270470,7 +270482,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L79",
+      "source_location": "L80",
       "target": "app_components_ui_icon_lucideicons",
       "weight": 1.0
     },
@@ -270525,7 +270537,7 @@
       "relation": "contains",
       "source": "app_components_ui_icon_paths",
       "source_file": "app/components/ui/icon-paths.tsx",
-      "source_location": "L208",
+      "source_location": "L216",
       "target": "app_components_ui_icon_paths_localiconname",
       "weight": 1.0
     },
@@ -308211,7 +308223,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1002",
+      "source_location": "L1007",
       "target": "docs_overlay_composition_chat_appearance",
       "weight": 1.0
     },
@@ -308222,7 +308234,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1031",
+      "source_location": "L1036",
       "target": "docs_overlay_composition_message_background",
       "weight": 1.0
     },
@@ -308233,7 +308245,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1049",
+      "source_location": "L1054",
       "target": "docs_overlay_composition_moderation",
       "weight": 1.0
     },
@@ -308244,7 +308256,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1060",
+      "source_location": "L1065",
       "target": "docs_overlay_composition_commands",
       "weight": 1.0
     },
@@ -308255,7 +308267,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1080",
+      "source_location": "L1085",
       "target": "docs_overlay_composition_reconnection",
       "weight": 1.0
     },
@@ -308266,7 +308278,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L695",
+      "source_location": "L697",
       "target": "docs_overlay_composition_add_and_remove_a_layer",
       "weight": 1.0
     },
@@ -308277,7 +308289,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L743",
+      "source_location": "L745",
       "target": "docs_overlay_composition_settings_of_the_selected_layer",
       "weight": 1.0
     },
@@ -308288,7 +308300,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L854",
+      "source_location": "L856",
       "target": "docs_overlay_composition_keyboard",
       "weight": 1.0
     },
@@ -308299,7 +308311,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L887",
+      "source_location": "L889",
       "target": "docs_overlay_composition_how_the_content_follows_the_size",
       "weight": 1.0
     },
@@ -308310,7 +308322,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L908",
+      "source_location": "L910",
       "target": "docs_overlay_composition_saves",
       "weight": 1.0
     },
@@ -308464,7 +308476,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1098",
+      "source_location": "L1103",
       "target": "docs_overlay_composition_youtube_quota_and_sockets",
       "weight": 1.0
     },
@@ -308475,7 +308487,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1116",
+      "source_location": "L1121",
       "target": "docs_overlay_composition_security",
       "weight": 1.0
     },
@@ -308486,7 +308498,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1132",
+      "source_location": "L1137",
       "target": "docs_overlay_composition_limits_and_known_gaps",
       "weight": 1.0
     },
@@ -308585,7 +308597,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L931",
+      "source_location": "L933",
       "target": "docs_overlay_composition_test",
       "weight": 1.0
     },
@@ -308596,7 +308608,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L978",
+      "source_location": "L983",
       "target": "docs_overlay_composition_chat_behavior",
       "weight": 1.0
     },
@@ -308607,7 +308619,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_settings_of_the_selected_layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L779",
+      "source_location": "L781",
       "target": "docs_overlay_composition_alerts_settings",
       "weight": 1.0
     },
@@ -308618,7 +308630,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_settings_of_the_selected_layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L835",
+      "source_location": "L837",
       "target": "docs_overlay_composition_goal_settings",
       "weight": 1.0
     },
@@ -314921,7 +314933,7 @@
       "relation": "contains",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L610",
+      "source_location": "L613",
       "target": "tests_e2e_composition_editor_spec_cardlook",
       "weight": 1.0
     },
@@ -314932,7 +314944,7 @@
       "relation": "contains",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L769",
+      "source_location": "L772",
       "target": "tests_e2e_composition_editor_spec_realtask",
       "weight": 1.0
     },
@@ -314943,7 +314955,7 @@
       "relation": "contains",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L841",
+      "source_location": "L844",
       "target": "tests_e2e_composition_editor_spec_leaveinapp",
       "weight": 1.0
     },
@@ -314954,7 +314966,7 @@
       "relation": "contains",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L852",
+      "source_location": "L855",
       "target": "tests_e2e_composition_editor_spec_nudgeright",
       "weight": 1.0
     },
@@ -314965,7 +314977,7 @@
       "relation": "contains",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L860",
+      "source_location": "L863",
       "target": "tests_e2e_composition_editor_spec_carryright",
       "weight": 1.0
     },
@@ -314976,7 +314988,7 @@
       "relation": "contains",
       "source": "tests_e2e_composition_editor_spec",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L867",
+      "source_location": "L870",
       "target": "tests_e2e_composition_editor_spec_storedchatcolumn",
       "weight": 1.0
     },
@@ -316307,7 +316319,7 @@
       "relation": "contains",
       "source": "tests_e2e_overlay_control_spec",
       "source_file": "tests/e2e/overlay-control.spec.ts",
-      "source_location": "L996",
+      "source_location": "L999",
       "target": "tests_e2e_overlay_control_spec_listed",
       "weight": 1.0
     },
@@ -316461,7 +316473,7 @@
       "relation": "contains",
       "source": "tests_e2e_overlay_studio_spec",
       "source_file": "tests/e2e/overlay-studio.spec.ts",
-      "source_location": "L870",
+      "source_location": "L871",
       "target": "tests_e2e_overlay_studio_spec_alphaat",
       "weight": 1.0
     },
@@ -316472,7 +316484,7 @@
       "relation": "contains",
       "source": "tests_e2e_overlay_studio_spec",
       "source_file": "tests/e2e/overlay-studio.spec.ts",
-      "source_location": "L974",
+      "source_location": "L975",
       "target": "tests_e2e_overlay_studio_spec_layoutsaved",
       "weight": 1.0
     },
@@ -321268,7 +321280,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1003",
+      "source_location": "L1014",
       "target": "tests_overlay_ui_coverage_test_test",
       "weight": 1.0
     },
@@ -321279,7 +321291,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1103",
+      "source_location": "L1117",
       "target": "tests_overlay_ui_coverage_test_palette",
       "weight": 1.0
     },
@@ -321301,7 +321313,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1184",
+      "source_location": "L1198",
       "target": "tests_overlay_ui_coverage_test_layout",
       "weight": 1.0
     },
@@ -321356,28 +321368,6 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1585",
-      "target": "tests_overlay_ui_coverage_test_composition",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_overlay_ui_coverage_test",
-      "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1589",
-      "target": "tests_overlay_ui_coverage_test_boxes",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_overlay_ui_coverage_test",
-      "source_file": "tests/overlay-ui-coverage.test.ts",
       "source_location": "L159",
       "target": "tests_overlay_ui_coverage_test_iconbuttons",
       "weight": 1.0
@@ -321389,7 +321379,29 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1704",
+      "source_location": "L1599",
+      "target": "tests_overlay_ui_coverage_test_composition",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_overlay_ui_coverage_test",
+      "source_file": "tests/overlay-ui-coverage.test.ts",
+      "source_location": "L1603",
+      "target": "tests_overlay_ui_coverage_test_boxes",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_overlay_ui_coverage_test",
+      "source_file": "tests/overlay-ui-coverage.test.ts",
+      "source_location": "L1718",
       "target": "tests_overlay_ui_coverage_test_connection",
       "weight": 1.0
     },
@@ -321400,7 +321412,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1719",
+      "source_location": "L1733",
       "target": "tests_overlay_ui_coverage_test_connected",
       "weight": 1.0
     },
@@ -321411,7 +321423,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1729",
+      "source_location": "L1743",
       "target": "tests_overlay_ui_coverage_test_section",
       "weight": 1.0
     },
@@ -321422,7 +321434,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1745",
+      "source_location": "L1759",
       "target": "tests_overlay_ui_coverage_test_cards",
       "weight": 1.0
     },
@@ -321433,7 +321445,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1749",
+      "source_location": "L1763",
       "target": "tests_overlay_ui_coverage_test_parts",
       "weight": 1.0
     },
@@ -321444,7 +321456,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1753",
+      "source_location": "L1767",
       "target": "tests_overlay_ui_coverage_test_status",
       "weight": 1.0
     },
@@ -321499,7 +321511,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L721",
+      "source_location": "L732",
       "target": "tests_overlay_ui_coverage_test_ongrid",
       "weight": 1.0
     },
@@ -321510,7 +321522,7 @@
       "relation": "contains",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L727",
+      "source_location": "L738",
       "target": "tests_overlay_ui_coverage_test_settings",
       "weight": 1.0
     },
@@ -333284,7 +333296,7 @@
       "relation": "indirect_call",
       "source": "app_components_overlay_composition_editor_uselayoutlock",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L118",
+      "source_location": "L114",
       "target": "app_components_overlay_composition_editor_storedlock",
       "weight": 1.0
     },
@@ -333296,7 +333308,7 @@
       "relation": "indirect_call",
       "source": "app_components_overlay_composition_editor_uselayoutlock",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L118",
+      "source_location": "L114",
       "target": "app_components_overlay_composition_editor_subscribelock",
       "weight": 1.0
     },
@@ -335012,7 +335024,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1259",
+      "source_location": "L1273",
       "target": "app_components_overlay_layout_grid_gridhelp",
       "weight": 1.0
     },
@@ -335024,7 +335036,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1342",
+      "source_location": "L1356",
       "target": "tests_playground_protocol_test_full",
       "weight": 1.0
     },
@@ -335036,7 +335048,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1475",
+      "source_location": "L1489",
       "target": "app_components_overlay_overlay_stage_overlaystage",
       "weight": 1.0
     },
@@ -335048,7 +335060,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1490",
+      "source_location": "L1504",
       "target": "app_components_overlay_overlay_composition_charactersslot",
       "weight": 1.0
     },
@@ -335060,7 +335072,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1645",
+      "source_location": "L1659",
       "target": "app_components_overlay_overlay_composition_overlaycomposition",
       "weight": 1.0
     },
@@ -335084,7 +335096,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L340",
+      "source_location": "L351",
       "target": "app_components_tools_live_section_livesection",
       "weight": 1.0
     },
@@ -335096,7 +335108,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L370",
+      "source_location": "L381",
       "target": "app_components_overlay_overlay_link_overlaylink",
       "weight": 1.0
     },
@@ -335108,7 +335120,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L425",
+      "source_location": "L436",
       "target": "app_components_overlay_overlay_link_outputcard",
       "weight": 1.0
     },
@@ -335120,7 +335132,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L531",
+      "source_location": "L542",
       "target": "app_components_overlay_dock_link_docklink",
       "weight": 1.0
     },
@@ -335132,7 +335144,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L794",
+      "source_location": "L805",
       "target": "app_components_overlay_layer_properties_layerproperties",
       "weight": 1.0
     },
@@ -335144,7 +335156,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_composition",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1586",
+      "source_location": "L1600",
       "target": "app_components_overlay_overlay_composition_overlaycomposition",
       "weight": 1.0
     },
@@ -335156,7 +335168,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_layout",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1186",
+      "source_location": "L1200",
       "target": "app_components_overlay_layout_grid_layoutgrid",
       "weight": 1.0
     },
@@ -335168,7 +335180,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_palette",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1109",
+      "source_location": "L1123",
       "target": "app_components_overlay_layer_palette_layerpalette",
       "weight": 1.0
     },
@@ -335180,7 +335192,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_section",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1734",
+      "source_location": "L1748",
       "target": "app_components_channels_channels_step_channelsstep",
       "weight": 1.0
     },
@@ -335192,7 +335204,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_settings",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L738",
+      "source_location": "L749",
       "target": "app_components_overlay_layer_properties_layerproperties",
       "weight": 1.0
     },
@@ -335228,7 +335240,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1010",
+      "source_location": "L1021",
       "target": "app_components_overlay_studio_test_studiotest",
       "weight": 1.0
     },
@@ -339116,7 +339128,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1684",
+      "source_location": "L1698",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
       "weight": 1.0
     },
@@ -339128,7 +339140,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L799",
+      "source_location": "L810",
       "target": "tests_overlay_ui_coverage_test_nothing",
       "weight": 1.0
     },
@@ -339140,7 +339152,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_composition",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1586",
+      "source_location": "L1600",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
       "weight": 1.0
     },
@@ -339152,7 +339164,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_layout",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1195",
+      "source_location": "L1209",
       "target": "tests_overlay_ui_coverage_test_nothing",
       "weight": 1.0
     },
@@ -339164,7 +339176,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_palette",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1115",
+      "source_location": "L1129",
       "target": "tests_overlay_ui_coverage_test_nothing",
       "weight": 1.0
     },
@@ -339188,7 +339200,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_settings",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L743",
+      "source_location": "L754",
       "target": "tests_overlay_ui_coverage_test_nothing",
       "weight": 1.0
     },
@@ -339200,7 +339212,7 @@
       "relation": "indirect_call",
       "source": "tests_overlay_ui_coverage_test_test",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1016",
+      "source_location": "L1027",
       "target": "tests_overlay_ui_coverage_test_nothing",
       "weight": 1.0
     },
@@ -343216,7 +343228,7 @@
       "label": "IconName",
       "norm_label": "iconname",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L153"
+      "source_location": "L155"
     },
     {
       "_callable": true,
@@ -343228,7 +343240,7 @@
       "label": "IconSize",
       "norm_label": "iconsize",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L154"
+      "source_location": "L156"
     },
     {
       "_callable": true,
@@ -343240,7 +343252,7 @@
       "label": "LocalIconName",
       "norm_label": "localiconname",
       "source_file": "app/components/ui/icon-paths.tsx",
-      "source_location": "L208"
+      "source_location": "L216"
     },
     {
       "_callable": true,
@@ -351196,7 +351208,7 @@
       "label": "Listed",
       "norm_label": "listed",
       "source_file": "tests/e2e/overlay-control.spec.ts",
-      "source_location": "L996"
+      "source_location": "L999"
     },
     {
       "_callable": true,
@@ -351748,7 +351760,7 @@
       "label": "Connection",
       "norm_label": "connection",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1704"
+      "source_location": "L1718"
     },
     {
       "_callable": true,
@@ -357711,7 +357723,7 @@
       "label": "CompositionEditor()",
       "norm_label": "compositioneditor()",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L137"
+      "source_location": "L133"
     },
     {
       "_callable": true,
@@ -357722,7 +357734,7 @@
       "label": "EditorAlert()",
       "norm_label": "editoralert()",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L52"
+      "source_location": "L48"
     },
     {
       "_callable": true,
@@ -357733,7 +357745,7 @@
       "label": "keepLock()",
       "norm_label": "keeplock()",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L106"
+      "source_location": "L102"
     },
     {
       "_callable": true,
@@ -357744,7 +357756,7 @@
       "label": "placedLayers()",
       "norm_label": "placedlayers()",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L74"
+      "source_location": "L70"
     },
     {
       "_callable": true,
@@ -357755,7 +357767,7 @@
       "label": "storedLock()",
       "norm_label": "storedlock()",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L96"
+      "source_location": "L92"
     },
     {
       "_callable": true,
@@ -357766,7 +357778,7 @@
       "label": "subscribeLock()",
       "norm_label": "subscribelock()",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L89"
+      "source_location": "L85"
     },
     {
       "_callable": true,
@@ -357777,7 +357789,7 @@
       "label": "useLayoutLock()",
       "norm_label": "uselayoutlock()",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L117"
+      "source_location": "L113"
     },
     {
       "_callable": true,
@@ -359055,7 +359067,18 @@
       "label": "readyStatus()",
       "norm_label": "readystatus()",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L19"
+      "source_location": "L24"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_overlay_studio_test_ringtotal",
+      "label": "ringTotal()",
+      "norm_label": "ringtotal()",
+      "source_file": "app/components/overlay/studio-test.tsx",
+      "source_location": "L14"
     },
     {
       "_callable": true,
@@ -359066,7 +359089,7 @@
       "label": "runningStatus()",
       "norm_label": "runningstatus()",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L14"
+      "source_location": "L19"
     },
     {
       "_callable": true,
@@ -359077,7 +359100,7 @@
       "label": "StudioTest()",
       "norm_label": "studiotest()",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L45"
+      "source_location": "L50"
     },
     {
       "_callable": true,
@@ -359088,7 +359111,7 @@
       "label": "press()",
       "norm_label": "press()",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L134"
+      "source_location": "L139"
     },
     {
       "_callable": true,
@@ -359099,7 +359122,7 @@
       "label": "sendAlert()",
       "norm_label": "sendalert()",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L108"
+      "source_location": "L113"
     },
     {
       "_callable": true,
@@ -359110,7 +359133,7 @@
       "label": "sendChat()",
       "norm_label": "sendchat()",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L98"
+      "source_location": "L103"
     },
     {
       "_callable": true,
@@ -359121,7 +359144,7 @@
       "label": "startRequests()",
       "norm_label": "startrequests()",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L125"
+      "source_location": "L130"
     },
     {
       "_callable": true,
@@ -359132,7 +359155,7 @@
       "label": "stopRequests()",
       "norm_label": "stoprequests()",
       "source_file": "app/components/overlay/studio-test.tsx",
-      "source_location": "L117"
+      "source_location": "L122"
     },
     {
       "_callable": true,
@@ -365747,7 +365770,7 @@
       "label": "Icon()",
       "norm_label": "icon()",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L158"
+      "source_location": "L160"
     },
     {
       "_callable": true,
@@ -392317,7 +392340,7 @@
       "label": ".getItem()",
       "norm_label": ".getitem()",
       "source_file": "tests/e2e/a11y.spec.ts",
-      "source_location": "L264"
+      "source_location": "L266"
     },
     {
       "_callable": true,
@@ -392328,7 +392351,7 @@
       "label": ".setItem()",
       "norm_label": ".setitem()",
       "source_file": "tests/e2e/a11y.spec.ts",
-      "source_location": "L270"
+      "source_location": "L272"
     },
     {
       "_callable": true,
@@ -392871,14 +392894,14 @@
             "callee": "querySelector",
             "file": "tests/e2e/composition-editor.spec.ts",
             "lang": "typescript",
-            "line": "L615",
+            "line": "L618",
             "receiver_type": "Element"
           }
         ]
       },
       "norm_label": "cardlook()",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L610"
+      "source_location": "L613"
     },
     {
       "_callable": true,
@@ -392889,7 +392912,7 @@
       "label": "carryRight()",
       "norm_label": "carryright()",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L860"
+      "source_location": "L863"
     },
     {
       "_callable": true,
@@ -392911,7 +392934,7 @@
       "label": "leaveInApp()",
       "norm_label": "leaveinapp()",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L841"
+      "source_location": "L844"
     },
     {
       "_callable": true,
@@ -392922,7 +392945,7 @@
       "label": "nudgeRight()",
       "norm_label": "nudgeright()",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L852"
+      "source_location": "L855"
     },
     {
       "_callable": true,
@@ -392933,7 +392956,7 @@
       "label": "realTask()",
       "norm_label": "realtask()",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L769"
+      "source_location": "L772"
     },
     {
       "_callable": true,
@@ -392944,7 +392967,7 @@
       "label": "storedChatColumn()",
       "norm_label": "storedchatcolumn()",
       "source_file": "tests/e2e/composition-editor.spec.ts",
-      "source_location": "L867"
+      "source_location": "L870"
     },
     {
       "_callable": true,
@@ -393930,21 +393953,21 @@
             "callee": "getUint32",
             "file": "tests/e2e/overlay-studio.spec.ts",
             "lang": "typescript",
-            "line": "L877",
+            "line": "L878",
             "receiver_type": "DataView"
           },
           {
             "callee": "set",
             "file": "tests/e2e/overlay-studio.spec.ts",
             "lang": "typescript",
-            "line": "L885",
+            "line": "L886",
             "receiver_type": "Uint8Array"
           }
         ]
       },
       "norm_label": "alphaat()",
       "source_file": "tests/e2e/overlay-studio.spec.ts",
-      "source_location": "L870"
+      "source_location": "L871"
     },
     {
       "_callable": true,
@@ -393999,7 +394022,7 @@
       "label": "layoutSaved()",
       "norm_label": "layoutsaved()",
       "source_file": "tests/e2e/overlay-studio.spec.ts",
-      "source_location": "L974"
+      "source_location": "L975"
     },
     {
       "_callable": true,
@@ -397610,7 +397633,7 @@
       "label": "boxes()",
       "norm_label": "boxes()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1589"
+      "source_location": "L1603"
     },
     {
       "_callable": true,
@@ -397621,7 +397644,7 @@
       "label": "cards()",
       "norm_label": "cards()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1745"
+      "source_location": "L1759"
     },
     {
       "_callable": true,
@@ -397632,7 +397655,7 @@
       "label": "composition()",
       "norm_label": "composition()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1585"
+      "source_location": "L1599"
     },
     {
       "_callable": true,
@@ -397643,7 +397666,7 @@
       "label": "connected()",
       "norm_label": "connected()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1719"
+      "source_location": "L1733"
     },
     {
       "_callable": true,
@@ -397665,7 +397688,7 @@
       "label": "layout()",
       "norm_label": "layout()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1184"
+      "source_location": "L1198"
     },
     {
       "_callable": true,
@@ -397687,7 +397710,7 @@
       "label": "onGrid()",
       "norm_label": "ongrid()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L721"
+      "source_location": "L732"
     },
     {
       "_callable": true,
@@ -397698,7 +397721,7 @@
       "label": "palette()",
       "norm_label": "palette()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1103"
+      "source_location": "L1117"
     },
     {
       "_callable": true,
@@ -397709,7 +397732,7 @@
       "label": "parts()",
       "norm_label": "parts()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1749"
+      "source_location": "L1763"
     },
     {
       "_callable": true,
@@ -397742,7 +397765,7 @@
       "label": "section()",
       "norm_label": "section()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1729"
+      "source_location": "L1743"
     },
     {
       "_callable": true,
@@ -397753,7 +397776,7 @@
       "label": "settings()",
       "norm_label": "settings()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L727"
+      "source_location": "L738"
     },
     {
       "_callable": true,
@@ -397775,7 +397798,7 @@
       "label": "status()",
       "norm_label": "status()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1753"
+      "source_location": "L1767"
     },
     {
       "_callable": true,
@@ -397797,7 +397820,7 @@
       "label": "test()",
       "norm_label": "test()",
       "source_file": "tests/overlay-ui-coverage.test.ts",
-      "source_location": "L1003"
+      "source_location": "L1014"
     },
     {
       "_callable": true,
@@ -403373,21 +403396,11 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_components_overlay_composition_editor_backgrounds",
-      "label": "BACKGROUNDS",
-      "norm_label": "backgrounds",
-      "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L39"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "app_components_overlay_composition_editor_locklisteners",
       "label": "lockListeners",
       "norm_label": "locklisteners",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L87"
+      "source_location": "L83"
     },
     {
       "_origin": "ast",
@@ -403397,7 +403410,7 @@
       "label": "ORIENTATION_NAMES",
       "norm_label": "orientation_names",
       "source_file": "app/components/overlay/composition-editor.tsx",
-      "source_location": "L43"
+      "source_location": "L39"
     },
     {
       "_origin": "ast",
@@ -405557,7 +405570,7 @@
       "label": "lucideIcons",
       "norm_label": "lucideicons",
       "source_file": "app/components/ui/icon.tsx",
-      "source_location": "L79"
+      "source_location": "L80"
     },
     {
       "_origin": "ast",
@@ -419846,7 +419859,7 @@
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/a11y.spec.ts",
             "lang": "typescript",
-            "line": "L166",
+            "line": "L168",
             "receiver_type": "Element"
           }
         ]
@@ -421429,21 +421442,21 @@
             "callee": "abort",
             "file": "tests/e2e/overlay-control.spec.ts",
             "lang": "typescript",
-            "line": "L819",
+            "line": "L822",
             "receiver_type": "Route"
           },
           {
             "callee": "setAttribute",
             "file": "tests/e2e/overlay-control.spec.ts",
             "lang": "typescript",
-            "line": "L1113",
+            "line": "L1116",
             "receiver_type": "Element"
           },
           {
             "callee": "fetch",
             "file": "tests/e2e/overlay-control.spec.ts",
             "lang": "typescript",
-            "line": "L1160",
+            "line": "L1163",
             "receiver_type": "Route"
           }
         ]
@@ -421513,21 +421526,21 @@
             "callee": "getAttribute",
             "file": "tests/e2e/overlay-studio.spec.ts",
             "lang": "typescript",
-            "line": "L729",
+            "line": "L731",
             "receiver_type": "Element"
           },
           {
             "callee": "locator",
             "file": "tests/e2e/overlay-studio.spec.ts",
             "lang": "typescript",
-            "line": "L931",
+            "line": "L932",
             "receiver_type": "Locator"
           },
           {
             "callee": "continue",
             "file": "tests/e2e/overlay-studio.spec.ts",
             "lang": "typescript",
-            "line": "L1113",
+            "line": "L1114",
             "receiver_type": "Route"
           }
         ]
@@ -427791,7 +427804,7 @@
       "node_kind": "heading",
       "norm_label": "add and remove a layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L695"
+      "source_location": "L697"
     },
     {
       "_origin": "ast",
@@ -427813,7 +427826,7 @@
       "node_kind": "heading",
       "norm_label": "alerts settings",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L779"
+      "source_location": "L781"
     },
     {
       "_origin": "ast",
@@ -427857,7 +427870,7 @@
       "node_kind": "heading",
       "norm_label": "chat appearance",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1002"
+      "source_location": "L1007"
     },
     {
       "_origin": "ast",
@@ -427868,7 +427881,7 @@
       "node_kind": "heading",
       "norm_label": "chat behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L978"
+      "source_location": "L983"
     },
     {
       "_origin": "ast",
@@ -427879,7 +427892,7 @@
       "node_kind": "heading",
       "norm_label": "commands",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1060"
+      "source_location": "L1065"
     },
     {
       "_origin": "ast",
@@ -427923,7 +427936,7 @@
       "node_kind": "heading",
       "norm_label": "goal settings",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L835"
+      "source_location": "L837"
     },
     {
       "_origin": "ast",
@@ -427945,7 +427958,7 @@
       "node_kind": "heading",
       "norm_label": "how the content follows the size",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L887"
+      "source_location": "L889"
     },
     {
       "_origin": "ast",
@@ -427967,7 +427980,7 @@
       "node_kind": "heading",
       "norm_label": "keyboard",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L854"
+      "source_location": "L856"
     },
     {
       "_origin": "ast",
@@ -428011,7 +428024,7 @@
       "node_kind": "heading",
       "norm_label": "limits and known gaps",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1132"
+      "source_location": "L1137"
     },
     {
       "_origin": "ast",
@@ -428033,7 +428046,7 @@
       "node_kind": "heading",
       "norm_label": "message background",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1031"
+      "source_location": "L1036"
     },
     {
       "_origin": "ast",
@@ -428044,7 +428057,7 @@
       "node_kind": "heading",
       "norm_label": "moderation",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1049"
+      "source_location": "L1054"
     },
     {
       "_origin": "ast",
@@ -428099,7 +428112,7 @@
       "node_kind": "heading",
       "norm_label": "reconnection",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1080"
+      "source_location": "L1085"
     },
     {
       "_origin": "ast",
@@ -428110,7 +428123,7 @@
       "node_kind": "heading",
       "norm_label": "saves",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L908"
+      "source_location": "L910"
     },
     {
       "_origin": "ast",
@@ -428121,7 +428134,7 @@
       "node_kind": "heading",
       "norm_label": "security",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1116"
+      "source_location": "L1121"
     },
     {
       "_origin": "ast",
@@ -428132,7 +428145,7 @@
       "node_kind": "heading",
       "norm_label": "settings of the selected layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L743"
+      "source_location": "L745"
     },
     {
       "_origin": "ast",
@@ -428176,7 +428189,7 @@
       "node_kind": "heading",
       "norm_label": "test",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L931"
+      "source_location": "L933"
     },
     {
       "_origin": "ast",
@@ -428209,7 +428222,7 @@
       "node_kind": "heading",
       "norm_label": "youtube quota and sockets",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1098"
+      "source_location": "L1103"
     },
     {
       "_origin": "ast",

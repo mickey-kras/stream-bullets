@@ -632,7 +632,7 @@ The site header has no **Tools** entry.
 
 The studio **On stream** has these parts:
 
-- A toolbar: the **Horizontal** and **Vertical** tabs, the list **Layout** with its icon buttons, and **Lock the layout**.
+- A toolbar: the **Horizontal** and **Vertical** tabs, the list **Layout**, and the icon buttons at the end of the line.
   It also has the background of the picture and the note **Changes go live right away**.
 - The row of layers, with one chip for each layer. Its name for a screen reader is **Layers · one of each**.
 - The grid of the selected orientation on the picture of the frame.
@@ -645,7 +645,9 @@ The icon buttons of the toolbar show an icon and no text. The name of a button i
 | --- | --- | --- |
 | `save` | **Save as a new layout** | Opens the dialog for a new layout. See [Layouts](#layouts). |
 | `reset` | **Reset to the preset** | Brings back the cells of the preset. The button shows only for a preset that you changed. |
-| `play` | **Start test** | Starts the test. During a test, the button shows the `stop` icon and its name is **Stop test**. See [Test](#test). |
+| `play` | **Start test** | Starts the test. During a test, the button shows the `stop` icon and its name is **Stop test**. The circle of the icon is the time left. See [Test](#test). |
+| `lock` | **Lock the layout** | A toggle. See [Lock the layout](streamer-tools.md#lock-the-layout). |
+| `picture` | **Sample game background** | A toggle. It shows a sample game behind the layers in the picture. OBS stays transparent. |
 
 The row of layers is above the grid, across the studio.
 On a wide screen, the details panel is beside the grid and has the height of the grid. The panel scrolls inside that height.
@@ -668,7 +670,7 @@ A layer that is off stream keeps a dashed box on the grid. The picture does not 
 The grid and the row of layers are separate parts. The editor holds the selected layer and gives it to both.
 When the page opens, the editor has no selected layer.
 
-In the toolbar, select **Transparent** or **Sample game** for the background of the picture.
+In the toolbar, the **Sample game background** button shows a sample game behind the picture. Without it, the background is transparent.
 
 To change the layout, do these steps:
 
@@ -950,7 +952,10 @@ Its tooltip gives the reason, and a message gives the reason when you press it.
 The server also refuses the start of a test whose layer is off stream.
 
 - The tooltip of **Start test** tells what the test does. A screen reader reads the same text as the description of the button.
-- During a test, the text beside the icon buttons shows the remaining time of the longer test.
+- During a test, the circle of the `stop` icon shows the remaining time of the longer test.
+  The circle gets shorter, as the hand of a clock goes.
+  The whole circle is 60 seconds, or 5 minutes while the characters test runs. No text shows beside the button, so the toolbar keeps its layout.
+  The tooltip and the description of the button give the seconds left.
   A screen reader reads only the start and the end of the test.
 - A start of the test also ends a pause of the playground.
 - If you take the chat layer off stream, the chat test stops. It does not continue when the layer is on stream again.
@@ -1040,7 +1045,7 @@ Below 50%, the text and the platform icon get a dark outline. Thus you can read 
 
 Use the slider with a mouse, a finger, or the arrow keys. The preview shows each step at once.
 The editor saves the value after 400 milliseconds without a change. Then OBS shows it without a reload.
-To see the result on a game, select **Sample game** above the grid.
+To see the result on a game, select **Sample game background** in the toolbar.
 
 The chat root has the `--wl-bg` CSS property, from 0 to 1. Only the card background reads it.
 The layers store the value as `chat.backgroundOpacity`. A missing or incorrect stored value reads as 100.

@@ -16,7 +16,7 @@ import type { OverlayState } from "../../types";
 import type { LayoutAction, OverlayLayouts } from "../../lib/overlay-layouts";
 import { announce } from "../a11y/announcer";
 import { motionReduced } from "../station/motion";
-import { Icon } from "../ui/icon";
+import { IconButton } from "../ui/icon-button";
 import type { ActivityFeed } from "./activity-feed";
 import { type CharactersControl, useCharactersControl } from "./characters-controls";
 import { LayerPalette } from "./layer-palette";
@@ -36,10 +36,6 @@ import { StepHeading } from "./step-heading";
 import { StudioTest } from "./studio-test";
 import { useLayerDraft, type EditorError, type EditTiming } from "./use-layer-draft";
 
-const BACKGROUNDS: readonly (readonly [PreviewBackground, MessageId])[] = [
-  ["checker", "overlay.comp.bgChecker"],
-  ["game", "overlay.comp.bgGame"],
-];
 const ORIENTATION_NAMES: Readonly<Record<Orientation, MessageId>> = {
   horizontal: "overlay.grid.horizontal",
   vertical: "overlay.grid.vertical",
@@ -122,8 +118,8 @@ function useLayoutLock(): boolean {
  * "On stream" in Streamer tools: the studio. It shows what OBS shows, and the owner changes it here.
  *
  * - The toolbar is one line: the title, the output tabs, the layout list with the icon buttons that save a new
- *   layout, reset a preset and start the test, "Lock the layout", the preview background, and the note that changes
- *   are live.
+ *   layout, reset a preset, start the test, lock the layout and set the preview background, and the note that
+ *   changes are live.
  * - The layer band is one row of chips across the studio (LayerPalette). `summaries` gives the short live state of
  *   some layers.
  * - Below it, the layout grid of the selected output is over a preview with the real content of `feed`, the one
@@ -266,33 +262,23 @@ export function CompositionEditor({
             characters={characters}
             onSaved={onSaved}
           />
+          <IconButton
+            label={t("overlay.comp.lock")}
+            title={`${t("overlay.comp.lock")}\n${t("overlay.comp.lockHint")}`}
+            icon={locked ? "lock" : "lock-open"}
+            aria-pressed={locked}
+            onClick={() => keepLock(!locked)}
+            data-comp-lock
+          />
+          <IconButton
+            label={t("overlay.comp.bgGame")}
+            title={`${t("overlay.comp.bgGame")}\n${t("overlay.comp.bgGameHint")}`}
+            icon="picture"
+            aria-pressed={background === "game"}
+            onClick={() => setBackground(background === "game" ? "checker" : "game")}
+            data-comp-background={background}
+          />
         </LayoutPicker>
-        <button
-          type="button"
-          className="ov-comp-lock"
-          aria-pressed={locked}
-          onClick={() => keepLock(!locked)}
-          data-comp-lock
-        >
-          <Icon name="lock" size={18} />
-          {t("overlay.comp.lock")}
-        </button>
-        <fieldset className="ov-seg-field">
-          <legend className="sr-only">{t("overlay.comp.background")}</legend>
-          <div className="seg">
-            {BACKGROUNDS.map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={background === value}
-                onClick={() => setBackground(value)}
-                data-comp-background={value}
-              >
-                {t(label)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
         <p className="ov-live-note" data-comp-live-note>
           <span className="ov-live-dot" aria-hidden="true" />
           {t("overlay.comp.liveNote")}

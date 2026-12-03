@@ -102,7 +102,7 @@ See [OBS setup](obs-setup.md) and [Twitch chat only](overlay-composition.md#twit
 
 **On stream** shows what OBS shows, and the owner changes it there. See [the editor](overlay-composition.md#editor) for each part.
 
-- The toolbar has the **Horizontal** and **Vertical** tabs, the list **Layout** with its icon buttons, and **Lock the layout**.
+- The toolbar has the **Horizontal** and **Vertical** tabs, the list **Layout**, and the icon buttons at the end of the line.
   It also has the background of the picture and the note **Changes go live right away**.
 - The row of layers has one chip for each layer. A chip of a layer on the grid shows a dot.
   Some chips also show a short state, such as the number of votes of the poll.
@@ -142,7 +142,7 @@ To add a layer to the grid, select its chip.
 
 #### Lock the layout
 
-**Lock the layout** is a toggle in the toolbar. Use it during a stream, so that a wrong press does not move a layer.
+**Lock the layout** is an icon button in the toolbar, and a toggle. Use it during a stream, so that a wrong press does not move a layer.
 While the lock is on, these rules apply:
 
 - The picture does not move a layer, change its size, or remove it. The keys for these actions do nothing.

@@ -174,7 +174,7 @@ describe("toolbar and layout list of the studio", () => {
   const picker = (layouts: OverlayLayouts, layers: OverlayLayers, busy: boolean = false): string =>
     renderToStaticMarkup(createElement(LayoutPicker, { output: "horizontal", layers, layouts, busy, act }));
 
-  it("is one line: the output tabs, the layout list, the icon buttons, the lock and the preview background", () => {
+  it("is one line: the output tabs, the layout list, and the icon buttons with the lock and the preview background", () => {
     const html: string = studio();
     const bar: string = html.slice(html.indexOf("data-comp-toolbar"), html.indexOf("data-comp-palette="));
     // The tabs name the output only: no aspect ratio and no grid size.
@@ -182,7 +182,7 @@ describe("toolbar and layout list of the studio", () => {
       (match: RegExpMatchArray): string => match[1],
     );
     expect(tabs).toEqual(["Horizontal", "Vertical"]);
-    // The sequence in the line, which is also the tab sequence.
+    // The tab sequence. In the line, the note shows before the icon buttons: they are at the end of the line.
     const marks: number[] = [
       "data-comp-orientation",
       'data-layout-picker="horizontal"',
@@ -195,25 +195,36 @@ describe("toolbar and layout list of the studio", () => {
     expect([...marks].sort((a: number, b: number): number => a - b)).toEqual(marks);
     expect(bar).toContain(">Layout</span>");
     expect(bar).toContain('role="combobox"');
-    // Each tool of the layout list shows an icon only. Its name is also its tooltip.
+    // Each tool of the toolbar shows an icon only. Its name is also the start of its tooltip.
     const buttons = iconButtons(bar);
-    expect(buttons.map((button): string => button.name)).toEqual(["Save as a new layout", "Start test"]);
+    expect(buttons.map((button): string => button.name)).toEqual([
+      "Save as a new layout",
+      "Start test",
+      "Lock the layout",
+      "Sample game background",
+    ]);
     for (const button of buttons) {
       expect(button.title.startsWith(button.name), button.name).toBe(true);
       expect(button.content, button.name).toMatch(/^<svg[^>]*aria-hidden="true"[^>]*>.*<\/svg>$/s);
     }
     expect(buttons[0].content).toContain("icon-save");
     expect(buttons[1].content).toContain("icon-play");
-    // The lock is a toggle with its name in view. The layout starts open for changes.
-    expect(bar).toMatch(
-      /<button type="button" class="ov-comp-lock" aria-pressed="false" data-comp-lock="true"><svg[^>]*icon-lock[^>]*>.*?<\/svg>Lock the layout<\/button>/s,
+    // The lock and the preview background are toggles, and their tooltips tell what they do. The layout starts open
+    // for changes, and the preview starts transparent.
+    expect(buttons[2].content).toContain("icon-lock-open");
+    expect(buttons[2].title).toBe(
+      "Lock the layout\nA locked layout takes no move, resize, add or remove. The layer settings still work.",
     );
-    expect(bar.match(/data-comp-background="[a-z]+"/g)).toEqual([
-      'data-comp-background="checker"',
-      'data-comp-background="game"',
-    ]);
+    expect(buttons[2].more).toContain('aria-pressed="false"');
+    expect(buttons[2].more).toContain('data-comp-lock="true"');
+    expect(buttons[3].content).toContain("icon-picture");
+    expect(buttons[3].title).toBe(
+      "Sample game background\nShows a sample game behind the layers in this preview. OBS stays transparent.",
+    );
+    expect(buttons[3].more).toContain('aria-pressed="false"');
+    expect(buttons[3].more).toContain('data-comp-background="checker"');
     // The toolbar has no other button.
-    expect(bar.match(/<button/g)).toHaveLength(tabs.length + 1 + buttons.length + 1 + 2);
+    expect(bar.match(/<button/g)).toHaveLength(tabs.length + 1 + buttons.length);
     expect(bar).toContain("Changes go live right away");
     // The text about the two outputs does not show. It is the description of each output tab.
     expect(bar).toMatch(/<p class="sr-only" id="([^"]+)" data-comp-orientation-note="true">Choose the output to edit\./);
@@ -1077,13 +1088,16 @@ describe("the test control", () => {
     expect(label(chat)).toBe("Stop test");
     expect(unavailable(chat)).toBe(false);
     expect(status(chat)).toBe("The test runs in OBS. 30 s left.");
-    // A test that runs: the stop icon in the pressed colors, the name of the stop action, and the time left in view.
+    // A test that runs: the stop icon in the pressed colors and the name of the stop action. No text shows: the
+    // circle of the icon is the time left, and half of the 60 seconds is half of the circle.
     const [stop] = iconButtons(chat);
     expect(stop.content).toContain("icon-stop");
-    expect(stop.title).toBe("Stop test");
+    expect(stop.title).toBe("Stop test\nThe test runs in OBS. 30 s left.");
+    expect(chat).toMatch(/data-test-ring="true"><circle[^>]*stroke-dashoffset="50"/);
+    expect(test({ chatOn: true })).not.toContain("data-test-ring");
     expect(stop.more).toContain('data-running="true"');
     expect(stop.more).not.toContain("aria-pressed");
-    expect(chat).toContain(`<p class="muted ov-comp-note" id="${described(chat)}" data-test-status="true">`);
+    expect(chat).toContain(`<p class="sr-only" id="${described(chat)}" data-test-status="true">`);
     const both: string = test({
       chatUntil: 31_000,
       characters: { enabled: true, testRunning: true, testLeft: 240_500 },
