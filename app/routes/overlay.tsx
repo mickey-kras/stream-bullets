@@ -29,6 +29,7 @@ import { useRevalidateAt } from "../components/use-clock";
 import { useLoadRetry } from "../components/use-load-retry";
 import { ServerOffset } from "../lib/clock";
 import { withPollOverride } from "../lib/overlay-legacy";
+import { publicPolls } from "../lib/polls";
 import {
   contentSources,
   forOutput,
@@ -147,7 +148,8 @@ export default function Overlay(): ReactNode {
   const [offsets] = useState<ServerOffset>(() => new ServerOffset());
   const serverOffset: number = offsets.for(loaded.initial.serverNow);
   const now: number = useServerTime(current.serverNow);
-  const polls: OverlayPoll[] = mergeOverlayPolls(current.polls, loaded.initial.polls);
+  // The page shows the stream: a signed-in owner gets the private counts, and they stay off the picture.
+  const polls: OverlayPoll[] = publicPolls(mergeOverlayPolls(current.polls, loaded.initial.polls));
   // Refresh Up next when the displayed stream starts.
   const nextStart: number | null = content && onStream(layers, "next") ? (loaded.data.next?.startsAt ?? null) : null;
   useRevalidateAt(loaded.initial.serverNow, nextStart, revalidator.revalidate);
