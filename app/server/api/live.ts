@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { assertStreamerWritable } from "../access.server";
 import { controlAlerts } from "../alert-control.server";
 import { followAnswerRanges } from "../answer-ranges.server";
@@ -111,6 +112,17 @@ export const liveRoutes: ApiRoute[] = [
     // A layout that puts a topic on stream credits its author, as a feature in Live does.
     notifyTopicCredit(env, streamer.id, update);
     return json({ overlay, layouts });
+  }),
+  // POST /api/overlay/ranges {} → {ok: true}: compares the automatic time ranges of the replies with the stream of
+  // the page now. Live Studio sends it at the start of a stream that is only on the schedule: no stream session
+  // starts the ranges of such a stream.
+  write("POST", /overlay\/ranges/, async ({ request, env, viewer }) => {
+    await readJson(request, z.object({}).strict());
+    const streamer = await getOwnStreamer(env, viewer.id);
+    if (!streamer) throw new HttpError(404, "You do not have a streamer page.");
+    await consumeMutationQuota(env, viewer.id);
+    await followAnswerRanges(env, streamer.id, Date.now(), "stream");
+    return json({ ok: true });
   }),
   // POST /api/overlay {action: showResults|message|layers|chatTest, ...} → {overlay}
   write("POST", /overlay/, async ({ request, env, viewer }) => {

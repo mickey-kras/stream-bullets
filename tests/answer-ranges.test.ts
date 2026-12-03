@@ -379,6 +379,50 @@ describe("the start and the end of a stream", (): void => {
     for (const range of all) expect(range).toMatchObject({ session_id: session, title: "Session title", links: [] });
   });
 
+  it("starts the range of a stream that is only on the schedule when Live asks at its start", async (): Promise<void> => {
+    // The stream starts in ten minutes. No connected channel: no stream session starts its ranges.
+    const event = await seedLiveEvent(-10 * minute);
+    await feature();
+    expect((await call("POST", "overlay/ranges", { user: "owner", body: {} })).status).toBe(200);
+    expect(await ranges()).toEqual([]);
+    roomCalls = [];
+    const start: number = Date.now() + 10 * minute;
+    // The clock is at the start of the stream, and it moves.
+    const real: number = Date.now();
+    const clock = Date.now.bind(Date);
+    vi.spyOn(Date, "now").mockImplementation((): number => start + 1000 + (clock() - real));
+    const response = await call("POST", "overlay/ranges", { user: "owner", body: {} });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    const [range, ...more] = await ranges();
+    expect(more).toEqual([]);
+    expect(range).toMatchObject({ entry_id: topic, comment_id: null, ended_at: null, session_id: null, event_id: event });
+    expect(range.links).toHaveLength(1);
+    expect(range.links[0]).toMatchObject({ platform: "youtube", end: null });
+    // The time code is the time from the scheduled start.
+    expect(range.links[0].offset).toBeLessThan(10);
+    // The pages of the owner load the new state of the reply.
+    expect(roomCalls).toEqual(["/overlay"]);
+    // A second request changes nothing.
+    await call("POST", "overlay/ranges", { user: "owner", body: {} });
+    expect(await ranges()).toHaveLength(1);
+  });
+
+  it("takes the request of Live only from the owner of a page, with an empty body", async (): Promise<void> => {
+    await seedLiveEvent();
+    await show({ ref: topic, enabled: true }, true);
+    await env.DB.prepare("DELETE FROM answer_ranges").run();
+    expect((await call("POST", "overlay/ranges", { body: {} })).status).toBe(401);
+    expect((await call("POST", "overlay/ranges", { user: "author", body: {} })).status).toBe(404);
+    expect((await call("POST", "overlay/ranges", { user: "owner", body: { page: otherPage } })).status).toBe(400);
+    // The owner of another page changes only the ranges of that page.
+    expect((await call("POST", "overlay/ranges", { user: "rival", body: {} })).status).toBe(200);
+    expect(await ranges()).toEqual([]);
+    await env.DB.prepare("UPDATE app_rate_limits SET count=60 WHERE key='write:owner'").run();
+    expect((await call("POST", "overlay/ranges", { user: "owner", body: {} })).status).toBe(429);
+    expect(await ranges()).toEqual([]);
+  });
+
   it("ends each range at the end of its stream session, also when the server learns of it later", async (): Promise<void> => {
     const session = await seedSession();
     await feature();

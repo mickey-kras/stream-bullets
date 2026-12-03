@@ -1,6 +1,6 @@
 export { RouteErrorBoundary as ErrorBoundary } from "../components/route-error";
 import { withRouteErrors } from "../server/route-errors.server";
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   redirect,
   useLoaderData,
@@ -25,12 +25,15 @@ import { getLayouts } from "../server/overlay-layouts.server";
 import { getOverlayData, getOverlayState } from "../server/overlay.server";
 import { translatedTitles } from "../server/entry-translation.server";
 import { requestLocale } from "../i18n/resolve";
+import { postJson } from "../components/api";
 import { useLivePolls, useLiveRevalidation, useServerTime } from "../components/live";
 import { resultMessage } from "../components/channels/channel-panel";
 import { ChannelsStep, useChannelNews } from "../components/channels/channels-step";
 import { ChatDeliveryContext, useLiveChannels } from "../components/channels/use-live-channels";
 import { deliversChat } from "../lib/channel-health";
+import { onAnyOutput, type TopicItem } from "../lib/overlay-layers";
 import { LiveSection } from "../components/tools/live-section";
+import { replyState } from "../components/tools/live-topic-card";
 import { ReportsSection } from "../components/tools/reports-section";
 import { ToolsHead } from "../components/tools/tools-head";
 import type { OverlayPoll, OverlayScene } from "../components/overlay/overlay-stage";
@@ -148,6 +151,27 @@ export default function ToolsPage(): ReactNode {
   const serverOffset: number = offsets.for(loaded.initial.serverNow);
   // Refresh Up next at the loaded stream's start, even when its layer is off the grid.
   useRevalidateAt(loaded.initial.serverNow, loaded.data.next?.startsAt ?? null, revalidator.revalidate);
+  // The topic card is on stream and waits for a live stream. A stream that is only on the schedule has no stream
+  // session, so nothing starts its time ranges. Live asks the server to compare them: when it opens with such a
+  // card, and at the start of the next scheduled stream. The page then loads the new state of the reply.
+  const topic: TopicItem = loaded.state.layers.items.topic;
+  const cardWaits: boolean =
+    view === "live" &&
+    topic.ref !== null &&
+    onAnyOutput(loaded.state.layers, "topic") &&
+    replyState(topic, loaded.data.topicComments?.reply ?? null) === "notLive";
+  const checkRanges = useCallback(async (): Promise<void> => {
+    try {
+      await postJson<{ ok: true }>("/api/overlay/ranges", {});
+    } catch (error: unknown) {
+      // The card stays "Not live", and its note tells the owner what to do.
+      console.warn("answer_ranges_check_failed", { cause: error instanceof Error ? error.name : "unknown" });
+    }
+  }, []);
+  useEffect(() => {
+    if (cardWaits) void checkRanges();
+  }, [cardWaits, checkRanges]);
+  useRevalidateAt(loaded.initial.serverNow, cardWaits ? (loaded.data.next?.startsAt ?? null) : null, checkRanges);
   const polls: OverlayPoll[] = [...current.polls];
   for (const poll of loaded.initial.polls) if (!polls.some((item) => item.id === poll.id)) polls.push(poll);
   const scene: Omit<OverlayScene, "overlay"> = {

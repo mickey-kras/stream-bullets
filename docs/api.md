@@ -164,6 +164,7 @@ See [Tip services](tip-services.md#owner-setup).
 | `POST /api/overlay` | `{action: "chatTest", on: boolean}` | `{overlay}`. The whole new `OverlayState`, with `chatTestUntil` |
 | `POST /api/overlay/key` | `{output?: "horizontal" \| "vertical"}` | `{url}`. A new private link for one output of the page of the signed-in owner. The old link of that output stops immediately. The link of the other output stays. Without `output`, the output is `horizontal`. |
 | `POST /api/overlay/key/show` | `{output?: "horizontal" \| "vertical"}` | `{url}`. The current private link of one output, or `null` when the server kept no key for it. Only the owner can read it. |
+| `POST /api/overlay/ranges` | `{}` | `{ok: true}`. The server compares the automatic time ranges of the replies with the stream of the page. Only the owner of a page can send it. A body with a field returns `400`. See [Replies on stream](#replies-on-stream). |
 | `POST /api/overlay/characters` | `{op: "status" \| "test" \| "stopTest" \| "pause" \| "resume" \| "reset" \| "clear" \| "round" \| "stopRound"}` or `{op: "remove", id}` | `{paused, testEndsAt, round}`. The state of the character playground |
 | `GET /@handle/overlay?key&layer&poll` | Optional `layer`: `content`, `chat`, or `characters`. Optional `poll`: a poll ID | The overlay page of one output. The key gives the output: horizontal or vertical. Without a key, the page shows the horizontal output. With a wrong or replaced key, the page shows only a notice that the link is no longer valid. Without `layer`, it shows the composition. With `layer`, it shows that part alone. An unknown value shows an empty page. |
 
@@ -481,6 +482,12 @@ A range is in progress only while the stream is live and the topic layer is on s
 
 The server compares the ranges with the overlay after each change of the overlay.
 It also compares them at the start and at the end of a [stream session](stream-reports.md).
+
+A stream that is only on the schedule has no stream session, so no session starts its ranges.
+For such a stream, Live in Streamer tools sends `POST /api/overlay/ranges` at the scheduled start.
+Live sends it only while the topic card is on stream and has no range in progress.
+It also sends it when Live opens with such a card. Each one counts in the write quota of the owner.
+
 The hourly cron job `answer_ranges` ends the ranges of a stream that no session ended.
 Such a range takes the end of its session, or the scheduled end of its stream.
 An automatic range has the same `stream` and `links` as a manual range.

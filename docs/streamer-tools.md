@@ -225,6 +225,9 @@ The card records the time of each reply on a live stream. The owner does not sta
   With a comment on the card, it ends only the range of that comment. The range of the topic continues.
 - **Start replying again** starts a new range. The earlier ranges stay.
 - While no stream is live, the card shows **Not live** and records no time.
+- A stream that is only on the schedule has no connected channel that tells its start.
+  Keep **Live** open with the card on stream: at the scheduled start, the page asks the server to start the range.
+  The page also asks when **Live** opens during such a stream.
 
 On the public page, a topic with such a range shows **On stream now** or **Discussed on stream**.
 The line has the time ranges and a link for each platform: YouTube, Twitch, Kick, then the other platforms.
