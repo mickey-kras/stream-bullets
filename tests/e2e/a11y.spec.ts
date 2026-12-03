@@ -154,8 +154,10 @@ test("the overlay studio names every control and keeps 44 px touch targets on a 
   await expect(panel.locator("[data-props-show]")).toHaveCount(0);
   expect(await problems(page)).toEqual({ unnamed: [], noAlt: 0, duplicateIds: [] });
   // The parts of the studio have names: the toolbar groups, the palette, the grid and the settings.
-  for (const name of ["Screen orientation", "Preview background", "Layers · one of each"])
+  for (const name of ["Screen orientation", "Layers · one of each"])
     await expect(editor.getByRole("group", { name })).toBeVisible();
+  for (const name of ["Save as a new layout", "Start test", "Lock the layout", "Sample game background"])
+    await expect(editor.getByRole("button", { name })).toBeVisible();
   await expect(editor.getByRole("application", { name: "Layout grid, 32 columns by 18 rows" })).toBeVisible();
   await expect(panel.getByRole("combobox", { name: "Poll" })).toBeVisible();
   await expect(panel.getByRole("slider", { name: "Background" })).toHaveAttribute("aria-valuetext", "100%");
