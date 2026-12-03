@@ -29,6 +29,13 @@ export interface LiveSource {
   links: LiveLink[];
 }
 
+/**
+ * The platforms whose live signal carries the start of the broadcast (app/server/channel-live.ts). The session
+ * keeps that start for an interval of these platforms. YouTube gives no start: its interval starts when the server
+ * first saw the stream, which can be late in the broadcast.
+ */
+const PROVIDER_START: ReadonlySet<StreamPlatform> = new Set<StreamPlatform>(["twitch", "kick"]);
+
 const eventRow = z.object({
   id: z.string(),
   title: z.string(),
@@ -148,9 +155,27 @@ async function eventUrls(env: AppEnv, event: EventRow): Promise<Map<StreamPlatfo
 }
 
 /**
+ * The start of the stream on each live platform of the session. A time when the server first saw a scheduled
+ * stream is not its start: such a platform takes the scheduled start, when that start is not in the future.
+ */
+function sessionStarts(
+  session: LiveSession | null,
+  event: EventRow | null,
+  urls: ReadonlyMap<StreamPlatform, string>,
+  now: number,
+): Map<StreamPlatform, number> {
+  const since = new Map<StreamPlatform, number>(session?.since);
+  if (!event || event.starts_at > now) return since;
+  for (const platform of urls.keys())
+    if (since.has(platform) && !PROVIDER_START.has(platform)) since.set(platform, event.starts_at);
+  return since;
+}
+
+/**
  * The stream that is live on the page now, or null. A platform is live when the connected Twitch channel is live,
  * or when the live session of the page has it. Without them, the platform of the live scheduled stream is live from
- * its scheduled start. The title is that of the scheduled stream, which has translations, else of Twitch, else of
+ * its scheduled start. A platform of the session that gives no start of its broadcast also takes the scheduled start
+ * of its stream. The title is that of the scheduled stream, which has translations, else of Twitch, else of
  * the session.
  */
 export async function liveSource(env: AppEnv, streamerId: string, now: number): Promise<LiveSource | null> {
@@ -162,7 +187,7 @@ export async function liveSource(env: AppEnv, streamerId: string, now: number): 
   const event: EventRow | null = session?.event ?? scheduled;
   if (!twitch && !session && !event) return null;
   const urls: Map<StreamPlatform, string> = event ? await eventUrls(env, event) : new Map<StreamPlatform, string>();
-  const since = new Map<StreamPlatform, number>(session?.since);
+  const since: Map<StreamPlatform, number> = sessionStarts(session, event, urls, now);
   if (twitch) {
     // Twitch gives the exact start, and the VOD when it has one.
     since.set("twitch", twitch.startedAt);

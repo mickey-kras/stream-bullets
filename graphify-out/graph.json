@@ -51165,7 +51165,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L158",
+      "source_location": "L183",
       "target": "app_server_answer_live_server_livetwitch",
       "weight": 1.0
     },
@@ -51177,7 +51177,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L159",
+      "source_location": "L184",
       "target": "app_server_answer_live_server_liveevent",
       "weight": 1.0
     },
@@ -51189,7 +51189,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L160",
+      "source_location": "L185",
       "target": "app_server_answer_live_server_livesession_e4738c4aafab",
       "weight": 1.0
     },
@@ -51201,8 +51201,20 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L164",
+      "source_location": "L189",
       "target": "app_server_answer_live_server_eventurls",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L190",
+      "target": "app_server_answer_live_server_sessionstarts",
       "weight": 1.0
     },
     {
@@ -51213,7 +51225,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livetwitch",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L78",
+      "source_location": "L85",
       "target": "app_server_channel_tokens_server_activityavailable",
       "weight": 1.0
     },
@@ -51225,7 +51237,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livetwitch",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L86",
+      "source_location": "L93",
       "target": "app_server_channel_providers_server_twitchlivestream",
       "weight": 1.0
     },
@@ -79977,7 +79989,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L638",
+      "source_location": "L664",
       "target": "tests_comment_answers_test_twitchenv",
       "weight": 1.0
     },
@@ -79989,7 +80001,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L639",
+      "source_location": "L665",
       "target": "tests_comment_answers_test_connecttwitch",
       "weight": 1.0
     },
@@ -80001,7 +80013,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L640",
+      "source_location": "L666",
       "target": "tests_comment_answers_test_livetwitch",
       "weight": 1.0
     },
@@ -80013,7 +80025,7 @@
       "relation": "calls",
       "source": "tests_comment_answers_test",
       "source_file": "tests/comment-answers.test.ts",
-      "source_location": "L640",
+      "source_location": "L666",
       "target": "tests_comment_answers_test_stubtwitch",
       "weight": 1.0
     },
@@ -97056,7 +97068,7 @@
       "relation": "references",
       "source": "app_server_answer_live_server_livesession",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L60",
+      "source_location": "L67",
       "target": "app_types_streamplatform",
       "weight": 1.0
     },
@@ -284434,7 +284446,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L101",
+      "source_location": "L108",
       "target": "app_server_answer_live_server_livesession_e4738c4aafab",
       "weight": 1.0
     },
@@ -284445,19 +284457,8 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L141",
+      "source_location": "L148",
       "target": "app_server_answer_live_server_eventurls",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_answer_live_server",
-      "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L156",
-      "target": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "weight": 1.0
     },
     {
@@ -284478,6 +284479,28 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L161",
+      "target": "app_server_answer_live_server_sessionstarts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L181",
+      "target": "app_server_answer_live_server_livesource_04fe6fb8222a",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
       "source_location": "L22",
       "target": "app_server_answer_live_server_livesource",
       "weight": 1.0
@@ -284489,8 +284512,8 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L32",
-      "target": "app_server_answer_live_server_eventrow",
+      "source_location": "L37",
+      "target": "app_server_answer_live_server_provider_start",
       "weight": 1.0
     },
     {
@@ -284501,6 +284524,17 @@
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
       "source_location": "L39",
+      "target": "app_server_answer_live_server_eventrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L46",
       "target": "app_server_answer_live_server_eventrow_8ed515da3de7",
       "weight": 1.0
     },
@@ -284511,7 +284545,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L41",
+      "source_location": "L48",
       "target": "app_server_answer_live_server_sessionrow",
       "weight": 1.0
     },
@@ -284522,7 +284556,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L53",
+      "source_location": "L60",
       "target": "app_server_answer_live_server_sourcerows",
       "weight": 1.0
     },
@@ -284533,7 +284567,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L55",
+      "source_location": "L62",
       "target": "app_server_answer_live_server_livesession",
       "weight": 1.0
     },
@@ -284544,7 +284578,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L65",
+      "source_location": "L72",
       "target": "app_server_answer_live_server_liveevent",
       "weight": 1.0
     },
@@ -284555,7 +284589,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L77",
+      "source_location": "L84",
       "target": "app_server_answer_live_server_livetwitch",
       "weight": 1.0
     },
@@ -342528,7 +342562,7 @@
       "label": "EventRow",
       "norm_label": "eventrow",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L39"
+      "source_location": "L46"
     },
     {
       "_callable": true,
@@ -342552,7 +342586,7 @@
       "label": "LiveSession",
       "norm_label": "livesession",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L55"
+      "source_location": "L62"
     },
     {
       "_callable": true,
@@ -371359,7 +371393,7 @@
       "label": "eventUrls()",
       "norm_label": "eventurls()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L141"
+      "source_location": "L148"
     },
     {
       "_callable": true,
@@ -371370,7 +371404,7 @@
       "label": "liveEvent()",
       "norm_label": "liveevent()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L65"
+      "source_location": "L72"
     },
     {
       "_callable": true,
@@ -371381,7 +371415,7 @@
       "label": "liveSession()",
       "norm_label": "livesession()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L101"
+      "source_location": "L108"
     },
     {
       "_callable": true,
@@ -371392,7 +371426,7 @@
       "label": "liveSource()",
       "norm_label": "livesource()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L156"
+      "source_location": "L181"
     },
     {
       "_callable": true,
@@ -371403,7 +371437,18 @@
       "label": "liveTwitch()",
       "norm_label": "livetwitch()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L77"
+      "source_location": "L84"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_answer_live_server_sessionstarts",
+      "label": "sessionStarts()",
+      "norm_label": "sessionstarts()",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L161"
     },
     {
       "_callable": true,
@@ -406803,7 +406848,17 @@
       "label": "eventRow",
       "norm_label": "eventrow",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L32"
+      "source_location": "L39"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_answer_live_server_provider_start",
+      "label": "PROVIDER_START",
+      "norm_label": "provider_start",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L37"
     },
     {
       "_origin": "ast",
@@ -406813,7 +406868,7 @@
       "label": "sessionRow",
       "norm_label": "sessionrow",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L41"
+      "source_location": "L48"
     },
     {
       "_origin": "ast",
@@ -406823,7 +406878,7 @@
       "label": "sourceRows",
       "norm_label": "sourcerows",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L53"
+      "source_location": "L60"
     },
     {
       "_origin": "ast",

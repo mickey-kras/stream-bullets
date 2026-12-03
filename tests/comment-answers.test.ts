@@ -554,6 +554,32 @@ describe("the links of a range to each live platform", (): void => {
     ]);
   });
 
+  it("takes the scheduled start for a platform that gives no start of its broadcast", async (): Promise<void> => {
+    // The server first saw the YouTube stream 10 minutes ago, 50 minutes after its scheduled start. Kick gave the
+    // start of its broadcast.
+    const eventId = await seedLiveEvent({ startedAgo: 60 * minute });
+    await seedSource(eventId, "kick", "https://kick.com/owner");
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    await seedSession({ youtube: 10 * minute, kick: 20 * minute }, { eventId });
+    const id = await seedComment();
+    const offsets = async (): Promise<[string, number][]> =>
+      newest(await act(id, "start")).links.map((link): [string, number] => [link.platform, link.offsetSeconds]);
+    expect(await offsets()).toEqual([
+      ["youtube", 3600],
+      ["kick", 1200],
+    ]);
+    // A stream that started before its scheduled time: the time when the server first saw it is the best start.
+    await answer(id, { action: "unmark" });
+    await env.DB.prepare("UPDATE stream_events SET status='live', starts_at=? WHERE id=?")
+      .bind(now + 5 * minute, eventId)
+      .run();
+    expect(await offsets()).toEqual([
+      ["youtube", 600],
+      ["kick", 1200],
+    ]);
+  });
+
   it("moves each link by the same time, or only the link of one platform", async (): Promise<void> => {
     const eventId = await seedLiveEvent();
     await seedSource(eventId, "twitch", "https://www.twitch.tv/owner");
