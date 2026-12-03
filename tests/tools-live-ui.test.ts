@@ -680,6 +680,21 @@ describe("Live section", (): void => {
     expect(section()).toContain("The state of OBS shows when live updates connect.");
   });
 
+  it("shows in the picture only the votes that the viewers see on stream", (): void => {
+    const picture = (shown: OverlayPoll): string => {
+      const state: OverlayState = stateOf(onGrid, { showResults: true });
+      const html: string = section({ initial: state, scene: sceneOf(state, { polls: [shown] }) });
+      return html.split('data-live-part="stream"')[1].split('data-live-part="chat"')[0];
+    };
+    const yesNo: OverlayPoll = poll("p1", { kind: "binary", options: ["Yes", "No"] });
+    // A Yes/No poll before the reveal: OBS gets no counts, so the picture has no result bars.
+    expect(picture(yesNo)).toContain("data-overlay-poll");
+    expect(picture(yesNo)).not.toContain('class="fill"');
+    // After the reveal, and for a poll with options, the viewers see the result.
+    expect(picture({ ...yesNo, revealed: true })).toContain('class="fill"');
+    expect(picture(poll("p1"))).toContain('class="fill"');
+  });
+
   it("has each part: the status, the studio, the chat and the activity", (): void => {
     const html: string = section();
     const parts: string[] = [...html.matchAll(/data-live-part="([a-z]+)"/g)].map((match): string => match[1]);

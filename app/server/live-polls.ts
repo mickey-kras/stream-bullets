@@ -1,3 +1,4 @@
+import { publicPolls } from "../lib/polls";
 import type { LiveSnapshot } from "../types";
 import { MASH_COLUMN, mashValue } from "./mash-sql";
 import { autoPoll, byOwner, notHeld, openPoll } from "./poll-sql";
@@ -96,12 +97,7 @@ export function livePolls(rows: readonly PollRow[]): LiveSnapshot["polls"] {
  * reveal. A Mash Battle keeps its counts: they are the players of each side.
  */
 export function publicSnapshot(snapshot: LiveSnapshot): LiveSnapshot {
-  return {
-    ...snapshot,
-    polls: snapshot.polls.map((poll: LiveSnapshot["polls"][number]): LiveSnapshot["polls"][number] =>
-      poll.kind === "binary" && !poll.revealed ? { ...poll, counts: null } : poll,
-    ),
-  };
+  return { ...snapshot, polls: publicPolls(snapshot.polls) };
 }
 
 /**

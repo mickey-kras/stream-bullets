@@ -1,4 +1,5 @@
 import type { Locale } from "../i18n";
+import type { LiveSnapshot } from "../types";
 
 /** The options that the database stores for each Yes/No poll. Custom labels go to `binary_labels`. */
 export const BINARY_OPTIONS: readonly [string, string] = ["Yes", "No"];
@@ -33,4 +34,14 @@ export function isBinaryLabelPair(options: readonly string[]): boolean {
 export function binaryLabelInput(first: string, second: string): string[] | undefined {
   const given: string[] = [first.trim(), second.trim()].filter(Boolean);
   return given.length > 0 ? given : undefined;
+}
+
+type LivePoll = LiveSnapshot["polls"][number];
+
+/**
+ * The polls as each person who is not the owner sees them, also on stream: the votes of a Yes/No poll stay private
+ * until the reveal. A Mash Battle keeps its counts: they are the players of each side.
+ */
+export function publicPolls(polls: readonly LivePoll[]): LivePoll[] {
+  return polls.map((poll: LivePoll): LivePoll => (poll.kind === "binary" && !poll.revealed ? { ...poll, counts: null } : poll));
 }

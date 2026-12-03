@@ -21,6 +21,7 @@ import {
   type PlacedContent,
 } from "../../lib/overlay-layers";
 import type { LayoutAction, OverlayLayouts } from "../../lib/overlay-layouts";
+import { publicPolls } from "../../lib/polls";
 import { toolsPath } from "../../lib/shell";
 import type { OverlayPublic, OverlayState } from "../../types";
 import { errorMessage, postJson } from "../api";
@@ -296,7 +297,8 @@ export function LiveSection({
           />
         </LiveStatus>
         <CompositionEditor
-          scene={view}
+          // The picture shows what is on stream: it has no votes that the viewers do not see.
+          scene={{ ...view, polls: publicPolls(view.polls) }}
           state={state}
           onSaved={keepNewest}
           layouts={controlLayouts(savedLayouts, loadedLayouts)}
