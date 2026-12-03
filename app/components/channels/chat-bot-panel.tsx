@@ -18,7 +18,7 @@ import { detached } from "../../lib/detached";
 import { errorMessage, sendJson } from "../api";
 import { useToast } from "../ui/toast";
 import { ChatFilters } from "./chat-bot-filters";
-import { CustomCommands, Timers, cooldownCheck, type ChatBotEditor } from "./chat-bot-lists";
+import { CustomCommands, Section, Timers, cooldownCheck, type ChatBotEditor } from "./chat-bot-lists";
 import "./chat-bot.css";
 
 /** The words of each built-in command. The command itself stays as it is in every language. */
@@ -37,12 +37,37 @@ function reconnectText(channel: ChannelView): MessageId | null {
   return posting ? "chatBot.reconnect" : null;
 }
 
+/** A switch in the table of platforms. The heading of its column is its visible label. */
+function PlatformSwitch({
+  label,
+  checked,
+  disabled,
+  onChange,
+}: Readonly<{
+  label: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (on: boolean) => void;
+}>): ReactNode {
+  return (
+    <input
+      type="checkbox"
+      role="switch"
+      checked={checked}
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onChange={(event) => onChange(event.currentTarget.checked)}
+    />
+  );
+}
+
 /**
- * The chatbot of the page (docs/chat-bot.md), below the channel cards. A switch for each connected platform turns
- * posting on, and another one turns moderation in Live chat on; the platform then needs one reconnect, which asks for
- * the permission. Each built-in command
- * has its own switch and wait; the custom commands and the timers follow. Each change saves at once. A field keeps
- * what the owner types (a draft) until Enter or leaving the field saves it.
+ * The chatbot of the page (docs/chat-bot.md), below the channel cards. A table has one row for each connected
+ * platform, with a switch for posting and a switch for moderation in Live chat; the platform then needs one
+ * reconnect, which asks for the permission. The commands, the custom commands, the timers and the automatic filters
+ * are closed parts below it: the line of each part shows its status. Each change saves at once. A field keeps what
+ * the owner types (a draft) until Enter or leaving the field saves it.
  */
 export function ChatBotPanel({
   channels,
@@ -64,13 +89,18 @@ export function ChatBotPanel({
   const [saving, setSaving] = useState<boolean>(false);
   /** What the owner typed in a field and did not save yet, under the key of the field. */
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
-  // The loader can bring newer settings (a save in another tab, then a revalidation). The panel takes them, except
-  // while a save runs: the save answers with the settings that it stored. A draft that the owner is typing stays.
+  // The loader can bring newer settings (a save in another tab, then a revalidation). The panel takes each new answer
+  // of the loader, except an answer that can be older than a save of this panel: one that comes while a save runs,
+  // or before the revalidation after a save ends. The save answers with the settings that it stored, and the panel
+  // keeps them: an older answer of the loader would turn a change back for a moment. A draft that the owner is
+  // typing stays.
   const initialText: string = JSON.stringify(initial);
-  const [shown, setShown] = useState<string>(initialText);
-  if (initialText !== shown && !saving) {
-    setShown(initialText);
-    setSettings(initial);
+  const [taken, setTaken] = useState<string>(initialText);
+  /** The revalidations after a save that did not end yet. */
+  const [behind, setBehind] = useState<number>(0);
+  if (initialText !== taken) {
+    setTaken(initialText);
+    if (!saving && behind === 0) setSettings(initial);
   }
   const titleId: string = useId();
   const connected: ChannelView[] = channels.filter((channel: ChannelView): boolean => channel.connection !== null);
@@ -83,9 +113,9 @@ export function ChatBotPanel({
     try {
       const saved = await sendJson<ChatBotSettings>("PATCH", "/api/chat-bot", patch);
       setSettings(saved);
-      setShown(JSON.stringify(saved));
       // The posting state of each card follows the new settings.
-      detached(revalidator.revalidate());
+      setBehind((count: number): number => count + 1);
+      detached(revalidator.revalidate().finally((): void => setBehind((count: number): number => count - 1)));
       return true;
     } catch (error: unknown) {
       setSettings(before);
@@ -129,67 +159,79 @@ export function ChatBotPanel({
     );
   }
 
+  const commandsOn: number = CHAT_BOT_COMMANDS.filter(
+    (command: ChatBotCommand): boolean => settings.builtins[command].enabled,
+  ).length;
+
   return (
     <section className="ch-bot" aria-labelledby={titleId} data-chat-bot>
       <h3 id={titleId}>{t("chatBot.title")}</h3>
       <p className="muted">{t("chatBot.intro")}</p>
-      {connected.length === 0 && <p className="muted">{t("chatBot.noChannels")}</p>}
-      <ul className="ch-bot-list">
-        {connected.map((channel: ChannelView) => {
-          const name: string = names[channel.platform];
-          const reconnect: MessageId | null = reconnectText(channel);
-          return (
-            <li key={channel.platform} data-chat-bot-platform={channel.platform}>
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={settings.platforms[channel.platform]}
-                  aria-checked={settings.platforms[channel.platform]}
-                  disabled={saving}
-                  onChange={(event) => {
-                    const on: boolean = event.currentTarget.checked;
-                    detached(save({ platforms: { [channel.platform]: on } }));
-                  }}
-                />
-                <span>{t("chatBot.post", { platform: name })}</span>
-              </label>
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={settings.moderation[channel.platform]}
-                  aria-checked={settings.moderation[channel.platform]}
-                  disabled={saving}
-                  onChange={(event) => {
-                    const on: boolean = event.currentTarget.checked;
-                    detached(save({ moderation: { [channel.platform]: on } }));
-                  }}
-                />
-                <span>{t("chatBot.moderate", { platform: name })}</span>
-              </label>
-              {reconnect !== null && (
-                <div className="ch-bot-state">
-                  <p>{t(reconnect, { platform: name })}</p>
-                  <button
-                    type="button"
-                    className="small-button"
-                    disabled={busy}
-                    onClick={() => onReconnect(channel.platform)}
-                  >
-                    {t("channels.reconnect", { platform: name })}
-                  </button>
-                </div>
-              )}
-              {channel.posting === "paused" && <p className="muted">{t("chatBot.paused")}</p>}
-              {channel.moderation === "paused" && <p className="muted">{t("chatBot.moderationPaused")}</p>}
-            </li>
-          );
-        })}
-      </ul>
-      <ChatFilters editor={editor} />
-      <fieldset className="ch-bot-commands">
-        <legend>{t("chatBot.commands")}</legend>
+      {connected.length === 0 ? (
+        <p className="muted">{t("chatBot.noChannels")}</p>
+      ) : (
+        <table className="ch-bot-platforms">
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="sr-only">{t("schedule.form.platform")}</span>
+              </th>
+              <th scope="col">{t("chatBot.col.post")}</th>
+              <th scope="col">{t("chatBot.col.moderate")}</th>
+            </tr>
+          </thead>
+          {connected.map((channel: ChannelView) => {
+            const name: string = names[channel.platform];
+            const reconnect: MessageId | null = reconnectText(channel);
+            const paused: boolean = channel.posting === "paused" || channel.moderation === "paused";
+            return (
+              <tbody key={channel.platform} data-chat-bot-platform={channel.platform}>
+                <tr>
+                  <th scope="row">{name}</th>
+                  <td>
+                    <PlatformSwitch
+                      label={t("chatBot.post", { platform: name })}
+                      checked={settings.platforms[channel.platform]}
+                      disabled={saving}
+                      onChange={(on: boolean) => detached(save({ platforms: { [channel.platform]: on } }))}
+                    />
+                  </td>
+                  <td>
+                    <PlatformSwitch
+                      label={t("chatBot.moderate", { platform: name })}
+                      checked={settings.moderation[channel.platform]}
+                      disabled={saving}
+                      onChange={(on: boolean) => detached(save({ moderation: { [channel.platform]: on } }))}
+                    />
+                  </td>
+                </tr>
+                {(reconnect !== null || paused) && (
+                  <tr>
+                    <td colSpan={3}>
+                      {reconnect !== null && (
+                        <div className="ch-bot-state">
+                          <p>{t(reconnect, { platform: name })}</p>
+                          <button
+                            type="button"
+                            className="small-button"
+                            disabled={busy}
+                            onClick={() => onReconnect(channel.platform)}
+                          >
+                            {t("channels.reconnect", { platform: name })}
+                          </button>
+                        </div>
+                      )}
+                      {channel.posting === "paused" && <p className="muted">{t("chatBot.paused")}</p>}
+                      {channel.moderation === "paused" && <p className="muted">{t("chatBot.moderationPaused")}</p>}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            );
+          })}
+        </table>
+      )}
+      <Section data="commands" title={t("chatBot.commands")} status={t("chatBot.active", { count: commandsOn })}>
         {CHAT_BOT_COMMANDS.map((command: ChatBotCommand) => (
           <div key={command} className="ch-bot-command" data-chat-bot-command={command}>
             <label className="choice">
@@ -208,29 +250,32 @@ export function ChatBotPanel({
                 <code>!{command}</code> {t(COMMAND_TEXT[command])}
               </span>
             </label>
-            <label className="ch-bot-wait">
-              <span>{t("chatBot.cooldown")}</span>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={COMMAND_COOLDOWN_MIN_SEC}
-                max={COMMAND_COOLDOWN_MAX_SEC}
-                step={1}
-                value={editor.value(`builtin:${command}:cooldownSec`, String(settings.builtins[command].cooldownSec))}
-                disabled={saving}
-                aria-label={t("chatBot.cooldownFor", { command: `!${command}` })}
-                onChange={(event) => editor.edit(`builtin:${command}:cooldownSec`, event.currentTarget.value)}
-                onBlur={() => commitCooldown(command)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") commitCooldown(command);
-                }}
-              />
-            </label>
+            {settings.builtins[command].enabled && (
+              <label className="ch-bot-wait">
+                <span>{t("chatBot.cooldown")}</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={COMMAND_COOLDOWN_MIN_SEC}
+                  max={COMMAND_COOLDOWN_MAX_SEC}
+                  step={1}
+                  value={editor.value(`builtin:${command}:cooldownSec`, String(settings.builtins[command].cooldownSec))}
+                  disabled={saving}
+                  aria-label={t("chatBot.cooldownFor", { command: `!${command}` })}
+                  onChange={(event) => editor.edit(`builtin:${command}:cooldownSec`, event.currentTarget.value)}
+                  onBlur={() => commitCooldown(command)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") commitCooldown(command);
+                  }}
+                />
+              </label>
+            )}
           </div>
         ))}
-      </fieldset>
+      </Section>
       <CustomCommands editor={editor} />
       <Timers editor={editor} youtube={connected.some((channel: ChannelView) => channel.platform === "youtube")} />
+      <ChatFilters editor={editor} />
       <details className="ch-more">
         <summary>{t("chatBot.more")}</summary>
         <ul>

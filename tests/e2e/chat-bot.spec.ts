@@ -27,6 +27,13 @@ test.afterAll(async () => {
   ]);
 });
 
+/** Opens each closed part of the chatbot panel: its fields show only in an open part. */
+async function openParts(page: Page): Promise<void> {
+  const closed = page.locator("details[data-chat-bot-section]:not([open]) > summary");
+  await expect(page.locator("details[data-chat-bot-section]")).toHaveCount(4);
+  while ((await closed.count()) > 0) await closed.first().click();
+}
+
 test("the owner turns posting on, sees the reconnect it needs, and changes the wait of a command", async ({
   browser,
 }) => {
@@ -34,6 +41,7 @@ test("the owner turns posting on, sees the reconnect it needs, and changes the w
   try {
     const page = await newPage(owner);
     await page.goto("/tools?view=channels");
+    await openParts(page);
     const bot = page.getByRole("region", { name: "Chatbot" });
     await expect(bot).toBeVisible();
     const post = bot.getByRole("switch", { name: "Post in Kick chat" });
@@ -55,6 +63,7 @@ test("the owner turns posting on, sees the reconnect it needs, and changes the w
     await schedule.uncheck();
     await expect(schedule).not.toBeChecked();
     await page.reload();
+    await openParts(page);
     await expect(bot.getByRole("switch", { name: "Post in Kick chat" })).toBeChecked();
     await expect(bot.getByRole("spinbutton", { name: "Seconds before !poll answers again" })).toHaveValue("45");
     await expect(bot.getByRole("switch", { name: /!schedule/ })).not.toBeChecked();
@@ -74,6 +83,7 @@ test("a change in one tab keeps the change of another tab, and the panel shows t
     const first = await newPage(owner);
     const second = await newPage(owner);
     for (const page of [first, second]) await page.goto("/tools?view=channels");
+    for (const page of [first, second]) await openParts(page);
     const one = first.getByRole("region", { name: "Chatbot" });
     const two = second.getByRole("region", { name: "Chatbot" });
     await one.getByRole("switch", { name: "Post in Kick chat" }).check();
@@ -88,6 +98,7 @@ test("a change in one tab keeps the change of another tab, and the panel shows t
     // panel shows the change without a reload.
     await expect(one.getByRole("switch", { name: /!schedule/ })).toBeChecked();
     await first.reload();
+    await openParts(first);
     await expect(one.getByRole("switch", { name: /!schedule/ })).not.toBeChecked();
     await one.getByRole("switch", { name: /!schedule/ }).check();
     await expect(one.getByRole("switch", { name: /!schedule/ })).toBeChecked();
@@ -114,6 +125,7 @@ test("the owner adds, changes and deletes a custom command and a timer", async (
   try {
     const page = await newPage(owner);
     await page.goto("/tools?view=channels");
+    await openParts(page);
     const bot = page.getByRole("region", { name: "Chatbot" });
     await expect(bot.getByText("No custom commands yet.")).toBeVisible();
     // A name of a built-in command is refused before the save.
@@ -145,6 +157,7 @@ test("the owner adds, changes and deletes a custom command and a timer", async (
     // Only a connected YouTube channel shows the switch for timers on YouTube.
     await expect(bot.getByRole("switch", { name: "Timers also post on YouTube" })).toHaveCount(0);
     await page.reload();
+    await openParts(page);
     await expect(bot.getByRole("textbox", { name: "Reply of !rules" })).toHaveValue("Be kind, always");
     await expect(bot.getByRole("spinbutton", { name: "Seconds before !rules answers again" })).toHaveValue("45");
     await expect(bot.getByRole("spinbutton", { name: "Minutes between posts of timer 1" })).toHaveValue("10");
@@ -168,6 +181,7 @@ test("the owner turns a filter on, picks its action, and adds and deletes a bloc
   try {
     const page = await newPage(owner);
     await page.goto("/tools?view=channels");
+    await openParts(page);
     const bot = page.getByRole("region", { name: "Chatbot" });
     const filters = bot.getByRole("group", { name: "Automatic filters" });
     // Each filter is off until the owner turns it on.
@@ -177,6 +191,9 @@ test("the owner turns a filter on, picks its action, and adds and deletes a bloc
     await expect(filters.getByRole("switch", { name: "Links" })).toBeChecked();
     await filters.getByRole("combobox", { name: "Action of the filter Links" }).selectOption("timeout:600");
     await expect(filters.getByRole("combobox", { name: "Action of the filter Links" })).toHaveValue("timeout:600");
+    // The list of blocked words shows with its filter.
+    await expect(bot.getByRole("group", { name: /^Blocked words/ })).toHaveCount(0);
+    await filters.getByRole("switch", { name: "Blocked words" }).check();
     const words = bot.getByRole("group", { name: /^Blocked words/ });
     await expect(words.getByText("No blocked words yet.")).toBeVisible();
     // The list keeps the stored form: lowercase, one space between words.
@@ -184,10 +201,13 @@ test("the owner turns a filter on, picks its action, and adds and deletes a bloc
     await words.getByRole("button", { name: "Add word" }).click();
     await expect(words.getByText("bad word", { exact: true })).toBeVisible();
     await expect(words.getByText("1 of 50")).toBeVisible();
+    // The finished save clears the field. A text from before that would go away with it.
+    await expect(words.getByRole("textbox", { name: "New blocked word or phrase" })).toHaveValue("");
     await words.getByRole("textbox", { name: "New blocked word or phrase" }).fill("bad word");
     await words.getByRole("button", { name: "Add word" }).click();
     await expect(page.locator(".sb-toast").last()).toContainText("bad word is on the list already.");
     await page.reload();
+    await openParts(page);
     await expect(filters.getByRole("switch", { name: "Links" })).toBeChecked();
     await expect(filters.getByRole("combobox", { name: "Action of the filter Links" })).toHaveValue("timeout:600");
     // Delete asks one time.
@@ -214,6 +234,7 @@ test("the panel fits a phone without sideways scroll", async ({ browser }) => {
     ]);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/tools?view=channels");
+    await openParts(page);
     const bot = page.getByRole("region", { name: "Chatbot" });
     await bot.scrollIntoViewIfNeeded();
     await expect(bot).toBeVisible();

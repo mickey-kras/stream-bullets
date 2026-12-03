@@ -14,11 +14,11 @@ import {
 import { TIMEOUT_CHOICES, type TimeoutSeconds } from "../../lib/chat-moderation";
 import { detached } from "../../lib/detached";
 import { lengthText } from "../timeout-length";
-import { DeleteItem, ItemList, type ChatBotEditor } from "./chat-bot-lists";
+import { DeleteItem, ItemRows, Section, type ChatBotEditor } from "./chat-bot-lists";
 
 /**
- * The automatic filters of the chatbot panel (docs/chat-bot.md#automatic-filters): a switch and an action for each
- * filter, and the list of blocked words. Each change saves only what changed.
+ * The automatic filters of the chatbot panel (docs/chat-bot.md#automatic-filters): a switch for each filter, the
+ * action of a filter that is on, and the list of blocked words. Each change saves only what changed.
  */
 
 const FILTER_TEXT: Readonly<Record<ChatFilter, MessageId>> = {
@@ -59,25 +59,27 @@ function FilterRow({ editor, filter }: Readonly<{ editor: ChatBotEditor; filter:
         />
         <span>{name}</span>
       </label>
-      <label className="ch-bot-wait">
-        <span>{t("chatBot.filters.action")}</span>
-        <select
-          value={actionValue(settings)}
-          disabled={editor.saving}
-          aria-label={t("chatBot.filters.actionFor", { filter: name })}
-          onChange={(event) => {
-            const change: Partial<ChatFilterSettings> | null = actionPatch(event.currentTarget.value);
-            if (change !== null) detached(editor.save({ filters: { [filter]: change } }));
-          }}
-        >
-          <option value="delete">{t("chatBot.filters.delete")}</option>
-          {TIMEOUT_CHOICES.map((seconds: TimeoutSeconds) => (
-            <option key={seconds} value={`timeout:${seconds}`}>
-              {t("chatBot.filters.timeout", { length: lengthText(seconds) })}
-            </option>
-          ))}
-        </select>
-      </label>
+      {settings.enabled && (
+        <label className="ch-bot-wait">
+          <span>{t("chatBot.filters.action")}</span>
+          <select
+            value={actionValue(settings)}
+            disabled={editor.saving}
+            aria-label={t("chatBot.filters.actionFor", { filter: name })}
+            onChange={(event) => {
+              const change: Partial<ChatFilterSettings> | null = actionPatch(event.currentTarget.value);
+              if (change !== null) detached(editor.save({ filters: { [filter]: change } }));
+            }}
+          >
+            <option value="delete">{t("chatBot.filters.delete")}</option>
+            {TIMEOUT_CHOICES.map((seconds: TimeoutSeconds) => (
+              <option key={seconds} value={`timeout:${seconds}`}>
+                {t("chatBot.filters.timeout", { length: lengthText(seconds) })}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
     </div>
   );
 }
@@ -105,58 +107,64 @@ function BlockedWords({ editor }: Readonly<{ editor: ChatBotEditor }>): ReactNod
   }
 
   return (
-    <ItemList
-      editor={editor}
-      data="words"
-      title={t("chatBot.words.title")}
-      count={items.length}
-      max={BLOCKED_WORDS_MAX}
-      empty={t("chatBot.words.empty")}
-      fullText={t("chatBot.words.full", { max: BLOCKED_WORDS_MAX })}
-      addLabel={t("chatBot.words.add")}
-      intro={<p className="muted">{t("chatBot.words.intro")}</p>}
-      rows={items.map((key: string) => (
-        <li key={key} className="ch-bot-item" data-chat-bot-word={key}>
-          <div className="ch-bot-item-head">
-            <span>{key}</span>
-            <DeleteItem
-              editor={editor}
-              label={t("chatBot.words.delete", { word: key })}
-              question={t("chatBot.words.confirm", { word: key })}
-              patch={{ blockedWords: { [key]: null } }}
+    <fieldset className="ch-bot-commands" data-chat-bot-list="words">
+      <legend>
+        {t("chatBot.words.title")}{" "}
+        <span className="muted">{t("chatBot.count", { count: items.length, max: BLOCKED_WORDS_MAX })}</span>
+      </legend>
+      <ItemRows
+        editor={editor}
+        count={items.length}
+        max={BLOCKED_WORDS_MAX}
+        empty={t("chatBot.words.empty")}
+        fullText={t("chatBot.words.full", { max: BLOCKED_WORDS_MAX })}
+        addLabel={t("chatBot.words.add")}
+        intro={<p className="muted">{t("chatBot.words.intro")}</p>}
+        rows={items.map((key: string) => (
+          <li key={key} className="ch-bot-item" data-chat-bot-word={key}>
+            <div className="ch-bot-item-head">
+              <span>{key}</span>
+              <DeleteItem
+                editor={editor}
+                label={t("chatBot.words.delete", { word: key })}
+                question={t("chatBot.words.confirm", { word: key })}
+                patch={{ blockedWords: { [key]: null } }}
+              />
+            </div>
+          </li>
+        ))}
+        fields={
+          <label className="ch-bot-wide">
+            <span>{t("chatBot.words.word")}</span>
+            <input
+              type="text"
+              value={word}
+              maxLength={BLOCKED_WORD_MAX * 2}
+              aria-label={t("chatBot.words.new")}
+              onChange={(event) => setWord(event.currentTarget.value)}
             />
-          </div>
-        </li>
-      ))}
-      fields={
-        <label className="ch-bot-wide">
-          <span>{t("chatBot.words.word")}</span>
-          <input
-            type="text"
-            value={word}
-            maxLength={BLOCKED_WORD_MAX * 2}
-            aria-label={t("chatBot.words.new")}
-            onChange={(event) => setWord(event.currentTarget.value)}
-          />
-        </label>
-      }
-      onAdd={add}
-    />
+          </label>
+        }
+        onAdd={add}
+      />
+    </fieldset>
   );
 }
 
-/** The automatic filters: they act only on a platform where moderation is on and the authorization allows it. */
+/**
+ * The automatic filters: they act only on a platform where moderation is on and the authorization allows it. The list
+ * of blocked words shows while its filter is on, and while it has words.
+ */
 export function ChatFilters({ editor }: Readonly<{ editor: ChatBotEditor }>): ReactNode {
+  const { filters, blockedWords } = editor.settings;
+  const on: number = CHAT_FILTERS.filter((filter: ChatFilter): boolean => filters[filter].enabled).length;
   return (
-    <>
-      <fieldset className="ch-bot-commands" data-chat-bot-filters>
-        <legend>{t("chatBot.filters.title")}</legend>
-        <p className="muted">{t("chatBot.filters.intro")}</p>
-        {CHAT_FILTERS.map((filter: ChatFilter) => (
-          <FilterRow key={filter} editor={editor} filter={filter} />
-        ))}
-      </fieldset>
-      <BlockedWords editor={editor} />
-    </>
+    <Section data="filters" title={t("chatBot.filters.title")} status={t("chatBot.active", { count: on })}>
+      <p className="muted">{t("chatBot.filters.intro")}</p>
+      {CHAT_FILTERS.map((filter: ChatFilter) => (
+        <FilterRow key={filter} editor={editor} filter={filter} />
+      ))}
+      {(filters.words.enabled || Object.keys(blockedWords).length > 0) && <BlockedWords editor={editor} />}
+    </Section>
   );
 }
