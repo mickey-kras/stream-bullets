@@ -12,10 +12,17 @@ export interface CommentRow {
   removed_at: number | null;
   edited_at: number | null;
   revisions: string;
-  answered_at: number | null;
-  answer_url: string | null;
-  answer_title: string | null;
-  answer_offset_s: number | null;
+  answers: string;
+}
+
+/** One time range in which the streamer replied to the comment on stream. */
+export interface AnswerExport {
+  startedAt: string;
+  // Null: the reply is in progress.
+  endedAt: string | null;
+  streamTitle: string | null;
+  // One link for each platform where the stream was live, with the time codes of the range on that platform.
+  links: { platform: string; url: string; offsetSeconds: number; endOffsetSeconds: number | null }[];
 }
 
 export interface CommentExport {
@@ -31,14 +38,9 @@ export interface CommentExport {
   editedAt: string | null;
   // The texts before each edit, oldest first. Kept for 90 days after the edit.
   earlierTexts: { text: string; writtenAt: string; editedAt: string }[];
-  // The streamer marked the comment as answered on stream, with the stream and the time in it when known. Who
-  // marked it is the streamer's data, so it is not here.
-  answeredOnStream: {
-    markedAt: string;
-    streamUrl: string | null;
-    streamTitle: string | null;
-    offsetSeconds: number | null;
-  } | null;
+  // Each time range in which the streamer replied to the comment on stream, oldest first, with the stream and the
+  // time in it when known. Who started a range is the streamer's data, so it is not here.
+  answeredOnStream: AnswerExport[];
 }
 
 /** One page of the comments of `?1`, after `?2`. `entryJoin` joins the entry `e` and the page `s` to `x`. */
@@ -47,8 +49,12 @@ export function commentsSql(entryJoin: string, page: string): string {
       x.removed_at,x.edited_at,
       (SELECT json_group_array(json_object('text',r.text,'writtenAt',r.written_at,'editedAt',r.edited_at))
         FROM (SELECT * FROM comment_revisions WHERE comment_id=x.id ORDER BY edited_at,id) r) AS revisions,
-      a.marked_at AS answered_at,a.url AS answer_url,a.title AS answer_title,a.offset_s AS answer_offset_s
-    FROM entry_comments x ${entryJoin} LEFT JOIN comment_answers a ON a.comment_id=x.id
+      (SELECT json_group_array(json(y.item)) FROM (SELECT json_object('startedAt',r.started_at,'endedAt',r.ended_at,
+          'streamTitle',r.title,'links',json((SELECT json_group_array(json_object('platform',l.platform,'url',l.url,
+            'offsetSeconds',l.offset_s,'endOffsetSeconds',l.end_offset_s))
+            FROM (SELECT * FROM answer_range_links WHERE range_id=r.id ORDER BY platform) l))) AS item
+        FROM answer_ranges r WHERE r.comment_id=x.id ORDER BY r.started_at,r.id) y) AS answers
+    FROM entry_comments x ${entryJoin}
     WHERE x.author_id=?1 AND ${page}`;
 }
 
@@ -70,14 +76,17 @@ export function commentExport(row: CommentRow): CommentExport {
     earlierTexts: (JSON.parse(row.revisions) as { text: string; writtenAt: number; editedAt: number }[]).map(
       (revision) => ({ text: revision.text, writtenAt: iso(revision.writtenAt), editedAt: iso(revision.editedAt) }),
     ),
-    answeredOnStream:
-      row.answered_at === null
-        ? null
-        : {
-            markedAt: iso(row.answered_at),
-            streamUrl: row.answer_url,
-            streamTitle: row.answer_title,
-            offsetSeconds: row.answer_offset_s,
-          },
+    answeredOnStream: (
+      JSON.parse(row.answers) as (Omit<AnswerExport, "startedAt" | "endedAt"> & {
+        startedAt: number;
+        endedAt: number | null;
+      })[]
+    ).map(
+      (range): AnswerExport => ({
+        ...range,
+        startedAt: iso(range.startedAt),
+        endedAt: range.endedAt === null ? null : iso(range.endedAt),
+      }),
+    ),
   };
 }

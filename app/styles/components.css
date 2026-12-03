@@ -454,7 +454,19 @@ button.danger:hover { background: var(--danger-hover); border-color: var(--error
 .comment-history { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .comment-history li { display: grid; gap: 4px; }
 .comment-answer { display: grid; gap: 4px; }
-.comment-answer-line { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.comment-answer-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.comment-answer-line[data-replying] { color: var(--gold); }
+.comment-answer-line[data-replying] a { color: inherit; }
+.comment-answer-watch { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.comment-answer-watch [data-answer-range] { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.comment-answer-range { padding: 1px 8px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--cream); }
+.comment-answer-links { display: inline-flex; font-size: 0.875rem; }
+.comment-answer-links a { margin-inline-start: -1px; padding: 2px 8px; border: 1px solid var(--line); color: var(--gold); text-decoration: none; }
+.comment-answer-links a:first-child { margin-inline-start: 0; border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control); }
+.comment-answer-links a:last-child { border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
+.comment-answer-links a:hover { border-color: var(--gold); }
+/* The comment that the page owner replies to now. */
+.comment:has(.comment-answer-line[data-replying]) { box-shadow: inset 3px 0 0 var(--gold); padding-inline-start: 10px; }
 .comment-answer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .comment-answer-controls .text-button { min-height: 24px; padding: 0; font-size: 0.9375rem; font-weight: 400; }
 .comment-answer-time { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }

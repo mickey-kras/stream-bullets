@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../app/env";
-import type { Comment, CommentAnswer, DiscussionSnapshot } from "../app/types";
+import type { AnswerRange, Comment, CommentAnswer, DiscussionSnapshot } from "../app/types";
 import { answerLink, answerOffset } from "../app/server/comment-answers.server";
 import { deleteComment, mutateComment } from "../app/server/comments.server";
 import { sha256 } from "../app/server/translation.server";
@@ -95,16 +95,90 @@ async function act(id: string, action: "start" | "end"): Promise<CommentAnswer> 
   return (await response.json<{ answer: CommentAnswer }>()).answer;
 }
 
-/** Starts and ends a reply: a complete mark. */
-async function mark(id: string): Promise<CommentAnswer> {
+/** Starts and ends a reply: a complete range. Returns the newest range of the comment. */
+async function mark(id: string): Promise<AnswerRange> {
   await act(id, "start");
-  return act(id, "end");
+  return newest(await act(id, "end"));
+}
+
+function newest(mark_: CommentAnswer | undefined): AnswerRange {
+  const range: AnswerRange | undefined = mark_?.ranges.at(-1);
+  if (!range) throw new Error("The comment has no range.");
+  return range;
+}
+
+/** A clock that moves one second with each read, so each range of a test has its own start. */
+function ticking(): void {
+  let at: number = Date.now();
+  vi.spyOn(Date, "now").mockImplementation((): number => {
+    at += 1000;
+    return at;
+  });
+}
+
+async function changed(id: string, body: Record<string, unknown>): Promise<CommentAnswer> {
+  const response = await answer(id, { action: "offset", ...body });
+  expect(response.status).toBe(200);
+  return (await response.json<{ answer: CommentAnswer }>()).answer;
 }
 
 async function listed(id: string, headers: { user?: string } = {}): Promise<Comment | undefined> {
   const response = await call("GET", `entries/${topic}/comments?view=flat`, headers);
   const page_ = await response.json<DiscussionSnapshot>();
   return page_.comments.find((comment: Comment) => comment.id === id);
+}
+
+/**
+ * A live stream session of the page: each platform of `since` is live from that many milliseconds ago. `closed`
+ * platforms went offline 20 minutes ago.
+ */
+async function seedSession(
+  since: Partial<Record<"twitch" | "youtube" | "kick", number>>,
+  options: { eventId?: string; title?: string; closed?: ("twitch" | "youtube" | "kick")[]; writtenAgo?: number } = {},
+): Promise<string> {
+  const id = crypto.randomUUID();
+  const written = Date.now() - (options.writtenAgo ?? 0);
+  const start = written - 2 * 60 * minute;
+  const intervals = [
+    ...Object.entries(since).map(([platform, ago]) => ({
+      platform,
+      from: Date.now() - ago,
+      to: written,
+      endedBy: "provider",
+    })),
+    ...(options.closed ?? []).map((platform) => ({
+      platform,
+      from: start,
+      to: written - 20 * minute,
+      endedBy: "provider",
+    })),
+  ];
+  const timeline = {
+    v: 1,
+    bucketMs: 300_000,
+    start,
+    chat: {},
+    support: {},
+    votes: [],
+    intervals,
+    gaps: [],
+    markers: [],
+  };
+  await env.DB.prepare(
+    `INSERT INTO stream_sessions (id,streamer_id,status,started_at,started_by,event_id,title,summary,timeline,created_at,updated_at)
+      VALUES (?,?,'live',?,'twitch',?,?,'{}',?,?,?)`,
+  )
+    .bind(id, page, start, options.eventId ?? null, options.title ?? null, JSON.stringify(timeline), start, written)
+    .run();
+  return id;
+}
+
+async function seedSource(eventId: string, platform: string, url: string): Promise<void> {
+  await env.DB.prepare(
+    "INSERT INTO stream_event_sources (streamer_id,platform,external_id,event_id,url,read_at) VALUES (?,?,?,?,?,1)",
+  )
+    .bind(page, platform, `${platform}-1`, eventId, url)
+    .run();
 }
 
 function twitchEnv(): void {
@@ -155,9 +229,12 @@ describe("marking a comment as answered", (): void => {
   it("shows only 'Answered' when the page is not live, to every reader", async (): Promise<void> => {
     const id = await seedComment();
     const result = await mark(id);
-    expect(result.stream).toBeNull();
-    for (const user of [undefined, "viewer"])
-      expect((await listed(id, user ? { user } : {}))?.answer?.stream).toBeNull();
+    expect(result).toMatchObject({ source: "manual", stream: null, links: [] });
+    for (const user of [undefined, "viewer"]) {
+      const seen = (await listed(id, user ? { user } : {}))?.answer;
+      expect(seen?.replying).toBe(false);
+      expect(seen?.ranges).toEqual([result]);
+    }
   });
 
   it("lets only the owner of the page set, change or remove the mark", async (): Promise<void> => {
@@ -185,39 +262,42 @@ describe("marking a comment as answered", (): void => {
     const start = Date.now();
     vi.spyOn(Date, "now").mockReturnValue(start);
     const started = await act(id, "start");
-    expect(started).toMatchObject({ markedAt: start, endedAt: null });
-    expect(started.stream).toMatchObject({ platform: "youtube", title: "Friday stream", endOffsetSeconds: null });
+    expect(started.replying).toBe(true);
+    expect(started.ranges).toHaveLength(1);
+    expect(started.ranges[0]).toMatchObject({ startedAt: start, endedAt: null });
+    expect(started.ranges[0].stream?.title).toBe("Friday stream");
     // 30 minutes after the start of the stream, without a lead.
-    expect(started.stream?.offsetSeconds).toBe(1800);
-    expect(started.stream?.link).toBe("https://www.youtube.com/watch?v=abc123&t=1800s");
-    expect((await listed(id, { user: "viewer" }))?.answer).toMatchObject({ endedAt: null });
+    expect(started.ranges[0].links).toEqual([
+      {
+        platform: "youtube",
+        url: "https://www.youtube.com/watch?v=abc123&t=1800s",
+        offsetSeconds: 1800,
+        endOffsetSeconds: null,
+      },
+    ]);
+    expect((await listed(id, { user: "viewer" }))?.answer).toMatchObject({ replying: true });
 
     vi.spyOn(Date, "now").mockReturnValue(start + 4 * minute + 30_000);
     const ended = await act(id, "end");
-    expect(ended).toMatchObject({ markedAt: start, endedAt: start + 4 * minute + 30_000 });
-    expect(ended.stream).toMatchObject({ offsetSeconds: 1800, endOffsetSeconds: 2070 });
-    expect(ended.stream?.link).toBe("https://www.youtube.com/watch?v=abc123&t=1800s");
-    expect((await listed(id, { user: "viewer" }))?.answer?.stream?.endOffsetSeconds).toBe(2070);
+    expect(ended.replying).toBe(false);
+    expect(ended.ranges[0]).toMatchObject({ startedAt: start, endedAt: start + 4 * minute + 30_000 });
+    expect(ended.ranges[0].links[0]).toMatchObject({
+      url: "https://www.youtube.com/watch?v=abc123&t=1800s",
+      offsetSeconds: 1800,
+      endOffsetSeconds: 2070,
+    });
+    expect(newest((await listed(id, { user: "viewer" }))?.answer).links[0].endOffsetSeconds).toBe(2070);
   });
 
   it("ends only a reply in progress", async (): Promise<void> => {
     const id = await seedComment();
     expect((await answer(id, { action: "end" })).status).toBe(409);
-    const started = await act(id, "start");
-    const ended = await act(id, "end");
-    expect(ended.endedAt).toBeGreaterThanOrEqual(started.markedAt);
+    const started = newest(await act(id, "start"));
+    const ended = newest(await act(id, "end"));
+    expect(ended.endedAt).toBeGreaterThanOrEqual(started.startedAt);
     expect(ended.stream).toBeNull();
     expect((await answer(id, { action: "end" })).status).toBe(409);
     expect((await answer(id, { action: "end" }, "rival")).status).toBe(404);
-  });
-
-  it("starts again after a complete mark, without the old end", async (): Promise<void> => {
-    await seedLiveEvent();
-    const id = await seedComment();
-    await mark(id);
-    const again = await act(id, "start");
-    expect(again.endedAt).toBeNull();
-    expect(again.stream?.endOffsetSeconds).toBeNull();
   });
 
   it("never sets a time code before the start of the stream or past the limit", (): void => {
@@ -229,29 +309,26 @@ describe("marking a comment as answered", (): void => {
     await seedLiveEvent();
     const id = await seedComment();
     await mark(id);
-    const changed = await answer(id, { action: "offset", offsetSeconds: 42 });
-    expect((await changed.json<{ answer: CommentAnswer }>()).answer.stream?.link).toBe(
+    expect(newest(await changed(id, { offsetSeconds: 42 })).links[0].url).toBe(
       "https://www.youtube.com/watch?v=abc123&t=42s",
     );
     for (const offsetSeconds of [-1, 1.5, 172_801, "42"])
       expect((await answer(id, { action: "offset", offsetSeconds })).status).toBe(400);
     expect((await answer(id, { action: "offset", offsetSeconds: 1 }, "rival")).status).toBe(404);
-    expect((await listed(id))?.answer?.stream?.offsetSeconds).toBe(42);
+    expect(newest((await listed(id))?.answer).links[0].offsetSeconds).toBe(42);
   });
 
   it("lets the owner change the end time code, never before the start", async (): Promise<void> => {
     await seedLiveEvent();
     const id = await seedComment();
     await mark(id);
-    const both = await answer(id, { action: "offset", offsetSeconds: 60, endOffsetSeconds: 200 });
-    expect((await both.json<{ answer: CommentAnswer }>()).answer.stream).toMatchObject({
+    expect(newest(await changed(id, { offsetSeconds: 60, endOffsetSeconds: 200 })).links[0]).toMatchObject({
       offsetSeconds: 60,
       endOffsetSeconds: 200,
     });
     expect((await answer(id, { action: "offset", offsetSeconds: 60, endOffsetSeconds: 59 })).status).toBe(400);
     // A start past the end moves the end along.
-    const moved = await answer(id, { action: "offset", offsetSeconds: 300 });
-    expect((await moved.json<{ answer: CommentAnswer }>()).answer.stream).toMatchObject({
+    expect(newest(await changed(id, { offsetSeconds: 300 })).links[0]).toMatchObject({
       offsetSeconds: 300,
       endOffsetSeconds: 300,
     });
@@ -271,6 +348,7 @@ describe("marking a comment as answered", (): void => {
 
   it("refuses a time code for a mark without a stream", async (): Promise<void> => {
     const id = await seedComment();
+    expect((await answer(id, { action: "offset", offsetSeconds: 10 })).status).toBe(409);
     await mark(id);
     expect((await answer(id, { action: "offset", offsetSeconds: 10 })).status).toBe(409);
     expect((await answer(crypto.randomUUID(), { action: "offset", offsetSeconds: 10 })).status).toBe(404);
@@ -285,6 +363,7 @@ describe("marking a comment as answered", (): void => {
   });
 
   it("keeps the mark of an edited comment and drops the mark of a removed one", async (): Promise<void> => {
+    await seedLiveEvent();
     const id = await seedComment();
     await mark(id);
     await mutateComment(env, "author", { action: "edit", id, text: "Edited question" });
@@ -297,7 +376,9 @@ describe("marking a comment as answered", (): void => {
       .bind(reply, topic, id)
       .run();
     await deleteComment(env, "author", id);
-    const count = await env.DB.prepare("SELECT count(*) AS n FROM comment_answers").first<{ n: number }>();
+    const count = await env.DB.prepare(
+      "SELECT (SELECT count(*) FROM answer_ranges) + (SELECT count(*) FROM answer_range_links) AS n",
+    ).first<{ n: number }>();
     expect(count?.n).toBe(0);
     expect((await answer(id, { action: "start" })).status).toBe(404);
   });
@@ -312,18 +393,20 @@ describe("marking a comment as answered", (): void => {
       .run();
     const id = await seedComment();
     await mark(id);
+    await mark(id);
     const response = await call("GET", `entries/${topic}/comments?view=thread`, { user: "viewer" });
     expect(response.status).toBe(200);
     await env.DB.prepare("UPDATE user SET locale='de' WHERE id='viewer'").run();
     const german = await (
       await call("GET", `entries/${topic}/comments?view=flat`, { user: "viewer" })
     ).json<DiscussionSnapshot>();
-    expect(german.comments[0].answer?.stream).toMatchObject({
-      title: "Friday stream",
-      titleTranslation: "Freitags-Stream",
-    });
+    // Each range of the stream has the translation.
+    expect(german.comments[0].answer?.ranges.map((range: AnswerRange) => range.stream)).toEqual([
+      expect.objectContaining({ title: "Friday stream", titleTranslation: "Freitags-Stream" }),
+      expect.objectContaining({ title: "Friday stream", titleTranslation: "Freitags-Stream" }),
+    ]);
     const single = await (await call("GET", `comments/${id}`, { user: "viewer" })).json<{ comment: Comment }>();
-    expect(single.comment.answer?.stream?.titleTranslation).toBe("Freitags-Stream");
+    expect(newest(single.comment.answer).stream?.titleTranslation).toBe("Freitags-Stream");
   });
 
   it("returns the title translation of the owner with a new mark and a new time code", async (): Promise<void> => {
@@ -336,9 +419,210 @@ describe("marking a comment as answered", (): void => {
       env.DB.prepare("UPDATE user SET locale='de' WHERE id='owner'"),
     ]);
     const id = await seedComment();
-    expect((await act(id, "start")).stream?.titleTranslation).toBe("Freitags-Stream");
-    const changed = await (await answer(id, { action: "offset", offsetSeconds: 60 })).json<{ answer: CommentAnswer }>();
-    expect(changed.answer.stream).toMatchObject({ offsetSeconds: 60, titleTranslation: "Freitags-Stream" });
+    expect(newest(await act(id, "start")).stream?.titleTranslation).toBe("Freitags-Stream");
+    const moved = newest(await changed(id, { offsetSeconds: 60 }));
+    expect(moved.links[0].offsetSeconds).toBe(60);
+    expect(moved.stream?.titleTranslation).toBe("Freitags-Stream");
+  });
+});
+
+describe("several replies to one comment", (): void => {
+  it("adds a range with each new start, and keeps the earlier ranges", async (): Promise<void> => {
+    await seedLiveEvent();
+    const id = await seedComment();
+    const start = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(start);
+    await act(id, "start");
+    vi.spyOn(Date, "now").mockReturnValue(start + minute);
+    await act(id, "end");
+    vi.spyOn(Date, "now").mockReturnValue(start + 10 * minute);
+    const again = await act(id, "start");
+    expect(again.replying).toBe(true);
+    expect(again.ranges.map((range: AnswerRange) => [range.startedAt, range.endedAt])).toEqual([
+      [start, start + minute],
+      [start + 10 * minute, null],
+    ]);
+    expect(again.ranges.map((range: AnswerRange) => range.links[0])).toEqual([
+      expect.objectContaining({ offsetSeconds: 1800, endOffsetSeconds: 1860 }),
+      expect.objectContaining({ offsetSeconds: 2400, endOffsetSeconds: null }),
+    ]);
+    vi.spyOn(Date, "now").mockReturnValue(start + 12 * minute);
+    const ended = await act(id, "end");
+    expect(ended.replying).toBe(false);
+    expect(ended.ranges[0].links[0].endOffsetSeconds).toBe(1860);
+    expect(ended.ranges[1].links[0].endOffsetSeconds).toBe(2520);
+    // Every reader gets the ranges, oldest first.
+    expect((await listed(id, { user: "viewer" }))?.answer).toEqual(ended);
+  });
+
+  it("refuses a second start while a reply is in progress", async (): Promise<void> => {
+    const id = await seedComment();
+    await act(id, "start");
+    expect((await answer(id, { action: "start" })).status).toBe(409);
+    expect((await listed(id))?.answer?.ranges).toHaveLength(1);
+    // A reply to another comment can be in progress at the same time.
+    expect((await answer(await seedComment(), { action: "start" })).status).toBe(200);
+  });
+
+  it("removes one range by its ID, and each range without an ID", async (): Promise<void> => {
+    const id = await seedComment();
+    ticking();
+    const first = await mark(id);
+    const second = await mark(id);
+    const third = newest(await act(id, "start"));
+    for (const rangeId of ["nope", 7]) expect((await answer(id, { action: "unmark", rangeId })).status).toBe(400);
+    expect((await answer(id, { action: "unmark", rangeId: crypto.randomUUID() })).status).toBe(404);
+    // A range of another comment is not found.
+    const other = await seedComment();
+    expect((await answer(other, { action: "unmark", rangeId: first.id })).status).toBe(404);
+    expect((await answer(id, { action: "unmark", rangeId: first.id }, "rival")).status).toBe(404);
+    const left = await (await answer(id, { action: "unmark", rangeId: second.id })).json<{ answer: CommentAnswer }>();
+    expect(left.answer.ranges.map((range: AnswerRange) => range.id)).toEqual([first.id, third.id]);
+    expect(left.answer.replying).toBe(true);
+    await answer(id, { action: "unmark", rangeId: third.id });
+    expect((await listed(id))?.answer).toMatchObject({ replying: false, ranges: [{ id: first.id }] });
+    expect(await (await answer(id, { action: "unmark", rangeId: first.id })).json()).toEqual({ answer: null });
+    await mark(id);
+    await mark(id);
+    expect(await (await answer(id, { action: "unmark" })).json()).toEqual({ answer: null });
+    expect((await listed(id))?.answer).toBeUndefined();
+  });
+
+  it("changes the time codes of the newest range, or of the range of an ID", async (): Promise<void> => {
+    await seedLiveEvent();
+    const id = await seedComment();
+    ticking();
+    const first = await mark(id);
+    const second = await mark(id);
+    const offsets = (mark_: CommentAnswer): (number | null)[][] =>
+      mark_.ranges.map((range: AnswerRange) => [range.links[0].offsetSeconds, range.links[0].endOffsetSeconds]);
+    expect(offsets(await changed(id, { offsetSeconds: 10, endOffsetSeconds: 20 }))).toEqual([
+      [first.links[0].offsetSeconds, first.links[0].endOffsetSeconds],
+      [10, 20],
+    ]);
+    expect(offsets(await changed(id, { rangeId: first.id, offsetSeconds: 1, endOffsetSeconds: 2 }))).toEqual([
+      [1, 2],
+      [10, 20],
+    ]);
+    expect((await answer(id, { action: "offset", rangeId: crypto.randomUUID(), offsetSeconds: 1 })).status).toBe(404);
+    expect((await answer(id, { action: "offset", rangeId: "nope", offsetSeconds: 1 })).status).toBe(400);
+    expect((await answer(await seedComment(), { action: "offset", rangeId: second.id, offsetSeconds: 1 })).status).toBe(
+      404,
+    );
+  });
+});
+
+describe("the links of a range to each live platform", (): void => {
+  it("links each platform of the live session with its own time code, in the order YouTube, Twitch, Kick", async (): Promise<void> => {
+    const eventId = await seedLiveEvent({ url: "https://kick.com/owner" });
+    await env.DB.prepare("UPDATE stream_events SET platform='kick' WHERE id=?").bind(eventId).run();
+    await seedSource(eventId, "twitch", "https://www.twitch.tv/owner");
+    await seedSource(eventId, "youtube", "https://www.youtube.com/watch?v=live1");
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    const sessionId = await seedSession({ kick: 50 * minute, twitch: 40 * minute, youtube: 30 * minute }, { eventId });
+    const id = await seedComment();
+    const started = newest(await act(id, "start"));
+    expect(started.stream).toEqual({ title: "Friday stream", startedAt: now - 50 * minute });
+    expect(started.links).toEqual([
+      {
+        platform: "youtube",
+        url: "https://www.youtube.com/watch?v=live1&t=1800s",
+        offsetSeconds: 1800,
+        endOffsetSeconds: null,
+      },
+      { platform: "twitch", url: "https://www.twitch.tv/owner", offsetSeconds: 2400, endOffsetSeconds: null },
+      { platform: "kick", url: "https://kick.com/owner", offsetSeconds: 3000, endOffsetSeconds: null },
+    ]);
+    expect(
+      await env.DB.prepare("SELECT session_id,event_id,title,started_by FROM answer_ranges WHERE id=?")
+        .bind(started.id)
+        .first(),
+    ).toEqual({ session_id: sessionId, event_id: eventId, title: "Friday stream", started_by: "owner" });
+    vi.spyOn(Date, "now").mockReturnValue(now + 90_000);
+    expect(newest(await act(id, "end")).links.map((link) => [link.offsetSeconds, link.endOffsetSeconds])).toEqual([
+      [1800, 1890],
+      [2400, 2490],
+      [3000, 3090],
+    ]);
+  });
+
+  it("moves each link by the same time, or only the link of one platform", async (): Promise<void> => {
+    const eventId = await seedLiveEvent();
+    await seedSource(eventId, "twitch", "https://www.twitch.tv/owner");
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    await seedSession({ twitch: 40 * minute, youtube: 30 * minute }, { eventId });
+    const id = await seedComment();
+    await act(id, "start");
+    vi.spyOn(Date, "now").mockReturnValue(now + minute);
+    await act(id, "end");
+    const codes = (mark_: CommentAnswer): (string | number | null)[][] =>
+      newest(mark_).links.map((link) => [link.platform, link.offsetSeconds, link.endOffsetSeconds]);
+    // The first link, YouTube, gets the new time codes. Twitch started 10 minutes earlier.
+    expect(codes(await changed(id, { offsetSeconds: 1700, endOffsetSeconds: 1900 }))).toEqual([
+      ["youtube", 1700, 1900],
+      ["twitch", 2300, 2500],
+    ]);
+    expect(codes(await changed(id, { platform: "twitch", offsetSeconds: 2000 }))).toEqual([
+      ["youtube", 1700, 1900],
+      ["twitch", 2000, 2500],
+    ]);
+    // A start past the end moves the end of each link along; no time code leaves the bounds.
+    expect(codes(await changed(id, { offsetSeconds: 2100 }))).toEqual([
+      ["youtube", 2100, 2100],
+      ["twitch", 2400, 2500],
+    ]);
+    expect(codes(await changed(id, { offsetSeconds: 0, endOffsetSeconds: 172_800 }))).toEqual([
+      ["youtube", 0, 172_800],
+      ["twitch", 300, 172_800],
+    ]);
+    expect(codes(await changed(id, { platform: "youtube", offsetSeconds: 172_800 }))).toEqual([
+      ["youtube", 172_800, 172_800],
+      ["twitch", 300, 172_800],
+    ]);
+    // A platform without a link, and a platform that is not known.
+    expect((await answer(id, { action: "offset", platform: "kick", offsetSeconds: 1 })).status).toBe(409);
+    expect((await answer(id, { action: "offset", platform: "vimeo", offsetSeconds: 1 })).status).toBe(400);
+  });
+
+  it("links only the platforms that are live at the last write of the session, and only with a known address", async (): Promise<void> => {
+    const eventId = await seedLiveEvent();
+    // Kick is live without a known address. Twitch went offline.
+    await seedSource(eventId, "twitch", "https://www.twitch.tv/owner");
+    await seedSession({ youtube: 30 * minute, kick: 30 * minute }, { eventId, closed: ["twitch"], writtenAgo: minute });
+    const result = await mark(await seedComment());
+    expect(result.links.map((link) => link.platform)).toEqual(["youtube"]);
+  });
+
+  it("keeps the title of a live session that has no address, without a link", async (): Promise<void> => {
+    await seedSession({ kick: 5 * minute }, { title: "Late stream" });
+    const id = await seedComment();
+    const result = await mark(id);
+    expect(result.links).toEqual([]);
+    expect(result.stream).toEqual({ title: "Late stream", startedAt: result.startedAt });
+    expect((await answer(id, { action: "offset", offsetSeconds: 1 })).status).toBe(409);
+  });
+
+  it("takes the scheduled stream of the session after its scheduled end, and its platform from the schedule", async (): Promise<void> => {
+    // The stream runs past its scheduled end, and no channel is live in the session.
+    const eventId = await seedLiveEvent({ startedAgo: 150 * minute });
+    await seedSession({}, { eventId });
+    const result = await mark(await seedComment());
+    expect(result.stream?.title).toBe("Friday stream");
+    expect(result.links).toMatchObject([{ platform: "youtube", offsetSeconds: 9000 }]);
+  });
+
+  it("does not count a session without a write for two checkpoints, or a timeline that is not valid", async (): Promise<void> => {
+    await seedSession({ kick: 5 * minute }, { title: "Lost stream", writtenAgo: 11 * minute });
+    expect((await mark(await seedComment())).stream).toBeNull();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const eventId = await seedLiveEvent();
+    const sessionId = await seedSession({ twitch: 5 * minute }, { eventId });
+    await env.DB.prepare("UPDATE stream_sessions SET timeline='{}' WHERE id=?").bind(sessionId).run();
+    // The schedule still gives its platform.
+    expect((await mark(await seedComment())).links.map((link) => link.platform)).toEqual(["youtube"]);
+    expect(warn).toHaveBeenCalledWith("answer_live_timeline_invalid");
   });
 });
 
@@ -348,9 +632,10 @@ describe("a live Twitch channel", (): void => {
     await connectTwitch();
     stubTwitch([liveTwitch(30 * minute)], [{ id: "777", stream_id: "9001" }]);
     const result = await mark(await seedComment());
-    expect(result.stream?.platform).toBe("twitch");
     expect(result.stream?.title).toBe("Twitch title");
-    expect(result.stream?.link).toMatch(/^https:\/\/www\.twitch\.tv\/videos\/777\?t=0h(29m59|30m[01])s$/);
+    expect(result.links).toHaveLength(1);
+    expect(result.links[0].platform).toBe("twitch");
+    expect(result.links[0].url).toMatch(/^https:\/\/www\.twitch\.tv\/videos\/777\?t=0h(29m59|30m[01])s$/);
   });
 
   it("links the channel without a time code when the stream has no VOD yet", async (): Promise<void> => {
@@ -358,7 +643,7 @@ describe("a live Twitch channel", (): void => {
     await connectTwitch();
     stubTwitch([liveTwitch(30 * minute)], [{ id: "776", stream_id: "8000" }]);
     const result = await mark(await seedComment());
-    expect(result.stream?.link).toBe("https://www.twitch.tv/ownertv");
+    expect(result.links[0].url).toBe("https://www.twitch.tv/ownertv");
   });
 
   it("takes the title of the live scheduled stream", async (): Promise<void> => {
@@ -367,7 +652,25 @@ describe("a live Twitch channel", (): void => {
     await seedLiveEvent({ title: "Friday stream" });
     stubTwitch([liveTwitch(20 * minute)]);
     const result = await mark(await seedComment());
-    expect(result.stream).toMatchObject({ platform: "twitch", title: "Friday stream" });
+    expect(result.stream?.title).toBe("Friday stream");
+    expect(result.links.map((link) => link.platform)).toEqual(["twitch"]);
+  });
+
+  it("takes the exact start and the VOD of Twitch for the Twitch link of a live session", async (): Promise<void> => {
+    twitchEnv();
+    await connectTwitch();
+    const eventId = await seedLiveEvent();
+    await seedSource(eventId, "twitch", "https://www.twitch.tv/owner");
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    // The session saw Twitch 5 minutes ago; Twitch started 45 minutes ago.
+    await seedSession({ twitch: 5 * minute, youtube: 30 * minute }, { eventId });
+    stubTwitch([liveTwitch(45 * minute)], [{ id: "777", stream_id: "9001" }]);
+    const result = newest(await act(await seedComment(), "start"));
+    expect(result.links).toMatchObject([
+      { platform: "youtube", offsetSeconds: 1800 },
+      { platform: "twitch", url: "https://www.twitch.tv/videos/777?t=0h45m0s", offsetSeconds: 2700 },
+    ]);
   });
 
   it("falls back to the schedule when the Twitch read fails, or the channel is offline", async (): Promise<void> => {
@@ -376,10 +679,10 @@ describe("a live Twitch channel", (): void => {
     await seedLiveEvent();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     stubTwitch(null);
-    expect((await mark(await seedComment())).stream?.platform).toBe("youtube");
+    expect((await mark(await seedComment())).links[0].platform).toBe("youtube");
     expect(warn).toHaveBeenCalledWith("answer_live_read_failed", { platform: "twitch", cause: "Error" });
     stubTwitch([]);
-    expect((await mark(await seedComment())).stream?.platform).toBe("youtube");
+    expect((await mark(await seedComment())).links[0].platform).toBe("youtube");
   });
 
   it("reads no platform in the test deployment or for a connection that needs a new sign-in", async (): Promise<void> => {

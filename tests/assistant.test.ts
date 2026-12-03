@@ -112,9 +112,10 @@ beforeEach(async (): Promise<void> => {
         ('c-injection',?1,'viewer',?2,11),
         ('c-answered',?1,'fan','Is chess next?',12)`,
     ).bind(topic, INJECTION),
-    env.DB.prepare("INSERT INTO comment_answers (comment_id,streamer_id,marked_at) VALUES ('c-answered',?,13)").bind(
-      page,
-    ),
+    env.DB.prepare(
+      `INSERT INTO answer_ranges (id,streamer_id,entry_id,comment_id,source,started_at,ended_at,ended_by)
+        VALUES ('r-answered',?,?,'c-answered','manual',13,14,'manual')`,
+    ).bind(page, topic),
   ]);
 });
 

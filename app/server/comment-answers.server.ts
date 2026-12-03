@@ -1,17 +1,17 @@
 import { z } from "zod";
-import { STREAM_PLATFORMS } from "../../db/enums";
+import { ANSWER_RANGE_SOURCES, STREAM_PLATFORMS } from "../../db/enums";
 import type { AppEnv } from "../env";
 import type { Locale } from "../i18n";
-import type { AnsweredStream, Comment, CommentAnswer, StreamPlatform } from "../types";
+import type { AnswerRange, AnswerRangeLink, AnsweredStream, Comment, CommentAnswer, StreamPlatform } from "../types";
 import { assertStreamerWritable } from "./access.server";
-import { twitchLiveStream } from "./channel-providers.server";
-import { activityAvailable } from "./channel-tokens.server";
+import { liveSource, type LiveLink } from "./answer-live.server";
 import { consumeMutationQuota, parsed } from "./data.server";
 import { HttpError } from "./http.server";
 import { attachEventTitleTranslations } from "./page-translation.server";
 
-// The "Answered" mark of a comment (#984). Only the owner of the page of the comment sets, changes or removes it.
-// "Start replying" starts the mark and "End replying" completes it, each with the exact time code.
+// The "Answered" mark of a comment (#984): the time ranges in which the page owner replied to it on stream. Only
+// the owner of the page of the comment starts, ends, changes or removes a range. "Start replying" starts a range
+// and "End replying" completes it, each with the exact time code on each platform where the stream is live.
 
 /** The largest time code: a stream is shorter than 48 hours. */
 export const MAX_ANSWER_OFFSET_S = 172_800;
@@ -21,9 +21,15 @@ const timeCode = z.number().int().min(0).max(MAX_ANSWER_OFFSET_S);
 export const answerActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("start") }).strict(),
   z.object({ action: z.literal("end") }).strict(),
-  z.object({ action: z.literal("unmark") }).strict(),
+  z.object({ action: z.literal("unmark"), rangeId: z.uuid().optional() }).strict(),
   z
-    .object({ action: z.literal("offset"), offsetSeconds: timeCode, endOffsetSeconds: timeCode.optional() })
+    .object({
+      action: z.literal("offset"),
+      rangeId: z.uuid().optional(),
+      platform: z.enum(STREAM_PLATFORMS).optional(),
+      offsetSeconds: timeCode,
+      endOffsetSeconds: timeCode.optional(),
+    })
     .strict()
     .refine((value) => value.endOffsetSeconds === undefined || value.endOffsetSeconds >= value.offsetSeconds, {
       message: "The end time code is before the start.",
@@ -31,25 +37,44 @@ export const answerActionSchema = z.discriminatedUnion("action", [
 ]);
 export type AnswerAction = z.infer<typeof answerActionSchema>;
 
-/** The SQL column of `entry_comments c` that holds its mark as JSON, or null. */
-export const ANSWER_COLUMN = `(SELECT json_object('markedAt',a.marked_at,'platform',a.platform,'url',a.url,
-        'title',coalesce(ev.title,a.title),'startedAt',a.started_at,'offset',a.offset_s,'eventId',a.event_id,
-        'endedAt',a.ended_at,'endOffset',a.end_offset_s)
-      FROM comment_answers a LEFT JOIN stream_events ev ON ev.id=a.event_id WHERE a.comment_id=c.id) AS answer`;
+/** The SQL column of `entry_comments c` that holds its ranges as a JSON array, oldest first, or null without one. */
+export const ANSWER_COLUMN = `(SELECT CASE WHEN count(*)=0 THEN NULL ELSE json_group_array(json(x.item)) END FROM (
+        SELECT json_object('id',r.id,'startedAt',r.started_at,'endedAt',r.ended_at,'source',r.source,
+          'title',coalesce(ev.title,r.title),'eventId',r.event_id,
+          'links',json((SELECT json_group_array(json_object('platform',l.platform,'url',l.url,
+            'startedAt',l.stream_started_at,'offset',l.offset_s,'endOffset',l.end_offset_s))
+            FROM answer_range_links l WHERE l.range_id=r.id))) AS item
+        FROM answer_ranges r LEFT JOIN stream_events ev ON ev.id=r.event_id WHERE r.comment_id=c.id
+        ORDER BY r.started_at,r.id) x) AS answer`;
 
-const storedAnswer = z.object({
-  markedAt: z.number(),
-  platform: z.enum(STREAM_PLATFORMS).nullable(),
-  url: z.string().nullable(),
-  title: z.string().nullable(),
-  startedAt: z.number().nullable(),
-  offset: z.number().nullable(),
-  eventId: z.string().nullable(),
-  endedAt: z.number().nullable(),
-  endOffset: z.number().nullable(),
-});
+const storedRanges = z.array(
+  z.object({
+    id: z.string(),
+    startedAt: z.number(),
+    endedAt: z.number().nullable(),
+    source: z.enum(ANSWER_RANGE_SOURCES),
+    title: z.string().nullable(),
+    eventId: z.string().nullable(),
+    links: z.array(
+      z.object({
+        platform: z.enum(STREAM_PLATFORMS),
+        url: z.string(),
+        startedAt: z.number(),
+        offset: z.number(),
+        endOffset: z.number().nullable(),
+      }),
+    ),
+  }),
+);
 
-// The scheduled stream of each shown mark, so its title can take the stored translation of that stream.
+/** The order of the links of a range: YouTube, Twitch, Kick, then each other platform. */
+const LINK_ORDER: readonly StreamPlatform[] = ["youtube", "twitch", "kick", "tiktok", "other"];
+
+function byLinkOrder(a: { platform: StreamPlatform }, b: { platform: StreamPlatform }): number {
+  return LINK_ORDER.indexOf(a.platform) - LINK_ORDER.indexOf(b.platform);
+}
+
+// The scheduled stream of each shown range, so its title can take the stored translation of that stream.
 const eventOf = new WeakMap<AnsweredStream, string>();
 
 function twitchTime(seconds: number): string {
@@ -83,86 +108,33 @@ export function answerLink(url: string, offset: number): string {
 
 /** The mark of a comment from its `ANSWER_COLUMN` JSON. */
 export function answerValue(json: string): CommentAnswer {
-  const row = storedAnswer.parse(JSON.parse(json));
-  if (row.platform === null || row.url === null || row.startedAt === null || row.offset === null)
-    return { markedAt: row.markedAt, endedAt: row.endedAt, stream: null };
-  const stream: AnsweredStream = {
-    platform: row.platform,
-    title: row.title ?? "",
-    startedAt: row.startedAt,
-    offsetSeconds: row.offset,
-    endOffsetSeconds: row.endOffset,
-    link: answerLink(row.url, row.offset),
-  };
-  if (row.eventId) eventOf.set(stream, row.eventId);
-  return { markedAt: row.markedAt, endedAt: row.endedAt, stream };
-}
-
-interface LiveSource {
-  platform: StreamPlatform;
-  url: string;
-  title: string;
-  startedAt: number;
-  eventId: string | null;
-}
-
-// The scheduled stream of the page that is live now (`effectiveStatus`), newest start first.
-async function liveEvent(
-  env: AppEnv,
-  streamerId: string,
-  now: number,
-): Promise<{ id: string; title: string; platform: StreamPlatform; url: string; starts_at: number } | null> {
-  return env.DB.prepare(
-    `SELECT id,title,platform,url,starts_at FROM stream_events WHERE streamer_id=?1 AND hidden=0 AND status IN ('scheduled','live')
-      AND (status='live' OR starts_at <= ?2) AND ?2 < starts_at + duration_min*60000 ORDER BY starts_at DESC, id LIMIT 1`,
-  )
-    .bind(streamerId, now)
-    .first();
-}
-
-// The live Twitch stream of the page's connected channel. The test deployment reads no platform; a failed read
-// counts as offline, so the mark falls back to the schedule.
-async function liveTwitch(env: AppEnv, streamerId: string): Promise<Awaited<ReturnType<typeof twitchLiveStream>>> {
-  if (env.APP_ENV === "test" || !activityAvailable(env)) return null;
-  const connection = await env.DB.prepare(
-    "SELECT external_id FROM channel_connections WHERE streamer_id=? AND platform='twitch' AND status <> 'needs_reauth'",
-  )
-    .bind(streamerId)
-    .first<{ external_id: string }>();
-  if (!connection) return null;
-  try {
-    return await twitchLiveStream(env, connection.external_id);
-  } catch (error: unknown) {
-    console.warn("answer_live_read_failed", {
-      platform: "twitch",
-      cause: error instanceof Error ? error.name : "unknown",
-    });
-    return null;
-  }
-}
-
-/**
- * The stream that is live on the page now: the connected Twitch channel, else a scheduled stream with the status
- * "live". A live Twitch stream takes the title of the live scheduled stream, which has translations.
- */
-export async function liveSource(env: AppEnv, streamerId: string, now: number): Promise<LiveSource | null> {
-  const [twitch, event] = await Promise.all([liveTwitch(env, streamerId), liveEvent(env, streamerId, now)]);
-  if (twitch)
-    return {
-      platform: "twitch",
-      url: twitch.url,
-      title: event?.title ?? twitch.title,
-      startedAt: twitch.startedAt,
-      eventId: event?.id ?? null,
+  const ranges: AnswerRange[] = storedRanges.parse(JSON.parse(json)).map((row): AnswerRange => {
+    const stored = row.links.sort(byLinkOrder);
+    const links: AnswerRangeLink[] = stored.map(
+      (link): AnswerRangeLink => ({
+        platform: link.platform,
+        url: answerLink(link.url, link.offset),
+        offsetSeconds: link.offset,
+        endOffsetSeconds: link.endOffset,
+      }),
+    );
+    const range: AnswerRange = {
+      id: row.id,
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+      source: row.source,
+      stream: null,
+      links,
     };
-  if (!event) return null;
-  return {
-    platform: event.platform,
-    url: event.url,
-    title: event.title,
-    startedAt: Math.min(event.starts_at, now),
-    eventId: event.id,
-  };
+    if (stored.length === 0 && row.title === null) return range;
+    range.stream = {
+      title: row.title ?? "",
+      startedAt: stored.length > 0 ? Math.min(...stored.map((link): number => link.startedAt)) : row.startedAt,
+    };
+    if (row.eventId) eventOf.set(range.stream, row.eventId);
+    return range;
+  });
+  return { replying: ranges.some((range: AnswerRange): boolean => range.endedAt === null), ranges };
 }
 
 /** The time code of `at` in the stream that started at `startedAt`: never before the start, never past the limit. */
@@ -189,58 +161,115 @@ async function readAnswer(env: AppEnv, id: string): Promise<CommentAnswer | null
   return row?.answer ? answerValue(row.answer) : null;
 }
 
-// A new start replaces an earlier mark of the comment, also a complete one.
+// A new start adds a range; the earlier ranges of the comment stay. Each platform where the stream is live gets a
+// link with its own time code.
 async function startReply(env: AppEnv, viewerId: string, id: string, streamerId: string, now: number): Promise<void> {
   const live = await liveSource(env, streamerId, now);
-  // The guard in the statement keeps a comment removed during the read without a mark.
-  await env.DB.prepare(
-    `INSERT INTO comment_answers (comment_id,streamer_id,marked_at,marked_by,platform,url,title,event_id,started_at,offset_s)
-      SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10 WHERE EXISTS(SELECT 1 FROM entry_comments WHERE id=?1 AND removed_at IS NULL)
-      ON CONFLICT(comment_id) DO UPDATE SET marked_at=excluded.marked_at, marked_by=excluded.marked_by,
-        platform=excluded.platform, url=excluded.url, title=excluded.title, event_id=excluded.event_id,
-        started_at=excluded.started_at, offset_s=excluded.offset_s, ended_at=NULL, end_offset_s=NULL`,
-  )
-    .bind(
-      id,
+  const rangeId: string = crypto.randomUUID();
+  // The guards in the statement keep a comment removed during the read without a range, and a comment with a reply
+  // in progress without a second one. A link needs its range.
+  const [range] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO answer_ranges (id,streamer_id,entry_id,comment_id,source,started_at,session_id,event_id,title,started_by)
+        SELECT ?1,?2,c.entry_id,c.id,'manual',?4,?5,?6,?7,?8 FROM entry_comments c WHERE c.id=?3 AND c.removed_at IS NULL
+          AND NOT EXISTS(SELECT 1 FROM answer_ranges WHERE comment_id=?3 AND ended_at IS NULL AND source='manual')`,
+    ).bind(
+      rangeId,
       streamerId,
+      id,
       now,
-      viewerId,
-      live?.platform ?? null,
-      live?.url ?? null,
-      live ? live.title.slice(0, 100) : null,
+      live?.sessionId ?? null,
       live?.eventId ?? null,
-      live?.startedAt ?? null,
-      live ? answerOffset(now, live.startedAt) : null,
-    )
-    .run();
+      live?.title?.slice(0, 100) || null,
+      viewerId,
+    ),
+    ...(live?.links ?? []).map(
+      (link: LiveLink): D1PreparedStatement =>
+        env.DB.prepare(
+          `INSERT INTO answer_range_links (range_id,platform,url,stream_started_at,offset_s)
+            SELECT ?1,?2,?3,?4,?5 WHERE EXISTS(SELECT 1 FROM answer_ranges WHERE id=?1)`,
+        ).bind(rangeId, link.platform, link.url, link.startedAt, answerOffset(now, link.startedAt)),
+    ),
+  ]);
+  if (range.meta.changes === 0) throw new HttpError(409, "This comment has a reply in progress.");
 }
 
-// The end time code is never before the start time code, which the owner may have moved later.
+// The end time code of a link is never before its start time code, which the owner may have moved later.
 async function endReply(env: AppEnv, id: string, now: number): Promise<void> {
-  const result = await env.DB.prepare(
-    `UPDATE comment_answers SET ended_at=max(?2,marked_at), end_offset_s=CASE WHEN started_at IS NULL THEN NULL
-      ELSE min(?3,max(offset_s,CAST((?2-started_at)/1000 AS INTEGER))) END WHERE comment_id=?1 AND ended_at IS NULL`,
-  )
-    .bind(id, now, MAX_ANSWER_OFFSET_S)
-    .run();
-  if (result.meta.changes === 0) throw new HttpError(409, "This comment has no reply in progress.");
+  const [, range] = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE answer_range_links SET end_offset_s=min(?3,max(offset_s,CAST((?2-stream_started_at)/1000 AS INTEGER)))
+        WHERE range_id IN (SELECT id FROM answer_ranges WHERE comment_id=?1 AND ended_at IS NULL)`,
+    ).bind(id, now, MAX_ANSWER_OFFSET_S),
+    env.DB.prepare(
+      "UPDATE answer_ranges SET ended_at=max(?2,started_at), ended_by='manual' WHERE comment_id=?1 AND ended_at IS NULL",
+    ).bind(id, now),
+  ]);
+  if (range.meta.changes === 0) throw new HttpError(409, "This comment has no reply in progress.");
 }
 
-// Without a new end time code, the end moves with a start that passes it.
-async function moveTimeCodes(env: AppEnv, id: string, start: number, end: number | undefined): Promise<void> {
-  const result = await env.DB.prepare(
-    `UPDATE comment_answers SET offset_s=?2, end_offset_s=CASE WHEN ?3 IS NOT NULL THEN ?3
-        WHEN end_offset_s IS NULL THEN NULL ELSE max(end_offset_s,?2) END
-      WHERE comment_id=?1 AND started_at IS NOT NULL AND (?3 IS NULL OR ended_at IS NOT NULL)`,
+const linkRows = z.array(
+  z.object({ platform: z.enum(STREAM_PLATFORMS), offset_s: z.number(), end_offset_s: z.number().nullable() }),
+);
+
+/**
+ * Moves the time codes of one range: the range of `rangeId`, else the newest range of the comment. With a
+ * `platform`, only the link of that platform moves. Without one, the first link gets the new time codes and each
+ * other link moves by the same number of seconds, because each platform has its own start of the stream. Without a
+ * new end time code, the end moves with a start that passes it.
+ */
+async function moveTimeCodes(
+  env: AppEnv,
+  id: string,
+  action: Extract<AnswerAction, { action: "offset" }>,
+): Promise<void> {
+  const range = await env.DB.prepare(
+    `SELECT id,ended_at FROM answer_ranges WHERE comment_id=?1 AND (?2 IS NULL OR id=?2)
+      ORDER BY started_at DESC, id DESC LIMIT 1`,
   )
-    .bind(id, start, end ?? null)
+    .bind(id, action.rangeId ?? null)
+    .first<{ id: string; ended_at: number | null }>();
+  if (!range && action.rangeId !== undefined) throw new HttpError(404, "Time range not found.");
+  const { results } = range
+    ? await env.DB.prepare("SELECT platform,offset_s,end_offset_s FROM answer_range_links WHERE range_id=?")
+        .bind(range.id)
+        .all()
+    : { results: [] };
+  const links = linkRows
+    .parse(results)
+    .sort(byLinkOrder)
+    .filter((link): boolean => action.platform === undefined || link.platform === action.platform);
+  const end: number | undefined = action.endOffsetSeconds;
+  if (!range || links.length === 0 || (end !== undefined && range.ended_at === null))
+    throw new HttpError(409, "This mark has no stream, or its reply has not ended.");
+  const shift: number = action.offsetSeconds - links[0].offset_s;
+  await env.DB.batch(
+    links.map((link): D1PreparedStatement => {
+      const start: number = Math.min(MAX_ANSWER_OFFSET_S, Math.max(0, link.offset_s + shift));
+      const moved: number | null = link.end_offset_s === null ? null : Math.max(link.end_offset_s, start);
+      return env.DB.prepare(
+        "UPDATE answer_range_links SET offset_s=?3,end_offset_s=?4 WHERE range_id=?1 AND platform=?2",
+      ).bind(
+        range.id,
+        link.platform,
+        start,
+        end === undefined ? moved : Math.min(MAX_ANSWER_OFFSET_S, start + end - action.offsetSeconds),
+      );
+    }),
+  );
+}
+
+// Without a `rangeId`, each range of the comment goes.
+async function removeRanges(env: AppEnv, id: string, rangeId: string | undefined): Promise<void> {
+  const result = await env.DB.prepare("DELETE FROM answer_ranges WHERE comment_id=?1 AND (?2 IS NULL OR id=?2)")
+    .bind(id, rangeId ?? null)
     .run();
-  if (result.meta.changes === 0) throw new HttpError(409, "This mark has no stream, or its reply has not ended.");
+  if (rangeId !== undefined && result.meta.changes === 0) throw new HttpError(404, "Time range not found.");
 }
 
 /**
- * Starts, ends, changes or removes the mark of a comment. The owner of its page only; a removed comment has no
- * mark. Returns the mark, or null after "unmark".
+ * Starts or ends a reply to a comment, or changes or removes its time ranges. The owner of its page only; a
+ * removed comment has no mark. Returns the mark, or null when the comment has no range left.
  */
 export async function answerComment(
   env: AppEnv,
@@ -254,18 +283,18 @@ export async function answerComment(
   await assertStreamerWritable(env, comment.streamer_id, viewerId);
   await consumeMutationQuota(env, viewerId);
   if (action.action === "unmark") {
-    await env.DB.prepare("DELETE FROM comment_answers WHERE comment_id=?").bind(id).run();
-    return null;
+    await removeRanges(env, id, action.rangeId);
+    return readAnswer(env, id);
   }
   if (action.action === "start") await startReply(env, viewerId, id, comment.streamer_id, now);
   else if (action.action === "end") await endReply(env, id, now);
-  else await moveTimeCodes(env, id, action.offsetSeconds, action.endOffsetSeconds);
+  else await moveTimeCodes(env, id, action);
   const answer = await readAnswer(env, id);
   if (!answer) throw new HttpError(404, "Comment not found.");
   return answer;
 }
 
-/** Puts the stored translation for `locale` on the title of each mark that names a scheduled stream. */
+/** Puts the stored translation for `locale` on the title of each range that names a scheduled stream. */
 export async function attachAnswerTranslations(
   env: AppEnv,
   comments: readonly Comment[],
@@ -288,8 +317,9 @@ export async function translateAnswers(
   keep: readonly Locale[],
 ): Promise<void> {
   const streams = answers
-    .map((answer): AnsweredStream | null | undefined => answer?.stream)
-    .filter((stream): stream is AnsweredStream => Boolean(stream && eventOf.has(stream)));
+    .flatMap((answer): AnswerRange[] => answer?.ranges ?? [])
+    .map((range: AnswerRange): AnsweredStream | null => range.stream)
+    .filter((stream): stream is AnsweredStream => stream !== null && eventOf.has(stream));
   if (streams.length === 0) return;
   await attachEventTitleTranslations(
     env,
