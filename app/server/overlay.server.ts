@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { OVERLAY_MESSAGE_STYLES } from "../../db/enums";
 import type { AppEnv } from "../env";
+import type { Locale } from "../i18n";
 import { CHAT_TEST_MS } from "../lib/chat-test";
 import { legacyLayersText } from "../lib/overlay-legacy";
 import {
@@ -14,13 +15,16 @@ import {
   type ContentLayer,
   type ContentSource,
   type OverlayLayers,
+  type TopicItem,
 } from "../lib/overlay-layers";
 import { featuredTopic } from "../lib/topic-credit";
-import type { CardIcon, OverlayData, OverlayState, SupportLinkKind } from "../types";
+import type { CardIcon, OverlayComment, OverlayData, OverlayState, SupportLinkKind } from "../types";
 import { assertStreamerWritable } from "./access.server";
+import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
 import { notifyOverlay } from "./live.server";
 import { byOwner, notHeld } from "./poll-sql";
+import { attachTranslations } from "./translation.server";
 import {
   OVERLAY_COLUMNS,
   OVERLAY_MESSAGE_LENGTH,
@@ -96,16 +100,34 @@ async function checkedCard(env: AppEnv, streamerId: string, ref: string): Promis
   if (!found) throw new HttpError(404, "Community card not found.");
 }
 
+/** A comment that the topic card can show: a top-level comment of the topic `ref`, not removed. */
+async function checkedComment(env: AppEnv, streamerId: string, ref: string | null, comment: string): Promise<void> {
+  const found = await env.DB.prepare(`SELECT 1 FROM entry_comments c JOIN entries e ON e.id=c.entry_id
+      WHERE c.id=?1 AND c.entry_id=?2 AND c.parent_id IS NULL AND c.removed_at IS NULL AND e.streamer_id=?3
+        AND e.kind='topic'`)
+    .bind(comment, ref, streamerId)
+    .first();
+  if (!found) throw new HttpError(404, "Comment not found.");
+}
+
 type LayersAction = Extract<OverlayAction, { action: "layers" }>;
 
-// A new ref of a content layer must name a poll, topic or card of this page.
-async function checkItemRefs(env: AppEnv, streamerId: string, items: LayersAction["items"]): Promise<void> {
+// A new ref of a content layer must name a poll, topic or card of this page. A new comment of the topic layer must
+// be a comment of the topic that the layer has after the change (`topic`).
+async function checkItemRefs(
+  env: AppEnv,
+  streamerId: string,
+  items: LayersAction["items"],
+  topic: string | null,
+): Promise<void> {
   for (const layer of ["poll", "topic"] as const) {
     const ref: string | null | undefined = items?.[layer]?.ref;
     if (typeof ref === "string") await checkedEntry(env, streamerId, layer, ref);
   }
   const card: string | null | undefined = items?.card?.ref;
   if (typeof card === "string") await checkedCard(env, streamerId, card);
+  const comment: string | null | undefined = items?.topic?.comment;
+  if (typeof comment === "string") await checkedComment(env, streamerId, topic, comment);
 }
 
 // Merged layers must not overlap in either orientation: a patch can move a cell onto a saved cell. They must also
@@ -121,7 +143,7 @@ async function mergedLayers(
     if (overlappingPair(next.cells[orientation]) !== null) throw new HttpError(400, "Layers must not overlap.");
   if (storedLayersText(next).length > STORED_LAYERS_LENGTH)
     throw new HttpError(400, "The layers are too large to save. Take a layer off the grid.");
-  await checkItemRefs(env, streamerId, patch.items);
+  await checkItemRefs(env, streamerId, patch.items, next.items.topic.ref);
   return next;
 }
 
@@ -179,6 +201,22 @@ async function refreshWhere(
     .bind(Date.now(), key, JSON.stringify(sources))
     .first<{ streamer_id: string }>();
   if (row) notifyOverlay(env, row.streamer_id);
+}
+
+/**
+ * After the comment `commentId` changed or went. A page whose topic card shows it moves its revision, so the
+ * overlay pages load the comment again. A removed comment also leaves the card, which then shows its topic. True
+ * when the page had the comment on its card.
+ */
+export async function refreshCardComment(env: AppEnv, streamerId: string, commentId: string): Promise<boolean> {
+  const row = await env.DB.prepare(`UPDATE overlay_state SET revision=revision+1, updated_at=?1,
+      layers=CASE WHEN EXISTS(SELECT 1 FROM entry_comments WHERE id=?3 AND removed_at IS NULL) THEN layers
+        ELSE json_remove(layers,'$.items.topic.comment','$.items.topic.replying') END
+    WHERE streamer_id=?2 AND json_extract(layers,'$.items.topic.comment')=?3 RETURNING streamer_id`)
+    .bind(Date.now(), streamerId, commentId)
+    .first<{ streamer_id: string }>();
+  if (row) notifyOverlay(env, streamerId);
+  return row !== null;
 }
 
 // Retry limit for concurrent overlay saves.
@@ -329,6 +367,87 @@ interface CardRow {
   button_target: string | null;
 }
 
+interface CommentRow {
+  id: string;
+  text: string;
+  author_id: string;
+  author: string;
+  image: string | null;
+  avatar_preset: number | null;
+  likes: number;
+  mentions: string;
+}
+
+const mentionRanges = z.array(z.object({ userId: z.string(), start: z.number(), end: z.number() }));
+
+/** The top-level comments of the topic `?1` of the page `?2` that are not removed: what the topic card can show. */
+const CARD_COMMENTS = `FROM entry_comments c JOIN user u ON u.id=c.author_id JOIN entries e ON e.id=c.entry_id
+  WHERE c.entry_id=?1 AND e.streamer_id=?2 AND e.kind='topic' AND c.parent_id IS NULL AND c.removed_at IS NULL`;
+const CARD_COMMENT_COLUMNS = `SELECT c.id,c.text,c.author_id,u.name AS author,u.image,u.avatar_preset,
+  (SELECT count(*) FROM comment_likes l WHERE l.comment_id=c.id) AS likes,
+  coalesce((SELECT json_group_array(json_object('userId',m.user_id,'start',m.start,'end',m.end))
+    FROM comment_mentions m WHERE m.comment_id=c.id),'[]') AS mentions ${CARD_COMMENTS}`;
+
+function cardComment(row: CommentRow): OverlayComment {
+  return {
+    id: row.id,
+    text: row.text,
+    mentions: mentionRanges.parse(JSON.parse(row.mentions)),
+    author: row.author,
+    avatar: publicAvatar(row.author_id, row.image),
+    avatarPreset: row.avatar_preset,
+    likes: row.likes,
+  };
+}
+
+/** The comments that the topic card steps through: the oldest first. */
+export const CARD_COMMENT_LIMIT = 50;
+
+/** What a page needs of the comments of the topic layer `item`. */
+export interface CardComments {
+  item: TopicItem;
+  /**
+   * Only for the owner: the list of the comments that the card can show, with their translations to `locale`. A
+   * null `locale` gives no translations. `keep` holds the languages that the owner reads in the original.
+   */
+  list?: { locale: Locale | null; keep: readonly Locale[] };
+}
+
+/**
+ * The comment on the topic card, and for the owner the list of the comments of the topic. The card shows a
+ * comment only while it is a top-level comment of its topic that is not removed: any other stored comment reads as
+ * no comment, and the card shows the topic. The comment on the card gets its translation only when the card shows
+ * the translation: to the language of the card, and without the languages that a reader keeps.
+ */
+async function cardComments(
+  env: AppEnv,
+  streamerId: string,
+  { item, list }: CardComments,
+): Promise<Pick<OverlayData, "topicComment" | "topicComments">> {
+  if (item.ref === null) return { topicComment: null };
+  const scope: [string, string] = [item.ref, streamerId];
+  const [shown, listed, count, range] = await env.DB.batch([
+    env.DB.prepare(`${CARD_COMMENT_COLUMNS} AND c.id=?3`).bind(...scope, item.comment),
+    env.DB.prepare(`${CARD_COMMENT_COLUMNS} ORDER BY c.created_at,c.id LIMIT ?3`).bind(
+      ...scope,
+      list ? CARD_COMMENT_LIMIT : 0,
+    ),
+    env.DB.prepare(`SELECT count(*) AS total ${CARD_COMMENTS}`).bind(...scope),
+    // The automatic time range in progress of what the card shows: of its comment, else of its topic.
+    env.DB.prepare(`SELECT started_at FROM answer_ranges WHERE entry_id=?1 AND streamer_id=?2 AND source='auto'
+      AND ended_at IS NULL AND comment_id IS ?3`).bind(...scope, item.comment),
+  ]);
+  const topicComment: OverlayComment | null = (shown.results as CommentRow[]).map(cardComment)[0] ?? null;
+  if (topicComment && item.commentText === "translated" && item.commentLocale !== null)
+    await attachTranslations(env, [topicComment], item.commentLocale);
+  if (!list) return { topicComment };
+  const items: OverlayComment[] = (listed.results as CommentRow[]).map(cardComment);
+  if (list.locale !== null) await attachTranslations(env, items, list.locale, list.keep);
+  const total: number = (count.results[0] as { total: number } | undefined)?.total ?? 0;
+  const replyingSince: number | null = (range.results[0] as { started_at: number } | undefined)?.started_at ?? null;
+  return { topicComment, topicComments: { items, total, replyingSince } };
+}
+
 // Include referenced topics older than the newest 50.
 export function sourceTopics(sources: readonly ContentSource[]): string[] {
   return sources.flatMap((source: ContentSource): string[] =>
@@ -336,11 +455,13 @@ export function sourceTopics(sources: readonly ContentSource[]): string[] {
   );
 }
 
-// Source data for topics, Up next, Community, and Support. Include `topicIds` even outside the newest 50.
+// Source data for topics, Up next, Community, and Support. Include `topicIds` even outside the newest 50. With
+// `comments`, also the comment on the topic card.
 export async function getOverlayData(
   env: AppEnv,
   streamerId: string,
   topicIds: readonly string[],
+  comments?: CardComments,
 ): Promise<OverlayData> {
   const [polls, topics, cards, next, support] = await env.DB.batch([
     // The newest polls of the page owner, then the newest polls of other people. Viewer polls cannot push the
@@ -397,5 +518,6 @@ export async function getOverlayData(
     })),
     next: event ? { title: event.title, startsAt: event.starts_at } : null,
     support: link ?? null,
+    ...(comments ? await cardComments(env, streamerId, comments) : { topicComment: null }),
   };
 }

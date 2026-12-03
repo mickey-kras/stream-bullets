@@ -499,6 +499,19 @@ export interface SupportSettings {
 }
 
 // Public content for non-poll overlay sources.
+/** A top-level comment of the topic of the topic layer, as the topic card of the overlay shows it. */
+export interface OverlayComment {
+  id: string;
+  author: string;
+  avatar: string | null;
+  avatarPreset: number | null;
+  text: string;
+  mentions: CommentMention[];
+  likes: number;
+  // The stored translation, as `Comment.translation`.
+  translation?: Comment["translation"];
+}
+
 export interface OverlayData {
   // Polls and Mash Battles for the picker: the page owner's first, then newest first. `author` is the display name.
   polls: { id: string; title: string; mash: boolean; author: string; byOwner: boolean }[];
@@ -523,6 +536,14 @@ export interface OverlayData {
   next: { title: string; startsAt: number } | null;
 
   support: { kind: SupportLinkKind; label: string | null; url: string } | null;
+
+  // The comment that the topic card shows in place of its topic, or null. It has a translation only when the card
+  // shows the translation (`commentText` and `commentLocale` of the topic layer).
+  topicComment: OverlayComment | null;
+  // Only for the owner. `items`: the comments that the card can show, the oldest first and a maximum of 50, with
+  // their translations to the language of the owner. `total`: all such comments of the topic. `replyingSince`: the
+  // start of the automatic time range in progress of what the card shows, or null without one.
+  topicComments?: { items: OverlayComment[]; total: number; replyingSince: number | null };
 }
 
 export type ModerationTarget = (typeof MODERATION_TARGETS)[number];

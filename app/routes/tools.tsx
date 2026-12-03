@@ -10,7 +10,7 @@ import {
   type ShouldRevalidateFunctionArgs,
 } from "react-router";
 import { appContext } from "../env";
-import { t } from "../i18n";
+import { t, type Locale } from "../i18n";
 import { paths, toolsView, type ToolsView } from "../lib/shell";
 import { requestViewer } from "../lib/shell.server";
 import { signInProvider } from "../server/api/account";
@@ -62,19 +62,24 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
   // null poll is the automatic poll.
   const { poll, topic } = state.layers.items;
   const refs = new Set<string | null>([null, poll.ref]);
+  // Live lists the topics and the comments of the topic layer in the language of the owner. The overlay and its
+  // preview show them as viewers wrote them.
+  const locale: Locale = requestLocale(request, viewer.locale);
   const [data, ...snapshots] = await Promise.all([
-    getOverlayData(app.env, streamer.id, topic.ref === null ? [] : [topic.ref]),
+    getOverlayData(app.env, streamer.id, topic.ref === null ? [] : [topic.ref], {
+      item: topic,
+      list: { locale, keep: viewer.keepOriginal },
+    }),
     ...[...refs].map((ref: string | null) => getOverlaySnapshot(app.env, streamer.id, ref)),
   ]);
   const polls: OverlayPoll[] = [];
   for (const snapshot of snapshots)
     for (const poll of snapshot.polls) if (!polls.some((item) => item.id === poll.id)) polls.push(poll);
   const origin: string = app.env.APP_ORIGIN;
-  // Live lists the topics in the language of the owner. The overlay and its preview show them as viewers wrote them.
   const topicTitles: Record<string, string> = await translatedTitles(
     app.env,
     data.topics.map((item): string => item.id),
-    requestLocale(request, viewer.locale),
+    locale,
     viewer.keepOriginal,
   );
   return {

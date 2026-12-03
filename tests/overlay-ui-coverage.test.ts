@@ -49,7 +49,7 @@ import {
 } from "../app/lib/overlay-layouts";
 import type { OverlayData, OverlayState } from "../app/types";
 
-const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null };
+const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null };
 /** The chat and the poll on the grid. The chat is off stream. */
 const placed: OverlayLayers = {
   ...DEFAULT_LAYERS,

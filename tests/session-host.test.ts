@@ -238,6 +238,57 @@ describe("a session of the ingest object", (): void => {
       expect(tableRows(table), table).toEqual([]);
   });
 
+  it("starts the time range of the topic on stream at the first report, and ends it with the session", async (): Promise<void> => {
+    const topic = "50000000-0000-4000-8000-000000000001";
+    const layers = { items: { topic: { ref: topic } }, cells: { horizontal: { topic: { c: 0, r: 0, w: 8, h: 4 } } } };
+    const roomCalls: string[] = [];
+    env.POLL_ROOMS = {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: (target: string): Promise<Response> => {
+          roomCalls.push(new URL(target).pathname);
+          return Promise.resolve(new Response(null, { status: 204 }));
+        },
+      }),
+    } as unknown as DurableObjectNamespace;
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,?,'owner','topic','Topic',1)",
+      ).bind(topic, page),
+      env.DB.prepare("INSERT INTO overlay_state (streamer_id,layers,updated_at) VALUES (?,?,1)").bind(
+        page,
+        JSON.stringify(layers),
+      ),
+    ]);
+    const ranges = async (): Promise<Record<string, unknown>[]> =>
+      (
+        await env.DB.prepare(
+          "SELECT session_id,comment_id,source,started_at,ended_at,ended_by FROM answer_ranges WHERE streamer_id=?",
+        )
+          .bind(page)
+          .all<Record<string, unknown>>()
+      ).results;
+
+    await live("twitch", true, T0 - MINUTE);
+    const session: SessionRow = await only();
+    const open = { session_id: session.id, comment_id: null, source: "auto", started_at: T0 };
+    expect(await ranges()).toEqual([{ ...open, ended_at: null, ended_by: null }]);
+    // The pages of the owner load the state of the reply.
+    expect(roomCalls).toEqual(["/overlay"]);
+    // A checkpoint is not a start: it changes nothing.
+    await runUntil(T0 + CHECKPOINT_MS + MINUTE);
+    expect(await ranges()).toEqual([{ ...open, ended_at: null, ended_by: null }]);
+    expect(roomCalls).toEqual(["/overlay"]);
+
+    vi.setSystemTime(T0 + 30 * MINUTE);
+    await live("twitch", false);
+    await runUntil(T0 + 30 * MINUTE + GRACE_MS + MINUTE);
+    expect((await only()).status).toBe("ended");
+    // The range ends at the end of the session, not at the end of the grace time.
+    expect(await ranges()).toEqual([{ ...open, ended_at: T0 + 30 * MINUTE, ended_by: "stream" }]);
+    expect(roomCalls).toEqual(["/overlay", "/overlay"]);
+  });
+
   it("writes the counts of a live session at each checkpoint", async (): Promise<void> => {
     await live("twitch", true);
     vi.setSystemTime(T0 + MINUTE);
@@ -456,6 +507,7 @@ describe("the session host", (): void => {
       schedule: (): Promise<void> => Promise.resolve(),
       listening: (): boolean => listening,
       check,
+      written: (): Promise<void> => Promise.resolve(),
     });
     host.load();
     return { host, sql };

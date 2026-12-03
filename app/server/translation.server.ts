@@ -110,6 +110,9 @@ function checked(
   return from ? { text, mentions: moved, from } : { text, mentions: moved };
 }
 
+/** What a comment needs for its stored translation: a comment of a discussion, or a comment on the topic card. */
+type Translatable = Pick<Comment, "id" | "text" | "mentions" | "translation"> & { removed?: boolean };
+
 /**
  * Puts the stored translation for `locale` on each comment. A comment without a stored result stays as it is, so
  * the page of a signed-in reader can ask for its translation. A comment in the languages `keep`, which the reader
@@ -117,12 +120,12 @@ function checked(
  */
 export async function attachTranslations(
   env: AppEnv,
-  comments: readonly Comment[],
+  comments: readonly Translatable[],
   locale: Locale,
   keep: readonly Locale[] = [],
 ): Promise<void> {
   await loadLanguageDetector();
-  const open: Comment[] = [];
+  const open: Translatable[] = [];
   for (const comment of comments) {
     if (comment.removed) continue;
     if (readsOriginal(keep, withoutMentions(comment.text, comment.mentions ?? []))) comment.translation = null;
@@ -132,7 +135,7 @@ export async function attachTranslations(
   const { results } = await env.DB.prepare(
     "SELECT comment_id, source_hash, text FROM comment_translations WHERE locale=? AND comment_id IN (SELECT value FROM json_each(?))",
   )
-    .bind(locale, JSON.stringify(open.map((comment: Comment): string => comment.id)))
+    .bind(locale, JSON.stringify(open.map((comment: Translatable): string => comment.id)))
     .all<{ comment_id: string; source_hash: string; text: string | null }>();
   const stored = new Map(results.map((row) => [row.comment_id, row]));
   for (const comment of open) {

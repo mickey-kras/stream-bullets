@@ -53,7 +53,11 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
   const { poll, topic } = state.layers.items;
   const refs = new Set<string | null>([null, poll.ref]);
   const [data, ...snapshots] = await Promise.all([
-    getOverlayData(app.env, streamer.id, topic.ref === null ? [] : [topic.ref]),
+    // The dock has no session, so it lists the topics and their comments as viewers wrote them.
+    getOverlayData(app.env, streamer.id, topic.ref === null ? [] : [topic.ref], {
+      item: topic,
+      list: { locale: null, keep: [] },
+    }),
     ...[...refs].map((ref: string | null) => getOverlaySnapshot(app.env, streamer.id, ref)),
   ]);
   const polls: OverlayPoll[] = [];

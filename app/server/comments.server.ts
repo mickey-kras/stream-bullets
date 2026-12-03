@@ -24,6 +24,8 @@ import {
   NothingRemoved,
 } from "./data.server";
 import { HttpError } from "./http.server";
+import { followAnswerRanges } from "./answer-ranges.server";
+import { refreshCardComment } from "./overlay.server";
 import { VISIBLE_REPLIES } from "../lib/threads";
 import { commentActionSchema, commentQuerySchema, type CommentQuery } from "./validation";
 
@@ -370,7 +372,14 @@ export async function deleteComment(
 ): Promise<{ streamerId: string; after: D1Result[] }> {
   const comment = await commentPermission(env, id);
   const after = await removeComment(env, viewerId, id, comment, gate);
+  await cardCommentChanged(env, comment.streamer_id, id);
   return { streamerId: comment.streamer_id, after };
+}
+
+// The topic card of the overlay can show this comment. After an edit it shows the new text. After a removal it
+// shows its topic, and the time ranges of the replies follow.
+async function cardCommentChanged(env: AppEnv, streamerId: string, id: string): Promise<void> {
+  if (await refreshCardComment(env, streamerId, id)) await followAnswerRanges(env, streamerId, Date.now(), "change");
 }
 
 export async function mutateComment(
@@ -417,6 +426,7 @@ export async function mutateComment(
       env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(comment.streamer_id),
     ]);
     if (!result[1].meta.changes) throw new HttpError(404, "Comment not found.");
+    await cardCommentChanged(env, comment.streamer_id, action.id);
   } else if (action.action === "like") {
     const statement = action.liked
       ? env.DB.prepare(
@@ -426,6 +436,7 @@ export async function mutateComment(
     await applyMutation(env, comment.streamer_id, statement, 404, "Comment not found.", true);
   } else {
     await removeComment(env, viewerId, action.id, comment, stepUp);
+    await cardCommentChanged(env, comment.streamer_id, action.id);
   }
   return { id: action.id };
 }

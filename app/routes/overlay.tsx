@@ -64,7 +64,7 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
   const refs = new Set<string | null>([override]);
   for (const source of placed) if (source.type === "poll" || source.type === "auto") refs.add(source.ref);
   const [data, initial, ...more] = await Promise.all([
-    getOverlayData(app.env, streamer.id, sourceTopics(placed)),
+    getOverlayData(app.env, streamer.id, sourceTopics(placed), { item: overlay.layers.items.topic }),
     ...[...refs].map((ref: string | null) => getOverlaySnapshot(app.env, streamer.id, ref)),
   ]);
   if (override && initial.polls.length === 0) throw new Response("Poll not found.", { status: 404 });

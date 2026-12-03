@@ -25,6 +25,7 @@ import { EVENTS, ID_SQL, SUPPORT, nextExpiry, type IdTable } from "./channel-ing
 import { type PlaygroundHost, playgroundOf } from "./playground-host";
 import { type AlertHost, alertsOf, earliestAt } from "./alert-host";
 import { type SessionHost, sessionsOf } from "./session-host";
+import { followAnswerRanges } from "./answer-ranges.server";
 import { tipEventSchema } from "../lib/tips";
 import { ChatBotHost } from "./chat-bot-host";
 import { chatModerationSchema } from "../lib/chat-moderation";
@@ -169,6 +170,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       this.scheduleAlarm.bind(this),
       this.connection.bind(this),
       () => this.youtube.liveNow(),
+      // The time ranges of the replies on stream start and end with the session.
+      (at: number): Promise<void> =>
+        this.streamerId === undefined ? Promise.resolve() : followAnswerRanges(env, this.streamerId, at, "stream"),
     );
     detached(
       ctx.blockConcurrencyWhile(async (): Promise<void> => {

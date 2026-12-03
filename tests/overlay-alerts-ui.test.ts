@@ -415,7 +415,7 @@ describe("the goal on stream", (): void => {
 });
 
 describe("the two layers in the composition", (): void => {
-  const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null };
+  const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null };
   const state: OverlayState = {
     showResults: true,
     message: "",

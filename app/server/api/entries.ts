@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { stopShownReply } from "../answer-ranges.server";
 import {
   answerActionSchema,
   answerComment,
@@ -124,7 +125,10 @@ export const entryRoutes: ApiRoute[] = [
   // The owner of the page of the comment only; 404 for everyone else.
   write("POST", /comments\/([a-f0-9-]{36})\/answer/, async ({ request, env, match, viewer }) => {
     if (!z.string().uuid().safeParse(match[1]).success) throw new HttpError(404, "Comment not found.");
-    const answer = await answerComment(env, viewer.id, match[1], await readJson(request, answerActionSchema));
+    const action = await readJson(request, answerActionSchema);
+    const answer = await answerComment(env, viewer.id, match[1], action);
+    // The topic card can show this comment on a live stream. Its automatic range then stays ended or removed.
+    if (action.action === "end" || action.action === "unmark") await stopShownReply(env, viewer.id, match[1]);
     await translateAnswers(env, [answer], requestLocale(request, viewer.locale), viewer.keepOriginal);
     return json({ answer });
   }),

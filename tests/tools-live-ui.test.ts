@@ -71,7 +71,7 @@ function topic(n: number): OverlayData["topics"][number] {
   };
 }
 
-const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null };
+const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null };
 
 function sceneOf(state: OverlayState, more: Partial<OverlayScene> = {}): OverlayScene {
   return {

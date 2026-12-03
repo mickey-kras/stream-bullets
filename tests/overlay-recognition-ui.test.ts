@@ -28,7 +28,7 @@ function nothing(): void {
   // A handler that a static render never calls.
 }
 
-const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null };
+const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null };
 
 /** The alerts at the top and the goal at the right of the horizontal grid. `alerts` says whether alerts show. */
 function layers(alerts: boolean, goal: Partial<GoalLayer> = {}): OverlayLayers {

@@ -86,6 +86,11 @@ export interface SessionHostOptions {
   listening: () => boolean;
   /** Asks the provider if the channel is live. Null: the provider cannot say. */
   check: (platform: ActivityPlatform) => Promise<boolean | null>;
+  /**
+   * Runs after the first report of a session and after its last report reached D1: the stream started or ended at
+   * the time `at`. A failure of it must not hold the outbox, so it reports its own failures.
+   */
+  written: (at: number) => Promise<void>;
 }
 
 interface Stored {
@@ -156,6 +161,7 @@ export function sessionsOf(
   schedule: (at: number) => Promise<void>,
   connection: (platform: ActivityPlatform) => Promise<Connection | null>,
   youtubeLive: () => Promise<boolean | null>,
+  written: (at: number) => Promise<void>,
 ): SessionHost {
   // A socket that closes stays in the list during its close handler: only an open socket listens.
   const listening = (): boolean =>
@@ -174,6 +180,7 @@ export function sessionsOf(
     schedule,
     listening,
     check,
+    written,
   });
 }
 
@@ -186,6 +193,8 @@ export class SessionHost {
   /** The number of wipes. Work that a wipe overtook writes nothing. */
   private wipes = 0;
   private flushing: Promise<void> | null = null;
+  /** The session whose first report this object sent to D1. After a restart of the object, a report tells again. */
+  private told: string | null = null;
   private key: string | null = null;
 
   constructor(private readonly options: SessionHostOptions) {}
@@ -746,6 +755,14 @@ export class SessionHost {
     }
   }
 
+  /** Tells the start and the end of a session, after D1 has the report of it. */
+  private async tell(write: ReportWrite): Promise<void> {
+    const ended: number | undefined = write.closing?.endedAt;
+    if (ended === undefined && this.told === write.id) return;
+    this.told = write.id;
+    await this.options.written(ended ?? Date.now());
+  }
+
   /**
    * Sends one write. False: D1 failed, and the write waits for its next attempt. A write that fails at each attempt
    * must not hold the later ones: after the last attempt it goes, with an error in the log.
@@ -765,6 +782,7 @@ export class SessionHost {
     try {
       if (!(await writeReport(this.options.db, streamerId, parsed.data, Date.now())))
         console.warn("stream_session_report_invalid");
+      else await this.tell(parsed.data);
       return true;
     } catch (error: unknown) {
       console.error("stream_session_write_failed", { cause: cause(error), attempts: row.attempts + 1 });
