@@ -1,6 +1,7 @@
 import type { Locale } from "./i18n";
 import type { OverlayLayers } from "./lib/overlay-layers";
 import type {
+  ANSWER_RANGE_SOURCES,
   CARD_ICONS,
   CARD_TABS,
   ENTRY_STATUSES,
@@ -27,6 +28,7 @@ export type Reaction = -1 | 0 | 1;
 export type StreamerStatus = (typeof STREAMER_STATUSES)[number];
 export type EntryStatus = (typeof ENTRY_STATUSES)[number];
 export type StreamPlatform = (typeof STREAM_PLATFORMS)[number];
+export type AnswerRangeSource = (typeof ANSWER_RANGE_SOURCES)[number];
 export type StreamEventStatus = (typeof STREAM_EVENT_STATUSES)[number];
 export type CardIcon = (typeof CARD_ICONS)[number];
 export type CardTab = (typeof CARD_TABS)[number];
@@ -241,26 +243,42 @@ export interface Comment {
 }
 
 export interface CommentAnswer {
+  // The page owner is replying now: one range has no end.
+  replying: boolean;
+  // Each time that the page owner replied, oldest first. Never empty.
+  ranges: AnswerRange[];
+}
+
+export interface AnswerRange {
+  id: string;
   // "Start replying".
-  markedAt: number;
+  startedAt: number;
   // "End replying". Null: the page owner is replying now.
   endedAt: number | null;
+  // Who started the range: the overlay on a live stream, or the page owner on the page.
+  source: AnswerRangeSource;
   // The stream that was live at the start. Null: the page was not live.
   stream: AnsweredStream | null;
+  // One link for each platform where the stream was live, in the order YouTube, Twitch, Kick, then the others.
+  links: AnswerRangeLink[];
 }
 
 export interface AnsweredStream {
-  platform: StreamPlatform;
   title: string;
   // The title in the language of the reader, when the title is a scheduled stream with a stored translation.
   titleTranslation?: string | null;
+  // The earliest start of the stream on its platforms. Without a link, the start of the range.
   startedAt: number;
-  // Seconds after the start of the stream when the reply started; the page owner can change it.
+}
+
+export interface AnswerRangeLink {
+  platform: StreamPlatform;
+  // The address of the stream, with the time code of the start when the platform accepts one.
+  url: string;
+  // Seconds after the start of the stream on this platform when the reply started; the page owner can change it.
   offsetSeconds: number;
   // The same for the end of the reply. Null while replying, and for a mark from before the end was kept.
   endOffsetSeconds: number | null;
-  // The address of the stream, with the time code when the platform accepts one.
-  link: string;
 }
 
 // Top-level comment with replies flattened oldest first (`?view=thread`).

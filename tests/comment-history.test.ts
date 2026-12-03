@@ -186,23 +186,33 @@ describe("comment history", (): void => {
 });
 
 describe("the answer marks in the data export", (): void => {
-  it("adds the stream mark of each answered comment, and null for the others", async (): Promise<void> => {
+  it("adds each time range of an answered comment with its links, and none for the others", async (): Promise<void> => {
     const answered = await seedComment();
     const plain = await seedComment();
-    await env.DB.prepare(
-      `INSERT INTO comment_answers (comment_id,streamer_id,marked_at,marked_by,platform,url,title,started_at,offset_s)
-        VALUES (?,?,5000,'owner','twitch','https://www.twitch.tv/videos/1','Stream',4000,61)`,
-    )
-      .bind(answered, page)
-      .run();
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO answer_ranges (id,streamer_id,entry_id,comment_id,source,started_at,ended_at,ended_by,title,started_by)
+          VALUES ('r1',?1,?2,?3,'manual',5000,6000,'manual','Stream','owner'),('r2',?1,?2,?3,'manual',7000,NULL,NULL,NULL,'owner')`,
+      ).bind(page, topic, answered),
+      env.DB.prepare(
+        `INSERT INTO answer_range_links (range_id,platform,url,stream_started_at,offset_s,end_offset_s)
+          VALUES ('r1','youtube','https://www.youtube.com/watch?v=a',4500,0,1),('r1','twitch','https://www.twitch.tv/videos/1',4000,61,62)`,
+      ),
+    ]);
     const data = await exportAccount(env, "author");
-    expect(data.comments.find((item) => item.id === answered)?.answeredOnStream).toEqual({
-      markedAt: new Date(5000).toISOString(),
-      streamUrl: "https://www.twitch.tv/videos/1",
-      streamTitle: "Stream",
-      offsetSeconds: 61,
-    });
-    expect(data.comments.find((item) => item.id === plain)?.answeredOnStream).toBeNull();
+    expect(data.comments.find((item) => item.id === answered)?.answeredOnStream).toEqual([
+      {
+        startedAt: new Date(5000).toISOString(),
+        endedAt: new Date(6000).toISOString(),
+        streamTitle: "Stream",
+        links: [
+          { platform: "twitch", url: "https://www.twitch.tv/videos/1", offsetSeconds: 61, endOffsetSeconds: 62 },
+          { platform: "youtube", url: "https://www.youtube.com/watch?v=a", offsetSeconds: 0, endOffsetSeconds: 1 },
+        ],
+      },
+      { startedAt: new Date(7000).toISOString(), endedAt: null, streamTitle: null, links: [] },
+    ]);
+    expect(data.comments.find((item) => item.id === plain)?.answeredOnStream).toEqual([]);
     // Who marked it is the streamer's data, not the author's.
     expect(JSON.stringify(data.comments)).not.toContain('"owner"');
   });

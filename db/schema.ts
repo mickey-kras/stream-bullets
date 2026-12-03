@@ -30,6 +30,7 @@ import {
 export * from "./auth-schema";
 export * from "./comment-revisions-schema";
 export * from "./comment-answers-schema";
+export * from "./answer-ranges-schema";
 export * from "./stream-sources-schema";
 export * from "./image-schema";
 export * from "./stream-sessions-schema";

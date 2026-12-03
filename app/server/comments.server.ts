@@ -340,9 +340,10 @@ async function removeComment(
     env.DB.prepare(
       "DELETE FROM comment_revisions WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
     ).bind(id, id),
-    // A removed comment loses its "Answered" mark; a placeholder keeps its row, so this needs its own statement.
+    // A removed comment loses its "Answered" mark, each time range of it; a placeholder keeps its row, so this
+    // needs its own statement.
     env.DB.prepare(
-      "DELETE FROM comment_answers WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
+      "DELETE FROM answer_ranges WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
     ).bind(id, id),
     // A placeholder keeps its row, so the stored translations of the removed text need their own statement.
     env.DB.prepare(
