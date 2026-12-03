@@ -122,7 +122,8 @@ jobs:
   browser:
     name: Browser tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # One shard runs about 18 minutes of tests; setup and coverage upload need the rest.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
