@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import type { AppEnv } from "../app/env";
 import type { ApplicationReviewItem, StreamerStatus } from "../app/types";
 import {
@@ -322,15 +323,17 @@ describe("reviews", (): void => {
 });
 
 describe("the approval email", (): void => {
-  const sent: { from: string; to: string; subject: string; text: string }[] = [];
+  const mail = z.object({ from: z.string(), to: z.string(), subject: z.string(), text: z.string() });
+  const sent: z.infer<typeof mail>[] = [];
   function mailing(): AppEnv {
     return {
       ...env,
       APP_ORIGIN: "https://streambullets.example",
       NOTIFY_FROM: "notices@streambullets.example",
       NOTIFY_EMAIL: {
-        send: (message: { from: string; to: string; subject: string; text: string }): Promise<{ messageId: string }> => {
-          sent.push(message);
+        // The binding takes more than one message type: the test checks the one that the server sends.
+        send: (message: unknown): Promise<{ messageId: string }> => {
+          sent.push(mail.parse(message));
           return Promise.resolve({ messageId: "test" });
         },
       },
