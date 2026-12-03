@@ -1,12 +1,24 @@
 import { z } from "zod";
 import type { ANSWER_RANGE_ENDS } from "../../db/enums";
 import type { AppEnv } from "../env";
-import { onAnyOutput, type OverlayLayers, type TopicItem } from "../lib/overlay-layers";
-import { liveSource, type LiveLink, type LiveSource } from "./answer-live.server";
+import {
+  onAnyOutput,
+  type OverlayLayers,
+  type TopicItem,
+} from "../lib/overlay-layers";
+import {
+  liveSource,
+  type LiveLink,
+  type LiveSource,
+} from "./answer-live.server";
 import { answerOffset, MAX_ANSWER_OFFSET_S } from "./comment-answers.server";
 import { logError } from "./http.server";
 import { notifyOverlay } from "./live.server";
-import { getOverlayState, refreshPageOverlay, updateOverlay } from "./overlay.server";
+import {
+  getOverlayState,
+  refreshPageOverlay,
+  updateOverlay,
+} from "./overlay.server";
 
 // The automatic time ranges of the replies on stream. A range runs only while the stream is live and the topic
 // card of the overlay shows its topic, or its comment. The topic has a range for all the time that its card is on
@@ -57,7 +69,9 @@ export function wantedRanges(layers: OverlayLayers): Wanted[] {
   if (item.ref === null || !onAnyOutput(layers, "topic")) return [];
   const topic: Wanted = { entryId: item.ref, commentId: null };
   if (item.comment === null) return item.replying ? [topic] : [];
-  return item.replying ? [topic, { entryId: item.ref, commentId: item.comment }] : [topic];
+  return item.replying
+    ? [topic, { entryId: item.ref, commentId: item.comment }]
+    : [topic];
 }
 
 function same(row: OpenRow, range: Wanted): boolean {
@@ -68,30 +82,49 @@ function same(row: OpenRow, range: Wanted): boolean {
  * What ended a range that the overlay does not ask for. Without a live stream, the stream ended it. `lost` is for
  * the hourly job and a range whose stream session has no end: the server lost that session.
  */
-function endReason(row: OpenRow, layers: OverlayLayers, live: boolean, cause: SyncCause): RangeEnd {
-  if (!live) return cause === "lost" && row.session_id !== null && row.session_end === null ? "lost" : "stream";
+function endReason(
+  row: OpenRow,
+  layers: OverlayLayers,
+  live: boolean,
+  cause: SyncCause,
+): RangeEnd {
+  if (!live)
+    return cause === "lost" &&
+      row.session_id !== null &&
+      row.session_end === null
+      ? "lost"
+      : "stream";
   const item: TopicItem = layers.items.topic;
   if (!onAnyOutput(layers, "topic")) return "off";
   if (item.ref !== row.entry_id) return "topic";
   // The card still shows the topic, or this comment: the owner selected "Stop replying".
-  return row.comment_id === null || row.comment_id === item.comment ? "manual" : "next";
+  return row.comment_id === null || row.comment_id === item.comment
+    ? "manual"
+    : "next";
 }
 
 // The end of a range is never before its start. Without a live stream, the range takes the end of its stream
 // session, else the scheduled end of its stream: the server can learn of the end later. The end time code of a
 // link is never before its start time code.
-function endStatements(env: AppEnv, row: OpenRow, at: number, live: boolean, reason: RangeEnd): D1PreparedStatement[] {
-  const end: number = Math.max(row.started_at, live ? at : Math.min(at, row.session_end ?? row.event_end ?? at));
+function endStatements(
+  env: AppEnv,
+  row: OpenRow,
+  at: number,
+  live: boolean,
+  reason: RangeEnd,
+): D1PreparedStatement[] {
+  const end: number = Math.max(
+    row.started_at,
+    live ? at : Math.min(at, row.session_end ?? row.event_end ?? at),
+  );
   return [
     env.DB.prepare(
       `UPDATE answer_range_links SET end_offset_s=min(?3,max(offset_s,CAST((?2-stream_started_at)/1000 AS INTEGER)))
         WHERE range_id=?1 AND EXISTS(SELECT 1 FROM answer_ranges WHERE id=?1 AND ended_at IS NULL)`,
     ).bind(row.id, end, MAX_ANSWER_OFFSET_S),
-    env.DB.prepare("UPDATE answer_ranges SET ended_at=?2, ended_by=?3 WHERE id=?1 AND ended_at IS NULL").bind(
-      row.id,
-      end,
-      reason,
-    ),
+    env.DB.prepare(
+      "UPDATE answer_ranges SET ended_at=?2, ended_by=?3 WHERE id=?1 AND ended_at IS NULL",
+    ).bind(row.id, end, reason),
   ];
 }
 
@@ -129,7 +162,13 @@ function startStatements(
         env.DB.prepare(
           `INSERT INTO answer_range_links (range_id,platform,url,stream_started_at,offset_s)
             SELECT ?1,?2,?3,?4,?5 WHERE EXISTS(SELECT 1 FROM answer_ranges WHERE id=?1)`,
-        ).bind(id, link.platform, link.url, link.startedAt, answerOffset(at, link.startedAt)),
+        ).bind(
+          id,
+          link.platform,
+          link.url,
+          link.startedAt,
+          answerOffset(at, link.startedAt),
+        ),
     ),
   ];
 }
@@ -152,20 +191,36 @@ export async function syncAnswerRanges(
   if (wanted.length === 0 && open.length === 0) return false;
   const settled: boolean =
     wanted.length === open.length &&
-    wanted.every((range: Wanted): boolean => open.some((row: OpenRow): boolean => same(row, range)));
+    wanted.every((range: Wanted): boolean =>
+      open.some((row: OpenRow): boolean => same(row, range)),
+    );
   // A change that keeps the ranges does not read the live state: the stream session and the hourly job end them.
   if (settled && cause === "change") return false;
   const live: LiveSource | null = await liveSource(env, streamerId, at);
   const kept: Wanted[] = live ? wanted : [];
   const ends: D1PreparedStatement[] = open
-    .filter((row: OpenRow): boolean => !kept.some((range: Wanted): boolean => same(row, range)))
+    .filter(
+      (row: OpenRow): boolean =>
+        !kept.some((range: Wanted): boolean => same(row, range)),
+    )
     .flatMap((row: OpenRow): D1PreparedStatement[] =>
-      endStatements(env, row, at, live !== null, endReason(row, layers, live !== null, cause)),
+      endStatements(
+        env,
+        row,
+        at,
+        live !== null,
+        endReason(row, layers, live !== null, cause),
+      ),
     );
   const starts: D1PreparedStatement[] = live
     ? kept
-        .filter((range: Wanted): boolean => !open.some((row: OpenRow): boolean => same(row, range)))
-        .flatMap((range: Wanted): D1PreparedStatement[] => startStatements(env, streamerId, range, at, live))
+        .filter(
+          (range: Wanted): boolean =>
+            !open.some((row: OpenRow): boolean => same(row, range)),
+        )
+        .flatMap((range: Wanted): D1PreparedStatement[] =>
+          startStatements(env, streamerId, range, at, live),
+        )
     : [];
   const statements: D1PreparedStatement[] = [...ends, ...starts];
   if (statements.length === 0) return false;
@@ -178,10 +233,16 @@ export async function syncAnswerRanges(
  * class, and the next run brings the ranges to the state. After a session started or ended, the pages of the owner
  * load the new state of the reply.
  */
-export async function followAnswerRanges(env: AppEnv, streamerId: string, at: number, cause: SyncCause): Promise<void> {
+export async function followAnswerRanges(
+  env: AppEnv,
+  streamerId: string,
+  at: number,
+  cause: SyncCause,
+): Promise<void> {
   try {
     const changed: boolean = await syncAnswerRanges(env, streamerId, at, cause);
-    if (changed && cause === "stream") await refreshPageOverlay(env, streamerId, ["topic"]);
+    if (changed && cause === "stream")
+      await refreshPageOverlay(env, streamerId, ["topic"]);
   } catch (error: unknown) {
     logError("answer_ranges_sync_failed", error);
   }
@@ -191,7 +252,11 @@ export async function followAnswerRanges(env: AppEnv, streamerId: string, at: nu
  * The owner ended or removed a reply to `commentId` on the page while the topic card shows that comment. The
  * card then has the state of "Stop replying", so the next run does not start the range again.
  */
-export async function stopShownReply(env: AppEnv, ownerId: string, commentId: string): Promise<void> {
+export async function stopShownReply(
+  env: AppEnv,
+  ownerId: string,
+  commentId: string,
+): Promise<void> {
   const page = await env.DB.prepare(
     "SELECT e.streamer_id FROM entry_comments c JOIN entries e ON e.id=c.entry_id WHERE c.id=?",
   )
@@ -199,7 +264,8 @@ export async function stopShownReply(env: AppEnv, ownerId: string, commentId: st
     .first<{ streamer_id: string }>();
   if (!page) return;
   const streamerId: string = page.streamer_id;
-  const item: TopicItem = (await getOverlayState(env, streamerId)).layers.items.topic;
+  const item: TopicItem = (await getOverlayState(env, streamerId)).layers.items
+    .topic;
   if (item.comment !== commentId || !item.replying) return;
   const { changed } = await updateOverlay(env, ownerId, streamerId, {
     action: "layers",
@@ -207,6 +273,19 @@ export async function stopShownReply(env: AppEnv, ownerId: string, commentId: st
   });
   await followAnswerRanges(env, streamerId, Date.now(), "change");
   if (changed) notifyOverlay(env, streamerId);
+}
+
+/** True when the comment has a range in progress, automatic or manual. */
+export async function replyInProgress(
+  env: AppEnv,
+  commentId: string,
+): Promise<boolean> {
+  const row = await env.DB.prepare(
+    "SELECT 1 FROM answer_ranges WHERE comment_id=? AND ended_at IS NULL LIMIT 1",
+  )
+    .bind(commentId)
+    .first();
+  return row !== null;
 }
 
 /** The pages with an automatic range in progress, for one run of the hourly job. */
@@ -219,7 +298,10 @@ const LOST_BATCH = 200;
  */
 export async function closeLostRanges(env: AppEnv, now: number): Promise<void> {
   const { results } = await env.DB.prepare(
-    "SELECT DISTINCT streamer_id FROM answer_ranges WHERE source='auto' AND ended_at IS NULL LIMIT ?",
+    // Oldest range first: a range that nothing ended is older than the ranges of the streams that are live now,
+    // so the pages with live streams do not keep it out of the batch.
+    `SELECT streamer_id FROM answer_ranges WHERE source='auto' AND ended_at IS NULL
+      GROUP BY streamer_id ORDER BY min(started_at), streamer_id LIMIT ?`,
   )
     .bind(LOST_BATCH)
     .all();
@@ -234,5 +316,6 @@ export async function closeLostRanges(env: AppEnv, now: number): Promise<void> {
       logError("answer_ranges_lost_failed", error);
     }
   }
-  if (failed > 0) throw new Error(`Answer ranges of ${failed} pages did not close.`);
+  if (failed > 0)
+    throw new Error(`Answer ranges of ${failed} pages did not close.`);
 }

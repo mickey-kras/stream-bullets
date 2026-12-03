@@ -1,8 +1,29 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { AppEnv } from "../app/env";
-import { DEFAULT_LAYERS, mergeLayers, type OverlayLayers, type TopicItem } from "../app/lib/overlay-layers";
-import { closeLostRanges, syncAnswerRanges, wantedRanges } from "../app/server/answer-ranges.server";
-import { getOverlayData, getOverlayState, refreshCardTranslation } from "../app/server/overlay.server";
+import {
+  DEFAULT_LAYERS,
+  mergeLayers,
+  type OverlayLayers,
+  type TopicItem,
+} from "../app/lib/overlay-layers";
+import {
+  closeLostRanges,
+  syncAnswerRanges,
+  wantedRanges,
+} from "../app/server/answer-ranges.server";
+import {
+  getOverlayData,
+  getOverlayState,
+  refreshCardTranslation,
+} from "../app/server/overlay.server";
 import { sha256 } from "../app/server/translation.server";
 import type {
   AnswerRange,
@@ -117,7 +138,9 @@ function ticking(): void {
 }
 
 /** A stream of the schedule that is live now, on YouTube. */
-async function seedLiveEvent(startedAgo: number = 30 * minute): Promise<string> {
+async function seedLiveEvent(
+  startedAgo: number = 30 * minute,
+): Promise<string> {
   const id = crypto.randomUUID();
   await env.DB.prepare(
     `INSERT INTO stream_events (id,streamer_id,title,notes,starts_at,duration_min,platform,url,tz,created_at,updated_at)
@@ -129,7 +152,9 @@ async function seedLiveEvent(startedAgo: number = 30 * minute): Promise<string> 
 }
 
 /** A live stream session of the page. Each platform of `since` is live from that many milliseconds ago. */
-async function seedSession(since: Partial<Record<"twitch" | "youtube" | "kick", number>> = {}): Promise<string> {
+async function seedSession(
+  since: Partial<Record<"twitch" | "youtube" | "kick", number>> = {},
+): Promise<string> {
   const id = crypto.randomUUID();
   const now = Date.now();
   const intervals = Object.entries(since).map(([platform, ago]) => ({
@@ -139,7 +164,17 @@ async function seedSession(since: Partial<Record<"twitch" | "youtube" | "kick", 
     endedBy: "provider",
   }));
   const start = now - 60 * minute;
-  const timeline = { v: 1, bucketMs: 300_000, start, chat: {}, support: {}, votes: [], intervals, gaps: [], markers: [] };
+  const timeline = {
+    v: 1,
+    bucketMs: 300_000,
+    start,
+    chat: {},
+    support: {},
+    votes: [],
+    intervals,
+    gaps: [],
+    markers: [],
+  };
   await env.DB.prepare(
     `INSERT INTO stream_sessions (id,streamer_id,status,started_at,started_by,title,summary,timeline,created_at,updated_at)
       VALUES (?,?,'live',?,'twitch','Session title','{}',?,?,?)`,
@@ -150,21 +185,34 @@ async function seedSession(since: Partial<Record<"twitch" | "youtube" | "kick", 
 }
 
 async function endSession(id: string, at: number): Promise<void> {
-  await env.DB.prepare("UPDATE stream_sessions SET status='ended',ended_at=?2,ended_by='provider' WHERE id=?1")
+  await env.DB.prepare(
+    "UPDATE stream_sessions SET status='ended',ended_at=?2,ended_by='provider' WHERE id=?1",
+  )
     .bind(id, at)
     .run();
 }
 
 /** A change of the topic layer from Streamer tools. */
-async function card(item: Partial<TopicItem>, cells: boolean = false): Promise<Response> {
-  const body = { action: "layers", items: { topic: item }, ...(cells ? { cells: { horizontal: { topic: cell } } } : {}) };
+async function card(
+  item: Partial<TopicItem>,
+  cells: boolean = false,
+): Promise<Response> {
+  const body = {
+    action: "layers",
+    items: { topic: item },
+    ...(cells ? { cells: { horizontal: { topic: cell } } } : {}),
+  };
   return call("POST", "overlay", { user: "owner", body });
 }
 
-async function show(item: Partial<TopicItem>, cells: boolean = false): Promise<TopicItem> {
+async function show(
+  item: Partial<TopicItem>,
+  cells: boolean = false,
+): Promise<TopicItem> {
   const response = await card(item, cells);
   expect(response.status, JSON.stringify(item)).toBe(200);
-  return (await response.json<{ overlay: OverlayState }>()).overlay.layers.items.topic;
+  return (await response.json<{ overlay: OverlayState }>()).overlay.layers.items
+    .topic;
 }
 
 /** The topic layer on the grid with the topic. */
@@ -172,7 +220,9 @@ async function feature(ref: string = topic): Promise<TopicItem> {
   return show({ ref, enabled: true }, true);
 }
 
-async function ranges(): Promise<(Omit<RangeRow, "links"> & { links: LinkRow[] })[]> {
+async function ranges(): Promise<
+  (Omit<RangeRow, "links"> & { links: LinkRow[] })[]
+> {
   const { results } = await env.DB.prepare(
     `SELECT r.id,r.entry_id,r.comment_id,r.source,r.started_at,r.ended_at,r.ended_by,r.session_id,r.event_id,r.title,
         (SELECT json_group_array(json_object('platform',l.platform,'offset',l.offset_s,'end',l.end_offset_s))
@@ -181,20 +231,34 @@ async function ranges(): Promise<(Omit<RangeRow, "links"> & { links: LinkRow[] }
   )
     .bind(page)
     .all<RangeRow>();
-  return results.map((row: RangeRow) => ({ ...row, links: JSON.parse(row.links) as LinkRow[] }));
+  return results.map((row: RangeRow) => ({
+    ...row,
+    links: JSON.parse(row.links) as LinkRow[],
+  }));
 }
 
 /** Each range as "topic|comment name: open|reason". */
 async function summary(): Promise<string[]> {
-  const names: Record<string, string> = { [first]: "first", [second]: "second" };
+  const names: Record<string, string> = {
+    [first]: "first",
+    [second]: "second",
+  };
   return (await ranges()).map((row): string => {
-    const what: string = row.comment_id === null ? (row.entry_id === topic ? "topic" : "second topic") : names[row.comment_id];
+    const what: string =
+      row.comment_id === null
+        ? row.entry_id === topic
+          ? "topic"
+          : "second topic"
+        : names[row.comment_id];
     return `${what}: ${row.ended_by ?? "open"}`;
   });
 }
 
 describe("the ranges that the topic card asks for", (): void => {
-  const layers = (item: Partial<TopicItem>, placed: boolean = true): OverlayLayers =>
+  const layers = (
+    item: Partial<TopicItem>,
+    placed: boolean = true,
+  ): OverlayLayers =>
     mergeLayers(DEFAULT_LAYERS, {
       items: { topic: item },
       cells: placed ? { vertical: { topic: { c: 0, r: 0, w: 8, h: 4 } } } : {},
@@ -208,7 +272,9 @@ describe("the ranges that the topic card asks for", (): void => {
   });
 
   it("asks for the range of the topic, and of the comment on the card", (): void => {
-    expect(wantedRanges(layers({ ref: topic }))).toEqual([{ entryId: topic, commentId: null }]);
+    expect(wantedRanges(layers({ ref: topic }))).toEqual([
+      { entryId: topic, commentId: null },
+    ]);
     expect(wantedRanges(layers({ ref: topic, comment: first }))).toEqual([
       { entryId: topic, commentId: null },
       { entryId: topic, commentId: first },
@@ -216,9 +282,9 @@ describe("the ranges that the topic card asks for", (): void => {
   });
 
   it("keeps the range of the topic after 'Stop replying' on a comment, and none after it on the topic", (): void => {
-    expect(wantedRanges(layers({ ref: topic, comment: first, replying: false }))).toEqual([
-      { entryId: topic, commentId: null },
-    ]);
+    expect(
+      wantedRanges(layers({ ref: topic, comment: first, replying: false })),
+    ).toEqual([{ entryId: topic, commentId: null }]);
     expect(wantedRanges(layers({ ref: topic, replying: false }))).toEqual([]);
   });
 });
@@ -271,10 +337,18 @@ describe("automatic ranges on a live stream", (): void => {
     await show({ comment: first });
     expect(await summary()).toEqual(["topic: open", "first: open"]);
     await show({ comment: second });
-    expect(await summary()).toEqual(["topic: open", "first: next", "second: open"]);
+    expect(await summary()).toEqual([
+      "topic: open",
+      "first: next",
+      "second: open",
+    ]);
     // Back to the topic: the comment ends, the topic goes on.
     await show({ comment: null });
-    expect(await summary()).toEqual(["topic: open", "first: next", "second: next"]);
+    expect(await summary()).toEqual([
+      "topic: open",
+      "first: next",
+      "second: next",
+    ]);
     const [whole, one, two] = await ranges();
     expect(one.started_at).toBeGreaterThan(whole.started_at);
     expect(one.ended_at).toBe(two.started_at);
@@ -290,12 +364,24 @@ describe("automatic ranges on a live stream", (): void => {
     expect((await show({ replying: false })).replying).toBe(false);
     expect(await summary()).toEqual(["topic: open", "first: manual"]);
     await show({ replying: true });
-    expect(await summary()).toEqual(["topic: open", "first: manual", "first: open"]);
+    expect(await summary()).toEqual([
+      "topic: open",
+      "first: manual",
+      "first: open",
+    ]);
     await show({ replying: false });
-    expect(await summary()).toEqual(["topic: open", "first: manual", "first: manual"]);
+    expect(await summary()).toEqual([
+      "topic: open",
+      "first: manual",
+      "first: manual",
+    ]);
     // The same comment again changes nothing: only a new comment, or the switch, starts a reply.
     await show({ comment: first });
-    expect(await summary()).toEqual(["topic: open", "first: manual", "first: manual"]);
+    expect(await summary()).toEqual([
+      "topic: open",
+      "first: manual",
+      "first: manual",
+    ]);
   });
 
   it("ends the range of the topic at 'Stop replying' while the card shows the topic itself", async (): Promise<void> => {
@@ -314,8 +400,16 @@ describe("automatic ranges on a live stream", (): void => {
     await feature();
     await show({ comment: first });
     const next = await show({ ref: secondTopic });
-    expect(next).toMatchObject({ ref: secondTopic, comment: null, replying: true });
-    expect(await summary()).toEqual(["topic: topic", "first: topic", "second topic: open"]);
+    expect(next).toMatchObject({
+      ref: secondTopic,
+      comment: null,
+      replying: true,
+    });
+    expect(await summary()).toEqual([
+      "topic: topic",
+      "first: topic",
+      "second topic: open",
+    ]);
   });
 
   it("ends the ranges at 'Take off air', and starts new ranges when the card shows again", async (): Promise<void> => {
@@ -327,11 +421,27 @@ describe("automatic ranges on a live stream", (): void => {
     await show({ enabled: false });
     expect(await summary()).toEqual(["topic: off", "first: manual"]);
     // The card shows again with its comment: a new reply starts.
-    expect(await show({ enabled: true })).toMatchObject({ comment: first, replying: true });
-    expect(await summary()).toEqual(["topic: off", "first: manual", "topic: open", "first: open"]);
+    expect(await show({ enabled: true })).toMatchObject({
+      comment: first,
+      replying: true,
+    });
+    expect(await summary()).toEqual([
+      "topic: off",
+      "first: manual",
+      "topic: open",
+      "first: open",
+    ]);
     // A layout without the topic layer also takes the card off stream.
-    await call("POST", "overlay", { user: "owner", body: { action: "layers", cells: { horizontal: { topic: null } } } });
-    expect(await summary()).toEqual(["topic: off", "first: manual", "topic: off", "first: off"]);
+    await call("POST", "overlay", {
+      user: "owner",
+      body: { action: "layers", cells: { horizontal: { topic: null } } },
+    });
+    expect(await summary()).toEqual([
+      "topic: off",
+      "first: manual",
+      "topic: off",
+      "first: off",
+    ]);
   });
 
   it("changes nothing in a second run, and in two runs at the same time", async (): Promise<void> => {
@@ -357,7 +467,10 @@ describe("automatic ranges on a live stream", (): void => {
     await feature();
     // The stream of the schedule goes away. A change of another layer does not end the range.
     await env.DB.prepare("DELETE FROM stream_events").run();
-    await call("POST", "overlay", { user: "owner", body: { action: "layers", chat: { hideCommands: false } } });
+    await call("POST", "overlay", {
+      user: "owner",
+      body: { action: "layers", chat: { hideCommands: false } },
+    });
     await show({ qr: true });
     expect(await summary()).toEqual(["topic: open"]);
     // A change of the card finds that the stream ended.
@@ -371,12 +484,20 @@ describe("the start and the end of a stream", (): void => {
     await feature();
     await show({ comment: first });
     expect(await ranges()).toEqual([]);
-    const session = await seedSession({ twitch: 20 * minute, kick: 10 * minute });
+    const session = await seedSession({
+      twitch: 20 * minute,
+      kick: 10 * minute,
+    });
     expect(await syncAnswerRanges(env, page, Date.now(), "stream")).toBe(true);
     const all = await ranges();
     expect(await summary()).toEqual(["topic: open", "first: open"]);
     // The session has no address of a platform, so the ranges have no link: they are still recorded.
-    for (const range of all) expect(range).toMatchObject({ session_id: session, title: "Session title", links: [] });
+    for (const range of all)
+      expect(range).toMatchObject({
+        session_id: session,
+        title: "Session title",
+        links: [],
+      });
   });
 
   it("ends each range at the end of its stream session, also when the server learns of it later", async (): Promise<void> => {
@@ -386,25 +507,38 @@ describe("the start and the end of a stream", (): void => {
     const started = (await ranges())[0].started_at;
     const ended = started + 5 * minute;
     await endSession(session, ended);
-    expect(await syncAnswerRanges(env, page, ended + 20 * minute, "stream")).toBe(true);
-    for (const range of await ranges()) expect(range).toMatchObject({ ended_at: ended, ended_by: "stream" });
+    expect(
+      await syncAnswerRanges(env, page, ended + 20 * minute, "stream"),
+    ).toBe(true);
+    for (const range of await ranges())
+      expect(range).toMatchObject({ ended_at: ended, ended_by: "stream" });
     // The card still shows the comment. Nothing starts while no stream is live.
-    expect(await syncAnswerRanges(env, page, ended + 30 * minute, "change")).toBe(false);
+    expect(
+      await syncAnswerRanges(env, page, ended + 30 * minute, "change"),
+    ).toBe(false);
     expect(await ranges()).toHaveLength(2);
   });
 
   it("ends the ranges when the session of a scheduled stream ends before the scheduled end", async (): Promise<void> => {
     const event = await seedLiveEvent();
     const session = await seedSession({ youtube: 20 * minute });
-    await env.DB.prepare("UPDATE stream_sessions SET event_id=?2 WHERE id=?1").bind(session, event).run();
+    await env.DB.prepare("UPDATE stream_sessions SET event_id=?2 WHERE id=?1")
+      .bind(session, event)
+      .run();
     await feature();
     const started = (await ranges())[0].started_at;
     const ended = started + 5 * minute;
     await endSession(session, ended);
     // The schedule still has an hour of this stream, and the broadcast is over.
-    expect(await syncAnswerRanges(env, page, ended + minute, "stream")).toBe(true);
-    expect(await ranges()).toMatchObject([{ ended_at: ended, ended_by: "stream" }]);
-    expect(await syncAnswerRanges(env, page, ended + 2 * minute, "stream")).toBe(false);
+    expect(await syncAnswerRanges(env, page, ended + minute, "stream")).toBe(
+      true,
+    );
+    expect(await ranges()).toMatchObject([
+      { ended_at: ended, ended_by: "stream" },
+    ]);
+    expect(
+      await syncAnswerRanges(env, page, ended + 2 * minute, "stream"),
+    ).toBe(false);
   });
 
   it("never ends a range before its start", async (): Promise<void> => {
@@ -413,7 +547,10 @@ describe("the start and the end of a stream", (): void => {
     const [range] = await ranges();
     await endSession(session, range.started_at - minute);
     await syncAnswerRanges(env, page, Date.now(), "stream");
-    expect((await ranges())[0]).toMatchObject({ ended_at: range.started_at, ended_by: "stream" });
+    expect((await ranges())[0]).toMatchObject({
+      ended_at: range.started_at,
+      ended_by: "stream",
+    });
   });
 
   it("sets the end time code of each link at the end of the range", async (): Promise<void> => {
@@ -437,10 +574,15 @@ describe("the start and the end of a stream", (): void => {
     // The stream of the schedule ended 10 minutes ago. The ranges take its scheduled end.
     const started = (await ranges())[0].started_at;
     const ends = started + 10 * minute;
-    await env.DB.prepare("UPDATE stream_events SET starts_at=?2-duration_min*60000 WHERE id=?1").bind(event, ends).run();
+    await env.DB.prepare(
+      "UPDATE stream_events SET starts_at=?2-duration_min*60000 WHERE id=?1",
+    )
+      .bind(event, ends)
+      .run();
     roomCalls = [];
     await closeLostRanges(env, ends + 10 * minute);
-    for (const range of await ranges()) expect(range).toMatchObject({ ended_at: ends, ended_by: "stream" });
+    for (const range of await ranges())
+      expect(range).toMatchObject({ ended_at: ends, ended_by: "stream" });
     // The pages of the owner load the new state.
     expect(roomCalls).toEqual(["/overlay"]);
     // A session without an end is a session that the server lost.
@@ -449,7 +591,9 @@ describe("the start and the end of a stream", (): void => {
     await seedSession();
     await syncAnswerRanges(env, page, Date.now(), "stream");
     expect(await summary()).toEqual(["topic: open", "first: open"]);
-    await env.DB.prepare("UPDATE stream_sessions SET updated_at=updated_at-?").bind(60 * minute).run();
+    await env.DB.prepare("UPDATE stream_sessions SET updated_at=updated_at-?")
+      .bind(60 * minute)
+      .run();
     await closeLostRanges(env, Date.now());
     expect(await summary()).toEqual(["topic: lost", "first: lost"]);
   });
@@ -464,11 +608,17 @@ describe("the start and the end of a stream", (): void => {
       .run();
     await show({ enabled: false });
     expect(await summary()).toEqual(["topic: off"]);
-    const theirs = await env.DB.prepare("SELECT ended_at FROM answer_ranges WHERE id='theirs'").first();
+    const theirs = await env.DB.prepare(
+      "SELECT ended_at FROM answer_ranges WHERE id='theirs'",
+    ).first();
     expect(theirs).toEqual({ ended_at: null });
     // The page of the rival shows no topic and has no live stream: the job ends its range.
     await closeLostRanges(env, Date.now());
-    expect(await env.DB.prepare("SELECT ended_by FROM answer_ranges WHERE id='theirs'").first()).toEqual({
+    expect(
+      await env.DB.prepare(
+        "SELECT ended_by FROM answer_ranges WHERE id='theirs'",
+      ).first(),
+    ).toEqual({
       ended_by: "stream",
     });
   });
@@ -482,14 +632,27 @@ describe("the comment on the topic card", (): void => {
     expect((await card({ comment: "c1" })).status).toBe(400);
     // The comment must be of the topic that the same change selects.
     expect((await card({ ref: secondTopic, comment: first })).status).toBe(404);
-    expect((await card({ ref: secondTopic, comment: elsewhere })).status).toBe(200);
+    expect((await card({ ref: secondTopic, comment: elsewhere })).status).toBe(
+      200,
+    );
     // A card without a topic takes no comment.
     await show({ ref: null });
     expect((await card({ comment: first })).status).toBe(404);
-    expect((await getOverlayState(env, page)).layers.items.topic.comment).toBeNull();
+    expect(
+      (await getOverlayState(env, page)).layers.items.topic.comment,
+    ).toBeNull();
     // Only the owner changes the card.
-    expect((await call("POST", "overlay", { user: "rival", body: { action: "layers", items: { topic: {} } } })).status).toBe(200);
-    expect((await getOverlayState(env, otherPage)).layers.items.topic.ref).toBeNull();
+    expect(
+      (
+        await call("POST", "overlay", {
+          user: "rival",
+          body: { action: "layers", items: { topic: {} } },
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await getOverlayState(env, otherPage)).layers.items.topic.ref,
+    ).toBeNull();
   });
 
   it("leaves the card and loses its ranges when it is removed, and the topic keeps its range", async (): Promise<void> => {
@@ -499,15 +662,25 @@ describe("the comment on the topic card", (): void => {
     await show({ replying: false });
     const before: number = (await getOverlayState(env, page)).revision;
     roomCalls = [];
-    const removed = await call("POST", "comments", { user: "owner", body: { action: "delete", id: second } });
+    const removed = await call("POST", "comments", {
+      user: "owner",
+      body: { action: "delete", id: second },
+    });
     expect(removed.status).toBe(200);
     const state = await getOverlayState(env, page);
     expect(state.revision).toBe(before + 1);
-    expect(state.layers.items.topic).toMatchObject({ ref: topic, comment: null, replying: true });
+    expect(state.layers.items.topic).toMatchObject({
+      ref: topic,
+      comment: null,
+      replying: true,
+    });
     expect(roomCalls).toContain("/overlay");
     expect(await summary()).toEqual(["topic: open"]);
     // A comment that is not on the card changes nothing of the overlay.
-    await call("POST", "comments", { user: "owner", body: { action: "delete", id: reply } });
+    await call("POST", "comments", {
+      user: "owner",
+      body: { action: "delete", id: reply },
+    });
     expect((await getOverlayState(env, page)).revision).toBe(before + 1);
   });
 
@@ -516,8 +689,17 @@ describe("the comment on the topic card", (): void => {
     await feature();
     await show({ comment: first });
     // The comment has a reply, so its row stays as a placeholder.
-    expect((await call("POST", "comments", { user: "owner", body: { action: "delete", id: first } })).status).toBe(200);
-    expect((await getOverlayState(env, page)).layers.items.topic.comment).toBeNull();
+    expect(
+      (
+        await call("POST", "comments", {
+          user: "owner",
+          body: { action: "delete", id: first },
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await getOverlayState(env, page)).layers.items.topic.comment,
+    ).toBeNull();
     expect(await summary()).toEqual(["topic: open"]);
     expect((await card({ comment: first })).status).toBe(404);
   });
@@ -526,12 +708,21 @@ describe("the comment on the topic card", (): void => {
     await feature();
     await show({ comment: first });
     const before: number = (await getOverlayState(env, page)).revision;
-    const edit = { action: "edit", id: first, text: "A new text", mentions: [] };
-    expect((await call("POST", "comments", { user: "author", body: edit })).status).toBe(200);
+    const edit = {
+      action: "edit",
+      id: first,
+      text: "A new text",
+      mentions: [],
+    };
+    expect(
+      (await call("POST", "comments", { user: "author", body: edit })).status,
+    ).toBe(200);
     const state = await getOverlayState(env, page);
     expect(state.revision).toBe(before + 1);
     expect(state.layers.items.topic.comment).toBe(first);
-    const data = await getOverlayData(env, page, [topic], { item: state.layers.items.topic });
+    const data = await getOverlayData(env, page, [topic], {
+      item: state.layers.items.topic,
+    });
     expect(data.topicComment?.text).toBe("A new text");
   });
 
@@ -550,8 +741,13 @@ describe("the comment on the topic card", (): void => {
 });
 
 describe("the mark on the page beside the automatic ranges", (): void => {
-  async function answer(action: Record<string, unknown>): Promise<CommentAnswer | null> {
-    const response = await call("POST", `comments/${first}/answer`, { user: "owner", body: action });
+  async function answer(
+    action: Record<string, unknown>,
+  ): Promise<CommentAnswer | null> {
+    const response = await call("POST", `comments/${first}/answer`, {
+      user: "owner",
+      body: action,
+    });
     expect(response.status, JSON.stringify(action)).toBe(200);
     return (await response.json<{ answer: CommentAnswer | null }>()).answer;
   }
@@ -560,12 +756,22 @@ describe("the mark on the page beside the automatic ranges", (): void => {
     await seedLiveEvent();
     await feature();
     await show({ comment: first });
-    const listed = await (await call("GET", `entries/${topic}/comments?view=flat`)).json<DiscussionSnapshot>();
-    const mark = listed.comments.find((comment) => comment.id === first)?.answer;
+    const listed = await (
+      await call("GET", `entries/${topic}/comments?view=flat`)
+    ).json<DiscussionSnapshot>();
+    const mark = listed.comments.find(
+      (comment) => comment.id === first,
+    )?.answer;
     expect(mark?.replying).toBe(true);
     expect(mark?.ranges).toHaveLength(1);
-    expect(mark?.ranges[0]).toMatchObject({ source: "auto", endedAt: null, stream: { title: "Friday stream" } });
-    expect(mark?.ranges[0].links.map((link) => link.platform)).toEqual(["youtube"]);
+    expect(mark?.ranges[0]).toMatchObject({
+      source: "auto",
+      endedAt: null,
+      stream: { title: "Friday stream" },
+    });
+    expect(mark?.ranges[0].links.map((link) => link.platform)).toEqual([
+      "youtube",
+    ]);
   });
 
   it("adds a manual range beside the automatic range, and 'End replying' ends the two", async (): Promise<void> => {
@@ -574,7 +780,9 @@ describe("the mark on the page beside the automatic ranges", (): void => {
     await feature();
     await show({ comment: first });
     const started = await answer({ action: "start" });
-    expect(started?.ranges.map((range) => [range.source, range.endedAt === null])).toEqual([
+    expect(
+      started?.ranges.map((range) => [range.source, range.endedAt === null]),
+    ).toEqual([
       ["auto", true],
       ["manual", true],
     ]);
@@ -582,9 +790,15 @@ describe("the mark on the page beside the automatic ranges", (): void => {
     expect(ended?.replying).toBe(false);
     expect(ended?.ranges.every((range) => range.endedAt !== null)).toBe(true);
     // The card has the state of "Stop replying": the next run starts no new range for the comment.
-    expect((await getOverlayState(env, page)).layers.items.topic).toMatchObject({ comment: first, replying: false });
+    expect((await getOverlayState(env, page)).layers.items.topic).toMatchObject(
+      { comment: first, replying: false },
+    );
     expect(await syncAnswerRanges(env, page, Date.now(), "stream")).toBe(false);
-    expect(await summary()).toEqual(["topic: open", "first: manual", "first: manual"]);
+    expect(await summary()).toEqual([
+      "topic: open",
+      "first: manual",
+      "first: manual",
+    ]);
   });
 
   it("keeps a removed automatic range away while the card shows its comment", async (): Promise<void> => {
@@ -592,14 +806,36 @@ describe("the mark on the page beside the automatic ranges", (): void => {
     await feature();
     await show({ comment: first });
     expect(await answer({ action: "unmark" })).toBeNull();
-    expect((await getOverlayState(env, page)).layers.items.topic.replying).toBe(false);
+    expect((await getOverlayState(env, page)).layers.items.topic.replying).toBe(
+      false,
+    );
     await syncAnswerRanges(env, page, Date.now(), "stream");
     expect(await summary()).toEqual(["topic: open"]);
     // The mark of another comment does not change the card.
     await show({ comment: second });
     await answer({ action: "start" });
     await answer({ action: "end" });
-    expect((await getOverlayState(env, page)).layers.items.topic).toMatchObject({ comment: second, replying: true });
+    expect((await getOverlayState(env, page)).layers.items.topic).toMatchObject(
+      { comment: second, replying: true },
+    );
+  });
+  it("keeps the reply in progress when the owner removes the range of an earlier reply", async (): Promise<void> => {
+    ticking();
+    await seedLiveEvent();
+    await feature();
+    await show({ comment: first });
+    await show({ replying: false });
+    await show({ replying: true });
+    const earlier = (await ranges()).find(
+      (row) => row.comment_id === first && row.ended_at !== null,
+    );
+    const left = await answer({ action: "unmark", rangeId: earlier?.id });
+    expect(left).toMatchObject({ replying: true });
+    expect(left?.ranges).toHaveLength(1);
+    expect((await getOverlayState(env, page)).layers.items.topic).toMatchObject(
+      { comment: first, replying: true },
+    );
+    expect(await summary()).toEqual(["topic: open", "first: open"]);
   });
 });
 
@@ -623,23 +859,41 @@ describe("the time of a topic on stream, for each reader", (): void => {
     const live = (await entry()).onStream;
     expect(live).toMatchObject({ live: true, answered: 0, total: 2 });
     expect(live?.ranges).toHaveLength(1);
-    expect(live?.ranges[0]).toMatchObject({ source: "auto", endedAt: null, stream: { title: "Friday stream" } });
-    expect(live?.ranges[0].links.map((link) => link.platform)).toEqual(["youtube"]);
+    expect(live?.ranges[0]).toMatchObject({
+      source: "auto",
+      endedAt: null,
+      stream: { title: "Friday stream" },
+    });
+    expect(live?.ranges[0].links.map((link) => link.platform)).toEqual([
+      "youtube",
+    ]);
     // The range of a comment is not a range of the topic: it counts the comment as answered.
     await show({ comment: first });
-    expect((await entry()).onStream).toMatchObject({ live: true, answered: 1, total: 2 });
+    expect((await entry()).onStream).toMatchObject({
+      live: true,
+      answered: 1,
+      total: 2,
+    });
     expect((await entry()).onStream?.ranges).toHaveLength(1);
     await show({ comment: second });
     await show({ enabled: false });
     const done = (await entry()).onStream;
     expect(done).toMatchObject({ live: false, answered: 2, total: 2 });
     expect(done?.ranges[0].endedAt).not.toBeNull();
-    expect(done?.ranges[0].links[0].endOffsetSeconds).toBeGreaterThanOrEqual(done?.ranges[0].links[0].offsetSeconds ?? 0);
+    expect(done?.ranges[0].links[0].endOffsetSeconds).toBeGreaterThanOrEqual(
+      done?.ranges[0].links[0].offsetSeconds ?? 0,
+    );
     // The other topic of the page has no time on stream. The list of the page has the same values.
     expect((await entry(secondTopic)).onStream).toBeUndefined();
-    const board = await (await call("GET", "streamers/owner_page?kind=topics")).json<{ entries: Entry[] }>();
-    expect(board.entries.find((item) => item.id === topic)?.onStream).toEqual(done);
-    expect(board.entries.find((item) => item.id === secondTopic)?.onStream).toBeUndefined();
+    const board = await (
+      await call("GET", "streamers/owner_page?kind=topics")
+    ).json<{ entries: Entry[] }>();
+    expect(board.entries.find((item) => item.id === topic)?.onStream).toEqual(
+      done,
+    );
+    expect(
+      board.entries.find((item) => item.id === secondTopic)?.onStream,
+    ).toBeUndefined();
   });
 
   it("counts a comment one time, and only a top-level comment that is not removed", async (): Promise<void> => {
@@ -651,25 +905,52 @@ describe("the time of a topic on stream, for each reader", (): void => {
     await show({ replying: true });
     // A manual mark of a reply, and of the second comment.
     for (const id of [reply, second])
-      expect((await call("POST", `comments/${id}/answer`, { user: "owner", body: { action: "start" } })).status).toBe(200);
+      expect(
+        (
+          await call("POST", `comments/${id}/answer`, {
+            user: "owner",
+            body: { action: "start" },
+          })
+        ).status,
+      ).toBe(200);
     expect((await entry()).onStream).toMatchObject({ answered: 2, total: 2 });
-    await call("POST", "comments", { user: "owner", body: { action: "delete", id: second } });
+    await call("POST", "comments", {
+      user: "owner",
+      body: { action: "delete", id: second },
+    });
     expect((await entry()).onStream).toMatchObject({ answered: 1, total: 1 });
   });
 
   it("keeps the topic without a range of its own when only a comment has a manual mark", async (): Promise<void> => {
-    await call("POST", `comments/${first}/answer`, { user: "owner", body: { action: "start" } });
-    expect((await entry()).onStream).toEqual({ live: false, ranges: [], answered: 1, total: 2 });
+    await call("POST", `comments/${first}/answer`, {
+      user: "owner",
+      body: { action: "start" },
+    });
+    expect((await entry()).onStream).toEqual({
+      live: false,
+      ranges: [],
+      answered: 1,
+      total: 2,
+    });
   });
 });
 
 describe("the data of the topic card", (): void => {
-  async function data(list?: { locale: "en" | "de" | null; keep: readonly ("ru" | "uk")[] }): Promise<OverlayData> {
-    const item: TopicItem = (await getOverlayState(env, page)).layers.items.topic;
+  async function data(list?: {
+    locale: "en" | "de" | null;
+    keep: readonly ("ru" | "uk")[];
+  }): Promise<OverlayData> {
+    const item: TopicItem = (await getOverlayState(env, page)).layers.items
+      .topic;
     return getOverlayData(env, page, [topic], list ? { item, list } : { item });
   }
 
-  async function storeTranslation(id: string, locale: string, source: string, text: string): Promise<void> {
+  async function storeTranslation(
+    id: string,
+    locale: string,
+    source: string,
+    text: string,
+  ): Promise<void> {
     await env.DB.prepare(
       "INSERT INTO comment_translations (comment_id,locale,source_hash,text,created_at) VALUES (?,?,?,?,1)",
     )
@@ -680,7 +961,9 @@ describe("the data of the topic card", (): void => {
   it("gives the comment on the card to the overlay, and no list", async (): Promise<void> => {
     await feature();
     expect(await data()).toMatchObject({ topicComment: null });
-    await env.DB.prepare("INSERT INTO comment_likes (comment_id,user_id) VALUES (?,'owner'),(?,'rival')")
+    await env.DB.prepare(
+      "INSERT INTO comment_likes (comment_id,user_id) VALUES (?,'owner'),(?,'rival')",
+    )
       .bind(first, first)
       .run();
     await show({ comment: first });
@@ -702,10 +985,17 @@ describe("the data of the topic card", (): void => {
   it("gives the translation only when the card shows it, and the original when no translation is stored", async (): Promise<void> => {
     await feature();
     await show({ comment: first });
-    await storeTranslation(first, "en", "Привет, когда следующий стрим?", "Hello, when is the next stream?");
+    await storeTranslation(
+      first,
+      "en",
+      "Привет, когда следующий стрим?",
+      "Hello, when is the next stream?",
+    );
     expect((await data()).topicComment?.translation).toBeUndefined();
     await show({ commentText: "translated", commentLocale: "en" });
-    expect((await data()).topicComment?.translation).toMatchObject({ text: "Hello, when is the next stream?" });
+    expect((await data()).topicComment?.translation).toMatchObject({
+      text: "Hello, when is the next stream?",
+    });
     // The card asks for a language that has no stored translation: the overlay shows the original.
     await show({ commentLocale: "de" });
     const german = (await data()).topicComment;
@@ -715,8 +1005,13 @@ describe("the data of the topic card", (): void => {
 
   it("loads the comment again when the translation that the card shows is ready", async (): Promise<void> => {
     await feature();
-    await show({ comment: first, commentText: "translated", commentLocale: "en" });
-    const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
+    await show({
+      comment: first,
+      commentText: "translated",
+      commentLocale: "en",
+    });
+    const revision = async (): Promise<number> =>
+      (await getOverlayState(env, page)).revision;
     const before: number = await revision();
     roomCalls = [];
     // A translation to another language, and of another comment, changes nothing.
@@ -736,24 +1031,47 @@ describe("the data of the topic card", (): void => {
 
   it("gives the owner the comments of the topic, the oldest first, in the language of the owner", async (): Promise<void> => {
     await feature();
-    await storeTranslation(first, "en", "Привет, когда следующий стрим?", "Hello, when is the next stream?");
+    await storeTranslation(
+      first,
+      "en",
+      "Привет, когда следующий стрим?",
+      "Hello, when is the next stream?",
+    );
     const owner = await data({ locale: "en", keep: [] });
-    expect(owner.topicComments?.items.map((comment) => comment.id)).toEqual([first, second]);
+    expect(owner.topicComments?.items.map((comment) => comment.id)).toEqual([
+      first,
+      second,
+    ]);
     expect(owner.topicComments?.total).toBe(2);
-    expect(owner.topicComments?.items[0].translation).toMatchObject({ text: "Hello, when is the next stream?" });
+    expect(owner.topicComments?.items[0].translation).toMatchObject({
+      text: "Hello, when is the next stream?",
+    });
     // An owner who reads the languages of the text sees the original. The dock has no language of the owner.
-    expect((await data({ locale: "en", keep: ["ru", "uk"] })).topicComments?.items[0].translation).toBeNull();
-    expect((await data({ locale: null, keep: [] })).topicComments?.items[0].translation).toBeUndefined();
+    expect(
+      (await data({ locale: "en", keep: ["ru", "uk"] })).topicComments?.items[0]
+        .translation,
+    ).toBeNull();
+    expect(
+      (await data({ locale: null, keep: [] })).topicComments?.items[0]
+        .translation,
+    ).toBeUndefined();
     // A removed comment, a reply and a comment of another topic are not in the list.
-    await env.DB.prepare("UPDATE entry_comments SET removed_at=1 WHERE id=?").bind(second).run();
+    await env.DB.prepare("UPDATE entry_comments SET removed_at=1 WHERE id=?")
+      .bind(second)
+      .run();
     const left = await data({ locale: "en", keep: [] });
-    expect(left.topicComments?.items.map((comment) => comment.id)).toEqual([first]);
+    expect(left.topicComments?.items.map((comment) => comment.id)).toEqual([
+      first,
+    ]);
     expect(left.topicComments?.total).toBe(1);
   });
 
   it("lists a maximum of 50 comments and counts all of them", async (): Promise<void> => {
     await feature();
-    const more: number[] = Array.from({ length: 60 }, (_: unknown, index: number): number => index + 1);
+    const more: number[] = Array.from(
+      { length: 60 },
+      (_: unknown, index: number): number => index + 1,
+    );
     await env.DB.prepare(
       `INSERT INTO entry_comments (id,entry_id,author_id,text,created_at)
         SELECT 'more-'||value, ?1, 'author', 'Comment '||value, 5000+value FROM json_each(?2)`,
@@ -775,21 +1093,35 @@ describe("the data of the topic card", (): void => {
     await seedLiveEvent();
     await syncAnswerRanges(env, page, Date.now(), "stream");
     const [whole] = await ranges();
-    expect(await reply()).toMatchObject({ id: whole.id, startedAt: whole.started_at, endedAt: null, source: "auto" });
+    expect(await reply()).toMatchObject({
+      id: whole.id,
+      startedAt: whole.started_at,
+      endedAt: null,
+      source: "auto",
+    });
     await show({ comment: first });
     const own = (await ranges())[1];
-    expect(await reply()).toMatchObject({ id: own.id, endedAt: null, stream: { title: "Friday stream" } });
+    expect(await reply()).toMatchObject({
+      id: own.id,
+      endedAt: null,
+      stream: { title: "Friday stream" },
+    });
     // After "Stop replying", the range has its end and the time codes of its link.
     await show({ replying: false });
     const ended = await reply();
     expect(ended?.id).toBe(own.id);
     expect(ended?.endedAt).toBeGreaterThan(own.started_at);
     expect(ended?.links[0].platform).toBe("youtube");
-    expect(ended?.links[0].endOffsetSeconds).toBeGreaterThanOrEqual(ended?.links[0].offsetSeconds ?? 0);
+    expect(ended?.links[0].endOffsetSeconds).toBeGreaterThanOrEqual(
+      ended?.links[0].offsetSeconds ?? 0,
+    );
     // A manual mark of the page is not a range of the card.
     await show({ comment: second });
     await show({ replying: false });
-    await call("POST", `comments/${second}/answer`, { user: "owner", body: { action: "start" } });
+    await call("POST", `comments/${second}/answer`, {
+      user: "owner",
+      body: { action: "start" },
+    });
     expect((await reply())?.source).toBe("auto");
     expect((await reply())?.endedAt).not.toBeNull();
   });
