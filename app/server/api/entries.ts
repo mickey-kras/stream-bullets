@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { replyInProgress, stopShownReply } from "../answer-ranges.server";
 import {
   answerActionSchema,
   answerComment,
@@ -16,6 +17,7 @@ import {
 import { mentionCandidates } from "../discussion-notifications.server";
 import { getVisibleEntry } from "../data.server";
 import { HttpError, json, queryParams, readJson } from "../http.server";
+import { refreshCardTranslation } from "../overlay.server";
 import { requireAdminSession } from "../stepup.server";
 import { attachEntryTranslations, entryTranslationSchema, translateEntry } from "../entry-translation.server";
 import { translateAfterPost } from "../translation-jobs.server";
@@ -117,14 +119,23 @@ export const entryRoutes: ApiRoute[] = [
   write("POST", /comments\/([a-f0-9-]{36})\/translation/, async ({ request, env, match, viewer }) => {
     if (!z.string().uuid().safeParse(match[1]).success) throw new HttpError(404, "Comment not found.");
     const { locale, text } = await readJson(request, translationSchema);
-    return json({ translation: await translateComment(env, match[1], viewer.id, locale, Date.now(), text) });
+    const translation = await translateComment(env, match[1], viewer.id, locale, Date.now(), text);
+    // The topic card of the overlay can wait for this translation.
+    if (translation) await refreshCardTranslation(env, match[1], locale);
+    return json({ translation });
   }),
   // POST /api/comments/:id/answer {action: "start" | "end" | "unmark"} | {action: "offset", offsetSeconds,
   // endOffsetSeconds?} → {answer | null}.
   // The owner of the page of the comment only; 404 for everyone else.
   write("POST", /comments\/([a-f0-9-]{36})\/answer/, async ({ request, env, match, viewer }) => {
     if (!z.string().uuid().safeParse(match[1]).success) throw new HttpError(404, "Comment not found.");
-    const answer = await answerComment(env, viewer.id, match[1], await readJson(request, answerActionSchema));
+    const action = await readJson(request, answerActionSchema);
+    const ends: boolean = action.action === "end" || action.action === "unmark";
+    const replying: boolean = ends && (await replyInProgress(env, match[1]));
+    const answer = await answerComment(env, viewer.id, match[1], action);
+    // The topic card can show this comment on a live stream. Its automatic range then stays ended or removed. A
+    // removed range of an earlier reply leaves the reply in progress as it is.
+    if (replying && !answer?.replying) await stopShownReply(env, viewer.id, match[1]);
     await translateAnswers(env, [answer], requestLocale(request, viewer.locale), viewer.keepOriginal);
     return json({ answer });
   }),

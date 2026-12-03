@@ -1,3 +1,4 @@
+import { publicPolls } from "../lib/polls";
 import type { LiveSnapshot } from "../types";
 import { MASH_COLUMN, mashValue } from "./mash-sql";
 import { autoPoll, byOwner, notHeld, openPoll } from "./poll-sql";
@@ -68,6 +69,7 @@ export function optionsFromJson(value: string): string[] {
   return parsed;
 }
 
+/** The polls with each count: the snapshot of the owner. `publicSnapshot` makes the snapshot of a viewer. */
 export function livePolls(rows: readonly PollRow[]): LiveSnapshot["polls"] {
   return rows.map((poll: PollRow) => {
     const options = optionsFromJson(poll.options);
@@ -79,18 +81,23 @@ export function livePolls(rows: readonly PollRow[]): LiveSnapshot["polls"] {
       options,
       endsAt: poll.ends_at,
       revealed: poll.revealed === 1,
-      counts:
-        poll.kind === "binary" && poll.revealed !== 1
-          ? null
-          : [poll.count_0, poll.count_1, poll.count_2, poll.count_3, poll.count_4, poll.count_5].slice(
-              0,
-              options.length,
-            ),
+      counts: [poll.count_0, poll.count_1, poll.count_2, poll.count_3, poll.count_4, poll.count_5].slice(
+        0,
+        options.length,
+      ),
       total: poll.total,
       mash,
       byOwner: poll.by_owner === 1,
     };
   });
+}
+
+/**
+ * The snapshot for each socket that is not a session of the owner: the votes of a binary poll stay private until the
+ * reveal. A Mash Battle keeps its counts: they are the players of each side.
+ */
+export function publicSnapshot(snapshot: LiveSnapshot): LiveSnapshot {
+  return { ...snapshot, polls: publicPolls(snapshot.polls) };
 }
 
 /**
@@ -102,5 +109,23 @@ export function overlaySnapshot(snapshot: LiveSnapshot): LiveSnapshot {
   return {
     ...snapshot,
     polls: snapshot.polls.filter((poll: LiveSnapshot["polls"][number]): boolean => poll.byOwner || poll.id === picked),
+  };
+}
+
+/**
+ * The snapshot text for each socket of a room, made one time for each kind of socket. An OBS source shows the
+ * stream, so it gets the public counts of the polls that the overlay may show. A session of the owner gets each count.
+ */
+export function snapshotTexts(snapshot: LiveSnapshot): (overlay: boolean, owner: boolean) => string {
+  const texts = new Map<string, string>();
+  return (overlay: boolean, owner: boolean): string => {
+    const kind: string = overlay ? "overlay" : owner ? "owner" : "viewer";
+    let text: string | undefined = texts.get(kind);
+    if (text === undefined) {
+      const shown: LiveSnapshot = owner && !overlay ? snapshot : publicSnapshot(snapshot);
+      text = JSON.stringify(overlay ? overlaySnapshot(shown) : shown);
+      texts.set(kind, text);
+    }
+    return text;
   };
 }

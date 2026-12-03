@@ -15,6 +15,7 @@ import {
   placeLayer,
   resetLayers,
   saved,
+  selectLayer,
   settings,
   storedLayers,
   noKeysSql,
@@ -76,6 +77,10 @@ function layerNames(page: Page | Locator): Promise<(string | null)[]> {
 test("each content layer goes on the grid one time with its real content, and OBS shows the same layers", async ({
   browser,
 }) => {
+  // The message banner has a text: without one it shows nothing, and OBS gets no box for it.
+  await runSql("overlay-studio-message", [
+    `UPDATE overlay_state SET message='Back soon', revision=revision+1 WHERE streamer_id=${FEATURE_HOST};`,
+  ]);
   const owner = await signedIn(browser, "featureowner", PLACE_IP);
   const page = await newPage(owner);
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -101,16 +106,39 @@ test("each content layer goes on the grid one time with its real content, and OB
     card: "Community card",
     support: "Support banner",
   };
+  // The chip of a placed layer says so. Three chips also have a live state: the vote count of the poll, and
+  // "On air" for the topic and for the message banner.
+  const chips: Record<ContentLayer, string | RegExp> = {
+    poll: /^PollPlaced\d+ votes?$/,
+    topic: "TopicPlacedOn air",
+    next: "Up nextPlaced",
+    message: "Message bannerPlacedOn air",
+    card: "Community cardPlaced",
+    support: "Support bannerPlaced",
+  };
+  // The poll, the topic and the message banner go on and off the stream with the live controls of their panel.
+  const liveParts: Partial<Record<ContentLayer, string>> = { poll: "poll", topic: "topics", message: "message" };
   for (const layer of CONTENT_LAYERS) {
     await placeLayer(page, editor, layer);
     await expect(status).toHaveText(`${names[layer]} placed at ${places[layer]}, 8 × 4 cells.`);
-    await expect(chip(editor, layer)).toHaveText(`${names[layer]}Placed`);
-    await expect(settings(editor)).toHaveAttribute("data-comp-props", layer);
-    await expect(settings(editor).getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
-    // Each content layer has the QR code switch. The message banner has none: it has no page to open.
-    await expect(settings(editor).getByRole("checkbox", { name: "Show QR code" })).toHaveCount(
-      layer === "message" ? 0 : 1,
-    );
+    await expect(chip(editor, layer)).toHaveText(chips[layer]);
+    const panel = settings(editor);
+    await expect(panel).toHaveAttribute("data-comp-props", layer);
+    const part: string | undefined = liveParts[layer];
+    const show = panel.locator("[data-props-show]");
+    if (part) {
+      await expect(panel.locator(`[data-live-part="${part}"]`)).toBeVisible();
+      await expect(show).toHaveCount(0);
+    } else {
+      await expect(panel.locator("[data-live-part]")).toHaveCount(0);
+      await expect(show).toHaveText("Take off air");
+    }
+    // The topic, the next item, the card and the support banner have the QR code switch in their settings. The
+    // poll has a button for it in its live controls. The message banner has none: it has no page to open.
+    const code = panel.getByRole("checkbox", { name: "Show QR code" });
+    if (layer === "poll") await expect(panel.locator("[data-live-poll-qr]")).toHaveText("Hide QR code");
+    if (layer === "poll" || layer === "message") await expect(code).toHaveCount(0);
+    else await expect(code).toHaveAccessibleDescription("Viewers scan it with a phone to open this item.");
   }
   await expect(frame.locator("[data-grid-box]")).toHaveCount(6);
   // The preview shows the real content of each layer, like the stream.
@@ -118,7 +146,9 @@ test("each content layer goes on the grid one time with its real content, and OB
   // The topic layer took the newest topic of the page when it came on the grid.
   await expect(frame.locator('.ov-layer[data-layer="topic"] [data-overlay-source="topic"] h1')).toHaveText(/\S/);
   await expect(frame.locator('.ov-layer[data-layer="next"] [data-overlay-source="next"]')).toBeVisible();
-  await expect(frame.locator('.ov-layer[data-layer="message"] [data-overlay-source="message"]')).toBeVisible();
+  await expect(frame.locator('.ov-layer[data-layer="message"] [data-overlay-source="message"]')).toContainText(
+    "Back soon",
+  );
   await expect(frame.locator('.ov-layer[data-layer="card"] [data-overlay-source="card"]')).toBeVisible();
   await expect(frame.locator('.ov-layer[data-layer="support"] [data-overlay-source="support"]')).toContainText(
     "ko-fi.com/feature_host",
@@ -182,7 +212,7 @@ test("each content layer goes on the grid one time with its real content, and OB
   await close(owner);
 });
 
-test("Show on stream and the background of a layer reach the OBS page at once", async ({ browser }) => {
+test("The state on air and the background of a layer reach the OBS page at once", async ({ browser }) => {
   await runSql("overlay-studio-stream", [
     layersSql({ chat: { enabled: true }, cells: { horizontal: { chat: CHAT_CELL, poll: POLL_CELL } } }),
   ]);
@@ -224,31 +254,36 @@ test("Show on stream and the background of a layer reach the OBS page at once", 
   expect(await card.evaluate((element: Element) => getComputedStyle(element).opacity)).toBe("1");
   expect((await storedLayers(page)).items.poll.backgroundOpacity).toBe(60);
 
-  // "Show on stream" off: the layer leaves OBS and stays on the grid, dimmed. On: it is back.
-  const show = panel.getByRole("checkbox", { name: "Show on stream" });
+  // "Take off air" in the live controls of the poll: the layer leaves OBS and stays on the grid, dimmed. "Put on
+  // air": it is back. The poll has no on-air button of the panel.
+  const show = panel.locator("[data-props-show]");
+  await expect(show).toHaveCount(0);
+  const air = panel.locator("[data-live-poll-air]");
+  await expect(air).toHaveText("Take off air");
   save = saved(page);
-  await show.uncheck();
+  await air.click();
   await save;
   await expect(obsPoll).toHaveCount(0);
   await expect(frame.locator('[data-grid-box="poll"]')).toHaveAttribute("data-off", "true");
   await expect(frame.locator('.ov-layer[data-layer="poll"]')).toHaveCount(0);
-  await expect(chip(editor, "poll")).toHaveText("PollPlaced");
+  await expect(chip(editor, "poll")).toHaveText(/^PollPlaced/);
+  await expect(air).toHaveText("Put on air");
   save = saved(page);
-  await show.check();
+  await air.click();
   await save;
   await expect(obsPoll.locator("[data-overlay-mash]")).toBeVisible();
   expect(await background(obsPoll)).toBe("0.6");
 
-  // The chat has the same switch.
+  // The chat has the on-air button in its settings.
   await chip(editor, "chat").click();
   await expect(panel).toHaveAttribute("data-comp-props", "chat");
   save = saved(page);
-  await show.uncheck();
+  await show.click();
   await save;
   await expect(obs.locator('.ov-layer[data-layer="chat"]')).toHaveCount(0);
   await expect(obsPoll).toHaveCount(1);
   save = saved(page);
-  await show.check();
+  await show.click();
   await save;
   await expect(obs.locator('.ov-layer[data-layer="chat"]')).toHaveCount(1);
   // "Remove from grid" also takes a layer off the stream.
@@ -300,19 +335,21 @@ test("the poll layer shows a QR code in OBS by default, and its switch removes i
   // The studio preview shows the same card.
   await expect(previewCode).toHaveCount(1);
 
-  await chip(editor, "poll").click();
-  const toggle = settings(editor).getByRole("checkbox", { name: "Show QR code" });
-  await expect(toggle).toBeChecked();
-  await expect(toggle).toHaveAccessibleDescription("Viewers scan it with a phone to open this item.");
+  // The switch is a button in the live controls of the poll, in the details panel.
+  const panel = await selectLayer(page, "poll");
+  await expect(panel.getByRole("checkbox", { name: "Show QR code" })).toHaveCount(0);
+  const toggle = panel.locator("[data-live-poll-qr]");
+  await expect(toggle).toHaveText("Hide QR code");
   let save = saved(page);
-  await toggle.uncheck();
+  await toggle.click();
   await save;
+  await expect(toggle).toHaveText("Show QR code");
   await expect(code).toHaveCount(0);
   await expect(previewCode).toHaveCount(0);
   await expect(obsPoll.locator("[data-overlay-mash]")).toBeVisible();
   expect((await storedLayers(page)).items.poll.qr).toBe(false);
   save = saved(page);
-  await toggle.check();
+  await toggle.click();
   await save;
   await expect(code).toBeVisible();
   await close(obs);
@@ -386,7 +423,7 @@ test("one Start test starts and stops the chat test and the characters test toge
   // With the chat off stream the button starts the characters test alone.
   await chip(editor, "chat").click();
   const save = saved(page);
-  await settings(editor).getByRole("checkbox", { name: "Show on stream" }).uncheck();
+  await settings(editor).locator("[data-props-show]").click();
   await save;
   await toggle.click();
   await expect(stop).toBeVisible();
@@ -426,8 +463,8 @@ test("state from before the studio shows as layers: the source that was on air, 
     await page.goto("/tools?view=overlay");
     const editor = page.locator("[data-composition-editor]");
     await expect(chip(editor, "chat")).toHaveText("ChatPlaced");
-    await expect(chip(editor, "message")).toHaveText("Message bannerPlaced");
-    await expect(chip(editor, "poll")).toHaveText("+ Poll");
+    await expect(chip(editor, "message")).toHaveText("Message bannerPlacedOn air");
+    await expect(chip(editor, "poll")).toHaveText("+Poll");
     await expect(editor.locator("[data-grid-box]")).toHaveCount(2);
     await expect(page.locator("[data-ov-monitor]")).toHaveCount(0);
     const converted: OverlayLayers = await storedLayers(page);
@@ -437,15 +474,16 @@ test("state from before the studio shows as layers: the source that was on air, 
       horizontal: { ...emptyCells(), chat: CHAT_CELL, message: { c: 10, r: 0, w: 22, h: 6 } },
       vertical: { ...emptyCells(), chat: { c: 0, r: 16, w: 18, h: 10 }, message: { c: 0, r: 0, w: 18, h: 6 } },
     });
-    await chip(editor, "message").click();
-    await expect(page.locator("[data-ov-message]")).toHaveValue("Back soon");
+    const banner = await selectLayer(page, "message");
+    await expect(banner.locator("[data-live-message]")).toHaveValue("Back soon");
+    await expect(page.locator("[data-ov-message]")).toHaveCount(0);
 
     // The conversion happens one time: the owner takes the banner off the grid, and it does not come back.
     const save = saved(page);
     await settings(editor).getByRole("button", { name: "Remove from grid" }).click();
     await save;
     await page.reload();
-    await expect(chip(editor, "message")).toHaveText("+ Message banner");
+    await expect(chip(editor, "message")).toHaveText("+Message banner");
     await expect(editor.locator("[data-grid-box]")).toHaveCount(1);
     const again = await obsPage(browser);
     await expect(again.locator('.ov-layer[data-layer="chat"]')).toHaveCount(1);
@@ -461,7 +499,7 @@ test("state from before the studio shows as layers: the source that was on air, 
     // The default source, the latest active poll, becomes the poll layer beside the old chat cell.
     await runSql("overlay-studio-legacy-auto", [legacy('{"type":"auto","ref":null}', "{}")]);
     await page.reload();
-    await expect(chip(editor, "poll")).toHaveText("PollPlaced");
+    await expect(chip(editor, "poll")).toHaveText(/^PollPlaced\d+ votes?$/);
     await expect(editor.locator('.ov-layer[data-layer="poll"] [data-overlay-mash]')).toBeVisible();
     expect((await storedLayers(page)).cells.horizontal.poll).toEqual({ c: 0, r: 0, w: 32, h: 18 });
   } finally {
@@ -472,7 +510,7 @@ test("state from before the studio shows as layers: the source that was on air, 
   }
 });
 
-test("at 390 px the studio stacks the palette, the grid and the settings, and the page does not scroll sideways", async ({
+test("at 390 px the studio stacks the palette, the grid and the details panel, and the page does not scroll sideways", async ({
   browser,
 }) => {
   await runSql("overlay-studio-phone", [
@@ -535,7 +573,8 @@ test("at 390 px the studio stacks the palette, the grid and the settings, and th
   expect(tallPhone.grid.y + tallPhone.grid.height).toBeLessThanOrEqual(tallPhone.side.y);
   expect(tallPhone.side.y + tallPhone.side.height).toBeLessThanOrEqual(tallPhone.help.y);
 
-  // On a wide screen the palette is beside the work area. The settings are beside the grid of the vertical output.
+  // On a wide screen the row of layers is above the work area. The details panel is beside the picture of the
+  // vertical output, at the height of the picture, and the help is below them.
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(frame).toHaveAttribute("data-scaled", "true");
   const tall = {
@@ -544,12 +583,13 @@ test("at 390 px the studio stacks the palette, the grid and the settings, and th
     side: await rect(panel),
     help: await rect(help),
   };
-  expect(tall.palette.x + tall.palette.width).toBeLessThanOrEqual(tall.grid.x);
+  expect(tall.palette.y + tall.palette.height).toBeLessThanOrEqual(tall.grid.y);
   expect(tall.grid.x + tall.grid.width).toBeLessThanOrEqual(tall.side.x);
   expect(Math.abs(tall.grid.y - tall.side.y)).toBeLessThan(4);
+  expect(Math.abs(tall.grid.height - tall.side.height)).toBeLessThan(4);
   expect(Math.max(tall.grid.y + tall.grid.height, tall.side.y + tall.side.height)).toBeLessThanOrEqual(tall.help.y);
   expect(await sideways()).toBe(0);
-  // The settings are below the grid of the horizontal output, at the width of the grid. The help is below them.
+  // The same holds for the horizontal output: the panel is beside the picture, 390 px wide and as high as it.
   save = saved(page);
   await editor.getByRole("button", { name: "Horizontal", exact: true }).click();
   await save;
@@ -562,22 +602,29 @@ test("at 390 px the studio stacks the palette, the grid and the settings, and th
     side: await rect(panel),
     help: await rect(help),
   };
-  expect(wide.palette.x + wide.palette.width).toBeLessThanOrEqual(wide.grid.x);
-  expect(Math.abs(wide.palette.y - wide.grid.y)).toBeLessThan(40);
-  expect(wide.grid.y + wide.grid.height).toBeLessThanOrEqual(wide.side.y);
-  expect(Math.abs(wide.grid.x - wide.side.x)).toBeLessThan(2);
-  expect(Math.abs(wide.grid.width - wide.side.width)).toBeLessThan(2);
+  expect(wide.palette.y + wide.palette.height).toBeLessThanOrEqual(wide.grid.y);
+  expect(wide.grid.x + wide.grid.width).toBeLessThanOrEqual(wide.side.x);
+  expect(Math.abs(wide.grid.y - wide.side.y)).toBeLessThan(4);
+  expect(Math.abs(wide.grid.height - wide.side.height)).toBeLessThan(4);
+  expect(Math.abs(wide.side.width - 390)).toBeLessThan(2);
   expect(wide.side.y + wide.side.height).toBeLessThanOrEqual(wide.help.y);
   expect(await sideways()).toBe(0);
-  // The toolbar is one line: the tabs, the layout list, and the icon buttons at the right edge of the step.
+  // The panel never makes the row higher than the picture: its content scrolls inside it.
+  expect(
+    await panel.locator(".ov-props-body").evaluate((body: Element) => getComputedStyle(body).overflowY),
+  ).toBe("auto");
+  // The toolbar has the tabs, the layout list with its icon buttons, then the lock, in one line.
   const bar = await rect(editor.locator("[data-comp-toolbar]"));
   const tools = await rect(editor.locator("[data-comp-tools]"));
   const firstTab = await rect(editor.getByRole("button", { name: "Horizontal", exact: true }));
   const list = await rect(editor.getByRole("combobox", { name: "Layout" }));
-  expect(bar.height).toBeLessThanOrEqual(48);
+  const lock = await rect(editor.getByRole("button", { name: "Lock the layout" }));
   expect(firstTab.x + firstTab.width).toBeLessThan(list.x);
   expect(list.x + list.width).toBeLessThan(tools.x);
-  expect(Math.abs(tools.x + tools.width - (bar.x + bar.width))).toBeLessThan(2);
+  expect(tools.x + tools.width).toBeLessThan(lock.x);
+  for (const box of [list, tools, lock]) expect(Math.abs(box.y + box.height / 2 - (firstTab.y + 22))).toBeLessThan(4);
+  // The line "Changes go live right away" can wrap below. The toolbar is never more than two lines.
+  expect(bar.height).toBeLessThanOrEqual(100);
   for (const button of await editor.locator("[data-comp-tools] button").all()) {
     const box = await rect(button);
     expect(box.width).toBe(44);
@@ -588,7 +635,7 @@ test("at 390 px the studio stacks the palette, the grid and the settings, and th
   await close(owner);
 });
 
-test("the layer groups close and open, and the closed help for the grid stays in reach of the keyboard", async ({
+test("the row of layers has no groups, and the closed help for the grid stays in reach of the keyboard", async ({
   browser,
 }) => {
   await runSql("overlay-studio-groups", [layersSql({ cells: { horizontal: { poll: POLL_CELL } } })]);
@@ -598,33 +645,25 @@ test("the layer groups close and open, and the closed help for the grid stays in
   await page.goto("/tools?view=overlay");
   const editor = page.locator("[data-composition-editor]");
   const grid = gridButton(editor, "Layout grid, 32 columns by 18 rows");
-  const picture = editor.locator('[data-comp-group="picture"]');
-  const content = editor.locator('[data-comp-group="content"]');
-  // The two groups start open. The summary of a group has its name and the number of its layers.
-  await expect(picture).toHaveJSProperty("open", true);
-  await expect(content).toHaveJSProperty("open", true);
-  await expect(picture.locator("summary")).toHaveText("Picture · 3");
-  await expect(content.locator("summary")).toHaveText("Content · 6");
-  await expect(picture.locator("[data-comp-layer]")).toHaveText(["+ Chat", "+ Characters", "+ Camera frame"]);
+  const palette = editor.locator("[data-comp-palette]");
+  // The row of layers has no groups that close: each of its eleven chips is in view.
+  await expect(editor.locator("[data-comp-group]")).toHaveCount(0);
+  await expect(palette.locator("summary")).toHaveCount(0);
+  await expect(palette.locator("[data-comp-layer]")).toHaveCount(11);
+  for (const item of await palette.locator("[data-comp-layer]").all()) await expect(item).toBeVisible();
   // The poll is on the grid: its chip selects it.
-  await chip(editor, "poll").click();
-  await expect(settings(editor)).toHaveAttribute("data-comp-props", "poll");
-  // Enter on the summary closes the group: its chips leave the tab sequence. The other group stays open.
-  await content.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  await expect(content).toHaveJSProperty("open", false);
-  await expect(chip(editor, "poll")).toBeHidden();
-  await expect(chip(editor, "chat")).toBeVisible();
+  await selectLayer(page, "poll");
+  // The grid is next in the tab sequence after the last chip.
+  await chip(editor, "support").focus();
   await page.keyboard.press("Tab");
   await expect(grid).toBeFocused();
-  // The layer stays selected. "Remove from grid" moves the focus to its chip, so the closed group opens.
+  // The layer stays selected. "Remove from grid" moves the focus to its chip.
   await expect(settings(editor)).toHaveAttribute("data-comp-props", "poll");
   const removed = saved(page);
   await settings(editor).getByRole("button", { name: "Remove from grid" }).click();
   await removed;
-  await expect(content).toHaveJSProperty("open", true);
   await expect(chip(editor, "poll")).toBeFocused();
-  await expect(chip(editor, "poll")).toHaveText("+ Poll");
+  await expect(chip(editor, "poll")).toHaveText("+Poll");
 
   // The help for the grid is closed. Its text does not show.
   const help = editor.locator("[data-comp-help]");
@@ -635,7 +674,7 @@ test("the layer groups close and open, and the closed help for the grid stays in
   // While the help is closed, the grid has its description: a hidden text outside the help.
   const keys =
     "Select a placed layer to show its handles. Drag the layer to move it. Drag a handle to resize it. Drag the " +
-    "layer onto “Layers · one of each” to remove it. Keyboard: arrow keys move the cursor, Space or Enter picks up " +
+    "layer onto the row of layers to remove it. Keyboard: arrow keys move the cursor, Space or Enter picks up " +
     "and puts down a layer, Shift + arrow moves the selected layer one cell, Alt + arrow resizes it one cell from " +
     "its bottom-right corner, Delete or Backspace removes the selected layer, Escape cancels.";
   await expect(grid).toHaveAccessibleDescription(keys);
@@ -654,8 +693,8 @@ test("the layer groups close and open, and the closed help for the grid stays in
   await page.keyboard.press("Enter");
   await expect(help).toHaveJSProperty("open", true);
   await expect(help.locator("p")).toHaveText([
-    "In “Layers · one of each”, select a layer to add it at the first free place. Or drag it onto the grid.",
-    "Select a placed layer to show its handles. Drag the layer to move it. Drag a handle to resize it. Drag the layer onto “Layers · one of each” to remove it.",
+    "In the row of layers above the grid, select a layer to add it at the first free place. Or drag it onto the grid.",
+    "Select a placed layer to show its handles. Drag the layer to move it. Drag a handle to resize it. Drag the layer onto the row of layers to remove it.",
     /^Keyboard: arrow keys move the cursor, .* Escape cancels\.$/,
     "A cell is 60 × 60 pixels. Set the OBS browser source to 1920 × 1080 for this orientation.",
   ]);
@@ -677,12 +716,12 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   const grid = gridButton(editor, "Layout grid, 32 columns by 18 rows");
   const status = editor.locator("[data-grid-status]");
   const panel = settings(editor);
-  // Tab goes through the toolbar (the tabs, the layout list, the icon buttons), the preview background, then each
-  // group of the palette with its chips in their order, then the grid. An icon button has no text: its name is its
+  // Tab goes through the toolbar (the tabs, the layout list, the icon buttons, the lock), the preview background,
+  // then the chips of the row of layers in their order, then the grid. An icon button has no text: its name is its
   // label.
   await editor.getByRole("button", { name: "Horizontal", exact: true }).focus();
   const order: string[] = [];
-  for (let step = 0; step < 20; step += 1) {
+  for (let step = 0; step < 18; step += 1) {
     await page.keyboard.press("Tab");
     order.push(
       await page.evaluate((): string => {
@@ -696,55 +735,56 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
     "Your layout · not saved yet",
     "Save as a new layout",
     "Start test",
+    "Lock the layout",
     "Transparent",
     "Sample game",
-    "Picture · 3",
-    "+ Chat",
-    "+ Characters",
-    "+ Camera frame",
-    "Recognition · 2",
-    "+ Alerts",
-    "+ Goal",
-    "Content · 6",
-    "+ Poll",
-    "+ Topic",
-    "+ Up next",
-    "+ Message banner",
-    "+ Community card",
-    "+ Support banner",
+    "+Poll",
+    "+Topic",
+    "+Message banner",
+    "+Alerts",
+    "+Goal",
+    "+Chat",
+    "+Characters",
+    "+Camera frame",
+    "+Up next",
+    "+Community card",
+    "+Support banner",
   ]);
   await page.keyboard.press("Tab");
   await expect(grid).toBeFocused();
 
   // Enter on a chip places its layer. The grid takes the focus, with the layer selected.
-  await chip(editor, "topic").focus();
+  await chip(editor, "card").focus();
   let save = saved(page);
   await page.keyboard.press("Enter");
   await save;
-  await expect(status).toHaveText("Topic placed at column 1, row 1, 8 × 4 cells.");
+  await expect(status).toHaveText("Community card placed at column 1, row 1, 8 × 4 cells.");
   await expect(grid).toBeFocused();
-  await expect(panel).toHaveAttribute("data-comp-props", "topic");
-  // The settings are a named region after the grid. Tab goes to its first control.
-  await expect(page.getByRole("region", { name: "Topic" })).toBeVisible();
+  await expect(panel).toHaveAttribute("data-comp-props", "card");
+  // The details panel is a named region after the grid. Tab goes to "Remove from grid" in its title row, then to
+  // the first setting.
+  await expect(page.getByRole("region", { name: "Community card" })).toBeVisible();
   await page.keyboard.press("Tab");
-  const show = panel.getByRole("checkbox", { name: "Show on stream" });
+  await expect(panel.getByRole("button", { name: "Remove from grid" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  const show = panel.locator("[data-props-show]");
   await expect(show).toBeFocused();
   save = saved(page);
   await page.keyboard.press("Space");
   await save;
-  await expect(show).not.toBeChecked();
-  expect((await storedLayers(page)).items.topic.enabled).toBe(false);
+  await expect(show).toHaveText("Put on air");
+  expect((await storedLayers(page)).items.card.enabled).toBe(false);
   save = saved(page);
   await page.keyboard.press("Space");
   await save;
-  await expect(show).toBeChecked();
+  await expect(show).toHaveText("Take off air");
 
   // The picker opens and takes a choice with the keyboard.
   await page.keyboard.press("Tab");
-  const picker = panel.getByRole("combobox", { name: "Topic" });
+  const picker = panel.getByRole("combobox", { name: "Community card" });
   await expect(picker).toBeFocused();
-  // The layer took the newest topic of the page when it came on the grid, so the picker shows a topic.
-  await expect(picker).not.toHaveText("Topic");
+  // A card layer without a choice shows the first card of the page, so the picker shows a card.
+  await expect(picker).not.toHaveText("Community card");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("listbox")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -766,18 +806,19 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   await page.keyboard.press("ArrowLeft");
   await expect(slider).toHaveAttribute("aria-valuetext", "95%");
   await save;
+  // The slider is the last control of the panel: the next Tab goes to the help for the grid.
   await page.keyboard.press("Tab");
-  await expect(panel.getByRole("button", { name: "Remove from grid" })).toBeFocused();
+  await expect(editor.locator("[data-comp-help] summary")).toBeFocused();
 
   // Back on the grid: Shift + arrow moves the selected layer, Alt + arrow resizes it.
   await grid.focus();
   save = saved(page);
   await page.keyboard.press("Shift+ArrowDown");
-  await expect(status).toHaveText("Topic moved to column 1, row 2, 8 × 4 cells.");
+  await expect(status).toHaveText("Community card moved to column 1, row 2, 8 × 4 cells.");
   await page.keyboard.press("Alt+ArrowRight");
-  await expect(status).toHaveText("Topic resized to 9 × 4 cells at column 1, row 2.");
+  await expect(status).toHaveText("Community card resized to 9 × 4 cells at column 1, row 2.");
   await save;
-  await expect.poll(async () => (await storedLayers(page)).cells.horizontal.topic).toEqual({ c: 0, r: 1, w: 9, h: 4 });
+  await expect.poll(async () => (await storedLayers(page)).cells.horizontal.card).toEqual({ c: 0, r: 1, w: 9, h: 4 });
 
   // A second layer: the cursor selects it. Space picks up the layer at the cursor, and Escape puts it back.
   await chip(editor, "support").focus();
@@ -786,16 +827,16 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   await save;
   await expect(panel).toHaveAttribute("data-comp-props", "support");
   await expect(grid).toBeFocused();
-  // The support banner is at the first free place: beside the topic, which has columns 1 to 9.
+  // The support banner is at the first free place: beside the card, which has columns 1 to 9.
   await expect(grid).toHaveAccessibleName("Column 10, row 1: Support banner.");
   for (let step = 0; step < 9; step += 1) await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowDown");
-  await expect(status).toHaveText("Column 1, row 2: Topic.");
+  await expect(status).toHaveText("Column 1, row 2: Community card.");
   await page.keyboard.press("Space");
-  await expect(status).toHaveText("Moving Topic. Move the cursor, then press Space or Enter.");
-  await expect(panel).toHaveAttribute("data-comp-props", "topic");
+  await expect(status).toHaveText("Moving Community card. Move the cursor, then press Space or Enter.");
+  await expect(panel).toHaveAttribute("data-comp-props", "card");
   await page.keyboard.press("Escape");
-  await expect(panel).toHaveAttribute("data-comp-props", "topic");
+  await expect(panel).toHaveAttribute("data-comp-props", "card");
 
   // A chip of a placed layer selects the layer with Enter. "Remove from grid" returns the focus to the chip.
   await chip(editor, "support").focus();
@@ -817,7 +858,7 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   save = saved(page);
   await page.keyboard.press("Delete");
   await save;
-  await expect(status).toHaveText("Topic removed from the grid.");
+  await expect(status).toHaveText("Community card removed from the grid.");
   expect((await storedLayers(page)).cells.horizontal).toEqual(emptyCells());
   await close(owner);
 });
@@ -864,13 +905,13 @@ test("the camera frame has a clear window on stream at each size, and the editor
   const frame = editor.getByRole("region", { name: "Composition preview" });
   await expect(frame).toHaveAttribute("data-scaled", "true");
   // The frame goes on the grid like each other layer, at its smallest size, and is on stream at once.
-  await expect(chip(editor, "camera")).toHaveText("+ Camera frame");
+  await expect(chip(editor, "camera")).toHaveText("+Camera frame");
   await placeLayer(page, editor, "camera");
   await expect(editor.locator("[data-grid-status]")).toHaveText("Camera frame placed at column 1, row 1, 6 × 4 cells.");
   await expect(frame.locator('[data-grid-box="camera"]')).toContainText("Camera frame · 360 × 240");
   const panel = settings(editor);
   await expect(panel).toHaveAttribute("data-comp-props", "camera");
-  await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
+  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
   await expect(panel).toContainText(
     "In OBS, put your camera under the overlay source and make it as large as the window.",
   );
@@ -919,9 +960,9 @@ test("the camera frame has a clear window on stream at each size, and the editor
   expect(await layer.boundingBox()).toEqual({ x: 1020, y: 300, width: 900, height: 540 });
   expect(await clear()).toEqual({ window: [0, 0, 0, 0, 0], band: 255 });
 
-  // "Show on stream" off takes the frame off the stream and keeps its place on the grid.
+  // "Take off air" takes the frame off the stream and keeps its place on the grid.
   const done = saved(page);
-  await panel.getByRole("checkbox", { name: "Show on stream" }).uncheck();
+  await panel.locator("[data-props-show]").click();
   await done;
   await expect(layer).toHaveCount(0);
   await expect(frame.locator('[data-grid-box="camera"]')).toHaveAttribute("data-off", "true");

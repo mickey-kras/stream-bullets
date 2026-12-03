@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MASH_PHASES } from "../../db/enums";
 import type { MashPhase, MashState } from "../types";
+import { HttpError } from "./http.server";
 
 // Exclude finished Mash Battles from Auto: entries retain NULL `ends_at` and `revealed=0`, so inspect
 // `entry_mash`. Setup/countdown/live count as open; `now` is SQL milliseconds. `entry` is the entries alias.
@@ -55,3 +56,12 @@ export type BattleRow = {
 
 export type TapRow = { user_id: string; side: number; taps: number; assisted_taps: number };
 export type JournalRow = { user_id: string; side: number; taps: number; assisted: number };
+
+/**
+ * The vote of the page owner. The owner runs the polls of the page and sees each count as it runs, so the owner does
+ * not vote in them. A Mash Battle is a game: there the owner picks a side as each player does.
+ */
+export async function assertBattle(db: D1Database, entryId: string): Promise<void> {
+  const battle = await db.prepare("SELECT 1 FROM entry_mash WHERE entry_id=?").bind(entryId).first();
+  if (!battle) throw new HttpError(403, "The streamer does not vote in the polls of the page.");
+}

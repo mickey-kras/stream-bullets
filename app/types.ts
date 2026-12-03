@@ -1,6 +1,7 @@
 import type { Locale } from "./i18n";
 import type { OverlayLayers } from "./lib/overlay-layers";
 import type {
+  ANSWER_RANGE_SOURCES,
   CARD_ICONS,
   CARD_TABS,
   ENTRY_STATUSES,
@@ -27,6 +28,7 @@ export type Reaction = -1 | 0 | 1;
 export type StreamerStatus = (typeof STREAMER_STATUSES)[number];
 export type EntryStatus = (typeof ENTRY_STATUSES)[number];
 export type StreamPlatform = (typeof STREAM_PLATFORMS)[number];
+export type AnswerRangeSource = (typeof ANSWER_RANGE_SOURCES)[number];
 export type StreamEventStatus = (typeof STREAM_EVENT_STATUSES)[number];
 export type CardIcon = (typeof CARD_ICONS)[number];
 export type CardTab = (typeof CARD_TABS)[number];
@@ -128,6 +130,8 @@ export interface Entry {
   reported: boolean;
   // Mash state; null for other kinds. `counts` holds players per side.
   mash: MashState | null;
+  // A topic that was on stream, or is there now. Absent for an entry without a time range.
+  onStream?: TopicOnStream;
   // The stored translation for the language of the reader. Null: this entry needs none, or its translation
   // failed a check. Absent: the server has no result yet.
   translation?: EntryText | null;
@@ -241,26 +245,54 @@ export interface Comment {
 }
 
 export interface CommentAnswer {
+  // The page owner is replying now: one range has no end.
+  replying: boolean;
+  // Each time that the page owner replied, oldest first. Never empty.
+  ranges: AnswerRange[];
+}
+
+/** The time that a topic was on stream, from the automatic time ranges of its card and of its comments. */
+export interface TopicOnStream {
+  // The card of the topic is on a live stream now: one range of the topic has no end.
+  live: boolean;
+  // Each time that the card of the topic was on a live stream, oldest first. It can be empty: then only comments
+  // of the topic have a range.
+  ranges: AnswerRange[];
+  // The top-level comments of the topic that are not removed: how many have a range, and how many there are.
+  answered: number;
+  total: number;
+}
+
+export interface AnswerRange {
+  id: string;
   // "Start replying".
-  markedAt: number;
+  startedAt: number;
   // "End replying". Null: the page owner is replying now.
   endedAt: number | null;
+  // Who started the range: the overlay on a live stream, or the page owner on the page.
+  source: AnswerRangeSource;
   // The stream that was live at the start. Null: the page was not live.
   stream: AnsweredStream | null;
+  // One link for each platform where the stream was live, in the order YouTube, Twitch, Kick, then the others.
+  links: AnswerRangeLink[];
 }
 
 export interface AnsweredStream {
-  platform: StreamPlatform;
   title: string;
   // The title in the language of the reader, when the title is a scheduled stream with a stored translation.
   titleTranslation?: string | null;
+  // The earliest start of the stream on its platforms. Without a link, the start of the range.
   startedAt: number;
-  // Seconds after the start of the stream when the reply started; the page owner can change it.
+}
+
+export interface AnswerRangeLink {
+  platform: StreamPlatform;
+  // The address of the stream, with the time code of the start when the platform accepts one.
+  url: string;
+  // Seconds after the start of the stream on this platform when the reply started; the page owner can change it.
   offsetSeconds: number;
   // The same for the end of the reply. Null while replying, and for a mark from before the end was kept.
   endOffsetSeconds: number | null;
-  // The address of the stream, with the time code when the platform accepts one.
-  link: string;
 }
 
 // Top-level comment with replies flattened oldest first (`?view=thread`).
@@ -330,6 +362,10 @@ export interface OverlayState {
   showResults: boolean;
   message: string;
   messageStyle: OverlayMessageStyle;
+  // The seconds that the message banner stays on stream (app/lib/overlay-message.ts). 0: until the owner hides it.
+  messageHideAfter: number;
+  // Server time when the message banner hides. 0: no end. A time in the past: the banner does not show.
+  messageUntil: number;
   // Orientation, settings and grid cells of the layers. Public: OBS renders them.
   layers: OverlayLayers;
   // Server time when the chat test ends. A time in the past (0 by default) means no test.
@@ -337,7 +373,7 @@ export interface OverlayState {
   revision: number;
 }
 
-// Public state. `message` is empty unless the message layer is on stream.
+// Public state. `message` is empty unless the message layer is on stream, and after `messageUntil`.
 export type OverlayPublic = OverlayState;
 
 export type ApplicationStatus = "pending" | "approved" | "rejected";
@@ -446,6 +482,8 @@ export interface StreamEvent {
   updatedAt: number;
   // iCalendar SEQUENCE: each update raises it by one.
   sequence: number;
+  // The owner took the stream off the schedule. Only the owner gets such a stream.
+  hidden: boolean;
   // The text in the language of the reader. Null: no translation is necessary. Absent: not translated yet.
   translation?: { title: string; notes: string } | null;
 }
@@ -479,6 +517,21 @@ export interface SupportSettings {
 }
 
 // Public content for non-poll overlay sources.
+/** A top-level comment of the topic of the topic layer, as the topic card of the overlay shows it. */
+export interface OverlayComment {
+  id: string;
+  // The card steps through the comments in the order of this time, then of `id`.
+  createdAt: number;
+  author: string;
+  avatar: string | null;
+  avatarPreset: number | null;
+  text: string;
+  mentions: CommentMention[];
+  likes: number;
+  // The stored translation, as `Comment.translation`.
+  translation?: Comment["translation"];
+}
+
 export interface OverlayData {
   // Polls and Mash Battles for the picker: the page owner's first, then newest first. `author` is the display name.
   polls: { id: string; title: string; mash: boolean; author: string; byOwner: boolean }[];
@@ -490,6 +543,8 @@ export interface OverlayData {
     avatar: string | null;
     avatarPreset: number | null;
     likes: number;
+    // Only for the owner, and only for a topic with a time range: the time of the topic on stream.
+    onStream?: TopicOnStream;
   }[];
   cards: {
     id: string;
@@ -503,6 +558,14 @@ export interface OverlayData {
   next: { title: string; startsAt: number } | null;
 
   support: { kind: SupportLinkKind; label: string | null; url: string } | null;
+
+  // The comment that the topic card shows in place of its topic, or null. It has a translation only when the card
+  // shows the translation (`commentText` and `commentLocale` of the topic layer).
+  topicComment: OverlayComment | null;
+  // Only for the owner. `items`: the comments that the card can show, the oldest first and a maximum of 50, with
+  // their translations to the language of the owner. `total`: all such comments of the topic. `reply`: the newest
+  // automatic time range of what the card shows, its comment or else its topic. Null without one.
+  topicComments?: { items: OverlayComment[]; total: number; reply: AnswerRange | null };
 }
 
 export type ModerationTarget = (typeof MODERATION_TARGETS)[number];

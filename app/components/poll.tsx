@@ -132,7 +132,8 @@ export function PollStatus({ poll, now }: Readonly<{ poll: PublicPoll; now: numb
 }
 
 function votingMessage(entry: Entry, closed: boolean, signedIn: boolean, owner: boolean, frozen: boolean): string {
-  if (entry.kind === "binary" && !entry.revealed) return t("poll.privateUntilReveal");
+  // The owner has the counts of a private poll before the reveal: the message tells that viewers do not.
+  if (entry.kind === "binary" && !entry.revealed) return t(owner ? "poll.ownerPrivate" : "poll.privateUntilReveal");
   if (entry.revealed && entry.kind === "binary") return t("poll.finalResults");
   if (closed) return t("poll.closedFinal");
   // A frozen page takes no votes from anyone: signing in would not help.
@@ -219,6 +220,7 @@ export function PollCard({
   now,
   signedIn,
   owner,
+  host = owner,
   frozen = false,
   pending,
   onAction,
@@ -228,7 +230,13 @@ export function PollCard({
   entry: Entry;
   now: number;
   signedIn: boolean;
+  /** The viewer is the owner of the page and can change it: the poll menu and the reveal show. */
   owner: boolean;
+  /**
+   * The viewer is the owner of the page. The owner does not vote: the options are rows with the count so far, also
+   * for a poll that another person made.
+   */
+  host?: boolean;
   /** The page is frozen: nobody can vote. */
   frozen?: boolean;
   pending: boolean;
@@ -258,14 +266,14 @@ export function PollCard({
         myVote={entry.myVote}
         canVote={signedIn}
         pending={pending}
-        onVote={(choice: number) => onAction({ action: "vote", id: entry.id, choice })}
+        onVote={host ? undefined : (choice: number) => onAction({ action: "vote", id: entry.id, choice })}
       />
       <div className="poll-footer">
         <p>
           {tn("poll.votes", entry.total)}
-          {entry.myVote !== null && ` · ${t("poll.voteIn")}`}
+          {!host && entry.myVote !== null && ` · ${t("poll.voteIn")}`}
           <br />
-          {votingMessage(entry, closed, signedIn, owner, frozen)}
+          {votingMessage(entry, closed, signedIn, host, frozen)}
         </p>
         {owner && !entry.revealed && (
           <button type="button" disabled={pending} onClick={() => onAction({ action: "reveal", id: entry.id })}>

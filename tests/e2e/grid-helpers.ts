@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import type { Locator } from "@playwright/test";
+import { expect, type Locator, type WebSocketRoute } from "@playwright/test";
 import type { Page } from "./coverage";
 import type { CellRect, GridLayer, LayersPatch, OverlayLayers } from "../../app/lib/overlay-layers";
 
-/** Helpers for the specs of the overlay studio in Overlay control. */
+/** Helpers for the specs of the studio "On stream" in Streamer tools. */
 
 export const FEATURE_HOST = "(SELECT id FROM streamers WHERE handle='feature_host')";
 
@@ -123,6 +123,61 @@ export function chip(editor: Locator, layer: GridLayer): Locator {
 /** The settings of the selected layer. `data-comp-props` names the layer, and is empty without a selection. */
 export function settings(editor: Locator): Locator {
   return editor.locator("[data-comp-props]");
+}
+
+/**
+ * Selects a layer that is on the grid through its chip. The details panel then shows the live controls and the
+ * settings of the layer. Returns the panel.
+ */
+export async function selectLayer(page: Page, layer: GridLayer): Promise<Locator> {
+  const editor: Locator = page.locator("[data-composition-editor]");
+  await expect(chip(editor, layer)).toHaveAttribute("data-placed", "true");
+  // The server sends the chip before React hydrates the page, and a click before that is lost. A second click on
+  // a selected chip changes nothing, so the click can repeat.
+  await expect(async () => {
+    await chip(editor, layer).click();
+    await expect(settings(editor)).toHaveAttribute("data-comp-props", layer, { timeout: 1000 });
+  }).toPass();
+  return settings(editor);
+}
+
+/**
+ * Routes the activity socket of a page to a snapshot with `count` chat messages of this moment. The picture of the
+ * studio shows the real chat of the owner, so a check of the chat rows needs messages.
+ */
+export async function chatFeed(page: Page, count: number): Promise<void> {
+  await page.routeWebSocket("**/api/activity/**", (socket: WebSocketRoute) => {
+    const now: number = Date.now();
+    const events: Record<string, unknown>[] = Array.from({ length: count }, (_, index: number) => {
+      const text: string = `chat message ${index + 1}`;
+      return {
+        kind: "chat",
+        id: `twitch:m${index + 1}`,
+        platform: "twitch",
+        channelId: "c1",
+        messageId: `m${index + 1}`,
+        user: { id: `u${index + 1}`, displayName: `Viewer ${index + 1}` },
+        text,
+        fragments: [{ type: "text", text }],
+        badges: [],
+        sentAt: null,
+        receivedAt: now + index,
+        live: true,
+      };
+    });
+    socket.send(JSON.stringify({ type: "snapshot", events, replay: true }));
+  });
+}
+
+/** Opens "OBS setup" in the status line when it is closed. Returns the panel with the links for OBS. */
+export async function openObsSetup(page: Page): Promise<Locator> {
+  const toggle: Locator = page.locator("[data-obs-setup]");
+  // A click before React hydrates the page is lost, so the click repeats while the panel is closed.
+  await expect(async () => {
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass();
+  return page.getByRole("region", { name: "Add to OBS" });
 }
 
 /**

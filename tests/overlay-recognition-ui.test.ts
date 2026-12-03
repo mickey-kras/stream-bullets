@@ -20,7 +20,7 @@ import { ALERT_REFUSALS, type AlertRefusal, type AlertsReply } from "../app/lib/
 import { ALERT_MIN, ALERT_RULES, DEFAULT_RULES, TEST_ALERTS, type AlertRuleId } from "../app/lib/alerts";
 import { GOAL_TARGET, GOAL_TITLE_LENGTH } from "../app/lib/goals";
 import { DEFAULT_LAYERS, emptyCells, type GoalLayer, type OverlayLayers } from "../app/lib/overlay-layers";
-import type { OverlayData, OverlayState } from "../app/types";
+import type { OverlayData } from "../app/types";
 
 // The settings of the alerts layer and of the goal layer in the overlay editor (issue #1043).
 
@@ -28,7 +28,7 @@ function nothing(): void {
   // A handler that a static render never calls.
 }
 
-const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null };
+const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null };
 
 /** The alerts at the top and the goal at the right of the horizontal grid. `alerts` says whether alerts show. */
 function layers(alerts: boolean, goal: Partial<GoalLayer> = {}): OverlayLayers {
@@ -41,10 +41,6 @@ function layers(alerts: boolean, goal: Partial<GoalLayer> = {}): OverlayLayers {
       vertical: emptyCells(),
     },
   };
-}
-
-function overlayState(shown: OverlayLayers): OverlayState {
-  return { showResults: true, message: "", messageStyle: "info", layers: shown, chatTestUntil: 0, revision: 1 };
 }
 
 const playground: CharactersControl = {
@@ -67,11 +63,9 @@ function properties(layer: "alerts" | "goal", shown: OverlayLayers): string {
   return renderToStaticMarkup(
     createElement(LayerProperties, {
       layer,
+      live: null,
       layers: shown,
-      state: overlayState(shown),
       data,
-      busy: false,
-      run: nothing,
       change: nothing,
       characters: playground,
       feed: null,
@@ -118,18 +112,27 @@ describe("the alerts layer in the editor", () => {
     ]);
   });
 
-  it("has the test beside the name: the list, Send test, and the reason when the layer is off stream", () => {
-    const off: string = properties("alerts", layers(false));
-    const head: string = off.slice(off.indexOf('class="ov-props-head"'), off.indexOf("data-props-show"));
+  it("has the name, the size on stream and Remove in the head of the panel, then the settings", () => {
+    const html: string = properties("alerts", layers(false));
+    const head: string = html.slice(html.indexOf('class="ov-props-head"'), html.indexOf('class="ov-props-body"'));
     expect(head).toContain(">Alerts</h3>");
-    const label: string | undefined = /<span class="field-label" id="([^"]+)">Test alert<\/span>/.exec(head)?.[1];
-    expect(head).toContain(`class="cselect-trigger" aria-labelledby="${label}"`);
+    expect(head).toMatch(/<span class="muted ov-props-size" data-props-size="true">\d+ × \d+<\/span>/);
+    expect(head).toMatch(/<button type="button" class="small-button" data-props-remove="true">.*Remove from grid</);
+    // The test of an alert is one of the live controls, which the page gives to the panel.
+    expect(html).not.toContain("data-alert-test");
+    expect(html.indexOf("data-props-show")).toBeLessThan(html.indexOf("<table"));
+  });
+
+  it("has the test of an alert: the list, Send test, and the reason when the layer is off stream", () => {
+    const off: string = renderToStaticMarkup(createElement(AlertTest, { onStream: false }));
+    const label: string | undefined = /<span class="field-label" id="([^"]+)">Test alert<\/span>/.exec(off)?.[1];
+    expect(off).toContain(`class="cselect-trigger" aria-labelledby="${label}"`);
     const send: string | undefined = /<button type="button" class="small-button"[^>]*data-alert-send[^>]*>/.exec(
       off,
     )?.[0];
     expect(send).toContain('aria-disabled="true"');
     const reason: string | undefined = /aria-describedby="([^"]+)"/.exec(send ?? "")?.[1];
-    expect(off).toContain(`id="${reason}" data-alert-needs-layer="true">Turn on “Show on stream” to send a test.</p>`);
+    expect(off).toContain(`id="${reason}" data-alert-needs-layer="true">Select “Put on air” to send a test.</p>`);
     // On stream: the button is available and has no reason.
     const on: string = renderToStaticMarkup(createElement(AlertTest, { onStream: true }));
     expect(on).toMatch(/aria-disabled="false" data-alert-send="true"/);

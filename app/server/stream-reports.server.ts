@@ -89,14 +89,14 @@ function storedReport(summary: string, timeline: string): SessionReport {
 
 /**
  * The sums of the direct tips of one report from the tip ledger (docs/stream-reports.md#direct-tips), for each kind
- * and currency. The tips are the tips of the page in the time of the report: from its start to its end, or to `?3`
- * (now) while it is live. The refunds are the refunds of those tips, whatever their own time. The query reads no
- * name and no message. `?1` is the report, `?2` the page.
+ * and currency. The tips are the tips of the page in the time of the report: from its start to before its end, or to
+ * `?3` (now) while it is live. A tip at the end is of the next report, as a vote is. The refunds are the refunds of
+ * those tips, whatever their own time. The query reads no name and no message. `?1` is the report, `?2` the page.
  */
 export const DIRECT_TIPS_SQL = `WITH tips AS (
     SELECT l.service, l.external_id, l.currency, l.amount, l.fee FROM stream_sessions s
       JOIN tip_ledger l ON l.streamer_id = s.streamer_id AND l.kind = 'tip'
-        AND l.occurred_at >= s.started_at AND l.occurred_at <= coalesce(s.ended_at, ?3)
+        AND l.occurred_at >= s.started_at AND l.occurred_at < coalesce(s.ended_at, ?3 + 1)
      WHERE s.id = ?1 AND s.streamer_id = ?2
   )
   SELECT 'tip' AS kind, currency, count(*) AS entries, sum(amount) AS amount, count(fee) AS withFee,

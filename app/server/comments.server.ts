@@ -7,7 +7,7 @@ import type {
   DiscussionSnapshot,
   ThreadSnapshot,
 } from "../types";
-import { ANSWER_COLUMN, answerValue } from "./comment-answers.server";
+import { ANSWER_COLUMN, answerValue } from "./answer-sql";
 import { mentionStatements, validateMentions } from "./discussion-notifications.server";
 import { assertStreamerWritable, isAdmin } from "./access.server";
 import {
@@ -24,6 +24,8 @@ import {
   NothingRemoved,
 } from "./data.server";
 import { HttpError } from "./http.server";
+import { followAnswerRanges } from "./answer-ranges.server";
+import { refreshCardComment } from "./overlay.server";
 import { VISIBLE_REPLIES } from "../lib/threads";
 import { commentActionSchema, commentQuerySchema, type CommentQuery } from "./validation";
 
@@ -340,9 +342,10 @@ async function removeComment(
     env.DB.prepare(
       "DELETE FROM comment_revisions WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
     ).bind(id, id),
-    // A removed comment loses its "Answered" mark; a placeholder keeps its row, so this needs its own statement.
+    // A removed comment loses its "Answered" mark, each time range of it; a placeholder keeps its row, so this
+    // needs its own statement.
     env.DB.prepare(
-      "DELETE FROM comment_answers WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
+      "DELETE FROM answer_ranges WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
     ).bind(id, id),
     // A placeholder keeps its row, so the stored translations of the removed text need their own statement.
     env.DB.prepare(
@@ -369,7 +372,14 @@ export async function deleteComment(
 ): Promise<{ streamerId: string; after: D1Result[] }> {
   const comment = await commentPermission(env, id);
   const after = await removeComment(env, viewerId, id, comment, gate);
+  await cardCommentChanged(env, comment.streamer_id, id);
   return { streamerId: comment.streamer_id, after };
+}
+
+// The topic card of the overlay can show this comment. After an edit it shows the new text. After a removal it
+// shows its topic, and the time ranges of the replies follow.
+async function cardCommentChanged(env: AppEnv, streamerId: string, id: string): Promise<void> {
+  if (await refreshCardComment(env, streamerId, id)) await followAnswerRanges(env, streamerId, Date.now(), "change");
 }
 
 export async function mutateComment(
@@ -416,6 +426,7 @@ export async function mutateComment(
       env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(comment.streamer_id),
     ]);
     if (!result[1].meta.changes) throw new HttpError(404, "Comment not found.");
+    await cardCommentChanged(env, comment.streamer_id, action.id);
   } else if (action.action === "like") {
     const statement = action.liked
       ? env.DB.prepare(
@@ -425,6 +436,7 @@ export async function mutateComment(
     await applyMutation(env, comment.streamer_id, statement, 404, "Comment not found.", true);
   } else {
     await removeComment(env, viewerId, action.id, comment, stepUp);
+    await cardCommentChanged(env, comment.streamer_id, action.id);
   }
   return { id: action.id };
 }

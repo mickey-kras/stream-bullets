@@ -27,33 +27,58 @@ function option(item: ReportListItem, now: number): SelectOption {
   return { value: item.id, label: item.status === "live" ? `${label} · ${t("tools.reports.liveTag")}` : label };
 }
 
-function ReportView({ detail, onDelete }: Readonly<{ detail: ReportDetail; onDelete: () => void }>): ReactNode {
-  const live: boolean = detail.status === "live";
+/**
+ * The label of an action in its two lengths. The styles show the long one, the short one, or the icon only: the one
+ * that fits the row. The action has the long label as its name and its tooltip.
+ */
+function ActionLabel({ long, short }: Readonly<{ long: string; short: string }>): ReactNode {
   return (
     <>
-      <div className="report-actions">
-        <a className="button-link" href={`/api/stream-reports/${detail.id}/csv`} download>
-          <Icon name="download" size={18} />
-          {t("tools.reports.downloadCsv")}
-        </a>
-        {/* The PDF has final counts only: a live report has none yet. */}
-        {live ? (
-          <button type="button" disabled>
-            <Icon name="download" size={18} />
-            {t("tools.reports.downloadPdf")}
-          </button>
-        ) : (
-          <a className="button-link" href={reportPrintPath(detail.id)} target="_blank" rel="noopener">
-            <Icon name="download" size={18} />
-            {t("tools.reports.downloadPdf")}
-          </a>
-        )}
-        <button type="button" className="danger" onClick={onDelete} disabled={live}>
-          {t("tools.reports.delete")}
-        </button>
-      </div>
-      <ReportBody detail={detail} />
+      <span className="report-long">{long}</span>
+      <span className="report-short">{short}</span>
     </>
+  );
+}
+
+/** The actions of one report, at the end of the row of the stream picker. */
+export function ReportActions({
+  detail,
+  onDelete,
+}: Readonly<{ detail: ReportDetail; onDelete: () => void }>): ReactNode {
+  const live: boolean = detail.status === "live";
+  const csv: string = t("tools.reports.downloadCsv");
+  const pdf: string = t("tools.reports.downloadPdf");
+  const remove: string = t("tools.reports.delete");
+  return (
+    <div className="report-actions">
+      <a className="button-link" href={`/api/stream-reports/${detail.id}/csv`} download aria-label={csv} title={csv}>
+        <Icon name="download" size={18} />
+        <ActionLabel long={csv} short={t("tools.reports.csv")} />
+      </a>
+      {/* The PDF has final counts only: a live report has none yet. */}
+      {live ? (
+        <button type="button" className="button-link" aria-label={pdf} title={pdf} disabled>
+          <Icon name="download" size={18} />
+          <ActionLabel long={pdf} short={t("tools.reports.pdf")} />
+        </button>
+      ) : (
+        <a
+          className="button-link"
+          href={reportPrintPath(detail.id)}
+          target="_blank"
+          rel="noopener"
+          aria-label={pdf}
+          title={pdf}
+        >
+          <Icon name="download" size={18} />
+          <ActionLabel long={pdf} short={t("tools.reports.pdf")} />
+        </a>
+      )}
+      <button type="button" className="danger" onClick={onDelete} disabled={live} aria-label={remove} title={remove}>
+        <Icon name="trash" size={18} />
+        <ActionLabel long={remove} short={t("tools.reports.deleteShort")} />
+      </button>
+    </div>
   );
 }
 
@@ -156,6 +181,8 @@ export function ReportsSection(): ReactNode {
 
   if (reports === null) return <p className="report-meta">{error === "" ? t("tools.reports.loading") : error}</p>;
   if (reports.length === 0) return <p className="report-empty">{t("tools.reports.empty")}</p>;
+  // The report and its actions show only while the report is the one that the picker names.
+  const shown: ReportDetail | null = detail?.id === selected ? detail : null;
   return (
     <div className="reports">
       <div className="report-pick">
@@ -170,17 +197,14 @@ export function ReportsSection(): ReactNode {
           onValueChange={setSelected}
         />
         {next !== null && (
-          <button type="button" onClick={() => older(next)}>
+          <button type="button" className="report-older" onClick={() => older(next)}>
             {t("tools.reports.older")}
           </button>
         )}
+        {shown !== null && <ReportActions detail={shown} onDelete={() => setConfirming(true)} />}
       </div>
       {error !== "" && <p role="alert">{error}</p>}
-      {detail?.id !== selected || detail === null ? (
-        <p className="report-meta">{t("tools.reports.loading")}</p>
-      ) : (
-        <ReportView detail={detail} onDelete={() => setConfirming(true)} />
-      )}
+      {shown === null ? <p className="report-meta">{t("tools.reports.loading")}</p> : <ReportBody detail={shown} />}
       <Dialog
         open={confirming}
         onOpenChange={setConfirming}

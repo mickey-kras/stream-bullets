@@ -29,6 +29,7 @@ import {
   createEvents,
   defaultRange,
   deleteEvent,
+  getEvent,
   listEvents,
   MAX_UPCOMING_EVENTS,
   patchEvent,
@@ -680,6 +681,27 @@ describe("schedule storage", (): void => {
     // Select one series/page and 20 pages/run to avoid starvation by 25 full-page series.
     await topUpSeries(env, at, 1);
     expect(await count()).toBeGreaterThan(before);
+  });
+
+  it("hides one stream from each reader but the owner, and shows it again", async (): Promise<void> => {
+    const start = new Date(Date.now() + day);
+    const made = await createEvents(env, "owner", input(start));
+    const ids = async (hidden: boolean): Promise<string[]> =>
+      (await listEvents(env, streamerId, Date.now() - day, Date.now() + 30 * day, Date.now(), hidden)).map(
+        (event: StreamEvent): string => event.id,
+      );
+    const feed = async (): Promise<string> =>
+      scheduleCalendar(env, { id: streamerId, name: "Zed", handle: "zed" }, "https://example.test");
+    await expect(patchEvent(env, "viewer", made.id, { action: "hide" })).rejects.toMatchObject({ status: 404 });
+    expect(await patchEvent(env, "owner", made.id, { action: "hide" })).toMatchObject({ id: made.id, hidden: true });
+    expect(await ids(false)).toEqual([]);
+    expect(await ids(true)).toEqual([made.id]);
+    expect(await getEvent(env, made.id, Date.now(), streamerId, false)).toBeNull();
+    expect(await getEvent(env, made.id, Date.now(), streamerId, true)).toMatchObject({ hidden: true });
+    expect(await feed()).not.toContain(made.id);
+    expect(await patchEvent(env, "owner", made.id, { action: "show" })).toMatchObject({ hidden: false });
+    expect(await ids(false)).toEqual([made.id]);
+    expect(await feed()).toContain(made.id);
   });
 
   it("edits one stream or the following ones, cancels, adds replays and deletes", async (): Promise<void> => {

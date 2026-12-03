@@ -1,0 +1,1 @@
+ALTER TABLE `stream_events` ADD `hidden` integer DEFAULT false NOT NULL;

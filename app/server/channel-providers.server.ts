@@ -6,6 +6,7 @@ import { KICK_EVENTS, twitchSubscriptions } from "./channel-subscription-types";
 import { KICK_LIVE_EVENTS, TWITCH_LIVE_TYPES, liveRefused } from "./channel-live";
 import type { ChannelTokens } from "./channel-tokens.server";
 import { EXTERNAL_TIMEOUT_MS, HttpError } from "./http.server";
+import { unread } from "./schedule-read-log";
 
 /**
  * The official OAuth and API calls for channel connections. Endpoints, scopes and fields follow each provider's
@@ -820,7 +821,7 @@ async function withCovers(headers: Record<string, string>, read: TwitchStream[])
  * The Twitch schedule segments that end after `from` and start before `until`, with an app token (Get Channel
  * Stream Schedule needs no scope). Cancelled segments and segments in the vacation are left out. A channel without
  * a schedule answers 404: that is an empty schedule. Returns null when more pages than `TWITCH_SCHEDULE_PAGES`
- * start before `until`: the read is not complete, so the import removes nothing.
+ * start before `until`: the read is not complete, so the import removes nothing. A log names the cause.
  */
 export async function twitchSchedule(
   env: AppEnv,
@@ -854,7 +855,7 @@ export async function twitchSchedule(
     cursor = body.pagination?.cursor;
     if (read.past || !cursor) return await withCovers(headers, streams);
   }
-  return null;
+  return unread("twitch", "pages");
 }
 
 const youtubeUpcomingSchema = z.object({
@@ -903,13 +904,12 @@ function youtubeStreams(items: z.infer<typeof youtubeUpcomingSchema>["items"], u
   return streams;
 }
 
-/** Pages of 50 broadcasts the import reads at most, 1 quota unit each. */
-export const YOUTUBE_UPCOMING_PAGES = 4;
+export const YOUTUBE_UPCOMING_PAGES = 4; // Pages of 50 broadcasts the import reads at most, 1 quota unit each.
 
 /**
  * The upcoming broadcasts of the token's channel that start before `until` (liveBroadcasts.list, upcoming, pages of
  * 50). `spend` takes the quota unit of each page (null: no quota). Private ones and ones without a planned start are
- * left out. Unlisted ones stay, marked `unlisted` (not machine translated). Null when the read is not complete.
+ * left out. Unlisted ones stay, marked `unlisted` (not machine translated). Null, with a log, when the read stops.
  */
 export async function youtubeUpcoming(
   accessToken: string,
@@ -919,7 +919,7 @@ export async function youtubeUpcoming(
   const streams: ImportedStream[] = [];
   let pageToken: string | undefined;
   for (let page = 0; page < YOUTUBE_UPCOMING_PAGES; page += 1) {
-    if ((await spend()) === null) return null;
+    if ((await spend()) === null) return unread("youtube", "quota");
     const url = new URL("https://www.googleapis.com/youtube/v3/liveBroadcasts");
     url.search = new URLSearchParams({
       part: "id,snippet,status",
@@ -933,7 +933,7 @@ export async function youtubeUpcoming(
     pageToken = body.nextPageToken;
     if (!pageToken) return streams;
   }
-  return null;
+  return unread("youtube", "pages");
 }
 
 /** A stream that runs now on a channel: where to watch it, and when it started. */

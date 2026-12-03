@@ -73,6 +73,15 @@ export function statusWord(status: StreamEventStatus): string {
   return t(`schedule.status.${status}`);
 }
 
+// A stream that the owner took off the schedule shows that in place of its status. Only the owner gets it.
+export function eventIcon(event: Pick<StreamEvent, "status" | "hidden">): IconName {
+  return event.hidden ? "eye-off" : statusIcon[event.status];
+}
+
+export function eventWord(event: Pick<StreamEvent, "status" | "hidden">): string {
+  return event.hidden ? t("schedule.hidden") : statusWord(event.status);
+}
+
 function format(time: number, zone: string, options: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat(intlLocale(), { timeZone: zone, ...options }).format(new Date(time));
 }

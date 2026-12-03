@@ -8,7 +8,10 @@
   margin: 0 auto;
   padding-top: 16px;
 }
+/* The row of the stream picker is a container: the labels of its actions follow its width. The limits are in rem, so
+   a larger text size gets the shorter labels at a larger width. */
 .report-pick {
+  container: report-pick / inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -18,14 +21,79 @@
   flex: 1 1 320px;
   max-width: 560px;
 }
+/* The actions of the report are at the end of the row. */
 .report-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
+  margin-inline-start: auto;
 }
-.report-actions .button-link {
+/* A link and a button have the same size. */
+.report-actions > :is(.button-link, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
   margin: 0;
+  padding: 10px 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Download PDF of a live report is a button that is not available. It looks like the link. */
+.report-actions > button.button-link {
+  background: none;
+}
+.report-actions > button:disabled {
+  cursor: default;
+}
+.report-short {
+  display: none;
+}
+/* The long labels of the 11 languages do not fit: "CSV", "PDF", and "Delete". */
+@container report-pick (width < 74rem) {
+  .report-long {
+    display: none;
+  }
+  .report-short {
+    display: inline;
+  }
+}
+/* The short labels do not fit: the icons only. The picker takes the rest of the row. */
+@container report-pick (width < 54rem) {
+  .report-short {
+    display: none;
+  }
+  .report-actions > :is(.button-link, button) {
+    padding: 0;
+  }
+  .report-pick .cselect {
+    flex: 1 1 0;
+    min-width: 8rem;
+  }
+}
+/* A phone: the label of the picker takes its own line, so the picker keeps a width that shows the stream. */
+@container report-pick (width < 30rem) {
+  .report-pick > .report-meta {
+    flex-basis: 100%;
+  }
+}
+/* "Show older reports" takes 20rem of the row: each step then comes at a larger width. */
+@container report-pick (width < 94rem) {
+  .report-older ~ .report-actions .report-long {
+    display: none;
+  }
+  .report-older ~ .report-actions .report-short {
+    display: inline;
+  }
+}
+@container report-pick (width < 74rem) {
+  .report-older ~ .report-actions .report-short {
+    display: none;
+  }
+  .report-older ~ .report-actions > :is(.button-link, button) {
+    padding: 0;
+  }
 }
 .report-meta {
   margin: 0;

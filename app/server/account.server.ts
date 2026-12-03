@@ -68,6 +68,7 @@ interface OverlayRow {
   show_results: number;
   message: string;
   message_style: string;
+  message_hide_s: number;
   layers: string;
   layouts: string;
   updated_at: number;
@@ -333,6 +334,8 @@ export interface AccountExport {
       showResults: boolean;
       message: string;
       messageStyle: string;
+      /** Seconds after which the message banner hides. 0: it stays. */
+      messageHideAfter: number;
       layers: OverlayLayers;
       layouts: OverlayLayouts;
       updatedAt: string;
@@ -676,6 +679,7 @@ function pageExport(
           showResults: overlay.show_results === 1,
           message: overlay.message,
           messageStyle: overlay.message_style,
+          messageHideAfter: overlay.message_hide_s,
           layers: parseStoredLayers(overlay.layers),
           layouts: parseStoredLayouts(overlay.layouts),
           updatedAt: iso(overlay.updated_at),
@@ -759,7 +763,8 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
       "SELECT links,note,status,created_at,updated_at,reviewed_at FROM streamer_applications WHERE user_id=?",
     ).bind(userId),
     env.DB.prepare(
-      `SELECT o.air,o.preview,o.position,o.size,o.instant,o.show_results,o.message,o.message_style,o.layers,o.layouts,o.updated_at
+      `SELECT o.air,o.preview,o.position,o.size,o.instant,o.show_results,o.message,o.message_style,
+        o.message_hide_s,o.layers,o.layouts,o.updated_at
         FROM overlay_state o JOIN streamers s ON s.id=o.streamer_id WHERE s.owner_id=?`,
     ).bind(userId),
   ]);

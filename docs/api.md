@@ -74,7 +74,7 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 | --- | --- | --- |
 | `GET /api/streamers/:handle/events?from&to` | No body. UTC-millisecond bounds, at most 200 days apart | `{events: StreamEvent[], serverNow}`. Overlapping streams, oldest first, at most 500 |
 | `POST /api/events` | `{title, notes?, date, time, tz, durationMin, platform, url, repeatDays?, repeatUntil?, topicIds?}` | `{event}` for the first stream. Owner only |
-| `PATCH /api/events/:id` | `{action: "edit", scope: "one" \| "following", ...}`, `{action: "cancel"}`, or `{action: "replay", vodUrl}` | `{event}` |
+| `PATCH /api/events/:id` | `{action: "edit", scope: "one" \| "following", ...}`, `{action: "cancel"}`, `{action: "hide"}`, `{action: "show"}`, or `{action: "replay", vodUrl}` | `{event}` |
 | `DELETE /api/events/:id` | Optional `{scope: "one" \| "following"}` | `{deleted: true}` |
 | `GET /@handle/schedule.ics` | None | `text/calendar`, `Cache-Control: public, max-age=300`. Suspended pages return `404` |
 | `PUT /api/community-cards` | `{cards: [{icon, title, body, buttonLabel, buttonTarget}]}`. At most 8 | `{cards}`. Replaces the list atomically |
@@ -84,6 +84,7 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 - Weekly `repeatDays` uses bit 0 for Sunday. The server includes `date`'s weekday. `repeatUntil` is optional.
 - Each occurrence gets a row, generated 12 weeks ahead and extended hourly. Local times survive daylight-saving changes.
 - `StreamEvent.status`: `scheduled`, `live`, `ended`, or `cancelled`. Cancellation keeps the stream and sets calendar `STATUS:CANCELLED`.
+- `StreamEvent.hidden`: the owner took the stream off the schedule with `hide`. Only the owner gets such a stream. The calendar feed, the overlay and the chatbot do not show it. `show` puts it back. A stream from a connected channel keeps the mark after a new schedule read.
 - `scope: "following"` replaces this and later series occurrences. `"one"` changes only this occurrence.
 - Card targets: `tab:topics`, `tab:polls`, `tab:schedule`, `tab:about`, `tab:community`, or HTTPS.
 - Unsaved pages show two default cards. First save stores the visible cards.
@@ -156,13 +157,14 @@ See [Tip services](tip-services.md#owner-setup).
 
 | Endpoint | Body | Response |
 | --- | --- | --- |
-| `GET /api/overlay` | - | `{overlay, data, handle}`. The `OverlayState` of the page of the signed-in owner, and the polls, topics, and cards for the pickers |
+| `GET /api/overlay` | - | `{overlay, data, handle}`. The `OverlayState` of the page of the signed-in owner, and the polls, topics, and cards for the pickers. `data` also has the comments of the topic card. See [Replies on stream](#replies-on-stream). |
 | `POST /api/overlay` | `{action: "layers", write?, orientation?, chat?: {enabled?, hideCommands?, backgroundOpacity?}, characters?: {enabled?, timeout?, max?}, items?: {poll?, topic?, next?, message?, card?, support?}, camera?: {enabled?}, alerts?: {enabled?, rules?}, goal?: {enabled?, title?, counts?, target?}, cells?: {horizontal?, vertical?}, twitchOnly?: {horizontal?, vertical?}}` | `{overlay}`. The whole new `OverlayState`, with `layers` |
 | `POST /api/overlay` | `{action: "showResults", on: boolean}` | `{overlay}`. The whole new `OverlayState`, with `showResults` |
-| `POST /api/overlay` | `{action: "message", text, style: "info" \| "hype"}` | `{overlay}`. The whole new `OverlayState`, with `message` and `messageStyle` |
+| `POST /api/overlay` | `{action: "message", text, style: "info" \| "hype", hideAfter?}` | `{overlay}`. The whole new `OverlayState`, with `message`, `messageStyle`, `messageHideAfter`, and `messageUntil` |
 | `POST /api/overlay` | `{action: "chatTest", on: boolean}` | `{overlay}`. The whole new `OverlayState`, with `chatTestUntil` |
 | `POST /api/overlay/key` | `{output?: "horizontal" \| "vertical"}` | `{url}`. A new private link for one output of the page of the signed-in owner. The old link of that output stops immediately. The link of the other output stays. Without `output`, the output is `horizontal`. |
 | `POST /api/overlay/key/show` | `{output?: "horizontal" \| "vertical"}` | `{url}`. The current private link of one output, or `null` when the server kept no key for it. Only the owner can read it. |
+| `POST /api/overlay/ranges` | `{}` | `{ok: true}`. The server compares the automatic time ranges of the replies with the stream of the page. Only the owner of a page can send it. A body with a field returns `400`. See [Replies on stream](#replies-on-stream). |
 | `POST /api/overlay/characters` | `{op: "status" \| "test" \| "stopTest" \| "pause" \| "resume" \| "reset" \| "clear" \| "round" \| "stopRound"}` or `{op: "remove", id}` | `{paused, testEndsAt, round}`. The state of the character playground |
 | `GET /@handle/overlay?key&layer&poll` | Optional `layer`: `content`, `chat`, or `characters`. Optional `poll`: a poll ID | The overlay page of one output. The key gives the output: horizontal or vertical. Without a key, the page shows the horizontal output. With a wrong or replaced key, the page shows only a notice that the link is no longer valid. Without `layer`, it shows the composition. With `layer`, it shows that part alone. An unknown value shows an empty page. |
 
@@ -186,6 +188,14 @@ See [Tip services](tip-services.md#owner-setup).
   - `qr` shows a QR code in the card of the layer. A viewer scans it to open the public page of the item.
     The `message` layer accepts the value and never shows a code.
     See [QR code](overlay-composition.md#qr-code).
+  - The `topic` layer also takes `comment`, `commentText`, `commentLocale`, and `replying`.
+    Each other content layer refuses these fields with `400`.
+    - `comment` is the ID of a top-level comment of the topic of the layer, or `null`. With `null`, the card shows the topic.
+      A removed comment, a reply, and a comment of a different topic return `404`. A new `ref` sets `comment` to `null`.
+    - `commentText` is `original` or `translated`. `commentLocale` is the language of the translation, or `null`.
+    - `replying: false` ends the time range of what the card shows. `replying: true` asks for a new range.
+      A new `ref`, a new `comment`, and a card that the owner shows again set `replying` to `true`.
+    - See [Replies on stream](#replies-on-stream).
   - A change that puts a topic on stream also credits the author of the topic, while the alerts layer is on stream.
     The answer does not wait for the credit. See [Topic credit](channel-connections.md#topic-credit).
 - `twitchOnly` has one boolean for each output. With `true`, that output shows chat and characters from Twitch only.
@@ -219,6 +229,13 @@ See [Tip services](tip-services.md#owner-setup).
 - `showResults` shows (`on: true`) or hides the results of the poll in the poll layer.
 - `message` saves the text and the style of the message banner. The text has at most 120 characters on one line.
   The public overlay state has the text only while the `message` layer is on stream.
+- `hideAfter` is the time of the banner on stream: `0`, or an integer from `5` to `86400` seconds (24 hours).
+  `0` lets the banner stay. Each other value returns `400`: the API does not change a value to a valid one.
+  Without `hideAfter`, the saved time stays.
+- The server sets `messageUntil` to the server time plus `messageHideAfter` when the banner comes on stream.
+  The banner is on stream while it has a text and the `message` layer is on stream.
+  Each `message` action starts the time again. Each other action keeps `messageUntil`.
+  `messageUntil` is `0` while the banner is off stream, has no text, or has no time.
 - `chatTest` with `on: true` sets `chatTestUntil` to the server time plus 60 seconds. With `on: false` it sets 0.
   `on: true` returns `400` when the chat layer is off stream. `on: false` always applies.
   A `layers` action that takes the chat layer off stream also sets `chatTestUntil` to 0.
@@ -244,14 +261,15 @@ See [Tip services](tip-services.md#owner-setup).
 - The action changes the streamer page of the signed-in user. A user who does not own a page gets `404`.
 - Errors: `400` for an invalid body, a cell outside the grid, or overlapping layers, `401` without sign-in, and `403` for another origin.
   Also `404` without a streamer page, `409` when concurrent saves conflict, `423` for a frozen or suspended page, and `429` above the quota.
-- `OverlayState` and `OverlayPublic` are `{showResults, message, messageStyle, layers, chatTestUntil, revision}`.
+- `OverlayState` and `OverlayPublic` are `{showResults, message, messageStyle, messageHideAfter, messageUntil, layers, chatTestUntil, revision}`.
   `OverlayPublic` is what the overlay page and the live room get. Its `message` is empty unless the `message` layer is on stream.
+  Its `message` is also empty after `messageUntil`, so a page that opens late gets no text.
 - `layers` is `{orientation, chat: {enabled, hideCommands, backgroundOpacity}, characters: {enabled, timeout, max}, camera: {enabled}, alerts: {enabled, rules}, goal: {enabled, title, counts, target}, items, cells: {horizontal, vertical}, twitchOnly: {horizontal, vertical}}`.
   Each orientation in `cells` is `{chat, characters, poll, topic, next, message, card, support, camera, alerts, goal}`. Each value is a cell or `null`.
   `items` holds `{enabled, ref, backgroundOpacity, qr}` for each content layer.
   Missing, unknown, or incorrect stored fields take the defaults. Reads never fail because of a stored `layers` value.
   No layer has a cell by default. Chat and characters are off by default, `hideCommands` is on, and `backgroundOpacity` is 100.
-  `hideCommands` applies to the chat layer and to the chat of the owner in **Live** and in the OBS dock.
+  `hideCommands` applies to the chat layer and to the chat of the owner in **Live Studio** and in the OBS dock.
   The defaults of a content layer are `enabled: true`, `ref: null`, and `backgroundOpacity: 100`. `poll` has `qr: true`. The other content layers have `qr: false`.
 - `alerts` and `goal` are off by default. `alerts.rules` always has each of the seven rules, and each rule has its four fields.
   A rule that does not accept `min` has `min: 1`.
@@ -372,6 +390,7 @@ See [OBS dock](streamer-tools.md#obs-dock).
   A call without the current dock key of that page returns `403` with the code `dock_key`.
 - `overlay` takes the same actions as `POST /api/overlay`, with these limits.
   A `layers` action can have only `items`, only for `poll`, `topic`, and `message`, and only the fields `enabled`, `ref`, and `qr`.
+  For `topic`, the fields `comment`, `commentText`, `commentLocale`, and `replying` are also possible.
   `chatTest` and each other field return `403` with the code `dock_action`. `alerts` and `goal` are such fields.
   A topic that the dock shows on stream credits its author, as from **Streamer tools**.
 - `alerts` takes the same controls as `POST /api/overlay/alerts` and gives the same answers and codes. See [Alert controls](#alert-controls).
@@ -426,7 +445,7 @@ Streamer-page writes must call `assertStreamerWritable()`.
 | `POST /api/streamers/:handle` | `{action: "comment", id, text, parentId?, mentions?}` | `{id}`. New comment or reply. |
 | `POST /api/comments` | `{action: "edit", id, text, mentions?}` | `{id}`. Only authors can edit their comments. Removed comments cannot change. An edit that changes the text stores the earlier text. |
 | `GET /api/comments/:id/history` | None | `{revisions: {text, mentions, writtenAt, editedAt}[]}`, oldest first. The texts before each edit, kept for 90 days. Only the page owner and administrators can read them. An administrator needs a fresh step-up. Other accounts and signed-out readers get `404`. |
-| `POST /api/comments/:id/answer` | `{action: "start"}`, `{action: "end"}`, `{action: "unmark"}` or `{action: "offset", offsetSeconds, endOffsetSeconds?}` (0 to 172800) | `{answer: {markedAt, endedAt, stream} \| null}`. Only the page owner can start, end, change or remove the mark. Other accounts get `404`. `start` sets `markedAt` and clears an earlier end. `end` sets `endedAt`. Without a reply in progress, `end` gets `409`. `endedAt` is null while the owner replies. `stream` is null when the page was not live at the start. It has `platform`, `title`, `startedAt`, `offsetSeconds`, `endOffsetSeconds` and `link`. `offsetSeconds` is the exact time code of the start, `endOffsetSeconds` that of the end, never before the start. `endOffsetSeconds` is null while the owner replies, and for marks from before the end time code existed. The link has the start time code for a YouTube video and a Twitch VOD. `offset` on a mark without a stream gets `409`, and so does `endOffsetSeconds` while replying. An end before the start gets `400`. A start moved past the end moves the end along. A comment shows its mark as `answer`. A removed comment loses its mark. |
+| `POST /api/comments/:id/answer` | `{action: "start"}`, `{action: "end"}`, `{action: "unmark", rangeId?}` or `{action: "offset", rangeId?, platform?, offsetSeconds, endOffsetSeconds?}` (0 to 172800) | `{answer: {replying, ranges} \| null}`. Only the page owner can start or end a reply, and change or remove its time ranges. Other accounts get `404`. A comment can have many time ranges. `ranges` lists them, oldest first. `answer` is null when the comment has no range. `start` adds a range, and the earlier ranges stay. While a reply is in progress, `start` gets `409`. `end` ends the reply in progress. Without one, `end` gets `409`. `replying` is true while a range has no end. A range has `id`, `startedAt`, `endedAt`, `source`, `stream` and `links`. `endedAt` is null while the owner replies. A range that the owner starts on the page has the `source` `manual`. A range of the topic card on stream has the `source` `auto`. See [Replies on stream](#replies-on-stream). `stream` is null when the page was not live at the start. It has `title` and `startedAt`. `links` has one link for each platform where the server knows that the stream was live. The order is YouTube, Twitch, Kick, then the other platforms. The server knows a live platform from the connected Twitch channel, from the live [stream session](stream-reports.md) and from the schedule. A platform without a known address has no link. A link has `platform`, `url`, `offsetSeconds` and `endOffsetSeconds`. Each platform has its own start of the stream, so each link has its own time codes. `offsetSeconds` is the exact time code of the start, `endOffsetSeconds` that of the end, never before the start. `endOffsetSeconds` is null while the owner replies, and for marks from before the end time code existed. The `url` has the start time code for a YouTube video and a Twitch VOD. `offset` changes the newest range, or the range of `rangeId`. With `platform`, it changes only the link of that platform. Without `platform`, the first link gets the new time codes, and each other link moves by the same number of seconds. `offset` on a range without a link gets `409`, and so does `endOffsetSeconds` while replying. An end before the start gets `400`. A start moved past the end moves the end along. `unmark` removes each range of the comment, or only the range of `rangeId`. A `rangeId` that the comment does not have gets `404`. A comment shows its mark as `answer`. A comment without a range has no `answer`. A removed comment loses its ranges. |
 | `GET /api/comments/:id` | None | `{comment, rootId, thread, handle, entryId}`. Exact comment and its thread, subject to page access. For a reply, `thread.replies` holds the 10 replies before and after it, and `thread.earlierReplies` counts the older ones it leaves out. |
 | `GET /api/comments/:id/replies` | One of the `after`, `before` or `from` query parameters: a place `<createdAt>.<replyId>` | `{replies: Comment[], earlierReplies, laterReplies}`. Up to 50 replies of root comment `:id` after, before or from that place, oldest first. Without a parameter, the first 50. `earlierReplies` counts the replies before the first one and `laterReplies` the replies after the last one. Both are `null` for an empty page. The place stays valid after its reply goes. A reply or a hidden page gets `404`. Two parameters get `400`. |
 | `POST /api/comments/:id/translation` | `{locale, text}`. `text` is the comment text that the reader sees. The answer is `409` when the comment changed. | `{translation: {text, mentions} \| null}`. Signed-in accounts only. `null`: the comment needs no translation, or the translation failed a check. `503` when translation is off. |
@@ -456,6 +475,62 @@ Each inbox keeps up to 200 notifications for up to 90 days.
 The next delivery deletes expired records.
 Each sender can send up to 100 notifications per hour, with at most 10 per recipient.
 Existing content quotas also apply.
+
+### Replies on stream
+
+The topic card on stream starts and ends time ranges automatically. These ranges have the `source` `auto`.
+A range is in progress only while the stream is live and the topic layer is on stream in an output.
+
+- The topic on the card has a range of its own. That range has no comment.
+- A comment on the card has a second range, of that comment. The range of the topic continues.
+- A different comment on the card ends the range of the earlier comment and starts a range of the new comment.
+- With a comment on the card, `replying: false` ends only the range of that comment.
+  Without a comment on the card, it ends the range of the topic.
+- A different topic, a topic layer that is not on stream, and the end of the stream end each range in progress.
+
+The server compares the ranges with the overlay after each change of the overlay.
+It also compares them at the start and at the end of a [stream session](stream-reports.md).
+
+A stream that is only on the schedule has no stream session, so no session starts its ranges.
+For such a stream, Live in Streamer tools sends `POST /api/overlay/ranges` at the scheduled start.
+Live sends it only while the topic card is on stream and has no range in progress.
+It also sends it when Live opens with such a card. Each one counts in the write quota of the owner.
+
+The hourly cron job `answer_ranges` ends the ranges of a stream that no session ended.
+Such a range takes the end of its session, or the scheduled end of its stream.
+An automatic range has the same `stream` and `links` as a manual range.
+A stream without a known live platform gives a range without links.
+
+The owner can use the comment answer endpoint during an automatic range:
+
+- `start` adds a manual range. The comment then has two ranges in progress.
+- `end` ends each range in progress of the comment.
+- `end` and `unmark` of the comment on the card also set `replying` to `false`. Thus the card starts no new range.
+
+A removed comment loses its ranges, and the card then shows its topic. The range of the topic continues.
+A deleted topic loses its ranges and the ranges of its comments.
+
+The page loader, `GET /api/streamers/:handle` and `GET /api/entries/:id` give a topic an `onStream` field: `{live, ranges, answered, total}`.
+A topic has no `onStream` when the topic and its comments have no time range.
+
+- `live` is true while a range of the topic is in progress.
+- `ranges` lists the ranges of the topic, oldest first.
+- `total` counts the top-level comments of the topic. It does not count a removed comment.
+- `answered` counts those comments that have a time range.
+
+The overlay data has the comments of the topic card:
+
+- `data.topicComment` is the comment on the card, or `null`. The overlay page and the dock also get it.
+  With `commentText: "translated"`, it has the stored translation to `commentLocale` as `translation`.
+  Without a stored translation, the card shows the original text.
+- `data.topicComments` is `{items, total, reply}`. Only the owner and the dock get it.
+  `items` holds a maximum of 50 top-level comments of the topic, oldest first. `total` counts all these comments.
+  `reply` is the newest automatic range of what the card shows, or `null`.
+  For the owner, each item has its translation to the language of the owner. The dock gets no translations.
+- Each topic of `data.topics` that has a time range has the same `onStream` field. Only the owner and the dock get it.
+  Live shows it as a badge in the list of the topics.
+
+When `POST /api/comments/:id/translation` stores the translation that the card shows, the overlay loads the comment again.
 
 ## Comment translation
 

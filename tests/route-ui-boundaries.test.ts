@@ -226,6 +226,7 @@ const event: StreamEvent = {
   image: null,
   updatedAt: now,
   sequence: 0,
+  hidden: false,
 };
 const ready: StepUpStatus = {
   mode: "enforce",
@@ -298,7 +299,7 @@ beforeEach((): void => {
   vi.mocked(community.listCards).mockResolvedValue([]);
   vi.mocked(support.getSupport).mockResolvedValue({ links: [], visible: false, card: false });
   vi.mocked(overlay.getOverlayState).mockResolvedValue(DEFAULT_OVERLAY);
-  vi.mocked(overlay.getOverlayData).mockResolvedValue({ polls: [], topics: [], cards: [], next: null, support: null });
+  vi.mocked(overlay.getOverlayData).mockResolvedValue({ polls: [], topics: [], cards: [], next: null, support: null, topicComment: null });
   vi.mocked(overlayKey.overlayKeyOutputs).mockResolvedValue({ horizontal: false, vertical: false });
   vi.mocked(overlayLayouts.getLayouts).mockResolvedValue(EMPTY_LAYOUTS);
   vi.mocked(dockKey.hasDockKey).mockResolvedValue(false);
@@ -520,7 +521,7 @@ describe("streamer route data and visibility", (): void => {
       moderator: true,
       topicChoices: [],
     });
-    expect(schedule.getEvent).toHaveBeenCalledWith(expect.anything(), "event", now, "page");
+    expect(schedule.getEvent).toHaveBeenCalledWith(expect.anything(), "event", now, "page", true);
     expect(schedule.listTopicChoices).toHaveBeenCalledWith(expect.anything(), "page");
     expect(data.getVisibleStreamer).toHaveBeenCalledWith(expect.anything(), "zed", "owner");
   });
@@ -615,6 +616,9 @@ describe("overlay loader contracts", (): void => {
     items: { ...layers.items, poll: { ...layers.items.poll, ref: "layer-poll" } },
   };
   const refs = (): (string | null)[] => vi.mocked(data.getOverlaySnapshot).mock.calls.map((call) => call[2]);
+  // The topic card of the overlay page loads its comment and no list. Streamer tools also load the list of the owner.
+  const card = (ref: string | null): { item: unknown } => ({ item: expect.objectContaining({ ref }) });
+  const ownerCard = (ref: string | null): unknown => ({ ...card(ref), list: { locale: "en", keep: [] } });
 
   it("loads the automatic poll for a page without saved state and returns the public overlay", async (): Promise<void> => {
     const result = await overlayRoute.loader(args("/@zed/overlay", { handle: "@zed" }));
@@ -627,7 +631,7 @@ describe("overlay loader contracts", (): void => {
     });
     expect(result.overlay).toEqual({ ...DEFAULT_OVERLAY, message: "" });
     expect(refs()).toEqual([null]);
-    expect(overlay.getOverlayData).toHaveBeenCalledWith(expect.anything(), "page", []);
+    expect(overlay.getOverlayData).toHaveBeenCalledWith(expect.anything(), "page", [], card(null));
   });
 
   it("keeps the message private unless the message layer is on stream", async (): Promise<void> => {
@@ -645,7 +649,7 @@ describe("overlay loader contracts", (): void => {
       override: null,
     });
     expect(refs()).toEqual([null]);
-    expect(overlay.getOverlayData).toHaveBeenCalledWith(expect.anything(), "page", ["layer-topic"]);
+    expect(overlay.getOverlayData).toHaveBeenCalledWith(expect.anything(), "page", ["layer-topic"], card("layer-topic"));
   });
 
   it("rejects missing poll overrides and accepts an existing override", async (): Promise<void> => {
@@ -671,13 +675,13 @@ describe("overlay loader contracts", (): void => {
     let result = await overlayRoute.loader(args("/@zed/overlay", { handle: "@zed" }));
     expect(refs()).toEqual([null]);
     expect(result.initial.polls.map((poll) => poll.id)).toEqual(["auto"]);
-    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"]);
+    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"], card("layer-topic"));
     // A poll override shows in the poll layer in place of the content layers: only that poll loads, and no topic.
     vi.mocked(data.getOverlaySnapshot).mockClear();
     result = await overlayRoute.loader(args("/@zed/overlay?poll=override", { handle: "@zed" }));
     expect(refs()).toEqual(["override"]);
     expect(result.initial.polls.map((poll) => poll.id)).toEqual(["override"]);
-    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", []);
+    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", [], card("layer-topic"));
     // A picked poll loads after the first snapshot.
     vi.mocked(data.getOverlaySnapshot).mockClear();
     vi.mocked(overlay.getOverlayState).mockResolvedValue({ ...DEFAULT_OVERLAY, layers: picked });
@@ -693,7 +697,7 @@ describe("overlay loader contracts", (): void => {
     result = await overlayRoute.loader(args("/@zed/overlay", { handle: "@zed" }));
     expect(result.output).toBe("horizontal");
     expect(refs()).toEqual([null, "layer-poll"]);
-    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"]);
+    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"], card("layer-topic"));
   });
 
   /** The layers of `picked`, and the card layer and the chat on the grid of the vertical output only. */
@@ -717,7 +721,7 @@ describe("overlay loader contracts", (): void => {
     expect(overlayKey.overlayKeyOutput).toHaveBeenLastCalledWith(expect.anything(), "page", "vertical-key");
     expect(result.output).toBe("vertical");
     expect(refs()).toEqual([null]);
-    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", []);
+    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", [], card("layer-topic"));
     // The stored layers go to the page as they are: the page picks the cells of its output.
     expect(result.overlay.layers).toEqual(twoOutputs);
     // The key of the horizontal output.
@@ -726,7 +730,7 @@ describe("overlay loader contracts", (): void => {
     result = await overlayRoute.loader(args("/@zed/overlay?key=horizontal-key", { handle: "@zed" }));
     expect(result.output).toBe("horizontal");
     expect(refs()).toEqual([null, "layer-poll"]);
-    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"]);
+    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"], card("layer-topic"));
     // No key: the horizontal output.
     vi.mocked(overlayKey.overlayKeyOutput).mockResolvedValue(null);
     result = await overlayRoute.loader(args("/@zed/overlay", { handle: "@zed" }));
@@ -817,13 +821,15 @@ describe("overlay loader contracts", (): void => {
       expect(response.status).toBe(301);
       return response.headers.get("Location");
     };
-    expect(moved("/overlay-control")).toBe("/tools?view=overlay");
+    // The studio and the OBS links are in the first section.
+    expect(moved("/overlay-control")).toBe("/tools?view=live");
     // An old channel callback link opens the Channels section and keeps its result.
     expect(moved("/overlay-control?channel=twitch&result=connected")).toBe(
       "/tools?channel=twitch&result=connected&view=channels",
     );
     expect(moved("/overlay-control?view=channels")).toBe("/tools?view=channels");
-    expect(moved("/overlay-control?view=unknown")).toBe("/tools?view=overlay");
+    expect(moved("/overlay-control?view=unknown")).toBe("/tools?view=live");
+    expect(moved("/overlay-control?view=overlay")).toBe("/tools?view=live");
     expect(moved("/overlay-control?view=live")).toBe("/tools?view=live");
   });
 
@@ -858,7 +864,7 @@ describe("overlay loader contracts", (): void => {
     const result = await controlRoute.loader(args("/tools"));
     expect(result.initial.polls.map((poll) => poll.id)).toEqual(["recent", "layer-poll"]);
     expect(refs()).toEqual([null, "layer-poll"]);
-    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"]);
+    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", ["layer-topic"], ownerCard("layer-topic"));
     expect(result).toMatchObject({
       handle: "zed",
       host: "stream.example.test",
@@ -878,7 +884,7 @@ describe("overlay loader contracts", (): void => {
     vi.mocked(data.getOwnStreamer).mockResolvedValue(streamer);
     await controlRoute.loader(args("/tools"));
     expect(refs()).toEqual([null]);
-    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", []);
+    expect(overlay.getOverlayData).toHaveBeenLastCalledWith(expect.anything(), "page", [], ownerCard(null));
   });
 });
 
@@ -1022,6 +1028,20 @@ describe("route revalidation contracts", (): void => {
       expect(revalidate(navigation("/@zed", "/@zed?view=polls", fallback, "POST"))).toBe(fallback);
       expect(revalidate(navigation("/@zed", "/@zed", fallback))).toBe(fallback);
     }
+  });
+
+  it.each([true, false])("keeps Streamer tools data when only the query string changes, fallback %s", (fallback): void => {
+    const revalidate = controlRoute.shouldRevalidate;
+    // A section tab, the full-screen chat, and the address without the result of a channel callback.
+    expect(revalidate(navigation("/tools", "/tools?view=channels", fallback))).toBe(false);
+    expect(revalidate(navigation("/tools?view=live", "/tools?view=live&chat=full", fallback))).toBe(false);
+    expect(
+      revalidate(navigation("/tools?view=channels&channel=youtube&result=connected", "/tools?view=channels", fallback)),
+    ).toBe(false);
+    // A submission, a same-URL revalidation and another page keep the answer of the router.
+    expect(revalidate(navigation("/tools", "/tools?view=channels", fallback, "POST"))).toBe(fallback);
+    expect(revalidate(navigation("/tools?view=channels", "/tools?view=channels", fallback))).toBe(fallback);
+    expect(revalidate(navigation("/@zed", "/tools", fallback))).toBe(fallback);
   });
 
   it("retains shell data across navigation and ignores dialog-only streamer URL changes", (): void => {

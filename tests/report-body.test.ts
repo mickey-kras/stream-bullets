@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ReportBody } from "../app/components/tools/report-body";
+import { ReportActions } from "../app/components/tools/reports-section";
 import { reportRows, type CsvRow } from "../app/lib/session-csv";
 import type { PlatformSummary, SessionReport } from "../app/lib/stream-report";
 import type { ReportDetail } from "../app/lib/stream-report-view";
@@ -107,10 +108,46 @@ describe("the parts of a report", (): void => {
     expect(html).toMatch(/0:20<\/span>.*YouTube/su);
   });
 
+  it("shows the number of polls for an ended report only: a live report has no list of polls yet", (): void => {
+    const ended = detail("Friday show");
+    expect(body(ended)).toContain("Polls: 1");
+    const live: ReportDetail = { ...ended, status: "live", endedAt: null, endedBy: null, polls: [] };
+    const html: string = body(live);
+    expect(html).toContain(">42<");
+    expect(html).not.toContain("Polls: ");
+  });
+
   it("shows right-to-left polls and topics from right to left", (): void => {
     const html: string = body(detail("Friday show"));
     expect(html).toContain('<span dir="auto">מה הלאה?</span>');
     expect(html).toContain('<span dir="auto">سؤال من الجمهور</span>');
+  });
+});
+
+describe("the actions of a report", (): void => {
+  const actions = (value: ReportDetail): string =>
+    renderToStaticMarkup(createElement(ReportActions, { detail: value, onDelete: (): void => undefined }));
+
+  it("gives each action an icon, its long and its short label, and the long label as its name", (): void => {
+    const html: string = actions(detail("Friday show"));
+    for (const [long, short] of [
+      ["Download CSV", "CSV"],
+      ["Download PDF", "PDF"],
+      ["Delete report", "Delete"],
+    ]) {
+      expect(html).toContain(`aria-label="${long}" title="${long}"`);
+      expect(html).toContain(`<span class="report-long">${long}</span><span class="report-short">${short}</span>`);
+    }
+    expect(html.match(/<svg/gu)).toHaveLength(3);
+    expect(html).toMatch(/<a class="button-link" href="[^"]+\/csv" download=""/u);
+    expect(html).not.toContain("disabled");
+  });
+
+  it("has a Download PDF button that is not available for a live report, in the style of the link", (): void => {
+    const value: ReportDetail = { ...detail("Friday show"), status: "live", endedAt: null, endedBy: null };
+    const html: string = actions(value);
+    expect(html).toMatch(/<button type="button" class="button-link" aria-label="Download PDF"[^>]* disabled=""/u);
+    expect(html).toMatch(/<button type="button" class="danger" disabled=""/u);
   });
 });
 

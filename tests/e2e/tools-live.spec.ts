@@ -14,10 +14,13 @@ import {
   layersSql,
   noKeysSql,
   noLinkQuotaSql,
+  openObsSetup,
+  selectLayer,
 } from "./grid-helpers";
 import type { OverlayState } from "../../app/types";
 
-// The Live section of Streamer tools: the owner runs the stream from one page, and each change reaches OBS at once.
+// The Live Studio section of Streamer tools: the owner runs the stream from one page, and each change reaches OBS at
+// once. The on-air controls of a layer are in the details panel of that layer.
 const POLL_IP = clientIp("tools-live", 41);
 const TOPIC_IP = clientIp("tools-live", 42);
 const CHAT_IP = clientIp("tools-live", 43);
@@ -80,7 +83,7 @@ async function obsPage(browser: Browser): Promise<Page> {
   return page;
 }
 
-test("the owner runs the poll from Live, and each change reaches OBS without a reload", async ({ browser }) => {
+test("the owner runs the poll from Live Studio, and each change reaches OBS without a reload", async ({ browser }) => {
   const owner = await signedIn(browser, "featureowner", POLL_IP);
   const obs = await obsPage(browser);
   const obsPoll = obs.locator('.ov-layer[data-layer="poll"]');
@@ -88,22 +91,25 @@ test("the owner runs the poll from Live, and each change reaches OBS without a r
   await expect(obsPoll.locator(".ov-hidden-results")).toHaveCount(1);
   const page = await newPage(owner);
   await page.setViewportSize({ width: 1440, height: 1000 });
-  // Streamer tools opens on Live.
+  // Streamer tools opens on Live Studio.
   await page.goto("/tools");
   await expect(
-    page.getByRole("navigation", { name: "Streamer tools sections" }).getByRole("link", { name: "Live" }),
+    page.getByRole("navigation", { name: "Streamer tools sections" }).getByRole("link", { name: "Live Studio" }),
   ).toHaveAttribute("aria-current", "page");
-  const poll = page.locator('[data-live-part="poll"]');
-  await expect(poll.getByRole("heading", { level: 2, name: "Poll" })).toBeVisible();
+  // The controls of the poll are in the details panel of the poll layer: a region with the name of the layer.
+  const panel = await selectLayer(page, "poll");
+  await expect(panel.getByRole("heading", { level: 3, name: "Poll" })).toBeVisible();
+  const poll = panel.locator('[data-live-part="poll"]');
+  await expect(poll).toBeVisible();
   await expect(poll.locator("[data-live-poll-title]")).toHaveText("Tea or coffee");
   const status = poll.locator("[data-live-poll-status]");
   await expect(status).toContainText("On air");
   await expect(status).toContainText("Voting live");
   await expect(status).toContainText("Results hidden on stream");
-  // The preview shows what OBS shows.
-  const preview = page.locator('[data-live-part="preview"]');
+  // The picture shows what OBS shows.
+  const preview = page.getByRole("region", { name: "Composition preview" });
   await expect(preview.locator('.ov-layer[data-layer="poll"]')).toContainText("Tea or coffee");
-  await expect(preview.locator("[data-live-preview-note]")).toHaveText("Changes reach OBS at once.");
+  await expect(page.locator("[data-comp-live-note]")).toHaveText("Changes go live right away");
 
   // Reveal results, by keyboard.
   await poll.getByRole("button", { name: "Reveal results" }).focus();
@@ -162,7 +168,8 @@ test("the owner features a viewer topic and puts the message banner on stream", 
   const page = await newPage(owner);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/tools?view=live");
-  const topics = page.locator('[data-live-part="topics"]');
+  // The topics are in the details panel of the topic layer.
+  const topics = (await selectLayer(page, "topic")).locator('[data-live-part="topics"]');
   await expect(topics.locator("[data-live-topic]").first()).toContainText("Speedrun the tutorial");
   await expect(topics.getByRole("link", { name: "Open the topic board" })).toHaveAttribute(
     "href",
@@ -182,8 +189,8 @@ test("the owner features a viewer topic and puts the message banner on stream", 
   await expect(obsTopic).toHaveCount(0);
   await expect(topics.getByRole("button", { name: /^Take off air/ })).toHaveCount(0);
 
-  // The message banner: one button saves the text and puts the banner on stream.
-  const message = page.locator('[data-live-part="message"]');
+  // The message banner, in the details panel of its layer: one button saves the text and puts the banner on stream.
+  const message = (await selectLayer(page, "message")).locator('[data-live-part="message"]');
   const show = message.locator("[data-live-message-show]");
   await expect(show).toHaveText("Put on stream");
   await expect(show).toBeDisabled();
@@ -230,27 +237,33 @@ function content(locator: Locator): Promise<Box> {
   });
 }
 
-test("Live has a link to Overlay beside the preview title, the poll actions in one row, and one width for the buttons of the topics and of the message", async ({
+test("the poll actions are one row in the details panel, and the buttons of the topics and of the message banner fill its width", async ({
   browser,
 }) => {
   const owner = await signedIn(browser, "featureowner", LAYOUT_IP);
   const page = await newPage(owner);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/tools?view=live");
-  const poll = page.locator('[data-live-part="poll"]');
-  const row = poll.locator("[data-live-poll-actions]");
-  const feature = page.locator('[data-live-part="topics"] .tl-action');
-  const put = page.locator("[data-live-message-show]");
-  await expect(row.getByRole("button")).toHaveText(["Reveal results", "Close voting", "Take off air"]);
-  await expect(feature).toHaveText(["Feature on stream", "Feature on stream", "Feature on stream"]);
-  await expect(put).toHaveText("Put on stream");
   // The state icons are outlines: a fill would hide the check and the cross inside their circles.
   const state = page.locator('[data-live-obs] .ch-state svg');
   await expect(state).toHaveCSS("fill", "none");
   await expect(state).toHaveCSS("stroke", /rgb/);
+  // The studio is on this page: no link goes to a different page to edit the overlay, and the address stays.
+  await expect(page.getByRole("link", { name: "Edit the overlay" })).toHaveCount(0);
+  await expect(page.locator('a[href="/tools?view=overlay"]')).toHaveCount(0);
+
+  const panel = await selectLayer(page, "poll");
+  const poll = panel.locator('[data-live-part="poll"]');
+  const row = poll.locator("[data-live-poll-actions]");
+  const topics = panel.locator('[data-live-part="topics"]');
+  const feature = topics.locator(".tl-action");
+  const message = panel.locator('[data-live-part="message"]');
+  const put = message.locator("[data-live-message-show]");
+  await expect(row.getByRole("button")).toHaveText(["Reveal results", "Close voting", "Take off air"]);
 
   /** The poll actions are one line of equal columns that fills the part. Each one is a touch target. */
   const oneRow = async (): Promise<void> => {
+    await selectLayer(page, "poll");
     const part: Box = await content(poll);
     const actions: Box[] = await boxes(row.getByRole("button"));
     expect(actions).toHaveLength(3);
@@ -264,66 +277,64 @@ test("Live has a link to Overlay beside the preview title, the poll actions in o
     expect(actions[0].x).toBeCloseTo(part.x, 0);
     expect(actions[2].x + actions[2].width).toBeCloseTo(part.x + part.width, 0);
   };
-  /** The buttons that feature a topic and the button of the message banner: one width, one right edge. */
-  const oneWidth = async (): Promise<Box[]> => {
-    const buttons: Box[] = [...(await boxes(feature)), ...(await boxes(put))];
-    expect(buttons).toHaveLength(4);
-    for (const button of buttons) {
-      expect(button.width).toBeCloseTo(buttons[0].width, 0);
-      expect(button.x + button.width).toBeCloseTo(buttons[0].x + buttons[0].width, 0);
+  /** The buttons of a part fill the width of the part. Each one is a touch target and shows all of its text. */
+  const fills = async (buttons: Locator, part: Locator, count: number): Promise<Box[]> => {
+    const area: Box = await content(part);
+    const found: Box[] = await boxes(buttons);
+    expect(found).toHaveLength(count);
+    for (const button of found) {
+      expect(button.x).toBeCloseTo(area.x, 0);
+      expect(button.width).toBeCloseTo(area.width, 0);
       expect(button.height).toBeGreaterThanOrEqual(44);
       expect(button.cut).toBe(false);
     }
-    return buttons;
+    return found;
+  };
+  /** The buttons that feature a topic and the button of the message banner: one width in the panel. */
+  const oneWidth = async (): Promise<number> => {
+    await selectLayer(page, "topic");
+    await expect(feature).toHaveText(["Feature on stream", "Feature on stream", "Feature on stream"]);
+    const [first] = await fills(feature, topics, 3);
+    await selectLayer(page, "message");
+    await expect(put).toHaveText("Put on stream");
+    const [button] = await fills(put, message, 1);
+    expect(button.width).toBeCloseTo(first.width, 0);
+    return first.width;
   };
 
   await oneRow();
-  const wide: Box[] = await oneWidth();
-  // On a desktop the buttons are at the end of their rows: the text of a row is wider than its button.
-  const topics: Box = await content(page.locator('[data-live-part="topics"]'));
-  expect(wide[0].x + wide[0].width).toBeCloseTo(topics.x + topics.width, 0);
-  expect(wide[0].width).toBeLessThan(topics.width / 2);
+  const wide: number = await oneWidth();
+  // The panel is 390 px wide, so its buttons are narrower than it.
+  expect(wide).toBeLessThan(390);
+  expect(wide).toBeGreaterThan(300);
 
-  // The link beside the title of the preview has only an icon, a name, and a tooltip.
-  const preview = page.locator('[data-live-part="preview"]');
-  const edit = preview.getByRole("link", { name: "Edit the overlay" });
-  await expect(edit).toHaveAttribute("title", "Edit the overlay");
-  await expect(edit).toHaveAttribute("href", "/tools?view=overlay");
-  await expect(edit).toHaveText("");
-  const [link] = await boxes(edit);
-  const [heading] = await boxes(preview.locator(".ov-step-title"));
-  expect(link.width).toBeGreaterThanOrEqual(44);
-  expect(link.height).toBeGreaterThanOrEqual(44);
-  expect(link.x).toBeGreaterThan(heading.x + heading.width);
-  expect(link.y + link.height / 2).toBeGreaterThan(heading.y);
-  expect(link.y + link.height / 2).toBeLessThan(heading.y + heading.height);
-  // The preview is read-only: the link is its only control.
-  await expect(preview.locator("button, input, select, textarea")).toHaveCount(0);
-
-  // The message on stream has two buttons of that width, and the topic on stream keeps the width of its button.
-  await page.locator("[data-live-message]").fill("Back soon.");
+  // The message on stream has two buttons of that width, one below the other. The topic on stream keeps the width
+  // of its button.
+  await message.locator("[data-live-message]").fill("Back soon.");
   await put.click();
-  const off = page.locator("[data-live-message-off]");
+  const off = message.locator("[data-live-message-off]");
   await expect(off).toBeVisible();
+  const [update, takeOff] = await fills(message.locator(".tl-action"), message, 2);
+  expect(update.width).toBeCloseTo(wide, 0);
+  expect(update.y + update.height).toBeLessThanOrEqual(takeOff.y);
+  await selectLayer(page, "topic");
   await feature.first().click();
   await expect(feature.first()).toHaveText("Take off air");
-  const featured: Box[] = await boxes(feature);
-  const [update] = await boxes(put);
-  const [takeOff] = await boxes(off);
-  for (const button of [...featured, update, takeOff]) expect(button.width).toBeCloseTo(wide[0].width, 0);
-  // The button that takes the message off air is at the end of its row. The button that updates it is before it.
-  expect(takeOff.x + takeOff.width).toBeCloseTo(featured[0].x + featured[0].width, 0);
-  expect(update.y).toBe(takeOff.y);
-  expect(update.x + update.width).toBeLessThan(takeOff.x);
+  for (const button of await fills(feature, topics, 3)) expect(button.width).toBeCloseTo(wide, 0);
+  // The two layers are off stream again for the checks on a phone.
+  await feature.first().click();
+  await expect(feature.first()).toHaveText("Feature on stream");
+  await selectLayer(page, "message");
+  await off.click();
+  await expect(put).toHaveText("Put on stream");
 
-  // A phone keeps the poll actions in one row. The other buttons fill the width of the part.
+  // A phone keeps the poll actions in one row. The other buttons fill the width of the panel there too.
   await page.setViewportSize({ width: 390, height: 844 });
   await oneRow();
-  const narrow: Box[] = await oneWidth();
-  const part: Box = await content(page.locator('[data-live-part="topics"]'));
-  expect(narrow[0].width).toBeCloseTo(part.width, 0);
+  expect(await oneWidth()).toBeGreaterThan(300);
   expect(await page.evaluate((): number => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   // A larger text size has no room for three columns: the actions are one column of equal buttons.
+  await selectLayer(page, "poll");
   await page.evaluate((): void => {
     document.documentElement.dataset.text = "130";
   });
@@ -337,10 +348,11 @@ test("Live has a link to Overlay beside the preview title, the poll actions in o
     delete document.documentElement.dataset.text;
   });
 
-  // The link opens the Overlay section.
-  await edit.click();
-  await expect(page).toHaveURL(/\/tools\?view=overlay$/);
-  await expect(page.locator(".ov-head").getByRole("heading", { level: 1 })).toHaveAccessibleName("Overlay");
+  // The old address of the Overlay section opens this screen, with the same studio. On a phone the title is the
+  // name of the section.
+  await page.goto("/tools?view=overlay");
+  await expect(page.locator("[data-composition-editor]")).toBeVisible();
+  await expect(page.locator(".ov-head").getByRole("heading", { level: 1 })).toHaveAccessibleName("Live Studio");
   await close(owner);
 });
 
@@ -467,7 +479,7 @@ test("hide chat commands applies to the Live chat, the preview, the full-screen 
   const part = page.locator('[data-live-part="chat"]');
   const log = part.getByRole("log", { name: "Chat" });
   const texts = (list: Locator): Promise<string[]> => list.locator("[data-chat-row] .tl-chat-text").allTextContents();
-  const preview = page.locator(".tl-preview [data-overlay-chat]");
+  const preview = page.locator(".ov-comp-frame [data-overlay-chat]");
   const onStream = (): Promise<string[]> => preview.locator("li.wl-item:not([data-gone]) .wl-msg").allTextContents();
   // On by default: no view shows a command, and no row stays for one.
   await expect.poll(() => texts(log)).toEqual(["hello all", "hello!"]);
@@ -559,7 +571,7 @@ test("the preview shows the recent chat when the chat layer goes on stream from 
   );
   await expect(log.locator("[data-chat-row]")).toHaveCount(3);
   await expect(log).toContainText("message removed by a moderator");
-  const preview = page.locator(".tl-preview");
+  const preview = page.locator(".ov-comp-frame");
   await expect(preview.locator("[data-overlay-chat]")).toHaveCount(0);
 
   // A different tab of the owner puts the chat layer on stream. No new message comes.
@@ -591,7 +603,7 @@ test("after a reconnect Live shows the on-air state of the server", async ({ bro
     open.push(socket);
   });
   await page.goto("/tools?view=live");
-  const poll = page.locator('[data-live-part="poll"]');
+  const poll = (await selectLayer(page, "poll")).locator('[data-live-part="poll"]');
   const status = poll.locator("[data-live-poll-status]");
   await expect(status).toContainText("On air");
   await expect(poll.getByRole("button", { name: "Reveal results" })).toBeVisible();
@@ -853,7 +865,8 @@ test("the OBS dock runs the live controls with its own link in a narrow panel, a
   const owner = await signedIn(browser, "featureowner", DOCK_OWNER_IP);
   const tools = await newPage(owner);
   await tools.goto("/tools?view=overlay");
-  // The dock has its own closed section in "Add to OBS". Its text tells the owner to keep the dock off screen.
+  // The dock has its own closed section in "OBS setup". Its text tells the owner to keep the dock off screen.
+  const setup = await openObsSetup(tools);
   const section = tools.locator("[data-ov-dock]");
   await expect(section).not.toHaveAttribute("open");
   await section.getByText("Control your stream from inside OBS").click();
@@ -892,6 +905,7 @@ test("the OBS dock runs the live controls with its own link in a narrow panel, a
   // An action in the dock shows in Live without a reload, and the reverse.
   const live = await newPage(owner);
   await live.goto("/tools?view=live");
+  await selectLayer(live, "poll");
   const liveResults = live.locator("[data-live-poll-results]");
   const dockResults = dock.locator("[data-live-poll-results]");
   await expect(liveResults).toHaveText("Reveal results");
@@ -915,7 +929,7 @@ test("the OBS dock runs the live controls with its own link in a narrow panel, a
   // A key that is not the dock key opens nothing: a wrong key, and the key of an overlay link.
   expect((await dock.request.get(`/@feature_host/dock?key=${"A".repeat(43)}`)).status()).toBe(404);
   expect((await dock.request.get("/@feature_host/dock")).status()).toBe(404);
-  await tools.getByRole("region", { name: "2 Add to OBS" }).getByRole("button", { name: "Create links" }).click();
+  await setup.getByRole("button", { name: "Create links" }).click();
   const overlayField = tools.getByRole("region", { name: "Horizontal output" }).locator("[data-ov-url]");
   await expect(overlayField).toHaveValue(/\?key=[\w-]{43}$/);
   const overlayKey: string = new URL(await overlayField.inputValue()).searchParams.get("key") ?? "";
@@ -1030,7 +1044,7 @@ test("support events show in the Live chat and in the dock, and never in the ove
   // The overlay chat of the preview got the same messages. It shows chat only.
   const recent: Record<string, unknown> = { ...chat(2, "twitch"), receivedAt: Date.now() };
   sockets[0].send(JSON.stringify({ type: "event", event: recent }));
-  const overlayChat = page.locator(".tl-preview [data-overlay-chat]");
+  const overlayChat = page.locator(".ov-comp-frame [data-overlay-chat]");
   await expect(overlayChat.locator("li.wl-item")).toHaveCount(1);
   await expect(overlayChat).toContainText("chat message 2");
   await expect(overlayChat).not.toContainText("100 Bits");
@@ -1150,12 +1164,19 @@ test("Activity lists the support events beside the chat, replays a recent one, a
   sockets[0].send(JSON.stringify({ type: "event", event: { ...gift, receivedAt: Date.now() } }));
   const rows = part.locator("[data-activity-row]");
   await expect(rows).toHaveCount(3);
-  // On a desktop the part is in the right column, below the chat.
+  // On a desktop the part is beside the chat, at its right: narrower than the chat and as high as it.
   const chat = page.locator('[data-live-part="chat"]');
   await expect
     .poll(async (): Promise<boolean> => {
       const [chatBox, partBox] = [await chat.boundingBox(), await part.boundingBox()];
-      return chatBox !== null && partBox !== null && partBox.y >= chatBox.y + chatBox.height && partBox.x === chatBox.x;
+      return (
+        chatBox !== null &&
+        partBox !== null &&
+        partBox.x >= chatBox.x + chatBox.width &&
+        partBox.width < chatBox.width &&
+        Math.abs(partBox.y - chatBox.y) < 1 &&
+        Math.abs(partBox.height - chatBox.height) < 1
+      );
     })
     .toBe(true);
   await expect(rows.nth(0)).toContainText("LanternFox gave 5 subscriptions");
@@ -1169,18 +1190,23 @@ test("Activity lists the support events beside the chat, replays a recent one, a
   await expect(rows.nth(2).locator("[data-activity-replay]")).toHaveCount(0);
   await expect(rows.nth(2)).toContainText("11 minutes ago");
 
-  // Replay sends the ID of the event, and the alert on stream shows in the box with Skip.
+  // Replay sends the ID of the event. The alert on stream shows with Skip in the details panel of the Alerts layer,
+  // not in Activity. The chip of the layer has the number of alerts that wait.
   await rows.nth(0).getByRole("button", { name: "Replay: LanternFox gave 5 subscriptions" }).click();
   await expect.poll(() => controls).toEqual([{ op: "replay", id: gift.id }]);
   sockets[0].send(JSON.stringify({ type: "alerts", ...alertsState(alertOf(`${String(gift.id)}~r1`, "replay"), 2) }));
-  const box = part.locator("[data-live-alert-now]");
+  const alertsPanel = await selectLayer(page, "alerts");
+  await expect(page.locator('[data-comp-layer="alerts"]')).toContainText("2 alerts wait");
+  await expect(part.locator("[data-live-alert-now]")).toHaveCount(0);
+  const box = alertsPanel.locator("[data-live-alert-now]");
   await expect(box).toContainText("On stream now: LanternFox gave 5 subscriptions");
   await expect(box.locator("[data-live-alert-left]")).toHaveText(/^Replay · [1-6] s left · 2 alerts wait$/);
-  // Skip and Replay have the same width and the same edges.
+  // Skip is a touch target inside the panel.
   const skip = await box.locator("[data-live-alert-skip]").boundingBox();
-  const replay = await rows.nth(1).locator("[data-activity-replay]").boundingBox();
-  if (!skip || !replay) throw new Error("Skip and Replay must show.");
-  expect([Math.round(skip.x), Math.round(skip.width)]).toEqual([Math.round(replay.x), Math.round(replay.width)]);
+  const side = await alertsPanel.boundingBox();
+  if (!skip || !side) throw new Error("Skip must show in the panel.");
+  expect(skip.height).toBeGreaterThanOrEqual(44);
+  expect(skip.x + skip.width).toBeLessThanOrEqual(side.x + side.width);
   await box.locator("[data-live-alert-skip]").click();
   await expect.poll(() => controls.at(-1)).toEqual({ op: "skip" });
   await expect(box).toHaveCount(0);
@@ -1202,7 +1228,7 @@ function outputKeysSql(horizontalKey: string): string {
       other_key_hash=excluded.other_key_hash, other_created_at=0;`;
 }
 
-test("a test alert from Live shows on both outputs, Skip ends it, and a mute in Live shows in the dock", async ({
+test("a test alert from Live Studio shows on both outputs, Skip ends it, and a mute there shows in the dock", async ({
   browser,
 }) => {
   const horizontalKey: string = "H".repeat(43);
@@ -1233,27 +1259,34 @@ test("a test alert from Live shows on both outputs, Skip ends it, and a mute in 
   await live.goto("/tools?view=live");
   const part = live.locator('[data-live-part="activity"]');
   const dockPart = dock.locator('[data-live-part="activity"]');
-  const mute = part.locator("[data-live-alerts-mute]");
+  // The controls of the alerts are in the details panel of the Alerts layer. Activity has the list of events.
+  const panel = await selectLayer(live, "alerts");
+  await expect(part.locator("[data-live-alerts-mute], [data-live-alert-skip]")).toHaveCount(0);
+  const mute = panel.locator("[data-live-alerts-mute]");
+  const send = panel.getByRole("button", { name: "Send test" });
   const dockMute = dockPart.locator("[data-live-alerts-mute]");
   await expect(mute).toHaveAttribute("aria-pressed", "false");
   await expect(dockMute).toHaveAttribute("aria-pressed", "false");
   await expect(dockPart.locator("[data-live-alert-skip]")).toBeDisabled();
   const banners: Locator[] = outputs.map((page: Page): Locator => page.locator("[data-overlay-alert]"));
 
-  // A test alert reaches the two outputs, Live and the dock.
-  await part.getByRole("button", { name: "Test alert" }).click();
+  // A test alert reaches the two outputs, the picture and the panel of Live Studio, and the dock.
+  await send.click();
   for (const banner of banners)
     await expect(banner.locator("[data-alert-title]")).toHaveText("Mad Maxine gave 5 subscriptions");
-  await expect(part.locator("[data-live-alert-now]")).toContainText("On stream now: Mad Maxine gave 5 subscriptions");
-  await expect(part.locator("[data-live-alert-left]")).toHaveText(/^Test · [1-6] s left$/);
+  await expect(live.locator(".ov-comp-frame [data-overlay-alert] [data-alert-title]")).toHaveText(
+    "Mad Maxine gave 5 subscriptions",
+  );
+  await expect(panel.locator("[data-live-alert-now]")).toContainText("On stream now: Mad Maxine gave 5 subscriptions");
+  await expect(panel.locator("[data-live-alert-left]")).toHaveText(/^Test · [1-6] s left$/);
   await expect(dockPart.locator("[data-live-alert-skip]")).toBeEnabled();
   // Skip ends it on each output.
-  await part.locator("[data-live-alert-skip]").click();
+  await panel.locator("[data-live-alert-skip]").click();
   for (const banner of banners) await expect(banner).toHaveCount(0);
-  await expect(part.locator("[data-live-alert-now]")).toHaveCount(0);
+  await expect(panel.locator("[data-live-alert-now]")).toHaveCount(0);
 
   // A mute stops the alert on stream at once, on the two outputs, and the dock shows the mute.
-  await part.getByRole("button", { name: "Test alert" }).click();
+  await send.click();
   for (const banner of banners) await expect(banner).toHaveCount(1);
   await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "true");
@@ -1262,9 +1295,13 @@ test("a test alert from Live shows on both outputs, Skip ends it, and a mute in 
   await expect(dockPart.locator("[data-live-alerts-muted]")).toHaveText(
     "Alerts are muted. No alert shows on stream. Events still count for the goal.",
   );
-  // While muted, a test is refused with a clear message, and nothing shows.
-  await part.getByRole("button", { name: "Test alert" }).click();
-  await expect(live.locator(".sb-toast")).toHaveText("Alerts are muted. Turn off Mute alerts first.");
+  // While muted, a test is refused with a clear message under the button, and nothing shows. Activity of Live
+  // Studio says that the alerts are muted.
+  await expect(part.locator("[data-live-alerts-muted]")).toBeVisible();
+  await send.click();
+  await expect(panel.locator("[data-alert-failed]")).toHaveText(
+    "Test alert not sent: Alerts are muted. Turn the mute off in Live or in the OBS dock first.",
+  );
   for (const banner of banners) await expect(banner).toHaveCount(0);
   // The dock lets the alerts play again, and Live shows it.
   await dockMute.click();

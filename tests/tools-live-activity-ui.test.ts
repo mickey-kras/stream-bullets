@@ -5,6 +5,7 @@ import { ApiError } from "../app/components/api";
 import { ControlApiContext, SESSION_API, dockApi } from "../app/components/overlay/control-api";
 import {
   ActivityView,
+  AlertControls,
   failedText,
   type ActivityViewProps,
   type AlertsControl,
@@ -21,7 +22,8 @@ import {
   type ShownAlerts,
 } from "../app/lib/live-activity";
 
-// The Activity part of Live and the dock, as the page renders it for each state of the alerts.
+// The Activity part of Streamer tools and of the dock, and the controls of the alerts in the details panel of the
+// studio, as the page renders them for each state of the alerts.
 
 const T0 = 1_800_000_000_000;
 
@@ -96,6 +98,11 @@ function render(more: Partial<ActivityViewProps> = {}, key: string | null = null
   );
 }
 
+/** The controls of the alerts in the details panel of the Alerts layer. */
+function controls(alerts: ShownAlerts = quiet, control: AlertsControl = idle): string {
+  return renderToStaticMarkup(createElement(AlertControls, { alerts, control }));
+}
+
 /** The HTML of one element that `marker` starts, up to its end tag. */
 function element(html: string, marker: string, end: string): string {
   const start: number = html.indexOf(marker);
@@ -104,37 +111,50 @@ function element(html: string, marker: string, end: string): string {
 }
 
 describe("the controls of the alerts", (): void => {
-  it("has Test alert and Mute alerts in the title line, and the closing line with a link to Overlay", (): void => {
+  it("has the title line without a control, and the closing line without a link", (): void => {
     const html: string = render();
     expect(html).toMatch(
-      /^<section class="ov-step tl-part"[^>]*data-live-part="activity"><div class="tl-part-head"><h2[^>]*>Activity<\/h2><div class="tl-activity-actions"><button[^>]*data-live-alerts-test[^>]*>.*Test alert<\/button><button[^>]*aria-pressed="false"[^>]*data-live-alerts-mute[^>]*>.*Mute alerts<\/button><\/div><\/div>/,
+      /^<section class="ov-step tl-part"[^>]*data-live-part="activity"><h2[^>]*>Activity<\/h2><p class="muted tl-note" data-live-activity-empty="true">No support events yet\.<\/p>/,
     );
     expect(html).toContain(
-      'Test and Replay show an alert again. They do not count for goals or revenue. Choose what each event does in <span class="tl-nowrap"><a class="text-link" href="/tools?view=overlay">Overlay</a>,</span> in the Alerts layer.',
+      '<p class="muted tl-note" data-live-activity-note="true">Test and Replay show an alert again. They do not count for goals or revenue.</p>',
     );
-    expect(html).toContain("No support events yet.");
+    // The controls of the alerts are in the details panel of the Alerts layer.
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain("href=");
     expect(html).not.toContain("data-live-alerts-muted");
     expect(html).not.toContain("data-live-alert-now");
   });
 
+  it("has Mute alerts in the details panel, and no alert on stream without one", (): void => {
+    const html: string = controls();
+    expect(html).toMatch(
+      /^<div class="tl-alert-controls" data-live-alert-controls="true"><button[^>]*aria-pressed="false"[^>]*data-live-alerts-mute[^>]*>.*Mute alerts<\/button><\/div>$/,
+    );
+  });
+
   it("shows clearly that the alerts are muted: a pressed toggle and a line", (): void => {
-    const html: string = render({ alerts: { ...quiet, muted: true } });
-    expect(element(html, "<button", "</button>")).toContain("Test alert");
-    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*data-live-alerts-mute/);
+    const muted: ShownAlerts = { ...quiet, muted: true };
+    expect(controls(muted)).toMatch(/<button[^>]*aria-pressed="true"[^>]*data-live-alerts-mute/);
+    const html: string = render({ alerts: muted });
     expect(html).toContain('<p class="tl-activity-muted" data-live-alerts-muted="true">');
     expect(html).toContain("Alerts are muted. No alert shows on stream. Events still count for the goal.");
   });
 
   it("disables only the control that runs", (): void => {
-    const html: string = render({ control: { ...idle, busy: new Set<string>(["mute"]) } });
+    const now: ShownAlerts = { ...quiet, current: alert(), until: T0 + 4000 };
+    const html: string = controls(now, { ...idle, busy: new Set<string>(["mute"]) });
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-live-alerts-mute/);
-    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*data-live-alerts-test/);
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*data-live-alert-skip/);
+    const skipping: string = controls(now, { ...idle, busy: new Set<string>(["skip"]) });
+    expect(skipping).toMatch(/<button[^>]*disabled=""[^>]*data-live-alert-skip/);
+    expect(skipping).not.toMatch(/<button[^>]*disabled=""[^>]*data-live-alerts-mute/);
   });
 });
 
 describe("the alert on stream", (): void => {
   it("shows who and what with Skip, the seconds left, and the alerts that wait", (): void => {
-    const html: string = render({ alerts: { ...quiet, current: alert(), waiting: 2, until: T0 + 4000 } });
+    const html: string = controls({ ...quiet, current: alert(), waiting: 2, until: T0 + 4000 });
     const box: string = element(html, '<div class="tl-event tl-event-now"', "</div>");
     expect(box).toContain('data-live-alert-now="live"');
     expect(box).toContain("On stream now: <bdi>LanternFox</bdi> gave 5 subscriptions");
@@ -143,18 +163,22 @@ describe("the alert on stream", (): void => {
   });
 
   it("has no count of waiting alerts when none waits, and says that a test or a replay is one", (): void => {
-    const test: string = render({ alerts: { ...quiet, current: alert({ origin: "test" }), until: T0 + 1500 } });
+    const test: string = controls({ ...quiet, current: alert({ origin: "test" }), until: T0 + 1500 });
     expect(test).toContain('data-live-alert-left="true">Test · 2 s left</span>');
-    const replay: string = render({ alerts: { ...quiet, current: alert({ origin: "replay" }), until: T0 + 900 } });
+    const replay: string = controls({ ...quiet, current: alert({ origin: "replay" }), until: T0 + 900 });
     expect(replay).toContain('data-live-alert-left="true">Replay · 1 s left</span>');
   });
 
   it("names an anonymous supporter with the word, never with a name", (): void => {
-    const html: string = render({
-      alerts: { ...quiet, current: alert({ anonymous: true, name: "Hidden" }), until: T0 + 4000 },
-    });
+    const html: string = controls({ ...quiet, current: alert({ anonymous: true, name: "Hidden" }), until: T0 + 4000 });
     expect(html).toContain("On stream now: <bdi>Anonymous</bdi> gave 5 subscriptions");
     expect(html).not.toContain("Hidden");
+  });
+
+  it("is not in the activity list of Streamer tools", (): void => {
+    const html: string = render({ alerts: { ...quiet, current: alert(), until: T0 + 4000 } });
+    expect(html).not.toContain("data-live-alert-now");
+    expect(html).not.toContain("data-live-alert-skip");
   });
 });
 
@@ -213,16 +237,20 @@ describe("the recent support events", (): void => {
 });
 
 describe("the Alerts layer off stream", (): void => {
-  it("says so with a link to Overlay, and Test and Replay are off with that reason", (): void => {
+  it("says so, and Replay is off with that reason", (): void => {
     const html: string = render({ onStream: false, rows: [row("d1", { receivedAt: T0 })] });
     const note: string = element(html, '<p class="muted tl-note" id=', "</p>");
     const id: string = /id="([^"]+)"/.exec(note)?.[1] ?? "";
-    expect(note).toContain(
-      'The Alerts layer is not on stream, so Test and Replay cannot show an alert. <a class="text-link" href="/tools?view=overlay">Open Overlay</a>',
-    );
-    expect(html).toMatch(new RegExp(`<button[^>]*disabled=""[^>]*aria-describedby="${id}"[^>]*data-live-alerts-test`));
+    expect(note).toContain("The Alerts layer is not on stream, so Test and Replay cannot show an alert.</p>");
+    expect(note).not.toContain("href=");
     expect(html).toMatch(new RegExp(`<button[^>]*aria-describedby="${id}"[^>]*disabled=""[^>]*data-activity-replay`));
-    // The mute and the skip still work: the owner can always stop the alerts.
+  });
+
+  it("has Test alert of the dock off with that reason, and the mute still works", (): void => {
+    const html: string = render({ dock: true, onStream: false }, "k".repeat(43));
+    const id: string = /<p class="muted tl-note" id="([^"]+)"/.exec(html)?.[1] ?? "";
+    expect(html).toMatch(new RegExp(`<button[^>]*disabled=""[^>]*aria-describedby="${id}"[^>]*data-live-alerts-test`));
+    // The owner can always stop the alerts.
     expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*data-live-alerts-mute/);
   });
 });
@@ -251,7 +279,7 @@ describe("the dock", (): void => {
     expect(html).toMatch(/<button type="button" class="small-button tl-activity-button" data-live-alert-skip="true">/);
     expect(html).toContain("On stream now: <bdi>LanternFox</bdi> gave 5 subscriptions");
     const off: string = render({ dock: true, onStream: false }, "k".repeat(43));
-    expect(off).toContain("The Alerts layer is not on stream, so Test and Replay cannot show an alert. </p>");
+    expect(off).toContain("The Alerts layer is not on stream, so Test and Replay cannot show an alert.</p>");
   });
 });
 

@@ -139,12 +139,12 @@ The sides are `left`, `right`, `l`, and `r`. Capital letters make no difference.
 | `!flag` | | Plant a flag in the platform color. Each character has one flag. A new flag moves the old one. |
 
 The page `/commands` shows each command to viewers, with a demo. Post its link in the chat.
-The **Characters** properties in the **Overlay** section have a link to the page.
+The **Characters** properties in the **Live Studio** section have a link to the page.
 Each demo runs the rules of the playground in the browser (`app/components/commands/demos.ts`). Thus a demo always agrees with the rules.
 With reduced motion, the demos stand still.
 
 - A command controls only the character of its sender. Blocks and holes affect all characters.
-- By default, the chat on stream, the chat of **Live**, and the chat of the OBS dock do not show a command message.
+- By default, the chat on stream, the chat of **Live Studio**, and the chat of the OBS dock do not show a command message.
   A hidden command still works. See [Commands](overlay-composition.md#commands).
 - A side on a build command turns the character first: `!block left`.
 - Only live chat runs a command. A message from a snapshot or a late provider retry never runs a command.
@@ -282,10 +282,10 @@ See the [capability matrix](channel-connections.md#capability-matrix).
 
 ## Controls
 
-The characters layer is one of the layers in step 1 (**Build your overlay**) of the **Overlay** section of **Streamer tools**.
-To put it on the grid, select its chip in the palette. Its settings show when you select the layer:
+The characters layer is one of the layers of **On stream** in the **Live Studio** section of **Streamer tools**.
+To put it on the grid, select its chip in the row of layers. Its settings show when you select the layer:
 
-- **Show on stream** shows or hides the layer. The layer stays on the grid.
+- `Put on air` and `Take off air` show or hide the layer. The layer stays on the grid.
 - **Seconds without chat before a character walks out** sets the inactivity timeout, from 10 to 600 seconds.
   The editor saves the value in the layers (`characters.timeout`) when you leave the field or press Enter.
 - **Maximum characters on screen** sets the number of visible characters, from 5 to 40.
@@ -311,12 +311,12 @@ The characters test needs the saved characters layer on stream.
 A start of the test also resumes a paused playground, so the test shows at once.
 During a pause, the text beside the button and the start message tell you this.
 
-The layer is on stream when it has a cell in an output and **Show on stream** is on.
+The layer is on stream when it has a cell in an output and its state is **On air**.
 One playground serves the two outputs. See [Outputs](overlay-composition.md#outputs).
 The preview opens the owner's own characters socket while the characters layer is on stream.
 The editor reads the pause and the test only while the saved characters layer is on stream.
 
-The chat preview still shows sample messages.
+The picture shows the real chat of the page.
 When the server has no playground (`503`), the editor shows "Characters are off on this server" instead of an error.
 The controls use `POST /api/overlay/characters`. See [API](api.md#overlay-layers).
 
@@ -515,7 +515,7 @@ The art ships under the project license.
 
 ## OBS setup
 
-1. In the **Overlay** section of **Streamer tools**, select the **Characters** chip in the palette. The layer goes on the grid and on stream.
+1. In the **Live Studio** section of **Streamer tools**, select the **Characters** chip in the row of layers. The layer goes on the grid and on stream.
    Drag the layer to its place and drag a handle to give it its size.
 2. Use the composition URL, or add a browser source with the characters layer URL:
 
@@ -523,7 +523,7 @@ The art ships under the project license.
    https://<origin>/@<handle>/overlay?key=<key>&layer=characters
    ```
 
-3. Give the source the size of the characters cell. The label of the layer on the grid of the **Overlay** section shows it.
+3. Give the source the size of the characters cell. The label of the layer on the grid of the **Live Studio** section shows it.
    A cell across the bottom of the horizontal frame is 1920 × 240. A cell of the full frame is 1920 × 1080.
 4. Keep the background of the source transparent.
 5. Select **Start test** to see the playground in OBS before you go live.

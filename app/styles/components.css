@@ -454,10 +454,25 @@ button.danger:hover { background: var(--danger-hover); border-color: var(--error
 .comment-history { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .comment-history li { display: grid; gap: 4px; }
 .comment-answer { display: grid; gap: 4px; }
-.comment-answer-line { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.comment-answer-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.comment-answer-line[data-replying] { color: var(--gold); }
+.comment-answer-line[data-replying] a { color: inherit; }
+.comment-answer-watch { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.comment-answer-watch [data-answer-range] { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.comment-answer-range { padding: 1px 8px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--cream); }
+.comment-answer-links { display: inline-flex; font-size: 0.875rem; }
+.comment-answer-links a { margin-inline-start: -1px; padding: 2px 8px; border: 1px solid var(--line); color: var(--gold); text-decoration: none; }
+.comment-answer-links a:first-child { margin-inline-start: 0; border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control); }
+.comment-answer-links a:last-child { border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
+.comment-answer-links a:hover { border-color: var(--gold); }
+/* The comment that the page owner replies to now. */
+.comment:has(.comment-answer-line[data-replying]) { box-shadow: inset 3px 0 0 var(--gold); padding-inline-start: 10px; }
+/* The time of a topic on stream, under its author: a box with the gold line of a card on stream. */
+.topic-on-stream { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); border-inline-start: 3px solid var(--gold); border-radius: var(--radius-control); }
 .comment-answer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .comment-answer-controls .text-button { min-height: 24px; padding: 0; font-size: 0.9375rem; font-weight: 400; }
-.comment-answer-time { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+/* Each time range has its own row. */
+.comment-answer-time { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: end; gap: 8px; }
 .comment-answer-time input { width: 8rem; }
 .comment-answer-controls .form-error:empty { display: none; }
 .avatar-picker > .text-button { margin: 0 0 8px; }
@@ -536,6 +551,8 @@ svg.ico { width: 18px; height: 18px; flex-shrink: 0; }
 .field { display: flex; flex-direction: column; gap: 8px; margin: 18px 0; }
 .field-label { font-weight: 600; }
 .cselect { position: relative; }
+/* The native select that the list keeps for forms is not visible. At the start of the list, it is not outside a narrow page. */
+.cselect > select { inset-inline-start: 0; }
 .cselect-trigger { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: var(--radius-control); background: var(--field); color: var(--cream); font: 400 18px/1.2 var(--body); text-align: left; }
 .cselect-trigger:hover { border-color: var(--gold); background: var(--field); }
 .cselect-value { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -665,6 +682,7 @@ a.topic-chip:hover, .topic-chip.toggle:hover { border-color: var(--gold); }
 .sched-row-action .text-link { display: inline-flex; align-items: center; gap: 6px; }
 .sched-row.status-cancelled .sched-title { text-decoration: line-through; color: var(--muted); }
 .sched-row.status-ended { background: transparent; }
+.sched-row.is-hidden, .cal-event.is-hidden, .month-chip.is-hidden { opacity: 0.55; border-style: dashed; }
 @media (max-width:35em) {
   .sched-row { flex-wrap: wrap; }
   .sched-row .sched-picture { width: 112px; }
@@ -1028,7 +1046,22 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .ov-likes { display: inline-flex; align-items: center; gap: 8px; margin-left: 12px; color: var(--cream); font: 600 32px/1 var(--heading); }
 .ov-pill { padding: 4px 14px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-weight: 700; font-size: 22px; }
 .ov-body { margin: 0; font-size: 26px; color: var(--c-e7e9e2); }
+/* A comment on the topic card: the title of its topic is the small line, and the comment has a smaller text than a title. */
+.ov-comment .eyebrow { font-size: 20px; overflow-wrap: anywhere; }
+.ov-comment-text { max-width: 1100px; font: 500 34px/1.3 var(--body); color: var(--cream); }
+.ov-comment-text > :first-child { margin-top: 0; }
+.ov-comment-text > :last-child { margin-bottom: 0; }
 .ov-cta { margin: 0; font: 600 26px/1.2 var(--body); color: var(--gold); }
+/* A step of the topic card (overlay-stage.tsx): the new card slides in from the side of the step, next from the right. */
+.ov-card[data-slide] { animation: ov-slide .32s ease-out; }
+.ov-card[data-slide="next"] { --ov-slide-from: 64px; }
+.ov-card[data-slide="previous"] { --ov-slide-from: -64px; }
+@keyframes ov-slide { from { opacity: 0; translate: var(--ov-slide-from) 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .ov-card[data-slide] { animation: none; }
+}
+/* The studio only: the place of a message banner that shows nothing on stream. OBS does not get this element. */
+.ov-message-off { display: flex; align-items: center; gap: 12px; margin: 0; padding: 20px 28px; border: 2px dashed var(--c-5b7071); border-radius: var(--radius-panel); color: var(--muted); font: 500 26px/1.2 var(--body); }
 .ov-message.style-hype { border-left-color: var(--live); background: linear-gradient(110deg, var(--c-0a2025ed), var(--live-glow)); }
 .ov-message.style-hype h1 svg { color: var(--live); }
 .ov-support h1 span { color: var(--gold); }

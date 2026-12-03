@@ -28,7 +28,8 @@ See [Authentication setup](docs/auth-setup.md) for production sign-in and admini
 - Only the page owner ends polls, reveals results, and runs Mash Battles. Polls can end manually or at a deadline.
 - The author and the page owner can delete a poll. Each poll shows its author.
 - The author of a Yes/No poll can set two custom labels of at most 80 characters each. The labels must differ. Empty fields keep Yes and No.
-- Binary counts and percentages stay private until reveal. Multiple-choice results update live.
+- Binary counts and percentages stay private until reveal. Only the page owner sees them before that. Multiple-choice results update live.
+- The page owner does not vote in the polls of the page. Mash Battles take the taps of the owner.
 - Authors and owners can remove content. Removing a parent comment preserves replies.
 - Signed-in users can **Report** topics and comments. Administrators review reports at `/admin`. Hourly cleanup deletes resolved reports after one year.
 - **Your data** exports JSON or permanently deletes the account, content, votes, reactions, images, profile, application, sessions, and reports.
@@ -37,13 +38,13 @@ See [Authentication setup](docs/auth-setup.md) for production sign-in and admini
 - Newest uses stable cursors. Top sorts by likes minus dislikes. Votes can move entries between pages. Refresh for current order.
 - The Polls list has three groups in this order: active polls of the page owner, active polls of other people, all other polls.
 - Each of these groups lists the newest poll first. Top keeps the plain score order without groups.
-- The owner of a page gets **Tools** in the header. It opens **Streamer tools** at `/tools`, with the sections **Live**, **Overlay**, and **Channels**.
-- The old address `/overlay-control` redirects to the **Overlay** section.
-- See [Streamer tools](docs/streamer-tools.md) for the **Live** section: the on-air controls and the merged chat.
-- `/@handle/overlay` shows the layers on the grid of the **Overlay** section of **Streamer tools**.
+- The owner of a page gets **Tools** in the header. It opens **Streamer tools** at `/tools`, with the sections **Live Studio**, **Channels**, and **Reports**.
+- The old addresses `/overlay-control` and `/tools?view=overlay` open the **Live Studio** section.
+- See [Streamer tools](docs/streamer-tools.md) for the **Live Studio** section: the overlay studio, the on-air controls, and the merged chat.
+- `/@handle/overlay` shows the layers on the grid of the **Live Studio** section of **Streamer tools**.
 - By default, the poll layer shows the latest active poll of the page owner. It never selects a viewer poll by itself.
-- The owner picks a viewer poll for the poll layer in the **Overlay** section. `?poll=<id>` also selects a poll. Public overlays cannot vote.
-- The **Overlay** section creates a private OBS URL with a secret `key`. It grants owner-priority admission, including full rooms.
+- The owner picks a viewer poll for the poll layer in the **Live Studio** section. `?poll=<id>` also selects a poll. Public overlays cannot vote.
+- The **Live Studio** section creates a private OBS URL with a secret `key`. It grants owner-priority admission, including full rooms.
 - The server checks a key against its SHA-256 hash. With `CHANNEL_TOKEN_KEYS` set, it also keeps the key encrypted, so the owner can open the links again with **Show links**. Without that secret, the full URL appears once.
 - **Regenerate links** revokes the old key of each output. Update OBS afterward.
 - See [overlay composition](docs/overlay-composition.md) for the layers, the per-layer URLs, and the merged chat.
@@ -55,6 +56,7 @@ See [Authentication setup](docs/auth-setup.md) for production sign-in and admini
 - **Schedule** supports one-off and weekly streams, platform links, linked topics, edits, cancellation, deletion, and replay links.
 - Viewers see upcoming and past streams in local time. Desktop adds day, week, and month views.
 - `/@handle/schedule.ics` provides a subscribable calendar feed.
+- The owner can hide one stream from the schedule and show it again, for example one date of a weekly Twitch stream. Only the owner sees a hidden stream.
 - Owners can save up to 8 cards on **Community** and 4 support links in **Edit your page**.
 - Support links open external providers. StreamBullets processes no payments and holds no money.
 - Owners can connect Ko-fi or Buy Me a Coffee in **Channels** for direct tips. The tip service takes each payment. StreamBullets shows the tip.

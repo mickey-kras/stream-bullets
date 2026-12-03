@@ -3,6 +3,7 @@ import { t } from "../../i18n";
 import type { ActivityChat, ActivityPlatform } from "../../lib/activity";
 import { chatTestLeft } from "../../lib/chat-test";
 import type { ChatView } from "../../lib/fading-rows";
+import { shownMessage } from "../../lib/overlay-message";
 import type { RoundView } from "../../lib/playground/protocol";
 import {
   CELL_PX,
@@ -209,12 +210,13 @@ function ContentCell({
   scene,
   source,
   qr,
-}: Readonly<{ scene: OverlayScene; source: ContentSource; qr: boolean }>): ReactNode {
+  hints,
+}: Readonly<{ scene: OverlayScene; source: ContentSource; qr: boolean; hints: boolean }>): ReactNode {
   const box = useRef<HTMLDivElement | null>(null);
   useFitScale(box);
   return (
     <div className="ov-fit" ref={box}>
-      <OverlayStage scene={scene} source={source} qr={qr} />
+      <OverlayStage scene={scene} source={source} qr={qr} hints={hints} />
     </div>
   );
 }
@@ -224,19 +226,30 @@ function ContentLayers({
   scene,
   layers,
   frame,
-}: Readonly<{ scene: OverlayScene; layers: OverlayLayers; frame: { w: number; h: number } }>): ReactNode {
-  return placedContent(layers).map((placed: PlacedContent) => (
-    <LayerBox
-      key={placed.layer}
-      layer={placed.layer}
-      rect={cellPixels(placed.rect)}
-      frame={frame}
-      alone={false}
-      backgroundOpacity={placed.item.backgroundOpacity}
-    >
-      <ContentCell scene={scene} source={placed.source} qr={placed.item.qr} />
-    </LayerBox>
-  ));
+  hints,
+}: Readonly<{
+  scene: OverlayScene;
+  layers: OverlayLayers;
+  frame: { w: number; h: number };
+  hints: boolean;
+}>): ReactNode {
+  // A message banner that shows nothing has no box on stream, so its background does not stay there.
+  const shown = (placed: PlacedContent): boolean =>
+    hints || placed.layer !== "message" || shownMessage(scene.overlay, scene.now) !== "";
+  return placedContent(layers)
+    .filter(shown)
+    .map((placed: PlacedContent) => (
+      <LayerBox
+        key={placed.layer}
+        layer={placed.layer}
+        rect={cellPixels(placed.rect)}
+        frame={frame}
+        alone={false}
+        backgroundOpacity={placed.item.backgroundOpacity}
+      >
+        <ContentCell scene={scene} source={placed.source} qr={placed.item.qr} hints={hints} />
+      </LayerBox>
+    ));
 }
 
 /**
@@ -328,12 +341,13 @@ const ChatSlot = memo(function ChatSlot({
  * this same component. Each layer shows at its cell when it is on stream. `only` renders one part alone for a
  * per-layer source: the chat or the characters fill the viewport, and `content` is the content layers at their
  * cells. Null renders them all.
- * `testUntil` is the server time when the chat test ends. `charactersFeed` replaces `feed` for the characters: the
- * editor preview plays sample chat but shows the live playground. The camera frame, the alerts and the goal are part
- * of `content`. `cameraHint` marks the window of the camera frame for the owner: a preview sets it, and the overlay
- * page never.
- * The alerts layer shows the alert on stream of `feed`, and the goal layer the count of `feed`. A preview with
- * `samples` reads no feed: its alerts layer shows a sample banner, and its goal layer the count 0.
+ * `testUntil` is the server time when the chat test ends. `charactersFeed` replaces `feed` for the characters. The
+ * camera frame, the alerts and the goal are part of `content`. `hints` marks two things for the owner: the window of
+ * the camera frame, and the place of a message banner that does not show. The picture of the studio sets it, and
+ * the overlay page never.
+ * The alerts layer shows the alert on stream of `feed`, and the goal layer the count of `feed`. The studio gives the
+ * feed of the owner, so its picture shows the real chat, alerts and count. A caller with `samples` reads no feed: its
+ * chat plays the samples, its alerts layer shows a sample banner, and its goal layer the count 0.
  */
 export function OverlayComposition({
   scene,
@@ -344,7 +358,7 @@ export function OverlayComposition({
   samples,
   serverOffset = 0,
   testUntil = 0,
-  cameraHint = false,
+  hints = false,
 }: Readonly<{
   scene: OverlayScene;
   layers: OverlayLayers;
@@ -354,7 +368,7 @@ export function OverlayComposition({
   samples?: readonly ActivityChat[];
   serverOffset?: number;
   testUntil?: number;
-  cameraHint?: boolean;
+  hints?: boolean;
 }>): ReactNode {
   const shows = (layer: OverlayLayer): boolean => only === null || only === layer;
   const alone: boolean = only === "chat" || only === "characters";
@@ -378,10 +392,10 @@ export function OverlayComposition({
           <CharactersSlot feed={charactersFeed} rect={characters} platform={platform} />
         </LayerBox>
       )}
-      {shows("content") && <ContentLayers scene={scene} layers={layers} frame={frame} />}
+      {shows("content") && <ContentLayers scene={scene} layers={layers} frame={frame} hints={hints} />}
       {shows("content") && camera && (
         <LayerBox layer="camera" rect={camera} frame={frame} alone={false}>
-          <CameraFrame hint={cameraHint} />
+          <CameraFrame hint={hints} />
         </LayerBox>
       )}
       {shows("content") && alerts && (

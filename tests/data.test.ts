@@ -326,11 +326,28 @@ describe("topics and polls", (): void => {
     ).rejects.toMatchObject({ status: 409 });
   });
 
+  it("takes no vote from the owner of the page, for a poll of any author", async (): Promise<void> => {
+    const own = await seedEntry("choice");
+    const fromViewer = await seedEntry("binary");
+    await env.DB.prepare("UPDATE entries SET author_id='viewer' WHERE id=?").bind(fromViewer).run();
+    for (const id of [own, fromViewer]) {
+      await expect(mutateEntry(env, "owner", streamer.id, { action: "vote", id, choice: 0 })).rejects.toMatchObject({
+        status: 403,
+      });
+      expect((await getEntry(env, id, "owner"))?.total).toBe(0);
+    }
+  });
+
   it("reveals binary results only through the owner and then closes voting", async (): Promise<void> => {
     const id = await seedEntry("binary");
     await mutateEntry(env, "viewer", streamer.id, { action: "vote", id, choice: 0 });
     await mutateEntry(env, "other", streamer.id, { action: "vote", id, choice: 1 });
     expect(await getEntry(env, id, null)).toMatchObject({ counts: null, total: 2 });
+    // A voter does not get the votes before the reveal. The owner of the page does, in the board and in the detail.
+    expect(await getEntry(env, id, "viewer")).toMatchObject({ counts: null, total: 2 });
+    expect(await getEntry(env, id, "owner")).toMatchObject({ counts: [1, 1], total: 2 });
+    const board = await listEntries(env, streamer, "owner", { kind: "polls" });
+    expect(board.entries.find((entry) => entry.id === id)).toMatchObject({ counts: [1, 1] });
     await expect(mutateEntry(env, "viewer", streamer.id, { action: "reveal", id })).rejects.toMatchObject({
       status: 403,
     });

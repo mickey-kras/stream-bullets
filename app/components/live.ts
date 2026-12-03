@@ -21,6 +21,9 @@ const overlaySchema = z.object({
   showResults: z.boolean(),
   message: z.string().max(120),
   messageStyle: z.enum(OVERLAY_MESSAGE_STYLES),
+  // A missing or bad value (an older server) reads as a banner that stays.
+  messageHideAfter: fallback(count, 0),
+  messageUntil: fallback(count, 0),
   // A missing value (an older server) reads as fresh defaults.
   layers: storedLayersSchema,
   // A missing or bad value (an older server) reads as no chat test.

@@ -4,6 +4,7 @@ import { newPage, close, test, expect } from "./coverage";
 import { origin, runSql } from "./fixtures";
 import { signedIn } from "./live-helpers";
 import { clientIp } from "./client-ips";
+import { selectLayer } from "./grid-helpers";
 
 /**
  * The Tips part of the Channels section (docs/tip-services.md#owner-setup): the owner makes a Ko-fi URL, copies it,
@@ -204,14 +205,18 @@ test("a signed Ko-fi tip shows in Activity and plays its alert, and a private ti
     await (await socket).waitForEvent("framereceived");
     const activity = live.locator('[data-live-part="activity"]');
     await expect(activity.getByRole("heading", { level: 2, name: "Activity" })).toBeVisible();
+    // The alert on stream shows in the details panel of the Alerts layer. The layer is on the grid of this owner.
+    const alertsPanel: Locator = await selectLayer(live, "alerts");
 
     expect(await kofi(owner.request, url, {})).toBe(200);
     const rows = activity.locator("[data-activity-row]");
     await expect(rows.first()).toContainText("Ada Supporter tip: $4.99");
     await expect(rows.first()).toContainText("Your tip page");
-    await expect(activity.locator("[data-live-alert-now]")).toContainText("On stream now: Ada Supporter tip: $4.99");
-    // The supporter's message shows to the owner in the chat of Live, never in the alert.
-    await expect(activity.locator("[data-live-alert-now]")).not.toContainText("Keep the lights on");
+    await expect(alertsPanel.locator("[data-live-alert-now]")).toContainText(
+      "On stream now: Ada Supporter tip: $4.99",
+    );
+    // The supporter's message shows to the owner in the chat of Live Studio, never in the alert.
+    await expect(alertsPanel.locator("[data-live-alert-now]")).not.toContainText("Keep the lights on");
     await expect(live.locator('[data-live-part="chat"] [data-support="tip"]').first()).toContainText(
       "Keep the lights on",
     );

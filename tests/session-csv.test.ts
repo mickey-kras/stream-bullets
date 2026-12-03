@@ -12,6 +12,7 @@ import {
   sessionCsv,
   type CsvRow,
 } from "../app/lib/session-csv";
+import { streamMinutes } from "../app/lib/stream-report-view";
 import type { DirectTipTotals } from "../app/lib/direct-tips";
 import type { PlatformSummary, SessionReport, SessionSummary } from "../app/lib/stream-report";
 
@@ -145,6 +146,14 @@ describe("the CSV file", (): void => {
     const live: CsvRow[] = rows(report({ endedAt: null, endedBy: null, title: null }));
     expect(find(live, "all", "duration")).toMatchObject({ value: "", end: null, note: "Started by twitch. Live." });
     expect(find(live, "all", "title")).toBeUndefined();
+  });
+
+  it("rounds the duration to the minute, as the section and the PDF page do", (): void => {
+    const length = (ms: number): string | undefined =>
+      find(rows(report({ endedAt: START + ms })), "all", "duration")?.value;
+    expect(length(90 * 60_000 + 40_000)).toBe("91");
+    expect(length(90 * 60_000 + 20_000)).toBe("90");
+    expect(streamMinutes({ startedAt: START, endedAt: START + 90 * 60_000 + 40_000 }, START)).toBe(91);
   });
 
   it("writes Not available with the name of the platform", (): void => {

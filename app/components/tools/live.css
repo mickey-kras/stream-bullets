@@ -1,29 +1,23 @@
-/* The Live section of Streamer tools: the on-air controls in one column and the chat beside them. */
+/* The first section of Streamer tools, on one screen: the channels and OBS, the studio "On stream", then the chat
+   with the activity beside it. */
 .tl-live {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  max-width: 1300px;
+  max-width: 1680px;
   margin: 28px auto 0;
 }
-.tl-col {
-  display: grid;
-  align-content: start;
-  gap: 24px;
-  min-width: 0;
-}
-/* Each part of Live is a panel, as in the design of Streamer tools (design/components/StreamerTools). The dock keeps
-   its parts without a panel: it is narrow. */
-.tl-live .tl-part {
+/* Each part is a panel, as in the design of Streamer tools (design/components/StreamerTools). The dock keeps its
+   parts without a panel: it is narrow. */
+.tl-live > .tl-part,
+.tl-feed > .tl-part {
+  max-width: none;
   margin: 0;
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
   background: var(--card);
   box-shadow: inset 0 0 60px var(--c-0002);
-}
-.tl-live .tl-col-chat .tl-part {
-  padding: 20px;
 }
 .tl-live .tl-part .ov-step-title {
   font-size: 1.375rem;
@@ -35,17 +29,17 @@
 /* Phone: the panels have the full width of the screen, so a part keeps the width that it had without a panel. The
    poll actions then stay in one row (21.5 rem and more). */
 @media (max-width: 43.75em) {
-  .tl-live .tl-part,
-  .tl-live .tl-col-chat .tl-part {
+  .tl-live > .tl-part,
+  .tl-feed > .tl-part {
     margin-inline: -12px;
     padding: 16px 12px;
     border-inline: 0;
     border-radius: 0;
   }
 }
-/* The channels and OBS: one line above the two columns. The title, the states and the link wrap on a narrow screen. */
+/* The channels and OBS: one line. The title, the states, the link and "OBS setup" wrap on a narrow screen. The
+   links for OBS open below the line, at its full width. */
 .tl-live > [data-live-part="status"] {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -65,12 +59,85 @@
   order: 1;
   margin-inline-start: auto;
 }
-/* The chat and the activity are in the right column. The column scrolls with the page, so the activity below the
-   chat is always in reach. */
+.tl-obs-toggle {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.tl-obs-mark {
+  transform: rotate(90deg);
+}
+.tl-obs-toggle[aria-expanded="true"] .tl-obs-mark {
+  transform: rotate(-90deg);
+}
+.tl-obs {
+  order: 3;
+  flex: 0 0 100%;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.tl-obs[hidden] {
+  display: none;
+}
+.tl-obs .ov-step-head {
+  margin-bottom: 8px;
+}
+/* The studio: its parts are one under the other at one distance. */
+.tl-live > .ov-comp {
+  display: grid;
+  gap: 14px;
+}
+.tl-live > .ov-comp > * {
+  margin: 0;
+}
+/* A part in the details panel of the studio has no panel of its own. */
+.ov-props .tl-part {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ov-props .tl-part-head {
+  justify-content: flex-end;
+}
+/* The controls of the alerts in the details panel: Mute alerts, then the alert on stream. */
+.tl-alert-controls {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.tl-alert-controls .tl-event-now {
+  width: 100%;
+}
+/* The chat, and the activity beside it at the height of the chat. The list of the activity scrolls inside it. */
+.tl-feed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  min-width: 0;
+}
+.tl-feed > .tl-part {
+  padding: 20px;
+}
 @media (min-width: 62em) {
-  .tl-live {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
+  .tl-feed {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  }
+  .tl-feed > [data-live-part="activity"] {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    min-height: 100%;
+  }
+  .tl-feed > [data-live-part="activity"] > * {
+    flex: none;
+  }
+  .tl-feed > [data-live-part="activity"] > .tl-events {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
   }
 }
 /* A part is a container: the layout of its buttons follows its width, on a phone and in the dock too. The limits are
@@ -159,8 +226,14 @@
 .tl-air-row {
   justify-content: flex-end;
 }
-.tl-air-row > .tl-state {
+/* The state, or the time of the banner after it, pushes the buttons to the end of the row. */
+.tl-air-row > .tl-state:last-of-type,
+.tl-air-row > .tl-left {
   margin-inline-end: auto;
+}
+.tl-left {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 @container live-part (width < 30rem) {
   .tl-action {
@@ -200,6 +273,66 @@
   border-style: solid;
   border-color: var(--live);
   color: var(--cream);
+}
+/* The topic card on stream: the state of the reply, the comment that the card shows, and the steps. */
+.tl-now {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-control);
+  background: var(--card);
+}
+.tl-now:not([data-live-card="replying"]) {
+  border-color: var(--line);
+}
+.tl-now > * {
+  min-width: 0;
+  margin: 0;
+}
+.tl-now-head,
+.tl-now-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.tl-now-head .small-button {
+  margin-inline-start: auto;
+}
+.tl-now .small-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+/* The seconds change each second: digits of one width keep the line still. */
+.tl-now-reply {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.tl-now-comment {
+  display: grid;
+  gap: 4px;
+  max-height: 12rem;
+  overflow-y: auto;
+  font-size: 0.875rem;
+}
+.tl-now-comment .comment-translation {
+  margin: 0;
+}
+.tl-now-steps .ov-seg-field {
+  margin: 0;
+  margin-inline-start: auto;
+}
+.tl-now-steps .seg {
+  flex-wrap: nowrap;
+}
+.tl-now-steps .seg button {
+  min-height: 44px;
 }
 .tl-status,
 .tl-list,
@@ -263,6 +396,18 @@
   min-width: 0;
   font-size: 0.875rem;
 }
+/* The time of a topic on stream, under its author. A topic on stream now has the gold of "On air". */
+.tl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.tl-badge[data-live-topic-stream="live"] {
+  color: var(--gold);
+}
 .tl-form {
   display: grid;
   gap: 12px;
@@ -270,9 +415,52 @@
 .tl-form input {
   width: 100%;
 }
-/* The preview is as wide as its column, at the aspect ratio of the frame. A vertical frame stays narrow. */
-.tl-preview[data-orientation="vertical"] {
-  max-width: 320px;
+/* The fields of the message banner look like the fields of the layer settings. */
+.tl-message input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--field);
+}
+/* The message banner: a label and its control, then the style and the time side by side while there is room. */
+.tl-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.tl-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.tl-pair > * {
+  flex: 1 1 12rem;
+}
+/* A long name of a time wraps in its list, also in the narrow dock. */
+.tl-message .cselect-trigger {
+  min-width: 0;
+  height: auto;
+}
+.tl-message .cselect-value {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+.tl-pair > .tl-custom {
+  flex-basis: 100%;
+}
+/* A time that the owner types: the number, then its unit. */
+.tl-time {
+  display: grid;
+  grid-template-columns: minmax(5rem, 8rem) minmax(8rem, 12rem);
+  gap: 8px;
+}
+.tl-field > .form-error,
+.tl-field > .tl-note {
+  margin: 0;
+  font-size: 0.875rem;
 }
 .tl-chat-filters {
   margin: 0;

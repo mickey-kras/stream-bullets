@@ -5,6 +5,7 @@ import type { Locale } from "../i18n";
 import type { Entry, EntryText } from "../types";
 import { getEntry, getVisibleEntry } from "./data.server";
 import { HttpError } from "./http.server";
+import { translateAnswers } from "./comment-answers.server";
 import { inLanguageOf, loadLanguageDetector, readsOriginal, sourceLanguage } from "../lib/text-language";
 import { LANGUAGES, needsTranslation, reserveStart, sha256, TRANSLATION_MODEL } from "./translation.server";
 
@@ -158,6 +159,13 @@ export async function attachEntryTranslations(
   keep: readonly Locale[] = [],
 ): Promise<void> {
   if (entries.length === 0) return;
+  // A topic that was on stream names the stream: its title takes the stored translation of that stream.
+  await translateAnswers(
+    env,
+    entries.map((entry: Entry) => entry.onStream),
+    locale,
+    keep,
+  );
   await loadLanguageDetector();
   const { results } = await env.DB.prepare(
     "SELECT entry_id, title, body, options FROM entry_translations WHERE locale=? AND entry_id IN (SELECT value FROM json_each(?))",

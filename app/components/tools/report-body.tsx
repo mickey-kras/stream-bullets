@@ -81,7 +81,9 @@ function TileView({ tile, detail }: Readonly<{ tile: Tile; detail: ReportDetail 
       tile.split.map(({ platform, value }) => `${REPORT_PLATFORM_NAMES[platform]} ${number(value)}`).join(" · "),
     );
   if (tile.kind === "people") notes.push(t("tools.reports.perAccount"));
-  if (tile.kind === "votes") notes.push(t("tools.reports.polls", { count: number(detail.polls.length) }));
+  // The polls of a report are written at its end: a live report has the votes, but no list of polls yet.
+  if (tile.kind === "votes" && detail.status !== "live")
+    notes.push(t("tools.reports.polls", { count: number(detail.polls.length) }));
   if (tile.kind === "topics")
     notes.push(t("tools.reports.authors", { count: number(detail.report.summary.page.authorsCredited) }));
   if (tile.unavailable) notes.push(why(tile.unavailable));

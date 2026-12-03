@@ -20,6 +20,7 @@ import {
   type SessionTimeline,
   type SupportMetric,
 } from "./stream-report";
+import { streamMinutes } from "./stream-report-view";
 
 /**
  * The CSV of a stream report (docs/stream-reports.md#csv). It is in long format: one value on each row. Times are
@@ -107,7 +108,7 @@ function cellRow(
 
 function sessionRows(summary: SessionSummary): CsvRow[] {
   const end: number | null = summary.endedAt;
-  const minutes: string = end === null ? "" : String(Math.floor((end - summary.startedAt) / 60_000));
+  const minutes: string = end === null ? "" : String(streamMinutes(summary, end));
   const ended: string = end === null ? "Live." : `Ended by ${summary.endedBy}.`;
   const how: string = `Started by ${summary.startedBy}. ${ended}`;
   const rows: CsvRow[] = [

@@ -270,27 +270,27 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
   await expect(page).toHaveTitle("Streamer tools · StreamBullets");
   // The tabs are one line of equal columns at the full width, directly below the site header.
   const phone: TabBox[] = await tabs();
-  expect(phone).toHaveLength(4);
+  expect(phone).toHaveLength(3);
   expect(phone[0].x).toBe(0);
-  expect(phone[3].x + phone[3].width).toBeCloseTo(390, 0);
+  expect(phone[2].x + phone[2].width).toBeCloseTo(390, 0);
   expect(phone[0].y).toBeCloseTo(await bottom("header.site-header"), 0);
   for (const tab of phone) {
     expect(tab.y).toBe(phone[0].y);
-    expect(tab.width).toBeCloseTo(97.5, 0);
+    expect(tab.width).toBeCloseTo(130, 0);
     expect(tab.height).toBeGreaterThanOrEqual(48);
     // Only the icon shows, at 24 px.
     expect(tab.icon).toBe(24);
     expect(tab.label).toBe(false);
   }
   // Each tab has its name for a screen reader and as a tooltip.
-  for (const name of ["Live", "Overlay", "Channels", "Reports"]) {
+  for (const name of ["Live Studio", "Channels", "Reports"]) {
     const tab = sections.getByRole("link", { name, exact: true });
     await expect(tab).toHaveAttribute("title", name);
     await expect(tab).toBeVisible();
   }
   // The open tab has the gold fill and the dark icon. The other tabs have no fill.
   const colors = await tokens();
-  await expect(sections.getByRole("link", { name: "Live" })).toHaveAttribute("aria-current", "page");
+  await expect(sections.getByRole("link", { name: "Live Studio" })).toHaveAttribute("aria-current", "page");
   expect(phone[0].fill).toContain("linear-gradient");
   expect(phone[0].color).toBe(colors.onGold);
   expect(phone[1].fill).toBe("none");
@@ -299,7 +299,7 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
   // has one title at each width. A card of the overlay in a preview has its own heading, so look in the head.
   const title = page.locator(".ov-head").getByRole("heading", { level: 1 });
   await expect(title).toHaveCount(1);
-  await expect(title).toHaveAccessibleName("Live");
+  await expect(title).toHaveAccessibleName("Live Studio");
   await expect(page.locator(".ov-head .eyebrow")).toBeHidden();
   await expect(page.locator("h1 .tools-page-name")).toBeHidden();
   expect(await title.evaluate((element: Element): number => element.getBoundingClientRect().top)).toBeGreaterThan(
@@ -307,12 +307,12 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
   );
   expect(await page.evaluate((): number => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   // The keyboard reaches each tab, and the focus ring shows inside the tab.
-  const overlay = sections.getByRole("link", { name: "Overlay" });
-  await sections.getByRole("link", { name: "Live" }).focus();
+  const channels = sections.getByRole("link", { name: "Channels" });
+  await sections.getByRole("link", { name: "Live Studio" }).focus();
   await page.keyboard.press("Tab");
-  await expect(overlay).toBeFocused();
+  await expect(channels).toBeFocused();
   expect(
-    await overlay.evaluate((element: Element): string[] => {
+    await channels.evaluate((element: Element): string[] => {
       const style: CSSStyleDeclaration = getComputedStyle(element);
       return [style.outlineStyle, style.outlineWidth];
     }),
@@ -323,10 +323,10 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
     if (request.isNavigationRequest()) documents += 1;
   });
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/tools\?view=overlay$/);
-  await expect(overlay).toHaveAttribute("aria-current", "page");
-  await expect(sections.getByRole("link", { name: "Live" })).not.toHaveAttribute("aria-current", "page");
-  await expect(title).toHaveAccessibleName("Overlay");
+  await expect(page).toHaveURL(/\/tools\?view=channels$/);
+  await expect(channels).toHaveAttribute("aria-current", "page");
+  await expect(sections.getByRole("link", { name: "Live Studio" })).not.toHaveAttribute("aria-current", "page");
+  await expect(title).toHaveAccessibleName("Channels");
   await expect(title).toHaveCount(1);
   await expect(page).toHaveTitle("Streamer tools · StreamBullets");
   expect(documents).toBe(0);
@@ -348,7 +348,7 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
   await expect(title).toHaveAccessibleName("Streamer tools");
   await expect(title).toHaveCount(1);
   await expect(page.locator(".ov-head .eyebrow")).toBeVisible();
-  await expect(sections.getByRole("link")).toHaveText(["Live", "Overlay", "Channels", "Reports"]);
+  await expect(sections.getByRole("link")).toHaveText(["Live Studio", "Channels", "Reports"]);
   const desktop: TabBox[] = await tabs();
   for (const tab of desktop) {
     expect(tab.label).toBe(true);
@@ -365,8 +365,9 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
 test("the old Overlay control address opens Streamer tools", async ({ browser }) => {
   const owner = await signedIn(browser, "owner");
   const page = await newPage(owner);
+  // The studio and the OBS links are in the first section.
   await page.goto("/overlay-control");
-  await expect(page).toHaveURL(/\/tools\?view=overlay$/);
+  await expect(page).toHaveURL(/\/tools\?view=live$/);
   await expect(page.getByRole("heading", { level: 1, name: "Streamer tools" })).toBeVisible();
   // An old channel callback link opens the Channels section.
   await page.goto("/overlay-control?channel=kick&result=denied");

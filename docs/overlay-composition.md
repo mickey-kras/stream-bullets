@@ -1,7 +1,7 @@
 # Overlay composition and merged chat
 
 The overlay page shows a composition of layers in one transparent browser source.
-The owner builds the composition in the **Overlay** section of **Streamer tools**. Each layer has a place on a grid. Changes go live at once.
+The owner builds the composition in **On stream**, in the **Live Studio** section of **Streamer tools**. Each layer has a place on a grid. Changes go live at once.
 
 The overlay shows only the layers that are on the grid.
 The chat layer shows the merged chat of the connected Twitch, YouTube, and Kick channels.
@@ -49,13 +49,13 @@ The composition has eleven layers. Each layer can be on the grid one time.
 
 `poll`, `topic`, `next`, `message`, `card`, and `support` are the content layers.
 
-The editor has the `alerts` layer and the `goal` layer in the group **Recognition**.
+The editor has a chip for the `alerts` layer and for the `goal` layer in its row of layers.
 See [Alerts settings](#alerts-settings) and [Goal settings](#goal-settings).
 The API saves their cells and their settings. See [Overlay layers](api.md#overlay-layers).
 
 A layer is on stream in an output when it has a cell in the orientation of that output and its `enabled` setting is on.
 See [Outputs](#outputs).
-In the editor, the `enabled` setting is **Show on stream**.
+In the editor, the `enabled` setting is the state **On air** or **Off air**, with the button `Put on air` or `Take off air`.
 The characters are at the bottom, then the content layers, the camera frame, the alerts, and the goal, and the chat is on top.
 Layers cannot overlap, so this sequence shows only at shared edges.
 
@@ -126,7 +126,7 @@ The Twitch messages on screen stay. The messages of the other platforms go, and 
 When the switch goes off again, the other platforms show from their next message.
 
 Polls, topics, the message banner, the other content layers, and the goal layer do not change.
-The **Live** section and the full-screen chat always show each platform.
+The **Live Studio** section and the full-screen chat always show each platform.
 A preview shows what its output shows, thus a preview of an output with the switch on shows Twitch only.
 
 The switches are in a closed section of the step **Add to OBS**: **Streaming to Twitch and other platforms at once?**
@@ -181,11 +181,27 @@ The settings of a content layer are these:
 - `qr`: the card of the layer shows a QR code. The `poll` layer has `qr: true` by default.
   The other content layers have `qr: false`. See [QR code](#qr-code).
 
+The `topic` layer has four more settings:
+
+- `comment`: a top-level comment of the topic. The card then shows that comment and not the topic. The default is `null`.
+  The card shows the name of the author and the text of the comment. The text is smaller than the title of a topic.
+  A comment that is not available shows as no comment: the card shows the topic.
+- `commentText`: `original` or `translated`. The default is `original`, the text of the author.
+- `commentLocale`: the language of the translation. A comment without a stored translation to it shows its original text.
+- `replying`: the card records the time of the reply on a live stream. The default is on.
+
+`commentText` and `commentLocale` stay when the comment or the topic changes.
+See [Topic card on stream](streamer-tools.md#topic-card-on-stream) and [Replies on stream](api.md#replies-on-stream).
+
 Two more values are not in the layers. They apply to the layer that uses them:
 
 - `showResults` shows or hides the results of the poll in the poll layer.
 - `message` and `messageStyle` are the text and the style of the message banner.
   The public overlay state has the text only while the message layer is on stream. Otherwise the text is a draft.
+- `messageHideAfter` is the time of the banner on stream in seconds. `0` lets the banner stay.
+  `messageUntil` is the end of that time in server milliseconds, or `0` without an end.
+  After the end, the public overlay state has no text, and the overlay page hides the banner at the end itself.
+  A banner without a text has no box in OBS. See [Message banner](streamer-tools.md#message-banner).
 
 The title of the goal is a part of the layers. Thus the public overlay state has the title when the editor saves it,
 also while the goal layer is off stream. The title has no draft. The editor tells this under the title field.
@@ -286,7 +302,7 @@ A rule of the alerts layer can also mark the alert in chat. The chat layer then 
 - Each play of an alert gets one row.
 - A moderation event does not remove the row. The row has no user ID.
 
-In the editor preview, the alerts layer shows a sample banner. The sample is not an alert of the page.
+In the picture of the studio, the alerts layer shows the alert on stream, as OBS does.
 The alerts layer is a part of the content source (`layer=content`).
 
 ### Goal layer
@@ -301,7 +317,7 @@ The goal layer shows the title of the goal, the count, and a bar. An example is 
 - The minimum size of the layer is 8 × 2 cells. If the title is too long for the cell, the content becomes smaller until it fits.
 - Each output shows the goal. The switch **Show Twitch chat only** does not change it, because the goal counts each platform.
 
-In the editor preview, the goal layer shows the count 0.
+In the picture of the studio, the goal layer shows the count of the page.
 The goal layer is a part of the content source (`layer=content`).
 
 ### Goal count
@@ -310,7 +326,7 @@ The goal layer has one count that goes up to a target. The server counts, so eac
 The alert host in the `ChannelIngest` object of the page holds the count. See [Alert host](channel-connections.md#alert-host).
 The goal layer shows it. See [Goal layer](#goal-layer).
 
-- The goal counts while its layer has a place on the grid of an output. **Show on stream** does not stop the count.
+- The goal counts while its layer has a place on the grid of an output. The state **Off air** does not stop the count.
 - While the layer has no place on a grid, the page counts no goal. The server keeps the value.
   When the layer comes back to a grid, the count continues from that value. Events from the time between do not count.
 - `counts` tells what adds to the value. See [Alerts and the goal](channel-connections.md#alerts-and-the-goal) for the amounts.
@@ -369,7 +385,7 @@ Each output has its own layouts, and one of them is on stream.
 A layout is the cells of the layers of one output. The settings of a layer are not a part of a layout.
 Thus a poll that the owner picked stays when the layout changes.
 
-The list **Layout** is in the toolbar of the step **Build your overlay**. It has these entries:
+The list **Layout** is in the toolbar of **On stream**. It has these entries:
 
 - The presets of the output. The horizontal output has **Just chatting** and **Gameplay**. The vertical output has **Vertical**.
 - The layouts of the streamer.
@@ -378,8 +394,8 @@ The list **Layout** is in the toolbar of the step **Build your overlay**. It has
 
 When you select a layout, it opens in the grid and goes on stream at once. OBS does not load the page again.
 Each edit of the grid changes the layout on stream and saves at once, as before the layouts.
-A layer that a layout adds to the grid of the output also gets **Show on stream**.
-The switch of each other layer stays.
+A layer that a layout adds to the grid of the output also goes on air.
+The state of each other layer stays.
 
 | Preset | Output | Layers |
 | --- | --- | --- |
@@ -596,17 +612,17 @@ See [live capacity](live-room-capacity.md).
 ## Editor
 
 **Streamer tools** is the page of the owner at `/tools`. The header of a streamer page has its **Tools** tab.
-The old address `/overlay-control` redirects to it. The page has four sections:
+The old address `/overlay-control` redirects to it. The page has three sections:
 
-- **Live** (`/tools`) has the controls for a stream. See [Streamer tools](streamer-tools.md#live).
-- **Overlay** (`/tools?view=overlay`) has two numbered steps:
-  1. **Build your overlay**: the overlay studio.
-  2. **Add to OBS**: the overlay links.
+- **Live Studio** (`/tools`) has the overlay studio **On stream**, the links for OBS, and the controls for a stream.
+  See [Streamer tools](streamer-tools.md#live-studio). The old address `/tools?view=overlay` opens this section.
 - **Channels** (`/tools?view=channels`) has the channel connections: one card for each platform.
   The cards follow the channel health while the page is open.
 - **Reports** (`/tools?view=reports`) has the report of each stream. See [Stream reports](stream-reports.md#reports-section).
 
-When an output has a link, its card in step 2 shows the OBS connection.
+The links for OBS are in the panel **OBS setup**. See [OBS setup](streamer-tools.md#obs-setup).
+When an output has a link, its entry in the panel shows the OBS connection.
+
 It shows the number of connected sources. Without a source, it shows when the last one connected or went away.
 The live room counts the sockets that came in with the current key.
 It sends each change to the owner's tabs.
@@ -614,13 +630,13 @@ It sends each change to the owner's tabs.
 A signed-in page owner opens the page from **Tools** in the header of their own streamer page or from the account menu.
 The site header has no **Tools** entry.
 
-The studio has these parts:
+The studio **On stream** has these parts:
 
-- A toolbar in one line: the **Horizontal** and **Vertical** tabs, the list **Layout**, and the icon buttons at its right edge.
-- One line below the toolbar: a note about the outputs, the preview background, and the note **Changes go live right away**.
-- The palette **Layers · one of each**, with one chip for each layer, in groups.
-- The grid of the selected orientation on a preview of the frame.
-- The settings of the selected layer.
+- A toolbar: the **Horizontal** and **Vertical** tabs, the list **Layout** with its icon buttons, and **Lock the layout**.
+  It also has the background of the picture and the note **Changes go live right away**.
+- The row of layers, with one chip for each layer. Its name for a screen reader is **Layers · one of each**.
+- The grid of the selected orientation on the picture of the frame.
+- The details panel of the selected layer.
 - The closed help **How the grid works**.
 
 The icon buttons of the toolbar show an icon and no text. The name of a button is its tooltip and its accessible name.
@@ -631,33 +647,34 @@ The icon buttons of the toolbar show an icon and no text. The name of a button i
 | `reset` | **Reset to the preset** | Brings back the cells of the preset. The button shows only for a preset that you changed. |
 | `play` | **Start test** | Starts the test. During a test, the button shows the `stop` icon and its name is **Stop test**. See [Test](#test). |
 
-On a wide screen, the palette is beside the grid.
-The settings are below the grid of the horizontal output and beside the grid of the vertical output.
-The help is below the grid and the settings.
-On a narrow screen, such as a phone, the palette, the grid, the settings, and the help are one below the other in that sequence.
+The row of layers is above the grid, across the studio.
+On a wide screen, the details panel is beside the grid and has the height of the grid. The panel scrolls inside that height.
+On a screen that is less than 1100 pixels wide, the panel is below the grid.
+The help is below the grid and the panel.
 
 The help **How the grid works** stays closed until you open it. It tells you how to add, move, and remove a layer, and how to change its size.
 It also gives the keys, the size of a cell, and the size of the browser source in OBS.
 
-The preview uses the same code as the OBS page. Thus the layer positions in the preview and in OBS agree.
+The picture uses the same code as the OBS page. Thus the layer positions in the picture and in OBS agree.
 Each layer on the grid shows its name, its size in pixels, and its real content.
 A layer of 2 rows or less shows its name and its size below its box.
 At the bottom of the grid, it shows them above its box.
 Thus the name does not cover the title of a goal at its minimum size.
 
-The chat layer shows sample messages. The characters layer shows the live playground.
-A layer with **Show on stream** off keeps a dashed box on the grid. The preview does not show its content.
+The chat layer shows the real chat of the page. The characters layer shows the live playground.
+During a test, the chat layer shows the sample chat of the test, as OBS does.
+A layer that is off stream keeps a dashed box on the grid. The picture does not show its content.
 
-The grid and the palette are separate parts. The editor holds the selected layer and gives it to both.
+The grid and the row of layers are separate parts. The editor holds the selected layer and gives it to both.
 When the page opens, the editor has no selected layer.
 
-Above the grid, select **Transparent** or **Sample game** for the preview background.
+In the toolbar, select **Transparent** or **Sample game** for the background of the picture.
 
 To change the layout, do these steps:
 
 1. In the toolbar, select **Horizontal** or **Vertical**. This is the output that you edit.
    The selection does not change the picture in OBS. Each output keeps its own layout.
-2. To select a layer, press it on the grid, or select its chip in the palette.
+2. To select a layer, press it on the grid, or select its chip in the row of layers.
    The selected layer shows eight handles: four on its corners and four on its edges.
 3. To move a layer, drag it.
 4. To change the size of the selected layer, drag one of its handles.
@@ -671,25 +688,30 @@ A layer stops at its minimum size and at the edge of the grid.
 When a layer stops at its minimum size, a message under the grid gives the minimum.
 The area that takes a press on a handle is a band of 28 screen pixels along each edge. A corner is where two bands cross.
 
-During a move or a drop from the palette, a dashed rectangle shows the new cells. During a change of size, it shows around the layer.
+During a move or a drop from the row of layers, a dashed rectangle shows the new cells. During a change of size, it shows around the layer.
 If the new cells touch another layer, the rectangle is red.
 Then the editor does not keep the change. A message under the grid gives the reason.
 
 ### Add and remove a layer
 
-The palette shows one chip for each of the eleven layers, in three groups:
+The row of layers shows one chip for each of the eleven layers.
+The first six are Poll, Topic, Message banner, Alerts, Goal, and Chat.
+The others are Characters, Camera frame, Up next, Community card, and Support banner.
+The layers that the owner uses during a stream come first. The row has no groups.
+The code has the sequence as a list (`BAND_LAYERS`).
 
-| Group | Layers |
+A chip shows a dot when its layer is on the grid of the selected orientation, and a plus sign when it is not.
+A chip of a layer on the grid can also show a short state:
+
+| Layer | State |
 | --- | --- |
-| **Picture** | Chat, Characters, and Camera frame |
-| **Recognition** | Alerts and Goal |
-| **Content** | Poll, Topic, Up next, Message banner, Community card, and Support banner |
+| Poll | The number of votes of its poll. |
+| Topic | **On air**, while the layer is on stream. |
+| Message banner | **On air**, while the banner shows on stream. A banner without a text, or after its time, has no state. |
+| Alerts | The number of alerts that wait. |
+| Goal | The count and the target, such as **17 of 25**. |
 
-The title of a group shows its name and the number of its layers, such as **Picture · 3**.
-Each group starts open. Select the title of a group to close it or to open it again.
-The code has the groups as a list (`LAYER_GROUPS`). A new group is one entry in that list.
-
-The chip of a layer on the grid of the selected orientation shows **Placed**.
+For a screen reader, the chip of a layer on the grid has the text **Placed**.
 Each layer can be on the grid one time.
 
 To add a layer, use its chip:
@@ -701,63 +723,69 @@ To add a layer, use its chip:
 
 If no place is free, or the drop touches another layer, the editor adds nothing and gives the reason.
 After the editor adds a layer, it selects the layer and the grid has the focus.
-A layer that you add gets **Show on stream**.
+A layer that you add goes on stream.
 A topic layer without a topic takes the newest topic of the page.
 
 To remove a layer, use one of these procedures:
 
-- Drag the layer from the grid onto the palette. During the drag, the palette shows **Drop here to remove**.
-  The palette changes color while the pointer is on it. Release the layer there.
+- Drag the layer from the grid onto the row of layers. During the drag, the row shows **Drop here to remove**.
+  The row changes color while the pointer is on it. Release the layer there.
 - Select the layer on the grid and press Delete or Backspace.
-- Select the layer and select **Remove from grid** in its settings. The focus then goes to the chip of the layer.
-  A closed group of that chip opens first.
+- Select the layer and select **Remove from grid** in the head of the details panel.
+  The focus then goes to the chip of the layer.
 
 A removed layer has no cell in the selected orientation. OBS does not show it.
 The layer keeps its settings and its cell in the other orientation. Its chip offers it again.
+
+While **Lock the layout** is on, you cannot add, move, or remove a layer. See [Lock the layout](streamer-tools.md#lock-the-layout).
 A message under the grid tells the removal.
 
 ### Settings of the selected layer
 
-The settings show the name of the selected layer and these controls:
+The details panel shows the name of the selected layer and its size in its head.
+Its body has the live controls of the layer first. See [Details panel](streamer-tools.md#details-panel).
+Then it has these settings:
 
 | Control | Layers | Result |
 | --- | --- | --- |
-| **Show on stream** | All | Shows or hides the layer in OBS. The layer stays on the grid. |
+| **On air** or **Off air**, with `Put on air` or `Take off air` | Each layer but Poll, Topic, and Message banner | Shows or hides the layer in OBS. The layer stays on the grid. |
 | **Poll** | Poll | **Latest active poll**, or a poll of the page. The list names a Mash Battle and the author of a viewer poll. |
-| **Show results** | Poll | Shows or hides the results of the poll. |
 | **Topic** | Topic | The topic that the layer shows. |
 | **Community card** | Community card | The card that the layer shows. |
-| **Message** and **Message style** | Message banner | The text, up to 120 characters, and the info style or the hype style. **Save message** saves the text. |
 | **Hide chat commands (!jump)** | Chat | See [Commands](#commands). |
 | **Message background** | Chat | See [Message background](#message-background). |
-| **Show QR code** | Each content layer but the message banner | Shows or hides the QR code in the card. See [QR code](#qr-code). |
+| **Show QR code** | Each content layer but the poll and the message banner | Shows or hides the QR code in the card. See [QR code](#qr-code). |
 | **Background** | Each content layer | The opacity of the card background, from 0 to 100 in steps of 5. |
 | Timeout, **Maximum characters on screen**, **Pause**, **Reset playground**, and the participants | Characters | See [Interactive characters](characters.md). |
-| **Test alert**, **Send test**, the rules, and **How alerts behave** | Alerts | See [Alerts settings](#alerts-settings). |
+| The rules and **How alerts behave** | Alerts | See [Alerts settings](#alerts-settings). |
 | **Title on stream**, **Counts**, **Target**, the count, and **Start again** | Goal | See [Goal settings](#goal-settings). |
-| **Remove from grid** | All | Takes the layer off the grid. |
+
+The poll, the topic, and the message banner go on stream and off stream with their live controls.
+The live controls of the poll also have its results and its QR code. Those of the message banner have its text, its style, and its time.
+**Remove from grid** is in the head of the panel. It does not show while **Lock the layout** is on.
 
 Up next and the support banner have no picker. The characters layer has no background.
 The camera frame shows only a note about the camera source in OBS. See [Camera frame](#camera-frame).
-Without a selected layer, the settings show a hint.
+Without a selected layer, the panel shows a hint.
 
 The chat settings show a warning when the chat layer is on stream and no connected platform is healthy.
 The warning text is "No channel delivers chat right now. See Channels." It links to the **Channels** section.
 The warning uses the live channel list of the page.
 See [Channel health in Streamer tools](channel-connections.md#channel-health-in-streamer-tools).
 
-The settings are a region with the name of the layer, after the grid in the tab sequence.
+The panel is a region with the name of the layer, after the grid in the tab sequence.
 When you select a layer with its chip, a screen reader reads the selection. The grid reads its own selections.
 
 #### Alerts settings
 
-The settings of the alerts layer have these parts:
+The details panel of the alerts layer has these parts:
 
-- **Test alert** and **Send test**, at the right of the name of the layer.
+- **Test alert** and **Send test**, at the start of the body.
   The list has the samples of the server: a follow, a subscription, a gift of 5 subscriptions, and 500 Bits.
   It also has a Super Chat, a tip of 3 EUR, a raid with 38 viewers, a featured topic, and an anonymous gift.
   **Send test** sends `{op: "test", kind}`. See [Alert controls](api.md#alert-controls).
-- **Show on stream**.
+- **Mute alerts**, and the alert on stream with **Skip**. See [Alert controls](streamer-tools.md#alert-controls).
+- The state on air with `Put on air` or `Take off air`.
 - A table with one row for each rule: **Event**, **Starts at**, **Banner**, **In chat**, and **Character**.
 - **How alerts behave**: a closed `details` element with the behavior of the alerts.
 
@@ -771,7 +799,7 @@ The text comes from the code of the refusal:
 | Code or status | Reason |
 | --- | --- |
 | `alerts_off_stream` | The alerts layer is not on stream. |
-| `alerts_muted` | The mute is on. Turn it off in **Live** or in the dock. |
+| `alerts_muted` | The mute is on. Turn it off in the details panel of the alerts layer or in the dock. |
 | `alerts_unwatched` | No page shows alerts. Open the overlay in OBS. |
 | `alert_rule_off` | The rule of the alert has its three switches off. |
 | `alerts_full` | Too many alerts wait in the line. |
@@ -800,7 +828,7 @@ See [Topic credit](channel-connections.md#topic-credit).
 - **In chat** marks the event in the chat layer. **Character** makes the character of the viewer react in the characters layer.
 - An anonymous event shows **Anonymous** and never a name. It makes all characters cheer.
 - A test and a replay never count for a goal, a report, or revenue.
-- **Mute**, **Skip**, and **Replay** are in **Live** and in the dock.
+- **Mute** and **Skip** are in the details panel of the alerts layer and in the dock. **Replay** is in **Activity** and in the dock.
   The mute stops the alert on stream and removes the alerts that wait. Alerts from the muted time do not play later.
 - With reduced motion on the computer that runs OBS, a banner shows and goes without movement.
 
@@ -808,7 +836,8 @@ See [Topic credit](channel-connections.md#topic-credit).
 
 The settings of the goal layer have these parts:
 
-- **Show on stream**.
+- The state on air with `Put on air` or `Take off air`.
+- The count of the goal as a bar and as a text, such as **12 of 50**, with **Start again**.
 - **Title on stream**: up to 60 characters. The title saves 400 milliseconds after you stop typing.
   A text under the field tells that viewers can see the title when it saves. See [Layer settings](#layer-settings).
 - **Counts**: what the goal counts. The list has subscriptions with memberships and gifts, follows, Bits, KICKs,
@@ -820,14 +849,13 @@ The settings of the goal layer have these parts:
 
 While the goal layer has a place on a grid, the editor opens the activity socket of the owner.
 The count comes from the `alerts` messages of that socket. Without a message, the count is 0.
-The editor preview still shows the count 0 in the layer. See [Goal layer](#goal-layer).
+The picture shows the same count in the layer. See [Goal layer](#goal-layer).
 
 ### Keyboard
 
-Tab moves to the toolbar, the preview background, the groups with their chips, the grid, the settings, and the help, in that sequence.
-In the settings of the alerts layer, Tab moves to the test list, **Send test**, **Show on stream**, and the table, row by row.
+Tab moves to the toolbar, the chips of the row of layers, the grid, the details panel, and the help, in that sequence.
+In the panel of the alerts layer, Tab moves to the test list, **Send test**, **Mute alerts**, `Take off air` or `Put on air`, and the table.
 Enter or Space on a chip adds its layer, or selects the layer if it is on the grid.
-Enter or Space on the title of a group closes or opens the group. The chips of a closed group are not in the tab sequence.
 Enter or Space on **How the grid works** opens or closes the help.
 
 You can use the keyboard on the grid:
@@ -898,8 +926,7 @@ Each layer save counts against the write quota of 60 changes each minute.
 If a save fails, the editor shows the saved layers again.
 If two saves finish in a different sequence, the editor keeps the result with the higher revision.
 
-The preview plays sample chat. It opens no activity socket for the chat and reads no live chat.
-The samples include all three platforms, Unicode text, emoji, an emote, and a command.
+The picture shows the real chat. It reads the activity socket of the studio screen and opens no socket of its own.
 
 ## Test
 
@@ -1042,7 +1069,7 @@ The chat never runs a command. It only shows or hides the message.
 The option applies to each view of the merged chat:
 
 - The chat layer in the two outputs, and in each preview of the composition
-- The chat of **Live**, the full-screen chat, and the chat of the OBS dock. See [Chat](streamer-tools.md#chat).
+- The chat of **Live Studio**, the full-screen chat, and the chat of the OBS dock. See [Chat](streamer-tools.md#chat).
 
 The server sends each message to each page, and the page shows no row for a hidden command.
 Thus a hidden command never shows, also not for a moment, and it leaves no empty row.
@@ -1063,7 +1090,7 @@ The chat adds only the snapshot rows that are newer than the newest row on scree
 An `unavailable` message clears the chat. The server sends it when the key changes or when an administrator suspends the page.
 The page then keeps trying with a longer wait.
 When the server refuses the key (close code `4403`), the page stops. The value of `data-feed-status` is then `refused`.
-The source needs the new link from the **Overlay** section.
+The source needs the new link from the **Live Studio** section.
 
 For troubleshooting, the root element of the overlay page has the `data-feed-status` attribute.
 It shows the status of the activity feed.
@@ -1078,7 +1105,8 @@ Thus close the overlay sources that you do not use.
   One of them must be on stream in the output of the page. Take these layers off stream to close the socket.
 - A page that shows the characters layer asks its socket for the playground frames (`characters=1`).
   Chat and characters then share that one socket.
-- The editor preview opens an activity socket only while the characters layer is on stream. The chat preview shows sample messages.
+- The studio screen has one activity socket of the owner for its picture, its chat, and its activity list.
+  The socket also has the playground frames while the characters layer is on stream.
 - Each browser source opens its own sockets. A chat, characters, or content source uses one live-room socket.
   A chat source and a characters source also use one activity socket each.
   A content source uses one activity socket while it shows the alerts layer or the goal layer.
@@ -1105,6 +1133,6 @@ Thus close the overlay sources that you do not use.
 
 - The server orders only the saves of one editor. If two editors save almost together, their saves can arrive in a different sequence.
 - The overlay has one theme. There is no theme selection.
-- Layer edits go live at once. To prepare a layer, clear **Show on stream** for it first.
+- Layer edits go live at once. To prepare a layer, select `Take off air` for it first.
 - Kick has no message deletion events. YouTube has no clear events. See the capability matrix in
   [Channel connections and activity](channel-connections.md#capability-matrix).

@@ -346,6 +346,7 @@ describe("the person keys of a page without a new session", (): void => {
       schedule,
       listening: (): boolean => true,
       check: (): Promise<boolean | null> => Promise.resolve(null),
+      written: (): Promise<void> => Promise.resolve(),
     });
     host.load();
     vi.useFakeTimers({ toFake: ["Date"], now: T0 });
@@ -419,6 +420,7 @@ describe("the person keys during an open session", (): void => {
       schedule: (): Promise<void> => Promise.resolve(),
       listening: (): boolean => true,
       check: (): Promise<boolean | null> => Promise.resolve(null),
+      written: (): Promise<void> => Promise.resolve(),
     });
     host.load();
     const chat = (id: string, at: number): ActivityChat => ({

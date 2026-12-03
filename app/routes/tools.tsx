@@ -1,9 +1,16 @@
 export { RouteErrorBoundary as ErrorBoundary } from "../components/route-error";
 import { withRouteErrors } from "../server/route-errors.server";
-import { useState, type ReactNode } from "react";
-import { redirect, useLoaderData, useRevalidator, useSearchParams, type LoaderFunctionArgs } from "react-router";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  redirect,
+  useLoaderData,
+  useRevalidator,
+  useSearchParams,
+  type LoaderFunctionArgs,
+  type ShouldRevalidateFunctionArgs,
+} from "react-router";
 import { appContext } from "../env";
-import { t } from "../i18n";
+import { t, type Locale } from "../i18n";
 import { paths, toolsView, type ToolsView } from "../lib/shell";
 import { requestViewer } from "../lib/shell.server";
 import { signInProvider } from "../server/api/account";
@@ -18,13 +25,15 @@ import { getLayouts } from "../server/overlay-layouts.server";
 import { getOverlayData, getOverlayState } from "../server/overlay.server";
 import { translatedTitles } from "../server/entry-translation.server";
 import { requestLocale } from "../i18n/resolve";
+import { postJson } from "../components/api";
 import { useLivePolls, useLiveRevalidation, useServerTime } from "../components/live";
 import { resultMessage } from "../components/channels/channel-panel";
 import { ChannelsStep, useChannelNews } from "../components/channels/channels-step";
 import { ChatDeliveryContext, useLiveChannels } from "../components/channels/use-live-channels";
 import { deliversChat } from "../lib/channel-health";
-import { OverlayControl } from "../components/overlay/overlay-control";
+import { onAnyOutput, type TopicItem } from "../lib/overlay-layers";
 import { LiveSection } from "../components/tools/live-section";
+import { replyState } from "../components/tools/live-topic-card";
 import { ReportsSection } from "../components/tools/reports-section";
 import { ToolsHead } from "../components/tools/tools-head";
 import type { OverlayPoll, OverlayScene } from "../components/overlay/overlay-stage";
@@ -56,19 +65,24 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
   // null poll is the automatic poll.
   const { poll, topic } = state.layers.items;
   const refs = new Set<string | null>([null, poll.ref]);
+  // Live lists the topics and the comments of the topic layer in the language of the owner. The overlay and its
+  // preview show them as viewers wrote them.
+  const locale: Locale = requestLocale(request, viewer.locale);
   const [data, ...snapshots] = await Promise.all([
-    getOverlayData(app.env, streamer.id, topic.ref === null ? [] : [topic.ref]),
+    getOverlayData(app.env, streamer.id, topic.ref === null ? [] : [topic.ref], {
+      item: topic,
+      list: { locale, keep: viewer.keepOriginal },
+    }),
     ...[...refs].map((ref: string | null) => getOverlaySnapshot(app.env, streamer.id, ref)),
   ]);
   const polls: OverlayPoll[] = [];
   for (const snapshot of snapshots)
     for (const poll of snapshot.polls) if (!polls.some((item) => item.id === poll.id)) polls.push(poll);
   const origin: string = app.env.APP_ORIGIN;
-  // Live lists the topics in the language of the owner. The overlay and its preview show them as viewers wrote them.
   const topicTitles: Record<string, string> = await translatedTitles(
     app.env,
     data.topics.map((item): string => item.id),
-    requestLocale(request, viewer.locale),
+    locale,
     viewer.keepOriginal,
   );
   return {
@@ -99,11 +113,24 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
   };
 });
 
+// The loader does not read the query string. A section tab, the full-screen chat and the result of a channel
+// callback change only the query string, so they keep the loaded data. A submission and a same-URL revalidation
+// load it again.
+export function shouldRevalidate({
+  formMethod,
+  currentUrl,
+  nextUrl,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs): boolean {
+  if (formMethod || currentUrl.href === nextUrl.href) return defaultShouldRevalidate;
+  return currentUrl.pathname === nextUrl.pathname ? false : defaultShouldRevalidate;
+}
+
 export default function ToolsPage(): ReactNode {
   const loaded = useLoaderData<typeof loader>();
   const { snapshot, status, reconnect, overlaySources } = useLivePolls(loaded.handle);
   const revalidator = useRevalidator();
-  // The Channels section and the chat layer settings of the Overlay section read the same live channel list.
+  // The Channels section and the chat layer settings of the studio read the same live channel list.
   const { channels, stale } = useLiveChannels(loaded.channels);
   useChannelNews(channels);
   const [search, setSearch] = useSearchParams();
@@ -124,6 +151,27 @@ export default function ToolsPage(): ReactNode {
   const serverOffset: number = offsets.for(loaded.initial.serverNow);
   // Refresh Up next at the loaded stream's start, even when its layer is off the grid.
   useRevalidateAt(loaded.initial.serverNow, loaded.data.next?.startsAt ?? null, revalidator.revalidate);
+  // The topic card is on stream and waits for a live stream. A stream that is only on the schedule has no stream
+  // session, so nothing starts its time ranges. Live asks the server to compare them: when it opens with such a
+  // card, and at the start of the next scheduled stream. The page then loads the new state of the reply.
+  const topic: TopicItem = loaded.state.layers.items.topic;
+  const cardWaits: boolean =
+    view === "live" &&
+    topic.ref !== null &&
+    onAnyOutput(loaded.state.layers, "topic") &&
+    replyState(topic, loaded.data.topicComments?.reply ?? null) === "notLive";
+  const checkRanges = useCallback(async (): Promise<void> => {
+    try {
+      await postJson<{ ok: true }>("/api/overlay/ranges", {});
+    } catch (error: unknown) {
+      // The card stays "Not live", and its note tells the owner what to do.
+      console.warn("answer_ranges_check_failed", { cause: error instanceof Error ? error.name : "unknown" });
+    }
+  }, []);
+  useEffect(() => {
+    if (cardWaits) void checkRanges();
+  }, [cardWaits, checkRanges]);
+  useRevalidateAt(loaded.initial.serverNow, cardWaits ? (loaded.data.next?.startsAt ?? null) : null, checkRanges);
   const polls: OverlayPoll[] = [...current.polls];
   for (const poll of loaded.initial.polls) if (!polls.some((item) => item.id === poll.id)) polls.push(poll);
   const scene: Omit<OverlayScene, "overlay"> = {
@@ -144,7 +192,7 @@ export default function ToolsPage(): ReactNode {
     reconnect: status === "offline" ? reconnect : undefined,
     scene,
   };
-  // The full-screen chat of Live is in the address: Back exits it, and a phone can open it from the home screen.
+  // The full-screen chat is in the address: Back exits it, and a phone can open it from the home screen.
   const showChat = (open: boolean): void =>
     setSearch(
       (current: URLSearchParams): URLSearchParams => {
@@ -175,11 +223,6 @@ export default function ToolsPage(): ReactNode {
               serverOffset={serverOffset}
               chatFull={search.get("chat") === "full"}
               onChatFull={showChat}
-            />
-          )}
-          {view === "overlay" && (
-            <OverlayControl
-              {...room}
               hasOverlayKey={loaded.hasOverlayKey}
               hasDockKey={loaded.hasDockKey}
               layouts={loaded.layouts}

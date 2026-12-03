@@ -27,9 +27,9 @@ function isGoalCount(value: string): value is GoalCount {
 }
 
 /**
- * The settings of the goal layer: the title on stream, what the goal counts, and the target. Each change saves as
- * one field of a layer change: the title and the target after a pause in typing, the count at once. Below them, the
- * count of the server with **Start again**, which asks first, because it sets the count to 0.
+ * The goal layer in its details panel. First the count of the server with **Start again**, which asks first, because
+ * it sets the count to 0. Then the settings: the title on stream, what the goal counts, and the target. Each change
+ * saves as one field of a layer change: the title and the target after a pause in typing, the count at once.
  *
  * The count comes from `feed`, the owner's activity socket: the server sends it in each `alerts` message. Without a
  * message the count is 0, as on the overlay.
@@ -83,6 +83,29 @@ export function GoalSettings({
 
   return (
     <div className="ov-goal-settings" data-goal-settings>
+      <div className="ov-goal-progress">
+        <progress
+          value={Math.min(bar.value, bar.target)}
+          max={bar.target}
+          aria-label={t("overlay.goal.progressLabel")}
+          aria-valuetext={count}
+        />
+        <span className="ov-goal-progress-text" data-goal-progress>
+          {count}
+        </span>
+        <button
+          type="button"
+          className="small-button"
+          aria-disabled={resetting}
+          onClick={() => {
+            if (!resetting) setConfirming(true);
+          }}
+          data-goal-reset
+        >
+          <Icon name="refresh" size={16} />
+          {t("overlay.goal.reset")}
+        </button>
+      </div>
       <div className="ov-goal-fields">
         <div className="ov-props-field ov-goal-title">
           <label className="field-label" htmlFor={titleId}>
@@ -126,29 +149,6 @@ export function GoalSettings({
             data-goal-target
           />
         </div>
-      </div>
-      <div className="ov-goal-progress">
-        <progress
-          value={Math.min(bar.value, bar.target)}
-          max={bar.target}
-          aria-label={t("overlay.goal.progressLabel")}
-          aria-valuetext={count}
-        />
-        <span className="ov-goal-progress-text" data-goal-progress>
-          {count}
-        </span>
-        <button
-          type="button"
-          className="small-button"
-          aria-disabled={resetting}
-          onClick={() => {
-            if (!resetting) setConfirming(true);
-          }}
-          data-goal-reset
-        >
-          <Icon name="refresh" size={16} />
-          {t("overlay.goal.reset")}
-        </button>
       </div>
       {failure && (
         <p className="ov-chars-invalid" role="alert" data-goal-failed>

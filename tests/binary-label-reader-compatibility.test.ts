@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AppEnv } from "../app/env";
 import { exportAccount } from "../app/server/account.server";
 import { getEntry, getOverlaySnapshot, getStreamer, listEntries, mutateEntry } from "../app/server/data.server";
-import { LIVE_POLLS_SQL, livePolls, type PollRow } from "../app/server/live-polls";
+import { LIVE_POLLS_SQL, livePolls, publicSnapshot, type PollRow } from "../app/server/live-polls";
 import { listReports, submitReport } from "../app/server/reports.server";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
@@ -47,7 +47,11 @@ describe("binary label reader compatibility", (): void => {
     const overlay = await getOverlaySnapshot(env, "page", pollId);
     expect(overlay.polls[0]).toMatchObject({ id: pollId, options: ["No", "Yes"], counts: null, total: 1 });
     const rows = await env.DB.prepare(LIVE_POLLS_SQL).bind("page", "page").all<PollRow>();
-    expect(livePolls(rows.results)[0]).toMatchObject({ id: pollId, options: ["No", "Yes"], counts: null, total: 1 });
+    // The snapshot of the owner has the votes. The snapshot of a viewer keeps them private until the reveal.
+    const polls = livePolls(rows.results);
+    expect(polls[0]).toMatchObject({ id: pollId, options: ["No", "Yes"], counts: [1, 0], total: 1 });
+    const viewer = publicSnapshot({ type: "snapshot", revision: 0, serverNow: 0, polls });
+    expect(viewer.polls[0]).toMatchObject({ id: pollId, options: ["No", "Yes"], counts: null, total: 1 });
   });
 
   it("exports the labels that the owner and voter actually saw", async (): Promise<void> => {

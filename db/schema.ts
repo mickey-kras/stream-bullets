@@ -30,6 +30,7 @@ import {
 export * from "./auth-schema";
 export * from "./comment-revisions-schema";
 export * from "./comment-answers-schema";
+export * from "./answer-ranges-schema";
 export * from "./stream-sources-schema";
 export * from "./image-schema";
 export * from "./stream-sessions-schema";
@@ -592,6 +593,8 @@ export const streamEvents = sqliteTable(
     isException: integer("is_exception", { mode: "boolean" }).notNull().default(false),
     // The schedule import created the stream and the owner did not edit it: a new read updates or removes it.
     imported: integer("imported", { mode: "boolean" }).notNull().default(false),
+    // The owner took the stream off the schedule. Only the owner reads it. A new read of its source keeps the mark.
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
     // The iCalendar SEQUENCE (RFC 5545 3.8.7.4): each update adds one, so two changes in one second still differ.
@@ -757,6 +760,11 @@ export const overlayState = sqliteTable(
     layers: text("layers", { mode: "json" }).$type<StoredLayers>().notNull().default({}),
     // Server time when the chat test ends; a past time means no test.
     chatTestUntil: integer("chat_test_until").notNull().default(0),
+    // The seconds that the message banner stays on stream: 0, or 5 to 86400. 0: until the owner hides it. The API
+    // validates the value (app/server/overlay.server.ts).
+    messageHideS: integer("message_hide_s").notNull().default(0),
+    // Server time when the message banner hides; 0 means no end.
+    messageUntil: integer("message_until").notNull().default(0),
     // The last applied layer write of up to 8 editors: [random editor id, write number] pairs, the most recent
     // editor first (app/server/overlay.server.ts).
     layersWrites: text("layers_writes", { mode: "json" }).$type<[string, number][]>().notNull().default([]),

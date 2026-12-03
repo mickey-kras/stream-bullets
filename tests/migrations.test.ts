@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0060", (): void => {
+  it("covers 0006 to 0063", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -338,7 +338,17 @@ describe("migrations 0006 onwards", (): void => {
       "0058",
       "0059",
       "0060",
+      "0061",
+      "0062",
+      "0063",
     ]);
+  });
+
+  it("keeps each stream on the schedule until the owner hides it (0061)", async (): Promise<void> => {
+    const column = await db
+      .prepare("SELECT dflt_value, \"notnull\" FROM pragma_table_info('stream_events') WHERE name = 'hidden'")
+      .first<{ dflt_value: string; notnull: number }>();
+    expect(column).toEqual({ dflt_value: "false", notnull: 1 });
   });
 
   it("indexes the tips of a page by time, and not its refunds (0060)", async (): Promise<void> => {
@@ -369,6 +379,152 @@ describe("migrations 0006 onwards", (): void => {
         { platform: "twitch", low: 0, high: 0 },
       ]),
     );
+  });
+
+  it("copies each mark to one manual range, and its stream to one link (0062)", async (): Promise<void> => {
+    // A database of its own: the marks must exist before the migration runs.
+    const own: TestDatabase = await createTestDatabase({ migrate: false });
+    try {
+      const files: string[] = await migrationFiles();
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file < "0062"),
+      );
+      await own.db.batch([
+        own.db.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)"),
+        own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
+        own.db.prepare(
+          "INSERT INTO entries (id,streamer_id,author_id,kind,title,body,category,options,created_at) VALUES ('topic','page','host','topic','T','','','[]',1)",
+        ),
+        own.db.prepare(
+          "INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES ('live','topic','host','Q1',1),('plain','topic','host','Q2',1),('open','topic','host','Q3',1),('none','topic','host','Q4',1)",
+        ),
+        own.db.prepare(
+          `INSERT INTO stream_events (id,streamer_id,title,starts_at,duration_min,platform,url,tz,created_at,updated_at)
+            VALUES ('event','page','Show',0,60,'twitch','https://www.twitch.tv/host','UTC',1,1)`,
+        ),
+        own.db.prepare(
+          `INSERT INTO comment_answers (comment_id,streamer_id,marked_at,marked_by,platform,url,title,event_id,started_at,offset_s,ended_at,end_offset_s)
+            VALUES ('live','page',50,'host','twitch','https://www.twitch.tv/videos/1','Show','event',20,30,90,70),
+              ('plain','page',70,NULL,NULL,NULL,NULL,NULL,NULL,NULL,70,NULL),
+              ('open','page',80,'host','youtube','https://www.youtube.com/watch?v=a','Live',NULL,10,5,NULL,NULL)`,
+        ),
+      ]);
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file.startsWith("0062")),
+      );
+      const rows = async (sql: string): Promise<unknown[]> => (await own.db.prepare(sql).all()).results;
+      expect(
+        await rows(
+          `SELECT id,streamer_id,entry_id,comment_id,source,started_at,ended_at,ended_by,session_id,event_id,title,started_by
+            FROM answer_ranges ORDER BY started_at`,
+        ),
+      ).toEqual([
+        { id: "live", streamer_id: "page", entry_id: "topic", comment_id: "live", source: "manual", started_at: 50, ended_at: 90, ended_by: "manual", session_id: null, event_id: "event", title: "Show", started_by: "host" },
+        { id: "plain", streamer_id: "page", entry_id: "topic", comment_id: "plain", source: "manual", started_at: 70, ended_at: 70, ended_by: "manual", session_id: null, event_id: null, title: null, started_by: null },
+        { id: "open", streamer_id: "page", entry_id: "topic", comment_id: "open", source: "manual", started_at: 80, ended_at: null, ended_by: null, session_id: null, event_id: null, title: "Live", started_by: "host" },
+      ]);
+      expect(await rows("SELECT * FROM answer_range_links ORDER BY range_id")).toEqual([
+        { range_id: "live", platform: "twitch", url: "https://www.twitch.tv/videos/1", stream_started_at: 20, offset_s: 30, end_offset_s: 70, external_id: null },
+        { range_id: "open", platform: "youtube", url: "https://www.youtube.com/watch?v=a", stream_started_at: 10, offset_s: 5, end_offset_s: null, external_id: null },
+      ]);
+      // The marks stay in their table until a later migration drops it.
+      expect(await rows("SELECT count(*) AS n FROM comment_answers")).toEqual([{ n: 3 }]);
+    } finally {
+      await own.dispose();
+    }
+  });
+
+  it("keeps the ranges of a reply (0062) whole: checks, one open range, and cascades", async (): Promise<void> => {
+    await db.batch([
+      db.prepare("INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES ('c59','topic','fan','Q',1),('c59b','topic','fan','Q',1)"),
+      db.prepare(
+        `INSERT INTO stream_events (id,streamer_id,title,starts_at,duration_min,platform,url,tz,created_at,updated_at)
+          VALUES ('e59','page','Show',0,60,'twitch','https://www.twitch.tv/host','UTC',1,1)`,
+      ),
+      db.prepare(
+        `INSERT INTO stream_sessions (id,streamer_id,status,started_at,started_by,summary,timeline,created_at,updated_at)
+          VALUES ('s59','page','live',1,'twitch','{}','{}',1,1)`,
+      ),
+    ]);
+    const range = (
+      id: string,
+      values: { comment?: string | null; source?: string; endedAt?: number | null; endedBy?: string | null; title?: string | null },
+    ): Promise<unknown> =>
+      db
+        .prepare(
+          `INSERT INTO answer_ranges (id,streamer_id,entry_id,comment_id,source,started_at,ended_at,ended_by,session_id,event_id,title,started_by)
+            VALUES (?,'page','topic',?,?,100,?,?,'s59','e59',?,'host')`,
+        )
+        .bind(
+          id,
+          values.comment === undefined ? "c59" : values.comment,
+          values.source ?? "manual",
+          values.endedAt ?? null,
+          values.endedBy ?? null,
+          values.title === undefined ? "Show" : values.title,
+        )
+        .run();
+    // A source that is not known, an end without a reason, a reason without an end, an end before the start, a
+    // reason that is not known, and a title that is empty or too long.
+    for (const values of [
+      { source: "robot" },
+      { endedAt: 200 },
+      { endedBy: "manual" },
+      { endedAt: 99, endedBy: "manual" },
+      { endedAt: 200, endedBy: "bored" },
+      { title: "" },
+      { title: "x".repeat(101) },
+    ])
+      await expect(range("bad", values)).rejects.toThrow(/CHECK constraint failed/);
+    await range("r1", { endedAt: 200, endedBy: "manual" });
+    await range("r2", {});
+    // One reply in progress for each comment; an ended range and another comment do not count.
+    await expect(range("r3", {})).rejects.toThrow(/UNIQUE constraint failed/);
+    await range("r4", { comment: "c59b" });
+    // One open automatic range of a topic and one of a comment for each page.
+    await range("a1", { comment: null, source: "auto", title: null });
+    await expect(range("a2", { comment: null, source: "auto" })).rejects.toThrow(/UNIQUE constraint failed/);
+    await range("a3", { source: "auto" });
+    await expect(range("a4", { comment: "c59b", source: "auto" })).rejects.toThrow(/UNIQUE constraint failed/);
+    await range("a5", { comment: "c59b", source: "auto", endedAt: 100, endedBy: "next" });
+
+    const link = (rangeId: string, platform: string, url: string, offset: number, end: number | null, external: string | null = null): Promise<unknown> =>
+      db
+        .prepare(
+          "INSERT INTO answer_range_links (range_id,platform,url,stream_started_at,offset_s,end_offset_s,external_id) VALUES (?,?,?,0,?,?,?)",
+        )
+        .bind(rangeId, platform, url, offset, end, external)
+        .run();
+    const twitch = "https://www.twitch.tv/host";
+    await expect(link("r1", "vimeo", twitch, 1, null)).rejects.toThrow(/CHECK constraint failed/);
+    await expect(link("r1", "twitch", "http://www.twitch.tv/host", 1, null)).rejects.toThrow(/CHECK constraint failed/);
+    await expect(link("r1", "twitch", twitch, -1, null)).rejects.toThrow(/CHECK constraint failed/);
+    await expect(link("r1", "twitch", twitch, 172_801, null)).rejects.toThrow(/CHECK constraint failed/);
+    await expect(link("r1", "twitch", twitch, 10, 9)).rejects.toThrow(/CHECK constraint failed/);
+    await expect(link("r1", "twitch", twitch, 10, 20, "")).rejects.toThrow(/CHECK constraint failed/);
+    await expect(link("nothing", "twitch", twitch, 10, 20)).rejects.toThrow(/FOREIGN KEY constraint failed/);
+    await link("r1", "twitch", twitch, 10, 20, "9001");
+    await link("r1", "kick", "https://kick.com/host", 10, null);
+    // One link for each platform of a range.
+    await expect(link("r1", "twitch", twitch, 10, 20)).rejects.toThrow(/UNIQUE constraint failed/);
+
+    // A deleted report and a deleted scheduled stream keep the range.
+    await db.batch([
+      db.prepare("DELETE FROM stream_sessions WHERE id='s59'"),
+      db.prepare("DELETE FROM stream_events WHERE id='e59'"),
+    ]);
+    expect(await db.prepare("SELECT session_id, event_id, title FROM answer_ranges WHERE id='r1'").first()).toEqual({
+      session_id: null,
+      event_id: null,
+      title: "Show",
+    });
+    // A deleted comment takes its ranges, and a range takes its links. The range of the topic stays.
+    await db.prepare("DELETE FROM entry_comments WHERE id IN ('c59','c59b')").run();
+    expect((await db.prepare("SELECT id FROM answer_ranges ORDER BY id").all()).results).toEqual([{ id: "a1" }]);
+    expect(await db.prepare("SELECT count(*) AS n FROM answer_range_links").first()).toEqual({ n: 0 });
+    await db.prepare("DELETE FROM answer_ranges WHERE id='a1'").run();
   });
 
   it("keeps each old vote and its count, without a time (0052)", async (): Promise<void> => {
@@ -1119,13 +1275,23 @@ describe("migrations 0006 onwards", (): void => {
 
   it("rebuilds overlay_state (0032) with every row, column, default and foreign key", async (): Promise<void> => {
     expect(overlayBefore.rows).toHaveLength(2);
-    // After the rebuild, 0047 adds one column: the saved layouts.
+    // After the rebuild, 0047 adds the saved layouts, and 0063 the time of the message banner and its end.
     const now: OverlayTable = await overlayTable();
-    const added = (column: Record<string, unknown>): boolean => column.name === "layouts";
-    expect(now.columns.filter(added)).toMatchObject([{ name: "layouts", notnull: 1, dflt_value: "'{}'", pk: 0 }]);
+    const later: readonly unknown[] = ["layouts", "message_hide_s", "message_until"];
+    const added = (column: Record<string, unknown>): boolean => later.includes(column.name);
+    expect(now.columns.filter(added)).toMatchObject([
+      { name: "layouts", notnull: 1, dflt_value: "'{}'", pk: 0 },
+      { name: "message_hide_s", notnull: 1, dflt_value: "0", pk: 0 },
+      { name: "message_until", notnull: 1, dflt_value: "0", pk: 0 },
+    ]);
+    // A row from before 0063 has a banner that stays.
+    expect(now.rows.map((row: Record<string, unknown>): unknown[] => [row.message_hide_s, row.message_until])).toEqual([
+      [0, 0],
+      [0, 0],
+    ]);
     const rows: Record<string, unknown>[] = now.rows.map(
       (row: Record<string, unknown>): Record<string, unknown> =>
-        Object.fromEntries(Object.entries(row).filter(([name]: [string, unknown]): boolean => name !== "layouts")),
+        Object.fromEntries(Object.entries(row).filter(([name]: [string, unknown]): boolean => !later.includes(name))),
     );
     expect({ ...now, rows, columns: now.columns.filter((column) => !added(column)) }).toEqual(overlayBefore);
     expect(await db.prepare("SELECT name FROM sqlite_master WHERE name='overlay_state_rows'").first()).toBeNull();

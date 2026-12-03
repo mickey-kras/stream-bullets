@@ -6,11 +6,11 @@ import { useToast } from "../ui/toast";
 import { CopyField } from "./copy-field";
 
 /**
- * The closed section for the private OBS dock: a small page with the live controls, for a custom browser dock in
- * OBS. The link grants control, so it shows one time, and the text tells the streamer to keep the dock off screen.
- * A new link stops the old one and closes each open dock.
+ * Step `step` of "OBS setup": the closed section for the private OBS dock, a small page with the live controls for a
+ * custom browser dock in OBS. The link grants control, so it shows one time, and the text tells the streamer to keep
+ * the dock off screen. A new link stops the old one and closes each open dock.
  */
-export function DockLink({ hasKey }: Readonly<{ hasKey: boolean }>): ReactNode {
+export function DockLink({ step, hasKey }: Readonly<{ step: number; hasKey: boolean }>): ReactNode {
   const toast = useToast();
   const [url, setUrl] = useState<string | null>(null);
   const [made, setMade] = useState<boolean>(hasKey);
@@ -34,7 +34,9 @@ export function DockLink({ hasKey }: Readonly<{ hasKey: boolean }>): ReactNode {
 
   return (
     <details className="ch-details ov-url-dock" data-ov-dock>
-      <summary>{t("overlay.dock.title")}</summary>
+      <summary>
+        <span className="ov-step-num">{step}</span> {t("overlay.dock.title")}
+      </summary>
       <p className="muted">{t("overlay.dock.body")}</p>
       <p data-ov-dock-private>
         <strong>{t("overlay.dock.private")}</strong>

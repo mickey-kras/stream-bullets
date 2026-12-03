@@ -1,13 +1,14 @@
 import { useContext, useState } from "react";
 import { onAnyOutput, type LayersPatch } from "../../lib/overlay-layers";
+import type { OverlayLayouts } from "../../lib/overlay-layouts";
 import type { OverlayPublic, OverlayState } from "../../types";
 import { errorMessage } from "../api";
 import { useToast } from "../ui/toast";
 import { ControlApiContext, type ControlApi } from "./control-api";
 import type { OverlayAction } from "./layer-properties";
 
-// Use the newest saved, loaded or live overlay state. A live message has the message only while the message layer
-// is on stream. Otherwise keep the draft until a reload catches up.
+// Use the newest saved, loaded or live overlay state. A live message has the message only while the banner is on
+// stream: its layer is there and its time did not end. Otherwise keep the draft until a reload catches up.
 export function controlState(
   saved: OverlayState,
   loaded: OverlayState,
@@ -15,7 +16,19 @@ export function controlState(
 ): OverlayState {
   const base: OverlayState = loaded.revision > saved.revision ? loaded : saved;
   if (!live || live.revision <= base.revision) return base;
-  return { ...live, message: onAnyOutput(live.layers, "message") ? live.message : base.message };
+  const banner: boolean = onAnyOutput(live.layers, "message") && (live.message !== "" || live.messageUntil === 0);
+  return { ...live, message: banner ? live.message : base.message };
+}
+
+/** Layouts, with the revision of the overlay state that they came with. */
+export interface LayoutsAt {
+  layouts: OverlayLayouts;
+  revision: number;
+}
+
+/** The newest layouts: of a layout action of this tab, or loaded again after another tab changed them. */
+export function controlLayouts(saved: LayoutsAt, loaded: LayoutsAt): OverlayLayouts {
+  return loaded.revision > saved.revision ? loaded.layouts : saved.layouts;
 }
 
 /** A change of some layer fields, as POST /api/overlay takes it. */
