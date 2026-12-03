@@ -289,6 +289,13 @@ describe("marking a comment as answered", (): void => {
     expect(newest((await listed(id, { user: "viewer" }))?.answer).links[0].endOffsetSeconds).toBe(2070);
   });
 
+  it("does not show a stream that the owner took off the schedule", async (): Promise<void> => {
+    const eventId = await seedLiveEvent();
+    await env.DB.prepare("UPDATE stream_events SET hidden=1 WHERE id=?").bind(eventId).run();
+    const started = await act(await seedComment(), "start");
+    expect(started.ranges[0]).toMatchObject({ stream: null, links: [] });
+  });
+
   it("ends only a reply in progress", async (): Promise<void> => {
     const id = await seedComment();
     expect((await answer(id, { action: "end" })).status).toBe(409);
