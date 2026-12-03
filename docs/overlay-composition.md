@@ -952,7 +952,8 @@ Its tooltip gives the reason, and a message gives the reason when you press it.
 The server also refuses the start of a test whose layer is off stream.
 
 - The tooltip of **Start test** tells what the test does. A screen reader reads the same text as the description of the button.
-- During a test, the circle of the `stop` icon shows the remaining time of the longer test: it gets shorter, as the hand of a clock goes.
+- During a test, the circle of the `stop` icon shows the remaining time of the longer test.
+  The circle gets shorter, as the hand of a clock goes.
   The whole circle is 60 seconds, or 5 minutes while the characters test runs. No text shows beside the button, so the toolbar keeps its layout.
   The tooltip and the description of the button give the seconds left.
   A screen reader reads only the start and the end of the test.
