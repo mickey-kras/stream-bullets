@@ -408,6 +408,36 @@ describe("the start and the end of a stream", (): void => {
     expect(await ranges()).toHaveLength(1);
   });
 
+  it("starts a new range when another stream of the schedule starts with the card on stream", async (): Promise<void> => {
+    const earlier = await seedLiveEvent(30 * minute);
+    await feature();
+    await show({ comment: first });
+    // The earlier stream ended 10 minutes ago by the schedule, and the next one is live. Nothing ended the ranges.
+    const ends = (await ranges())[0].started_at + 10 * minute;
+    await env.DB.prepare("UPDATE stream_events SET starts_at=?2-duration_min*60000 WHERE id=?1").bind(earlier, ends).run();
+    const now = ends + 10 * minute;
+    const next = crypto.randomUUID();
+    await env.DB.prepare(
+      `INSERT INTO stream_events (id,streamer_id,title,notes,starts_at,duration_min,platform,url,tz,created_at,updated_at)
+        VALUES (?,?,'Next stream','',?,120,'youtube','https://www.youtube.com/watch?v=next456','UTC',1,1)`,
+    )
+      .bind(next, page, now - minute)
+      .run();
+    await syncAnswerRanges(env, page, now, "stream");
+    const all = await ranges();
+    const old = all.filter((range) => range.event_id === earlier);
+    const fresh = all.filter((range) => range.event_id === next);
+    expect(old).toHaveLength(2);
+    for (const range of old) expect(range).toMatchObject({ ended_at: ends, ended_by: "stream" });
+    expect(fresh).toHaveLength(2);
+    for (const range of fresh) {
+      expect(range).toMatchObject({ started_at: now, ended_at: null });
+      expect(range.links[0]).toMatchObject({ platform: "youtube", offset: 60 });
+    }
+    // A second run changes nothing.
+    expect(await syncAnswerRanges(env, page, now, "stream")).toBe(false);
+  });
+
   it("takes the request of Live only from the owner of a page, with an empty body", async (): Promise<void> => {
     await seedLiveEvent();
     await show({ ref: topic, enabled: true }, true);

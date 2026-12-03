@@ -35,6 +35,7 @@ const openRows = z.array(
     comment_id: z.string().nullable(),
     started_at: z.number(),
     session_id: z.string().nullable(),
+    event_id: z.string().nullable(),
     // The end of the stream session of the range, and the scheduled end of its stream of the schedule.
     session_end: z.number().nullable(),
     event_end: z.number().nullable(),
@@ -42,7 +43,7 @@ const openRows = z.array(
 );
 type OpenRow = z.infer<typeof openRows>[number];
 
-const OPEN_SQL = `SELECT r.id,r.entry_id,r.comment_id,r.started_at,r.session_id,s.ended_at AS session_end,
+const OPEN_SQL = `SELECT r.id,r.entry_id,r.comment_id,r.started_at,r.session_id,r.event_id,s.ended_at AS session_end,
     e.starts_at+e.duration_min*60000 AS event_end
   FROM answer_ranges r LEFT JOIN stream_sessions s ON s.id=r.session_id LEFT JOIN stream_events e ON e.id=r.event_id
   WHERE r.streamer_id=? AND r.source='auto' AND r.ended_at IS NULL`;
@@ -62,6 +63,13 @@ export function wantedRanges(layers: OverlayLayers): Wanted[] {
 
 function same(row: OpenRow, range: Wanted): boolean {
   return row.entry_id === range.entryId && row.comment_id === range.commentId;
+}
+
+// False when the range is of another broadcast than the live one: another stream session, or another stream of the
+// schedule. A range that started before the server knew the session or the scheduled stream stays with the stream.
+function sameStream(row: OpenRow, live: LiveSource): boolean {
+  if (row.session_id !== null && live.sessionId !== null) return row.session_id === live.sessionId;
+  return row.event_id === null || live.eventId === null || row.event_id === live.eventId;
 }
 
 /**
@@ -157,14 +165,24 @@ export async function syncAnswerRanges(
   if (settled && cause === "change") return false;
   const live: LiveSource | null = await liveSource(env, streamerId, at);
   const kept: Wanted[] = live ? wanted : [];
+  // A range of an earlier broadcast ends with that broadcast, and the live one gets a new range: the links and the
+  // time codes of a range are of one broadcast.
+  const current: OpenRow[] = live ? open.filter((row: OpenRow): boolean => sameStream(row, live)) : [];
   const ends: D1PreparedStatement[] = open
     .filter((row: OpenRow): boolean => !kept.some((range: Wanted): boolean => same(row, range)))
     .flatMap((row: OpenRow): D1PreparedStatement[] =>
       endStatements(env, row, at, live !== null, endReason(row, layers, live !== null, cause)),
+    )
+    .concat(
+      open
+        .filter(
+          (row: OpenRow): boolean => !current.includes(row) && kept.some((range: Wanted): boolean => same(row, range)),
+        )
+        .flatMap((row: OpenRow): D1PreparedStatement[] => endStatements(env, row, at, false, "stream")),
     );
   const starts: D1PreparedStatement[] = live
     ? kept
-        .filter((range: Wanted): boolean => !open.some((row: OpenRow): boolean => same(row, range)))
+        .filter((range: Wanted): boolean => !current.some((row: OpenRow): boolean => same(row, range)))
         .flatMap((range: Wanted): D1PreparedStatement[] => startStatements(env, streamerId, range, at, live))
     : [];
   const statements: D1PreparedStatement[] = [...ends, ...starts];
