@@ -382,7 +382,14 @@ test("trusted workflow covers comment revocation and base retarget without execu
   assert.equal(workflow.permissions.statuses, "write");
   assert.equal(workflow.permissions.checks, "write");
   assert.equal(workflow.permissions.contents, "read");
-  assert.equal(workflow.jobs.guard.concurrency["cancel-in-progress"], true);
+  assert.equal(
+    workflow.jobs.guard.concurrency["cancel-in-progress"],
+    "${{ github.event_name == 'pull_request_target' }}",
+  );
+  for (const prefix of ["/approve-ci", "Approve CI policy: ", "Reject CI policy: "]) {
+    assert.ok(workflow.jobs.guard.if.includes(`startsWith(github.event.comment.body, '${prefix}')`));
+    assert.ok(workflow.jobs.guard.if.includes(`startsWith(github.event.changes.body.from, '${prefix}')`));
+  }
   const steps = workflow.jobs.guard.steps;
   assert.equal(steps[0].id, "pending");
   const checkout = steps.find((step) => step.uses?.startsWith("actions/checkout@"));
