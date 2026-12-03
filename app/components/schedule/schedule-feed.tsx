@@ -13,8 +13,8 @@ import {
   platformLabel,
   platformsLabel,
   repeatLabel,
-  statusIcon,
-  statusWord,
+  eventIcon,
+  eventWord,
   streamLinks,
   timeOf,
   whenLine,
@@ -24,12 +24,12 @@ import {
 export function StatusTag({ event, className = "sched-badge" }: Readonly<{ event: StreamEvent; className?: string }>) {
   return (
     <span className={`${className} st-${event.status}`}>
-      {event.status === "live" ? (
+      {event.status === "live" && !event.hidden ? (
         <span className="live-pulse" aria-hidden="true" />
       ) : (
-        <Icon name={statusIcon[event.status]} size={16} />
+        <Icon name={eventIcon(event)} size={16} />
       )}
-      <span className="st-word">{statusWord(event.status)}</span>
+      <span className="st-word">{eventWord(event)}</span>
     </span>
   );
 }
@@ -100,7 +100,7 @@ function EventRow({
   const ended = event.status === "ended";
   const zoneName = zoneLabel(event.startsAt, zone);
   return (
-    <li className={`sched-row status-${event.status}`}>
+    <li className={`sched-row status-${event.status}${event.hidden ? " is-hidden" : ""}`}>
       <button type="button" className="sched-row-main" onClick={() => onOpen(event.id)}>
         <span className="sched-time">
           <strong>{timeOf(event.startsAt, zone)}</strong>
@@ -236,8 +236,8 @@ export function ScheduleFeed({
 }>): ReactNode {
   const [older, setOlder] = useState<boolean>(false);
   const next =
-    events.find((event: StreamEvent) => event.status === "live") ??
-    events.find((event: StreamEvent) => event.status === "scheduled" && event.startsAt > now);
+    events.find((event: StreamEvent) => event.status === "live" && !event.hidden) ??
+    events.find((event: StreamEvent) => event.status === "scheduled" && event.startsAt > now && !event.hidden);
   const upcoming = upcomingRows(events, next, now);
   const past = events
     .filter((event: StreamEvent) => event.status === "ended")

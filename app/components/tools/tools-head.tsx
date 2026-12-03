@@ -7,7 +7,6 @@ import { Icon, type IconName } from "../ui/icon";
 /** The name and the icon of each section. A phone shows the icon in the tab and the name as the title. */
 const sections: Readonly<Record<ToolsView, Readonly<{ label: MessageId; icon: IconName }>>> = {
   live: { label: "tools.tab.live", icon: "live" },
-  overlay: { label: "tools.tab.overlay", icon: "layers" },
   channels: { label: "tools.tab.channels", icon: "channels" },
   reports: { label: "tools.tab.reports", icon: "reports" },
 };

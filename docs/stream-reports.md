@@ -196,6 +196,7 @@ These tables hold the open session only. The end of a session clears them.
 | `session_counts` | The chat messages, the removed messages, and the anonymous support of each platform |
 | `session_buckets` | The chat and the support of each platform in each 5-minute bucket |
 | `session_support` | The events and the sums of each support kind and currency |
+| `session_support_ids` | The event IDs of the support that the session counted. An ID is of a delivery or of a YouTube message, not of a person. |
 | `session_people` | One person key for each person in chat or with support |
 | `session_gaps` | The gaps of each platform |
 
@@ -205,7 +206,12 @@ These rules apply:
 - A chat message that is not live does not count. A replay does not count.
 - Only the support kinds in `PLATFORM_SUPPORT` count. Thus a direct tip and a topic credit do not count.
   The report reads the direct tips from the tip ledger. See [Direct tips](#direct-tips).
-- A `delete` event counts as a removed message.
+- A support event counts one time in a session. The recorder keeps the event IDs in `session_support_ids` until the session ends.
+  Thus a YouTube page that comes again after a reconnect adds nothing.
+- A support event that occurred before the start of the session does not count. The recorder compares the `sentAt` of the event.
+  The first YouTube page after a connect can hold such an event. An event without `sentAt` counts: Twitch and Kick send none.
+- A `delete` event counts as a removed message. The object sends the removal of one message one time.
+  Thus a removal that comes again does not count again.
 - An anonymous support event adds to a count only. It does not make a person key.
 - If the admission drops chat or support of a platform, the report says "At least this many" for that platform.
 - An `outage` or `unwatched` gap also makes the report say "At least this many".
@@ -263,6 +269,10 @@ Each job runs on its own. If a job fails, the others continue. The run logs `str
 
 A live recorder writes a minimum of one time in each few minutes. Thus 6 hours without a write tells that the recorder lost the session.
 The job keeps the counts of the last checkpoint. It also writes the polls and the topics of the session.
+
+The time ranges of the replies on stream also use the session. The start and the end of a session start and end them.
+A different hourly cron job, `answer_ranges`, ends the ranges that no session ended.
+See [Replies on stream](api.md#replies-on-stream).
 
 If the recorder writes again later, the write changes nothing: a write changes only a live session.
 The polls and the topics change only with the end of the session row. Thus a late write does not change them.
@@ -369,8 +379,9 @@ The report keeps no copy of the tips. Thus a later refund shows, and the totals 
 These rules select the entries of a report:
 
 1. If the `occurred_at` of a tip of the page is in the time of the report, the tip counts.
-   The time starts at `started_at` and ends at `ended_at` of the report. Both ends count.
-2. The time of a live report ends at the time of the read.
+   The time starts at `started_at` and ends before `ended_at` of the report. The start counts. The end does not count.
+   Thus a tip at the end of a report counts in the next report only, as a vote does.
+2. The time of a live report ends at the time of the read. That time counts.
 3. A refund counts when its tip counts. The refund has the service and the `external_id` of its tip. The time of the refund does not matter.
 4. Thus a refund of a tip outside the time of the report does not count.
 
@@ -476,6 +487,8 @@ The CSV has the long format: one value on each row. It has these columns:
 
 A money amount is a decimal of the native currency, for example `12.50`.
 The `timeline` rows have 5-minute buckets of chat, support, and poll votes.
+The `duration` row of the `session` section has the length of the session in minutes, rounded.
+The section and the PDF page show the same length: `streamMinutes` in `app/lib/stream-report-view.ts` gives it to all three.
 
 The `direct_tips` rows follow the counts of the page. Their platform is `page`.
 Each currency has six rows, in the order of the currency codes:
@@ -525,13 +538,19 @@ The owner picks the stream in a list, the newest first. A live stream shows its 
 
 | Part | Content |
 | --- | --- |
-| Actions | **Download CSV**, **Download PDF**, and **Delete report**. The owner cannot download a PDF of a live report or delete it. |
-| Audience | Chat messages with the count of each platform, people in chat, poll votes, topics featured, and the first-time and returning contributors |
+| Actions | **Download CSV**, **Download PDF**, and **Delete report**, at the end of the row of the stream list. The owner cannot download a PDF of a live report or delete it. |
+| Audience | Chat messages with the count of each platform, people in chat, poll votes, topics featured, and the first-time and returning contributors. An ended report also shows the number of polls. A live report does not: the recorder writes the polls at the end of the session. |
 | Direct tips | A table with one row for each currency: the tips, the fees, the refunds, and the net amount. See [Direct tips](#direct-tips). |
 | Support | The support of each platform, its money in each currency, and the anonymous count |
 | Polls and Topics | The polls with their votes, and the topics with the number of times on stream |
 | Timeline | The start, each channel that goes live or stops, each gap, each topic on stream, and the end |
 
+- Each action has an icon. The labels follow the width of the row, with container queries in `app/components/tools/reports.css`:
+  1. A wide row shows the long labels.
+  2. A row below `74rem` shows the short labels: "CSV", "PDF", and "Delete".
+  3. A row below `54rem` shows the icons only. Below `30rem`, the stream list is under its label, on the row of the actions.
+  4. With **Show older reports** in the row, the limits are `94rem` and `74rem`.
+- The long label stays the name of each action for a screen reader, and it is the tooltip.
 - A value that a limit or a gap can make low has the tag "At least this many".
 - The section marks the first-time and the returning contributors as an estimate.
   While the history does not cover the look-back time, the section says "History starts" and the date.

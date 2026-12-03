@@ -29,6 +29,7 @@ import { useRevalidateAt } from "../components/use-clock";
 import { useLoadRetry } from "../components/use-load-retry";
 import { ServerOffset } from "../lib/clock";
 import { withPollOverride } from "../lib/overlay-legacy";
+import { publicPolls } from "../lib/polls";
 import {
   contentSources,
   forOutput,
@@ -64,7 +65,7 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
   const refs = new Set<string | null>([override]);
   for (const source of placed) if (source.type === "poll" || source.type === "auto") refs.add(source.ref);
   const [data, initial, ...more] = await Promise.all([
-    getOverlayData(app.env, streamer.id, sourceTopics(placed)),
+    getOverlayData(app.env, streamer.id, sourceTopics(placed), { item: overlay.layers.items.topic }),
     ...[...refs].map((ref: string | null) => getOverlaySnapshot(app.env, streamer.id, ref)),
   ]);
   if (override && initial.polls.length === 0) throw new Response("Poll not found.", { status: 404 });
@@ -147,7 +148,8 @@ export default function Overlay(): ReactNode {
   const [offsets] = useState<ServerOffset>(() => new ServerOffset());
   const serverOffset: number = offsets.for(loaded.initial.serverNow);
   const now: number = useServerTime(current.serverNow);
-  const polls: OverlayPoll[] = mergeOverlayPolls(current.polls, loaded.initial.polls);
+  // The page shows the stream: a signed-in owner gets the private counts, and they stay off the picture.
+  const polls: OverlayPoll[] = publicPolls(mergeOverlayPolls(current.polls, loaded.initial.polls));
   // Refresh Up next when the displayed stream starts.
   const nextStart: number | null = content && onStream(layers, "next") ? (loaded.data.next?.startsAt ?? null) : null;
   useRevalidateAt(loaded.initial.serverNow, nextStart, revalidator.revalidate);

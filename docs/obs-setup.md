@@ -1,7 +1,7 @@
 # OBS setup for the overlay
 
 This guide is for a streamer who uses OBS Studio for the first time.
-The step **Add to OBS** of the **Overlay** section in **Streamer tools** shows the same steps in a closed section:
+In the **Live Studio** section of **Streamer tools**, **OBS setup** shows the same steps in a closed section:
 `First time in OBS? Set it up step by step`.
 
 The names of OBS menus and fields are in English, as OBS shows them in that language.
@@ -21,7 +21,7 @@ The plugin names in this guide are examples. A different plugin that adds a vert
 5. If your layout has the camera frame, keep your camera below the overlay source.
    Move the camera and change its size until it fills the window of the frame.
    See [Camera frame](overlay-composition.md#camera-frame).
-6. To do a check, select `Start test` in the step **Build your overlay**. Sample chat shows in OBS.
+6. To do a check, select `Start test` in **On stream**. Sample chat shows in OBS.
 
 The overlay background is transparent. You do not need custom CSS.
 
@@ -81,11 +81,11 @@ It needs Stream Deck 7.1 or newer, on macOS 13 or newer, or on Windows 10 or new
 | `Mute alerts` | Stops the alerts on stream, or lets them play again. The key has a gold background while the alerts do not play. |
 | `Replay alert` | Plays the newest alert again. |
 
-- A key does the same action as the button in the dock. The action shows in **Live** and in the dock at once.
+- A key does the same action as the button in the dock. The action shows in **Live Studio** and in the dock at once.
 - After a press, the key shows a check mark. When the action did nothing, the key shows a warning mark.
   For example, each new topic was on stream, the topic layer has no place on a grid, or the poll takes no votes.
 - `Reveal results` and `Mute alerts` read the state of the stream when they appear, and after each press of a StreamBullets key.
-  A change in **Live** or in the dock shows on the key after the next press.
+  A change in **Live Studio** or in the dock shows on the key after the next press.
 - **Regenerate dock link** stops the keys at once. Each key then shows the warning mark. Paste the new link into `Dock link`.
 - The Stream Deck app keeps the dock link on your computer, as a setting of the plugin. A key setting does not hold it.
 

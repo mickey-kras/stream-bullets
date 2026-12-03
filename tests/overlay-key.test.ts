@@ -596,6 +596,33 @@ describe("the key of the OBS dock", (): void => {
       expect((await dock("overlay", action, key)).status, JSON.stringify(action)).toBe(200);
   });
 
+  it("steps through the comments of the topic with the dock key, and refuses a comment of another topic", async (): Promise<void> => {
+    const { key } = await dockUrl();
+    const comment = "30000000-0000-4000-8000-000000000021";
+    await env.DB.prepare(
+      "INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES (?1,?2,'viewer','A question',1)",
+    )
+      .bind(comment, topic)
+      .run();
+    const item = async (patch: Record<string, unknown>): Promise<Response> =>
+      dock("overlay", { action: "layers", items: { topic: patch } }, key);
+    expect((await item({ ref: topic, enabled: true })).status).toBe(200);
+    const shown = await item({ comment, commentText: "translated", commentLocale: "de" });
+    expect(shown.status).toBe(200);
+    expect((await shown.json<{ overlay: { layers: OverlayLayers } }>()).overlay.layers.items.topic).toMatchObject({
+      comment,
+      commentText: "translated",
+      commentLocale: "de",
+      replying: true,
+    });
+    for (const patch of [{ replying: false }, { replying: true }, { comment: null }])
+      expect((await item(patch)).status, JSON.stringify(patch)).toBe(200);
+    expect((await item({ comment: crypto.randomUUID() })).status).toBe(404);
+    // The comment fields are of the topic layer only.
+    const poll = { action: "layers", items: { poll: { comment } } };
+    expect((await dock("overlay", poll, key)).status).toBe(400);
+  });
+
   it("refuses a request without the dock key, and never takes an overlay key for a control", async (): Promise<void> => {
     const { key } = await dockUrl();
     const wide = await newUrl("owner", "horizontal");

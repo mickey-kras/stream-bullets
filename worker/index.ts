@@ -24,6 +24,7 @@ import { overlayKeyOutput } from "../app/server/overlay-key.server";
 import { KEY_REFUSED_CLOSE } from "../app/lib/activity-socket";
 import type { Orientation } from "../app/lib/overlay-layers";
 import { visitorPrefix } from "../app/server/ip-prefix";
+import { closeLostRanges } from "../app/server/answer-ranges.server";
 import { cleanExpiredData } from "../app/server/cleanup.server";
 import { runStreamReportJobs } from "../app/server/stream-report-jobs.server";
 import { TRANSLATION_CRON, translatePending } from "../app/server/translation-jobs.server";
@@ -365,6 +366,8 @@ export default {
       image_cleanup: retryImageCleanup,
       // Lost live sessions, reports of scheduled streams without a session, and the retention of the reports.
       stream_reports: runStreamReportJobs,
+      // Time ranges of replies on stream that no stream session ended.
+      answer_ranges: closeLostRanges,
     };
     const names: string[] = Object.keys(jobs);
     const results = await Promise.allSettled(names.map((name: string) => jobs[name](env, controller.scheduledTime)));

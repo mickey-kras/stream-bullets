@@ -1,4 +1,6 @@
 import { catch as fallback, z } from "zod";
+import { LOCALES } from "../../db/enums";
+import type { Locale } from "../i18n";
 import {
   ALERT_MIN,
   ALERT_RULES,
@@ -126,6 +128,31 @@ export interface ContentItem {
   qr: boolean;
 }
 
+/** The text of the comment on the topic card: as its author wrote it, or its translation. */
+export const COMMENT_TEXTS = ["original", "translated"] as const;
+export type CommentText = (typeof COMMENT_TEXTS)[number];
+
+/**
+ * The settings of the topic layer. Its card shows the topic, or one top-level comment of that topic. The time
+ * ranges of the replies on stream follow these settings (app/server/answer-ranges.server.ts).
+ */
+export interface TopicItem extends ContentItem {
+  /** The comment of the topic that the card shows. Null: the card shows the topic. */
+  comment: string | null;
+  /** The card shows the original text of the comment, or its translation to `commentLocale`. */
+  commentText: CommentText;
+  /** The language of the translation: the language of the owner at the time of the switch. Null: none yet. */
+  commentLocale: Locale | null;
+  /**
+   * False after "Stop replying": the comment on the card has no time range in progress, and a topic without a
+   * comment on the card has none. A new topic, a new comment and a card that shows again set it to true.
+   */
+  replying: boolean;
+}
+
+/** The settings of each content layer. */
+export type ContentItems = Record<Exclude<ContentLayer, "topic">, ContentItem> & { topic: TopicItem };
+
 /** True for a layer that shows a content source: its settings are in `items`. */
 export function isContentLayer(layer: GridLayer): layer is ContentLayer {
   const content: readonly string[] = CONTENT_LAYERS;
@@ -142,7 +169,7 @@ export interface OverlayLayers {
   camera: CameraLayer;
   alerts: AlertsLayer;
   goal: GoalLayer;
-  items: Record<ContentLayer, ContentItem>;
+  items: ContentItems;
   cells: Record<Orientation, LayerCells>;
   /**
    * For each output: true when the output shows chat and characters from Twitch only. The default is the merged
@@ -167,7 +194,7 @@ export interface LayersPatch {
   camera?: Partial<CameraLayer>;
   alerts?: { enabled?: boolean; rules?: RulesPatch };
   goal?: Partial<GoalLayer>;
-  items?: Partial<Record<ContentLayer, Partial<ContentItem>>>;
+  items?: Partial<Record<Exclude<ContentLayer, "topic">, Partial<ContentItem>>> & { topic?: Partial<TopicItem> };
   twitchOnly?: Partial<Record<Orientation, boolean>>;
   cells?: Partial<Record<Orientation, CellsPatch>>;
 }
@@ -211,6 +238,10 @@ function defaultItem(layer: ContentLayer): ContentItem {
   return { enabled: true, ref: null, backgroundOpacity: LAYER_BACKGROUND.default, qr: layer === "poll" };
 }
 
+function defaultTopic(): TopicItem {
+  return { ...defaultItem("topic"), comment: null, commentText: "original", commentLocale: null, replying: true };
+}
+
 /** The rules of a page that changed none, as a new object. */
 function defaultRules(): AlertRules {
   return ruleRecord((rule: AlertRuleId): AlertRule => ({ ...DEFAULT_RULES[rule] }));
@@ -226,7 +257,7 @@ export const DEFAULT_LAYERS: OverlayLayers = {
   camera: { enabled: false },
   alerts: { enabled: false, rules: defaultRules() },
   goal: { enabled: false, title: "", counts: "subs", target: GOAL_TARGET.default },
-  items: contentRecord(defaultItem),
+  items: { ...contentRecord(defaultItem), topic: defaultTopic() },
   cells: {
     horizontal: emptyCells(),
     vertical: emptyCells(),
@@ -280,6 +311,8 @@ export function layerPixels(layers: OverlayLayers, layer: GridLayer): LayerRect 
 export interface ContentSource {
   type: ContentLayer | "auto";
   ref: string | null;
+  /** Only for a topic whose card shows a comment: that comment and the text of it. */
+  comment?: { id: string; text: CommentText };
 }
 
 /** A content layer on stream: it has a cell in the selected orientation and it is enabled. */
@@ -311,7 +344,10 @@ export function placedContent(layers: OverlayLayers): PlacedContent[] {
     const item: ContentItem = layers.items[layer];
     if (!rect || !item.enabled) return [];
     const auto: boolean = layer === "poll" && item.ref === null;
-    return [{ layer, rect, item, source: { type: auto ? "auto" : layer, ref: item.ref } }];
+    const source: ContentSource = { type: auto ? "auto" : layer, ref: item.ref };
+    const { comment, commentText } = layers.items.topic;
+    if (layer === "topic" && comment !== null) source.comment = { id: comment, text: commentText };
+    return [{ layer, rect, item, source }];
   });
 }
 
@@ -421,17 +457,35 @@ function refSchema(layer: ContentLayer): z.ZodType<string | null> {
   return REF_LAYERS.has(layer) ? z.string().min(1).max(64).nullable() : z.null();
 }
 
+function itemPatchShape(layer: ContentLayer) {
+  return {
+    enabled: z.boolean().optional(),
+    ref: refSchema(layer).optional(),
+    backgroundOpacity: layerBackground.optional(),
+    qr: z.boolean().optional(),
+  };
+}
+
 function itemPatchSchema(layer: ContentLayer): z.ZodOptional<z.ZodType<Partial<ContentItem>>> {
-  const item: z.ZodType<Partial<ContentItem>> = z
-    .object({
-      enabled: z.boolean().optional(),
-      ref: refSchema(layer).optional(),
-      backgroundOpacity: layerBackground.optional(),
-      qr: z.boolean().optional(),
-    })
-    .strict();
+  const item: z.ZodType<Partial<ContentItem>> = z.object(itemPatchShape(layer)).strict();
   return item.optional();
 }
+
+const commentId = z.uuid().nullable();
+const commentText = z.enum(COMMENT_TEXTS);
+const commentLocale = z.enum(LOCALES).nullable();
+
+// Only the topic layer takes the comment fields: each other content layer refuses them.
+const topicPatchSchema: z.ZodOptional<z.ZodType<Partial<TopicItem>>> = z
+  .object({
+    ...itemPatchShape("topic"),
+    comment: commentId.optional(),
+    commentText: commentText.optional(),
+    commentLocale: commentLocale.optional(),
+    replying: z.boolean().optional(),
+  })
+  .strict()
+  .optional();
 
 // Writes are strict: unknown keys, cells outside the grid, below the minimum size or over each other return 400.
 // A ref on a content layer that has none also returns 400, and so does an amount on a rule that has none.
@@ -473,7 +527,10 @@ export const layersPatchSchema = z
       })
       .strict()
       .optional(),
-    items: z.object(contentRecord(itemPatchSchema)).strict().optional(),
+    items: z
+      .object({ ...contentRecord(itemPatchSchema), topic: topicPatchSchema })
+      .strict()
+      .optional(),
     cells: z
       .object({
         horizontal: cellsPatchSchema("horizontal").optional(),
@@ -513,23 +570,41 @@ export function readCells(orientation: Orientation, value: unknown): LayerCells 
   return { chat, characters, ...content, camera: free("camera"), alerts: free("alerts"), goal: free("goal") };
 }
 
-function defaultItems(): Record<ContentLayer, ContentItem> {
-  return contentRecord((layer: ContentLayer): ContentItem => ({ ...DEFAULT_LAYERS.items[layer] }));
+function defaultItems(): ContentItems {
+  return {
+    ...contentRecord((layer: ContentLayer): ContentItem => ({ ...DEFAULT_LAYERS.items[layer] })),
+    topic: defaultTopic(),
+  };
+}
+
+function storedItemShape(layer: ContentLayer) {
+  const item: ContentItem = DEFAULT_LAYERS.items[layer];
+  return {
+    enabled: fallback(z.boolean(), item.enabled),
+    ref: fallback(refSchema(layer), item.ref),
+    backgroundOpacity: fallback(layerBackground, item.backgroundOpacity),
+    qr: fallback(z.boolean(), item.qr),
+  };
 }
 
 /** A stored content layer. An invalid field reads as its default. */
 function storedItemSchema(layer: ContentLayer): z.ZodType<ContentItem, unknown> {
-  const item: ContentItem = DEFAULT_LAYERS.items[layer];
-  return fallback(
-    z.object({
-      enabled: fallback(z.boolean(), item.enabled),
-      ref: fallback(refSchema(layer), item.ref),
-      backgroundOpacity: fallback(layerBackground, item.backgroundOpacity),
-      qr: fallback(z.boolean(), item.qr),
-    }),
-    (): ContentItem => ({ ...item }),
-  );
+  return fallback(z.object(storedItemShape(layer)), (): ContentItem => ({ ...DEFAULT_LAYERS.items[layer] }));
 }
+
+/** The stored topic layer. A comment without a topic reads as no comment. */
+const storedTopicSchema: z.ZodType<TopicItem, unknown> = fallback(
+  z
+    .object({
+      ...storedItemShape("topic"),
+      comment: fallback(commentId, null),
+      commentText: fallback(commentText, "original"),
+      commentLocale: fallback(commentLocale, null),
+      replying: fallback(z.boolean(), true),
+    })
+    .transform((item: TopicItem): TopicItem => (item.ref === null ? { ...item, comment: null } : item)),
+  defaultTopic,
+);
 
 /** A stored rule. An invalid field reads as its default. A rule without an amount always reads the amount 1. */
 function storedRuleSchema(rule: AlertRuleId): z.ZodType<AlertRule, unknown> {
@@ -590,7 +665,7 @@ export const storedLayersSchema: z.ZodType<OverlayLayers, unknown> = fallback(
       }),
       (): GoalLayer => ({ ...DEFAULT_LAYERS.goal }),
     ),
-    items: fallback(z.object(contentRecord(storedItemSchema)), defaultItems),
+    items: fallback(z.object({ ...contentRecord(storedItemSchema), topic: storedTopicSchema }), defaultItems),
     cells: fallback(z.object({ horizontal: z.unknown().optional(), vertical: z.unknown().optional() }), {
       horizontal: undefined,
       vertical: undefined,
@@ -640,16 +715,6 @@ export function storedCells(cells: LayerCells): CellsPatch {
   return stored;
 }
 
-function storedItem(layer: ContentLayer, item: ContentItem): Partial<ContentItem> {
-  const usual: ContentItem = DEFAULT_LAYERS.items[layer];
-  const stored: Partial<ContentItem> = {};
-  if (item.enabled !== usual.enabled) stored.enabled = item.enabled;
-  if (item.ref !== usual.ref) stored.ref = item.ref;
-  if (item.backgroundOpacity !== usual.backgroundOpacity) stored.backgroundOpacity = item.backgroundOpacity;
-  if (item.qr !== usual.qr) stored.qr = item.qr;
-  return stored;
-}
-
 /** The fields `keys` of `value` that are not as in `usual`. */
 export function changedFields<T extends object>(value: T, usual: T, keys: readonly (keyof T)[]): Partial<T> {
   const changed: Partial<T> = {};
@@ -666,6 +731,10 @@ export function changedRules(rules: Readonly<AlertRules>, usual: Readonly<AlertR
   }
   return changed;
 }
+
+/** The fields of a content layer, and those of the topic layer, that a patch can name. */
+export const ITEM_FIELDS = ["enabled", "ref", "backgroundOpacity", "qr"] as const;
+export const TOPIC_FIELDS = [...ITEM_FIELDS, "comment", "commentText", "commentLocale", "replying"] as const;
 
 /** The alerts layer to store: only what is not a default. Undefined: the layer has its defaults. */
 function storedAlerts(alerts: AlertsLayer): LayersPatch["alerts"] {
@@ -685,7 +754,10 @@ function storedAlerts(alerts: AlertsLayer): LayersPatch["alerts"] {
 export function storedLayersText(layers: OverlayLayers): string {
   const items: LayersPatch["items"] = {};
   for (const layer of CONTENT_LAYERS) {
-    const stored: Partial<ContentItem> = storedItem(layer, layers.items[layer]);
+    const stored: Partial<TopicItem> =
+      layer === "topic"
+        ? changedFields(layers.items.topic, DEFAULT_LAYERS.items.topic, TOPIC_FIELDS)
+        : changedFields(layers.items[layer], DEFAULT_LAYERS.items[layer], ITEM_FIELDS);
     if (Object.keys(stored).length > 0) items[layer] = stored;
   }
   const goal: Partial<GoalLayer> = changedFields(layers.goal, DEFAULT_LAYERS.goal, GOAL_FIELDS);
@@ -728,6 +800,25 @@ function mergeItem(current: ContentItem, patch: Partial<ContentItem> | undefined
   };
 }
 
+/**
+ * The topic layer after a patch. A new topic shows the topic itself: the comment of the earlier topic goes. A new
+ * topic, a new comment and a card that the owner shows again start a new reply.
+ */
+function mergeTopic(current: TopicItem, patch: Partial<TopicItem> | undefined): TopicItem {
+  const item: ContentItem = mergeItem(current, patch);
+  const newTopic: boolean = item.ref !== current.ref;
+  const kept: string | null = newTopic ? null : current.comment;
+  const comment: string | null = item.ref === null || patch?.comment === undefined ? kept : patch.comment;
+  const starts: boolean = newTopic || comment !== current.comment || (item.enabled && !current.enabled);
+  return {
+    ...item,
+    comment: item.ref === null ? null : comment,
+    commentText: patch?.commentText ?? current.commentText,
+    commentLocale: patch?.commentLocale === undefined ? current.commentLocale : patch.commentLocale,
+    replying: patch?.replying ?? (starts || current.replying),
+  };
+}
+
 function mergeRule(current: AlertRule, patch: Partial<AlertRule> | undefined): AlertRule {
   return {
     min: patch?.min ?? current.min,
@@ -764,7 +855,10 @@ export function mergeLayers(current: OverlayLayers, patch: LayersPatch): Overlay
       counts: patch.goal?.counts ?? current.goal.counts,
       target: patch.goal?.target ?? current.goal.target,
     },
-    items: contentRecord((layer: ContentLayer): ContentItem => mergeItem(current.items[layer], patch.items?.[layer])),
+    items: {
+      ...contentRecord((layer: ContentLayer): ContentItem => mergeItem(current.items[layer], patch.items?.[layer])),
+      topic: mergeTopic(current.items.topic, patch.items?.topic),
+    },
     cells: {
       horizontal: mergeCells(current.cells.horizontal, patch.cells?.horizontal),
       vertical: mergeCells(current.cells.vertical, patch.cells?.vertical),

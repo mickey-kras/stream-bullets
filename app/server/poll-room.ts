@@ -13,7 +13,7 @@ import {
 } from "../lib/mash";
 import type { Orientation } from "../lib/overlay-layers";
 import type { LiveSnapshot, MashPhase, MashTick, OverlayPublic } from "../types";
-import { LIVE_POLLS_SQL, livePolls, optionsFromJson, overlaySnapshot, type PollRow } from "./live-polls";
+import { LIVE_POLLS_SQL, livePolls, optionsFromJson, snapshotTexts, type PollRow } from "./live-polls";
 import { OVERLAY_COLUMNS, overlayPublic, overlayValue, type OverlayRow } from "./overlay-state";
 import { validateTestEnvironment } from "./test-environment-config";
 import { detached } from "../lib/detached";
@@ -273,7 +273,7 @@ export class PollRoom extends DurableObject<AppEnv> {
     server.serializeAttachment(lease);
     const first: LiveSnapshot = this.withBattles(snapshot);
     const source: Orientation | null = sourceOutput(overlayKey);
-    this.send(server, JSON.stringify(source ? overlaySnapshot(first) : first));
+    this.send(server, snapshotTexts(first)(source !== null, role === "owner"));
     if (source) await this.overlaySourcesChanged(source);
     else if (role === "owner") this.send(server, await this.overlaySources());
     this.startTicker();
@@ -875,16 +875,12 @@ export class PollRoom extends DurableObject<AppEnv> {
     };
   }
 
-  // OBS overlay sockets receive only the polls that the overlay may show (see `overlaySnapshot`).
+  // Each kind of socket receives its own text of the snapshot (see `snapshotTexts`).
   private broadcast(snapshot: LiveSnapshot): void {
-    const full: LiveSnapshot = this.withBattles(snapshot);
-    const message = JSON.stringify(full);
-    let overlayMessage: string | undefined;
+    const text = snapshotTexts(this.withBattles(snapshot));
     for (const socket of this.activeSockets()) {
-      if (this.ctx.getTags(socket).includes("overlay-key")) {
-        overlayMessage ??= JSON.stringify(overlaySnapshot(full));
-        this.send(socket, overlayMessage);
-      } else this.send(socket, message);
+      const tags: string[] = this.ctx.getTags(socket);
+      this.send(socket, text(tags.includes("overlay-key"), tags.includes("role:owner")));
     }
   }
 

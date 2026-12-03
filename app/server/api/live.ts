@@ -1,5 +1,7 @@
+import { z } from "zod";
 import { assertStreamerWritable } from "../access.server";
 import { controlAlerts } from "../alert-control.server";
+import { followAnswerRanges } from "../answer-ranges.server";
 import { activityAvailable } from "../channel-tokens.server";
 import { consumeMutationQuota, getOwnStreamer } from "../data.server";
 import { HttpError, getOrigin, json, readJson } from "../http.server";
@@ -12,6 +14,7 @@ import { playgroundControlSchema, playgroundStatusSchema } from "../../lib/playg
 import { overlayKeySchema, regenerateOverlayKey, showOverlayKey } from "../overlay-key.server";
 import { getOverlayData, getOverlayState, overlayActionSchema, sourceTopics, updateOverlay } from "../overlay.server";
 import { layoutActionSchema } from "../../lib/overlay-layouts";
+import { requestLocale } from "../../i18n/resolve";
 import { getLayouts, updateLayouts, type LayoutUpdate } from "../overlay-layouts.server";
 import { notifyTopicCredit } from "../topic-credit.server";
 import { get, requireViewer, write, type ApiRoute } from "./router";
@@ -27,12 +30,15 @@ export const liveRoutes: ApiRoute[] = [
     return json({ ok: true });
   }),
   // GET /api/overlay → {overlay, data, handle}: the owner's overlay control state.
-  get(/overlay/, async ({ env, viewer }) => {
+  get(/overlay/, async ({ request, env, viewer }) => {
     const owner = requireViewer(viewer);
     const streamer = await getOwnStreamer(env, owner.id);
     if (!streamer) throw new HttpError(404, "You do not have a streamer page.");
     const overlay = await getOverlayState(env, streamer.id);
-    const data = await getOverlayData(env, streamer.id, sourceTopics(allContentSources(overlay.layers)));
+    const data = await getOverlayData(env, streamer.id, sourceTopics(allContentSources(overlay.layers)), {
+      item: overlay.layers.items.topic,
+      list: { locale: requestLocale(request, owner.locale), keep: owner.keepOriginal },
+    });
     return json({ overlay, data, handle: streamer.handle, layouts: await getLayouts(env, streamer.id) });
   }),
   // POST /api/overlay/key/show {output?} → {url}: the current link of one output, horizontal without `output`.
@@ -97,6 +103,8 @@ export const liveRoutes: ApiRoute[] = [
     await consumeMutationQuota(env, viewer.id);
     const update: LayoutUpdate = await updateLayouts(env, viewer.id, streamer.id, action);
     const { overlay, layouts, layersChanged } = update;
+    // A layout can take the topic layer off stream, or put it there: the time ranges of the replies follow.
+    if (layersChanged) await followAnswerRanges(env, streamer.id, Date.now(), "change");
     // Each layout action moves the revision. The other tabs of the owner load the layouts again from that message.
     notifyOverlay(env, streamer.id);
     // Only the layers configure the character playground.
@@ -104,6 +112,17 @@ export const liveRoutes: ApiRoute[] = [
     // A layout that puts a topic on stream credits its author, as a feature in Live does.
     notifyTopicCredit(env, streamer.id, update);
     return json({ overlay, layouts });
+  }),
+  // POST /api/overlay/ranges {} → {ok: true}: compares the automatic time ranges of the replies with the stream of
+  // the page now. Live Studio sends it at the start of a stream that is only on the schedule: no stream session
+  // starts the ranges of such a stream.
+  write("POST", /overlay\/ranges/, async ({ request, env, viewer }) => {
+    await readJson(request, z.object({}).strict());
+    const streamer = await getOwnStreamer(env, viewer.id);
+    if (!streamer) throw new HttpError(404, "You do not have a streamer page.");
+    await consumeMutationQuota(env, viewer.id);
+    await followAnswerRanges(env, streamer.id, Date.now(), "stream");
+    return json({ ok: true });
   }),
   // POST /api/overlay {action: showResults|message|layers|chatTest, ...} → {overlay}
   write("POST", /overlay/, async ({ request, env, viewer }) => {
@@ -116,6 +135,8 @@ export const liveRoutes: ApiRoute[] = [
       await consumeMutationQuota(env, viewer.id);
     const update = await updateOverlay(env, viewer.id, streamer.id, action);
     const { overlay, changed } = update;
+    // The time ranges of the replies follow the topic layer. They are ready before the pages load the new state.
+    if (changed && action.action === "layers") await followAnswerRanges(env, streamer.id, Date.now(), "change");
     // An ignored old layer write changed nothing, so the overlay pages need no update.
     if (changed) notifyOverlay(env, streamer.id);
     // Only the layers configure the character playground.

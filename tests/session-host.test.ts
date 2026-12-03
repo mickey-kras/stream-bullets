@@ -238,6 +238,57 @@ describe("a session of the ingest object", (): void => {
       expect(tableRows(table), table).toEqual([]);
   });
 
+  it("starts the time range of the topic on stream at the first report, and ends it with the session", async (): Promise<void> => {
+    const topic = "50000000-0000-4000-8000-000000000001";
+    const layers = { items: { topic: { ref: topic } }, cells: { horizontal: { topic: { c: 0, r: 0, w: 8, h: 4 } } } };
+    const roomCalls: string[] = [];
+    env.POLL_ROOMS = {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: (target: string): Promise<Response> => {
+          roomCalls.push(new URL(target).pathname);
+          return Promise.resolve(new Response(null, { status: 204 }));
+        },
+      }),
+    } as unknown as DurableObjectNamespace;
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,?,'owner','topic','Topic',1)",
+      ).bind(topic, page),
+      env.DB.prepare("INSERT INTO overlay_state (streamer_id,layers,updated_at) VALUES (?,?,1)").bind(
+        page,
+        JSON.stringify(layers),
+      ),
+    ]);
+    const ranges = async (): Promise<Record<string, unknown>[]> =>
+      (
+        await env.DB.prepare(
+          "SELECT session_id,comment_id,source,started_at,ended_at,ended_by FROM answer_ranges WHERE streamer_id=?",
+        )
+          .bind(page)
+          .all<Record<string, unknown>>()
+      ).results;
+
+    await live("twitch", true, T0 - MINUTE);
+    const session: SessionRow = await only();
+    const open = { session_id: session.id, comment_id: null, source: "auto", started_at: T0 };
+    expect(await ranges()).toEqual([{ ...open, ended_at: null, ended_by: null }]);
+    // The pages of the owner load the state of the reply.
+    expect(roomCalls).toEqual(["/overlay"]);
+    // A checkpoint is not a start: it changes nothing.
+    await runUntil(T0 + CHECKPOINT_MS + MINUTE);
+    expect(await ranges()).toEqual([{ ...open, ended_at: null, ended_by: null }]);
+    expect(roomCalls).toEqual(["/overlay"]);
+
+    vi.setSystemTime(T0 + 30 * MINUTE);
+    await live("twitch", false);
+    await runUntil(T0 + 30 * MINUTE + GRACE_MS + MINUTE);
+    expect((await only()).status).toBe("ended");
+    // The range ends at the end of the session, not at the end of the grace time.
+    expect(await ranges()).toEqual([{ ...open, ended_at: T0 + 30 * MINUTE, ended_by: "stream" }]);
+    expect(roomCalls).toEqual(["/overlay", "/overlay"]);
+  });
+
   it("writes the counts of a live session at each checkpoint", async (): Promise<void> => {
     await live("twitch", true);
     vi.setSystemTime(T0 + MINUTE);
@@ -268,6 +319,18 @@ describe("a session of the ingest object", (): void => {
     });
     expect(twitch?.contributors).toEqual({ total: 1, seenBefore: 0 });
     expect(twitch?.peopleInChat).toBe(0);
+  });
+
+  it("counts a removed message one time when its removal comes again", async (): Promise<void> => {
+    await live("twitch", true);
+    const removal: IngestEvent = { kind: "delete", platform: "twitch", messageId: "m1", receivedAt: Date.now() };
+    await deliver([chat("m1", "viewer-1"), chat("m2", "viewer-1"), removal]);
+    // A YouTube page that comes again after a reconnect has the same removal, in a new delivery.
+    await deliver([removal]);
+    await deliver([removal, { ...removal, messageId: "m2" }]);
+    await live("twitch", false);
+    await runUntil(T0 + GRACE_MS + MINUTE);
+    expect((await only()).summary.platforms.twitch).toMatchObject({ chatMessages: 2, removedMessages: 2 });
   });
 
   it("has no support counts for a connection that does not read support events", async (): Promise<void> => {
@@ -444,6 +507,7 @@ describe("the session host", (): void => {
       schedule: (): Promise<void> => Promise.resolve(),
       listening: (): boolean => listening,
       check,
+      written: (): Promise<void> => Promise.resolve(),
     });
     host.load();
     return { host, sql };
@@ -478,6 +542,44 @@ describe("the session host", (): void => {
     expect(sql.exec("SELECT kind, events, amount FROM session_support").toArray()).toEqual([
       { kind: "gift", events: 1, amount: 5 },
     ]);
+  });
+
+  it("counts a support event one time in a session, also when it comes again much later", (): void => {
+    const { host, sql } = standalone(vi.fn((): Promise<boolean | null> => Promise.resolve(null)));
+    host.signal({ kind: "stream", platform: "twitch", live: true, receivedAt: T0 }, T0);
+    host.receive(event({ sentAt: T0 + MINUTE }), T0 + MINUTE);
+    // The ingest object forgot the ID after 15 minutes, so the event of a page that comes again reaches the recorder.
+    host.receive(event({ sentAt: T0 + MINUTE }), T0 + 60 * MINUTE);
+    host.receive(support("gift", "r2", { amount: 1 }), T0 + 60 * MINUTE);
+    expect(sql.exec("SELECT kind, events, amount FROM session_support").toArray()).toEqual([
+      { kind: "gift", events: 2, amount: 6 },
+    ]);
+    expect(sql.exec("SELECT sum(support) AS n FROM session_buckets").toArray()).toEqual([{ n: 2 }]);
+  });
+
+  it("does not count a support event from before the session; an event without a time counts", (): void => {
+    const { host, sql } = standalone(vi.fn((): Promise<boolean | null> => Promise.resolve(null)));
+    host.signal({ kind: "stream", platform: "twitch", live: true, receivedAt: T0 }, T0);
+    // The first YouTube page after a connect can hold a Super Chat of an earlier stream.
+    host.receive(event({ sentAt: T0 - 1 }), T0 + MINUTE);
+    expect(sql.exec("SELECT * FROM session_support").toArray()).toEqual([]);
+    expect(sql.exec("SELECT * FROM session_people").toArray()).toEqual([]);
+    host.receive(support("gift", "r2", { amount: 2, sentAt: T0 }), T0 + MINUTE);
+    host.receive(support("gift", "r3", { amount: 3 }), T0 + MINUTE);
+    expect(sql.exec("SELECT kind, events, amount FROM session_support").toArray()).toEqual([
+      { kind: "gift", events: 2, amount: 5 },
+    ]);
+  });
+
+  it("clears the IDs of the counted support at the end of the session", async (): Promise<void> => {
+    const { host, sql } = standalone(vi.fn((): Promise<boolean | null> => Promise.resolve(null)));
+    host.signal({ kind: "stream", platform: "twitch", live: true, receivedAt: T0 }, T0);
+    host.receive(event({}), T0);
+    expect(sql.exec("SELECT id FROM session_support_ids").toArray()).toEqual([{ id: "twitch:r1" }]);
+    host.signal({ kind: "stream", platform: "twitch", live: false, receivedAt: T0 + MINUTE }, T0 + MINUTE);
+    vi.setSystemTime(T0 + MINUTE + GRACE_MS);
+    await host.alarm(Date.now());
+    expect(sql.exec("SELECT id FROM session_support_ids").toArray()).toEqual([]);
   });
 
   it("drops the person keys of a disconnected platform: its contributors are not available", async (): Promise<void> => {

@@ -23,7 +23,14 @@ import {
 import { EMPTY_LAYOUTS, LAYOUT_LIMIT, presetCells, type OverlayLayouts } from "../app/lib/overlay-layouts";
 import { mashValue } from "../app/server/mash-sql";
 import { runMashAction } from "../app/server/mash.server";
-import { DEFAULT_OVERLAY, overlayPublic, overlayValue, type OverlayRow } from "../app/server/overlay-state";
+import {
+  DEFAULT_OVERLAY,
+  messageEnd,
+  overlayPublic,
+  overlayValue,
+  type OverlayRow,
+} from "../app/server/overlay-state";
+import { shownMessage } from "../app/lib/overlay-message";
 import {
   getOverlayData,
   getOverlayState,
@@ -33,7 +40,7 @@ import {
   type OverlayUpdate,
 } from "../app/server/overlay.server";
 import type { OverlayData, OverlayState, StreamEvent } from "../app/types";
-import { controlLayouts, controlState } from "../app/components/overlay/overlay-control";
+import { controlLayouts, controlState } from "../app/components/overlay/use-overlay-state";
 import { loader as controlLoader } from "../app/routes/tools";
 import { apiCaller } from "./helpers/api";
 import { startOfQuotaWindow } from "./helpers/quota";
@@ -173,6 +180,8 @@ describe("stored overlay and battle values", (): void => {
     size: "l",
     show_results: 0,
     message: "Back soon",
+    message_hide_s: 0,
+    message_until: 0,
     message_style: "hype",
     layers: storedLayersText(layers),
     chat_test_until: 1_000,
@@ -191,6 +200,8 @@ describe("stored overlay and battle values", (): void => {
       showResults: true,
       message: "",
       messageStyle: "info",
+      messageHideAfter: 0,
+      messageUntil: 0,
       layers: {
         ...DEFAULT_LAYERS,
         cells: {
@@ -206,6 +217,8 @@ describe("stored overlay and battle values", (): void => {
       showResults: false,
       message: "Back soon",
       messageStyle: "hype",
+      messageHideAfter: 0,
+      messageUntil: 0,
       layers,
       chatTestUntil: 1_000,
       revision: 4,
@@ -299,6 +312,38 @@ describe("stored overlay and battle values", (): void => {
     expect(overlayPublic({ ...state, layers: off }).message).toBe("");
   });
 
+  it("hides a message after its end, also for an overlay that opens late", (): void => {
+    const state: OverlayState = { ...overlayValue(row), layers: withMessage, messageHideAfter: 30, messageUntil: 5000 };
+    expect(overlayPublic(state, 4999)).toMatchObject({ message: "Back soon", messageHideAfter: 30, messageUntil: 5000 });
+    // The end is not part of the time on stream. The page gets the end, and no text.
+    expect(overlayPublic(state, 5000)).toMatchObject({ message: "", messageUntil: 5000 });
+    expect(overlayPublic(state, 9_000_000).message).toBe("");
+    // No end: the message stays.
+    expect(overlayPublic({ ...state, messageUntil: 0 }, 9_000_000).message).toBe("Back soon");
+    expect(shownMessage(state, 4999)).toBe("Back soon");
+    expect(shownMessage(state, 5000)).toBe("");
+  });
+
+  it("starts the time of a banner when it comes on stream and at each message action", (): void => {
+    const base: OverlayState = { ...overlayValue(row), messageHideAfter: 30 };
+    const off: OverlayState = base;
+    const on: OverlayState = { ...base, layers: withMessage, messageUntil: 31_000 };
+    // On stream now: the time starts.
+    expect(messageEnd(off, { ...off, layers: withMessage }, 1000, false)).toBe(31_000);
+    // Another change keeps the end, also after it: a banner that hid stays hidden.
+    expect(messageEnd(on, on, 20_000, false)).toBe(31_000);
+    expect(messageEnd(on, on, 90_000, false)).toBe(31_000);
+    // A message action starts the time again, with the new time.
+    expect(messageEnd(on, on, 20_000, true)).toBe(50_000);
+    expect(messageEnd(on, { ...on, messageHideAfter: 3600 }, 20_000, true)).toBe(3_620_000);
+    // No end: the banner stays, is off stream, or has no text.
+    expect(messageEnd(on, { ...on, messageHideAfter: 0 }, 20_000, true)).toBe(0);
+    expect(messageEnd(on, { ...on, layers }, 20_000, false)).toBe(0);
+    expect(messageEnd(on, { ...on, message: "" }, 20_000, true)).toBe(0);
+    // A text for a banner that had none comes on stream, so its time starts.
+    expect(messageEnd({ ...on, message: "", messageUntil: 0 }, on, 40_000, false)).toBe(70_000);
+  });
+
   it("parses the mash column and fills sides with no taps", (): void => {
     expect(mashValue(null, 2)).toBeNull();
     expect(mashValue(undefined, 2)).toBeNull();
@@ -358,6 +403,10 @@ describe("overlay control state", (): void => {
     // Off stream the live state has no message: the draft stays.
     const draft: OverlayState = { ...other, layers: DEFAULT_LAYERS, message: "Draft", revision: 7 };
     expect(controlState(saved, saved, overlayPublic(draft))).toEqual({ ...draft, message: "Mine" });
+    // After the time of the banner the live state has no message, and the end: the text of the owner stays.
+    const ended: OverlayState = { ...other, messageHideAfter: 30, messageUntil: 5000, revision: 8 };
+    expect(controlState(saved, saved, overlayPublic(ended, 4999)).message).toBe("Back soon");
+    expect(controlState(saved, saved, overlayPublic(ended, 5000))).toEqual({ ...ended, message: "Mine" });
   });
 });
 
@@ -466,7 +515,7 @@ describe("overlay poll card", (): void => {
             handle: "nova",
             host: "streambullets.com",
             origin: "https://streambullets.com",
-            overlay: { showResults: true, message: "", messageStyle: "info" },
+            overlay: { showResults: true, message: "", messageStyle: "info", messageUntil: 0 },
             polls: [
               {
                 id: poll,
@@ -481,7 +530,7 @@ describe("overlay poll card", (): void => {
                 byOwner: true,
               },
             ],
-            data: { polls: [], topics: [], cards: [], next: null, support: null },
+            data: { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null },
             now: 0,
           },
         }),
@@ -501,7 +550,7 @@ describe("overlay poll card", (): void => {
             handle: "nova",
             host: "streambullets.com",
             origin: "https://streambullets.com",
-            overlay: { showResults, message: "", messageStyle: "info" },
+            overlay: { showResults, message: "", messageStyle: "info", messageUntil: 0 },
             polls: [
               {
                 id: poll,
@@ -525,7 +574,7 @@ describe("overlay poll card", (): void => {
                 byOwner: true,
               },
             ],
-            data: { polls: [], topics: [], cards: [], next: null, support: null },
+            data: { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null },
             now: phase === "live" ? 11_000 : 40_000,
           },
         }),
@@ -558,7 +607,7 @@ describe("overlay poll card", (): void => {
             handle: "nova",
             host: "streambullets.com",
             origin: "https://streambullets.com",
-            overlay: { showResults: true, message: "", messageStyle: "info" },
+            overlay: { showResults: true, message: "", messageStyle: "info", messageUntil: 0 },
             polls: [],
             data: {
               polls: [],
@@ -569,6 +618,7 @@ describe("overlay poll card", (): void => {
               ],
               next: null,
               support: null,
+              topicComment: null,
             },
             now: 0,
           },
@@ -783,6 +833,51 @@ describe("overlay control", (): void => {
       revision: 3,
     });
     expect(row?.layers).toBe(storedLayersText(DEFAULT_OVERLAY.layers));
+  });
+
+  it("keeps the time of the message banner and its end, in server time", async (): Promise<void> => {
+    const cells = { horizontal: { poll: null, message: { c: 12, r: 0, w: 8, h: 4 } } };
+    // A draft: the banner is not on stream, so no time runs.
+    const draft = await overlay(await send({ action: "message", text: "Back soon", style: "info", hideAfter: 30 }));
+    expect(draft).toMatchObject({ messageHideAfter: 30, messageUntil: 0 });
+    const before: number = Date.now();
+    const shown = await overlay(await send({ action: "layers", items: { message: { enabled: true } }, cells }));
+    expect(shown.messageUntil).toBeGreaterThanOrEqual(before + 30_000);
+    expect(shown.messageUntil).toBeLessThanOrEqual(Date.now() + 30_000);
+    // A change of another layer keeps the end. A message action without a time keeps the time and starts it again.
+    const other = await overlay(await send({ action: "showResults", on: false }));
+    expect(other.messageUntil).toBe(shown.messageUntil);
+    const again = await overlay(await send({ action: "message", text: "Back in 5", style: "info" }));
+    expect(again.messageHideAfter).toBe(30);
+    expect(again.messageUntil).toBeGreaterThanOrEqual(shown.messageUntil);
+    // The limits themselves are valid. 0 lets the banner stay.
+    for (const hideAfter of [5, 86_400]) {
+      const edge = await overlay(await send({ action: "message", text: "Back in 5", style: "info", hideAfter }));
+      expect(edge.messageHideAfter).toBe(hideAfter);
+      expect(edge.messageUntil).toBeGreaterThan(Date.now() + (hideAfter - 5) * 1000);
+    }
+    const stays = await overlay(await send({ action: "message", text: "Back in 5", style: "info", hideAfter: 0 }));
+    expect(stays).toMatchObject({ messageHideAfter: 0, messageUntil: 0 });
+    // Off stream: no end. On stream again: a new time.
+    await send({ action: "message", text: "Back in 5", style: "info", hideAfter: 15 });
+    const off = await overlay(await send({ action: "layers", items: { message: { enabled: false } } }));
+    expect(off).toMatchObject({ messageHideAfter: 15, messageUntil: 0 });
+    const back = await overlay(await send({ action: "layers", items: { message: { enabled: true } } }));
+    expect(back.messageUntil).toBeGreaterThan(Date.now());
+    const stored = await env.DB.prepare("SELECT message_hide_s,message_until FROM overlay_state WHERE streamer_id=?")
+      .bind(page)
+      .first<{ message_hide_s: number; message_until: number }>();
+    expect(stored).toEqual({ message_hide_s: 15, message_until: back.messageUntil });
+  });
+
+  it("refuses a time of the message banner outside 5 seconds to 24 hours, and changes no value", async (): Promise<void> => {
+    await send({ action: "message", text: "Back soon", style: "info", hideAfter: 60 });
+    for (const hideAfter of [4, 1, -30, 86_401, 30.5, "30", null, Number.MAX_SAFE_INTEGER]) {
+      const response: Response = await send({ action: "message", text: "Later", style: "info", hideAfter });
+      expect(response.status, String(hideAfter)).toBe(400);
+    }
+    const stored = await body<{ overlay: OverlayState }>(await call("GET", "overlay", { user: "owner" }));
+    expect(stored.overlay).toMatchObject({ message: "Back soon", messageHideAfter: 60, revision: 1 });
   });
 
   it("refuses the actions from before the overlay studio", async (): Promise<void> => {
@@ -1227,7 +1322,7 @@ describe("overlay control", (): void => {
       const items: OverlayLayers["items"] = {
         ...DEFAULT_LAYERS.items,
         poll: { enabled: true, ref: poll, backgroundOpacity: 100, qr: false },
-        topic: { enabled: true, ref: topic, backgroundOpacity: 40, qr: false },
+        topic: { ...DEFAULT_LAYERS.items.topic, enabled: true, ref: topic, backgroundOpacity: 40, qr: false },
         card: { enabled: false, ref: card, backgroundOpacity: 100, qr: false },
         message: { enabled: true, ref: null, backgroundOpacity: 0, qr: false },
       };

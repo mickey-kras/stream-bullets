@@ -7,6 +7,7 @@ import { ORIENTATIONS, type Orientation } from "../../lib/overlay-layers";
 import { deckActionSchema, type DeckAction, type DeckLayer, type DeckState } from "../../lib/stream-deck";
 import { isStreamerListed } from "../access.server";
 import { controlAlerts } from "../alert-control.server";
+import { followAnswerRanges } from "../answer-ranges.server";
 import { moderateLiveChat } from "../chat-moderation.server";
 import { activityAvailable } from "../channel-tokens.server";
 import { consumeMutationQuota, getOverlaySnapshot, getOwnStreamer, getStreamer, mutateEntry } from "../data.server";
@@ -46,9 +47,20 @@ async function dockPage(env: AppEnv, handle: string, request: Request): Promise<
   return streamer;
 }
 
-/** The layers that the dock can change, and their fields. The dock never changes the layout or a setting. */
+/**
+ * The layers that the dock can change, and their fields. The dock never changes the layout or a setting. The
+ * comment fields are of the topic layer only: the schema of the action refuses them on each other layer.
+ */
 const DOCK_LAYERS: ReadonlySet<string> = new Set<string>(["poll", "topic", "message"]);
-const DOCK_FIELDS: ReadonlySet<string> = new Set<string>(["enabled", "ref", "qr"]);
+const DOCK_FIELDS: ReadonlySet<string> = new Set<string>([
+  "enabled",
+  "ref",
+  "qr",
+  "comment",
+  "commentText",
+  "commentLocale",
+  "replying",
+]);
 
 /** The refusal of a change that the dock key does not allow. */
 function dockRefusal(): HttpError {
@@ -57,8 +69,8 @@ function dockRefusal(): HttpError {
 
 /**
  * `action` when the dock may send it: the results switch, the message, and for the poll, the topic, and the message
- * banner the switch "Show on stream", the picked item, and the QR code. Each other change belongs to the owner's
- * session in Streamer tools.
+ * banner the switch "Show on stream", the picked item, and the QR code. For the topic also the comment on its card,
+ * the text of that comment, and "Stop replying". Each other change belongs to the owner's session in Streamer tools.
  */
 export function dockAction(action: OverlayAction): OverlayAction {
   if (action.action === "showResults" || action.action === "message") return action;
@@ -77,6 +89,8 @@ export function dockAction(action: OverlayAction): OverlayAction {
 async function dockOverlay(env: AppEnv, streamer: Streamer, action: OverlayAction): Promise<OverlayUpdate> {
   await consumeMutationQuota(env, streamer.ownerId);
   const update: OverlayUpdate = await updateOverlay(env, streamer.ownerId, streamer.id, action);
+  // The time ranges of the replies follow the topic layer, as from Streamer tools.
+  if (update.changed && action.action === "layers") await followAnswerRanges(env, streamer.id, Date.now(), "change");
   if (update.changed) notifyOverlay(env, streamer.id);
   // A topic that the dock put on stream credits its author, as from Streamer tools.
   notifyTopicCredit(env, streamer.id, update);

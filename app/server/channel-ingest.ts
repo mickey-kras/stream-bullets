@@ -25,6 +25,7 @@ import { EVENTS, ID_SQL, SUPPORT, nextExpiry, type IdTable } from "./channel-ing
 import { type PlaygroundHost, playgroundOf } from "./playground-host";
 import { type AlertHost, alertsOf, earliestAt } from "./alert-host";
 import { type SessionHost, sessionsOf } from "./session-host";
+import { followAnswerRanges } from "./answer-ranges.server";
 import { tipEventSchema } from "../lib/tips";
 import { ChatBotHost } from "./chat-bot-host";
 import { chatModerationSchema } from "../lib/chat-moderation";
@@ -169,6 +170,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       this.scheduleAlarm.bind(this),
       this.connection.bind(this),
       () => this.youtube.liveNow(),
+      // The time ranges of the replies on stream start and end with the session.
+      (at: number): Promise<void> =>
+        this.streamerId === undefined ? Promise.resolve() : followAnswerRanges(env, this.streamerId, at, "stream"),
     );
     detached(
       ctx.blockConcurrencyWhile(async (): Promise<void> => {
@@ -601,7 +605,11 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       if (!this.firstSight(`support:${event.id}`, now)) return false;
       SUPPORT.add(sql, event);
     } else if (event.kind === "delete") {
-      this.remember("deleted", `${event.platform}:${event.messageId}`, now);
+      // A YouTube page that comes again has the same removals. The sockets hid the message at the first one, and
+      // the recorder counts a removed message one time.
+      const key = `${event.platform}:${event.messageId}`;
+      if (this.known("deleted", key)) return false;
+      this.remember("deleted", key, now);
       sql.exec("DELETE FROM events WHERE platform=? AND message_id=?", event.platform, event.messageId);
     } else if (event.kind === "ban" || event.kind === "clear_user") {
       if (event.kind === "ban") this.remember("seen", banKey(event), now);

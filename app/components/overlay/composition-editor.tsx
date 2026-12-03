@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { t, type MessageId } from "../../i18n";
 import { withItem, withPlaced, withRemoved } from "../../lib/layer-geometry";
 import {
@@ -16,11 +16,12 @@ import type { OverlayState } from "../../types";
 import type { LayoutAction, OverlayLayouts } from "../../lib/overlay-layouts";
 import { announce } from "../a11y/announcer";
 import { motionReduced } from "../station/motion";
-import { type ActivityFeed, useActivityFeed } from "./activity-feed";
+import { Icon } from "../ui/icon";
+import type { ActivityFeed } from "./activity-feed";
 import { type CharactersControl, useCharactersControl } from "./characters-controls";
 import { LayerPalette } from "./layer-palette";
 import { LayoutPicker, type LayoutAct } from "./layout-picker";
-import { LayerProperties, type ChangeLayers, type OverlayAction } from "./layer-properties";
+import { LayerProperties, type ChangeLayers } from "./layer-properties";
 import {
   GridHelp,
   LAYER_NAMES,
@@ -79,50 +80,99 @@ function placedLayers(layers: OverlayLayers, layer: GridLayer, rect: CellRect, t
   return pick ? withItem(placed, "topic", { ref: topic }) : placed;
 }
 
+/** Where this browser keeps the lock of the layout. */
+const LOCK_KEY = "sb.studio.locked";
+// The lock for when storage is blocked, and for each editor of the page at once.
+let lockInMemory: boolean | null = null;
+const lockListeners = new Set<() => void>();
+
+function subscribeLock(listener: () => void): () => void {
+  lockListeners.add(listener);
+  return (): void => {
+    lockListeners.delete(listener);
+  };
+}
+
+function storedLock(): boolean {
+  if (lockInMemory !== null) return lockInMemory;
+  try {
+    return globalThis.localStorage?.getItem(LOCK_KEY) === "1";
+  } catch {
+    // Storage is blocked: the layout starts open for changes.
+    return false;
+  }
+}
+
+function keepLock(locked: boolean): void {
+  lockInMemory = locked;
+  try {
+    globalThis.localStorage?.setItem(LOCK_KEY, locked ? "1" : "0");
+  } catch {
+    // Storage is blocked: the lock holds until the page closes.
+  }
+  for (const listener of lockListeners) listener();
+}
+
+/** The lock of the layout, kept in this browser. Open on the server and at the start, then as stored. */
+function useLayoutLock(): boolean {
+  return useSyncExternalStore(subscribeLock, storedLock, (): boolean => false);
+}
+
 /**
- * Step 1 of the Overlay section of Streamer tools: the overlay studio. The toolbar is one line: the output tabs, the
- * layout list, and at the right edge the icon buttons that save a new layout, reset a preset and start the test.
- * The line below it has the preview background, which comes before the grid in the tab sequence, so Tab goes from
- * the grid to the settings. Then come the layer palette and the layout grid of the selected output over a preview
- * of what OBS shows. The
- * settings of the selected layer are below the grid of the horizontal output and beside the grid of the vertical
- * output. On a phone they are below the grid. The help for the grid is closed until the owner opens it. The preview
- * plays sample chat. While the characters layer is on stream, it opens the owner's characters socket and shows the
- * live playground. While the goal layer has a place on a grid, it opens the owner's activity socket for the count of
- * the goal. One socket serves the two. Layer edits go live at once.
+ * "On stream" in Streamer tools: the studio. It shows what OBS shows, and the owner changes it here.
+ *
+ * - The toolbar is one line: the title, the output tabs, the layout list with the icon buttons that save a new
+ *   layout, reset a preset and start the test, "Lock the layout", the preview background, and the note that changes
+ *   are live.
+ * - The layer band is one row of chips across the studio (LayerPalette). `summaries` gives the short live state of
+ *   some layers.
+ * - Below it, the layout grid of the selected output is over a preview with the real content of `feed`, the one
+ *   activity socket of the page. Beside the grid is the details panel of the selected layer, at the height of the
+ *   grid: its live controls (`live`), then its settings. On a narrow screen the panel is below the grid.
+ * - The help for the grid is closed until the owner opens it.
+ *
+ * A locked layout takes no move, resize, add or remove. The owner still selects a layer and uses the details panel.
+ * The lock stays in this browser. Layer edits go live at once.
  */
 export function CompositionEditor({
   scene,
   state,
-  busy,
-  run,
   onSaved,
   layouts,
   layoutBusy,
   layoutAct,
+  feed,
+  serverOffset,
+  summaries,
+  live,
 }: Readonly<{
   scene: OverlayScene;
   /** The newest saved or live state, with the layers. */
   state: OverlayState;
-  /** A request of `run` is in flight. */
-  busy: boolean;
-  /** Saves a setting that is not in the layers: the poll results switch or the message. */
-  run: (action: OverlayAction) => void;
   onSaved: (overlay: OverlayState) => void;
   /** The saved layouts of each output, and the layout on stream. */
   layouts: OverlayLayouts;
   /** True while a layout action saves. */
   layoutBusy: boolean;
   layoutAct: LayoutAct;
+  /** The activity feed of the page. With the characters layer on stream, it also has the playground. */
+  feed: ActivityFeed;
+  /** Server time minus the time of this device. */
+  serverOffset: number;
+  /** The short live state of some layers, for the layer band. */
+  summaries: Readonly<Partial<Record<GridLayer, string>>>;
+  /** The live controls of a layer, for the details panel. Null for a layer that has none. */
+  live: (layer: GridLayer) => ReactNode;
 }>): ReactNode {
   const { layers } = state;
-  const buildId: string = useId();
+  const titleId: string = useId();
   const orientationNoteId: string = useId();
   const [background, setBackground] = useState<PreviewBackground>("checker");
+  const locked: boolean = useLayoutLock();
   // The selected layer of the grid. It is here, not in the grid, so that other controls can read and set it.
   const [selected, setSelected] = useState<GridLayer | null>(null);
   const grid = useRef<LayoutGridHandle | null>(null);
-  // The palette takes a layer that a pointer drags off the grid: the grid reads its box and sets what it shows.
+  // The band takes a layer that a pointer drags off the grid: the grid reads its box and sets what it shows.
   const palette = useRef<HTMLFieldSetElement | null>(null);
   const [removeDrop, setRemoveDrop] = useState<RemoveDrop | null>(null);
   const { shown, status, error, edit, flush } = useLayerDraft(layers, onSaved);
@@ -139,24 +189,12 @@ export function CompositionEditor({
   };
   const orientation: Orientation = shown.orientation;
   const cells: LayerCells = shown.cells[orientation];
-  // The preview shows the live playground while the characters layer is on stream: the owner's characters socket.
-  const charactersOn: boolean = CHARACTERS_READY && onStream(shown, "characters");
-  // The settings of the goal show the count of the server while the goal layer has a place on a grid: the server
-  // counts only then. One owner socket serves the two: with the characters on, it also has the playground.
-  const goalPlaced: boolean = ORIENTATIONS.some((output: Orientation): boolean => shown.cells[output].goal !== null);
-  const ownerFeed: ActivityFeed = useActivityFeed(scene.handle, null, charactersOn || goalPlaced, {
-    characters: charactersOn,
-    owner: true,
-  });
-  const charactersFeed: ActivityFeed | null = charactersOn ? ownerFeed : null;
-  // The server checks the saved layers, so an unsaved draft does not make the test or the controls available.
-  const characters: CharactersControl = useCharactersControl(
-    charactersFeed,
-    CHARACTERS_READY && onStream(layers, "characters"),
-    scene.now,
-  );
+  // The server checks the saved layers, so an unsaved draft does not make the test or the controls available. The
+  // feed of the page has the playground while the saved characters layer is on stream.
+  const charactersOn: boolean = CHARACTERS_READY && onStream(layers, "characters");
+  const characters: CharactersControl = useCharactersControl(charactersOn ? feed : null, charactersOn, scene.now);
   const placed: GridLayer[] = GRID_LAYERS.filter((layer: GridLayer): boolean => cells[layer] !== null);
-  // The settings show for the selected layer while it is on the grid of this orientation.
+  // The details panel shows the selected layer while it is on the grid of this orientation.
   const active: GridLayer | null = selected && cells[selected] ? selected : null;
 
   const change: ChangeLayers = (update: (current: OverlayLayers) => OverlayLayers, when: EditTiming = "now"): void => {
@@ -167,21 +205,16 @@ export function CompositionEditor({
     change((current: OverlayLayers) => placedLayers(current, layer, rect, newestTopic), when);
   const remove = (layer: GridLayer): void =>
     change((current: OverlayLayers) => withRemoved(current, current.orientation, layer));
-  // The grid tells its own selections. A selection from the palette is told here.
+  // The grid tells its own selections. A selection from the band is told here.
   const selectChip = (layer: GridLayer): void => {
     setSelected(layer);
     announce(t("overlay.grid.selected", { layer: t(LAYER_NAMES[layer]) }));
   };
-  // The Remove button goes away with its layer: the focus moves to the chip of that layer in the palette. A closed
-  // group of the palette opens first, because a chip in a closed group cannot take the focus.
+  // The Remove button goes away with its layer: the focus moves to the chip of that layer in the band.
   const removeSelected = (layer: GridLayer): void => {
     remove(layer);
     announce(t("overlay.grid.removed", { layer: t(LAYER_NAMES[layer]) }));
-    const chip: HTMLButtonElement | null =
-      palette.current?.querySelector<HTMLButtonElement>(`[data-comp-layer="${layer}"]`) ?? null;
-    const group: HTMLDetailsElement | null = chip?.closest("details") ?? null;
-    if (group) group.open = true;
-    chip?.focus();
+    palette.current?.querySelector<HTMLButtonElement>(`[data-comp-layer="${layer}"]`)?.focus();
   };
 
   let statusText: string = "";
@@ -189,9 +222,15 @@ export function CompositionEditor({
   else if (status === "saved") statusText = t("overlay.comp.saved");
 
   return (
-    <section className="ov-step ov-comp" aria-labelledby={buildId} data-step="build" data-composition-editor>
-      <StepHeading step={1} id={buildId} title={t("overlay.step.build")} />
+    <section
+      className="ov-step tl-part ov-comp"
+      aria-labelledby={titleId}
+      data-step="build"
+      data-live-part="stream"
+      data-composition-editor
+    >
       <div className="ov-comp-bar" data-comp-toolbar>
+        <StepHeading id={titleId} title={t("overlay.comp.onStream")} />
         <fieldset className="ov-seg-field">
           <legend className="sr-only">{t("overlay.grid.orientation")}</legend>
           <div className="seg">
@@ -208,6 +247,9 @@ export function CompositionEditor({
               </button>
             ))}
           </div>
+          <p className="sr-only" id={orientationNoteId} data-comp-orientation-note>
+            {t("overlay.grid.orientationNote")}
+          </p>
         </fieldset>
         <LayoutPicker
           output={orientation}
@@ -225,11 +267,16 @@ export function CompositionEditor({
             onSaved={onSaved}
           />
         </LayoutPicker>
-      </div>
-      <div className="ov-comp-notes">
-        <p className="muted ov-comp-note" id={orientationNoteId} data-comp-orientation-note>
-          {t("overlay.grid.orientationNote")}
-        </p>
+        <button
+          type="button"
+          className="ov-comp-lock"
+          aria-pressed={locked}
+          onClick={() => keepLock(!locked)}
+          data-comp-lock
+        >
+          <Icon name="lock" size={18} />
+          {t("overlay.comp.lock")}
+        </button>
         <fieldset className="ov-seg-field">
           <legend className="sr-only">{t("overlay.comp.background")}</legend>
           <div className="seg">
@@ -251,55 +298,49 @@ export function CompositionEditor({
           {t("overlay.comp.liveNote")}
         </p>
       </div>
-      <div className="ov-studio">
-        <LayerPalette
-          placed={placed}
+      <LayerPalette
+        placed={placed}
+        selected={active}
+        locked={locked}
+        summaries={summaries}
+        grid={grid}
+        onSelect={selectChip}
+        drop={removeDrop}
+        ref={palette}
+      />
+      <div className="ov-desk" data-orientation={orientation}>
+        <LayoutGrid
+          ref={grid}
+          layers={shown}
+          scene={scene}
+          background={background}
+          feed={feed}
+          testUntil={state.chatTestUntil}
+          serverOffset={serverOffset}
+          locked={locked}
           selected={active}
-          grid={grid}
-          onSelect={selectChip}
-          drop={removeDrop}
-          ref={palette}
+          onSelect={setSelected}
+          onPlace={place}
+          onRemove={remove}
+          removeZone={palette}
+          onRemoveDrop={setRemoveDrop}
         />
-        <div className="ov-work" data-orientation={orientation}>
-          <div className="ov-comp-stage">
-            <LayoutGrid
-              ref={grid}
-              layers={shown}
-              scene={scene}
-              background={background}
-              charactersFeed={charactersFeed}
-              selected={active}
-              onSelect={setSelected}
-              onPlace={place}
-              onRemove={remove}
-              removeZone={palette}
-              onRemoveDrop={setRemoveDrop}
-            />
-            {onStream(shown, "chat") && (
-              <p className="muted ov-comp-help" data-comp-sample>
-                {t("overlay.comp.sampleChat")}
-              </p>
-            )}
-          </div>
-          <div className="ov-studio-side">
-            <LayerProperties
-              layer={active}
-              layers={shown}
-              state={state}
-              data={scene.data}
-              busy={busy}
-              run={run}
-              change={change}
-              characters={characters}
-              feed={goalPlaced ? ownerFeed : null}
-              onRemove={removeSelected}
-            />
-            <output className="ov-comp-status">{statusText}</output>
-            {error && <EditorAlert error={error} />}
-          </div>
-          <GridHelp orientation={orientation} />
+        <LayerProperties
+          layer={active}
+          live={active && live(active)}
+          layers={shown}
+          data={scene.data}
+          change={change}
+          characters={characters}
+          feed={feed}
+          onRemove={locked ? null : removeSelected}
+        />
+        <div className="ov-desk-foot">
+          <output className="ov-comp-status">{statusText}</output>
+          {error && <EditorAlert error={error} />}
         </div>
       </div>
+      <GridHelp orientation={orientation} />
     </section>
   );
 }

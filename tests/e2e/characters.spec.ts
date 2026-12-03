@@ -390,7 +390,7 @@ test("a refresh draws the playground again from the new socket's full frame, nev
   await close(page);
 });
 
-test("the editor preview opens the owner's characters socket only while the characters layer is on", async ({
+test("the studio reads the playground through its one activity socket only while the characters layer is on", async ({
   browser,
 }) => {
   // The chat is on stream. The characters are on the grid and off stream.
@@ -410,27 +410,31 @@ test("the editor preview opens the owner's characters socket only while the char
   const editor = page.locator("[data-composition-editor]");
   const frame = editor.getByRole("region", { name: "Composition preview" });
   await expect(frame).toHaveAttribute("data-scaled", "true");
-  // The preview plays sample chat; with the characters layer off it opens no activity socket.
-  await expect(frame.locator('.ov-layer[data-layer="chat"] li.wl-item').first()).toBeVisible();
+  // The page has one activity socket of the owner. With the characters layer off, it asks for no playground.
+  await expect.poll(() => sockets.length).toBe(1);
+  expect(new URL(sockets[0].url()).searchParams.get("characters")).toBeNull();
+  // The picture shows the real chat, which is empty here, and no sample chat.
+  await expect(frame.locator('.ov-layer[data-layer="chat"]')).toBeVisible();
+  await expect(frame.locator('.ov-layer[data-layer="chat"] li.wl-item')).toHaveCount(0);
   // The characters settings show for the selected layer.
   await chip(editor, "characters").click();
   const layer = settings(editor);
   await expect(layer).toHaveAttribute("data-comp-props", "characters");
   await expect(layer.locator("[data-characters-empty]")).toHaveText(
-    "Turn on “Show on stream” to see the characters here.",
+    "Select “Put on air” to see the characters here.",
   );
-  expect(sockets).toHaveLength(0);
-  await layer.getByRole("checkbox", { name: "Show on stream" }).check();
-  await expect.poll(() => sockets.length).toBe(1);
-  const url = new URL(sockets[0].url());
+  expect(sockets).toHaveLength(1);
+  await layer.locator("[data-props-show]").click();
+  // The socket opens again with the playground. It is still the one socket of the page.
+  await expect.poll(() => sockets.length).toBe(2);
+  const url = new URL(sockets[1].url());
   // The owner's socket: no key, with characters.
   expect(url.pathname).toBe("/api/activity/feature_host");
   expect(url.searchParams.get("key")).toBeNull();
   expect(url.searchParams.get("characters")).toBe("1");
   const canvas = frame.locator('.ov-layer[data-layer="characters"] canvas.characters-layer');
   await expect.poll(() => painted(canvas)).toBeGreaterThan(500);
-  // The sample chat stays: the chat preview never reads the live feed.
-  await expect(frame.locator('.ov-layer[data-layer="chat"] li.wl-item').first()).toBeVisible();
+  await expect(frame.locator('.ov-layer[data-layer="chat"] li.wl-item')).toHaveCount(0);
   // The list shows each visible character with its platform.
   const list = layer.locator("[data-characters-list] li");
   await expect(list).toHaveCount(frames.roster.length);
@@ -446,11 +450,13 @@ test("the editor preview opens the owner's characters socket only while the char
     }
     await page.setViewportSize({ width: 1440, height: 900 });
   }
-  // Off again: the socket closes and no other opens.
-  await layer.getByRole("checkbox", { name: "Show on stream" }).uncheck();
+  // Off again: the socket of the page opens without the playground, and no other socket opens.
+  await layer.locator("[data-props-show]").click();
   await expect(layer.locator("[data-characters-empty]")).toBeVisible();
+  await expect.poll(() => sockets.length).toBe(3);
+  expect(new URL(sockets[2].url()).searchParams.get("characters")).toBeNull();
   await page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve, 300)));
-  expect(sockets).toHaveLength(1);
+  expect(sockets).toHaveLength(3);
   await close(owner);
 });
 
@@ -748,7 +754,7 @@ test("the test, pause and reset are unavailable while the saved characters layer
   const toggle = editor.locator("[data-test-toggle]");
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
   await expect(toggle).toHaveAccessibleDescription("Put Chat, Characters, or Alerts on stream to start the test.");
-  const hint = "Turn on “Show on stream” to pause, reset, or test the characters.";
+  const hint = "Select “Put on air” to pause, reset, or test the characters.";
   // A press starts nothing and tells the reason; force skips Playwright's own check of aria-disabled.
   await toggle.click({ force: true });
   await expect(toggle).toBeFocused();

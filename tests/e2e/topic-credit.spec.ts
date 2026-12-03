@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { newPage, close, test, expect } from "./coverage";
 import { runSql, signedIn } from "./fixtures";
 import { clientIp } from "./client-ips";
-import { CHARACTERS_CELL, FEATURE_HOST, defaultLayers, layersSql, noKeysSql } from "./grid-helpers";
+import { CHARACTERS_CELL, FEATURE_HOST, defaultLayers, layersSql, noKeysSql, selectLayer } from "./grid-helpers";
 
 // The credit of a featured topic: the owner features a viewer topic in Live, and its author gets an alert on stream
 // and a row in Activity.
@@ -56,7 +56,8 @@ test("a topic that the owner features in Live credits its author on the overlay 
   const activity = live.locator('[data-live-part="activity"]');
   await expect(activity.getByRole("heading", { level: 2, name: "Activity" })).toBeVisible();
 
-  await live
+  // The topics are in the details panel of the topic layer.
+  await (await selectLayer(live, "topic"))
     .locator('[data-live-part="topics"]')
     .getByRole("button", { name: `Feature on stream: ${TITLE}` })
     .click();
@@ -70,6 +71,9 @@ test("a topic that the owner features in Live credits its author on the overlay 
   await expect(row).toContainText("viewer topic on stream");
   await expect(row).toContainText("StreamBullets ·");
   await expect(row.getByRole("button", { name: "Replay: viewer topic on stream" })).toBeVisible();
-  await expect(activity.locator("[data-live-alert-now]")).toContainText("On stream now: viewer topic on stream");
+  // The alert on stream shows in the details panel of the Alerts layer.
+  await expect((await selectLayer(live, "alerts")).locator("[data-live-alert-now]")).toContainText(
+    "On stream now: viewer topic on stream",
+  );
   await Promise.all([close(owner), close(obs)]);
 });

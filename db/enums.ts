@@ -17,6 +17,12 @@ export const MODERATION_TARGETS = ["streamer", "report", "entry", "passkey", "ad
 export const STREAM_PLATFORMS = ["twitch", "youtube", "kick", "tiktok", "other"] as const;
 export const STREAM_EVENT_STATUSES = ["scheduled", "live", "ended", "cancelled"] as const;
 
+// Who started a time range of a reply on stream: the overlay on a live stream, or the page owner on the page.
+export const ANSWER_RANGE_SOURCES = ["auto", "manual"] as const;
+// What ended a range: the next comment, another topic, the overlay item off, the end of the stream, the page
+// owner, the removal of the comment or the topic, or a stream that the server lost.
+export const ANSWER_RANGE_ENDS = ["next", "topic", "off", "stream", "manual", "removed", "lost"] as const;
+
 export const CARD_ICONS = [
   "chat",
   "poll",

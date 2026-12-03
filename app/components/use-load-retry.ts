@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useRevalidator } from "react-router";
+import { isRouteErrorResponse, useRevalidator } from "react-router";
 
 /** Attempts reload the data first; after this many a full page load also recovers a failed route module. */
 const RELOAD_AFTER = 6;
@@ -19,6 +19,14 @@ export function isNetworkError(error: unknown): boolean {
     current = current.cause;
   }
   return false;
+}
+
+/**
+ * The data request got an answer that says the server is not available for a moment: 502, 503 or 504. The platform
+ * sends them during a deploy or a short failure, so a later request can work.
+ */
+export function isUnavailableResponse(error: unknown): boolean {
+  return isRouteErrorResponse(error) && [502, 503, 504].includes(error.status);
 }
 
 /**

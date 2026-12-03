@@ -428,6 +428,27 @@
       "when": 1796077057541,
       "tag": "0060_tip_report_index",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "6",
+      "when": 1796247605538,
+      "tag": "0061_hidden_stream_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "6",
+      "when": 1796265622588,
+      "tag": "0062_answer_ranges",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1796286245968,
+      "tag": "0063_message_hide",
+      "breakpoints": true
     }
   ]
 }

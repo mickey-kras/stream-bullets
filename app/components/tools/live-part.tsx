@@ -1,31 +1,38 @@
-import { useContext, useId, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { t, type MessageId } from "../../i18n";
 import { ORIENTATIONS, type GridLayer, type Orientation, type OverlayLayers } from "../../lib/overlay-layers";
-import { toolsPath } from "../../lib/shell";
-import { ControlApiContext } from "../overlay/control-api";
 import { StepHeading } from "../overlay/step-heading";
 
 /**
- * One part of the Live section: a titled panel. `name` is for styles and tests. `action` is a control beside the
- * title, at the end of the title line.
+ * One part of the first section of Streamer tools and of the dock: a titled panel. `name` is for styles and tests.
+ * `action` is a control beside the title, at the end of the title line. `embedded` is for a part in the details
+ * panel of the studio: that panel is the region with the name of the layer, so the part is a plain group without a
+ * title of its own.
  */
 export function LivePart({
   name,
   title,
   action,
+  embedded = false,
   children,
-}: Readonly<{ name: string; title: string; action?: ReactNode; children: ReactNode }>): ReactNode {
+}: Readonly<{ name: string; title: string; action?: ReactNode; embedded?: boolean; children: ReactNode }>): ReactNode {
   const id: string = useId();
-  const heading: ReactNode = <StepHeading id={id} title={title} />;
+  if (embedded)
+    return (
+      <div className="ov-step tl-part" data-live-part={name}>
+        {action && <div className="tl-part-head">{action}</div>}
+        {children}
+      </div>
+    );
   return (
     <section className="ov-step tl-part" aria-labelledby={id} data-live-part={name}>
       {action ? (
         <div className="tl-part-head">
-          {heading}
+          <StepHeading id={id} title={title} />
           {action}
         </div>
       ) : (
-        heading
+        <StepHeading id={id} title={title} />
       )}
       {children}
     </section>
@@ -44,20 +51,13 @@ const NOT_ON_GRID: Readonly<Record<"poll" | "topic" | "message", MessageId>> = {
 };
 
 /**
- * The note for a layer without a place on the grid: Live does not choose a place on stream for the owner. The link
- * opens the Overlay section, where the owner puts the layer on the grid.
+ * The note of the dock for a layer without a place on the grid: the dock does not choose a place on stream for the
+ * owner. The owner puts the layer on the grid in Streamer tools.
  */
 export function NotOnGrid({ layer }: Readonly<{ layer: "poll" | "topic" | "message" }>): ReactNode {
-  // The dock has no session, so a link to Streamer tools leads nowhere there.
-  const session: boolean = useContext(ControlApiContext).key === null;
   return (
     <p className="muted tl-note" data-live-not-on-grid={layer}>
-      {t(NOT_ON_GRID[layer])}{" "}
-      {session && (
-        <a className="text-link" href={toolsPath("overlay")}>
-          {t("tools.live.openOverlay")}
-        </a>
-      )}
+      {t(NOT_ON_GRID[layer])}
     </p>
   );
 }

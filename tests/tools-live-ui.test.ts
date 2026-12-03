@@ -6,7 +6,7 @@ import type { OverlayPoll, OverlayScene } from "../app/components/overlay/overla
 import type { ControlAction } from "../app/components/overlay/use-overlay-state";
 import { FullChatView, LiveChat, type ChatModel } from "../app/components/tools/live-chat";
 import { ModerationBar } from "../app/components/tools/live-moderation";
-import { LiveMessage } from "../app/components/tools/live-message";
+import { LiveMessage, typedSeconds } from "../app/components/tools/live-message";
 import { NotOnGrid, placed } from "../app/components/tools/live-part";
 import { LivePoll } from "../app/components/tools/live-poll";
 import { LiveSection, onAirTitle } from "../app/components/tools/live-section";
@@ -17,9 +17,10 @@ import { SUPPORT_KINDS, type ActivityPlatform } from "../app/lib/activity";
 import type { ChannelView } from "../app/lib/channel-health";
 import type { LiveChatRow, LiveSupportRow } from "../app/lib/live-chat";
 import { DEFAULT_LAYERS, emptyCells, type CellRect, type OverlayLayers } from "../app/lib/overlay-layers";
-import type { OverlayData, OverlayState } from "../app/types";
+import { EMPTY_LAYOUTS } from "../app/lib/overlay-layouts";
+import type { AnswerRange, OverlayData, OverlayState } from "../app/types";
 
-// The Live section of Streamer tools, as the server renders it for each on-air state.
+// The first section of Streamer tools and its live controls, as the server renders them for each on-air state.
 
 const cell = (c: number): CellRect => ({ c, r: 0, w: 8, h: 4 });
 /** The poll, the topic and the message banner on the grid of the horizontal orientation. */
@@ -39,7 +40,17 @@ function layersWith(items: Partial<OverlayLayers["items"]>, layers: OverlayLayer
 }
 
 function stateOf(layers: OverlayLayers, more: Partial<OverlayState> = {}): OverlayState {
-  return { showResults: false, message: "", messageStyle: "info", layers, chatTestUntil: 0, revision: 1, ...more };
+  return {
+    showResults: false,
+    message: "",
+    messageStyle: "info",
+    messageHideAfter: 0,
+    messageUntil: 0,
+    layers,
+    chatTestUntil: 0,
+    revision: 1,
+    ...more,
+  };
 }
 
 function poll(id: string, more: Partial<OverlayPoll> = {}): OverlayPoll {
@@ -70,7 +81,7 @@ function topic(n: number): OverlayData["topics"][number] {
   };
 }
 
-const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null };
+const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null };
 
 function sceneOf(state: OverlayState, more: Partial<OverlayScene> = {}): OverlayScene {
   return {
@@ -181,10 +192,10 @@ describe("poll on stream", (): void => {
     expect(off).toContain("Put on air");
   });
 
-  it("sends the owner to the Overlay section when the poll layer is not on the grid", (): void => {
+  it("says when the poll layer is not on the grid, without a link: the dock has no session", (): void => {
     const html: string = pollPart(stateOf(DEFAULT_LAYERS));
-    expect(html).toContain("The Poll layer is not on the grid, so it cannot show on stream.");
-    expect(html).toContain('href="/tools?view=overlay"');
+    expect(html).toContain("The Poll layer is not on the grid, so it cannot show on stream.</p>");
+    expect(html).not.toContain("/tools?view=");
     expect(html).not.toContain("Put on air");
     expect(placed(DEFAULT_LAYERS, "poll")).toBe(false);
     expect(placed(onGrid, "poll")).toBe(true);
@@ -232,6 +243,30 @@ describe("viewer topics", (): void => {
     expect(part(stateOf(off))).not.toContain("Take off air");
   });
 
+  it("marks a topic that was on stream, with the comments that have an answer", (): void => {
+    const range = (endedAt: number | null): AnswerRange => ({
+      id: "r1",
+      startedAt: Date.UTC(2026, 4, 15, 12),
+      endedAt,
+      source: "auto",
+      stream: null,
+      links: [],
+    });
+    const date: string = new Date(Date.UTC(2026, 4, 15, 12)).toLocaleDateString("en");
+    const html: string = part(stateOf(onGrid), [
+      { ...topics[0], onStream: { live: false, ranges: [range(1)], answered: 3, total: 5 } },
+      { ...topics[1], onStream: { live: true, ranges: [range(1), range(null)], answered: 0, total: 2 } },
+      // Only a comment of the topic has a range.
+      { ...topics[2], onStream: { live: false, ranges: [], answered: 1, total: 1 } },
+      { ...topics[3], onStream: { live: false, ranges: [], answered: 0, total: 0 } },
+      topics[4],
+    ]);
+    const badges: string[] = [...html.matchAll(/data-live-topic-stream="(\w+)">(?:<svg.*?<\/svg>)?([^<]*)</g)].map(
+      (match: RegExpMatchArray): string => `${match[1]}: ${match[2]}`,
+    );
+    expect(badges).toEqual([`done: Discussed ${date} · 3 answered`, "live: On stream now", "done: 1 answered"]);
+  });
+
   it("shows a topic in the language of the owner, and links the topic board beside the title", (): void => {
     const html: string = part(stateOf(onGrid), [{ ...topics[0], likes: 1 }, topics[1]], { t1: "Translated 1" });
     expect(html).toContain("From Viewer 1 · 1 like<");
@@ -272,8 +307,9 @@ describe("viewer topics", (): void => {
 });
 
 describe("message banner", (): void => {
+  const NOW = 1_800_000_000_000;
   function part(state: OverlayState): string {
-    return renderToStaticMarkup(createElement(LiveMessage, { state, busy: false, send }));
+    return renderToStaticMarkup(createElement(LiveMessage, { state, now: NOW, busy: false, send }));
   }
 
   it("offers to put a draft on stream, and not an empty text", (): void => {
@@ -291,7 +327,7 @@ describe("message banner", (): void => {
 
   it("takes no edit while a save runs, so the form that the save puts here drops none", (): void => {
     const state: OverlayState = stateOf(onGrid, { message: "BRB" });
-    const saving: string = renderToStaticMarkup(createElement(LiveMessage, { state, busy: true, send }));
+    const saving: string = renderToStaticMarkup(createElement(LiveMessage, { state, now: NOW, busy: true, send }));
     expect(saving).toMatch(/<input[^>]*readOnly=""[^>]*data-live-message="true"/);
     expect(saving.match(/<button type="button" aria-pressed="(?:true|false)" disabled=""/g)).toHaveLength(2);
     expect(part(state)).not.toContain("readOnly");
@@ -307,13 +343,80 @@ describe("message banner", (): void => {
     expect(html).toMatch(/aria-pressed="true"[^>]*>Hype/);
   });
 
+  it("shows the time that a banner on stream has left, from the end that the server keeps", (): void => {
+    const html: string = part(
+      stateOf(onGrid, { message: "BRB", messageHideAfter: 30, messageUntil: NOW + 30_000 }),
+    );
+    expect(html).toContain('data-live-message-state="on"');
+    expect(html).toMatch(/data-live-message-left="true">Hides in 0:30</);
+    expect(html).toContain('data-live-message-hide="30"');
+    expect(html).not.toContain("data-live-message-custom");
+    // A banner that stays has no time.
+    expect(part(stateOf(onGrid, { message: "BRB" }))).not.toContain("data-live-message-left");
+  });
+
+  it("shows a banner as off air after its time, and offers to put it on stream again", (): void => {
+    const html: string = part(stateOf(onGrid, { message: "BRB", messageHideAfter: 30, messageUntil: NOW - 1 }));
+    expect(html).toContain('data-live-message-state="off"');
+    expect(html).toContain("The time ended: the banner is off stream");
+    expect(html).toContain("Put on stream");
+    expect(html).not.toContain("Take off air");
+    expect(html).toMatch(/<button type="submit" class="tl-action" data-live-message-show="true">/);
+  });
+
+  it("shows a time that is not in the list in the field of the custom time, in its largest whole unit", (): void => {
+    const seconds: string = part(stateOf(onGrid, { message: "BRB", messageHideAfter: 90 }));
+    expect(seconds).toMatch(/<input[^>]*data-live-message-amount="true" value="90"/);
+    expect(seconds).toContain('data-live-message-hide="90"');
+    expect(seconds).toContain('data-live-message-range="hint"');
+    expect(seconds).toContain("From 5 seconds to 24 hours.");
+    const hours: string = part(stateOf(onGrid, { message: "BRB", messageHideAfter: 7200 }));
+    expect(hours).toMatch(/<input[^>]*data-live-message-amount="true" value="2"/);
+    expect(hours).toContain('data-live-message-hide="7200"');
+  });
+
+  it("names the limits as an error for a custom time outside them, and does not send it", (): void => {
+    const html: string = part(
+      stateOf(layersWith({ message: { ...onGrid.items.message, enabled: false } }), {
+        message: "BRB",
+        messageHideAfter: 3,
+      }),
+    );
+    expect(html).toContain('data-live-message-hide="invalid"');
+    expect(html).toMatch(/role="alert" data-live-message-range="invalid">Enter a whole number from 5 seconds to 24 hours\.</);
+    expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*data-live-message-amount="true"/);
+    expect(html).toMatch(/<button type="submit"[^>]*disabled=""/);
+  });
+
+  it("takes a typed time only as a whole number from 5 seconds to 24 hours, and changes no value", (): void => {
+    expect(typedSeconds("5", 1)).toBe(5);
+    expect(typedSeconds(" 45 ", 1)).toBe(45);
+    expect(typedSeconds("86400", 1)).toBe(86_400);
+    expect(typedSeconds("1440", 60)).toBe(86_400);
+    expect(typedSeconds("24", 3600)).toBe(86_400);
+    for (const [amount, unit] of [
+      ["4", 1],
+      ["0", 1],
+      ["0", 60],
+      ["86401", 1],
+      ["1441", 60],
+      ["25", 3600],
+      ["1.5", 60],
+      ["-5", 1],
+      ["5s", 1],
+      ["1e2", 1],
+      ["", 1],
+    ] as const)
+      expect(typedSeconds(amount, unit), `${amount} x ${unit}`).toBeNull();
+  });
+
   it("gives its buttons the class of the buttons that feature a topic, after the state", (): void => {
     const draft: string = part(
       stateOf(layersWith({ message: { ...onGrid.items.message, enabled: false } }), { message: "BRB" }),
     );
     // The state is first in the row, and the styles put the buttons at the end of the row.
     expect(draft).toMatch(
-      /<div class="tl-actions tl-air-row"><span class="tl-state">Off air<\/span><button type="submit" class="tl-action"/,
+      /<div class="tl-actions tl-air-row" data-live-message-state="off"><span class="tl-state">Off air<\/span><button type="submit" class="tl-action"/,
     );
     expect(draft.match(/class="tl-action"/g)).toHaveLength(1);
     const onAir: string = part(stateOf(onGrid, { message: "BRB" }));
@@ -329,7 +432,7 @@ describe("message banner", (): void => {
     expect(html).not.toContain("is not on the grid");
   });
 
-  it("sends the owner to the Overlay section when the banner is not on the grid", (): void => {
+  it("says when the banner is not on the grid", (): void => {
     const html: string = part(stateOf(DEFAULT_LAYERS, { message: "BRB" }));
     expect(html).toContain("The Message banner layer is not on the grid");
     expect(html).not.toContain("Put on stream");
@@ -652,7 +755,15 @@ describe("Live section", (): void => {
   function section(more: Partial<Parameters<typeof LiveSection>[0]> = {}): string {
     const state: OverlayState = stateOf(onGrid);
     return renderToStaticMarkup(
-      createElement(LiveSection, { initial: state, scene: sceneOf(state), channels, ...more }),
+      createElement(LiveSection, {
+        initial: state,
+        scene: sceneOf(state),
+        channels,
+        hasOverlayKey: { horizontal: true, vertical: false },
+        hasDockKey: false,
+        layouts: EMPTY_LAYOUTS,
+        ...more,
+      }),
     );
   }
 
@@ -671,41 +782,76 @@ describe("Live section", (): void => {
     expect(section()).toContain("The state of OBS shows when live updates connect.");
   });
 
-  it("has each part, and the preview of what OBS shows", (): void => {
+  it("shows in the picture only the votes that the viewers see on stream", (): void => {
+    const picture = (shown: OverlayPoll): string => {
+      const state: OverlayState = stateOf(onGrid, { showResults: true });
+      const html: string = section({ initial: state, scene: sceneOf(state, { polls: [shown] }) });
+      return html.split('data-live-part="stream"')[1].split('data-live-part="chat"')[0];
+    };
+    const yesNo: OverlayPoll = poll("p1", { kind: "binary", options: ["Yes", "No"] });
+    // A Yes/No poll before the reveal: OBS gets no counts, so the picture has no result bars.
+    expect(picture(yesNo)).toContain("data-overlay-poll");
+    expect(picture(yesNo)).not.toContain('class="fill"');
+    // After the reveal, and for a poll with options, the viewers see the result.
+    expect(picture({ ...yesNo, revealed: true })).toContain('class="fill"');
+    expect(picture(poll("p1"))).toContain('class="fill"');
+  });
+
+  it("has each part: the status, the studio, the chat and the activity", (): void => {
     const html: string = section();
-    for (const part of ["status", "preview", "poll", "topics", "message", "chat", "activity"])
-      expect(html, part).toContain(`data-live-part="${part}"`);
-    expect(html).toContain("Changes reach OBS at once.");
+    const parts: string[] = [...html.matchAll(/data-live-part="([a-z]+)"/g)].map((match): string => match[1]);
+    expect(parts).toEqual(["status", "stream", "chat", "activity"]);
     expect(html).not.toContain("ov-conn");
-    const empty: string = section({ initial: stateOf(DEFAULT_LAYERS) });
-    expect(empty).toContain("No layer is on stream.");
+    // The studio is the composition editor: the toolbar, the layer band, the grid and the details panel.
+    const studio: string = html.split('data-live-part="stream"')[1].split('data-live-part="chat"')[0];
+    expect(studio).toMatch(/^ data-composition-editor="true"><div class="ov-comp-bar" data-comp-toolbar="true"><h2/);
+    expect(studio).toContain(">On stream</h2>");
+    expect(studio).toContain("data-comp-palette");
+    expect(studio).toContain("data-comp-grid");
+    expect(studio).toContain("Changes go live right away");
+    // No layer is selected at the start: the details panel says so, and it has no live controls.
+    expect(studio).toContain('data-comp-props=""');
+    expect(studio).toContain("No layer selected");
+    expect(studio).not.toContain("data-live-poll-title");
+    // The chat and the activity list are side by side after the studio.
+    expect(html).toMatch(/<div class="tl-feed"><section[^>]*data-live-part="chat"/);
+    expect(html.split('data-live-part="activity"')[1]).toMatch(/^><h2[^>]*>Activity<\/h2>/);
   });
 
-  it("has a link to the Overlay section beside the title of the preview, and only there", (): void => {
+  it("has OBS setup closed at the end of the status line, with the links for OBS in the page", (): void => {
     const html: string = section();
-    const preview: string = html.split('data-live-part="preview"')[1].split("</section>")[0];
-    // The title and the link are one line. The link has only an icon, so its name is also its tooltip.
-    expect(preview).toMatch(
-      /^><div class="tl-part-head"><h2 class="ov-step-title" id="[^"]+">What OBS shows<\/h2><a class="icon-button" aria-label="Edit the overlay" title="Edit the overlay" href="\/tools\?view=overlay"><svg[^>]*icon-pencil/,
-    );
-    // The other titles with controls in their line: the links of the status and of the topics, and the activity.
-    expect(html.match(/class="tl-part-head"/g)).toHaveLength(4);
-    expect(html.split('data-live-part="activity"')[1]).toMatch(/^><div class="tl-part-head"><h2[^>]*>Activity<\/h2>/);
-    expect(html.match(/aria-label="Edit the overlay"/g)).toHaveLength(1);
-    // The preview stays read-only: it has no button and no field.
-    expect(preview).not.toMatch(/<button|<input|<select|<textarea/);
+    const status: string = html.split('data-live-part="status"')[1].split('data-live-part="stream"')[0];
+    const toggle: string = /<button[^>]*data-obs-setup[^>]*>.*?<\/button>/.exec(status)?.[0] ?? "";
+    expect(toggle).toContain('aria-expanded="false"');
+    expect(toggle).toContain("OBS setup");
+    const panel: string = /aria-controls="([^"]+)"/.exec(toggle)?.[1] ?? "";
+    expect(status).toContain(`<div class="tl-obs" id="${panel}" hidden="" data-obs-panel="true">`);
+    // The link to Channels is before the button.
+    expect(status.indexOf('href="/tools?view=channels"')).toBeLessThan(status.indexOf("data-obs-setup"));
+    // The steps: the two outputs, then the dock. No link is in the page before the owner asks for it.
+    expect(status).toContain('data-step="obs"');
+    expect([...status.matchAll(/<span class="ov-step-num">(\d)<\/span>/g)].map((match): string => match[1])).toEqual([
+      "1",
+      "2",
+      "3",
+    ]);
+    expect(status).not.toContain("data-ov-url");
   });
 
-  it("names the link to the Overlay section in each language", async (): Promise<void> => {
+  it("names the tab, OBS setup and the lock in each language", async (): Promise<void> => {
     await Promise.all(LOCALES.map((locale: Locale) => loadCatalog(locale)));
     const names: Set<string> = new Set();
     try {
       for (const locale of LOCALES) {
         setLocaleSource((): Locale => locale);
-        const name: string = /class="icon-button" aria-label="([^"]+)"/.exec(section())?.[1] ?? "";
-        expect(name, locale).not.toBe("");
-        expect(name, locale).not.toContain("!");
-        names.add(name);
+        const html: string = section();
+        const setup: string = /data-obs-setup="true"><svg.*?<\/svg>([^<]+)</.exec(html)?.[1] ?? "";
+        const lock: string = /data-comp-lock="true"><svg.*?<\/svg>([^<]+)</.exec(html)?.[1] ?? "";
+        for (const name of [setup, lock]) {
+          expect(name, locale).not.toBe("");
+          expect(name, locale).not.toContain("!");
+        }
+        names.add(`${setup}|${lock}`);
       }
     } finally {
       setLocaleSource((): Locale => DEFAULT_LOCALE);
@@ -714,7 +860,31 @@ describe("Live section", (): void => {
     expect(names.size).toBe(LOCALES.length);
   });
 
-  it("marks the window of the camera frame in the preview", (): void => {
+  it("starts with the layout open for changes: the lock is not pressed, and the grid lines show", (): void => {
+    const html: string = section();
+    expect(html).toMatch(/<button type="button" class="ov-comp-lock" aria-pressed="false" data-comp-lock="true">/);
+    expect(html).toContain('class="ov-grid-lines"');
+    expect(html).not.toContain("data-locked");
+  });
+
+  it("shows the state of each layer in the layer band", (): void => {
+    const air: OverlayLayers = layersWith({
+      poll: { ...onGrid.items.poll, enabled: true },
+      message: { ...onGrid.items.message, enabled: true },
+    });
+    const html: string = section({ initial: stateOf(air, { message: "BRB" }) });
+    const chip = (layer: string): string =>
+      new RegExp(`<button[^>]*data-comp-layer="${layer}"[^>]*>.*?</button>`).exec(html)?.[0] ?? "";
+    expect(chip("poll")).toContain('data-placed="true"');
+    expect(chip("poll")).toContain('<span class="ov-palette-summary" data-comp-summary="true">3 votes</span>');
+    expect(chip("message")).toContain('data-comp-summary="true">On air</span>');
+    // A layer off the grid has no dot and no state.
+    expect(chip("chat")).toMatch(/<span aria-hidden="true">\+<\/span>/);
+    expect(chip("chat")).not.toContain("data-comp-summary");
+    expect(chip("goal")).not.toContain("data-comp-summary");
+  });
+
+  it("marks the window of the camera frame in the picture", (): void => {
     const framed: OverlayLayers = {
       ...onGrid,
       camera: { enabled: true },

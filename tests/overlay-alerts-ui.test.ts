@@ -415,11 +415,13 @@ describe("the goal on stream", (): void => {
 });
 
 describe("the two layers in the composition", (): void => {
-  const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null };
+  const data: OverlayData = { polls: [], topics: [], cards: [], next: null, support: null, topicComment: null };
   const state: OverlayState = {
     showResults: true,
     message: "",
     messageStyle: "info",
+    messageHideAfter: 0,
+    messageUntil: 0,
     layers: DEFAULT_LAYERS,
     chatTestUntil: 0,
     revision: 1,

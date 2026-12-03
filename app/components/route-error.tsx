@@ -4,7 +4,7 @@ import { t } from "../i18n";
 import { paths } from "../lib/shell";
 import { isStaleChunkError, reloadForNewBuild } from "../lib/stale-build";
 import { StreamerSearch } from "./shell/directory-search";
-import { isNetworkError, useLoadRetry } from "./use-load-retry";
+import { isNetworkError, isUnavailableResponse, useLoadRetry } from "./use-load-retry";
 import { SiteHeader } from "./shell/site-header";
 import { Icon } from "./ui/icon";
 
@@ -17,9 +17,10 @@ export function RouteErrorBoundary(): ReactNode {
   useEffect((): void => {
     if (isStaleChunkError(error)) reloadForNewBuild();
   }, [error]);
-  // The data request failed on the way, for example when the computer woke up or changed networks: this page shows
-  // until a retry loads the page again.
-  useLoadRetry(!isStaleChunkError(error) && isNetworkError(error));
+  // The data request failed on the way, for example when the computer woke up or changed networks, or the server
+  // was not available for a moment: this page shows until a retry loads the page again.
+  const retrying: boolean = !isStaleChunkError(error) && (isNetworkError(error) || isUnavailableResponse(error));
+  useLoadRetry(retrying);
   return (
     <>
       <SiteHeader />
@@ -27,7 +28,7 @@ export function RouteErrorBoundary(): ReactNode {
         <div className="page-column">
           <Icon name={missing ? "compass" : "warning"} size={40} />
           <h1>{missing ? t("error.notFoundTitle") : t("error.title")}</h1>
-          <p>{missing ? t("error.notFoundBody") : t("error.body")}</p>
+          <p>{missing ? t("error.notFoundBody") : t(retrying ? "error.retrying" : "error.body")}</p>
           {typeof requestId === "string" && /^[a-f0-9-]{36}$/.test(requestId) && (
             <p>{t("error.requestId", { id: requestId })}</p>
           )}

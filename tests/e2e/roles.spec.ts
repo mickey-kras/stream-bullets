@@ -95,7 +95,8 @@ for (const row of matrix) {
 
     expect(await adminApiStatuses(context.request)).toEqual(row.admin);
 
-    // Overlay control: owners only; signed out redirects to /streamers; others get 404.
+    // The studio, at the old address of the Overlay section: owners only; signed out redirects to /streamers; others
+    // get 404.
     const overlay = await page.goto("/tools?view=overlay");
     expect(overlay?.status()).toBe(row.overlayControl);
     if (row.role === "signed-out") await expect(page).toHaveURL(/\/streamers$/);

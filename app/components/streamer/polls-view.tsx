@@ -220,6 +220,7 @@ function PollsBody({ props, battle, canCreate, canOwn }: Readonly<PollsBodyProps
         now={now}
         signedIn={canCreate}
         owner={canOwn}
+        host={props.owner}
         frozen={!props.writable}
         pending={props.pending.has(entry.id)}
         onAction={(body: unknown) => props.onAction(body, entry.id)}
@@ -263,9 +264,9 @@ export function PollsView(props: Readonly<PollsViewProps>): ReactNode {
       <div className={`poll-toolbar${selected ? " is-single" : ""}${battle && owner ? " owner-tools" : ""}`}>
         <PollToolbarStart props={props} battle={battle} phase={phase} />
         {owner && (
-          <Link className="text-link" to={toolsPath("overlay")}>
+          <Link className="text-link" to={toolsPath("live")}>
             <Icon name="overlay" size={16} />
-            {t("tools.tab.overlay")}
+            {t("tools.tab.live")}
           </Link>
         )}
       </div>

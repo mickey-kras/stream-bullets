@@ -1,9 +1,11 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { intlLocale, t, tn } from "../../i18n";
 import { MASH_NAME, mashPhaseAt, mashWinner } from "../../lib/mash";
-import type { ContentSource } from "../../lib/overlay-layers";
+import type { CommentText, ContentSource } from "../../lib/overlay-layers";
+import { shownMessage } from "../../lib/overlay-message";
 import { paths } from "../../lib/shell";
-import type { LiveSnapshot, OverlayData, OverlayPublic } from "../../types";
+import type { LiveSnapshot, OverlayComment, OverlayData, OverlayPublic } from "../../types";
+import { CommentMarkdown } from "../comment-markdown";
 import { MashBars, MashRing, MashSides, MashWinner } from "../mash/mash-parts";
 import { useMashView } from "../mash/use-mash";
 import { PollResults, PollStatus } from "../poll";
@@ -22,7 +24,7 @@ export interface OverlayScene {
   host: string;
   // The origin of the app, for the QR code links.
   origin: string;
-  overlay: Pick<OverlayPublic, "showResults" | "message" | "messageStyle">;
+  overlay: Pick<OverlayPublic, "showResults" | "message" | "messageStyle" | "messageUntil">;
   polls: readonly OverlayPoll[];
   data: OverlayData;
   now: number;
@@ -295,7 +297,160 @@ function CommunityOverlay({ scene, source, qr }: CardProps & Readonly<{ source: 
   );
 }
 
-function SourceContent({ scene, source, qr }: CardProps & Readonly<{ source: ContentSource }>): ReactNode {
+/** The side from which a new card comes in: the next step from the end of the line, the previous from its start. */
+export type Slide = "next" | "previous";
+
+/** What the topic card shows, and its place in the steps: the topic (`createdAt` 0) is before each comment. */
+export interface CardStep {
+  topic: string;
+  // The comment, or the topic itself.
+  id: string;
+  createdAt: number;
+}
+
+/**
+ * The slide of the step from `before` to `step`: "next" for a later comment or a different topic, "previous" for an
+ * earlier comment or the topic itself. Comments of one time go in the order of their ids, as in the list of the owner.
+ */
+export function cardSlide(before: CardStep, step: CardStep): Slide {
+  if (step.topic !== before.topic) return "next";
+  if (step.createdAt !== before.createdAt) return step.createdAt > before.createdAt ? "next" : "previous";
+  return step.id > before.id ? "next" : "previous";
+}
+
+/** The slide of the topic card after a step. Null until the first step: a card that comes on stream does not slide. */
+function useCardSlide(step: CardStep): Slide | null {
+  const [seen, setSeen] = useState<{ step: CardStep; slide: Slide | null }>({ step, slide: null });
+  if (seen.step.id === step.id) return seen.slide;
+  const slide: Slide = cardSlide(seen.step, step);
+  setSeen({ step, slide });
+  return slide;
+}
+
+/**
+ * A comment of the topic on the topic card, in place of the topic. The title of the topic is the small line above.
+ * The comment has a smaller text than a title: the cell scales a long comment down to its size. `text` is the
+ * setting of the owner: the translation shows only when the page has one, else the original.
+ */
+function TopicComment({
+  title,
+  comment,
+  text,
+  qr,
+  slide,
+}: Readonly<{
+  title: string;
+  comment: OverlayComment;
+  text: CommentText;
+  qr: string | null;
+  slide: Slide | null;
+}>): ReactNode {
+  const translation = text === "translated" ? comment.translation : null;
+  return (
+    <article
+      className="ov-card ov-comment"
+      data-overlay-source="topic"
+      data-overlay-comment={comment.id}
+      data-slide={slide ?? undefined}
+    >
+      <CardBody qr={qr}>
+        <span className="eyebrow">
+          <Icon name="topics" size={16} />
+          {title}
+        </span>
+        <div className="comment-text ov-comment-text" data-comment-text={translation ? "translated" : "original"}>
+          <CommentMarkdown
+            text={translation ? translation.text : comment.text}
+            mentions={translation ? translation.mentions : comment.mentions}
+          />
+        </div>
+        <p className="ov-meta">
+          <Avatar url={comment.avatar} preset={comment.avatarPreset} className="avatar-32" />
+          <strong>{comment.author}</strong>
+          <span className="ov-likes">
+            <Icon name="thumbs-up" size={24} />
+            {comment.likes}
+          </span>
+        </p>
+      </CardBody>
+    </article>
+  );
+}
+
+/**
+ * The topic card: the topic of the topic layer, or the comment of that topic that the owner shows in its place.
+ * After a step the new card slides in (`useCardSlide`). The styles turn the slide off for reduced motion.
+ */
+function TopicOverlay({ scene, source, qr }: CardProps & Readonly<{ source: ContentSource }>): ReactNode {
+  const topic = scene.data.topics.find((item) => item.id === source.ref);
+  return topic ? <TopicCard topic={topic} shown={scene.data.topicComment} source={source} qr={qr} /> : null;
+}
+
+function TopicCard({
+  topic,
+  shown,
+  source,
+  qr,
+}: Readonly<{
+  topic: OverlayData["topics"][number];
+  /** The comment that the page loaded for the card. */
+  shown: OverlayComment | null;
+  source: ContentSource;
+  qr: string | null;
+}>): ReactNode {
+  // The data of the page can be older than the layers. A card that goes from its topic to a comment shows the
+  // topic until the comment loads. A card that goes to a different comment of its topic keeps the comment that it
+  // showed until then: thus each step is one change of the card, and one slide.
+  const [held, setHeld] = useState<{ topic: string; comment: OverlayComment } | null>(null);
+  const loaded: OverlayComment | null = source.comment && shown?.id === source.comment.id ? shown : null;
+  if (loaded ? held?.comment !== loaded : held && !source.comment)
+    setHeld(loaded && { topic: topic.id, comment: loaded });
+  const kept: OverlayComment | null = source.comment && held?.topic === topic.id ? held.comment : null;
+  const comment: OverlayComment | null = loaded ?? kept;
+  const step: CardStep = comment
+    ? { topic: topic.id, id: comment.id, createdAt: comment.createdAt }
+    : { topic: topic.id, id: topic.id, createdAt: 0 };
+  const slide: Slide | null = useCardSlide(step);
+  if (comment && source.comment)
+    return (
+      <TopicComment
+        key={step.id}
+        title={topic.title}
+        comment={comment}
+        text={source.comment.text}
+        qr={qr}
+        slide={slide}
+      />
+    );
+  return (
+    <article className="ov-card" data-overlay-source="topic" data-slide={slide ?? undefined} key={step.id}>
+      <CardBody qr={qr}>
+        <span className="eyebrow">
+          <Icon name="topics" size={16} />
+          {t("overlay.topicSpotlight")}
+        </span>
+        <h1>{topic.title}</h1>
+        <p className="ov-meta">
+          <Avatar url={topic.avatar} preset={topic.avatarPreset} className="avatar-32" />
+          <span>
+            {t("overlay.suggestedBy")} <strong>{topic.author}</strong>
+          </span>
+          <span className="ov-likes">
+            <Icon name="thumbs-up" size={24} />
+            {topic.likes}
+          </span>
+        </p>
+      </CardBody>
+    </article>
+  );
+}
+
+function SourceContent({
+  scene,
+  source,
+  qr,
+  hints,
+}: CardProps & Readonly<{ source: ContentSource; hints: boolean }>): ReactNode {
   const { data, overlay } = scene;
   if (source.type === "auto" || source.type === "poll") {
     const poll = overlayPoll(source, scene.polls, scene.now);
@@ -305,41 +460,28 @@ function SourceContent({ scene, source, qr }: CardProps & Readonly<{ source: Con
       <div className="overlay-empty">{t("overlay.waiting")}</div>
     );
   }
-  if (source.type === "topic") {
-    const topic = data.topics.find((item) => item.id === source.ref);
-    if (!topic) return null;
-    return (
-      <article className="ov-card" data-overlay-source="topic">
-        <CardBody qr={qr}>
-          <span className="eyebrow">
-            <Icon name="topics" size={16} />
-            {t("overlay.topicSpotlight")}
-          </span>
-          <h1>{topic.title}</h1>
-          <p className="ov-meta">
-            <Avatar url={topic.avatar} preset={topic.avatarPreset} className="avatar-32" />
-            <span>
-              {t("overlay.suggestedBy")} <strong>{topic.author}</strong>
-            </span>
-            <span className="ov-likes">
-              <Icon name="thumbs-up" size={24} />
-              {topic.likes}
-            </span>
-          </p>
-        </CardBody>
-      </article>
-    );
-  }
+  if (source.type === "topic") return <TopicOverlay scene={scene} source={source} qr={qr} />;
   if (source.type === "next") return <NextStream scene={scene} qr={qr} />;
-  if (source.type === "message")
+  if (source.type === "message") {
+    const text: string = shownMessage(overlay, scene.now);
+    // Without a text, and after its time, the banner does not show on stream. The picture of the studio marks
+    // the place of the layer for the owner.
+    if (text === "")
+      return hints ? (
+        <p className="ov-message-off" data-message-off>
+          <Icon name="megaphone" size={24} />
+          {t("overlay.messageOff")}
+        </p>
+      ) : null;
     return (
       <article className={`ov-card ov-message style-${overlay.messageStyle}`} data-overlay-source="message">
         <h1>
           <Icon name={overlay.messageStyle === "hype" ? "zap" : "megaphone"} size={40} />
-          {overlay.message || t("overlay.messagePlaceholder")}
+          {text}
         </h1>
       </article>
     );
+  }
   if (source.type === "card") return <CommunityOverlay scene={scene} source={source} qr={qr} />;
   const link = data.support;
   return (
@@ -354,15 +496,17 @@ function SourceContent({ scene, source, qr }: CardProps & Readonly<{ source: Con
   );
 }
 
-// The content of one layer in its grid cell: centred, at the full cell width. `qr` is the QR code setting of the layer.
+// The content of one layer in its grid cell: centred, at the full cell width. `qr` is the QR code setting of the
+// layer. `hints` is for the picture of the studio: a message banner that does not show has a mark at its place.
 export function OverlayStage({
   scene,
   source,
   qr,
-}: Readonly<{ scene: OverlayScene; source: ContentSource; qr: boolean }>): ReactNode {
+  hints = false,
+}: Readonly<{ scene: OverlayScene; source: ContentSource; qr: boolean; hints?: boolean }>): ReactNode {
   return (
     <div className="ov-stage" data-overlay-type={source.type}>
-      <SourceContent scene={scene} source={source} qr={qr ? qrTarget(scene, source) : null} />
+      <SourceContent scene={scene} source={source} qr={qr ? qrTarget(scene, source) : null} hints={hints} />
     </div>
   );
 }

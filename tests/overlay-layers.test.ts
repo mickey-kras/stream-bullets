@@ -40,6 +40,7 @@ import {
   storedLayersText,
   type CellRect,
   type ContentItem,
+  type TopicItem,
   type ContentLayer,
   type GoalLayer,
   type LayerCells,
@@ -62,9 +63,10 @@ const LAID: OverlayLayers = {
 const pollCell: CellRect = { c: 10, r: 0, w: 8, h: 4 };
 const topicCell: CellRect = { c: 18, r: 0, w: 8, h: 4 };
 const item: ContentItem = { enabled: true, ref: null, backgroundOpacity: 100, qr: false };
-const defaultItems: Record<ContentLayer, ContentItem> = {
+const topicItem: TopicItem = { ...item, comment: null, commentText: "original", commentLocale: null, replying: true };
+const defaultItems: OverlayLayers["items"] = {
   poll: { ...item, qr: true },
-  topic: item,
+  topic: topicItem,
   next: item,
   message: item,
   card: item,
@@ -72,7 +74,7 @@ const defaultItems: Record<ContentLayer, ContentItem> = {
 };
 
 /** LAID with more cells in the horizontal orientation. */
-function withCells(cells: Partial<LayerCells>, items: Partial<Record<ContentLayer, ContentItem>> = {}): OverlayLayers {
+function withCells(cells: Partial<LayerCells>, items: Partial<OverlayLayers["items"]> = {}): OverlayLayers {
   return {
     ...LAID,
     items: { ...LAID.items, ...items },
@@ -145,7 +147,7 @@ describe("grid and defaults", (): void => {
     expect(onStream(LAID, "chat")).toBe(false);
     expect(onStream(LAID, "poll")).toBe(false);
     const on: OverlayLayers = {
-      ...withCells({ poll: pollCell, topic: topicCell }, { topic: { ...item, enabled: false } }),
+      ...withCells({ poll: pollCell, topic: topicCell }, { topic: { ...topicItem, enabled: false } }),
       chat: { ...LAID.chat, enabled: true },
       characters: { ...LAID.characters, enabled: true },
     };
@@ -219,14 +221,14 @@ describe("grid and defaults", (): void => {
     const card: ContentItem = { ...item, ref: "c1", backgroundOpacity: 40 };
     const layers: OverlayLayers = withCells(
       { card: topicCell, poll: pollCell, next: { c: 10, r: 4, w: 8, h: 4 }, topic: { c: 10, r: 8, w: 8, h: 4 } },
-      { card, next: { ...item, enabled: false }, topic: { ...item, ref: "t1" } },
+      { card, next: { ...item, enabled: false }, topic: { ...topicItem, ref: "t1" } },
     );
     expect(placedContent(layers)).toEqual([
       { layer: "poll", rect: pollCell, item: defaultItems.poll, source: { type: "auto", ref: null } },
       {
         layer: "topic",
         rect: { c: 10, r: 8, w: 8, h: 4 },
-        item: { ...item, ref: "t1" },
+        item: { ...topicItem, ref: "t1" },
         source: { type: "topic", ref: "t1" },
       },
       { layer: "card", rect: topicCell, item: card, source: { type: "card", ref: "c1" } },
@@ -468,6 +470,8 @@ describe("stored layers", (): void => {
       goal: cell,
     };
     const changed: ContentItem = { enabled: false, ref: null, backgroundOpacity: 55, qr: true };
+    // The topic card shows a comment in the longest language code, after "Stop replying".
+    const comment = "00000000-0000-4000-8000-000000000000";
     // Each field of each rule is not its default, with the longest amount.
     const rule = (usual: AlertRule): AlertRule => ({
       min: ALERT_MIN.max,
@@ -497,7 +501,7 @@ describe("stored layers", (): void => {
       goal: { enabled: true, title, counts: "chatters", target: GOAL_TARGET.max },
       items: {
         poll: { ...changed, ref, qr: false },
-        topic: { ...changed, ref },
+        topic: { ...changed, ref, comment, commentText: "translated", commentLocale: "pt-BR", replying: false },
         next: changed,
         message: changed,
         card: { ...changed, ref },
@@ -1351,6 +1355,138 @@ describe("characters maximum", (): void => {
     const text: string = storedLayersText(lowered);
     expect(JSON.parse(text)).toMatchObject({ characters: { enabled: false, pushEnabled: true, timeout: 60, max: 12 } });
     expect(storedLayersSchema.parse(JSON.parse(text))).toEqual(lowered);
+  });
+});
+
+describe("the comment on the topic card", (): void => {
+  const first = "00000000-0000-4000-8000-000000000001";
+  const second = "00000000-0000-4000-8000-000000000002";
+  const topicOf = (layers: OverlayLayers): TopicItem => layers.items.topic;
+  /** The default layers after each patch of the topic layer in its order. */
+  const after = (...patches: Partial<TopicItem>[]): TopicItem =>
+    topicOf(
+      patches.reduce(
+        (layers: OverlayLayers, topic: Partial<TopicItem>): OverlayLayers => mergeLayers(layers, { items: { topic } }),
+        DEFAULT_LAYERS,
+      ),
+    );
+
+  it("shows the topic, the original text and a reply in progress by default", (): void => {
+    expect(DEFAULT_LAYERS.items.topic).toEqual(topicItem);
+    expect(topicOf(storedLayersSchema.parse({}))).toEqual(topicItem);
+  });
+
+  it("takes the comment fields in a patch of the topic layer only", (): void => {
+    const patch: Partial<TopicItem> = { comment: first, commentText: "translated", commentLocale: "ru", replying: false };
+    expect(layersPatchSchema.safeParse({ items: { topic: patch } }).success).toBe(true);
+    expect(layersPatchSchema.safeParse({ items: { topic: { comment: null, commentLocale: null } } }).success).toBe(true);
+    for (const layer of ["poll", "next", "message", "card", "support"])
+      for (const field of Object.keys(patch))
+        expect(layersPatchSchema.safeParse({ items: { [layer]: { [field]: null } } }).success, `${layer} ${field}`).toBe(
+          false,
+        );
+    for (const topic of [{ comment: "c1" }, { commentText: "auto" }, { commentLocale: "xx" }, { replying: 1 }])
+      expect(layersPatchSchema.safeParse({ items: { topic } }).success, JSON.stringify(topic)).toBe(false);
+  });
+
+  it("keeps the comment fields that a patch does not name", (): void => {
+    const shown: TopicItem = after({ ref: "t1" }, { comment: first, commentText: "translated", commentLocale: "de" });
+    expect(shown).toEqual({ ...topicItem, ref: "t1", comment: first, commentText: "translated", commentLocale: "de" });
+    expect(after({ ref: "t1" }, { comment: first, commentLocale: "de" }, { qr: true, backgroundOpacity: 40 })).toEqual({
+      ...topicItem,
+      ref: "t1",
+      comment: first,
+      commentLocale: "de",
+      qr: true,
+      backgroundOpacity: 40,
+    });
+    // A patch of another layer changes nothing of the topic layer.
+    const stopped: OverlayLayers = mergeLayers(DEFAULT_LAYERS, {
+      items: { topic: { ref: "t1", comment: first, replying: false } },
+    });
+    expect(topicOf(mergeLayers(stopped, { items: { poll: { qr: false } }, chat: { enabled: true } }))).toEqual(
+      topicOf(stopped),
+    );
+  });
+
+  it("shows the topic itself, with a reply in progress, after a new topic", (): void => {
+    const stopped: Partial<TopicItem>[] = [{ ref: "t1" }, { comment: first }, { replying: false }];
+    expect(after(...stopped)).toMatchObject({ ref: "t1", comment: first, replying: false });
+    expect(after(...stopped, { ref: "t2" })).toMatchObject({ ref: "t2", comment: null, replying: true });
+    // The same topic again is not a new topic.
+    expect(after(...stopped, { ref: "t1" })).toMatchObject({ comment: first, replying: false });
+    // A new topic can come with a comment of it.
+    expect(after(...stopped, { ref: "t2", comment: second })).toMatchObject({ comment: second, replying: true });
+    // The language of the card stays for the next topic.
+    expect(after({ ref: "t1", commentText: "translated", commentLocale: "ja" }, { ref: "t2" })).toMatchObject({
+      commentText: "translated",
+      commentLocale: "ja",
+    });
+  });
+
+  it("has no comment without a topic", (): void => {
+    expect(after({ ref: "t1" }, { comment: first }, { ref: null })).toMatchObject({ ref: null, comment: null });
+    expect(after({ comment: first })).toMatchObject({ ref: null, comment: null });
+    expect(topicOf(storedLayersSchema.parse({ items: { topic: { comment: first } } })).comment).toBeNull();
+  });
+
+  it("starts a reply again for a new comment, for the topic after a comment, and for a card that shows again", (): void => {
+    const stopped: Partial<TopicItem>[] = [{ ref: "t1", comment: first }, { replying: false }];
+    expect(after(...stopped, { comment: second })).toMatchObject({ comment: second, replying: true });
+    expect(after(...stopped, { comment: null })).toMatchObject({ comment: null, replying: true });
+    expect(after(...stopped, { comment: first })).toMatchObject({ comment: first, replying: false });
+    expect(after(...stopped, { enabled: false })).toMatchObject({ enabled: false, replying: false });
+    expect(after(...stopped, { enabled: false }, { enabled: true })).toMatchObject({ comment: first, replying: true });
+    // A card that is on stream stays stopped when a patch names "Show on stream" again.
+    expect(after(...stopped, { enabled: true })).toMatchObject({ replying: false });
+    expect(after(...stopped, { replying: true })).toMatchObject({ comment: first, replying: true });
+    // "Stop replying" in the patch that picks the comment wins over the start.
+    expect(after({ ref: "t1" }, { comment: first, replying: false })).toMatchObject({ comment: first, replying: false });
+  });
+
+  it("stores only the comment fields that are not a default, and reads them again", (): void => {
+    const stored = (item: TopicItem): unknown =>
+      (JSON.parse(storedLayersText({ ...DEFAULT_LAYERS, items: { ...DEFAULT_LAYERS.items, topic: item } })) as {
+        items?: { topic?: unknown };
+      }).items?.topic;
+    expect(stored(topicItem)).toBeUndefined();
+    const shown: TopicItem = {
+      ...topicItem,
+      ref: "t1",
+      comment: first,
+      commentText: "translated",
+      commentLocale: "zh-CN",
+      replying: false,
+    };
+    expect(stored(shown)).toEqual({
+      ref: "t1",
+      comment: first,
+      commentText: "translated",
+      commentLocale: "zh-CN",
+      replying: false,
+    });
+    expect(stored({ ...topicItem, ref: "t1", comment: first })).toEqual({ ref: "t1", comment: first });
+    const text: string = storedLayersText({ ...DEFAULT_LAYERS, items: { ...DEFAULT_LAYERS.items, topic: shown } });
+    expect(topicOf(storedLayersSchema.parse(JSON.parse(text)))).toEqual(shown);
+  });
+
+  it("reads each incorrect comment field as its default and keeps the other fields", (): void => {
+    const read = (topic: unknown): TopicItem => topicOf(storedLayersSchema.parse({ items: { topic } }));
+    expect(read({ ref: "t1", comment: 5, commentText: "auto", commentLocale: "xx", replying: "no", qr: true })).toEqual({
+      ...topicItem,
+      ref: "t1",
+      qr: true,
+    });
+    expect(read({ ref: "t1", comment: first, replying: false, enabled: "yes" })).toEqual({
+      ...topicItem,
+      ref: "t1",
+      comment: first,
+      replying: false,
+    });
+    expect(read("topic")).toEqual(topicItem);
+    // Each read gives its own object.
+    read(null).comment = first;
+    expect(read(null).comment).toBeNull();
   });
 });
 

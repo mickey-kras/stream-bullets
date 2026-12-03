@@ -9,6 +9,8 @@ import { entryComments, streamEvents, streamers } from "./schema";
 // the stream: its platform, its address, its title and its start, and `offset_s`, the time code of the start.
 // Without a live stream these columns are null. `end_offset_s` is the time code of the end, when there is a stream.
 // A removed comment loses its mark.
+// Migration 0062 copied each mark to `answer_ranges` (db/answer-ranges-schema.ts). Nothing reads or writes this
+// table now; a later migration drops it.
 export const commentAnswers = sqliteTable(
   "comment_answers",
   {

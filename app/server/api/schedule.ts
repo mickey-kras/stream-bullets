@@ -31,7 +31,7 @@ export const scheduleRoutes: ApiRoute[] = [
     const streamer = await getVisibleStreamer(env, match[1], viewer?.id ?? null);
     if (!streamer) throw new HttpError(404, "Streamer not found.");
     const now = Date.now();
-    const events = await listEvents(env, streamer.id, range.from, range.to, now);
+    const events = await listEvents(env, streamer.id, range.from, range.to, now, viewer?.id === streamer.ownerId);
     await attachPageTranslations(
       env,
       streamer,
