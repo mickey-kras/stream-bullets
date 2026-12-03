@@ -81489,7 +81489,7 @@
       "relation": "calls",
       "source": "tests_e2e_client_ips_checkallocations",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L87",
+      "source_location": "L88",
       "target": "tests_e2e_client_ips_allocations",
       "weight": 1.0
     },
@@ -81501,7 +81501,7 @@
       "relation": "calls",
       "source": "tests_e2e_client_ips_clientaddress",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L109",
+      "source_location": "L110",
       "target": "tests_e2e_client_ips_clientip",
       "weight": 1.0
     },
@@ -83123,6 +83123,30 @@
       "source_file": "tests/e2e/tools-live.spec.ts",
       "source_location": "L448",
       "target": "tests_e2e_tools_live_spec_chat",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L135",
+      "target": "tests_e2e_topic_on_stream_spec_shot",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L78",
+      "target": "tests_e2e_topic_on_stream_spec_livestream",
       "weight": 1.0
     },
     {
@@ -175128,6 +175152,186 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_coverage_close",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_coverage_expect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_coverage_newpage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_coverage_page",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_coverage_ts_tests_e2e_coverage_test",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_fixtures_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_fixtures_runsql",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L5",
+      "target": "tests_e2e_live_helpers_shots",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L5",
+      "target": "tests_e2e_live_helpers_signedin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L6",
+      "target": "tests_e2e_client_ips_clientip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L7",
+      "target": "tests_e2e_grid_helpers_characters_cell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L7",
+      "target": "tests_e2e_grid_helpers_defaultlayers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L7",
+      "target": "tests_e2e_grid_helpers_layerssql",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L7",
+      "target": "tests_e2e_grid_helpers_poll_cell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L7",
+      "target": "tests_e2e_grid_helpers_selectlayer",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "tests_e2e_viewer_polls_spec",
       "source_file": "tests/e2e/viewer-polls.spec.ts",
       "source_location": "L1",
@@ -237131,6 +237335,91 @@
       "source": "tests_e2e_topic_credit_spec",
       "source_file": "tests/e2e/topic-credit.spec.ts",
       "source_location": "L5",
+      "target": "tests_e2e_grid_helpers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L1",
+      "target": "ref_node_crypto",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L2",
+      "target": "ref_playwright_test",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_coverage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_fixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L5",
+      "target": "tests_e2e_live_helpers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L6",
+      "target": "tests_e2e_client_ips",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L7",
       "target": "tests_e2e_grid_helpers",
       "weight": 1.0
     },
@@ -312552,7 +312841,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L101",
+      "source_location": "L102",
       "target": "tests_e2e_client_ips_clientip",
       "weight": 1.0
     },
@@ -312563,7 +312852,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L108",
+      "source_location": "L109",
       "target": "tests_e2e_client_ips_clientaddress",
       "weight": 1.0
     },
@@ -312585,7 +312874,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L76",
+      "source_location": "L77",
       "target": "tests_e2e_client_ips_spec",
       "weight": 1.0
     },
@@ -312596,7 +312885,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L78",
+      "source_location": "L79",
       "target": "tests_e2e_client_ips_allocations",
       "weight": 1.0
     },
@@ -312607,7 +312896,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L85",
+      "source_location": "L86",
       "target": "tests_e2e_client_ips_checkallocations",
       "weight": 1.0
     },
@@ -315491,6 +315780,116 @@
       "source_file": "tests/e2e/topic-credit.spec.ts",
       "source_location": "L9",
       "target": "tests_e2e_topic_credit_spec_owner_ip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L11",
+      "target": "tests_e2e_topic_on_stream_spec_owner_ip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L12",
+      "target": "tests_e2e_topic_on_stream_spec_obs_ip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L13",
+      "target": "tests_e2e_topic_on_stream_spec_viewer_ip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L15",
+      "target": "tests_e2e_topic_on_stream_spec_topic",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L16",
+      "target": "tests_e2e_topic_on_stream_spec_comments",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L17",
+      "target": "tests_e2e_topic_on_stream_spec_event",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L18",
+      "target": "tests_e2e_topic_on_stream_spec_session",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L22",
+      "target": "tests_e2e_topic_on_stream_spec_cleanup",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L31",
+      "target": "tests_e2e_topic_on_stream_spec_livestream",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_topic_on_stream_spec",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L57",
+      "target": "tests_e2e_topic_on_stream_spec_shot",
       "weight": 1.0
     },
     {
@@ -348715,7 +349114,7 @@
       "label": "Spec",
       "norm_label": "spec",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L76"
+      "source_location": "L77"
     },
     {
       "_callable": true,
@@ -390151,7 +390550,7 @@
       "label": "allocations()",
       "norm_label": "allocations()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L78"
+      "source_location": "L79"
     },
     {
       "_callable": true,
@@ -390162,7 +390561,7 @@
       "label": "checkAllocations()",
       "norm_label": "checkallocations()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L85"
+      "source_location": "L86"
     },
     {
       "_callable": true,
@@ -390173,7 +390572,7 @@
       "label": "clientAddress()",
       "norm_label": "clientaddress()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L108"
+      "source_location": "L109"
     },
     {
       "_callable": true,
@@ -390184,7 +390583,7 @@
       "label": "clientIp()",
       "norm_label": "clientip()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L101"
+      "source_location": "L102"
     },
     {
       "_callable": true,
@@ -391873,6 +392272,28 @@
       "norm_label": "wakerecord()",
       "source_file": "tests/e2e/tools-live.spec.ts",
       "source_location": "L694"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_livestream",
+      "label": "liveStream()",
+      "norm_label": "livestream()",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L31"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_shot",
+      "label": "shot()",
+      "norm_label": "shot()",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L57"
     },
     {
       "_callable": true,
@@ -419932,6 +420353,96 @@
       "norm_label": "topic",
       "source_file": "tests/e2e/topic-credit.spec.ts",
       "source_location": "L12"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec",
+      "label": "topic-on-stream.spec.ts",
+      "norm_label": "topic-on-stream.spec.ts",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_cleanup",
+      "label": "cleanup",
+      "norm_label": "cleanup",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L22"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_comments",
+      "label": "COMMENTS",
+      "norm_label": "comments",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L16"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_event",
+      "label": "EVENT",
+      "norm_label": "event",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L17"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_obs_ip",
+      "label": "OBS_IP",
+      "norm_label": "obs_ip",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L12"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_owner_ip",
+      "label": "OWNER_IP",
+      "norm_label": "owner_ip",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L11"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_session",
+      "label": "SESSION",
+      "norm_label": "session",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L18"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_topic",
+      "label": "TOPIC",
+      "norm_label": "topic",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L15"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_topic_on_stream_spec_viewer_ip",
+      "label": "VIEWER_IP",
+      "norm_label": "viewer_ip",
+      "source_file": "tests/e2e/topic-on-stream.spec.ts",
+      "source_location": "L13"
     },
     {
       "_origin": "ast",

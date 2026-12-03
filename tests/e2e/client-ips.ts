@@ -71,6 +71,7 @@ const ranges = {
     [156, 158],
   ],
   "compact-layout": [[220, 231]],
+  "topic-on-stream": [[83, 86]],
 } as const satisfies Record<string, readonly (readonly [number, number])[]>;
 
 export type Spec = keyof typeof ranges;
