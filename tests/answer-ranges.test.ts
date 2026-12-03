@@ -393,6 +393,20 @@ describe("the start and the end of a stream", (): void => {
     expect(await ranges()).toHaveLength(2);
   });
 
+  it("ends the ranges when the session of a scheduled stream ends before the scheduled end", async (): Promise<void> => {
+    const event = await seedLiveEvent();
+    const session = await seedSession({ youtube: 20 * minute });
+    await env.DB.prepare("UPDATE stream_sessions SET event_id=?2 WHERE id=?1").bind(session, event).run();
+    await feature();
+    const started = (await ranges())[0].started_at;
+    const ended = started + 5 * minute;
+    await endSession(session, ended);
+    // The schedule still has an hour of this stream, and the broadcast is over.
+    expect(await syncAnswerRanges(env, page, ended + minute, "stream")).toBe(true);
+    expect(await ranges()).toMatchObject([{ ended_at: ended, ended_by: "stream" }]);
+    expect(await syncAnswerRanges(env, page, ended + 2 * minute, "stream")).toBe(false);
+  });
+
   it("never ends a range before its start", async (): Promise<void> => {
     const session = await seedSession();
     await feature();

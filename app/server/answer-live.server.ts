@@ -68,11 +68,13 @@ interface LiveSession {
 }
 
 // The scheduled stream of the page that is live now (`effectiveStatus`), newest start first. Not a stream that the
-// owner hid.
+// owner hid, and not a stream whose session ended: that broadcast is over before its scheduled end.
 async function liveEvent(env: AppEnv, streamerId: string, now: number): Promise<EventRow | null> {
   const row = await env.DB.prepare(
     `SELECT id,title,platform,url,starts_at FROM stream_events WHERE streamer_id=?1 AND hidden=0 AND status IN ('scheduled','live')
-      AND (status='live' OR starts_at <= ?2) AND ?2 < starts_at + duration_min*60000 ORDER BY starts_at DESC, id LIMIT 1`,
+      AND (status='live' OR starts_at <= ?2) AND ?2 < starts_at + duration_min*60000
+      AND NOT EXISTS(SELECT 1 FROM stream_sessions s WHERE s.event_id=stream_events.id AND s.status='ended')
+      ORDER BY starts_at DESC, id LIMIT 1`,
   )
     .bind(streamerId, now)
     .first();
