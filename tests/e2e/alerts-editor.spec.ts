@@ -133,15 +133,28 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
   const { owner, page, editor, frame } = await openEditor(browser, ALERTS_IP);
   const saves: unknown[] = layerSaves(page);
   const controls: unknown[] = alertControls(page);
-  // The palette has the Recognition group between Picture and Content.
+  // The row of layers has no groups. The Alerts chip and the Goal chip come after the content that the owner runs.
   const palette = editor.locator("[data-comp-palette]");
-  await expect(palette.locator("summary")).toHaveText(["Picture · 3", "Recognition · 2", "Content · 6"]);
+  await expect(palette.locator("summary")).toHaveCount(0);
+  await expect(palette.locator(".ov-palette-name")).toHaveText([
+    "Poll",
+    "Topic",
+    "Message banner",
+    "Alerts",
+    "Goal",
+    "Chat",
+    "Characters",
+    "Camera frame",
+    "Up next",
+    "Community card",
+    "Support banner",
+  ]);
   await placeLayer(page, editor, "alerts");
   const panel = settings(editor);
   await expect(panel).toHaveAttribute("data-comp-props", "alerts");
   await expect(frame.locator('[data-grid-box="alerts"]')).toContainText("Alerts · 480 × 180");
-  // The preview shows a sample banner, not an alert of the page.
-  await expect(frame.locator('.ov-layer [data-overlay-alert="gift"]')).toContainText("Mad Maxine");
+  // The picture shows the alerts of the page, not a sample banner: no alert plays now.
+  await expect(frame.locator(".ov-layer [data-overlay-alert]")).toHaveCount(0);
   await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
   const send = panel.getByRole("button", { name: "Send test" });
   await expect(send).toHaveAttribute("aria-disabled", "false");
@@ -224,6 +237,10 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
   await expect(banner).toBeVisible();
   await expect(banner).toContainText("Long Haul Trucker");
   await expect(banner.locator("[data-alert-test]")).toHaveText("TEST");
+  // The picture of the studio shows the same alert, and the panel names it with Skip.
+  await expect(frame.locator('.ov-layer [data-overlay-alert="raid"]')).toContainText("Long Haul Trucker");
+  await expect(panel.locator("[data-live-alert-now]")).toContainText("Long Haul Trucker");
+  await expect(panel.locator("[data-live-alert-skip]")).toBeVisible();
   if (shotDir) await obs.screenshot({ path: `${shotDir}/obs-test-alert-from-editor.png` });
   await close(obs);
 
@@ -453,13 +470,15 @@ test("the keyboard alone places the Alerts layer and reaches and changes each of
   const panel = settings(editor);
   // Tab goes from the grid through the settings in their visual sequence.
   const names: string[] = [];
-  for (let step = 0; step < 10; step += 1) {
+  for (let step = 0; step < 12; step += 1) {
     await page.keyboard.press("Tab");
     names.push(await focusedName(page));
   }
   expect(names).toEqual([
+    "Remove from grid",
     "Gift of 5 subscriptions",
     "Send test",
+    "Mute alerts",
     "Show on stream",
     "Banner for Follow",
     "Mark in chat for Follow",
@@ -482,8 +501,8 @@ test("the keyboard alone places the Alerts layer and reaches and changes each of
   await page.keyboard.press("Space");
   await save;
   expect((await storedLayers(page)).alerts.rules.gift.banner).toBe(false);
-  // The list of tests opens and takes a choice with the keyboard. Enter on Send test sends it; no page shows
-  // alerts, so the server refuses, and the reason shows under the button.
+  // The list of tests opens and takes a choice with the keyboard. Enter on Send test sends it. The studio shows
+  // the alerts of the page in its picture, so the server plays the test without an OBS page.
   const list = panel.getByRole("combobox", { name: "Test alert" });
   await list.focus();
   await page.keyboard.press("Enter");
@@ -502,9 +521,9 @@ test("the keyboard alone places the Alerts layer and reaches and changes each of
   await page.keyboard.press("Enter");
   await answer;
   expect(controls).toEqual([{ op: "test", kind: "bits" }]);
-  await expect(panel.locator("[data-alert-failed]")).toHaveText(
-    "Test alert not sent: No page shows alerts now. Open the overlay in OBS first.",
-  );
+  await expect(panel.locator("[data-alert-news]")).toHaveText("Test alert sent.");
+  await expect(panel.locator("[data-alert-failed]")).toHaveCount(0);
+  await expect(editor.locator('.ov-comp-frame .ov-layer [data-overlay-alert="bits"]')).toBeVisible();
   await expect(send).toBeFocused();
   // The help opens with Enter on its summary.
   const help = panel.locator("[data-alert-help]");

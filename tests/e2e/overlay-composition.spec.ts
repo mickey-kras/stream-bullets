@@ -670,10 +670,12 @@ test("the chat layer has the same geometry on the OBS composition and in the edi
   expect(Math.abs(box.y - scaler.y - CHAT_RECT.y * scale)).toBeLessThanOrEqual(2);
   expect(Math.abs(box.width - CHAT_RECT.w * scale)).toBeLessThanOrEqual(2);
   expect(Math.abs(box.height - CHAT_RECT.h * scale)).toBeLessThanOrEqual(2);
-  // The preview plays sample chat. With the characters layer off it opens no activity socket (characters.spec.ts
-  // checks the owner's characters socket while that layer is on).
-  await expect(layer.locator("li.wl-item").first()).toBeVisible();
-  expect(activity).toEqual([]);
+  // The picture shows the real chat from the one activity socket of the page, and this channel has no message.
+  // With the characters layer off, the address of the socket does not ask for the characters (characters.spec.ts
+  // checks the socket while that layer is on).
+  await expect(layer.locator("li.wl-item")).toHaveCount(0);
+  expect(activity).toHaveLength(1);
+  expect(new URL(activity[0]).searchParams.has("characters")).toBe(false);
   await close(owner);
 });
 

@@ -8,6 +8,7 @@ import {
   CHARACTERS_CELL,
   CHAT_CELL,
   PALETTE_HINT,
+  chatFeed,
   chip,
   defaultLayers,
   gridButton,
@@ -15,9 +16,11 @@ import {
   layersSql,
   noKeysSql,
   noLinkQuotaSql,
+  openObsSetup,
   placeLayer,
   resetLayers,
   saved,
+  selectLayer,
   settings,
   storedLayers,
 } from "./grid-helpers";
@@ -77,23 +80,23 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   // The button covers the frame. It stays transparent under the pointer, so the grid and the layers stay in view.
   await grid.hover();
   await expect(grid).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  // No layer is on the grid: the palette offers each layer in its group, and no layer is selected.
+  // No layer is on the grid: the palette offers each layer in one row without groups, and no layer is selected.
   const palette = editor.getByRole("group", { name: "Layers · one of each" });
   await expect(frame.locator("[data-grid-box]")).toHaveCount(0);
   await expect(frame.locator(".ov-layer")).toHaveCount(0);
-  await expect(palette.locator("summary")).toHaveText(["Picture · 3", "Recognition · 2", "Content · 6"]);
+  await expect(palette.locator("summary")).toHaveCount(0);
   await expect(palette.locator("[data-comp-layer]")).toHaveText([
-    "+ Chat",
-    "+ Characters",
-    "+ Camera frame",
-    "+ Alerts",
-    "+ Goal",
-    "+ Poll",
-    "+ Topic",
-    "+ Up next",
-    "+ Message banner",
-    "+ Community card",
-    "+ Support banner",
+    "+Poll",
+    "+Topic",
+    "+Message banner",
+    "+Alerts",
+    "+Goal",
+    "+Chat",
+    "+Characters",
+    "+Camera frame",
+    "+Up next",
+    "+Community card",
+    "+Support banner",
   ]);
   const panel = settings(editor);
   await expect(panel).toHaveAttribute("data-comp-props", "");
@@ -130,9 +133,11 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
     chat: { enabled: true },
     cells: { horizontal: { chat: { c: 0, r: 0, w: 6, h: 4 } } },
   });
-  // The preview plays sample chat without an activity socket.
-  await expect(frame.locator('.ov-layer[data-layer="chat"] .wl-chat')).toBeVisible();
-  await expect(editor.locator("[data-comp-sample]")).toHaveText("The preview shows sample messages, not your chat.");
+  // The picture shows the real chat of the owner. This channel has no message, so the chat has no row, and no
+  // text about sample messages shows.
+  await expect(frame.locator('.ov-layer[data-layer="chat"] .wl-chat')).toBeAttached();
+  await expect(frame.locator('.ov-layer[data-layer="chat"] li.wl-item')).toHaveCount(0);
+  await expect(editor.locator("[data-comp-sample]")).toHaveCount(0);
   // Alt + arrow moves the bottom-right corner of the selected layer one cell. It saves after a short pause.
   let save = saved(page);
   const steps = (key: string, count: number): string[] => Array.from({ length: count }, (): string => key);
@@ -245,7 +250,7 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   await panel.getByRole("button", { name: "Remove from grid" }).click();
   await save;
   await expect(frame.locator('[data-grid-box="poll"]')).toHaveCount(0);
-  await expect(chip(editor, "poll")).toHaveText("+ Poll");
+  await expect(chip(editor, "poll")).toHaveText("+Poll");
   await expect(chip(editor, "poll")).toBeFocused();
 
   // The vertical orientation has its own layout and frame. The horizontal layout stays.
@@ -256,7 +261,7 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   const tall = gridButton(editor, "Layout grid, 18 columns by 32 rows");
   await expect(tall).toBeVisible();
   await expect(frame.locator("[data-grid-box]")).toHaveCount(0);
-  await expect(chip(editor, "chat")).toHaveText("+ Chat");
+  await expect(chip(editor, "chat")).toHaveText("+Chat");
   await expect(editor.locator("[data-comp-frame-size]")).toHaveText(
     "Set the OBS browser source to 1080 × 1920 for this orientation.",
   );
@@ -518,7 +523,7 @@ test("a rejected layer save rolls back and shows an error", async ({ browser }) 
   const page = await newPage(owner);
   await page.goto("/tools?view=overlay");
   const editor = page.locator("[data-composition-editor]");
-  await expect(chip(editor, "chat")).toHaveText("+ Chat");
+  await expect(chip(editor, "chat")).toHaveText("+Chat");
   await page.route("**/api/overlay", (route) =>
     route.request().method() === "POST"
       ? route.fulfill({
@@ -532,7 +537,7 @@ test("a rejected layer save rolls back and shows an error", async ({ browser }) 
   await chip(editor, "chat").click();
   await expect(editor.getByRole("alert")).toContainText("Too many requests");
   await expect(editor.locator('[data-grid-box="chat"]')).toHaveCount(0);
-  await expect(chip(editor, "chat")).toHaveText("+ Chat");
+  await expect(chip(editor, "chat")).toHaveText("+Chat");
   await expect(settings(editor)).toContainText("No layer selected");
   await close(owner);
 });
@@ -622,10 +627,12 @@ test("the message background slider changes the chat cards in the preview and th
   await runSql("composition-editor-background", [chatOn]);
   const owner = await signedIn(browser, "featureowner", OWNER_IP);
   const page = await newPage(owner);
+  // The picture shows the real chat, so the cards come from the activity socket.
+  await chatFeed(page, 2);
   await page.goto("/tools?view=overlay");
   const editor = page.locator("[data-composition-editor]");
   // The slider is in the settings of the chat layer.
-  await chip(editor, "chat").click();
+  await selectLayer(page, "chat");
   const range = settings(editor).locator("[data-props-background]");
   const slider = range.getByRole("slider", { name: "Message background" });
   await expect(slider).toHaveValue("100");
@@ -656,13 +663,13 @@ test("the message background slider changes the chat cards in the preview and th
   await second;
   await expect.poll(async () => (await storedLayers(page)).chat.backgroundOpacity).toBe(0);
   await page.reload();
-  await chip(editor, "chat").click();
+  await selectLayer(page, "chat");
   await expect(slider).toHaveValue("0");
   await expect.poll(async () => (await cardLook(page)).background).toBe(0);
   await close(owner);
 });
 
-test("the link buttons of step 2 show and hide one link for each output, and no link for a layer", async ({
+test("the link buttons of OBS setup show and hide one link for each output, and no link for a layer", async ({
   browser,
 }) => {
   await runSql("composition-editor-link", [
@@ -675,7 +682,7 @@ test("the link buttons of step 2 show and hide one link for each output, and no 
     const page = await newPage(owner);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/tools?view=overlay");
-    const step = page.getByRole("region", { name: "2 Add to OBS" });
+    const step = await openObsSetup(page);
     const wide = step.getByRole("region", { name: "Horizontal output" });
     const high = step.getByRole("region", { name: "Vertical output" });
     const fields = step.locator("[data-ov-url]");
@@ -686,10 +693,10 @@ test("the link buttons of step 2 show and hide one link for each output, and no 
     await expect(high).toContainText("Add a Browser source in OBS: width 1080, height 1920.");
     await expect(wide.getByRole("button")).toHaveCount(0);
     await expect(step).not.toContainText("hidden");
-    // The button is in the title row of the step, at the right of the title.
+    // The button is in the title row of the panel, at the right of the title.
     const tools = step.locator("[data-ov-link-tools]");
     await expect(tools.getByRole("button")).toHaveText(["Create links"]);
-    const title = await step.getByRole("heading", { level: 2 }).boundingBox();
+    const title = await step.getByRole("heading", { level: 3, name: "Add to OBS" }).boundingBox();
     const create = await tools.getByRole("button", { name: "Create links" }).boundingBox();
     if (!title || !create) throw new Error("The title row has no box.");
     expect(create.x).toBeGreaterThan(title.x + title.width);
@@ -734,6 +741,7 @@ test("the link buttons of step 2 show and hide one link for each output, and no 
     expect(reads).toBe(0);
     await page.reload();
     await expect(fields).toHaveCount(0);
+    await openObsSetup(page);
     await tools.getByRole("button", { name: "Show links" }).click();
     await expect(wide.locator("[data-ov-url]")).toHaveValue(url);
     await expect(fields).toHaveCount(2);
@@ -770,7 +778,7 @@ function realTask(page: Page): Promise<void> {
 }
 
 for (const reduced of [true, false]) {
-  test(`with${reduced ? "" : "out"} reduced motion the preview ${reduced ? "keeps a still set of" : "adds"} sample rows`, async ({
+  test(`with${reduced ? "" : "out"} reduced motion the picture has no sample rows, and the chat test adds its rows`, async ({
     browser,
   }) => {
     await runSql("composition-editor-motion", [chatOn]);
@@ -778,8 +786,8 @@ for (const reduced of [true, false]) {
     const page = await newPage(owner);
     await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
     await page.clock.install();
-    // The sample emote comes from the Twitch CDN. Serve it here: without network its text fallback shows at an
-    // unknown time and would change a row between the two reads.
+    // The emote of the test chat comes from the Twitch CDN. Serve it here: without network its text fallback shows
+    // at an unknown time.
     await page.route("https://static-cdn.jtvnw.net/**", (route) =>
       route.fulfill({
         contentType: "image/svg+xml",
@@ -787,24 +795,27 @@ for (const reduced of [true, false]) {
       }),
     );
     await page.goto("/tools?view=overlay");
+    const editor = page.locator("[data-composition-editor]");
     const frame = page.getByRole("region", { name: "Composition preview" });
+    await expect(frame).toHaveAttribute("data-scaled", "true");
     const rows = frame.locator('.ov-layer[data-layer="chat"] li.wl-item');
-    await expect(rows.first()).toBeVisible();
-    const count: number = await rows.count();
-    expect(count).toBeGreaterThan(1);
-    const texts: string[] = await rows.locator(".wl-msg").allTextContents();
-    // A moving preview adds a sample row each SAMPLE_INTERVAL_MS. The still one keeps the same rows.
+    // The picture shows the real chat of the owner, and this channel has no message. No sample row comes with time.
     await page.clock.runFor(SAMPLE_INTERVAL_MS * 3);
     // Let React commit what the timers dispatched before the checks.
     await realTask(page);
-    if (reduced) {
-      await expect(rows).toHaveCount(count);
-      expect(await rows.locator(".wl-msg").allTextContents()).toEqual(texts);
-      await expect(frame.locator('li[data-phase="entering"]')).toHaveCount(0);
-    } else {
-      // The positive control: the same steps without reduced motion add rows.
-      await expect.poll(() => rows.count()).toBeGreaterThan(count);
-    }
+    await expect(rows).toHaveCount(0);
+    // The chat test plays in the picture as in OBS: a row each SAMPLE_INTERVAL_MS, also with reduced motion.
+    let save = saved(page);
+    await editor.getByRole("button", { name: "Start test" }).click();
+    await save;
+    await expect(editor.getByRole("button", { name: "Stop test" })).toBeVisible();
+    await page.clock.runFor(SAMPLE_INTERVAL_MS * 3);
+    await realTask(page);
+    await expect.poll(() => rows.count()).toBeGreaterThan(1);
+    // The next case starts without a test.
+    save = saved(page);
+    await editor.getByRole("button", { name: "Stop test" }).click();
+    await save;
     await close(owner);
   });
 }

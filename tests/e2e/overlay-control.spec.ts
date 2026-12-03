@@ -11,6 +11,8 @@ import {
   layersSql,
   noKeysSql,
   noLinkQuotaSql,
+  openObsSetup,
+  selectLayer,
   placeLayer,
   saved,
   settings,
@@ -60,27 +62,33 @@ test("the owner builds the overlay from layers and the one OBS URL follows at on
   );
   await expect(obs.locator('.ov-layer[data-layer="poll"]')).toBeVisible();
 
-  // The message banner: the text saves with its button, the style at once. A digit in the field is only text.
+  // The message banner: the live controls of its panel save the text and the style with one button. A digit in the
+  // field is only text.
   await placeLayer(control, editor, "message");
-  const message = control.locator("[data-ov-message]");
+  const panel = settings(editor);
+  const message = panel.locator("[data-live-message]");
+  const update = panel.locator("[data-live-message-show]");
   await expect(message).toHaveAttribute("maxlength", "120");
   await expect(obs.locator('[data-overlay-source="message"]')).toContainText("Your message");
   await message.fill("Back in 5 minutes 4");
-  await control.getByRole("button", { name: "Save message" }).click();
-  await expect(control.getByRole("button", { name: "Save message" })).toBeDisabled();
+  await expect(update).toHaveText("Update on stream");
+  await update.click();
+  await expect(update).toBeDisabled();
   await expect(obs.locator('[data-overlay-source="message"]')).toContainText("Back in 5 minutes 4");
-  await control.getByRole("button", { name: "Hype" }).click();
-  await expect(control.getByRole("button", { name: "Hype" })).toHaveAttribute("aria-pressed", "true");
+  await panel.getByRole("button", { name: "Hype" }).click();
+  await expect(panel.getByRole("button", { name: "Hype" })).toHaveAttribute("aria-pressed", "true");
+  await update.click();
   await expect(obs.locator(".ov-message.style-hype")).toBeVisible();
   // The old shortcuts do nothing: 8 was Hidden and T was Take.
   await control.locator("body").press("8");
   await control.locator("body").press("t");
   await expect(obs.locator('[data-overlay-source="message"]')).toBeVisible();
 
-  // "Show on stream" hides the layer on OBS and keeps it on the grid. The message is then private again.
-  const show = settings(editor).getByRole("checkbox", { name: "Show on stream" });
+  // "Take off air" hides the layer on OBS and keeps it on the grid. The message is then private again. The banner
+  // has no "Show on stream" switch: its live controls do that.
+  await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toHaveCount(0);
   let done = saved(control);
-  await show.uncheck();
+  await panel.locator("[data-live-message-off]").click();
   await done;
   await expect(obs.locator('.ov-layer[data-layer="message"]')).toHaveCount(0);
   await expect(editor.locator('[data-grid-box="message"]')).toHaveAttribute("data-off", "true");
@@ -88,7 +96,8 @@ test("the owner builds the overlay from layers and the one OBS URL follows at on
   const live = (await (await obs.request.get("/api/live/feature_host")).json()) as { overlay?: { message?: string } };
   expect(live.overlay?.message ?? "").toBe("");
   done = saved(control);
-  await show.check();
+  await expect(update).toHaveText("Put on stream");
+  await update.click();
   await done;
   await expect(obs.locator('[data-overlay-source="message"]')).toContainText("Back in 5 minutes 4");
 
@@ -131,8 +140,9 @@ test("the owner copies the private overlay link, and a new link revokes the old 
   await owner.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const control = await newPage(owner);
   await control.goto("/tools?view=overlay");
-  // Step 2 shows the link buttons in its title row, without a click.
-  const step = control.getByRole("region", { name: "2 Add to OBS" });
+  // "OBS setup" is closed at first. It opens the panel with the link buttons in its title row.
+  await expect(control.locator("[data-obs-panel]")).toBeHidden();
+  const step = await openObsSetup(control);
   await expect(step).toBeVisible();
   // Each output has its own link. This is the link of the horizontal output.
   const link = control.getByRole("region", { name: "Horizontal output" });
@@ -150,6 +160,8 @@ test("the owner copies the private overlay link, and a new link revokes the old 
   const oldKey: string = new URL(oldUrl).searchParams.get("key") ?? "";
   // After a reload the links do not show, and the owner can see the same link again.
   await control.reload();
+  await expect(field).toHaveCount(0);
+  await openObsSetup(control);
   await expect(field).toHaveCount(0);
   await expect(step.locator("[data-ov-private]")).toHaveCount(0);
   await step.getByRole("button", { name: "Show links" }).click();
@@ -208,13 +220,14 @@ test("each output has its own link: both are on stream, and new links stop the o
   const owner = await signedIn(browser, "featureowner", clientIp("overlay-control", 97));
   const control = await newPage(owner);
   await control.goto("/tools?view=overlay");
-  const step = control.getByRole("region", { name: "2 Add to OBS" });
+  const step = await openObsSetup(control);
   const wide = control.getByRole("region", { name: "Horizontal output" });
   const high = control.getByRole("region", { name: "Vertical output" });
   await expect(wide.locator("[data-ov-sources]")).toHaveCount(0);
   // Only the horizontal output has a link, as a page from before the two outputs has.
   expect((await owner.request.post("/api/overlay/key", { data: { output: "horizontal" } })).status()).toBe(200);
   await control.reload();
+  await openObsSetup(control);
   await expect(wide.locator("[data-ov-sources]")).toHaveAttribute("data-ov-sources", "0");
   await expect(high.locator("[data-ov-sources]")).toHaveCount(0);
   // "Show links" shows the horizontal link and makes the link that the vertical output does not have.
@@ -302,6 +315,7 @@ test("the Twitch switch of one output saves that output only, in a section that 
   const owner = await signedIn(browser, "featureowner", clientIp("overlay-control", 97));
   const control = await newPage(owner);
   await control.goto("/tools?view=overlay");
+  await openObsSetup(control);
   const section = control.locator("[data-ov-twitch]");
   const wide = section.getByRole("checkbox", { name: "Show Twitch chat only on the horizontal output" });
   const high = section.getByRole("checkbox", { name: "Show Twitch chat only on the vertical output" });
@@ -326,6 +340,7 @@ test("the Twitch switch of one output saves that output only, in a section that 
   expect(bodies).toEqual([{ action: "layers", twitchOnly: { vertical: true } }]);
   // The state holds after a load, and the other output did not change.
   await control.reload();
+  await openObsSetup(control);
   await control.locator("[data-ov-twitch]").getByText("Streaming to Twitch and other platforms at once?").click();
   await expect(high).toBeChecked();
   await expect(wide).not.toBeChecked();
@@ -343,6 +358,7 @@ test("the guide for a first use of OBS is closed at first and shows its steps wh
   const owner = await signedIn(browser, "featureowner", clientIp("overlay-control", 97));
   const control = await newPage(owner);
   await control.goto("/tools?view=overlay");
+  await openObsSetup(control);
   const guide = control.locator("[data-ov-guide]");
   const steps = guide.getByRole("listitem");
   await expect(guide).not.toHaveAttribute("open");
@@ -435,8 +451,7 @@ test("the pickers of a layer change what it shows, hide poll results and recover
     const panel = settings(editor);
 
     // The poll layer: the latest active poll by default, then a poll of the page.
-    await chip(editor, "poll").click();
-    await expect(panel).toHaveAttribute("data-comp-props", "poll");
+    await selectLayer(control, "poll");
     const pollPicker = panel.getByRole("combobox", { name: "Poll", exact: true });
     await expect(pollPicker).toHaveText("Latest active poll");
     await expect(preview.getByRole("heading", { name: "Overlay picker poll" })).toBeVisible();
@@ -452,9 +467,11 @@ test("the pickers of a layer change what it shows, hide poll results and recover
     await control.getByRole("option", { name: "Overlay picker poll", exact: true }).click();
     await done;
     await expect(preview.getByRole("heading", { name: "Overlay picker poll" })).toBeVisible();
-    const results = panel.getByRole("checkbox", { name: "Show results", exact: true });
+    // The results switch is in the live controls of the poll, in the same panel.
+    const results = panel.locator("[data-live-poll-results]");
+    await expect(results).toHaveText("Hide results");
     await results.click();
-    await expect(results).not.toBeChecked();
+    await expect(results).toHaveText("Reveal results");
     await expect(preview).toContainText("Results hidden");
 
     // The topic layer takes the newest topic when it comes on the grid. The picker changes it.
@@ -488,15 +505,18 @@ test("the pickers of a layer change what it shows, hide poll results and recover
     await results.click();
     await expect(control.locator(".sb-toast")).toHaveText("The request failed. Please try again.");
     await expect(results).toBeEnabled();
-    await expect(results).not.toBeChecked();
-    // A failed save of a layer setting shows under the settings, and the setting goes back. A click, not `uncheck`:
+    await expect(results).toHaveText("Reveal results");
+    // A failed save of a layer setting shows under the panel, and the setting goes back. A click, not `uncheck`:
     // the setting can go back before `uncheck` reads it, and `uncheck` then reports that the click changed nothing.
+    await chip(editor, "card").click();
+    await expect(panel).toHaveAttribute("data-comp-props", "card");
     await panel.getByRole("checkbox", { name: "Show on stream" }).click();
     await expect(editor.locator("[data-comp-error]")).toContainText("Layout not saved");
     await expect(panel.getByRole("checkbox", { name: "Show on stream" })).toBeChecked();
     await control.unroute("**/api/overlay");
+    await chip(editor, "poll").click();
     await results.click();
-    await expect(results).toBeChecked();
+    await expect(results).toHaveText("Hide results");
     await expect(preview).not.toContainText("Results hidden");
 
     await placeLayer(control, editor, "support");
@@ -510,7 +530,7 @@ test("the pickers of a layer change what it shows, hide poll results and recover
   }
 });
 
-test("Streamer tools has the Overlay section with two numbered steps and the Channels section with its cards in view", async ({
+test("Streamer tools has the studio screen with the closed OBS setup and the Channels section with its cards in view", async ({
   browser,
 }) => {
   const owner = await signedIn(browser, "featureowner", clientIp("overlay-control", 91));
@@ -519,43 +539,56 @@ test("Streamer tools has the Overlay section with two numbered steps and the Cha
   try {
     const control = await newPage(owner);
     await control.goto("/tools?view=overlay");
-    // The page has one title and the links to its sections. The address names the Overlay section.
+    // The page has one title and the links to its sections. The old address of the Overlay section opens the
+    // studio screen: the page has no Overlay section.
     await expect(control.getByRole("heading", { level: 1 })).toHaveAccessibleName("Streamer tools");
     const sections = control.getByRole("navigation", { name: "Streamer tools sections" });
-    await expect(sections.getByRole("link")).toHaveText(["Live", "Overlay", "Channels", "Reports"]);
-    await expect(sections.getByRole("link", { name: "Overlay" })).toHaveAttribute("aria-current", "page");
+    await expect(sections.getByRole("link")).toHaveText(["Live Studio", "Channels", "Reports"]);
+    await expect(sections.getByRole("link", { name: "Live Studio" })).toHaveAttribute("aria-current", "page");
     await expect(sections.getByRole("link", { name: "Channels" })).not.toHaveAttribute("aria-current", "page");
-    // The steps of the section come in order, each a region named by its numbered level 2 heading.
+    // The parts of the screen come in order, each a region named by its level 2 heading, without a step number.
     const steps = (): Promise<(string | null)[]> =>
       control.locator("[data-step]").evaluateAll((items) => items.map((item) => item.getAttribute("data-step")));
-    await expect(control.locator("[data-step]")).toHaveCount(2);
-    expect(await steps()).toEqual(["build", "obs"]);
-    await expect(control.getByRole("heading", { level: 2 })).toHaveText(["1 Build your overlay", "2 Add to OBS"]);
-    // Step 1 is the studio: the toolbar, the layers, the grid and the settings of a layer. Step 2 has the link.
-    const build = control.getByRole("region", { name: "1 Build your overlay" });
+    await expect(control.getByRole("heading", { level: 2 })).toHaveText([
+      "Channels and OBS",
+      "On stream",
+      "Chat",
+      "Activity",
+    ]);
+    // The links for OBS are in the page, in the closed panel of the status line. The studio is after it.
+    expect(await steps()).toEqual(["obs", "build"]);
+    await expect(control.locator("[data-obs-panel]")).toBeHidden();
+    // "On stream" is the studio: the toolbar, the row of layers, the picture and the details panel of a layer.
+    const build = control.getByRole("region", { name: "On stream" });
     await expect(build.getByRole("group", { name: "Screen orientation" })).toBeVisible();
     await expect(build.getByRole("group", { name: "Preview background" })).toBeVisible();
     await expect(build.getByRole("button", { name: "Start test" })).toBeVisible();
-    await expect(build.getByRole("group", { name: "Layers · one of each" }).locator("[data-comp-layer]")).toHaveText([
-      "+ Chat",
-      "+ Characters",
-      "+ Camera frame",
-      "+ Alerts",
-      "+ Goal",
-      "PollPlaced",
-      "+ Topic",
-      "+ Up next",
-      "+ Message banner",
-      "+ Community card",
-      "+ Support banner",
+    await expect(build.getByRole("button", { name: "Lock the layout" })).toHaveAttribute("aria-pressed", "false");
+    const band = build.getByRole("group", { name: "Layers · one of each" });
+    await expect(band.locator("[data-comp-layer] .ov-palette-name")).toHaveText([
+      "Poll",
+      "Topic",
+      "Message banner",
+      "Alerts",
+      "Goal",
+      "Chat",
+      "Characters",
+      "Camera frame",
+      "Up next",
+      "Community card",
+      "Support banner",
     ]);
+    // Only the poll is on the grid: its chip says so, also to a screen reader.
+    await expect(band.locator("[data-comp-layer][data-placed]")).toHaveAttribute("data-comp-layer", "poll");
+    await expect(band.locator('[data-comp-layer="poll"]')).toContainText("Placed");
     await expect(build.getByRole("region", { name: "Composition preview" })).toBeVisible();
     await expect(build.getByRole("region", { name: "No layer selected" })).toBeVisible();
     await expect(build.locator("[data-comp-help]")).toHaveJSProperty("open", false);
-    // Step 2 has its link button in the title row, and one card for each output.
-    const obsStep = control.getByRole("region", { name: "2 Add to OBS" });
+    // "OBS setup" has its link button in the title row, and one numbered entry for each output.
+    const obsStep = await openObsSetup(control);
     await expect(obsStep.locator("[data-ov-link-tools]").getByRole("button")).toHaveText(["Create links"]);
-    await expect(obsStep.getByRole("region")).toHaveText([/^Horizontal output/, /^Vertical output/]);
+    await expect(obsStep.getByRole("region")).toHaveText([/^1 Horizontal output/, /^2 Vertical output/]);
+    await expect(obsStep.locator("[data-ov-dock] summary")).toHaveText("3 Control your stream from inside OBS");
 
     // The Channels section has the channel cards alone, without a step number. No document loads for it.
     let documents: number = 0;
@@ -675,7 +708,7 @@ test("Streamer tools has the Overlay section with two numbered steps and the Cha
     await expect(notes).not.toHaveAttribute("open");
     expect((await notes.boundingBox())!.y).toBeGreaterThanOrEqual(left.y + left.height);
     // The "Connect channels" link in the settings of the chat layer opens the Channels section at its heading.
-    await sections.getByRole("link", { name: "Overlay" }).click();
+    await sections.getByRole("link", { name: "Live Studio" }).click();
     await placeLayer(control, build, "chat");
     const link = build.getByRole("region", { name: "Chat" }).getByRole("link", { name: "Connect channels" });
     await expect(link).toHaveAttribute("href", "/tools?view=channels#channels-title");
@@ -726,7 +759,7 @@ test("the channel panel follows a platform that stops and works again while the 
     await expect(state).toHaveAttribute("title", "Healthy. Last chat event 1 minute ago.");
     await expect(state).toHaveAttribute("data-state", "healthy");
     await expect(toast).toHaveCount(0);
-    await sections.getByRole("link", { name: "Overlay" }).click();
+    await sections.getByRole("link", { name: "Live Studio" }).click();
     const build = control.locator("[data-composition-editor]");
     await chip(build, "chat").click();
     const chat = settings(build);
@@ -798,8 +831,8 @@ test("the channel panel follows a platform that stops and works again while the 
     await control.clock.runFor(20_001);
     await works;
     await expect(section.locator("[data-channels-stale]")).toHaveCount(0);
-    // Back in the Overlay section, the chat settings have no warning now.
-    await sections.getByRole("link", { name: "Overlay" }).click();
+    // Back on the studio screen, the chat settings have no warning now.
+    await sections.getByRole("link", { name: "Live Studio" }).click();
     await chip(build, "chat").click();
     await expect(settings(build).locator("[data-comp-chat-down]")).toHaveCount(0);
     // All of it without a reload of the page.

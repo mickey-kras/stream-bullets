@@ -74,21 +74,21 @@ async function openEditor(
 }
 
 /**
- * The chips of an empty grid, in the sequence of the groups of the palette: the picture, the recognition, then the
- * content.
+ * The chips of an empty grid, in the sequence of the row of layers: the layers with live controls first, then the
+ * layers that only have settings.
  */
 const ALL_CHIPS: readonly string[] = [
-  "+ Chat",
-  "+ Characters",
-  "+ Camera frame",
-  "+ Alerts",
-  "+ Goal",
-  "+ Poll",
-  "+ Topic",
-  "+ Up next",
-  "+ Message banner",
-  "+ Community card",
-  "+ Support banner",
+  "+Poll",
+  "+Topic",
+  "+Message banner",
+  "+Alerts",
+  "+Goal",
+  "+Chat",
+  "+Characters",
+  "+Camera frame",
+  "+Up next",
+  "+Community card",
+  "+Support banner",
 ];
 
 test("the owner resizes a placed layer by its handles and by the keyboard", async ({ browser }) => {
@@ -217,7 +217,7 @@ test("the owner adds a layer from the palette by click, key and drag, and Remove
   const panel = settings(editor);
   const support = chip(editor, "support");
   // The palette has each layer one time. The chat is on the grid, and its chip says so.
-  await expect(palette.getByRole("button")).toHaveText(["ChatPlaced", ...ALL_CHIPS.slice(1)]);
+  await expect(palette.getByRole("button")).toHaveText([...ALL_CHIPS.slice(0, 5), "ChatPlaced", ...ALL_CHIPS.slice(6)]);
   await expect(panel.getByRole("button", { name: "Remove from grid" })).toHaveCount(0);
   // Drag the chip onto the grid: the layer drops at its minimum size around the pointed cell.
   await frame.evaluate((element: Element) => element.scrollIntoView({ block: "center" }));
@@ -270,7 +270,7 @@ test("the owner adds a layer from the palette by click, key and drag, and Remove
   await panel.getByRole("button", { name: "Remove from grid" }).click();
   await save;
   await expect(support).toBeFocused();
-  await expect(support).toHaveText("+ Support banner");
+  await expect(support).toHaveText("+Support banner");
   save = saved(page);
   await page.keyboard.press("Enter");
   await save;
@@ -299,14 +299,13 @@ test("the owner takes each layer off the grid by a drag to the palette or by a k
   const drop = palette.locator("[data-comp-palette-drop]");
   const panel = settings(editor);
   await expect(frame.locator("[data-grid-box]")).toHaveCount(3);
+  // The chip of the poll also has the vote count of the poll that is on stream.
   await expect(palette.getByRole("button")).toHaveText([
+    /^PollPlaced\d+ votes?$/,
+    ...ALL_CHIPS.slice(1, 5),
     "ChatPlaced",
     "CharactersPlaced",
-    "+ Camera frame",
-    "+ Alerts",
-    "+ Goal",
-    "PollPlaced",
-    ...ALL_CHIPS.slice(6),
+    ...ALL_CHIPS.slice(7),
   ]);
   await expect(drop).toHaveCount(0);
   const cells = async (): Promise<(c: number, r: number) => { x: number; y: number }> => {
@@ -344,7 +343,7 @@ test("the owner takes each layer off the grid by a drag to the palette or by a k
   await expect(palette).not.toHaveAttribute("data-drop");
   await expect(frame.locator('[data-grid-box="characters"]')).toHaveCount(0);
   await expect(frame.locator('.ov-layer[data-layer="characters"]')).toHaveCount(0);
-  await expect(chip(editor, "characters")).toHaveText("+ Characters");
+  await expect(chip(editor, "characters")).toHaveText("+Characters");
   // The layer has no cell now. Its "Show on stream" setting stays.
   let stored = await storedLayers(page);
   expect(stored.characters.enabled).toBe(true);
