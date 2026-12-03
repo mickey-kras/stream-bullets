@@ -331,7 +331,8 @@ describe("the approval email", (): void => {
       APP_ORIGIN: "https://streambullets.example",
       NOTIFY_FROM: "notices@streambullets.example",
       NOTIFY_EMAIL: {
-        send: (message: EmailMessage | EmailMessageBuilder): Promise<EmailSendResult> => {
+        // The binding takes more than one message type: the test checks the one that the server sends.
+        send: (message: unknown): Promise<{ messageId: string }> => {
           sent.push(mail.parse(message));
           return Promise.resolve({ messageId: "test" });
         },
