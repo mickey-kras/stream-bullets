@@ -1,6 +1,6 @@
 export { RouteErrorBoundary as ErrorBoundary } from "../components/route-error";
 import { withRouteErrors } from "../server/route-errors.server";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   redirect,
   useLoaderData,
@@ -126,6 +126,16 @@ export function shouldRevalidate({
   return currentUrl.pathname === nextUrl.pathname ? false : defaultShouldRevalidate;
 }
 
+/** Asks the server to compare the reply time ranges with the stream that is live now. */
+async function checkRanges(): Promise<void> {
+  try {
+    await postJson<{ ok: true }>("/api/overlay/ranges", {});
+  } catch (error: unknown) {
+    // The card stays "Not live", and its note tells the owner what to do.
+    console.warn("answer_ranges_check_failed", { cause: error instanceof Error ? error.name : "unknown" });
+  }
+}
+
 export default function ToolsPage(): ReactNode {
   const loaded = useLoaderData<typeof loader>();
   const { snapshot, status, reconnect, overlaySources } = useLivePolls(loaded.handle);
@@ -160,17 +170,9 @@ export default function ToolsPage(): ReactNode {
     topic.ref !== null &&
     onAnyOutput(loaded.state.layers, "topic") &&
     replyState(topic, loaded.data.topicComments?.reply ?? null) === "notLive";
-  const checkRanges = useCallback(async (): Promise<void> => {
-    try {
-      await postJson<{ ok: true }>("/api/overlay/ranges", {});
-    } catch (error: unknown) {
-      // The card stays "Not live", and its note tells the owner what to do.
-      console.warn("answer_ranges_check_failed", { cause: error instanceof Error ? error.name : "unknown" });
-    }
-  }, []);
   useEffect(() => {
     if (cardWaits) void checkRanges();
-  }, [cardWaits, checkRanges]);
+  }, [cardWaits]);
   useRevalidateAt(loaded.initial.serverNow, cardWaits ? (loaded.data.next?.startsAt ?? null) : null, checkRanges);
   const polls: OverlayPoll[] = [...current.polls];
   for (const poll of loaded.initial.polls) if (!polls.some((item) => item.id === poll.id)) polls.push(poll);

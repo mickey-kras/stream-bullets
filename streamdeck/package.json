@@ -9,10 +9,10 @@
     "pack": "streamdeck pack com.streambullets.deck.sdPlugin --output dist --force"
   },
   "dependencies": {
-    "@elgato/streamdeck": "3.0.6"
+    "@elgato/streamdeck": "3.0.7"
   },
   "devDependencies": {
-    "@elgato/cli": "1.10.5",
+    "@elgato/cli": "1.10.6",
     "@rollup/plugin-commonjs": "29.0.3",
     "@rollup/plugin-node-resolve": "16.0.3",
     "@rollup/plugin-typescript": "12.3.1",

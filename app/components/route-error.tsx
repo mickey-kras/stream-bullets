@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, isRouteErrorResponse, useRouteError } from "react-router";
-import { t } from "../i18n";
+import { t, type MessageId } from "../i18n";
 import { paths } from "../lib/shell";
 import { isStaleChunkError, reloadForNewBuild } from "../lib/stale-build";
 import { StreamerSearch } from "./shell/directory-search";
@@ -21,6 +21,8 @@ export function RouteErrorBoundary(): ReactNode {
   // was not available for a moment: this page shows until a retry loads the page again.
   const retrying: boolean = !isStaleChunkError(error) && (isNetworkError(error) || isUnavailableResponse(error));
   useLoadRetry(retrying);
+  const failed: MessageId = retrying ? "error.retrying" : "error.body";
+  const body: MessageId = missing ? "error.notFoundBody" : failed;
   return (
     <>
       <SiteHeader />
@@ -28,7 +30,7 @@ export function RouteErrorBoundary(): ReactNode {
         <div className="page-column">
           <Icon name={missing ? "compass" : "warning"} size={40} />
           <h1>{missing ? t("error.notFoundTitle") : t("error.title")}</h1>
-          <p>{missing ? t("error.notFoundBody") : t(retrying ? "error.retrying" : "error.body")}</p>
+          <p>{t(body)}</p>
           {typeof requestId === "string" && /^[a-f0-9-]{36}$/.test(requestId) && (
             <p>{t("error.requestId", { id: requestId })}</p>
           )}
