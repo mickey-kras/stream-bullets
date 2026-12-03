@@ -581,7 +581,7 @@ describe("layers on and off the grid", () => {
 
   it("replaces some settings of a content layer and keeps the others", () => {
     const picked: OverlayLayers = withItem(LAID, "topic", { ref: "t1", backgroundOpacity: 40 });
-    expect(picked.items.topic).toEqual({ enabled: true, ref: "t1", backgroundOpacity: 40, qr: false });
+    expect(picked.items.topic).toEqual({ ...LAID.items.topic, ref: "t1", backgroundOpacity: 40 });
     expect(picked.items.poll).toEqual(LAID.items.poll);
     expect(LAID.items.topic.ref).toBeNull();
     expect(diffLayers(LAID, picked)).toEqual({ items: { topic: { ref: "t1", backgroundOpacity: 40 } } });

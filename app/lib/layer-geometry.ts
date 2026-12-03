@@ -4,6 +4,7 @@ import {
   GOAL_FIELDS,
   GRID,
   GRID_LAYERS,
+  ITEM_FIELDS,
   MIN_CELLS,
   ORIENTATIONS,
   RULE_FIELDS,
@@ -69,9 +70,6 @@ function copyCells(cells: CellsPatch): CellsPatch {
 }
 
 type ItemsPatch = NonNullable<LayersPatch["items"]>;
-
-/** The fields of a content layer that a patch can name. */
-const ITEM_FIELDS = ["enabled", "ref", "backgroundOpacity", "qr"] as const;
 
 function compactItems(items: ItemsPatch | undefined): ItemsPatch {
   const result: ItemsPatch = {};
