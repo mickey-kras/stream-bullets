@@ -7,6 +7,7 @@ import type { OverlayScene } from "../overlay/overlay-stage";
 import type { ControlAction } from "../overlay/use-overlay-state";
 import { Icon } from "../ui/icon";
 import { LivePart, NotOnGrid, placed } from "./live-part";
+import { LiveTopicCard } from "./live-topic-card";
 
 type Topic = OverlayData["topics"][number];
 
@@ -22,7 +23,8 @@ export function liveTopics(topics: readonly Topic[], ref: string | null): Topic[
 
 /**
  * The newest viewer topics. "Feature on stream" shows a topic in the topic layer, at the place that the layer has on
- * the grid. The button is at the end of its row, at the width that the button of the message banner also has.
+ * the grid. The button is at the end of its row, at the width that the button of the message banner also has. While
+ * a topic is on stream, the part starts with the controls of its card.
  */
 export function LiveTopics({
   scene,
@@ -57,6 +59,15 @@ export function LiveTopics({
         </a>
       }
     >
+      {onAir && ref !== null && scene.data.topicComments && (
+        <LiveTopicCard
+          item={layers.items.topic}
+          comments={scene.data.topicComments}
+          now={scene.now}
+          busy={busy}
+          run={run}
+        />
+      )}
       {topics.length === 0 ? (
         <p className="muted" data-live-topics-none>
           {t("tools.live.topics.none")}

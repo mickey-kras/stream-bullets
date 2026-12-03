@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../app/env";
 import type { AnswerRange, Comment, CommentAnswer, DiscussionSnapshot } from "../app/types";
-import { answerLink, answerOffset } from "../app/server/comment-answers.server";
+import { answerLink } from "../app/server/answer-sql";
+import { answerOffset } from "../app/server/comment-answers.server";
 import { deleteComment, mutateComment } from "../app/server/comments.server";
 import { sha256 } from "../app/server/translation.server";
 import { apiCaller } from "./helpers/api";

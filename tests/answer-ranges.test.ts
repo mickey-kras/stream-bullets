@@ -2,9 +2,16 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import type { AppEnv } from "../app/env";
 import { DEFAULT_LAYERS, mergeLayers, type OverlayLayers, type TopicItem } from "../app/lib/overlay-layers";
 import { closeLostRanges, syncAnswerRanges, wantedRanges } from "../app/server/answer-ranges.server";
-import { getOverlayData, getOverlayState } from "../app/server/overlay.server";
+import { getOverlayData, getOverlayState, refreshCardTranslation } from "../app/server/overlay.server";
 import { sha256 } from "../app/server/translation.server";
-import type { CommentAnswer, DiscussionSnapshot, OverlayData, OverlayState } from "../app/types";
+import type {
+  AnswerRange,
+  CommentAnswer,
+  DiscussionSnapshot,
+  Entry,
+  OverlayData,
+  OverlayState,
+} from "../app/types";
 import { apiCaller } from "./helpers/api";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
@@ -582,6 +589,66 @@ describe("the mark on the page beside the automatic ranges", (): void => {
   });
 });
 
+describe("the time of a topic on stream, for each reader", (): void => {
+  async function entry(id: string = topic): Promise<Entry> {
+    const response = await call("GET", `entries/${id}`);
+    expect(response.status).toBe(200);
+    return (await response.json<{ entry: Entry }>()).entry;
+  }
+
+  it("has nothing for a topic that was never on a live stream", async (): Promise<void> => {
+    await feature();
+    await show({ comment: first });
+    expect((await entry()).onStream).toBeUndefined();
+  });
+
+  it("tells that the topic is on stream now, then when it was, with the answered comments", async (): Promise<void> => {
+    ticking();
+    await seedLiveEvent();
+    await feature();
+    const live = (await entry()).onStream;
+    expect(live).toMatchObject({ live: true, answered: 0, total: 2 });
+    expect(live?.ranges).toHaveLength(1);
+    expect(live?.ranges[0]).toMatchObject({ source: "auto", endedAt: null, stream: { title: "Friday stream" } });
+    expect(live?.ranges[0].links.map((link) => link.platform)).toEqual(["youtube"]);
+    // The range of a comment is not a range of the topic: it counts the comment as answered.
+    await show({ comment: first });
+    expect((await entry()).onStream).toMatchObject({ live: true, answered: 1, total: 2 });
+    expect((await entry()).onStream?.ranges).toHaveLength(1);
+    await show({ comment: second });
+    await show({ enabled: false });
+    const done = (await entry()).onStream;
+    expect(done).toMatchObject({ live: false, answered: 2, total: 2 });
+    expect(done?.ranges[0].endedAt).not.toBeNull();
+    expect(done?.ranges[0].links[0].endOffsetSeconds).toBeGreaterThanOrEqual(done?.ranges[0].links[0].offsetSeconds ?? 0);
+    // The other topic of the page has no time on stream. The list of the page has the same values.
+    expect((await entry(secondTopic)).onStream).toBeUndefined();
+    const board = await (await call("GET", "streamers/owner_page?kind=topics")).json<{ entries: Entry[] }>();
+    expect(board.entries.find((item) => item.id === topic)?.onStream).toEqual(done);
+    expect(board.entries.find((item) => item.id === secondTopic)?.onStream).toBeUndefined();
+  });
+
+  it("counts a comment one time, and only a top-level comment that is not removed", async (): Promise<void> => {
+    ticking();
+    await seedLiveEvent();
+    await feature();
+    await show({ comment: first });
+    await show({ replying: false });
+    await show({ replying: true });
+    // A manual mark of a reply, and of the second comment.
+    for (const id of [reply, second])
+      expect((await call("POST", `comments/${id}/answer`, { user: "owner", body: { action: "start" } })).status).toBe(200);
+    expect((await entry()).onStream).toMatchObject({ answered: 2, total: 2 });
+    await call("POST", "comments", { user: "owner", body: { action: "delete", id: second } });
+    expect((await entry()).onStream).toMatchObject({ answered: 1, total: 1 });
+  });
+
+  it("keeps the topic without a range of its own when only a comment has a manual mark", async (): Promise<void> => {
+    await call("POST", `comments/${first}/answer`, { user: "owner", body: { action: "start" } });
+    expect((await entry()).onStream).toEqual({ live: false, ranges: [], answered: 1, total: 2 });
+  });
+});
+
 describe("the data of the topic card", (): void => {
   async function data(list?: { locale: "en" | "de" | null; keep: readonly ("ru" | "uk")[] }): Promise<OverlayData> {
     const item: TopicItem = (await getOverlayState(env, page)).layers.items.topic;
@@ -632,6 +699,27 @@ describe("the data of the topic card", (): void => {
     expect(german?.text).toBe("Привет, когда следующий стрим?");
   });
 
+  it("loads the comment again when the translation that the card shows is ready", async (): Promise<void> => {
+    await feature();
+    await show({ comment: first, commentText: "translated", commentLocale: "en" });
+    const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
+    const before: number = await revision();
+    roomCalls = [];
+    // A translation to another language, and of another comment, changes nothing.
+    await refreshCardTranslation(env, first, "de");
+    await refreshCardTranslation(env, second, "en");
+    expect(await revision()).toBe(before);
+    expect(roomCalls).toEqual([]);
+    await refreshCardTranslation(env, first, "en");
+    expect(await revision()).toBe(before + 1);
+    expect(roomCalls).toEqual(["/overlay"]);
+    // The card shows the original: it does not wait for a translation.
+    await show({ commentText: "original" });
+    const original: number = await revision();
+    await refreshCardTranslation(env, first, "en");
+    expect(await revision()).toBe(original);
+  });
+
   it("gives the owner the comments of the topic, the oldest first, in the language of the owner", async (): Promise<void> => {
     await feature();
     await storeTranslation(first, "en", "Привет, когда следующий стрим?", "Hello, when is the next stream?");
@@ -664,18 +752,31 @@ describe("the data of the topic card", (): void => {
     expect(owner.topicComments?.total).toBe(62);
   });
 
-  it("tells the owner when the reply to what the card shows started", async (): Promise<void> => {
+  it("gives the owner the newest automatic range of what the card shows", async (): Promise<void> => {
     ticking();
+    const reply = async (): Promise<AnswerRange | null | undefined> =>
+      (await data({ locale: null, keep: [] })).topicComments?.reply;
     await feature();
-    expect((await data({ locale: null, keep: [] })).topicComments?.replyingSince).toBeNull();
+    expect(await reply()).toBeNull();
     await seedLiveEvent();
     await syncAnswerRanges(env, page, Date.now(), "stream");
     const [whole] = await ranges();
-    expect((await data({ locale: null, keep: [] })).topicComments?.replyingSince).toBe(whole.started_at);
+    expect(await reply()).toMatchObject({ id: whole.id, startedAt: whole.started_at, endedAt: null, source: "auto" });
     await show({ comment: first });
     const own = (await ranges())[1];
-    expect((await data({ locale: null, keep: [] })).topicComments?.replyingSince).toBe(own.started_at);
+    expect(await reply()).toMatchObject({ id: own.id, endedAt: null, stream: { title: "Friday stream" } });
+    // After "Stop replying", the range has its end and the time codes of its link.
     await show({ replying: false });
-    expect((await data({ locale: null, keep: [] })).topicComments?.replyingSince).toBeNull();
+    const ended = await reply();
+    expect(ended?.id).toBe(own.id);
+    expect(ended?.endedAt).toBeGreaterThan(own.started_at);
+    expect(ended?.links[0].platform).toBe("youtube");
+    expect(ended?.links[0].endOffsetSeconds).toBeGreaterThanOrEqual(ended?.links[0].offsetSeconds ?? 0);
+    // A manual mark of the page is not a range of the card.
+    await show({ comment: second });
+    await show({ replying: false });
+    await call("POST", `comments/${second}/answer`, { user: "owner", body: { action: "start" } });
+    expect((await reply())?.source).toBe("auto");
+    expect((await reply())?.endedAt).not.toBeNull();
   });
 });

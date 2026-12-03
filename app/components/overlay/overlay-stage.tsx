@@ -1,9 +1,10 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { intlLocale, t, tn } from "../../i18n";
 import { MASH_NAME, mashPhaseAt, mashWinner } from "../../lib/mash";
-import type { ContentSource } from "../../lib/overlay-layers";
+import type { CommentText, ContentSource } from "../../lib/overlay-layers";
 import { paths } from "../../lib/shell";
-import type { LiveSnapshot, OverlayData, OverlayPublic } from "../../types";
+import type { LiveSnapshot, OverlayComment, OverlayData, OverlayPublic } from "../../types";
+import { CommentMarkdown } from "../comment-markdown";
 import { MashBars, MashRing, MashSides, MashWinner } from "../mash/mash-parts";
 import { useMashView } from "../mash/use-mash";
 import { PollResults, PollStatus } from "../poll";
@@ -295,6 +296,76 @@ function CommunityOverlay({ scene, source, qr }: CardProps & Readonly<{ source: 
   );
 }
 
+/**
+ * A comment of the topic on the topic card, in place of the topic. The title of the topic is the small line above.
+ * The comment has a smaller text than a title: the cell scales a long comment down to its size. `text` is the
+ * setting of the owner: the translation shows only when the page has one, else the original.
+ */
+function TopicComment({
+  title,
+  comment,
+  text,
+  qr,
+}: Readonly<{ title: string; comment: OverlayComment; text: CommentText; qr: string | null }>): ReactNode {
+  const translation = text === "translated" ? comment.translation : null;
+  return (
+    <article className="ov-card ov-comment" data-overlay-source="topic" data-overlay-comment={comment.id}>
+      <CardBody qr={qr}>
+        <span className="eyebrow">
+          <Icon name="topics" size={16} />
+          {title}
+        </span>
+        <div className="comment-text ov-comment-text" data-comment-text={translation ? "translated" : "original"}>
+          <CommentMarkdown
+            text={translation ? translation.text : comment.text}
+            mentions={translation ? translation.mentions : comment.mentions}
+          />
+        </div>
+        <p className="ov-meta">
+          <Avatar url={comment.avatar} preset={comment.avatarPreset} className="avatar-32" />
+          <strong>{comment.author}</strong>
+          <span className="ov-likes">
+            <Icon name="thumbs-up" size={24} />
+            {comment.likes}
+          </span>
+        </p>
+      </CardBody>
+    </article>
+  );
+}
+
+/** The topic card: the topic of the topic layer, or the comment of that topic that the owner shows in its place. */
+function TopicOverlay({ scene, source, qr }: CardProps & Readonly<{ source: ContentSource }>): ReactNode {
+  const { data } = scene;
+  const topic = data.topics.find((item) => item.id === source.ref);
+  if (!topic) return null;
+  // The data of the page can be older than the layers: the card then shows its topic until the comment loads.
+  const comment: OverlayComment | null = data.topicComment?.id === source.comment?.id ? data.topicComment : null;
+  if (comment && source.comment)
+    return <TopicComment title={topic.title} comment={comment} text={source.comment.text} qr={qr} />;
+  return (
+    <article className="ov-card" data-overlay-source="topic">
+      <CardBody qr={qr}>
+        <span className="eyebrow">
+          <Icon name="topics" size={16} />
+          {t("overlay.topicSpotlight")}
+        </span>
+        <h1>{topic.title}</h1>
+        <p className="ov-meta">
+          <Avatar url={topic.avatar} preset={topic.avatarPreset} className="avatar-32" />
+          <span>
+            {t("overlay.suggestedBy")} <strong>{topic.author}</strong>
+          </span>
+          <span className="ov-likes">
+            <Icon name="thumbs-up" size={24} />
+            {topic.likes}
+          </span>
+        </p>
+      </CardBody>
+    </article>
+  );
+}
+
 function SourceContent({ scene, source, qr }: CardProps & Readonly<{ source: ContentSource }>): ReactNode {
   const { data, overlay } = scene;
   if (source.type === "auto" || source.type === "poll") {
@@ -305,31 +376,7 @@ function SourceContent({ scene, source, qr }: CardProps & Readonly<{ source: Con
       <div className="overlay-empty">{t("overlay.waiting")}</div>
     );
   }
-  if (source.type === "topic") {
-    const topic = data.topics.find((item) => item.id === source.ref);
-    if (!topic) return null;
-    return (
-      <article className="ov-card" data-overlay-source="topic">
-        <CardBody qr={qr}>
-          <span className="eyebrow">
-            <Icon name="topics" size={16} />
-            {t("overlay.topicSpotlight")}
-          </span>
-          <h1>{topic.title}</h1>
-          <p className="ov-meta">
-            <Avatar url={topic.avatar} preset={topic.avatarPreset} className="avatar-32" />
-            <span>
-              {t("overlay.suggestedBy")} <strong>{topic.author}</strong>
-            </span>
-            <span className="ov-likes">
-              <Icon name="thumbs-up" size={24} />
-              {topic.likes}
-            </span>
-          </p>
-        </CardBody>
-      </article>
-    );
-  }
+  if (source.type === "topic") return <TopicOverlay scene={scene} source={source} qr={qr} />;
   if (source.type === "next") return <NextStream scene={scene} qr={qr} />;
   if (source.type === "message")
     return (

@@ -268,6 +268,66 @@
   border-color: var(--live);
   color: var(--cream);
 }
+/* The topic card on stream: the state of the reply, the comment that the card shows, and the steps. */
+.tl-now {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-control);
+  background: var(--card);
+}
+.tl-now:not([data-live-card="replying"]) {
+  border-color: var(--line);
+}
+.tl-now > * {
+  min-width: 0;
+  margin: 0;
+}
+.tl-now-head,
+.tl-now-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.tl-now-head .small-button {
+  margin-inline-start: auto;
+}
+.tl-now .small-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+/* The seconds change each second: digits of one width keep the line still. */
+.tl-now-reply {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.tl-now-comment {
+  display: grid;
+  gap: 4px;
+  max-height: 12rem;
+  overflow-y: auto;
+  font-size: 0.875rem;
+}
+.tl-now-comment .comment-translation {
+  margin: 0;
+}
+.tl-now-steps .ov-seg-field {
+  margin: 0;
+  margin-inline-start: auto;
+}
+.tl-now-steps .seg {
+  flex-wrap: nowrap;
+}
+.tl-now-steps .seg button {
+  min-height: 44px;
+}
 .tl-status,
 .tl-list,
 .tl-chat-list {

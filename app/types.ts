@@ -130,6 +130,8 @@ export interface Entry {
   reported: boolean;
   // Mash state; null for other kinds. `counts` holds players per side.
   mash: MashState | null;
+  // A topic that was on stream, or is there now. Absent for an entry without a time range.
+  onStream?: TopicOnStream;
   // The stored translation for the language of the reader. Null: this entry needs none, or its translation
   // failed a check. Absent: the server has no result yet.
   translation?: EntryText | null;
@@ -247,6 +249,18 @@ export interface CommentAnswer {
   replying: boolean;
   // Each time that the page owner replied, oldest first. Never empty.
   ranges: AnswerRange[];
+}
+
+/** The time that a topic was on stream, from the automatic time ranges of its card and of its comments. */
+export interface TopicOnStream {
+  // The card of the topic is on a live stream now: one range of the topic has no end.
+  live: boolean;
+  // Each time that the card of the topic was on a live stream, oldest first. It can be empty: then only comments
+  // of the topic have a range.
+  ranges: AnswerRange[];
+  // The top-level comments of the topic that are not removed: how many have a range, and how many there are.
+  answered: number;
+  total: number;
 }
 
 export interface AnswerRange {
@@ -541,9 +555,9 @@ export interface OverlayData {
   // shows the translation (`commentText` and `commentLocale` of the topic layer).
   topicComment: OverlayComment | null;
   // Only for the owner. `items`: the comments that the card can show, the oldest first and a maximum of 50, with
-  // their translations to the language of the owner. `total`: all such comments of the topic. `replyingSince`: the
-  // start of the automatic time range in progress of what the card shows, or null without one.
-  topicComments?: { items: OverlayComment[]; total: number; replyingSince: number | null };
+  // their translations to the language of the owner. `total`: all such comments of the topic. `reply`: the newest
+  // automatic time range of what the card shows, its comment or else its topic. Null without one.
+  topicComments?: { items: OverlayComment[]; total: number; reply: AnswerRange | null };
 }
 
 export type ModerationTarget = (typeof MODERATION_TARGETS)[number];

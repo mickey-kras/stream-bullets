@@ -467,6 +467,8 @@ button.danger:hover { background: var(--danger-hover); border-color: var(--error
 .comment-answer-links a:hover { border-color: var(--gold); }
 /* The comment that the page owner replies to now. */
 .comment:has(.comment-answer-line[data-replying]) { box-shadow: inset 3px 0 0 var(--gold); padding-inline-start: 10px; }
+/* The time of a topic on stream, under its author: a box with the gold line of a card on stream. */
+.topic-on-stream { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); border-inline-start: 3px solid var(--gold); border-radius: var(--radius-control); }
 .comment-answer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .comment-answer-controls .text-button { min-height: 24px; padding: 0; font-size: 0.9375rem; font-weight: 400; }
 /* Each time range has its own row. */
@@ -1042,6 +1044,11 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .ov-likes { display: inline-flex; align-items: center; gap: 8px; margin-left: 12px; color: var(--cream); font: 600 32px/1 var(--heading); }
 .ov-pill { padding: 4px 14px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-weight: 700; font-size: 22px; }
 .ov-body { margin: 0; font-size: 26px; color: var(--c-e7e9e2); }
+/* A comment on the topic card: the title of its topic is the small line, and the comment has a smaller text than a title. */
+.ov-comment .eyebrow { font-size: 20px; overflow-wrap: anywhere; }
+.ov-comment-text { max-width: 1100px; font: 500 34px/1.3 var(--body); color: var(--cream); }
+.ov-comment-text > :first-child { margin-top: 0; }
+.ov-comment-text > :last-child { margin-bottom: 0; }
 .ov-cta { margin: 0; font: 600 26px/1.2 var(--body); color: var(--gold); }
 .ov-message.style-hype { border-left-color: var(--live); background: linear-gradient(110deg, var(--c-0a2025ed), var(--live-glow)); }
 .ov-message.style-hype h1 svg { color: var(--live); }

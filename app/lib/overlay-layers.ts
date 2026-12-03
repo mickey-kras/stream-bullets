@@ -311,6 +311,8 @@ export function layerPixels(layers: OverlayLayers, layer: GridLayer): LayerRect 
 export interface ContentSource {
   type: ContentLayer | "auto";
   ref: string | null;
+  /** Only for a topic whose card shows a comment: that comment and the text of it. */
+  comment?: { id: string; text: CommentText };
 }
 
 /** A content layer on stream: it has a cell in the selected orientation and it is enabled. */
@@ -342,7 +344,10 @@ export function placedContent(layers: OverlayLayers): PlacedContent[] {
     const item: ContentItem = layers.items[layer];
     if (!rect || !item.enabled) return [];
     const auto: boolean = layer === "poll" && item.ref === null;
-    return [{ layer, rect, item, source: { type: auto ? "auto" : layer, ref: item.ref } }];
+    const source: ContentSource = { type: auto ? "auto" : layer, ref: item.ref };
+    const { comment, commentText } = layers.items.topic;
+    if (layer === "topic" && comment !== null) source.comment = { id: comment, text: commentText };
+    return [{ layer, rect, item, source }];
   });
 }
 

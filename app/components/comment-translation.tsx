@@ -23,7 +23,7 @@ interface Loaded {
  * for it one time. The comment stays in its original text until the translation is ready.
  */
 export function useCommentTranslation(
-  comment: Comment,
+  comment: Pick<Comment, "id" | "text" | "mentions" | "translation"> & { removed?: boolean },
   canAsk: boolean,
 ): { text: string; mentions: CommentMention[] | undefined; control: ReactNode } {
   const [loaded, setLoaded] = useState<Loaded | null>(null);

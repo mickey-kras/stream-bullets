@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { t } from "../../i18n";
 import type { Entry, Viewer } from "../../types";
+import { TopicOnStreamLine } from "../comment-answer";
 import { Avatar } from "../common";
 import { DeleteButton } from "../discussion";
 import { IdeaStatusControl } from "../ideas/idea-status-control";
@@ -138,6 +139,7 @@ export function EntryDetail({
           {t(idea ? "entry.suggestedBy" : "entry.postedBy")} <strong>{entry.author}</strong>
         </span>
       </div>
+      {entry.onStream && <TopicOnStreamLine onStream={entry.onStream} />}
       <p className="description">{entry.body}</p>
       <YoutubeEmbeds links={textLinks(entry.body)} />
       <EntryTranslationControl entry={entry} />

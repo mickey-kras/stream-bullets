@@ -31,6 +31,7 @@ import { auditStatement, type AuditEntry } from "./audit.server";
 import { HttpError, validationError } from "./http.server";
 import { imageStorageKey } from "./images.server";
 import { HANDLE_RACE, handleConflict, handleUpdate, writeStreamerEdit } from "./streamer-handle.server";
+import { ON_STREAM_COLUMN, onStreamValue } from "./answer-sql";
 import { assertBattle, MASH_COLUMN, mashValue } from "./mash-sql";
 import { POLL_GROUP_AFTER, POLL_GROUP_ORDER, SQL_NOW, autoPoll, groupedPolls, notHeld, openPoll } from "./poll-sql";
 import {
@@ -92,6 +93,7 @@ interface EntryRow {
   status_reason: string | null;
   reported: number;
   mash: string | null;
+  on_stream: string | null;
   // Grouped polls list only.
   poll_group?: number;
 }
@@ -417,7 +419,7 @@ const entrySelect = `
     o.owner_id AS page_owner, COALESCE(activity.likes-activity.dislikes,0) AS score,
     EXISTS(SELECT 1 FROM content_reports cr WHERE cr.target_kind='entry' AND cr.target_id=e.id
       AND cr.reporter_id=? AND cr.status='open') AS reported,
-    ${MASH_COLUMN}
+    ${MASH_COLUMN}, ${ON_STREAM_COLUMN}
   FROM entries e JOIN user u ON u.id=e.author_id JOIN streamers o ON o.id=e.streamer_id
   LEFT JOIN entry_activity_counts activity ON activity.entry_id=e.id
 `;
@@ -458,6 +460,7 @@ function entryValue(row: EntryRow, viewerId: string | null = null): Entry {
     statusReason: row.status_reason ?? null,
     reported: row.reported === 1,
     mash,
+    ...(row.on_stream === null ? {} : { onStream: onStreamValue(row.on_stream) }),
   };
 }
 

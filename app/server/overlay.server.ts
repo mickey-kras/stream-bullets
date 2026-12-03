@@ -18,8 +18,9 @@ import {
   type TopicItem,
 } from "../lib/overlay-layers";
 import { featuredTopic } from "../lib/topic-credit";
-import type { CardIcon, OverlayComment, OverlayData, OverlayState, SupportLinkKind } from "../types";
+import type { AnswerRange, CardIcon, OverlayComment, OverlayData, OverlayState, SupportLinkKind } from "../types";
 import { assertStreamerWritable } from "./access.server";
+import { answerValue, rangesColumn } from "./answer-sql";
 import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
 import { notifyOverlay } from "./live.server";
@@ -219,6 +220,21 @@ export async function refreshCardComment(env: AppEnv, streamerId: string, commen
   return row !== null;
 }
 
+/**
+ * After a translation of the comment `commentId` to `locale` is ready. A page whose topic card shows that
+ * translation moves its revision, so the overlay pages load the comment with it.
+ */
+export async function refreshCardTranslation(env: AppEnv, commentId: string, locale: Locale): Promise<void> {
+  const row = await env.DB.prepare(`UPDATE overlay_state SET revision=revision+1, updated_at=?1
+    WHERE streamer_id=(SELECT e.streamer_id FROM entry_comments c JOIN entries e ON e.id=c.entry_id WHERE c.id=?2)
+      AND json_extract(layers,'$.items.topic.comment')=?2
+      AND json_extract(layers,'$.items.topic.commentText')='translated'
+      AND json_extract(layers,'$.items.topic.commentLocale')=?3 RETURNING streamer_id`)
+    .bind(Date.now(), commentId, locale)
+    .first<{ streamer_id: string }>();
+  if (row) notifyOverlay(env, row.streamer_id);
+}
+
 // Retry limit for concurrent overlay saves.
 const OVERLAY_WRITE_ATTEMPTS = 3;
 
@@ -400,6 +416,10 @@ function cardComment(row: CommentRow): OverlayComment {
   };
 }
 
+const CARD_RANGES: string = rangesColumn(
+  "r.entry_id=?1 AND r.streamer_id=?2 AND r.source='auto' AND r.comment_id IS ?3",
+);
+
 /** The comments that the topic card steps through: the oldest first. */
 export const CARD_COMMENT_LIMIT = 50;
 
@@ -433,9 +453,8 @@ async function cardComments(
       list ? CARD_COMMENT_LIMIT : 0,
     ),
     env.DB.prepare(`SELECT count(*) AS total ${CARD_COMMENTS}`).bind(...scope),
-    // The automatic time range in progress of what the card shows: of its comment, else of its topic.
-    env.DB.prepare(`SELECT started_at FROM answer_ranges WHERE entry_id=?1 AND streamer_id=?2 AND source='auto'
-      AND ended_at IS NULL AND comment_id IS ?3`).bind(...scope, item.comment),
+    // The automatic time ranges of what the card shows: of its comment, else of its topic.
+    env.DB.prepare(`SELECT ${CARD_RANGES} AS answer`).bind(...scope, item.comment),
   ]);
   const topicComment: OverlayComment | null = (shown.results as CommentRow[]).map(cardComment)[0] ?? null;
   if (topicComment && item.commentText === "translated" && item.commentLocale !== null)
@@ -444,8 +463,9 @@ async function cardComments(
   const items: OverlayComment[] = (listed.results as CommentRow[]).map(cardComment);
   if (list.locale !== null) await attachTranslations(env, items, list.locale, list.keep);
   const total: number = (count.results[0] as { total: number } | undefined)?.total ?? 0;
-  const replyingSince: number | null = (range.results[0] as { started_at: number } | undefined)?.started_at ?? null;
-  return { topicComment, topicComments: { items, total, replyingSince } };
+  const answer: string | null = (range.results[0] as { answer: string | null } | undefined)?.answer ?? null;
+  const reply: AnswerRange | null = answer === null ? null : (answerValue(answer).ranges.at(-1) ?? null);
+  return { topicComment, topicComments: { items, total, reply } };
 }
 
 // Include referenced topics older than the newest 50.

@@ -7,7 +7,7 @@ import type {
   DiscussionSnapshot,
   ThreadSnapshot,
 } from "../types";
-import { ANSWER_COLUMN, answerValue } from "./comment-answers.server";
+import { ANSWER_COLUMN, answerValue } from "./answer-sql";
 import { mentionStatements, validateMentions } from "./discussion-notifications.server";
 import { assertStreamerWritable, isAdmin } from "./access.server";
 import {

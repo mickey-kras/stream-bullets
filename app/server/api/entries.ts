@@ -17,6 +17,7 @@ import {
 import { mentionCandidates } from "../discussion-notifications.server";
 import { getVisibleEntry } from "../data.server";
 import { HttpError, json, queryParams, readJson } from "../http.server";
+import { refreshCardTranslation } from "../overlay.server";
 import { requireAdminSession } from "../stepup.server";
 import { attachEntryTranslations, entryTranslationSchema, translateEntry } from "../entry-translation.server";
 import { translateAfterPost } from "../translation-jobs.server";
@@ -118,7 +119,10 @@ export const entryRoutes: ApiRoute[] = [
   write("POST", /comments\/([a-f0-9-]{36})\/translation/, async ({ request, env, match, viewer }) => {
     if (!z.string().uuid().safeParse(match[1]).success) throw new HttpError(404, "Comment not found.");
     const { locale, text } = await readJson(request, translationSchema);
-    return json({ translation: await translateComment(env, match[1], viewer.id, locale, Date.now(), text) });
+    const translation = await translateComment(env, match[1], viewer.id, locale, Date.now(), text);
+    // The topic card of the overlay can wait for this translation.
+    if (translation) await refreshCardTranslation(env, match[1], locale);
+    return json({ translation });
   }),
   // POST /api/comments/:id/answer {action: "start" | "end" | "unmark"} | {action: "offset", offsetSeconds,
   // endOffsetSeconds?} → {answer | null}.

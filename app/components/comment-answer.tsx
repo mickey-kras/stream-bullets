@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { intlLocale, t } from "../i18n";
-import type { AnswerRange, AnswerRangeLink, CommentAnswer } from "../types";
+import { intlLocale, t, tn, type MessageId } from "../i18n";
+import type { AnswerRange, AnswerRangeLink, CommentAnswer, TopicOnStream } from "../types";
 import { errorMessage, sendJson } from "./api";
 import { platformLabel } from "./schedule/format";
 import { Icon } from "./ui/icon";
@@ -58,16 +58,38 @@ function rangeLines(ranges: readonly AnswerRange[]): AnswerRange[][] {
   return lines;
 }
 
-function RangeLine({ ranges }: Readonly<{ ranges: readonly AnswerRange[] }>): ReactNode {
+/** The words of a line: for a range in progress and for a range that ended, each with and without its stream. */
+interface RangeWords {
+  now: MessageId;
+  nowOn: MessageId;
+  done: MessageId;
+  doneOn: MessageId;
+}
+
+const COMMENT_WORDS: RangeWords = {
+  now: "discussion.replyingNow",
+  nowOn: "discussion.replyingOnStream",
+  done: "discussion.answered",
+  doneOn: "discussion.answeredOnStream",
+};
+
+const TOPIC_WORDS: RangeWords = {
+  now: "entry.onStream.now",
+  nowOn: "entry.onStream.nowOn",
+  done: "entry.onStream.discussed",
+  doneOn: "entry.onStream.discussedOn",
+};
+
+function RangeLine({ ranges, words }: Readonly<{ ranges: readonly AnswerRange[]; words: RangeWords }>): ReactNode {
   const stream = ranges[0].stream;
   const replying: boolean = ranges[0].endedAt === null;
   const first: AnswerRangeLink | undefined = ranges[0].links[0];
   const text: string = stream
-    ? t(replying ? "discussion.replyingOnStream" : "discussion.answeredOnStream", {
+    ? t(replying ? words.nowOn : words.doneOn, {
         title: stream.titleTranslation ?? stream.title,
         date: new Date(stream.startedAt).toLocaleDateString(intlLocale()),
       })
-    : t(replying ? "discussion.replyingNow" : "discussion.answered");
+    : t(replying ? words.now : words.done);
   return (
     <p className="comment-answer-line" data-replying={replying || undefined}>
       <Icon name={replying ? "play" : "check"} size={14} />
@@ -162,6 +184,30 @@ function RangeTimeForm({
 }
 
 /**
+ * The time of a topic on stream, for every reader: each time that its card was on a live stream, with the stream,
+ * the time range and a link to that moment on each platform, as the mark of a comment has them. The last line
+ * tells how many comments of the topic have an answer on stream.
+ */
+export function TopicOnStreamLine({ onStream }: Readonly<{ onStream: TopicOnStream }>): ReactNode {
+  // Only a reply to a reply has a range: the topic has nothing to tell.
+  if (onStream.ranges.length === 0 && onStream.answered === 0) return null;
+  return (
+    <div className="comment-answer topic-on-stream" data-topic-on-stream={onStream.live ? "live" : "done"}>
+      {rangeLines(onStream.ranges).map(
+        (line: AnswerRange[]): ReactNode => (
+          <RangeLine key={line[0].id} ranges={line} words={TOPIC_WORDS} />
+        ),
+      )}
+      {onStream.answered > 0 && (
+        <p className="comment-answer-line" data-topic-answered>
+          {tn("entry.onStream.answered", onStream.total, { answered: onStream.answered })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
  * The "Answered" mark of a comment (#984). Every reader sees each time that the page owner replied: the stream, the
  * time range, and a link to that moment on each platform where the stream was live. The page owner (`owner`) starts
  * and ends a reply, starts again for a further range, removes the mark, and can change the time codes of a range.
@@ -196,7 +242,7 @@ export function CommentAnswerLine({
     <div className="comment-answer">
       {rangeLines(ranges).map(
         (line: AnswerRange[]): ReactNode => (
-          <RangeLine key={line[0].id} ranges={line} />
+          <RangeLine key={line[0].id} ranges={line} words={COMMENT_WORDS} />
         ),
       )}
       {owner && (
