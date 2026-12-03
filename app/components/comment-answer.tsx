@@ -80,10 +80,20 @@ const TOPIC_WORDS: RangeWords = {
   doneOn: "entry.onStream.discussedOn",
 };
 
+/** The address of a link to a stream, or null when it must not open: only HTTP and HTTPS. */
+function watchHref(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function RangeLine({ ranges, words }: Readonly<{ ranges: readonly AnswerRange[]; words: RangeWords }>): ReactNode {
   const stream = ranges[0].stream;
   const replying: boolean = ranges[0].endedAt === null;
-  const first: AnswerRangeLink | undefined = ranges[0].links[0];
+  const first: string | null = ranges[0].links[0] ? watchHref(ranges[0].links[0].url) : null;
   const text: string = stream
     ? t(replying ? words.nowOn : words.doneOn, {
         title: stream.titleTranslation ?? stream.title,
@@ -93,8 +103,8 @@ function RangeLine({ ranges, words }: Readonly<{ ranges: readonly AnswerRange[];
   return (
     <p className="comment-answer-line" data-replying={replying || undefined}>
       <Icon name={replying ? "play" : "check"} size={14} />
-      {first ? (
-        <a href={first.url} target="_blank" rel="noopener noreferrer">
+      {first !== null ? (
+        <a href={first} target="_blank" rel="noopener noreferrer">
           {text}
         </a>
       ) : (
@@ -115,7 +125,7 @@ function RangeLine({ ranges, words }: Readonly<{ ranges: readonly AnswerRange[];
                   (link: AnswerRangeLink): ReactNode => (
                     <a
                       key={link.platform}
-                      href={link.url}
+                      href={watchHref(link.url) ?? undefined}
                       target="_blank"
                       rel="noopener noreferrer"
                       // Each range has a link with this name, so the time tells them apart.
