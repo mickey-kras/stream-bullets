@@ -119,7 +119,8 @@ export function overlaySnapshot(snapshot: LiveSnapshot): LiveSnapshot {
 export function snapshotTexts(snapshot: LiveSnapshot): (overlay: boolean, owner: boolean) => string {
   const texts = new Map<string, string>();
   return (overlay: boolean, owner: boolean): string => {
-    const kind: string = overlay ? "overlay" : owner ? "owner" : "viewer";
+    const person: string = owner ? "owner" : "viewer";
+    const kind: string = overlay ? "overlay" : person;
     let text: string | undefined = texts.get(kind);
     if (text === undefined) {
       const shown: LiveSnapshot = owner && !overlay ? snapshot : publicSnapshot(snapshot);

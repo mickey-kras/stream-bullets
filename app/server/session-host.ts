@@ -780,9 +780,8 @@ export class SessionHost {
       return true;
     }
     try {
-      if (!(await writeReport(this.options.db, streamerId, parsed.data, Date.now())))
-        console.warn("stream_session_report_invalid");
-      else await this.tell(parsed.data);
+      if (await writeReport(this.options.db, streamerId, parsed.data, Date.now())) await this.tell(parsed.data);
+      else console.warn("stream_session_report_invalid");
       return true;
     } catch (error: unknown) {
       console.error("stream_session_write_failed", { cause: cause(error), attempts: row.attempts + 1 });

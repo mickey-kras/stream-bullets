@@ -32,7 +32,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @elgato/streamdeck 3.0.6
+## @elgato/streamdeck 3.0.7
 
 License: MIT
 
@@ -60,7 +60,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @elgato/utils 0.7.0
+## @elgato/utils 0.7.1
 
 License: MIT
 
@@ -88,7 +88,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @streamdeck/core 0.1.0
+## @streamdeck/core 0.1.1
 
 License: MIT
 

@@ -90,16 +90,19 @@ function watchHref(url: string): string | null {
   }
 }
 
+function rangeText(range: AnswerRange, words: RangeWords): string {
+  const replying: boolean = range.endedAt === null;
+  if (!range.stream) return t(replying ? words.now : words.done);
+  return t(replying ? words.nowOn : words.doneOn, {
+    title: range.stream.titleTranslation ?? range.stream.title,
+    date: new Date(range.stream.startedAt).toLocaleDateString(intlLocale()),
+  });
+}
+
 function RangeLine({ ranges, words }: Readonly<{ ranges: readonly AnswerRange[]; words: RangeWords }>): ReactNode {
-  const stream = ranges[0].stream;
   const replying: boolean = ranges[0].endedAt === null;
   const first: string | null = ranges[0].links[0] ? watchHref(ranges[0].links[0].url) : null;
-  const text: string = stream
-    ? t(replying ? words.nowOn : words.doneOn, {
-        title: stream.titleTranslation ?? stream.title,
-        date: new Date(stream.startedAt).toLocaleDateString(intlLocale()),
-      })
-    : t(replying ? words.now : words.done);
+  const text: string = rangeText(ranges[0], words);
   return (
     <p className="comment-answer-line" data-replying={replying || undefined}>
       <Icon name={replying ? "play" : "check"} size={14} />
