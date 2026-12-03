@@ -337,7 +337,7 @@ The short form binds only the head commit. Use the full 40-character SHA:
 /approve-ci <HEAD_SHA>
 ```
 
-Creation, editing, or deletion of an approval or rejection comment rechecks policy.
+The policy check runs again when the owner creates, edits, or deletes a comment that approves or rejects.
 Rejection removes approval.
 Changed files, base, or trusted revision need renewed approval. Metadata-only commit rewrites preserve tree approval.
 Legacy `head=<HEAD_SHA>` approval binds only that commit. Owner comments prove account identity, not human authorship.
