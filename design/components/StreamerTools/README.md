@@ -85,11 +85,16 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
 - A card without a connection has the platform pill and the **Connect** button on one line.
 - Alerts and goals read the support events from each connected channel. There is no switch.
   Twitch asks for three more permissions at the connection. A Twitch channel from before this change must connect again one time.
-- The **Chatbot** panel is below the cards. For each connected platform, it has a switch to post in chat and a switch to moderate in Live.
-  Under the platforms, **Automatic filters** has a switch and an action list (delete, or a timeout length) for each filter, and the list of blocked words.
-  Each command (`!topic`, `!poll`, `!schedule`) has a switch and a wait in seconds.
-  A platform that needs a new permission shows a short line and a **Reconnect** button. A closed `details` element explains the chatbot.
-- Below the built-in commands, **Custom commands** and **Timers** are lists. Each list shows its count, for example "3 of 20".
+- The **Chatbot** panel is below the cards. A table has one row for each connected platform.
+  Its columns are **Post in chat** and **Moderate chat**, with one switch in each cell.
+  A platform that needs a new permission shows a short line and a **Reconnect** button below its row.
+- Below the table, the panel has four closed `details` elements: **Commands**, **Custom commands**, **Timers**, and **Automatic filters**.
+  The line of each element shows its status: "On: 3" for the commands and the filters, "3 of 20" for the lists.
+  - Each command (`!topic`, `!poll`, `!schedule`) has a switch. A command that is on also has a wait in seconds.
+  - Each filter has a switch. A filter that is on also has an action list (delete, or a timeout length).
+  - The list of blocked words shows while its filter is on, and while it has words.
+  A fifth closed `details` element explains the chatbot.
+- **Custom commands** and **Timers** are lists.
   - A row has a switch with the command or the timer number, and a **Delete** button that asks one time.
   - The fields of a row (name, reply, wait, message, interval) save on Enter and when the field loses focus.
   - A short form at the end of each list adds an item. When the list is full, a line says so.

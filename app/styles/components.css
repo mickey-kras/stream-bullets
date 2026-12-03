@@ -1796,7 +1796,8 @@ html[data-reduced="true"] .ch-turn { animation: none; }
 .ch-tip-secret > label { font-weight: 600; overflow-wrap: anywhere; }
 /* The field and Save stay on one line while they fit. On a phone, Save goes below the field. */
 .ch-tip-secret-row { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.ch-tip-secret-row > input { flex: 1 1 12em; box-sizing: border-box; min-width: 0; }
+/* The field looks like a field: the reset of the page removes the border and the background of an input. */
+.ch-tip-secret-row > input { flex: 1 1 12em; box-sizing: border-box; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: var(--radius-control); background: var(--field); }
 .ch-tip-secret-row > button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; }
 
 .discussion-focus-bar { display: none; }
