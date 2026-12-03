@@ -74035,6 +74035,42 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "db_answer_ranges_schema_answerrangelinks",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L84",
+      "target": "db_schema_enumcheck",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "db_answer_ranges_schema_answerranges",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L52",
+      "target": "db_schema_enumcheck",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "db_answer_ranges_schema_answerranges",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L57",
+      "target": "db_enums_sqllist",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "db_auth_schema_user",
       "source_file": "db/auth-schema.ts",
       "source_location": "L32",
@@ -74073,7 +74109,7 @@
       "relation": "calls",
       "source": "db_schema_communitycards",
       "source_file": "db/schema.ts",
-      "source_location": "L697",
+      "source_location": "L698",
       "target": "db_enums_sqllist",
       "weight": 1.0
     },
@@ -74085,7 +74121,7 @@
       "relation": "calls",
       "source": "db_schema_entries",
       "source_file": "db/schema.ts",
-      "source_location": "L117",
+      "source_location": "L118",
       "target": "db_enums_sqllist",
       "weight": 1.0
     },
@@ -74097,7 +74133,7 @@
       "relation": "calls",
       "source": "db_schema_entrymash",
       "source_file": "db/schema.ts",
-      "source_location": "L848",
+      "source_location": "L849",
       "target": "db_schema_enumcheck",
       "weight": 1.0
     },
@@ -74109,7 +74145,7 @@
       "relation": "calls",
       "source": "db_schema_enumcheck",
       "source_file": "db/schema.ts",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "db_enums_sqllist",
       "weight": 1.0
     },
@@ -74121,7 +74157,7 @@
       "relation": "calls",
       "source": "db_schema_moderationactions",
       "source_file": "db/schema.ts",
-      "source_location": "L559",
+      "source_location": "L560",
       "target": "db_schema_enumcheck",
       "weight": 1.0
     },
@@ -74133,7 +74169,7 @@
       "relation": "calls",
       "source": "db_schema_overlaysourcecheck",
       "source_file": "db/schema.ts",
-      "source_location": "L730",
+      "source_location": "L731",
       "target": "db_enums_sqllist",
       "weight": 1.0
     },
@@ -74145,7 +74181,7 @@
       "relation": "calls",
       "source": "db_schema_overlaystate",
       "source_file": "db/schema.ts",
-      "source_location": "L770",
+      "source_location": "L771",
       "target": "db_schema_overlaysourcecheck",
       "weight": 1.0
     },
@@ -74157,7 +74193,7 @@
       "relation": "calls",
       "source": "db_schema_overlaystate",
       "source_file": "db/schema.ts",
-      "source_location": "L772",
+      "source_location": "L773",
       "target": "db_schema_enumcheck",
       "weight": 1.0
     },
@@ -74169,7 +74205,7 @@
       "relation": "calls",
       "source": "db_schema_streamerlinks",
       "source_file": "db/schema.ts",
-      "source_location": "L724",
+      "source_location": "L725",
       "target": "db_schema_enumcheck",
       "weight": 1.0
     },
@@ -74181,7 +74217,7 @@
       "relation": "calls",
       "source": "db_schema_streamers",
       "source_file": "db/schema.ts",
-      "source_location": "L77",
+      "source_location": "L78",
       "target": "db_schema_enumcheck",
       "weight": 1.0
     },
@@ -74193,7 +74229,7 @@
       "relation": "calls",
       "source": "db_schema_streamevents",
       "source_file": "db/schema.ts",
-      "source_location": "L610",
+      "source_location": "L611",
       "target": "db_schema_enumcheck",
       "weight": 1.0
     },
@@ -91753,7 +91789,7 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L33",
-      "target": "db_stream_sources_schema",
+      "target": "db_answer_ranges_schema",
       "weight": 1.0
     },
     {
@@ -91765,7 +91801,7 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L34",
-      "target": "db_image_schema",
+      "target": "db_stream_sources_schema",
       "weight": 1.0
     },
     {
@@ -91777,7 +91813,7 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L35",
-      "target": "db_stream_sessions_schema",
+      "target": "db_image_schema",
       "weight": 1.0
     },
     {
@@ -91789,7 +91825,7 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L36",
-      "target": "db_channel_schema",
+      "target": "db_stream_sessions_schema",
       "weight": 1.0
     },
     {
@@ -91801,6 +91837,18 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L37",
+      "target": "db_channel_schema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "export",
+      "relation": "re_exports",
+      "source": "db_schema",
+      "source_file": "db/schema.ts",
+      "source_location": "L38",
       "target": "db_tip_schema",
       "weight": 1.0
     },
@@ -154096,6 +154144,138 @@
       "source_file": "app/types.ts",
       "source_location": "L3",
       "target": "db_enums_support_link_kinds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L3",
+      "target": "db_auth_schema_user",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L4",
+      "target": "db_enums_answer_range_ends",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L4",
+      "target": "db_enums_answer_range_sources",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L4",
+      "target": "db_enums_sqllist",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L4",
+      "target": "db_enums_stream_platforms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L5",
+      "target": "db_schema_entries",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L5",
+      "target": "db_schema_entrycomments",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L5",
+      "target": "db_schema_enumcheck",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L5",
+      "target": "db_schema_streamers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L5",
+      "target": "db_schema_streamevents",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L6",
+      "target": "db_stream_sessions_schema_streamsessions",
       "weight": 1.0
     },
     {
@@ -224561,6 +224741,66 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L1",
+      "target": "ref_drizzle_orm",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L3",
+      "target": "db_auth_schema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L4",
+      "target": "db_enums",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L5",
+      "target": "db_schema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L6",
+      "target": "db_stream_sessions_schema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "db_auth_schema",
       "source_file": "db/auth-schema.ts",
       "source_location": "L1",
@@ -246208,7 +246448,7 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L33",
-      "target": "db_stream_sources_schema",
+      "target": "db_answer_ranges_schema",
       "weight": 1.0
     },
     {
@@ -246220,7 +246460,7 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L34",
-      "target": "db_image_schema",
+      "target": "db_stream_sources_schema",
       "weight": 1.0
     },
     {
@@ -246232,7 +246472,7 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L35",
-      "target": "db_stream_sessions_schema",
+      "target": "db_image_schema",
       "weight": 1.0
     },
     {
@@ -246244,7 +246484,7 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L36",
-      "target": "db_channel_schema",
+      "target": "db_stream_sessions_schema",
       "weight": 1.0
     },
     {
@@ -246256,6 +246496,18 @@
       "source": "db_schema",
       "source_file": "db/schema.ts",
       "source_location": "L37",
+      "target": "db_channel_schema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "relation": "imports_from",
+      "source": "db_schema",
+      "source_file": "db/schema.ts",
+      "source_location": "L38",
       "target": "db_tip_schema",
       "weight": 1.0
     },
@@ -247785,7 +248037,7 @@
       "relation": "cites",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L599",
+      "source_location": "L600",
       "target": "db_schema_ts_docref_rfc_5545",
       "weight": 1.0
     },
@@ -298075,6 +298327,28 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L16",
+      "target": "db_answer_ranges_schema_answerranges",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_answer_ranges_schema",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L69",
+      "target": "db_answer_ranges_schema_answerrangelinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "db_auth_schema",
       "source_file": "db/auth-schema.ts",
       "source_location": "L105",
@@ -298264,41 +298538,30 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L20",
+      "source_location": "L21",
+      "target": "db_enums_answer_range_sources",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_enums",
+      "source_file": "db/enums.ts",
+      "source_location": "L24",
+      "target": "db_enums_answer_range_ends",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_enums",
+      "source_file": "db/enums.ts",
+      "source_location": "L26",
       "target": "db_enums_card_icons",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "db_enums",
-      "source_file": "db/enums.ts",
-      "source_location": "L34",
-      "target": "db_enums_card_tabs",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "db_enums",
-      "source_file": "db/enums.ts",
-      "source_location": "L35",
-      "target": "db_enums_max_community_cards",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "db_enums",
-      "source_file": "db/enums.ts",
-      "source_location": "L37",
-      "target": "db_enums_support_link_kinds",
       "weight": 1.0
     },
     {
@@ -298319,7 +298582,40 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L48",
+      "source_location": "L40",
+      "target": "db_enums_card_tabs",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_enums",
+      "source_file": "db/enums.ts",
+      "source_location": "L41",
+      "target": "db_enums_max_community_cards",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_enums",
+      "source_file": "db/enums.ts",
+      "source_location": "L43",
+      "target": "db_enums_support_link_kinds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_enums",
+      "source_file": "db/enums.ts",
+      "source_location": "L54",
       "target": "db_enums_max_support_links",
       "weight": 1.0
     },
@@ -298330,7 +298626,7 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L50",
+      "source_location": "L56",
       "target": "db_enums_overlay_sources",
       "weight": 1.0
     },
@@ -298341,7 +298637,7 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L51",
+      "source_location": "L57",
       "target": "db_enums_overlay_positions",
       "weight": 1.0
     },
@@ -298352,7 +298648,7 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L52",
+      "source_location": "L58",
       "target": "db_enums_overlay_sizes",
       "weight": 1.0
     },
@@ -298363,7 +298659,7 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L53",
+      "source_location": "L59",
       "target": "db_enums_overlay_message_styles",
       "weight": 1.0
     },
@@ -298374,7 +298670,7 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L56",
+      "source_location": "L62",
       "target": "db_enums_channel_platforms",
       "weight": 1.0
     },
@@ -298385,7 +298681,7 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L58",
+      "source_location": "L64",
       "target": "db_enums_channel_statuses",
       "weight": 1.0
     },
@@ -298396,7 +298692,7 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L61",
+      "source_location": "L67",
       "target": "db_enums_tip_services",
       "weight": 1.0
     },
@@ -298407,30 +298703,8 @@
       "relation": "contains",
       "source": "db_enums",
       "source_file": "db/enums.ts",
-      "source_location": "L63",
+      "source_location": "L69",
       "target": "db_enums_tip_entry_kinds",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "db_enums",
-      "source_file": "db/enums.ts",
-      "source_location": "L65",
-      "target": "db_enums_mash_phases",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "db_enums",
-      "source_file": "db/enums.ts",
-      "source_location": "L68",
-      "target": "db_enums_sqllist",
       "weight": 1.0
     },
     {
@@ -298442,6 +298716,28 @@
       "source_file": "db/enums.ts",
       "source_location": "L7",
       "target": "db_enums_avatar_preset_count",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_enums",
+      "source_file": "db/enums.ts",
+      "source_location": "L71",
+      "target": "db_enums_mash_phases",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_enums",
+      "source_file": "db/enums.ts",
+      "source_location": "L74",
+      "target": "db_enums_sqllist",
       "weight": 1.0
     },
     {
@@ -298572,7 +298868,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L140",
+      "source_location": "L141",
       "target": "db_schema_entryactivitycounts",
       "weight": 1.0
     },
@@ -298583,7 +298879,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L158",
+      "source_location": "L159",
       "target": "db_schema_entryvotes",
       "weight": 1.0
     },
@@ -298594,7 +298890,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L182",
+      "source_location": "L183",
       "target": "db_schema_entryvotecounts",
       "weight": 1.0
     },
@@ -298605,7 +298901,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L197",
+      "source_location": "L198",
       "target": "db_schema_entryreactions",
       "weight": 1.0
     },
@@ -298616,7 +298912,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L215",
+      "source_location": "L216",
       "target": "db_schema_entrycomments",
       "weight": 1.0
     },
@@ -298627,7 +298923,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L247",
+      "source_location": "L248",
       "target": "db_schema_commentmentions",
       "weight": 1.0
     },
@@ -298638,7 +298934,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L271",
+      "source_location": "L272",
       "target": "db_schema_commenttranslations",
       "weight": 1.0
     },
@@ -298649,7 +298945,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L287",
+      "source_location": "L288",
       "target": "db_schema_entrytranslations",
       "weight": 1.0
     },
@@ -298660,7 +298956,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L307",
+      "source_location": "L308",
       "target": "db_schema_pagetranslations",
       "weight": 1.0
     },
@@ -298671,7 +298967,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L324",
+      "source_location": "L325",
       "target": "db_schema_translationattempts",
       "weight": 1.0
     },
@@ -298682,7 +298978,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L341",
+      "source_location": "L342",
       "target": "db_schema_notificationpreferences",
       "weight": 1.0
     },
@@ -298693,7 +298989,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L356",
+      "source_location": "L357",
       "target": "db_schema_notifications",
       "weight": 1.0
     },
@@ -298704,7 +299000,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L384",
+      "source_location": "L385",
       "target": "db_schema_commentlikes",
       "weight": 1.0
     },
@@ -298715,18 +299011,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L40",
-      "target": "db_schema_enumcheck",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "db_schema",
-      "source_file": "db/schema.ts",
-      "source_location": "L400",
+      "source_location": "L401",
       "target": "db_schema_appratelimits",
       "weight": 1.0
     },
@@ -298737,7 +299022,18 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L413",
+      "source_location": "L41",
+      "target": "db_schema_enumcheck",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_schema",
+      "source_file": "db/schema.ts",
+      "source_location": "L414",
       "target": "db_schema_polls",
       "weight": 1.0
     },
@@ -298748,7 +299044,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L422",
+      "source_location": "L423",
       "target": "db_schema_votes",
       "weight": 1.0
     },
@@ -298759,7 +299055,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L433",
+      "source_location": "L434",
       "target": "db_schema_reactions",
       "weight": 1.0
     },
@@ -298770,18 +299066,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L44",
-      "target": "db_schema_streamers",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "db_schema",
-      "source_file": "db/schema.ts",
-      "source_location": "L444",
+      "source_location": "L445",
       "target": "db_schema_comments",
       "weight": 1.0
     },
@@ -298792,7 +299077,18 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L461",
+      "source_location": "L45",
+      "target": "db_schema_streamers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_schema",
+      "source_file": "db/schema.ts",
+      "source_location": "L462",
       "target": "db_schema_streamerapplications",
       "weight": 1.0
     },
@@ -298803,7 +299099,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L495",
+      "source_location": "L496",
       "target": "db_schema_contentreports",
       "weight": 1.0
     },
@@ -298814,7 +299110,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L541",
+      "source_location": "L542",
       "target": "db_schema_moderationactions",
       "weight": 1.0
     },
@@ -298825,7 +299121,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L572",
+      "source_location": "L573",
       "target": "db_schema_streamevents",
       "weight": 1.0
     },
@@ -298836,7 +299132,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L629",
+      "source_location": "L630",
       "target": "db_schema_scheduleimports",
       "weight": 1.0
     },
@@ -298847,7 +299143,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L637",
+      "source_location": "L638",
       "target": "db_schema_streamseries",
       "weight": 1.0
     },
@@ -298858,7 +299154,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L660",
+      "source_location": "L661",
       "target": "db_schema_streameventtopics",
       "weight": 1.0
     },
@@ -298869,7 +299165,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L675",
+      "source_location": "L676",
       "target": "db_schema_cardtargets",
       "weight": 1.0
     },
@@ -298880,7 +299176,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L678",
+      "source_location": "L679",
       "target": "db_schema_communitycards",
       "weight": 1.0
     },
@@ -298891,7 +299187,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L709",
+      "source_location": "L710",
       "target": "db_schema_streamerlinks",
       "weight": 1.0
     },
@@ -298902,7 +299198,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L729",
+      "source_location": "L730",
       "target": "db_schema_overlaysourcecheck",
       "weight": 1.0
     },
@@ -298913,7 +299209,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L733",
+      "source_location": "L734",
       "target": "db_schema_storedlayers",
       "weight": 1.0
     },
@@ -298924,7 +299220,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L736",
+      "source_location": "L737",
       "target": "db_schema_overlaystate",
       "weight": 1.0
     },
@@ -298935,7 +299231,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L791",
+      "source_location": "L792",
       "target": "db_schema_overlaykeys",
       "weight": 1.0
     },
@@ -298946,7 +299242,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L818",
+      "source_location": "L819",
       "target": "db_schema_dockkeys",
       "weight": 1.0
     },
@@ -298957,7 +299253,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L834",
+      "source_location": "L835",
       "target": "db_schema_entrymash",
       "weight": 1.0
     },
@@ -298968,7 +299264,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L857",
+      "source_location": "L858",
       "target": "db_schema_mashtaps",
       "weight": 1.0
     },
@@ -298979,7 +299275,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L882",
+      "source_location": "L883",
       "target": "db_schema_aiinterest",
       "weight": 1.0
     },
@@ -298990,7 +299286,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L898",
+      "source_location": "L899",
       "target": "db_schema_aiinterestdaily",
       "weight": 1.0
     },
@@ -299001,7 +299297,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L90",
+      "source_location": "L91",
       "target": "db_schema_entries",
       "weight": 1.0
     },
@@ -299012,7 +299308,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L912",
+      "source_location": "L913",
       "target": "db_schema_conversiondaily",
       "weight": 1.0
     },
@@ -299023,7 +299319,7 @@
       "relation": "contains",
       "source": "db_schema",
       "source_file": "db/schema.ts",
-      "source_location": "L926",
+      "source_location": "L927",
       "target": "db_schema_conversionclicks",
       "weight": 1.0
     },
@@ -342517,7 +342813,7 @@
       "label": "StoredLayers",
       "norm_label": "storedlayers",
       "source_file": "db/schema.ts",
-      "source_location": "L733"
+      "source_location": "L734"
     },
     {
       "_callable": true,
@@ -379623,7 +379919,7 @@
       "label": "sqlList()",
       "norm_label": "sqllist()",
       "source_file": "db/enums.ts",
-      "source_location": "L68"
+      "source_location": "L74"
     },
     {
       "_callable": true,
@@ -379634,7 +379930,7 @@
       "label": "enumCheck()",
       "norm_label": "enumcheck()",
       "source_file": "db/schema.ts",
-      "source_location": "L40"
+      "source_location": "L41"
     },
     {
       "_callable": true,
@@ -379645,7 +379941,7 @@
       "label": "overlaySourceCheck()",
       "norm_label": "overlaysourcecheck()",
       "source_file": "db/schema.ts",
-      "source_location": "L729"
+      "source_location": "L730"
     },
     {
       "_callable": true,
@@ -407864,6 +408160,36 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "db_answer_ranges_schema",
+      "label": "answer-ranges-schema.ts",
+      "norm_label": "answer-ranges-schema.ts",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "db_answer_ranges_schema_answerrangelinks",
+      "label": "answerRangeLinks",
+      "norm_label": "answerrangelinks",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L69"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "db_answer_ranges_schema_answerranges",
+      "label": "answerRanges",
+      "norm_label": "answerranges",
+      "source_file": "db/answer-ranges-schema.ts",
+      "source_location": "L16"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "db_auth_schema",
       "label": "auth-schema.ts",
       "norm_label": "auth-schema.ts",
@@ -408034,6 +408360,26 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "db_enums_answer_range_ends",
+      "label": "ANSWER_RANGE_ENDS",
+      "norm_label": "answer_range_ends",
+      "source_file": "db/enums.ts",
+      "source_location": "L24"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "db_enums_answer_range_sources",
+      "label": "ANSWER_RANGE_SOURCES",
+      "norm_label": "answer_range_sources",
+      "source_file": "db/enums.ts",
+      "source_location": "L21"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "db_enums_avatar_preset_count",
       "label": "AVATAR_PRESET_COUNT",
       "norm_label": "avatar_preset_count",
@@ -408048,7 +408394,7 @@
       "label": "CARD_ICONS",
       "norm_label": "card_icons",
       "source_file": "db/enums.ts",
-      "source_location": "L20"
+      "source_location": "L26"
     },
     {
       "_origin": "ast",
@@ -408058,7 +408404,7 @@
       "label": "CARD_TABS",
       "norm_label": "card_tabs",
       "source_file": "db/enums.ts",
-      "source_location": "L34"
+      "source_location": "L40"
     },
     {
       "_origin": "ast",
@@ -408068,7 +408414,7 @@
       "label": "CHANNEL_PLATFORMS",
       "norm_label": "channel_platforms",
       "source_file": "db/enums.ts",
-      "source_location": "L56"
+      "source_location": "L62"
     },
     {
       "_origin": "ast",
@@ -408078,7 +408424,7 @@
       "label": "CHANNEL_STATUSES",
       "norm_label": "channel_statuses",
       "source_file": "db/enums.ts",
-      "source_location": "L58"
+      "source_location": "L64"
     },
     {
       "_origin": "ast",
@@ -408118,7 +408464,7 @@
       "label": "MASH_PHASES",
       "norm_label": "mash_phases",
       "source_file": "db/enums.ts",
-      "source_location": "L65"
+      "source_location": "L71"
     },
     {
       "_origin": "ast",
@@ -408128,7 +408474,7 @@
       "label": "MAX_COMMUNITY_CARDS",
       "norm_label": "max_community_cards",
       "source_file": "db/enums.ts",
-      "source_location": "L35"
+      "source_location": "L41"
     },
     {
       "_origin": "ast",
@@ -408138,7 +408484,7 @@
       "label": "MAX_SUPPORT_LINKS",
       "norm_label": "max_support_links",
       "source_file": "db/enums.ts",
-      "source_location": "L48"
+      "source_location": "L54"
     },
     {
       "_origin": "ast",
@@ -408158,7 +408504,7 @@
       "label": "OVERLAY_MESSAGE_STYLES",
       "norm_label": "overlay_message_styles",
       "source_file": "db/enums.ts",
-      "source_location": "L53"
+      "source_location": "L59"
     },
     {
       "_origin": "ast",
@@ -408168,7 +408514,7 @@
       "label": "OVERLAY_POSITIONS",
       "norm_label": "overlay_positions",
       "source_file": "db/enums.ts",
-      "source_location": "L51"
+      "source_location": "L57"
     },
     {
       "_origin": "ast",
@@ -408178,7 +408524,7 @@
       "label": "OVERLAY_SIZES",
       "norm_label": "overlay_sizes",
       "source_file": "db/enums.ts",
-      "source_location": "L52"
+      "source_location": "L58"
     },
     {
       "_origin": "ast",
@@ -408188,7 +408534,7 @@
       "label": "OVERLAY_SOURCES",
       "norm_label": "overlay_sources",
       "source_file": "db/enums.ts",
-      "source_location": "L50"
+      "source_location": "L56"
     },
     {
       "_origin": "ast",
@@ -408228,7 +408574,7 @@
       "label": "SUPPORT_LINK_KINDS",
       "norm_label": "support_link_kinds",
       "source_file": "db/enums.ts",
-      "source_location": "L37"
+      "source_location": "L43"
     },
     {
       "_origin": "ast",
@@ -408238,7 +408584,7 @@
       "label": "TIP_ENTRY_KINDS",
       "norm_label": "tip_entry_kinds",
       "source_file": "db/enums.ts",
-      "source_location": "L63"
+      "source_location": "L69"
     },
     {
       "_origin": "ast",
@@ -408248,7 +408594,7 @@
       "label": "TIP_SERVICES",
       "norm_label": "tip_services",
       "source_file": "db/enums.ts",
-      "source_location": "L61"
+      "source_location": "L67"
     },
     {
       "_origin": "ast",
@@ -408388,7 +408734,7 @@
       "label": "aiInterest",
       "norm_label": "aiinterest",
       "source_file": "db/schema.ts",
-      "source_location": "L882"
+      "source_location": "L883"
     },
     {
       "_origin": "ast",
@@ -408398,7 +408744,7 @@
       "label": "aiInterestDaily",
       "norm_label": "aiinterestdaily",
       "source_file": "db/schema.ts",
-      "source_location": "L898"
+      "source_location": "L899"
     },
     {
       "_origin": "ast",
@@ -408408,7 +408754,7 @@
       "label": "appRateLimits",
       "norm_label": "appratelimits",
       "source_file": "db/schema.ts",
-      "source_location": "L400"
+      "source_location": "L401"
     },
     {
       "_origin": "ast",
@@ -408418,7 +408764,7 @@
       "label": "cardTargets",
       "norm_label": "cardtargets",
       "source_file": "db/schema.ts",
-      "source_location": "L675"
+      "source_location": "L676"
     },
     {
       "_origin": "ast",
@@ -408428,7 +408774,7 @@
       "label": "commentLikes",
       "norm_label": "commentlikes",
       "source_file": "db/schema.ts",
-      "source_location": "L384"
+      "source_location": "L385"
     },
     {
       "_origin": "ast",
@@ -408438,7 +408784,7 @@
       "label": "commentMentions",
       "norm_label": "commentmentions",
       "source_file": "db/schema.ts",
-      "source_location": "L247"
+      "source_location": "L248"
     },
     {
       "_origin": "ast",
@@ -408448,7 +408794,7 @@
       "label": "comments",
       "norm_label": "comments",
       "source_file": "db/schema.ts",
-      "source_location": "L444"
+      "source_location": "L445"
     },
     {
       "_origin": "ast",
@@ -408458,7 +408804,7 @@
       "label": "commentTranslations",
       "norm_label": "commenttranslations",
       "source_file": "db/schema.ts",
-      "source_location": "L271"
+      "source_location": "L272"
     },
     {
       "_origin": "ast",
@@ -408468,7 +408814,7 @@
       "label": "communityCards",
       "norm_label": "communitycards",
       "source_file": "db/schema.ts",
-      "source_location": "L678"
+      "source_location": "L679"
     },
     {
       "_origin": "ast",
@@ -408478,7 +408824,7 @@
       "label": "contentReports",
       "norm_label": "contentreports",
       "source_file": "db/schema.ts",
-      "source_location": "L495"
+      "source_location": "L496"
     },
     {
       "_origin": "ast",
@@ -408488,7 +408834,7 @@
       "label": "conversionClicks",
       "norm_label": "conversionclicks",
       "source_file": "db/schema.ts",
-      "source_location": "L926"
+      "source_location": "L927"
     },
     {
       "_origin": "ast",
@@ -408498,7 +408844,7 @@
       "label": "conversionDaily",
       "norm_label": "conversiondaily",
       "source_file": "db/schema.ts",
-      "source_location": "L912"
+      "source_location": "L913"
     },
     {
       "_origin": "ast",
@@ -408508,7 +408854,7 @@
       "label": "dockKeys",
       "norm_label": "dockkeys",
       "source_file": "db/schema.ts",
-      "source_location": "L818"
+      "source_location": "L819"
     },
     {
       "_origin": "ast",
@@ -408518,7 +408864,7 @@
       "label": "entries",
       "norm_label": "entries",
       "source_file": "db/schema.ts",
-      "source_location": "L90"
+      "source_location": "L91"
     },
     {
       "_origin": "ast",
@@ -408528,7 +408874,7 @@
       "label": "entryActivityCounts",
       "norm_label": "entryactivitycounts",
       "source_file": "db/schema.ts",
-      "source_location": "L140"
+      "source_location": "L141"
     },
     {
       "_origin": "ast",
@@ -408538,7 +408884,7 @@
       "label": "entryComments",
       "norm_label": "entrycomments",
       "source_file": "db/schema.ts",
-      "source_location": "L215"
+      "source_location": "L216"
     },
     {
       "_origin": "ast",
@@ -408548,7 +408894,7 @@
       "label": "entryMash",
       "norm_label": "entrymash",
       "source_file": "db/schema.ts",
-      "source_location": "L834"
+      "source_location": "L835"
     },
     {
       "_origin": "ast",
@@ -408558,7 +408904,7 @@
       "label": "entryReactions",
       "norm_label": "entryreactions",
       "source_file": "db/schema.ts",
-      "source_location": "L197"
+      "source_location": "L198"
     },
     {
       "_origin": "ast",
@@ -408568,7 +408914,7 @@
       "label": "entryTranslations",
       "norm_label": "entrytranslations",
       "source_file": "db/schema.ts",
-      "source_location": "L287"
+      "source_location": "L288"
     },
     {
       "_origin": "ast",
@@ -408578,7 +408924,7 @@
       "label": "entryVoteCounts",
       "norm_label": "entryvotecounts",
       "source_file": "db/schema.ts",
-      "source_location": "L182"
+      "source_location": "L183"
     },
     {
       "_origin": "ast",
@@ -408588,7 +408934,7 @@
       "label": "entryVotes",
       "norm_label": "entryvotes",
       "source_file": "db/schema.ts",
-      "source_location": "L158"
+      "source_location": "L159"
     },
     {
       "_origin": "ast",
@@ -408598,7 +408944,7 @@
       "label": "mashTaps",
       "norm_label": "mashtaps",
       "source_file": "db/schema.ts",
-      "source_location": "L857"
+      "source_location": "L858"
     },
     {
       "_origin": "ast",
@@ -408608,7 +408954,7 @@
       "label": "moderationActions",
       "norm_label": "moderationactions",
       "source_file": "db/schema.ts",
-      "source_location": "L541"
+      "source_location": "L542"
     },
     {
       "_origin": "ast",
@@ -408618,7 +408964,7 @@
       "label": "notificationPreferences",
       "norm_label": "notificationpreferences",
       "source_file": "db/schema.ts",
-      "source_location": "L341"
+      "source_location": "L342"
     },
     {
       "_origin": "ast",
@@ -408628,7 +408974,7 @@
       "label": "notifications",
       "norm_label": "notifications",
       "source_file": "db/schema.ts",
-      "source_location": "L356"
+      "source_location": "L357"
     },
     {
       "_origin": "ast",
@@ -408638,7 +408984,7 @@
       "label": "overlayKeys",
       "norm_label": "overlaykeys",
       "source_file": "db/schema.ts",
-      "source_location": "L791"
+      "source_location": "L792"
     },
     {
       "_origin": "ast",
@@ -408648,7 +408994,7 @@
       "label": "overlayState",
       "norm_label": "overlaystate",
       "source_file": "db/schema.ts",
-      "source_location": "L736"
+      "source_location": "L737"
     },
     {
       "_origin": "ast",
@@ -408658,7 +409004,7 @@
       "label": "pageTranslations",
       "norm_label": "pagetranslations",
       "source_file": "db/schema.ts",
-      "source_location": "L307"
+      "source_location": "L308"
     },
     {
       "_origin": "ast",
@@ -408668,7 +409014,7 @@
       "label": "polls",
       "norm_label": "polls",
       "source_file": "db/schema.ts",
-      "source_location": "L413"
+      "source_location": "L414"
     },
     {
       "_origin": "ast",
@@ -408678,7 +409024,7 @@
       "label": "reactions",
       "norm_label": "reactions",
       "source_file": "db/schema.ts",
-      "source_location": "L433"
+      "source_location": "L434"
     },
     {
       "_origin": "ast",
@@ -408688,7 +409034,7 @@
       "label": "scheduleImports",
       "norm_label": "scheduleimports",
       "source_file": "db/schema.ts",
-      "source_location": "L629"
+      "source_location": "L630"
     },
     {
       "_origin": "ast",
@@ -408698,7 +409044,7 @@
       "label": "streamerApplications",
       "norm_label": "streamerapplications",
       "source_file": "db/schema.ts",
-      "source_location": "L461"
+      "source_location": "L462"
     },
     {
       "_origin": "ast",
@@ -408708,7 +409054,7 @@
       "label": "streamerLinks",
       "norm_label": "streamerlinks",
       "source_file": "db/schema.ts",
-      "source_location": "L709"
+      "source_location": "L710"
     },
     {
       "_origin": "ast",
@@ -408718,7 +409064,7 @@
       "label": "streamers",
       "norm_label": "streamers",
       "source_file": "db/schema.ts",
-      "source_location": "L44"
+      "source_location": "L45"
     },
     {
       "_origin": "ast",
@@ -408728,7 +409074,7 @@
       "label": "streamEvents",
       "norm_label": "streamevents",
       "source_file": "db/schema.ts",
-      "source_location": "L572"
+      "source_location": "L573"
     },
     {
       "_origin": "ast",
@@ -408738,7 +409084,7 @@
       "label": "streamEventTopics",
       "norm_label": "streameventtopics",
       "source_file": "db/schema.ts",
-      "source_location": "L660"
+      "source_location": "L661"
     },
     {
       "_origin": "ast",
@@ -408748,7 +409094,7 @@
       "label": "streamSeries",
       "norm_label": "streamseries",
       "source_file": "db/schema.ts",
-      "source_location": "L637"
+      "source_location": "L638"
     },
     {
       "_origin": "ast",
@@ -408758,7 +409104,7 @@
       "label": "translationAttempts",
       "norm_label": "translationattempts",
       "source_file": "db/schema.ts",
-      "source_location": "L324"
+      "source_location": "L325"
     },
     {
       "_origin": "ast",
@@ -408768,7 +409114,7 @@
       "label": "votes",
       "norm_label": "votes",
       "source_file": "db/schema.ts",
-      "source_location": "L422"
+      "source_location": "L423"
     },
     {
       "_origin": "ast",
@@ -415719,7 +416065,7 @@
       "label": "RFC-5545",
       "norm_label": "rfc-5545",
       "source_file": "db/schema.ts",
-      "source_location": "L599"
+      "source_location": "L600"
     },
     {
       "_origin": "ast",
