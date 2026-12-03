@@ -12,7 +12,6 @@ import {
   type RefObject,
 } from "react";
 import { t, type MessageId } from "../../i18n";
-import { SAMPLE_CHAT } from "../../lib/chat-feed";
 import {
   RESIZE_HANDLES,
   dropCell,
@@ -224,6 +223,13 @@ function removeDrop(drag: Drag | null): RemoveDrop | null {
  * The grid draws a box for each layer with a cell. A layer with "Show on stream" off keeps its box, dimmed, and the
  * preview does not show its content.
  *
+ * The preview under the grid shows what OBS shows: the chat, the alerts, the count of the goal and the characters of
+ * `feed`, the activity socket of the page. A chat test that runs shows sample chat, as on stream.
+ *
+ * A locked layout (`locked`) takes no change: a press or Space selects a layer, and a move, a resize, a removal or a
+ * layer from the palette tells that the layout is locked. The grid lines, the handles and the boxes of the layers
+ * that are not selected do not show.
+ *
  * The grid has no layer selector and no palette of its own. The parent owns the selection (`selected`, `onSelect`),
  * and a palette adds a layer through the handle in `ref` (see LayoutGridHandle).
  */
@@ -231,7 +237,10 @@ export function LayoutGrid({
   layers,
   scene,
   background,
-  charactersFeed,
+  feed,
+  testUntil,
+  serverOffset,
+  locked,
   selected,
   onSelect,
   onPlace,
@@ -244,8 +253,14 @@ export function LayoutGrid({
   layers: OverlayLayers;
   scene: OverlayScene;
   background: PreviewBackground;
-  /** The owner's live characters feed, or null while the characters layer is off. */
-  charactersFeed: ActivityFeed | null;
+  /** The activity feed of the page, for the real chat, alerts, goal and characters of the preview. */
+  feed: ActivityFeed | null;
+  /** Server time when the chat test ends. */
+  testUntil: number;
+  /** Server time minus the time of this device. */
+  serverOffset: number;
+  /** The layout takes no change. A layer can still be selected. */
+  locked: boolean;
   /** The selected layer: it shows the resize handles and takes Shift + arrow and Alt + arrow. Null: none. */
   selected: GridLayer | null;
   onSelect: (layer: GridLayer | null) => void;
@@ -359,8 +374,8 @@ export function LayoutGrid({
     const before: CellRect | null = cells[active.layer];
     if (before && sameRect(before, rect)) {
       // A press without a change selects the layer. Nothing is saved.
-      const small: boolean = belowMinimum(cells, orientation, active);
-      say(small ? smallText(active.layer) : t("overlay.grid.selected", { layer: name(active.layer) }));
+      if (belowMinimum(cells, orientation, active)) say(smallText(active.layer));
+      else saySelected(active.layer);
       return false;
     }
     const problem: PlaceProblem | null = placeProblem(orientation, cells, active.layer, rect);
@@ -373,14 +388,28 @@ export function LayoutGrid({
     return true;
   };
 
+  const saySelected = (layer: GridLayer): void => say(t("overlay.grid.selected", { layer: name(layer) }));
+  const sayLocked = (): void => say(t("overlay.grid.locked"), true);
+  /** Selects the layer at a cell of a locked layout, or clears the selection at an empty cell. */
+  const pick = (cell: Cell): void => {
+    const here: GridLayer | null = layerAt(cells, cell);
+    onSelect(here);
+    if (here) saySelected(here);
+    else say(cursorText(cells, cell));
+  };
+
   const pointerDown = (event: PointerEvent<HTMLButtonElement>): void => {
     if (event.button !== 0 || drag) return;
     event.preventDefault();
-    event.currentTarget.setPointerCapture?.(event.pointerId);
     event.currentTarget.focus({ preventScroll: true });
     const hit: GridHit | null = hitAt(event.clientX, event.clientY);
     if (!hit) return;
     setCursor(cellOf(hit.point));
+    if (locked) {
+      if (hit.inside) pick(cellOf(hit.point));
+      return;
+    }
+    event.currentTarget.setPointerCapture?.(event.pointerId);
     const next: Drag | null = press(hit);
     // A press on an empty cell clears the selection.
     if (!next && hit.inside) onSelect(null);
@@ -388,7 +417,7 @@ export function LayoutGrid({
   };
   const pointerMove = (event: PointerEvent<HTMLButtonElement>): void => {
     const hit: GridHit | null = hitAt(event.clientX, event.clientY);
-    if (!hit || drag?.mode === "add") return;
+    if (!hit || locked || drag?.mode === "add") return;
     if (!drag) {
       setHover(handleUnder(hit) ?? (layerAt(cells, cellOf(hit.point)) ? "move" : null));
       return;
@@ -414,6 +443,10 @@ export function LayoutGrid({
   const activate = (): void => {
     if (drag) {
       commit(drag);
+      return;
+    }
+    if (locked) {
+      pick(cursor);
       return;
     }
     const next: Drag | null = lift(cursor);
@@ -467,12 +500,14 @@ export function LayoutGrid({
   const arrowKey = (event: KeyboardEvent<HTMLButtonElement>, arrow: readonly [number, number]): void => {
     event.preventDefault();
     if (drag || !(event.altKey || event.shiftKey)) moveCursor(arrow);
+    else if (locked) sayLocked();
     else step(event.altKey ? "resize" : "move", arrow);
   };
   // Delete or Backspace: the layer that a move carries, else the selected layer, leaves the grid.
   const removeKey = (): void => {
     const layer: GridLayer | null = drag?.mode === "move" ? drag.layer : chosen;
-    if (layer) remove(layer);
+    if (locked) sayLocked();
+    else if (layer) remove(layer);
     else say(t("overlay.grid.noSelection"), true);
   };
   const cancelKey = (): void => {
@@ -513,6 +548,10 @@ export function LayoutGrid({
     ref,
     (): LayoutGridHandle => ({
       add: (layer: GridLayer): void => {
+        if (locked) {
+          sayLocked();
+          return;
+        }
         const rect: CellRect | null = firstFreeCell(orientation, cells, layer);
         if (!rect) {
           say(t("overlay.grid.noRoom", { layer: name(layer) }), true);
@@ -522,8 +561,11 @@ export function LayoutGrid({
         say(t("overlay.grid.placed", { layer: name(layer), ...placeText(rect) }));
         added(layer, rect);
       },
-      dragOver: (layer: GridLayer, x: number, y: number): void => setDrag(paletteDrag(layer, x, y)),
+      dragOver: (layer: GridLayer, x: number, y: number): void => {
+        if (!locked) setDrag(paletteDrag(layer, x, y));
+      },
       drop: (layer: GridLayer, x: number, y: number): void => {
+        if (locked) return;
         const active: Drag = paletteDrag(layer, x, y);
         const rect: CellRect | null = dragShape(cells, orientation, active);
         if (commit(active) && rect) added(layer, rect);
@@ -547,22 +589,23 @@ export function LayoutGrid({
         className="ov-frame ov-comp-frame"
         data-orientation={orientation}
         data-background={background}
+        data-locked={locked || undefined}
         ref={frame}
         aria-label={t("overlay.comp.preview")}
       >
         <div className="ov-scaler" style={frameStyle(orientation)}>
           {background === "game" && <div className="ov-comp-game" aria-hidden="true" />}
-          {/* The layers on stream with their real content. Chat plays the sample messages. */}
+          {/* The layers on stream with their real content, as OBS shows them. */}
           <OverlayComposition
             scene={scene}
             layers={shownLayers}
             only={null}
-            feed={null}
-            charactersFeed={charactersFeed}
-            samples={SAMPLE_CHAT}
+            feed={feed}
+            testUntil={testUntil}
+            serverOffset={serverOffset}
             cameraHint
           />
-          <div className="ov-grid-lines" aria-hidden="true" />
+          {!locked && <div className="ov-grid-lines" aria-hidden="true" />}
           {GRID_LAYERS.map((layer: GridLayer) => {
             const rect: CellRect | null = shown[layer];
             if (!rect) return null;
@@ -583,6 +626,7 @@ export function LayoutGrid({
                   {name(layer)} · {px.w} × {px.h}
                 </span>
                 {layer === chosen &&
+                  !locked &&
                   RESIZE_HANDLES.map((handle: ResizeHandle) => (
                     <span key={handle} className="ov-grid-handle" data-grid-handle={handle} />
                   ))}

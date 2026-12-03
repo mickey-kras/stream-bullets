@@ -26,7 +26,6 @@ import {
   type ShownAlerts,
 } from "../../lib/live-activity";
 import { onAnyOutput, type OverlayLayers } from "../../lib/overlay-layers";
-import { toolsPath } from "../../lib/shell";
 import { supportText } from "../../lib/support-line";
 import { announce } from "../a11y/announcer";
 import { ApiError, errorMessage } from "../api";
@@ -292,40 +291,41 @@ function EventRow({
   );
 }
 
-/** The closing line of Live: what a test and a replay do, and where the owner chooses what each event does. */
-function ActivityNote(): ReactNode {
-  const [before, after] = tAround("tools.live.activity.rules", "link");
-  // The punctuation right after the link never starts a line.
-  const mark: string = /^[»”’)）,.;:，、。：]*/u.exec(after)?.[0] ?? "";
+/**
+ * The controls of the alerts in the details panel of the studio, for the Alerts layer: Mute alerts, and the alert on
+ * stream with Skip, its time left and the alerts that wait. They use the state and the controls of the Activity part
+ * of the page (`useLiveAlerts`).
+ */
+export function AlertControls({ alerts, control }: Readonly<Pick<LiveAlerts, "alerts" | "control">>): ReactNode {
   return (
-    <p className="muted tl-note" data-live-activity-note>
-      {t("tools.live.activity.note")} {before}
-      <span className="tl-nowrap">
-        <a className="text-link" href={toolsPath("overlay")}>
-          {t("tools.tab.overlay")}
-        </a>
-        {mark}
-      </span>
-      {after.slice(mark.length)}
-    </p>
+    <div className="tl-alert-controls" data-live-alert-controls>
+      <MuteButton alerts={alerts} control={control} />
+      {alerts.current && (
+        <OnStreamNow
+          alert={alerts.current}
+          until={alerts.until}
+          waiting={alerts.waiting}
+          busy={control.busy.has("skip")}
+          onSkip={() => control.send({ op: "skip" })}
+        />
+      )}
+    </div>
   );
 }
 
-/** What the part shows. The hooks of `LiveActivity` give it; a test gives it as data. */
-export interface ActivityViewProps {
-  alerts: ShownAlerts;
-  rows: readonly ActivityRow[];
-  /** The events that the server keeps for a replay (`ActivityState.kept`). */
-  kept: readonly KeptEvent[];
+/** What the part shows. `useLiveAlerts` gives its state; a test gives it as data. */
+export interface ActivityViewProps extends LiveAlerts {
   /** Server time, for the age of the rows and the end of a replay. */
   now: number;
   /** The Alerts layer is on stream in an output. */
   onStream: boolean;
-  control: AlertsControl;
   dock: boolean;
 }
 
-/** The part for its state: the controls, the alert on stream, and the rows. */
+/**
+ * The part for its state. The dock has the controls, the alert on stream, and the rows. Streamer tools has the rows
+ * and what a replay does: the controls of the alerts are in the details panel of the Alerts layer (`AlertControls`).
+ */
 export function ActivityView({
   alerts,
   rows,
@@ -336,24 +336,11 @@ export function ActivityView({
   dock,
 }: Readonly<ActivityViewProps>): ReactNode {
   const reason: string = useId();
-  const session: boolean = useContext(ControlApiContext).key === null;
-  const mute: ReactNode = <MuteButton alerts={alerts} control={control} />;
-  const test: ReactNode = <TestButton control={control} onStream={onStream} reason={reason} />;
-  const skip = (): void => control.send({ op: "skip" });
   return (
     <LivePart
       name="activity"
       title={t("tools.live.activity")}
-      action={
-        dock ? (
-          mute
-        ) : (
-          <div className="tl-activity-actions">
-            {test}
-            {mute}
-          </div>
-        )
-      }
+      action={dock ? <MuteButton alerts={alerts} control={control} /> : undefined}
     >
       {alerts.muted && (
         <p className="tl-activity-muted" data-live-alerts-muted>
@@ -363,26 +350,16 @@ export function ActivityView({
       )}
       {!onStream && (
         <p className="muted tl-note" id={reason} data-live-alerts-off>
-          {t("tools.live.activity.offStream")}{" "}
-          {session && (
-            <a className="text-link" href={toolsPath("overlay")}>
-              {t("tools.live.openOverlay")}
-            </a>
-          )}
+          {t("tools.live.activity.offStream")}
         </p>
       )}
-      {dock ? (
-        <DockNow alerts={alerts} test={test} busy={control.busy.has("skip")} onSkip={skip} />
-      ) : (
-        alerts.current && (
-          <OnStreamNow
-            alert={alerts.current}
-            until={alerts.until}
-            waiting={alerts.waiting}
-            busy={control.busy.has("skip")}
-            onSkip={skip}
-          />
-        )
+      {dock && (
+        <DockNow
+          alerts={alerts}
+          test={<TestButton control={control} onStream={onStream} reason={reason} />}
+          busy={control.busy.has("skip")}
+          onSkip={() => control.send({ op: "skip" })}
+        />
       )}
       {rows.length === 0 ? (
         <p className="muted tl-note" data-live-activity-empty>
@@ -404,7 +381,11 @@ export function ActivityView({
           ))}
         </ol>
       )}
-      {!dock && <ActivityNote />}
+      {!dock && (
+        <p className="muted tl-note" data-live-activity-note>
+          {t("tools.live.activity.note")}
+        </p>
+      )}
     </LivePart>
   );
 }
@@ -440,25 +421,46 @@ function DockNow({
   );
 }
 
+/** The alerts and the support events of a page, with the controls of the alerts. */
+export interface LiveAlerts {
+  alerts: ShownAlerts;
+  rows: readonly ActivityRow[];
+  /** The events that the server keeps for a replay (`ActivityState.kept`). */
+  kept: readonly KeptEvent[];
+  control: AlertsControl;
+}
+
 /**
- * The Activity part of the Live section and of the OBS dock (issue #1043): the controls of the alerts, the alert on
- * stream, and the recent support events, newest first. It reads the one activity socket of the page (`feed`) and
- * opens none: the `alerts` messages give the state, and the answer of a control gives it before the socket does.
+ * The state of the Activity part, from the one activity socket of the page (`feed`). It opens no socket: the
+ * `alerts` messages give the state, and the answer of a control gives it before the socket does. A page calls it one
+ * time and gives the result to each part that shows the alerts.
+ */
+export function useLiveAlerts(feed: ActivityFeed, serverOffset: number): LiveAlerts {
+  const [state, dispatch] = useReducer(activityAfter, INITIAL_ACTIVITY);
+  const { subscribe } = feed;
+  useEffect(() => subscribe(dispatch), [subscribe]);
+  const control: AlertsControl = useAlertsControl();
+  const alerts: ShownAlerts = shownAlerts(useAlerts(feed, serverOffset), state.alertsAt, control.reply);
+  return { alerts, rows: state.rows, kept: state.kept, control };
+}
+
+/**
+ * The Activity part of the OBS dock (issue #1043): the controls of the alerts, the alert on stream, and the recent
+ * support events, newest first, in a narrow panel. Mute alerts is beside the title, Test alert and Skip alert are in
+ * one row, and the rows have no details line. The dock has no session, so it has no link to Streamer tools.
  *
  * - Test alert plays a sample alert. Mute alerts stops the alert on stream at once, and the waiting alerts go.
  * - Skip ends the alert on stream. Replay plays the alert of an event again, while the server keeps the event.
  * - Test and Replay need the Alerts layer on stream in an output. Without it the part says so, and the buttons are
  *   off with that reason.
  *
- * The dock (`dock`) has the same actions in a narrow panel: Mute alerts beside the title, Test alert and Skip alert
- * in one row, and the rows without their details line. It has no session, so it has no link to Streamer tools.
+ * Streamer tools shows the same state with `ActivityView` and `AlertControls`.
  */
 export function LiveActivity({
   feed,
   layers,
   now,
   serverOffset = 0,
-  dock = false,
 }: Readonly<{
   feed: ActivityFeed;
   layers: OverlayLayers;
@@ -466,22 +468,7 @@ export function LiveActivity({
   now: number;
   /** Server time minus the time of this device. */
   serverOffset?: number;
-  dock?: boolean;
 }>): ReactNode {
-  const [state, dispatch] = useReducer(activityAfter, INITIAL_ACTIVITY);
-  const { subscribe } = feed;
-  useEffect(() => subscribe(dispatch), [subscribe]);
-  const control: AlertsControl = useAlertsControl();
-  const alerts: ShownAlerts = shownAlerts(useAlerts(feed, serverOffset), state.alertsAt, control.reply);
-  return (
-    <ActivityView
-      alerts={alerts}
-      rows={state.rows}
-      kept={state.kept}
-      now={now}
-      onStream={onAnyOutput(layers, "alerts")}
-      control={control}
-      dock={dock}
-    />
-  );
+  const live: LiveAlerts = useLiveAlerts(feed, serverOffset);
+  return <ActivityView {...live} now={now} onStream={onAnyOutput(layers, "alerts")} dock />;
 }

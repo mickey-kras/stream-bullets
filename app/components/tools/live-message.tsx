@@ -16,7 +16,14 @@ export function LiveMessage({
   state,
   busy,
   send,
-}: Readonly<{ state: OverlayState; busy: boolean; send: (action: ControlAction) => Promise<boolean> }>): ReactNode {
+  embedded,
+}: Readonly<{
+  state: OverlayState;
+  busy: boolean;
+  send: (action: ControlAction) => Promise<boolean>;
+  /** The part is in the details panel of the studio (see LivePart). */
+  embedded?: boolean;
+}>): ReactNode {
   const [text, setText] = useState<string>(state.message);
   const [style, setStyle] = useState<OverlayMessageStyle>(state.messageStyle);
   const inputId: string = useId();
@@ -33,7 +40,7 @@ export function LiveMessage({
     void show();
   }
   return (
-    <LivePart name="message" title={t("tools.live.message")}>
+    <LivePart name="message" title={t("tools.live.message")} embedded={embedded}>
       <form className="tl-form" onSubmit={submit}>
         <label className="field-label" htmlFor={inputId}>
           {t("overlay.messageLabel", { n: OVERLAY_MESSAGE_MAX })}

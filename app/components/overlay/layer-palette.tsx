@@ -8,37 +8,27 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import { t, type MessageId } from "../../i18n";
-import { CONTENT_LAYERS, type GridLayer } from "../../lib/overlay-layers";
+import { t } from "../../i18n";
+import type { GridLayer } from "../../lib/overlay-layers";
 import { LAYER_NAMES, type LayoutGridHandle, type RemoveDrop } from "./layout-grid";
 
-/** One group of the layer list: its name and its layers in the sequence of the list. */
-export interface LayerGroup {
-  id: string;
-  name: MessageId;
-  layers: readonly GridLayer[];
-}
-
 /**
- * The groups of the layer list, in the sequence of the list. Each layer of the grid is in one group. To add a group,
- * add one entry.
+ * The layers of the layer band, in the sequence of the band: the content and the recognition layers that the owner
+ * runs during a stream come first. Each layer of the grid is in the band one time.
  */
-export const LAYER_GROUPS: readonly LayerGroup[] = [
-  { id: "picture", name: "overlay.group.picture", layers: ["chat", "characters", "camera"] },
-  { id: "recognition", name: "overlay.group.recognition", layers: ["alerts", "goal"] },
-  { id: "content", name: "overlay.group.content", layers: CONTENT_LAYERS },
+export const BAND_LAYERS: readonly GridLayer[] = [
+  "poll",
+  "topic",
+  "message",
+  "alerts",
+  "goal",
+  "chat",
+  "characters",
+  "camera",
+  "next",
+  "card",
+  "support",
 ];
-
-/**
- * True: the overlay shows the alerts and the goal, and the editor has their settings (issue #1043). With false, the
- * layer list has no Recognition group, so the owner cannot put these two layers on the grid.
- */
-export const RECOGNITION_READY: boolean = true;
-
-/** The groups that the layer list shows. */
-export function shownGroups(recognition: boolean = RECOGNITION_READY): readonly LayerGroup[] {
-  return LAYER_GROUPS.filter((group: LayerGroup): boolean => recognition || group.id !== "recognition");
-}
 
 /** A press that moves this many pixels is a drag, not a click. */
 const DRAG_START_PX = 6;
@@ -50,14 +40,17 @@ interface Point {
 
 /**
  * One layer. Off the grid: a click, Enter or Space adds it at the first free place, and a drag (mouse, touch or pen)
- * carries the chip to the grid and drops the layer at the pointer. On the grid: the chip says so, and a click, Enter
- * or Space selects the layer. The chip uses pointer events, not the HTML drag and drop API: that API does not work
- * with touch.
+ * carries the chip to the grid and drops the layer at the pointer. On the grid: the chip shows a dot, and a click,
+ * Enter or Space selects the layer. `summary` is a short live state of the layer, such as the vote count of the
+ * poll. The chip uses pointer events, not the HTML drag and drop API: that API does not work with touch. With
+ * `locked`, a chip of a layer that is off the grid is not available.
  */
 function PaletteChip({
   layer,
   placed,
   selected,
+  locked,
+  summary,
   grid,
   onSelect,
   hintId,
@@ -65,6 +58,8 @@ function PaletteChip({
   layer: GridLayer;
   placed: boolean;
   selected: boolean;
+  locked: boolean;
+  summary: string | undefined;
   grid: RefObject<LayoutGridHandle | null>;
   onSelect: (layer: GridLayer) => void;
   hintId: string;
@@ -121,6 +116,7 @@ function PaletteChip({
       data-dragging={offset !== null || undefined}
       aria-pressed={placed ? selected : undefined}
       aria-describedby={hintId}
+      disabled={locked && !placed}
       style={style}
       onPointerDown={pointerDown}
       onPointerMove={pointerMove}
@@ -128,49 +124,34 @@ function PaletteChip({
       onPointerCancel={pointerCancel}
       onClick={click}
     >
-      {!placed && <span aria-hidden="true">+ </span>}
+      {placed ? <span className="ov-palette-dot" aria-hidden="true" /> : <span aria-hidden="true">+</span>}
       <span className="ov-palette-name">{t(LAYER_NAMES[layer])}</span>
-      {placed && <span className="ov-palette-placed">{t("overlay.grid.chipPlaced")}</span>}
+      {placed && <span className="sr-only">{t("overlay.grid.chipPlaced")}</span>}
+      {placed && summary && (
+        <span className="ov-palette-summary" data-comp-summary>
+          {summary}
+        </span>
+      )}
     </button>
   );
 }
 
 /**
- * One group of the layer list: a `details` element that starts open, with the name of the group and the number of
- * its layers as its summary. The owner can close a group. A script that opens the element, to move the focus to a
- * chip, also sets the state here through the toggle event.
- */
-function PaletteGroup({ group, children }: Readonly<{ group: LayerGroup; children: ReactNode }>): ReactNode {
-  const [open, setOpen] = useState<boolean>(true);
-  return (
-    <details
-      className="ov-palette-group"
-      data-comp-group={group.id}
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary>
-        {t(group.name)} · {group.layers.length}
-      </summary>
-      <div className="ov-palette-chips">{children}</div>
-    </details>
-  );
-}
-
-/**
- * All the layers, as chips in groups (shownGroups). Each layer can be on the grid one time. A chip adds its layer
- * to the grid `grid`, or selects it when it is there (see PaletteChip). The parent puts the palette where it fits:
- * the palette does not know the page around it.
+ * The layer band: each layer as one chip, in one row across the studio (BAND_LAYERS). Each layer can be on the grid
+ * one time. A chip adds its layer to the grid `grid`, or selects it when it is there (see PaletteChip). The band has
+ * no visible title: its name is for assistive technology.
  *
  * The text that tells how to use the chips is in the closed help of the grid (GridHelp). The copy here is hidden: it
  * is only the description that a screen reader reads for a chip.
  *
- * The palette is also where a layer leaves the grid. While a pointer carries a placed layer (`drop`), a drop place
- * covers the chips and names the action. The grid reads the box of the palette through `ref` and takes the drop.
+ * The band is also where a layer leaves the grid. While a pointer carries a placed layer (`drop`), a drop place
+ * covers the chips and names the action. The grid reads the box of the band through `ref` and takes the drop.
  */
 export function LayerPalette({
   placed,
   selected,
+  locked,
+  summaries,
   grid,
   onSelect,
   drop,
@@ -180,43 +161,45 @@ export function LayerPalette({
   placed: readonly GridLayer[];
   /** The selected layer, or null. */
   selected: GridLayer | null;
+  /** The layout is locked: the band adds no layer. */
+  locked: boolean;
+  /** The short live state of some layers. A layer without one shows only its name. */
+  summaries: Readonly<Partial<Record<GridLayer, string>>>;
   grid: RefObject<LayoutGridHandle | null>;
   /** Selects a layer that is on the grid. */
   onSelect: (layer: GridLayer) => void;
-  /** A pointer carries a placed layer ("ready"), or holds it over the palette ("over"). Null: no such drag. */
+  /** A pointer carries a placed layer ("ready"), or holds it over the band ("over"). Null: no such drag. */
   drop: RemoveDrop | null;
   ref?: Ref<HTMLFieldSetElement>;
 }>): ReactNode {
   const hintId: string = useId();
   return (
     <fieldset className="ov-palette" data-comp-palette data-drop={drop ?? undefined} ref={ref}>
-      <legend className="eyebrow ov-studio-title">{t("overlay.grid.palette")}</legend>
-      <div className="ov-palette-body">
-        {shownGroups().map((group: LayerGroup) => (
-          <PaletteGroup key={group.id} group={group}>
-            {group.layers.map((layer: GridLayer) => (
-              <PaletteChip
-                key={layer}
-                layer={layer}
-                placed={placed.includes(layer)}
-                selected={selected === layer}
-                grid={grid}
-                onSelect={onSelect}
-                hintId={hintId}
-              />
-            ))}
-          </PaletteGroup>
+      <legend className="sr-only">{t("overlay.grid.palette")}</legend>
+      <div className="ov-palette-chips">
+        {BAND_LAYERS.map((layer: GridLayer) => (
+          <PaletteChip
+            key={layer}
+            layer={layer}
+            placed={placed.includes(layer)}
+            selected={selected === layer}
+            locked={locked}
+            summary={summaries[layer]}
+            grid={grid}
+            onSelect={onSelect}
+            hintId={hintId}
+          />
         ))}
-        <p hidden id={hintId} data-comp-palette-hint>
-          {t("overlay.grid.paletteHint")}
-        </p>
-        {/* Hidden from screen readers: a pointer drag shows it, and the keyboard has Delete on the grid. */}
-        {drop && (
-          <p className="ov-palette-drop" data-comp-palette-drop aria-hidden="true">
-            {t("overlay.grid.dropRemove")}
-          </p>
-        )}
       </div>
+      <p hidden id={hintId} data-comp-palette-hint>
+        {t("overlay.grid.paletteHint")}
+      </p>
+      {/* Hidden from screen readers: a pointer drag shows it, and the keyboard has Delete on the grid. */}
+      {drop && (
+        <p className="ov-palette-drop" data-comp-palette-drop aria-hidden="true">
+          {t("overlay.grid.dropRemove")}
+        </p>
+      )}
     </fieldset>
   );
 }

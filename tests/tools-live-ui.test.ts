@@ -17,9 +17,10 @@ import { SUPPORT_KINDS, type ActivityPlatform } from "../app/lib/activity";
 import type { ChannelView } from "../app/lib/channel-health";
 import type { LiveChatRow, LiveSupportRow } from "../app/lib/live-chat";
 import { DEFAULT_LAYERS, emptyCells, type CellRect, type OverlayLayers } from "../app/lib/overlay-layers";
+import { EMPTY_LAYOUTS } from "../app/lib/overlay-layouts";
 import type { OverlayData, OverlayState } from "../app/types";
 
-// The Live section of Streamer tools, as the server renders it for each on-air state.
+// The first section of Streamer tools and its live controls, as the server renders them for each on-air state.
 
 const cell = (c: number): CellRect => ({ c, r: 0, w: 8, h: 4 });
 /** The poll, the topic and the message banner on the grid of the horizontal orientation. */
@@ -181,10 +182,10 @@ describe("poll on stream", (): void => {
     expect(off).toContain("Put on air");
   });
 
-  it("sends the owner to the Overlay section when the poll layer is not on the grid", (): void => {
+  it("says when the poll layer is not on the grid, without a link: the dock has no session", (): void => {
     const html: string = pollPart(stateOf(DEFAULT_LAYERS));
-    expect(html).toContain("The Poll layer is not on the grid, so it cannot show on stream.");
-    expect(html).toContain('href="/tools?view=overlay"');
+    expect(html).toContain("The Poll layer is not on the grid, so it cannot show on stream.</p>");
+    expect(html).not.toContain("/tools?view=");
     expect(html).not.toContain("Put on air");
     expect(placed(DEFAULT_LAYERS, "poll")).toBe(false);
     expect(placed(onGrid, "poll")).toBe(true);
@@ -329,7 +330,7 @@ describe("message banner", (): void => {
     expect(html).not.toContain("is not on the grid");
   });
 
-  it("sends the owner to the Overlay section when the banner is not on the grid", (): void => {
+  it("says when the banner is not on the grid", (): void => {
     const html: string = part(stateOf(DEFAULT_LAYERS, { message: "BRB" }));
     expect(html).toContain("The Message banner layer is not on the grid");
     expect(html).not.toContain("Put on stream");
@@ -652,7 +653,15 @@ describe("Live section", (): void => {
   function section(more: Partial<Parameters<typeof LiveSection>[0]> = {}): string {
     const state: OverlayState = stateOf(onGrid);
     return renderToStaticMarkup(
-      createElement(LiveSection, { initial: state, scene: sceneOf(state), channels, ...more }),
+      createElement(LiveSection, {
+        initial: state,
+        scene: sceneOf(state),
+        channels,
+        hasOverlayKey: { horizontal: true, vertical: false },
+        hasDockKey: false,
+        layouts: EMPTY_LAYOUTS,
+        ...more,
+      }),
     );
   }
 
@@ -671,41 +680,61 @@ describe("Live section", (): void => {
     expect(section()).toContain("The state of OBS shows when live updates connect.");
   });
 
-  it("has each part, and the preview of what OBS shows", (): void => {
+  it("has each part: the status, the studio, the chat and the activity", (): void => {
     const html: string = section();
-    for (const part of ["status", "preview", "poll", "topics", "message", "chat", "activity"])
-      expect(html, part).toContain(`data-live-part="${part}"`);
-    expect(html).toContain("Changes reach OBS at once.");
+    const parts: string[] = [...html.matchAll(/data-live-part="([a-z]+)"/g)].map((match): string => match[1]);
+    expect(parts).toEqual(["status", "stream", "chat", "activity"]);
     expect(html).not.toContain("ov-conn");
-    const empty: string = section({ initial: stateOf(DEFAULT_LAYERS) });
-    expect(empty).toContain("No layer is on stream.");
+    // The studio is the composition editor: the toolbar, the layer band, the grid and the details panel.
+    const studio: string = html.split('data-live-part="stream"')[1].split('data-live-part="chat"')[0];
+    expect(studio).toMatch(/^ data-composition-editor="true"><div class="ov-comp-bar" data-comp-toolbar="true"><h2/);
+    expect(studio).toContain(">On stream</h2>");
+    expect(studio).toContain("data-comp-palette");
+    expect(studio).toContain("data-comp-grid");
+    expect(studio).toContain("Changes go live right away");
+    // No layer is selected at the start: the details panel says so, and it has no live controls.
+    expect(studio).toContain('data-comp-props=""');
+    expect(studio).toContain("No layer selected");
+    expect(studio).not.toContain("data-live-poll-title");
+    // The chat and the activity list are side by side after the studio.
+    expect(html).toMatch(/<div class="tl-feed"><section[^>]*data-live-part="chat"/);
+    expect(html.split('data-live-part="activity"')[1]).toMatch(/^><h2[^>]*>Activity<\/h2>/);
   });
 
-  it("has a link to the Overlay section beside the title of the preview, and only there", (): void => {
+  it("has OBS setup closed at the end of the status line, with the links for OBS in the page", (): void => {
     const html: string = section();
-    const preview: string = html.split('data-live-part="preview"')[1].split("</section>")[0];
-    // The title and the link are one line. The link has only an icon, so its name is also its tooltip.
-    expect(preview).toMatch(
-      /^><div class="tl-part-head"><h2 class="ov-step-title" id="[^"]+">What OBS shows<\/h2><a class="icon-button" aria-label="Edit the overlay" title="Edit the overlay" href="\/tools\?view=overlay"><svg[^>]*icon-pencil/,
-    );
-    // The other titles with controls in their line: the links of the status and of the topics, and the activity.
-    expect(html.match(/class="tl-part-head"/g)).toHaveLength(4);
-    expect(html.split('data-live-part="activity"')[1]).toMatch(/^><div class="tl-part-head"><h2[^>]*>Activity<\/h2>/);
-    expect(html.match(/aria-label="Edit the overlay"/g)).toHaveLength(1);
-    // The preview stays read-only: it has no button and no field.
-    expect(preview).not.toMatch(/<button|<input|<select|<textarea/);
+    const status: string = html.split('data-live-part="status"')[1].split('data-live-part="stream"')[0];
+    const toggle: string = /<button[^>]*data-obs-setup[^>]*>.*?<\/button>/.exec(status)?.[0] ?? "";
+    expect(toggle).toContain('aria-expanded="false"');
+    expect(toggle).toContain("OBS setup");
+    const panel: string = /aria-controls="([^"]+)"/.exec(toggle)?.[1] ?? "";
+    expect(status).toContain(`<div class="tl-obs" id="${panel}" hidden="" data-obs-panel="true">`);
+    // The link to Channels is before the button.
+    expect(status.indexOf('href="/tools?view=channels"')).toBeLessThan(status.indexOf("data-obs-setup"));
+    // The steps: the two outputs, then the dock. No link is in the page before the owner asks for it.
+    expect(status).toContain('data-step="obs"');
+    expect([...status.matchAll(/<span class="ov-step-num">(\d)<\/span>/g)].map((match): string => match[1])).toEqual([
+      "1",
+      "2",
+      "3",
+    ]);
+    expect(status).not.toContain("data-ov-url");
   });
 
-  it("names the link to the Overlay section in each language", async (): Promise<void> => {
+  it("names the tab, OBS setup and the lock in each language", async (): Promise<void> => {
     await Promise.all(LOCALES.map((locale: Locale) => loadCatalog(locale)));
     const names: Set<string> = new Set();
     try {
       for (const locale of LOCALES) {
         setLocaleSource((): Locale => locale);
-        const name: string = /class="icon-button" aria-label="([^"]+)"/.exec(section())?.[1] ?? "";
-        expect(name, locale).not.toBe("");
-        expect(name, locale).not.toContain("!");
-        names.add(name);
+        const html: string = section();
+        const setup: string = /data-obs-setup="true"><svg.*?<\/svg>([^<]+)</.exec(html)?.[1] ?? "";
+        const lock: string = /data-comp-lock="true"><svg.*?<\/svg>([^<]+)</.exec(html)?.[1] ?? "";
+        for (const name of [setup, lock]) {
+          expect(name, locale).not.toBe("");
+          expect(name, locale).not.toContain("!");
+        }
+        names.add(`${setup}|${lock}`);
       }
     } finally {
       setLocaleSource((): Locale => DEFAULT_LOCALE);
@@ -714,7 +743,31 @@ describe("Live section", (): void => {
     expect(names.size).toBe(LOCALES.length);
   });
 
-  it("marks the window of the camera frame in the preview", (): void => {
+  it("starts with the layout open for changes: the lock is not pressed, and the grid lines show", (): void => {
+    const html: string = section();
+    expect(html).toMatch(/<button type="button" class="ov-comp-lock" aria-pressed="false" data-comp-lock="true">/);
+    expect(html).toContain('class="ov-grid-lines"');
+    expect(html).not.toContain("data-locked");
+  });
+
+  it("shows the state of each layer in the layer band", (): void => {
+    const air: OverlayLayers = layersWith({
+      poll: { ...onGrid.items.poll, enabled: true },
+      message: { ...onGrid.items.message, enabled: true },
+    });
+    const html: string = section({ initial: stateOf(air, { message: "BRB" }) });
+    const chip = (layer: string): string =>
+      new RegExp(`<button[^>]*data-comp-layer="${layer}"[^>]*>.*?</button>`).exec(html)?.[0] ?? "";
+    expect(chip("poll")).toContain('data-placed="true"');
+    expect(chip("poll")).toContain('<span class="ov-palette-summary" data-comp-summary="true">3 votes</span>');
+    expect(chip("message")).toContain('data-comp-summary="true">On air</span>');
+    // A layer off the grid has no dot and no state.
+    expect(chip("chat")).toMatch(/<span aria-hidden="true">\+<\/span>/);
+    expect(chip("chat")).not.toContain("data-comp-summary");
+    expect(chip("goal")).not.toContain("data-comp-summary");
+  });
+
+  it("marks the window of the camera frame in the picture", (): void => {
     const framed: OverlayLayers = {
       ...onGrid,
       camera: { enabled: true },

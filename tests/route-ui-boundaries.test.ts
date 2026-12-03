@@ -818,13 +818,15 @@ describe("overlay loader contracts", (): void => {
       expect(response.status).toBe(301);
       return response.headers.get("Location");
     };
-    expect(moved("/overlay-control")).toBe("/tools?view=overlay");
+    // The studio and the OBS links are in the first section.
+    expect(moved("/overlay-control")).toBe("/tools?view=live");
     // An old channel callback link opens the Channels section and keeps its result.
     expect(moved("/overlay-control?channel=twitch&result=connected")).toBe(
       "/tools?channel=twitch&result=connected&view=channels",
     );
     expect(moved("/overlay-control?view=channels")).toBe("/tools?view=channels");
-    expect(moved("/overlay-control?view=unknown")).toBe("/tools?view=overlay");
+    expect(moved("/overlay-control?view=unknown")).toBe("/tools?view=live");
+    expect(moved("/overlay-control?view=overlay")).toBe("/tools?view=live");
     expect(moved("/overlay-control?view=live")).toBe("/tools?view=live");
   });
 

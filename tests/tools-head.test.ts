@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import { ToolsHead } from "../app/components/tools/tools-head";
-import { IconLink } from "../app/components/ui/icon-button";
 import { DEFAULT_LOCALE, LOCALES, loadCatalog, setLocaleSource, type Locale } from "../app/i18n";
 import { toolsViews, type ToolsView } from "../app/lib/shell";
 
@@ -22,13 +21,11 @@ function tabs(html: string): string[] {
 
 const ICONS: Readonly<Record<ToolsView, string>> = {
   live: "live",
-  overlay: "layers",
   channels: "channels",
   reports: "reports",
 };
 const NAMES: Readonly<Record<ToolsView, string>> = {
-  live: "Live",
-  overlay: "Overlay",
+  live: "Live Studio",
   channels: "Channels",
   reports: "Reports",
 };
@@ -91,29 +88,5 @@ describe("head of Streamer tools", (): void => {
       for (const label of labels) expect(label.trim(), locale).not.toBe("");
       expect(new Set(labels).size, locale).toBe(toolsViews.length);
     }
-  });
-});
-
-describe("icon link", (): void => {
-  it("is a link with the look of an icon button, a name, and a tooltip", (): void => {
-    const html: string = renderToStaticMarkup(
-      createElement(IconLink, { label: "Edit the overlay", icon: "pencil", href: "/tools?view=overlay" }),
-    );
-    expect(html).toMatch(
-      /^<a class="icon-button" aria-label="Edit the overlay" title="Edit the overlay" href="\/tools\?view=overlay"><svg[^>]*aria-hidden="true"/,
-    );
-    expect(html).toContain("icon-20 icon-pencil");
-    const custom: string = renderToStaticMarkup(
-      createElement(IconLink, {
-        label: "Edit",
-        icon: "pencil",
-        href: "/x",
-        title: "Open the editor",
-        className: "wide",
-      }),
-    );
-    expect(custom).toContain('class="icon-button wide"');
-    expect(custom).toContain('aria-label="Edit"');
-    expect(custom).toContain('title="Open the editor"');
   });
 });

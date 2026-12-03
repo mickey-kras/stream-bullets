@@ -33,7 +33,7 @@ import {
   type OverlayUpdate,
 } from "../app/server/overlay.server";
 import type { OverlayData, OverlayState, StreamEvent } from "../app/types";
-import { controlLayouts, controlState } from "../app/components/overlay/overlay-control";
+import { controlLayouts, controlState } from "../app/components/overlay/use-overlay-state";
 import { loader as controlLoader } from "../app/routes/tools";
 import { apiCaller } from "./helpers/api";
 import { startOfQuotaWindow } from "./helpers/quota";

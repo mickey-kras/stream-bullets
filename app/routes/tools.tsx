@@ -30,7 +30,6 @@ import { resultMessage } from "../components/channels/channel-panel";
 import { ChannelsStep, useChannelNews } from "../components/channels/channels-step";
 import { ChatDeliveryContext, useLiveChannels } from "../components/channels/use-live-channels";
 import { deliversChat } from "../lib/channel-health";
-import { OverlayControl } from "../components/overlay/overlay-control";
 import { LiveSection } from "../components/tools/live-section";
 import { ReportsSection } from "../components/tools/reports-section";
 import { ToolsHead } from "../components/tools/tools-head";
@@ -123,7 +122,7 @@ export default function ToolsPage(): ReactNode {
   const loaded = useLoaderData<typeof loader>();
   const { snapshot, status, reconnect, overlaySources } = useLivePolls(loaded.handle);
   const revalidator = useRevalidator();
-  // The Channels section and the chat layer settings of the Overlay section read the same live channel list.
+  // The Channels section and the chat layer settings of the studio read the same live channel list.
   const { channels, stale } = useLiveChannels(loaded.channels);
   useChannelNews(channels);
   const [search, setSearch] = useSearchParams();
@@ -164,7 +163,7 @@ export default function ToolsPage(): ReactNode {
     reconnect: status === "offline" ? reconnect : undefined,
     scene,
   };
-  // The full-screen chat of Live is in the address: Back exits it, and a phone can open it from the home screen.
+  // The full-screen chat is in the address: Back exits it, and a phone can open it from the home screen.
   const showChat = (open: boolean): void =>
     setSearch(
       (current: URLSearchParams): URLSearchParams => {
@@ -195,11 +194,6 @@ export default function ToolsPage(): ReactNode {
               serverOffset={serverOffset}
               chatFull={search.get("chat") === "full"}
               onChatFull={showChat}
-            />
-          )}
-          {view === "overlay" && (
-            <OverlayControl
-              {...room}
               hasOverlayKey={loaded.hasOverlayKey}
               hasDockKey={loaded.hasDockKey}
               layouts={loaded.layouts}

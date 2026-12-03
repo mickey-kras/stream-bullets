@@ -14,7 +14,7 @@ import { useToast } from "../ui/toast";
 import { LivePart, NotOnGrid, placed } from "./live-part";
 
 /** What the poll layer shows, also while the layer is off air. */
-function pollSource(layers: OverlayLayers): ContentSource {
+export function pollSource(layers: OverlayLayers): ContentSource {
   const ref: string | null = layers.items.poll.ref;
   return { type: ref === null ? "auto" : "poll", ref };
 }
@@ -29,6 +29,8 @@ interface PollProps {
   state: OverlayState;
   busy: boolean;
   run: (action: ControlAction) => void;
+  /** The part is in the details panel of the studio (see LivePart). */
+  embedded?: boolean;
 }
 
 /** The on-air controls of the poll that the poll layer shows. */
@@ -109,13 +111,13 @@ function PollActions({ scene, state, busy, run, poll }: Readonly<PollProps & { p
  * the page. "Close voting" ends the vote on the page, which shows the results there. It does not undo.
  */
 export function LivePoll(props: Readonly<PollProps>): ReactNode {
-  const { scene, state } = props;
+  const { scene, state, embedded } = props;
   const layers: OverlayLayers = state.layers;
   const poll: OverlayPoll | undefined = overlayPoll(pollSource(layers), scene.polls, scene.now);
   const onAir: boolean = onAnyOutput(layers, "poll");
   if (!poll)
     return (
-      <LivePart name="poll" title={t("tools.live.poll")}>
+      <LivePart name="poll" title={t("tools.live.poll")} embedded={embedded}>
         <p className="muted" data-live-poll-none>
           {t("tools.live.poll.none")}{" "}
           <a className="text-link" href={`${paths.streamer(scene.handle)}?view=polls`}>
@@ -125,7 +127,7 @@ export function LivePoll(props: Readonly<PollProps>): ReactNode {
       </LivePart>
     );
   return (
-    <LivePart name="poll" title={t("tools.live.poll")}>
+    <LivePart name="poll" title={t("tools.live.poll")} embedded={embedded}>
       <p className="tl-title" data-live-poll-title>
         {poll.title}
       </p>

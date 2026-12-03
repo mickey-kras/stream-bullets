@@ -9,7 +9,6 @@ import { Icon, type IconName } from "../ui/icon";
 import { useToast } from "../ui/toast";
 import { CopyField } from "./copy-field";
 import { DockLink } from "./dock-link";
-import { StepHeading } from "./step-heading";
 
 const OUTPUT_NAMES: Readonly<Record<Orientation, MessageId>> = {
   horizontal: "overlay.output.horizontal",
@@ -56,8 +55,10 @@ function startKeys(hasKey: Readonly<Record<Orientation, boolean>>): OutputKeys {
 }
 
 /**
- * Step 2 of the Overlay section: the private links for OBS, one for the horizontal output and one for the vertical
- * output. The two outputs are on stream at the same time, and a streamer can use one link or the two.
+ * "OBS setup" of Streamer tools: the private links for OBS as numbered steps, one under the other. Step 1 is the
+ * link of the horizontal output, step 2 the link of the vertical output, and step 3 the link of the OBS dock. The
+ * two outputs are on stream at the same time, and a streamer can use one link or the two. Below the steps are the
+ * closed guide for OBS and the switches for Twitch chat only.
  *
  * The two buttons in the title row act on the two outputs together. The first shows the links, and makes the link of
  * an output that has none: a new link replaces nothing. The same button hides the links again. It never takes the
@@ -176,9 +177,11 @@ export function OverlayLink({
   if (shown) toggle = { text: "overlay.keyHide", icon: "eye-off" };
   else if (anyMade) toggle = { text: "overlay.keyShow", icon: "eye" };
   return (
-    <section className="ov-step" aria-labelledby={titleId} data-step="obs">
+    <section className="ov-obs" aria-labelledby={titleId} data-step="obs">
       <div className="ov-step-head">
-        <StepHeading step={2} id={titleId} title={t("overlay.step.obs")} />
+        <h3 className="ov-obs-title" id={titleId}>
+          {t("overlay.step.obs")}
+        </h3>
         <div className="ov-step-tools" data-ov-link-tools>
           {/* One button for show and hide: it keeps the focus when its action changes. */}
           {(shown || canShow) && (
@@ -204,9 +207,10 @@ export function OverlayLink({
       <div className="ov-url">
         <p className="muted">{t("overlay.keyNone")}</p>
         <div className="ov-url-outputs">
-          {ORIENTATIONS.map((output: Orientation) => (
+          {ORIENTATIONS.map((output: Orientation, index: number) => (
             <OutputCard
               key={output}
+              step={index + 1}
               output={output}
               link={keys[output]}
               visible={visible}
@@ -214,6 +218,7 @@ export function OverlayLink({
               now={now}
             />
           ))}
+          <DockLink step={ORIENTATIONS.length + 1} hasKey={hasDock} />
         </div>
         {shown && (
           <p className="muted" data-ov-private>
@@ -221,7 +226,6 @@ export function OverlayLink({
           </p>
         )}
         <ObsGuide />
-        <DockLink hasKey={hasDock} />
         <TwitchOnly layers={layers} busy={busy} onChange={onTwitchOnly} />
       </div>
       <Dialog
@@ -242,16 +246,20 @@ export function OverlayLink({
 }
 
 /**
- * The card of one output: its name, the state of its link in OBS, the link with a copy button while the links show
- * (`visible`), and the size of its browser source. The card is a region with the name of the output.
+ * The step of one output: its number, its name, the size of its browser source, the state of its link in OBS, and
+ * the link at full width with a copy button while the links show (`visible`). The step is a region with the name of
+ * the output.
  */
 export function OutputCard({
+  step,
   output,
   link,
   visible,
   sources,
   now,
 }: Readonly<{
+  /** The number of the step. */
+  step: number;
   output: Orientation;
   link: OutputKey;
   /** True while the owner wants to see the links. */
@@ -264,9 +272,10 @@ export function OutputCard({
   const url: string | null = visible ? link.url : null;
   return (
     <section className="ov-url-output" aria-labelledby={nameId} data-ov-output={output}>
-      <h3 className="ov-url-name" id={nameId}>
-        {name}
-      </h3>
+      <h4 className="ov-url-name" id={nameId}>
+        <span className="ov-step-num">{step}</span> {name}
+      </h4>
+      <p className="muted">{t("overlay.obsHelp", frameSize(output))}</p>
       {link.made && sources && (
         <p className="ov-obs-status" data-ov-sources={sources.count}>
           <Icon name={sources.count > 0 ? "wifi" : "wifi-off"} size={18} />
@@ -281,7 +290,6 @@ export function OutputCard({
           {t("overlay.keyNotKept")}
         </p>
       )}
-      <p className="muted">{t("overlay.obsHelp", frameSize(output))}</p>
     </section>
   );
 }

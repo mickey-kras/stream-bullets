@@ -328,12 +328,12 @@ const ChatSlot = memo(function ChatSlot({
  * this same component. Each layer shows at its cell when it is on stream. `only` renders one part alone for a
  * per-layer source: the chat or the characters fill the viewport, and `content` is the content layers at their
  * cells. Null renders them all.
- * `testUntil` is the server time when the chat test ends. `charactersFeed` replaces `feed` for the characters: the
- * editor preview plays sample chat but shows the live playground. The camera frame, the alerts and the goal are part
- * of `content`. `cameraHint` marks the window of the camera frame for the owner: a preview sets it, and the overlay
- * page never.
- * The alerts layer shows the alert on stream of `feed`, and the goal layer the count of `feed`. A preview with
- * `samples` reads no feed: its alerts layer shows a sample banner, and its goal layer the count 0.
+ * `testUntil` is the server time when the chat test ends. `charactersFeed` replaces `feed` for the characters. The
+ * camera frame, the alerts and the goal are part of `content`. `cameraHint` marks the window of the camera frame for
+ * the owner: the picture of the studio sets it, and the overlay page never.
+ * The alerts layer shows the alert on stream of `feed`, and the goal layer the count of `feed`. The studio gives the
+ * feed of the owner, so its picture shows the real chat, alerts and count. A caller with `samples` reads no feed: its
+ * chat plays the samples, its alerts layer shows a sample banner, and its goal layer the count 0.
  */
 export function OverlayComposition({
   scene,

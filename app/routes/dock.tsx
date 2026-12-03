@@ -131,7 +131,7 @@ function DockControls({
         hideCommands={state.layers.chat.hideCommands}
         onAir={onAirTitle(view, state.layers)}
       />
-      <LiveActivity feed={feed} layers={state.layers} now={scene.now} serverOffset={serverOffset} dock />
+      <LiveActivity feed={feed} layers={state.layers} now={scene.now} serverOffset={serverOffset} />
     </>
   );
 }
