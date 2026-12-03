@@ -23,17 +23,48 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.ch-bot-list {
+/* One row for each connected platform. The switches stay below the headings of their columns. */
+.ch-bot-platforms {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ch-bot-platforms :is(th, td) {
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ch-bot-platforms thead th {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ch-bot-platforms tbody > tr:first-child > th {
+  width: 40%;
+  font-weight: 600;
+}
+.ch-bot-platforms tbody > tr:first-child > * {
+  border-top: 1px solid var(--line);
+}
+.ch-bot-platforms td[colspan] {
+  padding-top: 0;
+}
+/* Each text field of the panel looks like a field: the reset of the page removes the border and the background. */
+.ch-bot input:not([type="checkbox"]) {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--field);
+}
+/* A closed part: its title and status on one line. */
+.ch-bot-section > summary > .muted {
+  margin-left: 8px;
+  font-weight: 400;
+}
+.ch-bot-section-body {
   display: grid;
   gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ch-bot-list > li {
-  display: grid;
-  gap: 6px;
   min-width: 0;
+  padding-bottom: 14px;
 }
 .ch-bot-state {
   display: flex;

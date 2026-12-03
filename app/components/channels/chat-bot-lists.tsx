@@ -235,11 +235,31 @@ function CustomCommand({
   );
 }
 
-/** A list of items: its title and count, its rows, and the form that adds an item until the list is full. */
-export function ItemList({
-  editor,
+/** A part of the panel that stays closed until the owner opens it. Its line shows the title and a short status. */
+export function Section({
   data,
   title,
+  status,
+  children,
+}: Readonly<{
+  data: string;
+  title: string;
+  status: string;
+  children: ReactNode;
+}>): ReactNode {
+  return (
+    <details className="ch-more ch-bot-section" aria-label={title} data-chat-bot-section={data}>
+      <summary>
+        {title} <span className="muted">{status}</span>
+      </summary>
+      <div className="ch-bot-section-body">{children}</div>
+    </details>
+  );
+}
+
+/** The rows of a list, and the form that adds an item until the list is full. */
+export function ItemRows({
+  editor,
   count,
   max,
   empty,
@@ -251,8 +271,6 @@ export function ItemList({
   onAdd,
 }: Readonly<{
   editor: ChatBotEditor;
-  data: string;
-  title: string;
   count: number;
   max: number;
   empty: string;
@@ -264,10 +282,7 @@ export function ItemList({
   onAdd: () => void;
 }>): ReactNode {
   return (
-    <fieldset className="ch-bot-commands" data-chat-bot-list={data}>
-      <legend>
-        {title} <span className="muted">{t("chatBot.count", { count, max })}</span>
-      </legend>
+    <>
       {intro}
       {count === 0 && <p className="muted">{empty}</p>}
       <ul className="ch-bot-items">{rows}</ul>
@@ -287,7 +302,7 @@ export function ItemList({
           </button>
         </form>
       )}
-    </fieldset>
+    </>
   );
 }
 
@@ -313,43 +328,47 @@ export function CustomCommands({ editor }: Readonly<{ editor: ChatBotEditor }>):
   }
 
   return (
-    <ItemList
-      editor={editor}
+    <Section
       data="custom"
       title={t("chatBot.custom.title")}
-      count={items.length}
-      max={CUSTOM_MAX}
-      empty={t("chatBot.custom.empty")}
-      fullText={t("chatBot.custom.full", { max: CUSTOM_MAX })}
-      addLabel={t("chatBot.custom.add")}
-      rows={items.map(([id, item]) => <CustomCommand key={id} editor={editor} id={id} item={item} />)}
-      fields={
-        <>
-          <label>
-            <span>{t("chatBot.custom.name")}</span>
-            <input
-              type="text"
-              value={name}
-              maxLength={33}
-              placeholder="!hello"
-              aria-label={t("chatBot.custom.newName")}
-              onChange={(event) => setName(event.currentTarget.value)}
-            />
-          </label>
-          <label className="ch-bot-wide">
-            <span>{t("chatBot.custom.reply")}</span>
-            <input
-              type="text"
-              value={reply}
-              maxLength={REPLY_MAX}
-              aria-label={t("chatBot.custom.newReply")}
-              onChange={(event) => setReply(event.currentTarget.value)}
-            />
-          </label>
-        </>
-      }
-      onAdd={add}
-    />
+      status={t("chatBot.count", { count: items.length, max: CUSTOM_MAX })}
+    >
+      <ItemRows
+        editor={editor}
+        count={items.length}
+        max={CUSTOM_MAX}
+        empty={t("chatBot.custom.empty")}
+        fullText={t("chatBot.custom.full", { max: CUSTOM_MAX })}
+        addLabel={t("chatBot.custom.add")}
+        rows={items.map(([id, item]) => <CustomCommand key={id} editor={editor} id={id} item={item} />)}
+        fields={
+          <>
+            <label>
+              <span>{t("chatBot.custom.name")}</span>
+              <input
+                type="text"
+                value={name}
+                maxLength={33}
+                placeholder="!hello"
+                aria-label={t("chatBot.custom.newName")}
+                onChange={(event) => setName(event.currentTarget.value)}
+              />
+            </label>
+            <label className="ch-bot-wide">
+              <span>{t("chatBot.custom.reply")}</span>
+              <input
+                type="text"
+                value={reply}
+                maxLength={REPLY_MAX}
+                aria-label={t("chatBot.custom.newReply")}
+                onChange={(event) => setReply(event.currentTarget.value)}
+              />
+            </label>
+          </>
+        }
+        onAdd={add}
+      />
+    </Section>
   );
 }
 
@@ -436,67 +455,71 @@ export function Timers({ editor, youtube }: Readonly<{ editor: ChatBotEditor; yo
   }
 
   return (
-    <ItemList
-      editor={editor}
+    <Section
       data="timers"
       title={t("chatBot.timers.title")}
-      count={items.length}
-      max={TIMER_MAX}
-      empty={t("chatBot.timers.empty")}
-      fullText={t("chatBot.timers.full", { max: TIMER_MAX })}
-      addLabel={t("chatBot.timers.add")}
-      intro={
-        <>
-          <p className="muted">{t("chatBot.timers.intro", { count: TIMER_MESSAGES_MIN })}</p>
-          {(youtube || editor.settings.timersOnYoutube) && (
-            <label className="choice">
+      status={t("chatBot.count", { count: items.length, max: TIMER_MAX })}
+    >
+      <ItemRows
+        editor={editor}
+        count={items.length}
+        max={TIMER_MAX}
+        empty={t("chatBot.timers.empty")}
+        fullText={t("chatBot.timers.full", { max: TIMER_MAX })}
+        addLabel={t("chatBot.timers.add")}
+        intro={
+          <>
+            <p className="muted">{t("chatBot.timers.intro", { count: TIMER_MESSAGES_MIN })}</p>
+            {(youtube || editor.settings.timersOnYoutube) && (
+              <label className="choice">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={editor.settings.timersOnYoutube}
+                  aria-checked={editor.settings.timersOnYoutube}
+                  disabled={editor.saving}
+                  onChange={(event) => {
+                    const on: boolean = event.currentTarget.checked;
+                    detached(editor.save({ timersOnYoutube: on }));
+                  }}
+                />
+                <span>{t("chatBot.timers.youtube")}</span>
+              </label>
+            )}
+          </>
+        }
+        rows={items.map(([id, timer], index: number) => (
+          <Timer key={id} editor={editor} id={id} timer={timer} number={index + 1} />
+        ))}
+        fields={
+          <>
+            <label className="ch-bot-wide">
+              <span>{t("chatBot.timers.message")}</span>
               <input
-                type="checkbox"
-                role="switch"
-                checked={editor.settings.timersOnYoutube}
-                aria-checked={editor.settings.timersOnYoutube}
-                disabled={editor.saving}
-                onChange={(event) => {
-                  const on: boolean = event.currentTarget.checked;
-                  detached(editor.save({ timersOnYoutube: on }));
-                }}
+                type="text"
+                value={message}
+                maxLength={REPLY_MAX}
+                aria-label={t("chatBot.timers.newMessage")}
+                onChange={(event) => setMessage(event.currentTarget.value)}
               />
-              <span>{t("chatBot.timers.youtube")}</span>
             </label>
-          )}
-        </>
-      }
-      rows={items.map(([id, timer], index: number) => (
-        <Timer key={id} editor={editor} id={id} timer={timer} number={index + 1} />
-      ))}
-      fields={
-        <>
-          <label className="ch-bot-wide">
-            <span>{t("chatBot.timers.message")}</span>
-            <input
-              type="text"
-              value={message}
-              maxLength={REPLY_MAX}
-              aria-label={t("chatBot.timers.newMessage")}
-              onChange={(event) => setMessage(event.currentTarget.value)}
-            />
-          </label>
-          <label className="ch-bot-wait">
-            <span>{t("chatBot.timers.interval")}</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={TIMER_INTERVAL_MIN}
-              max={TIMER_INTERVAL_MAX}
-              step={1}
-              value={minutes}
-              aria-label={t("chatBot.timers.newInterval")}
-              onChange={(event) => setMinutes(event.currentTarget.value)}
-            />
-          </label>
-        </>
-      }
-      onAdd={add}
-    />
+            <label className="ch-bot-wait">
+              <span>{t("chatBot.timers.interval")}</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={TIMER_INTERVAL_MIN}
+                max={TIMER_INTERVAL_MAX}
+                step={1}
+                value={minutes}
+                aria-label={t("chatBot.timers.newInterval")}
+                onChange={(event) => setMinutes(event.currentTarget.value)}
+              />
+            </label>
+          </>
+        }
+        onAdd={add}
+      />
+    </Section>
   );
 }

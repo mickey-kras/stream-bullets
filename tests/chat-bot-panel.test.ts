@@ -67,8 +67,23 @@ describe("the chatbot panel", (): void => {
       expect(markup).toMatch(
         new RegExp(`data-chat-bot-filter="${filter}"><label class="choice"><input[^>]*aria-checked="false"`),
       );
-    expect(markup).not.toMatch(/data-chat-bot-platform="[a-z]+"><label class="choice"><input[^>]*checked=""/);
-    expect(markup).toMatch(/data-chat-bot-platform="twitch"><label class="choice"><input[^>]*aria-checked="false"/);
+    // A filter that is off shows no action, and the list of blocked words waits for its filter.
+    expect(markup).not.toContain("Action of the filter");
+    expect(markup).not.toContain('data-chat-bot-list="words"');
+    expect(markup).not.toMatch(/aria-label="(Post|Moderate)[^"]*" checked=""/);
+    expect(markup).toMatch(
+      /data-chat-bot-platform="twitch"><tr><th scope="row">Twitch<\/th><td><input[^>]*aria-checked="false" aria-label="Post in Twitch chat"/,
+    );
+    // The headings of the columns are the visible labels of the switches.
+    expect(markup).toContain('<th scope="col">Post in chat</th><th scope="col">Moderate chat</th>');
+    // Each part below the table is closed, and its line shows its status.
+    for (const [part, status] of [
+      ["commands", "Commands", "On: 3"],
+      ["custom", "Custom commands", "0 of 20"],
+      ["timers", "Timers", "0 of 5"],
+      ["filters", "Automatic filters", "On: 0"],
+    ].map(([data, title, text]) => [`aria-label="${title}" data-chat-bot-section="${data}"><summary>${title} `, text]))
+      expect(markup).toContain(`<details class="ch-more ch-bot-section" ${part}<span class="muted">${status}</span>`);
   });
 
   it("asks one reconnect for moderation, for posting and moderation, and says when YouTube moderation stopped", (): void => {
@@ -90,7 +105,7 @@ describe("the chatbot panel", (): void => {
     expect(markup).not.toContain("Reconnect Twitch one time to allow posting.");
     expect(markup.match(/Reconnect (Twitch|Kick)<\/button>/g)).toHaveLength(2);
     expect(markup).toContain("YouTube moderation stopped for today");
-    expect(markup).toContain('aria-checked="true" checked=""/><span>Moderate Kick chat in Live');
+    expect(markup).toMatch(/aria-checked="true" aria-label="Moderate Kick chat in Live" checked=""/);
   });
 
   it("asks for a reconnect, and says when YouTube posting stopped for the day", (): void => {
@@ -105,16 +120,21 @@ describe("the chatbot panel", (): void => {
     expect(markup.match(/Reconnect (YouTube|Kick)<\/button>/g)).toBeNull();
   });
 
-  it("lists the three commands with a switch and a wait in seconds", (): void => {
+  it("lists the three commands with a switch, and a wait in seconds for a command that is on", (): void => {
     const settings: ChatBotSettings = {
       ...DEFAULT_CHAT_BOT,
-      builtins: { ...DEFAULT_CHAT_BOT.builtins, poll: { enabled: false, cooldownSec: 90 } },
+      builtins: {
+        ...DEFAULT_CHAT_BOT.builtins,
+        poll: { enabled: true, cooldownSec: 90 },
+        schedule: { enabled: false, cooldownSec: 30 },
+      },
     };
     const markup: string = panel([channel("twitch", "off")], settings);
-    for (const command of ["topic", "poll", "schedule"]) {
-      expect(markup).toContain(`data-chat-bot-command="${command}"`);
+    for (const command of ["topic", "poll", "schedule"]) expect(markup).toContain(`data-chat-bot-command="${command}"`);
+    for (const command of ["topic", "poll"])
       expect(markup).toContain(`aria-label="Seconds before !${command} answers again"`);
-    }
+    expect(markup).not.toContain("Seconds before !schedule answers again");
+    expect(markup).toContain('<span class="muted">On: 2</span>');
     expect(markup).toMatch(/min="5" max="600" step="1" aria-label="Seconds before !poll answers again" value="90"\/>/);
     expect(markup).toContain("<code>!poll</code>");
     expect(markup).toMatch(/<details class="ch-more"><summary>How the chatbot works<\/summary>/);
