@@ -606,6 +606,7 @@ The old address `/overlay-control` redirects to it. The page has three sections:
 
 The links for OBS are in the panel **OBS setup**. See [OBS setup](streamer-tools.md#obs-setup).
 When an output has a link, its entry in the panel shows the OBS connection.
+
 It shows the number of connected sources. Without a source, it shows when the last one connected or went away.
 The live room counts the sockets that came in with the current key.
 It sends each change to the owner's tabs.
@@ -677,8 +678,9 @@ Then the editor does not keep the change. A message under the grid gives the rea
 
 ### Add and remove a layer
 
-The row of layers shows one chip for each of the eleven layers, in this sequence:
-Poll, Topic, Message banner, Alerts, Goal, Chat, Characters, Camera frame, Up next, Community card, and Support banner.
+The row of layers shows one chip for each of the eleven layers.
+The first six are Poll, Topic, Message banner, Alerts, Goal, and Chat.
+The others are Characters, Camera frame, Up next, Community card, and Support banner.
 The layers that the owner uses during a stream come first. The row has no groups.
 The code has the sequence as a list (`BAND_LAYERS`).
 
@@ -717,6 +719,7 @@ To remove a layer, use one of these procedures:
 
 A removed layer has no cell in the selected orientation. OBS does not show it.
 The layer keeps its settings and its cell in the other orientation. Its chip offers it again.
+
 While **Lock the layout** is on, you cannot add, move, or remove a layer. See [Lock the layout](streamer-tools.md#lock-the-layout).
 A message under the grid tells the removal.
 
@@ -743,6 +746,7 @@ Then it has these settings:
 The poll, the topic, and the message banner go on stream and off stream with their live controls.
 The live controls of the poll also have its results and its QR code. Those of the message banner have its text and its style.
 **Remove from grid** is in the head of the panel. It does not show while **Lock the layout** is on.
+
 Up next and the support banner have no picker. The characters layer has no background.
 The camera frame shows only a note about the camera source in OBS. See [Camera frame](#camera-frame).
 Without a selected layer, the panel shows a hint.

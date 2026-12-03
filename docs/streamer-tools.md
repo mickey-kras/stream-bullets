@@ -81,7 +81,7 @@ The link to the **Channels** section and the button **OBS setup** are at the end
 
 ### OBS setup
 
-**OBS setup** opens a panel below the line. The panel is closed when the page opens. Its title is **Add to OBS**.
+**OBS setup** opens a panel below the line. The panel stays closed when the page opens. Its title is **Add to OBS**.
 The button tells a screen reader if the panel is open (`aria-expanded`).
 
 The panel has three numbered links, one below the other:
@@ -142,7 +142,7 @@ To add a layer to the grid, select its chip.
 While the lock is on, these rules apply:
 
 - The picture does not move a layer, change its size, or remove it. The keys for these actions do nothing.
-  A message tells the owner to turn off the lock.
+  A message tells the owner that the lock is on.
 - A chip does not add its layer. The chip of a layer that is off the grid is not available.
 - The picture shows no grid lines and no handles. **Remove from grid** does not show.
 - The owner can select a layer, and each control of the details panel works.
@@ -208,6 +208,7 @@ In a part that is less than 30 rem wide, each of these buttons has the full widt
 
 These controls are in the details panel of the message banner layer.
 The part has the text and the style of the message banner. The text has a maximum of 120 characters.
+
 `Put on stream` saves the text and the style, and turns the message layer on.
 **Update on stream** saves a changed text or style. `Take off air` turns the layer off.
 The text is a draft while the layer is off: viewers do not get it.
@@ -365,7 +366,8 @@ The page uses its own text for each refusal code, in the language of the page.
 
 The OBS dock is a small page with the live controls, for a custom browser dock in OBS.
 The streamer changes the stream there and does not go to a browser.
-The dock has these parts of the studio screen, in one column: the poll, the topics, the message banner, the chat with its pause, and the activity.
+The dock has these parts of the studio screen in one column.
+The parts are the poll, the topics, the message banner, the chat with its pause, and the activity.
 The chat of the dock also shows the support events.
 
 The activity of the dock has the alert controls and the list of the studio screen:
