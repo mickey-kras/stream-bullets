@@ -181,6 +181,18 @@ The settings of a content layer are these:
 - `qr`: the card of the layer shows a QR code. The `poll` layer has `qr: true` by default.
   The other content layers have `qr: false`. See [QR code](#qr-code).
 
+The `topic` layer has four more settings:
+
+- `comment`: a top-level comment of the topic. The card then shows that comment and not the topic. The default is `null`.
+  The card shows the name of the author and the text of the comment. The text is smaller than the title of a topic.
+  A comment that is not available shows as no comment: the card shows the topic.
+- `commentText`: `original` or `translated`. The default is `original`, the text of the author.
+- `commentLocale`: the language of the translation. A comment without a stored translation to it shows its original text.
+- `replying`: the card records the time of the reply on a live stream. The default is on.
+
+`commentText` and `commentLocale` stay when the comment or the topic changes.
+See [Topic card on stream](streamer-tools.md#topic-card-on-stream) and [Replies on stream](api.md#replies-on-stream).
+
 Two more values are not in the layers. They apply to the layer that uses them:
 
 - `showResults` shows or hides the results of the poll in the poll layer.

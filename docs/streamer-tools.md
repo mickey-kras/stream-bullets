@@ -204,6 +204,33 @@ A line divides the rows of the list. The button of a topic is at the end of its 
 The buttons of the topics and the buttons of the message banner have one width and the same right edge.
 In a part that is less than 30 rem wide, each of these buttons has the full width of the part.
 
+#### Topic card on stream
+
+While a topic is on stream, a card above the list shows what the topic layer shows: the topic, or one comment of it.
+
+- **Next comment** and **Previous comment** show the comments of the topic one at a time, the oldest first.
+  The card has the first 50 top-level comments of the topic. It does not show replies and removed comments.
+- **Back to the topic** shows the topic again.
+- The card shows a comment in the language of the owner, as on the topic board.
+- **Comment text on stream** sets the text of the comment on the overlay. **Original** is the text of the author.
+  **Translated** is the translation to the language that the owner reads at that moment.
+  A comment without a stored translation shows its original text.
+
+The card records the time of each reply on a live stream. The owner does not start it.
+
+- The topic has its own time ranges. Each comment has its own time ranges.
+- A range starts when the card shows the topic or the comment on a live stream. The card then shows **Replying** and the time.
+- A range ends at the next comment, at a different topic, at `Take off air`, and at the end of the stream.
+- **Stop replying** ends the range, and the card stays on stream. The card then shows **Answered** and the time range.
+  With a comment on the card, it ends only the range of that comment. The range of the topic continues.
+- **Start replying again** starts a new range. The earlier ranges stay.
+- While no stream is live, the card shows **Not live** and records no time.
+
+On the public page, a topic with such a range shows **On stream now** or **Discussed on stream**.
+The line has the time ranges and a link for each platform: YouTube, Twitch, Kick, then the other platforms.
+A second line shows how many comments have an answer, for example **3 of 12 comments answered**.
+See [Replies on stream](api.md#replies-on-stream).
+
 ### Message banner
 
 These controls are in the details panel of the message banner layer.
@@ -403,6 +430,8 @@ The key allows only these changes:
 - The switch for the poll results, and the end of the voting of a poll.
 - The text and the style of the message banner.
 - For the poll, the topic, and the message banner: the switch **Show on stream**, the picked item, and the QR code.
+- For the topic card: the comment on the card, the text of the comment on stream, and **Stop replying**.
+  The dock has no session, so its card shows each comment in the original text.
 - For the alerts: the state, a test alert, the mute, a skip of the alert on stream, and a replay of a support event.
   The key does not change the rules of the alerts. A test and a replay use the write quota of the owner.
   The key does not start the count of the goal again.

@@ -270,6 +270,10 @@ Each job runs on its own. If a job fails, the others continue. The run logs `str
 A live recorder writes a minimum of one time in each few minutes. Thus 6 hours without a write tells that the recorder lost the session.
 The job keeps the counts of the last checkpoint. It also writes the polls and the topics of the session.
 
+The time ranges of the replies on stream also use the session. The start and the end of a session start and end them.
+A different hourly cron job, `answer_ranges`, ends the ranges that no session ended.
+See [Replies on stream](api.md#replies-on-stream).
+
 If the recorder writes again later, the write changes nothing: a write changes only a live session.
 The polls and the topics change only with the end of the session row. Thus a late write does not change them.
 

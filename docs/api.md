@@ -157,7 +157,7 @@ See [Tip services](tip-services.md#owner-setup).
 
 | Endpoint | Body | Response |
 | --- | --- | --- |
-| `GET /api/overlay` | - | `{overlay, data, handle}`. The `OverlayState` of the page of the signed-in owner, and the polls, topics, and cards for the pickers |
+| `GET /api/overlay` | - | `{overlay, data, handle}`. The `OverlayState` of the page of the signed-in owner, and the polls, topics, and cards for the pickers. `data` also has the comments of the topic card. See [Replies on stream](#replies-on-stream). |
 | `POST /api/overlay` | `{action: "layers", write?, orientation?, chat?: {enabled?, hideCommands?, backgroundOpacity?}, characters?: {enabled?, timeout?, max?}, items?: {poll?, topic?, next?, message?, card?, support?}, camera?: {enabled?}, alerts?: {enabled?, rules?}, goal?: {enabled?, title?, counts?, target?}, cells?: {horizontal?, vertical?}, twitchOnly?: {horizontal?, vertical?}}` | `{overlay}`. The whole new `OverlayState`, with `layers` |
 | `POST /api/overlay` | `{action: "showResults", on: boolean}` | `{overlay}`. The whole new `OverlayState`, with `showResults` |
 | `POST /api/overlay` | `{action: "message", text, style: "info" \| "hype"}` | `{overlay}`. The whole new `OverlayState`, with `message` and `messageStyle` |
@@ -187,6 +187,14 @@ See [Tip services](tip-services.md#owner-setup).
   - `qr` shows a QR code in the card of the layer. A viewer scans it to open the public page of the item.
     The `message` layer accepts the value and never shows a code.
     See [QR code](overlay-composition.md#qr-code).
+  - The `topic` layer also takes `comment`, `commentText`, `commentLocale`, and `replying`.
+    Each other content layer refuses these fields with `400`.
+    - `comment` is the ID of a top-level comment of the topic of the layer, or `null`. With `null`, the card shows the topic.
+      A removed comment, a reply, and a comment of a different topic return `404`. A new `ref` sets `comment` to `null`.
+    - `commentText` is `original` or `translated`. `commentLocale` is the language of the translation, or `null`.
+    - `replying: false` ends the time range of what the card shows. `replying: true` asks for a new range.
+      A new `ref`, a new `comment`, and a card that the owner shows again set `replying` to `true`.
+    - See [Replies on stream](#replies-on-stream).
   - A change that puts a topic on stream also credits the author of the topic, while the alerts layer is on stream.
     The answer does not wait for the credit. See [Topic credit](channel-connections.md#topic-credit).
 - `twitchOnly` has one boolean for each output. With `true`, that output shows chat and characters from Twitch only.
@@ -373,6 +381,7 @@ See [OBS dock](streamer-tools.md#obs-dock).
   A call without the current dock key of that page returns `403` with the code `dock_key`.
 - `overlay` takes the same actions as `POST /api/overlay`, with these limits.
   A `layers` action can have only `items`, only for `poll`, `topic`, and `message`, and only the fields `enabled`, `ref`, and `qr`.
+  For `topic`, the fields `comment`, `commentText`, `commentLocale`, and `replying` are also possible.
   `chatTest` and each other field return `403` with the code `dock_action`. `alerts` and `goal` are such fields.
   A topic that the dock shows on stream credits its author, as from **Streamer tools**.
 - `alerts` takes the same controls as `POST /api/overlay/alerts` and gives the same answers and codes. See [Alert controls](#alert-controls).
@@ -427,7 +436,7 @@ Streamer-page writes must call `assertStreamerWritable()`.
 | `POST /api/streamers/:handle` | `{action: "comment", id, text, parentId?, mentions?}` | `{id}`. New comment or reply. |
 | `POST /api/comments` | `{action: "edit", id, text, mentions?}` | `{id}`. Only authors can edit their comments. Removed comments cannot change. An edit that changes the text stores the earlier text. |
 | `GET /api/comments/:id/history` | None | `{revisions: {text, mentions, writtenAt, editedAt}[]}`, oldest first. The texts before each edit, kept for 90 days. Only the page owner and administrators can read them. An administrator needs a fresh step-up. Other accounts and signed-out readers get `404`. |
-| `POST /api/comments/:id/answer` | `{action: "start"}`, `{action: "end"}`, `{action: "unmark", rangeId?}` or `{action: "offset", rangeId?, platform?, offsetSeconds, endOffsetSeconds?}` (0 to 172800) | `{answer: {replying, ranges} \| null}`. Only the page owner can start or end a reply, and change or remove its time ranges. Other accounts get `404`. A comment can have many time ranges. `ranges` lists them, oldest first. `answer` is null when the comment has no range. `start` adds a range, and the earlier ranges stay. While a reply is in progress, `start` gets `409`. `end` ends the reply in progress. Without one, `end` gets `409`. `replying` is true while a range has no end. A range has `id`, `startedAt`, `endedAt`, `source`, `stream` and `links`. `endedAt` is null while the owner replies. A range that the owner starts on the page has the `source` `manual`. `stream` is null when the page was not live at the start. It has `title` and `startedAt`. `links` has one link for each platform where the server knows that the stream was live. The order is YouTube, Twitch, Kick, then the other platforms. The server knows a live platform from the connected Twitch channel, from the live [stream session](stream-reports.md) and from the schedule. A platform without a known address has no link. A link has `platform`, `url`, `offsetSeconds` and `endOffsetSeconds`. Each platform has its own start of the stream, so each link has its own time codes. `offsetSeconds` is the exact time code of the start, `endOffsetSeconds` that of the end, never before the start. `endOffsetSeconds` is null while the owner replies, and for marks from before the end time code existed. The `url` has the start time code for a YouTube video and a Twitch VOD. `offset` changes the newest range, or the range of `rangeId`. With `platform`, it changes only the link of that platform. Without `platform`, the first link gets the new time codes, and each other link moves by the same number of seconds. `offset` on a range without a link gets `409`, and so does `endOffsetSeconds` while replying. An end before the start gets `400`. A start moved past the end moves the end along. `unmark` removes each range of the comment, or only the range of `rangeId`. A `rangeId` that the comment does not have gets `404`. A comment shows its mark as `answer`. A comment without a range has no `answer`. A removed comment loses its ranges. |
+| `POST /api/comments/:id/answer` | `{action: "start"}`, `{action: "end"}`, `{action: "unmark", rangeId?}` or `{action: "offset", rangeId?, platform?, offsetSeconds, endOffsetSeconds?}` (0 to 172800) | `{answer: {replying, ranges} \| null}`. Only the page owner can start or end a reply, and change or remove its time ranges. Other accounts get `404`. A comment can have many time ranges. `ranges` lists them, oldest first. `answer` is null when the comment has no range. `start` adds a range, and the earlier ranges stay. While a reply is in progress, `start` gets `409`. `end` ends the reply in progress. Without one, `end` gets `409`. `replying` is true while a range has no end. A range has `id`, `startedAt`, `endedAt`, `source`, `stream` and `links`. `endedAt` is null while the owner replies. A range that the owner starts on the page has the `source` `manual`. A range of the topic card on stream has the `source` `auto`. See [Replies on stream](#replies-on-stream). `stream` is null when the page was not live at the start. It has `title` and `startedAt`. `links` has one link for each platform where the server knows that the stream was live. The order is YouTube, Twitch, Kick, then the other platforms. The server knows a live platform from the connected Twitch channel, from the live [stream session](stream-reports.md) and from the schedule. A platform without a known address has no link. A link has `platform`, `url`, `offsetSeconds` and `endOffsetSeconds`. Each platform has its own start of the stream, so each link has its own time codes. `offsetSeconds` is the exact time code of the start, `endOffsetSeconds` that of the end, never before the start. `endOffsetSeconds` is null while the owner replies, and for marks from before the end time code existed. The `url` has the start time code for a YouTube video and a Twitch VOD. `offset` changes the newest range, or the range of `rangeId`. With `platform`, it changes only the link of that platform. Without `platform`, the first link gets the new time codes, and each other link moves by the same number of seconds. `offset` on a range without a link gets `409`, and so does `endOffsetSeconds` while replying. An end before the start gets `400`. A start moved past the end moves the end along. `unmark` removes each range of the comment, or only the range of `rangeId`. A `rangeId` that the comment does not have gets `404`. A comment shows its mark as `answer`. A comment without a range has no `answer`. A removed comment loses its ranges. |
 | `GET /api/comments/:id` | None | `{comment, rootId, thread, handle, entryId}`. Exact comment and its thread, subject to page access. For a reply, `thread.replies` holds the 10 replies before and after it, and `thread.earlierReplies` counts the older ones it leaves out. |
 | `GET /api/comments/:id/replies` | One of the `after`, `before` or `from` query parameters: a place `<createdAt>.<replyId>` | `{replies: Comment[], earlierReplies, laterReplies}`. Up to 50 replies of root comment `:id` after, before or from that place, oldest first. Without a parameter, the first 50. `earlierReplies` counts the replies before the first one and `laterReplies` the replies after the last one. Both are `null` for an empty page. The place stays valid after its reply goes. A reply or a hidden page gets `404`. Two parameters get `400`. |
 | `POST /api/comments/:id/translation` | `{locale, text}`. `text` is the comment text that the reader sees. The answer is `409` when the comment changed. | `{translation: {text, mentions} \| null}`. Signed-in accounts only. `null`: the comment needs no translation, or the translation failed a check. `503` when translation is off. |
@@ -457,6 +466,54 @@ Each inbox keeps up to 200 notifications for up to 90 days.
 The next delivery deletes expired records.
 Each sender can send up to 100 notifications per hour, with at most 10 per recipient.
 Existing content quotas also apply.
+
+### Replies on stream
+
+The topic card on stream starts and ends time ranges automatically. These ranges have the `source` `auto`.
+A range is in progress only while the stream is live and the topic layer is on stream in an output.
+
+- The topic on the card has a range of its own. That range has no comment.
+- A comment on the card has a second range, of that comment. The range of the topic continues.
+- A different comment on the card ends the range of the earlier comment and starts a range of the new comment.
+- With a comment on the card, `replying: false` ends only the range of that comment.
+  Without a comment on the card, it ends the range of the topic.
+- A different topic, a topic layer that is not on stream, and the end of the stream end each range in progress.
+
+The server compares the ranges with the overlay after each change of the overlay.
+It also compares them at the start and at the end of a [stream session](stream-reports.md).
+The hourly cron job `answer_ranges` ends the ranges of a stream that no session ended.
+Such a range takes the end of its session, or the scheduled end of its stream.
+An automatic range has the same `stream` and `links` as a manual range.
+A stream without a known live platform gives a range without links.
+
+The owner can use the comment answer endpoint during an automatic range:
+
+- `start` adds a manual range. The comment then has two ranges in progress.
+- `end` ends each range in progress of the comment.
+- `end` and `unmark` of the comment on the card also set `replying` to `false`. Thus the card starts no new range.
+
+A removed comment loses its ranges, and the card then shows its topic. The range of the topic continues.
+A deleted topic loses its ranges and the ranges of its comments.
+
+The page loader, `GET /api/streamers/:handle` and `GET /api/entries/:id` give a topic an `onStream` field: `{live, ranges, answered, total}`.
+A topic has no `onStream` when the topic and its comments have no time range.
+
+- `live` is true while a range of the topic is in progress.
+- `ranges` lists the ranges of the topic, oldest first.
+- `total` counts the top-level comments of the topic. It does not count a removed comment.
+- `answered` counts those comments that have a time range.
+
+The overlay data has the comments of the topic card:
+
+- `data.topicComment` is the comment on the card, or `null`. The overlay page and the dock also get it.
+  With `commentText: "translated"`, it has the stored translation to `commentLocale` as `translation`.
+  Without a stored translation, the card shows the original text.
+- `data.topicComments` is `{items, total, reply}`. Only the owner and the dock get it.
+  `items` holds a maximum of 50 top-level comments of the topic, oldest first. `total` counts all these comments.
+  `reply` is the newest automatic range of what the card shows, or `null`.
+  For the owner, each item has its translation to the language of the owner. The dock gets no translations.
+
+When `POST /api/comments/:id/translation` stores the translation that the card shows, the overlay loads the comment again.
 
 ## Comment translation
 
