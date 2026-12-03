@@ -106,12 +106,12 @@ function RangeLine({ ranges, words }: Readonly<{ ranges: readonly AnswerRange[];
   return (
     <p className="comment-answer-line" data-replying={replying || undefined}>
       <Icon name={replying ? "play" : "check"} size={14} />
-      {first !== null ? (
+      {first === null ? (
+        text
+      ) : (
         <a href={first} target="_blank" rel="noopener noreferrer">
           {text}
         </a>
-      ) : (
-        text
       )}
       {ranges.map((range: AnswerRange): ReactNode => {
         const time: string | null = rangeTime(range);
