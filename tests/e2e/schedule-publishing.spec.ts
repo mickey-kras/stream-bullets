@@ -21,6 +21,8 @@ const cleanup: string[] = [
   `DELETE FROM schedule_publish_settings WHERE streamer_id=${FEATURE_HOST};`,
   `DELETE FROM channel_connections WHERE id IN ('${twitchId}','${youtubeId}');`,
   `DELETE FROM stream_events WHERE streamer_id=${FEATURE_HOST} AND title LIKE 'Publish test%';`,
+  // The writes of this spec count against the owner's quotas, which the next schedule spec needs.
+  "DELETE FROM app_rate_limits WHERE key IN ('content:'||(SELECT id FROM user WHERE name='featureowner'),'write:'||(SELECT id FROM user WHERE name='featureowner'));",
 ];
 
 test.beforeEach(async () => {
