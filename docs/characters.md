@@ -68,7 +68,7 @@ To change a value, change `app/lib/playground/constants.ts` and this table.
 | Inactivity timeout | 60 seconds. The owner can set 10 to 600 seconds. |
 | Registry | 500 participants. A participant goes after 30 minutes without a message. |
 | Restrictions | 500 banned or timed-out participants |
-| Characters test | 5 minutes |
+| Characters test | 60 seconds |
 | Bridge round | 60 seconds of running time. The result shows for 10 seconds. |
 | Gap of a bridge round | A third of the tiles, in the longest free run of ground. The door zones and the pad stay whole. A layer of 32 × 4 cells has a gap of 13 tiles. |
 
@@ -304,12 +304,12 @@ To put it on the grid, select its chip in the row of layers. Its settings show w
   A removed participant stays off until a reset, or until the registry forgets the participant.
 - **Remove from grid** takes the layer off the grid of the selected orientation.
 
-**Start test** in the toolbar of the studio plays a synthetic crowd for 5 minutes. **Stop test** ends it.
-The same button starts the chat test. See [Test](overlay-composition.md#test).
+**Start test** in the toolbar of the studio plays a synthetic crowd for 60 seconds. **Stop test** ends it.
+The same button starts the test of the other layers. See [Test](overlay-composition.md#test).
 
 The characters test needs the saved characters layer on stream.
 A start of the test also resumes a paused playground, so the test shows at once.
-During a pause, the text beside the button and the start message tell you this.
+During a pause, the tooltip of the button and the start message tell you this.
 
 The layer is on stream when it has a cell in an output and its state is **On air**.
 One playground serves the two outputs. See [Outputs](overlay-composition.md#outputs).
@@ -322,9 +322,9 @@ The controls use `POST /api/overlay/characters`. See [API](api.md#overlay-layers
 
 ## Characters test
 
-The test plays about 60 synthetic participants on Twitch, YouTube, and Kick for 5 minutes.
+The test plays about 60 synthetic participants on Twitch, YouTube, and Kick for 60 seconds.
 The participants reuse the sample chat users. The script has a fixed seed for each test.
-Each minute has each command, a deleted message, and a timeout. From the second minute, each minute also has an exit reversal.
+The test has each command, a deleted message, and a timeout.
 
 The test events go only to the playground. They never go to a provider or to the activity sockets.
 Stopping the test removes the synthetic participants. The real participants stay.

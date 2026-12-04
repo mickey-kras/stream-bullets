@@ -405,6 +405,8 @@ test("on a 390 × 844 phone the whole vertical frame fits between the header and
 });
 
 test("one test button starts and stops the test from the toolbar and shows the time left as a ring", async ({ browser }) => {
+  // No layer is on the grid of an output: the test has no layer to play in.
+  await runSql("composition-editor-empty", [layersSql({ cells: { horizontal: {}, vertical: {} } })]);
   const owner = await signedIn(browser, "featureowner", OWNER_IP);
   const page = await newPage(owner);
   await page.goto("/tools?view=overlay");
@@ -422,16 +424,16 @@ test("one test button starts and stops the test from the toolbar and shows the t
   // The button shows an icon only: its name is also its tooltip, and the tooltip gives the reason too.
   await expect(toggle).toHaveText("");
   await expect(toggle).toHaveAccessibleName("Start test");
-  await expect(toggle).toHaveAttribute("title", "Start test\nPut Chat, Characters, or Alerts on stream to start the test.");
-  // The test needs the chat or the characters on stream. Until then the button stays focusable, starts nothing,
+  await expect(toggle).toHaveAttribute("title", "Start test\nPut a layer on stream to start the test.");
+  // The test needs a layer on stream. Until then the button stays focusable, starts nothing,
   // and a press tells the reason. The reason is the description of the button, and it does not show.
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
-  await expect(status).toHaveText("Put Chat, Characters, or Alerts on stream to start the test.");
+  await expect(status).toHaveText("Put a layer on stream to start the test.");
   await expect(status).toHaveClass("sr-only");
-  await expect(toggle).toHaveAccessibleDescription("Put Chat, Characters, or Alerts on stream to start the test.");
+  await expect(toggle).toHaveAccessibleDescription("Put a layer on stream to start the test.");
   // Force: Playwright waits for an aria-disabled button to become enabled.
   await toggle.click({ force: true });
-  await expect(page.locator(".sb-toast")).toHaveText("Put Chat, Characters, or Alerts on stream to start the test.");
+  await expect(page.locator(".sb-toast")).toHaveText("Put a layer on stream to start the test.");
   // The server checks the saved layers, so the test stays unavailable until the layer save lands.
   let releaseLayer: (() => void) | undefined;
   await page.route("**/api/overlay", async (route) => {
@@ -453,7 +455,7 @@ test("one test button starts and stops the test from the toolbar and shows the t
   ]);
   await expect(toggle).toHaveAttribute("aria-disabled", "false");
   await expect(toggle).toHaveAccessibleDescription(
-    "Shows sample chat for 60 seconds and sample viewers as characters for 5 minutes in OBS. Nothing goes to your channels. Viewers see a TEST badge.",
+    "Shows sample data in each layer on stream for 60 seconds in OBS. Nothing goes to your channels. Viewers see a TEST badge.",
   );
   // The polite region is empty on load and speaks once for a start and once for a stop.
   await expect(news).toHaveText("");
@@ -511,7 +513,7 @@ test("one test button starts and stops the test from the toolbar and shows the t
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
   await expect(news).toHaveText("Test ended.");
   expect((await storedLayers(page)).chat.enabled).toBe(false);
-  // Only the chat was on stream, so the button sent only the chat test.
+  // Only the chat was on stream: the button sent the test of the layers, and no characters test.
   expect(withoutWrite(bodies).slice(1)).toEqual([
     { action: "chatTest", on: true },
     { action: "chatTest", on: false },

@@ -1,5 +1,5 @@
 import type { AppEnv } from "../env";
-import { STORED_LAYERS_LENGTH, onAnyOutput, storedLayersText } from "../lib/overlay-layers";
+import { STORED_LAYERS_LENGTH, storedLayersText, testable } from "../lib/overlay-layers";
 import {
   LayoutError,
   STORED_LAYOUTS_LENGTH,
@@ -100,8 +100,8 @@ export async function updateLayouts(
     const next: OverlayState = {
       ...current,
       layers: after.layers,
-      // The test plays in the chat layer, so a layout without the chat also ends a running test.
-      chatTestUntil: onAnyOutput(after.layers, "chat") ? current.chatTestUntil : 0,
+      // The test plays in the layers on stream, so a layout without such a layer also ends a running test.
+      chatTestUntil: testable(after.layers) ? current.chatTestUntil : 0,
       revision: current.revision + 1,
     };
     const featured: string | null = featuredTopic(before.layers, after.layers);

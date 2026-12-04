@@ -1,7 +1,6 @@
-import { memo, useCallback, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { t } from "../../i18n";
 import type { ActivityChat, ActivityPlatform } from "../../lib/activity";
-import { chatTestLeft } from "../../lib/chat-test";
 import type { ChatView } from "../../lib/fading-rows";
 import { shownMessage } from "../../lib/overlay-message";
 import type { RoundView } from "../../lib/playground/protocol";
@@ -30,8 +29,10 @@ import { ChatLayer } from "./chat-layer";
 import { useFitScale } from "./fit-stage";
 import { GoalLayer } from "./goal-layer";
 import { OverlayStage, type OverlayScene } from "./overlay-stage";
+import { testScene, testSource } from "./test-scene";
 import { useChat } from "./use-chat";
 import { useDesignScale } from "./use-design-scale";
+import { useTestOn, useTestStep } from "./use-test";
 
 /** What a feed-driven layer gets. */
 export interface OverlayLayerSlotProps {
@@ -172,12 +173,15 @@ function LayerBox({
   frame,
   alone,
   backgroundOpacity,
+  test = false,
   children,
 }: Readonly<{
   layer: GridLayer;
   rect: LayerRect;
   frame: { w: number; h: number };
   alone: boolean;
+  /** A test plays sample data in the layer: the layer has the TEST tag. */
+  test?: boolean;
   /** Percent of the card background that shows (LAYER_BACKGROUND). */
   backgroundOpacity?: number;
   children: ReactNode;
@@ -200,6 +204,11 @@ function LayerBox({
     <div className="ov-layer" data-layer={layer} data-alone={alone || undefined} style={style} ref={box}>
       <div className="ov-layer-canvas" style={{ width: rect.w, height: rect.h }}>
         {children}
+        {test && (
+          <span className="wl-test" data-layer-test>
+            {t("overlay.chat.test")}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -227,11 +236,14 @@ function ContentLayers({
   layers,
   frame,
   hints,
+  test,
 }: Readonly<{
   scene: OverlayScene;
   layers: OverlayLayers;
   frame: { w: number; h: number };
   hints: boolean;
+  /** A test runs: `scene` is the sample scene, and each layer shows its sample. The QR codes do not show. */
+  test: boolean;
 }>): ReactNode {
   // A message banner that shows nothing has no box on stream, so its background does not stay there.
   const shown = (placed: PlacedContent): boolean =>
@@ -246,8 +258,14 @@ function ContentLayers({
         frame={frame}
         alone={false}
         backgroundOpacity={placed.item.backgroundOpacity}
+        test={test}
       >
-        <ContentCell scene={scene} source={placed.source} qr={placed.item.qr} hints={hints} />
+        <ContentCell
+          scene={scene}
+          source={test ? testSource(placed.layer) : placed.source}
+          qr={!test && placed.item.qr}
+          hints={hints}
+        />
       </LayerBox>
     ));
 }
@@ -266,37 +284,6 @@ function CameraFrame({ hint }: Readonly<{ hint: boolean }>): ReactNode {
         </p>
       )}
     </div>
-  );
-}
-
-/**
- * Whether a chat test that ends at `until` (server time) runs now. `serverOffset` is server time minus local time.
- * A local timer ends it at the end time, also without a new server message. Off on the server and during hydration,
- * so the page hydrates without a mismatch.
- */
-function useChatTestOn(until: number, serverOffset: number): boolean {
-  const left = useCallback((): number => chatTestLeft(until, Date.now() + serverOffset), [until, serverOffset]);
-  const subscribe = useCallback(
-    (onChange: () => void): (() => void) => {
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      // A timer can fire a little early: wait again until no time is left.
-      const wait = (): void => {
-        const ms: number = left();
-        if (ms > 0)
-          timer = setTimeout((): void => {
-            onChange();
-            wait();
-          }, ms);
-      };
-      wait();
-      return (): void => clearTimeout(timer);
-    },
-    [left],
-  );
-  return useSyncExternalStore(
-    subscribe,
-    (): boolean => left() > 0,
-    (): boolean => false,
   );
 }
 
@@ -321,7 +308,7 @@ const ChatSlot = memo(function ChatSlot({
   /** The one platform that the output shows, also in a chat test. Null: each platform. */
   platform: ActivityPlatform | null;
 }>): ReactNode {
-  const test: boolean = useChatTestOn(testUntil, serverOffset);
+  const test: boolean = useTestOn(testUntil, serverOffset);
   const chat: ChatView = useChat({ feed, samples, hideCommands, serverOffset, test, platform });
   // A new list when a test starts or ends: the cards of the other chat go at once and nothing on screen slides in.
   return (
@@ -341,7 +328,9 @@ const ChatSlot = memo(function ChatSlot({
  * this same component. Each layer shows at its cell when it is on stream. `only` renders one part alone for a
  * per-layer source: the chat or the characters fill the viewport, and `content` is the content layers at their
  * cells. Null renders them all.
- * `testUntil` is the server time when the chat test ends. `charactersFeed` replaces `feed` for the characters. The
+ * `testUntil` is the server time when the test ends. During a test each layer shows sample data: the content layers
+ * the sample scene (`testScene`), the alerts layer one sample alert after the other, and the goal a count that goes
+ * up. Each such layer has the TEST tag. `charactersFeed` replaces `feed` for the characters. The
  * camera frame, the alerts and the goal are part of `content`. `hints` marks two things for the owner: the window of
  * the camera frame, and the place of a message banner that does not show. The picture of the studio sets it, and
  * the overlay page never.
@@ -381,6 +370,13 @@ export function OverlayComposition({
   // An output that shows Twitch only drops the chat, the characters and the alerts of the other platforms. A preview
   // does the same, so the owner sees what the output shows. The goal shows on each output.
   const platform: ActivityPlatform | null = shownPlatform(layers);
+  // A test: each second is one step of the sample data. The chat and the characters play their own samples.
+  const second: number | null = useTestStep(testUntil, serverOffset, 1_000);
+  const test: boolean = second !== null;
+  const contentScene: OverlayScene = useMemo(
+    () => (second === null ? scene : testScene(scene, second * 1_000)),
+    [scene, second],
+  );
   const chatSamples: readonly ActivityChat[] | undefined = useMemo(
     () => (platform && samples ? samples.filter((row: ActivityChat): boolean => row.platform === platform) : samples),
     [samples, platform],
@@ -392,7 +388,9 @@ export function OverlayComposition({
           <CharactersSlot feed={charactersFeed} rect={characters} platform={platform} />
         </LayerBox>
       )}
-      {shows("content") && <ContentLayers scene={scene} layers={layers} frame={frame} hints={hints} />}
+      {shows("content") && (
+        <ContentLayers scene={contentScene} layers={layers} frame={frame} hints={hints} test={test} />
+      )}
       {shows("content") && camera && (
         <LayerBox layer="camera" rect={camera} frame={frame} alone={false}>
           <CameraFrame hint={hints} />
@@ -400,12 +398,18 @@ export function OverlayComposition({
       )}
       {shows("content") && alerts && (
         <LayerBox layer="alerts" rect={alerts} frame={frame} alone={false}>
-          <AlertsLayer feed={feed} serverOffset={serverOffset} platform={platform} sample={samples !== undefined} />
+          <AlertsLayer
+            feed={feed}
+            serverOffset={serverOffset}
+            platform={platform}
+            sample={samples !== undefined}
+            testUntil={testUntil}
+          />
         </LayerBox>
       )}
       {shows("content") && goal && (
-        <LayerBox layer="goal" rect={goal} frame={frame} alone={false}>
-          <GoalLayer feed={feed} goal={layers.goal} />
+        <LayerBox layer="goal" rect={goal} frame={frame} alone={false} test={test}>
+          <GoalLayer feed={feed} goal={layers.goal} testSecond={second} />
         </LayerBox>
       )}
       {shows("chat") && chat && (

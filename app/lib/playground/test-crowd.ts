@@ -8,8 +8,8 @@ import { mulberry32 } from "./sim";
  * The characters test (issue #664): a seeded, synthetic crowd that plays for CHARACTERS_TEST_MS. The server feeds
  * these events to the playground as live chat. Nothing goes to a provider.
  *
- * Each minute has each command, a deleted message and a timeout. From the second minute, each minute also has
- * an exit reversal: a participant silent for the default timeout speaks again while it walks to the exit.
+ * The test has each command, a deleted message and a timeout. It is shorter than the default timeout of a silent
+ * participant, so no participant walks to the exit during it.
  */
 
 export interface TestCrowdEvent {
@@ -20,11 +20,7 @@ export interface TestCrowdEvent {
 
 /** Synthetic participants. The first ones reuse the sample chat users. */
 export const TEST_CROWD_SIZE = 60;
-/** Participants kept silent for the exit reversals, one per minute. */
-const RESERVED_FROM = 50;
 const MINUTE_MS = 60_000;
-/** The reversal comes this long after the participant's previous message: past the default timeout of 60 s. */
-const REVERSAL_AFTER_MS = 62_000;
 const TEST_TIMEOUT_MS = 30_000;
 /** The commands of a minute come this far apart: all of them fit in the minute. */
 const COMMAND_GAP_MS = 3_000;
@@ -81,20 +77,16 @@ export function testCrowdScript(seed: number, startMs: number): TestCrowdEvent[]
     events.push({ atMs, event });
     return event;
   };
-  const pick = (): Member => crowd[Math.floor(rng() * RESERVED_FROM)];
+  const pick = (): Member => crowd[Math.floor(rng() * crowd.length)];
   for (let minute = 0; minute * MINUTE_MS < CHARACTERS_TEST_MS; minute++) {
     const base: number = minute * MINUTE_MS;
-    for (const member of crowd.slice(0, RESERVED_FROM)) {
+    for (const member of crowd) {
       const count: number = Math.floor(rng() * 3);
       for (let k = 0; k < count; k++) {
         say(base + Math.floor(rng() * MINUTE_MS), member, LINES[Math.floor(rng() * LINES.length)]);
       }
     }
     for (const [i, command] of COMMANDS.entries()) say(base + 5_000 + i * COMMAND_GAP_MS, pick(), `!${command}`);
-    const reverser: Member = crowd[RESERVED_FROM + minute];
-    say(base + 1_000, reverser, "heading out soon");
-    const back: number = base + 1_000 + REVERSAL_AFTER_MS;
-    if (back < CHARACTERS_TEST_MS) say(back, reverser, "wait, I am back!");
     const deleted: ActivityChat = say(base + 20_000, pick(), "this message gets deleted");
     events.push({
       atMs: base + 21_000,

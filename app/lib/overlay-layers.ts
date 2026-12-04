@@ -369,6 +369,14 @@ export function onAnyOutput(layers: OverlayLayers, layer: GridLayer): boolean {
   return ORIENTATIONS.some((output: Orientation): boolean => onStream(forOutput(layers, output), layer));
 }
 
+/**
+ * Whether the test has a layer to play in: a layer other than the camera frame is on stream in an output. The camera
+ * frame shows no data.
+ */
+export function testable(layers: OverlayLayers): boolean {
+  return GRID_LAYERS.some((layer: GridLayer): boolean => layer !== "camera" && onAnyOutput(layers, layer));
+}
+
 /** The sources of the content layers on stream in the two outputs. A layer has the same source in each output. */
 export function allContentSources(layers: OverlayLayers): ContentSource[] {
   const sources = new Map<ContentLayer, ContentSource>();
