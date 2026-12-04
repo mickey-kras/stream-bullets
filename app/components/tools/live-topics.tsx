@@ -64,7 +64,6 @@ export function LiveTopics({
     <LivePart
       name="topics"
       title={t("tools.live.topics")}
-     
       action={
         <a className="text-link" href={`${paths.streamer(scene.handle)}?view=topics`}>
           {t("tools.live.topics.open")}

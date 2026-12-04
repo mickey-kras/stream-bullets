@@ -15873,7 +15873,7 @@
       "relation": "calls",
       "source": "app_components_overlay_layout_grid_gridhelp",
       "source_file": "app/components/overlay/layout-grid.tsx",
-      "source_location": "L725",
+      "source_location": "L727",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -15885,7 +15885,7 @@
       "relation": "calls",
       "source": "app_components_overlay_layout_grid_gridhelp",
       "source_file": "app/components/overlay/layout-grid.tsx",
-      "source_location": "L731",
+      "source_location": "L733",
       "target": "app_lib_overlay_layers_framesize",
       "weight": 1.0
     },
@@ -16233,7 +16233,7 @@
       "relation": "calls",
       "source": "app_components_overlay_layout_grid_layoutgrid",
       "source_file": "app/components/overlay/layout-grid.tsx",
-      "source_location": "L689",
+      "source_location": "L691",
       "target": "app_components_overlay_layout_grid_cornerstyle",
       "weight": 1.0
     },
@@ -16245,7 +16245,7 @@
       "relation": "calls",
       "source": "app_components_overlay_layout_grid_layoutgrid",
       "source_file": "app/components/overlay/layout-grid.tsx",
-      "source_location": "L699",
+      "source_location": "L701",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -33885,7 +33885,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L102",
+      "source_location": "L101",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -33897,7 +33897,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L136",
+      "source_location": "L135",
       "target": "app_components_tools_live_part_notongrid",
       "weight": 1.0
     },
@@ -33969,7 +33969,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L75",
+      "source_location": "L74",
       "target": "app_components_tools_live_topic_card_livetopiccard",
       "weight": 1.0
     },
@@ -33981,7 +33981,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L92",
+      "source_location": "L91",
       "target": "app_components_tools_live_topics_onstreambadge",
       "weight": 1.0
     },
@@ -33993,7 +33993,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L98",
+      "source_location": "L97",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -34881,7 +34881,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L310",
+      "source_location": "L311",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -34893,7 +34893,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L311",
+      "source_location": "L312",
       "target": "app_lib_overlay_message_shownmessage",
       "weight": 1.0
     },
@@ -34905,7 +34905,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L318",
+      "source_location": "L319",
       "target": "app_components_tools_live_message_timetext",
       "weight": 1.0
     },
@@ -34917,7 +34917,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L318",
+      "source_location": "L319",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -34929,7 +34929,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L363",
+      "source_location": "L364",
       "target": "app_components_ui_select_select",
       "weight": 1.0
     },
@@ -34941,7 +34941,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L376",
+      "source_location": "L377",
       "target": "app_components_tools_live_topic_card_elapsed",
       "weight": 1.0
     },
@@ -34953,7 +34953,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L102",
+      "source_location": "L101",
       "target": "app_components_tools_studio_live_votingopen",
       "weight": 1.0
     },
@@ -34965,7 +34965,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L114",
+      "source_location": "L113",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -34977,7 +34977,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L120",
+      "source_location": "L119",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -34989,7 +34989,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L126",
+      "source_location": "L125",
       "target": "app_components_tools_studio_live_studiopoll_close",
       "weight": 1.0
     },
@@ -35001,7 +35001,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L49",
+      "source_location": "L50",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -35013,7 +35013,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L54",
+      "source_location": "L55",
       "target": "app_components_overlay_overlay_stage_overlaypoll_b68c1e94b806",
       "weight": 1.0
     },
@@ -35025,7 +35025,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L54",
+      "source_location": "L55",
       "target": "app_components_tools_live_poll_pollsource",
       "weight": 1.0
     },
@@ -35037,7 +35037,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L58",
+      "source_location": "L59",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -35049,7 +35049,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L64",
+      "source_location": "L65",
       "target": "app_components_overlay_overlay_stage_qrtarget",
       "weight": 1.0
     },
@@ -35061,7 +35061,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L67",
+      "source_location": "L68",
       "target": "app_lib_clipboard_copytext",
       "weight": 1.0
     },
@@ -35073,7 +35073,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L76",
+      "source_location": "L77",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -35085,7 +35085,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L87",
+      "source_location": "L88",
       "target": "app_components_poll_pollstatus",
       "weight": 1.0
     },
@@ -35097,7 +35097,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L88",
+      "source_location": "L89",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -35133,7 +35133,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll_close",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L76",
+      "source_location": "L77",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -35145,7 +35145,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll_copy",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L67",
+      "source_location": "L68",
       "target": "app_lib_clipboard_copytext",
       "weight": 1.0
     },
@@ -35157,7 +35157,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiopoll_copy",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -35169,7 +35169,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L173",
+      "source_location": "L172",
       "target": "app_components_tools_live_topic_card_replystate_038eb049f99e",
       "weight": 1.0
     },
@@ -35181,7 +35181,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L177",
+      "source_location": "L176",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -35193,7 +35193,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L178",
+      "source_location": "L177",
       "target": "app_components_tools_studio_live_showntext",
       "weight": 1.0
     },
@@ -35205,7 +35205,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L186",
+      "source_location": "L185",
       "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
@@ -35217,7 +35217,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L193",
+      "source_location": "L192",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -124419,19 +124419,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L10",
-      "target": "app_components_overlay_control_api_controlapi",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_studio_live",
-      "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L10",
-      "target": "app_components_overlay_control_api_controlapicontext",
+      "target": "app_components_comment_markdown_commentmarkdown",
       "weight": 1.0
     },
     {
@@ -124443,6 +124431,30 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L11",
+      "target": "app_components_overlay_control_api_controlapi",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L11",
+      "target": "app_components_overlay_control_api_controlapicontext",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L12",
       "target": "app_components_overlay_layer_properties_overlay_message_max",
       "weight": 1.0
     },
@@ -124454,7 +124466,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_components_overlay_overlay_stage_overlaypoll",
       "weight": 1.0
     },
@@ -124466,7 +124478,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_components_overlay_overlay_stage_overlaypoll_b68c1e94b806",
       "weight": 1.0
     },
@@ -124478,7 +124490,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_components_overlay_overlay_stage_overlayscene",
       "weight": 1.0
     },
@@ -124490,7 +124502,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_components_overlay_overlay_stage_qrtarget",
       "weight": 1.0
     },
@@ -124502,7 +124514,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "target": "app_components_overlay_use_overlay_state_controlaction",
       "weight": 1.0
     },
@@ -124514,7 +124526,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "target": "app_components_poll_pollstatus",
       "weight": 1.0
     },
@@ -124526,7 +124538,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L15",
+      "source_location": "L16",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -124538,7 +124550,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L15",
+      "source_location": "L16",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -124550,7 +124562,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L16",
+      "source_location": "L17",
       "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
@@ -124562,7 +124574,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L17",
+      "source_location": "L18",
       "target": "app_components_ui_select_select",
       "weight": 1.0
     },
@@ -124574,7 +124586,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L17",
+      "source_location": "L18",
       "target": "app_components_ui_select_selectoption",
       "weight": 1.0
     },
@@ -124586,7 +124598,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -124598,7 +124610,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "target": "app_components_tools_live_poll_pollsource",
       "weight": 1.0
     },
@@ -124610,43 +124622,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L2",
-      "target": "app_i18n_index_getlocale",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_studio_live",
-      "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L2",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_studio_live",
-      "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L2",
-      "target": "app_i18n_index_tn",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_studio_live",
-      "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L20",
+      "source_location": "L21",
       "target": "app_components_tools_live_topic_card_elapsed",
       "weight": 1.0
     },
@@ -124658,7 +124634,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L20",
+      "source_location": "L21",
       "target": "app_components_tools_live_topic_card_replystate",
       "weight": 1.0
     },
@@ -124670,7 +124646,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L20",
+      "source_location": "L21",
       "target": "app_components_tools_live_topic_card_replystate_038eb049f99e",
       "weight": 1.0
     },
@@ -124682,7 +124658,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L21",
+      "source_location": "L22",
       "target": "app_components_tools_live_message_timetext",
       "weight": 1.0
     },
@@ -124695,6 +124671,42 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L3",
+      "target": "app_i18n_index_getlocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L3",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L3",
+      "target": "app_i18n_index_tn",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L4",
       "target": "app_lib_clipboard_copytext",
       "weight": 1.0
     },
@@ -124706,7 +124718,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -124718,7 +124730,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "target": "app_lib_overlay_layers_overlaylayers",
       "weight": 1.0
     },
@@ -124730,7 +124742,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "target": "app_lib_overlay_layers_topicitem",
       "weight": 1.0
     },
@@ -124742,7 +124754,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L5",
+      "source_location": "L6",
       "target": "app_lib_overlay_message_message_hide_presets",
       "weight": 1.0
     },
@@ -124754,7 +124766,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L5",
+      "source_location": "L6",
       "target": "app_lib_overlay_message_shownmessage",
       "weight": 1.0
     },
@@ -124766,7 +124778,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "target": "app_lib_shell_paths",
       "weight": 1.0
     },
@@ -124778,7 +124790,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "target": "app_types_overlaycomment",
       "weight": 1.0
     },
@@ -124790,7 +124802,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "target": "app_types_overlaymessagestyle",
       "weight": 1.0
     },
@@ -124802,7 +124814,7 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "target": "app_types_overlaystate",
       "weight": 1.0
     },
@@ -124814,20 +124826,8 @@
       "relation": "imports",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L8",
-      "target": "app_components_api_errormessage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_studio_live",
-      "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L9",
-      "target": "app_components_comment_markdown_commentmarkdown",
+      "target": "app_components_api_errormessage",
       "weight": 1.0
     },
     {
@@ -214315,7 +214315,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L1",
-      "target": "ref_react",
+      "target": "ref_radix_ui",
       "weight": 1.0
     },
     {
@@ -214327,7 +214327,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L10",
-      "target": "app_components_overlay_control_api",
+      "target": "app_components_comment_markdown",
       "weight": 1.0
     },
     {
@@ -214339,7 +214339,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L11",
-      "target": "app_components_overlay_layer_properties",
+      "target": "app_components_overlay_control_api",
       "weight": 1.0
     },
     {
@@ -214351,7 +214351,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L12",
-      "target": "app_components_overlay_overlay_stage",
+      "target": "app_components_overlay_layer_properties",
       "weight": 1.0
     },
     {
@@ -214363,6 +214363,18 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L13",
+      "target": "app_components_overlay_overlay_stage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L14",
       "target": "app_components_overlay_use_overlay_state",
       "type_only": true,
       "weight": 1.0
@@ -214375,7 +214387,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "target": "app_components_poll",
       "weight": 1.0
     },
@@ -214387,7 +214399,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L15",
+      "source_location": "L16",
       "target": "app_components_ui_dialog",
       "weight": 1.0
     },
@@ -214399,7 +214411,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L16",
+      "source_location": "L17",
       "target": "app_components_ui_icon_button",
       "weight": 1.0
     },
@@ -214411,7 +214423,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L17",
+      "source_location": "L18",
       "target": "app_components_ui_select",
       "weight": 1.0
     },
@@ -214423,7 +214435,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "target": "app_components_ui_toast",
       "weight": 1.0
     },
@@ -214435,20 +214447,8 @@
       "relation": "imports_from",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L19",
-      "target": "app_components_tools_live_poll",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_components_tools_studio_live",
-      "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L2",
-      "target": "app_i18n_index",
+      "target": "ref_react",
       "weight": 1.0
     },
     {
@@ -214460,7 +214460,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L20",
-      "target": "app_components_tools_live_topic_card",
+      "target": "app_components_tools_live_poll",
       "weight": 1.0
     },
     {
@@ -214472,6 +214472,18 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L21",
+      "target": "app_components_tools_live_topic_card",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L22",
       "target": "app_components_tools_live_message",
       "weight": 1.0
     },
@@ -214484,7 +214496,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L3",
-      "target": "app_lib_clipboard",
+      "target": "app_i18n_index",
       "weight": 1.0
     },
     {
@@ -214496,7 +214508,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L4",
-      "target": "app_lib_overlay_layers",
+      "target": "app_lib_clipboard",
       "weight": 1.0
     },
     {
@@ -214508,7 +214520,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L5",
-      "target": "app_lib_overlay_message",
+      "target": "app_lib_overlay_layers",
       "weight": 1.0
     },
     {
@@ -214520,7 +214532,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L6",
-      "target": "app_lib_shell",
+      "target": "app_lib_overlay_message",
       "weight": 1.0
     },
     {
@@ -214532,6 +214544,18 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L7",
+      "target": "app_lib_shell",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L8",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -214544,20 +214568,8 @@
       "relation": "imports_from",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L8",
-      "target": "app_components_api",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_components_tools_studio_live",
-      "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L9",
-      "target": "app_components_comment_markdown",
+      "target": "app_components_api",
       "weight": 1.0
     },
     {
@@ -264106,7 +264118,7 @@
       "relation": "contains",
       "source": "app_components_overlay_layout_grid",
       "source_file": "app/components/overlay/layout-grid.tsx",
-      "source_location": "L722",
+      "source_location": "L724",
       "target": "app_components_overlay_layout_grid_gridhelp",
       "weight": 1.0
     },
@@ -272521,7 +272533,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L140",
+      "source_location": "L139",
       "target": "app_components_tools_studio_live_showntext",
       "weight": 1.0
     },
@@ -272532,7 +272544,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L151",
+      "source_location": "L150",
       "target": "app_components_tools_studio_live_studiotopic",
       "weight": 1.0
     },
@@ -272543,7 +272555,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L248",
+      "source_location": "L250",
       "target": "app_components_tools_studio_live_looks",
       "weight": 1.0
     },
@@ -272554,7 +272566,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L262",
+      "source_location": "L264",
       "target": "app_components_tools_studio_live_studiomessage",
       "weight": 1.0
     },
@@ -272565,7 +272577,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L30",
+      "source_location": "L31",
       "target": "app_components_tools_studio_live_votingopen",
       "weight": 1.0
     },
@@ -272576,7 +272588,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L38",
+      "source_location": "L39",
       "target": "app_components_tools_studio_live_studiopoll",
       "weight": 1.0
     },
@@ -272587,7 +272599,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L66",
+      "source_location": "L67",
       "target": "app_components_tools_studio_live_studiopoll_copy",
       "weight": 1.0
     },
@@ -272598,7 +272610,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live_studiopoll",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L70",
+      "source_location": "L71",
       "target": "app_components_tools_studio_live_studiopoll_close",
       "weight": 1.0
     },
@@ -361072,7 +361084,7 @@
       "label": "GridHelp()",
       "norm_label": "gridhelp()",
       "source_file": "app/components/overlay/layout-grid.tsx",
-      "source_location": "L722"
+      "source_location": "L724"
     },
     {
       "_callable": true,
@@ -368394,7 +368406,7 @@
       "label": "shownText()",
       "norm_label": "showntext()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L140"
+      "source_location": "L139"
     },
     {
       "_callable": true,
@@ -368405,7 +368417,7 @@
       "label": "StudioMessage()",
       "norm_label": "studiomessage()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L262"
+      "source_location": "L264"
     },
     {
       "_callable": true,
@@ -368416,7 +368428,7 @@
       "label": "StudioPoll()",
       "norm_label": "studiopoll()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L38"
+      "source_location": "L39"
     },
     {
       "_callable": true,
@@ -368427,7 +368439,7 @@
       "label": "close()",
       "norm_label": "close()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L70"
+      "source_location": "L71"
     },
     {
       "_callable": true,
@@ -368438,7 +368450,7 @@
       "label": "copy()",
       "norm_label": "copy()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L66"
+      "source_location": "L67"
     },
     {
       "_callable": true,
@@ -368449,7 +368461,7 @@
       "label": "StudioTopic()",
       "norm_label": "studiotopic()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L151"
+      "source_location": "L150"
     },
     {
       "_callable": true,
@@ -368460,7 +368472,7 @@
       "label": "votingOpen()",
       "norm_label": "votingopen()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L30"
+      "source_location": "L31"
     },
     {
       "_callable": true,
@@ -408505,7 +408517,7 @@
       "label": "LOOKS",
       "norm_label": "looks",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L248"
+      "source_location": "L250"
     },
     {
       "_origin": "ast",

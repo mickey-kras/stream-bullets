@@ -642,7 +642,9 @@ export function LayoutGrid({
                 {layer === chosen &&
                   !locked &&
                   RESIZE_HANDLES.filter((handle: ResizeHandle): boolean => handle !== REMOVE_CORNER).map(
-                    (handle: ResizeHandle) => <span key={handle} className="ov-grid-handle" data-grid-handle={handle} />,
+                    (handle: ResizeHandle) => (
+                      <span key={handle} className="ov-grid-handle" data-grid-handle={handle} />
+                    ),
                   )}
               </div>
             );

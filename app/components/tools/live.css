@@ -919,6 +919,9 @@ body:has(.dock-page) {
   align-items: center;
   gap: 6px;
 }
+.tl-viewer-root {
+  min-width: 0;
+}
 .tl-viewer-text {
   display: grid;
   align-content: start;

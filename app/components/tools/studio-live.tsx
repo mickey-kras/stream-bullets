@@ -1,3 +1,4 @@
+import { ScrollArea } from "radix-ui";
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { getLocale, t, tn } from "../../i18n";
 import { copyText } from "../../lib/clipboard";
@@ -88,9 +89,7 @@ export function StudioPoll({
         <span>{tn("poll.votes", poll.total)}</span>
       </div>
       <div className="tl-studio-row" data-live-poll-actions>
-        {link && (
-          <IconButton label={t("tools.live.poll.copyLink")} icon="copy" onClick={() => void copy(link)} />
-        )}
+        {link && <IconButton label={t("tools.live.poll.copyLink")} icon="copy" onClick={() => void copy(link)} />}
         <IconButton
           label={t("tools.live.poll.results")}
           icon="results"
@@ -216,22 +215,25 @@ export function StudioTopic({
           data-card-step="previous"
         />
         {/* The box scrolls with the keyboard too, so it takes the focus. */}
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll box needs the focus for its keys. */}
-        <div className="tl-viewer-text" tabIndex={0} aria-label={title} data-card-text-box>
-          {shown && body ? (
-            <>
-              <span className="muted">{t("tools.live.topics.by", { author: shown.author })}</span>
-              <div className="comment-text" data-card-comment={shown.id}>
-                <CommentMarkdown text={body.text} mentions={body.mentions} />
-              </div>
-            </>
-          ) : (
-            <>
-              <span className="muted">{t("tools.live.topics.by", { author: topic.author })}</span>
-              <p className="tl-viewer-topic">{titles[topic.id] ?? topic.title}</p>
-            </>
-          )}
-        </div>
+        <ScrollArea.Root className="tl-viewer-root">
+          <ScrollArea.Viewport asChild tabIndex={0} style={{ overflowY: "auto" }}>
+            <div className="tl-viewer-text" aria-label={title} data-card-text-box>
+              {shown && body ? (
+                <>
+                  <span className="muted">{t("tools.live.topics.by", { author: shown.author })}</span>
+                  <div className="comment-text" data-card-comment={shown.id}>
+                    <CommentMarkdown text={body.text} mentions={body.mentions} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="muted">{t("tools.live.topics.by", { author: topic.author })}</span>
+                  <p className="tl-viewer-topic">{titles[topic.id] ?? topic.title}</p>
+                </>
+              )}
+            </div>
+          </ScrollArea.Viewport>
+        </ScrollArea.Root>
         <IconButton
           label={t("tools.live.card.next")}
           icon="chevron-right"
@@ -272,12 +274,11 @@ export function StudioMessage({
   const [text, setText] = useState<string>(state.message);
   const [style, setStyle] = useState<OverlayMessageStyle>(state.messageStyle);
   const [hideAfter, setHideAfter] = useState<number>(state.messageHideAfter);
-  // The text of the server. A new text from elsewhere replaces the field while the owner does not type.
   const [seen, setSeen] = useState<string>(state.message);
   const [typing, setTyping] = useState<boolean>(false);
   const inputId: string = useId();
   const hideId: string = useId();
-  // The text that waits for the pause, and its timer. A text that waits when the panel closes goes at once.
+  // A text that waits for its pause goes at once when the panel closes.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const waiting = useRef<(() => void) | null>(null);
   if (state.message !== seen) {

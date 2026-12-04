@@ -376,28 +376,28 @@ export function AlertRulesTable({
 }>): ReactNode {
   return (
     <div className="ov-rules" data-alert-rules>
-        <table className="ov-rules-table">
-          <caption className="sr-only">{t("overlay.alerts.rules")}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t("overlay.alerts.column.event")}</th>
-              <th scope="col">{t("overlay.alerts.column.min")}</th>
-              <th scope="col" title={t("overlay.alerts.column.banner")}>
-                <Icon name="megaphone" size={16} />
-                <span className="sr-only">{t("overlay.alerts.column.banner")}</span>
-              </th>
-              <th scope="col" title={t("overlay.alerts.column.chat")}>
-                <Icon name="comment" size={16} />
-                <span className="sr-only">{t("overlay.alerts.column.chat")}</span>
-              </th>
-              <th scope="col">{t("overlay.alerts.column.character")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ALERT_RULES.map((rule: AlertRuleId) => (
-              <RuleRow key={rule} rule={rule} value={rules[rule]} onRule={onRule} />
-            ))}
-          </tbody>
+      <table className="ov-rules-table">
+        <caption className="sr-only">{t("overlay.alerts.rules")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("overlay.alerts.column.event")}</th>
+            <th scope="col">{t("overlay.alerts.column.min")}</th>
+            <th scope="col" title={t("overlay.alerts.column.banner")}>
+              <Icon name="megaphone" size={16} />
+              <span className="sr-only">{t("overlay.alerts.column.banner")}</span>
+            </th>
+            <th scope="col" title={t("overlay.alerts.column.chat")}>
+              <Icon name="comment" size={16} />
+              <span className="sr-only">{t("overlay.alerts.column.chat")}</span>
+            </th>
+            <th scope="col">{t("overlay.alerts.column.character")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ALERT_RULES.map((rule: AlertRuleId) => (
+            <RuleRow key={rule} rule={rule} value={rules[rule]} onRule={onRule} />
+          ))}
+        </tbody>
       </table>
     </div>
   );
