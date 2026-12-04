@@ -98,7 +98,21 @@ export const CHARACTERS_MAX = { min: 5, max: 40, default: 40 } as const;
  */
 export interface CameraLayer {
   enabled: boolean;
+  /** The look of the frame (CAMERA_STYLES). */
+  style: CameraStyle;
+  /** The width of the frame band in design pixels (CAMERA_BORDER). */
+  border: number;
+  /** The radius of the frame corners in design pixels (CAMERA_RADIUS). */
+  radius: number;
 }
+
+/** The looks of the camera frame. `plate` is the band of the theme with gold lines and a plate at the bottom. */
+export const CAMERA_STYLES = ["plate", "line", "double", "glow", "corners"] as const;
+export type CameraStyle = (typeof CAMERA_STYLES)[number];
+/** The width of the camera frame band in design pixels: the one source for the layers, the editor and the overlay. */
+export const CAMERA_BORDER = { min: 2, max: 40, step: 2, default: 16 } as const;
+/** The corner radius of the camera frame in design pixels. */
+export const CAMERA_RADIUS = { min: 0, max: 80, step: 4, default: 44 } as const;
 
 /** The alerts layer: the banner of the alert on stream. The rules tell what each support event does (alerts.ts). */
 export interface AlertsLayer {
@@ -186,6 +200,7 @@ export type RulesPatch = Partial<Record<AlertRuleId, Partial<AlertRule>>>;
 /** The fields of a rule and of the goal layer that a patch can name. */
 export const RULE_FIELDS = ["min", "banner", "chat", "character"] as const;
 export const GOAL_FIELDS = ["enabled", "title", "counts", "target"] as const;
+export const CAMERA_FIELDS = ["enabled", "style", "border", "radius"] as const;
 
 export interface LayersPatch {
   orientation?: Orientation;
@@ -199,20 +214,37 @@ export interface LayersPatch {
   cells?: Partial<Record<Orientation, CellsPatch>>;
 }
 
-const CONTENT_MIN = { w: 8, h: 4 } as const;
+const CONTENT_MIN = { w: 4, h: 2 } as const;
 
 export const MIN_CELLS: Readonly<Record<GridLayer, Readonly<{ w: number; h: number }>>> = {
-  chat: { w: 6, h: 4 },
-  characters: { w: 12, h: 4 },
+  chat: { w: 4, h: 3 },
+  characters: { w: 6, h: 3 },
   poll: CONTENT_MIN,
   topic: CONTENT_MIN,
   next: CONTENT_MIN,
   message: CONTENT_MIN,
   card: CONTENT_MIN,
   support: CONTENT_MIN,
-  // The window of the smallest frame still holds a face: 360 x 240 design pixels with the frame around it.
+  // The window of the smallest frame still holds a face: 180 x 120 design pixels with the frame around it.
+  camera: { w: 3, h: 2 },
+  // A banner of one alert, and a title with a progress bar: the content scales down to fit (FitStage).
+  alerts: { w: 4, h: 2 },
+  goal: { w: 4, h: 1 },
+};
+
+const CONTENT_START = { w: 8, h: 4 } as const;
+
+/** The size of a layer that the owner adds to the grid. The owner can then make it smaller, down to MIN_CELLS. */
+export const START_CELLS: Readonly<Record<GridLayer, Readonly<{ w: number; h: number }>>> = {
+  chat: { w: 6, h: 4 },
+  characters: { w: 12, h: 4 },
+  poll: CONTENT_START,
+  topic: CONTENT_START,
+  next: CONTENT_START,
+  message: CONTENT_START,
+  card: CONTENT_START,
+  support: CONTENT_START,
   camera: { w: 6, h: 4 },
-  // A banner of one alert, and a title with a progress bar: lower than a content card.
   alerts: { w: 8, h: 3 },
   goal: { w: 8, h: 2 },
 };
@@ -254,7 +286,7 @@ export const DEFAULT_LAYERS: OverlayLayers = {
   orientation: "horizontal",
   chat: { enabled: false, hideCommands: true, backgroundOpacity: CHAT_BACKGROUND.default },
   characters: { enabled: false, pushEnabled: true, timeout: CHARACTERS_TIMEOUT.default, max: CHARACTERS_MAX.default },
-  camera: { enabled: false },
+  camera: { enabled: false, style: "plate", border: CAMERA_BORDER.default, radius: CAMERA_RADIUS.default },
   alerts: { enabled: false, rules: defaultRules() },
   goal: { enabled: false, title: "", counts: "subs", target: GOAL_TARGET.default },
   items: { ...contentRecord(defaultItem), topic: defaultTopic() },
@@ -282,6 +314,17 @@ export function cellsOverlap(a: CellRect, b: CellRect): boolean {
   return a.c < b.c + b.w && b.c < a.c + a.w && a.r < b.r + b.h && b.r < a.r + a.h;
 }
 
+/**
+ * The layer that can share cells with the other layers: the characters walk behind them, so the streamer can give
+ * the characters the full screen and still place cards over it.
+ */
+export const SHARED_LAYER = "characters" satisfies GridLayer;
+
+/** True when the cells of `a` and `b` may not overlap. */
+export function keepApart(a: GridLayer, b: GridLayer): boolean {
+  return a !== b && a !== SHARED_LAYER && b !== SHARED_LAYER;
+}
+
 /** Inside the grid of `orientation` and at least the minimum size of `layer`. */
 export function cellFits(orientation: Orientation, layer: GridLayer, rect: CellRect): boolean {
   const { cols, rows } = GRID[orientation];
@@ -297,7 +340,8 @@ export function overlappingPair(cells: Partial<LayerCells>): [GridLayer, GridLay
   });
   for (let i = 0; i < placed.length; i += 1)
     for (let j = i + 1; j < placed.length; j += 1)
-      if (cellsOverlap(placed[i][1], placed[j][1])) return [placed[i][0], placed[j][0]];
+      if (keepApart(placed[i][0], placed[j][0]) && cellsOverlap(placed[i][1], placed[j][1]))
+        return [placed[i][0], placed[j][0]];
   return null;
 }
 
@@ -436,6 +480,9 @@ function cellsPatchSchema(orientation: Orientation): z.ZodType<CellsPatch> {
 
 const characterTimeout = z.number().int().min(CHARACTERS_TIMEOUT.min).max(CHARACTERS_TIMEOUT.max);
 const characterMax = z.number().int().min(CHARACTERS_MAX.min).max(CHARACTERS_MAX.max);
+const cameraStyle = z.enum(CAMERA_STYLES);
+const cameraBorder = z.number().int().min(CAMERA_BORDER.min).max(CAMERA_BORDER.max).multipleOf(CAMERA_BORDER.step);
+const cameraRadius = z.number().int().min(CAMERA_RADIUS.min).max(CAMERA_RADIUS.max).multipleOf(CAMERA_RADIUS.step);
 const layerBackground = z
   .number()
   .int()
@@ -518,7 +565,15 @@ export const layersPatchSchema = z
       })
       .strict()
       .optional(),
-    camera: z.object({ enabled: z.boolean().optional() }).strict().optional(),
+    camera: z
+      .object({
+        enabled: z.boolean().optional(),
+        style: cameraStyle.optional(),
+        border: cameraBorder.optional(),
+        radius: cameraRadius.optional(),
+      })
+      .strict()
+      .optional(),
     alerts: z
       .object({
         enabled: z.boolean().optional(),
@@ -567,7 +622,10 @@ export function readCells(orientation: Orientation, value: unknown): LayerCells 
   const kept: CellRect[] = [];
   const free = (layer: GridLayer): CellRect | null => {
     const rect: CellRect | null = readCell(orientation, layer, raw[layer]);
-    if (rect === null || kept.some((other: CellRect): boolean => cellsOverlap(rect, other))) return null;
+    if (rect === null) return null;
+    // The characters share cells with the other layers: they keep no place and take any place.
+    if (layer === SHARED_LAYER) return rect;
+    if (kept.some((other: CellRect): boolean => cellsOverlap(rect, other))) return null;
     kept.push(rect);
     return rect;
   };
@@ -654,7 +712,12 @@ export const storedLayersSchema: z.ZodType<OverlayLayers, unknown> = fallback(
       (): CharactersLayer => ({ ...DEFAULT_LAYERS.characters }),
     ),
     camera: fallback(
-      z.object({ enabled: fallback(z.boolean(), DEFAULT_LAYERS.camera.enabled) }),
+      z.object({
+        enabled: fallback(z.boolean(), DEFAULT_LAYERS.camera.enabled),
+        style: fallback(cameraStyle, DEFAULT_LAYERS.camera.style),
+        border: fallback(cameraBorder, DEFAULT_LAYERS.camera.border),
+        radius: fallback(cameraRadius, DEFAULT_LAYERS.camera.radius),
+      }),
       (): CameraLayer => ({ ...DEFAULT_LAYERS.camera }),
     ),
     alerts: fallback(
@@ -759,6 +822,11 @@ function storedAlerts(alerts: AlertsLayer): LayersPatch["alerts"] {
  * each setting of the alerts and the goal at its default. Thus the text stays short. The caller checks it against
  * STORED_LAYERS_LENGTH.
  */
+function storedCamera(camera: CameraLayer): Partial<CameraLayer> | undefined {
+  const stored: Partial<CameraLayer> = changedFields(camera, DEFAULT_LAYERS.camera, CAMERA_FIELDS);
+  return Object.keys(stored).length > 0 ? stored : undefined;
+}
+
 export function storedLayersText(layers: OverlayLayers): string {
   const items: LayersPatch["items"] = {};
   for (const layer of CONTENT_LAYERS) {
@@ -774,7 +842,7 @@ export function storedLayersText(layers: OverlayLayers): string {
     orientation: layers.orientation,
     chat: layers.chat,
     characters: layers.characters,
-    camera: layers.camera.enabled === DEFAULT_LAYERS.camera.enabled ? undefined : layers.camera,
+    camera: storedCamera(layers.camera),
     items: Object.keys(items).length > 0 ? items : undefined,
     cells: { horizontal: storedCells(layers.cells.horizontal), vertical: storedCells(layers.cells.vertical) },
     twitchOnly: layers.twitchOnly.horizontal || layers.twitchOnly.vertical ? layers.twitchOnly : undefined,
@@ -850,7 +918,12 @@ export function mergeLayers(current: OverlayLayers, patch: LayersPatch): Overlay
       timeout: patch.characters?.timeout ?? current.characters.timeout,
       max: patch.characters?.max ?? current.characters.max,
     },
-    camera: { enabled: patch.camera?.enabled ?? current.camera.enabled },
+    camera: {
+      enabled: patch.camera?.enabled ?? current.camera.enabled,
+      style: patch.camera?.style ?? current.camera.style,
+      border: patch.camera?.border ?? current.camera.border,
+      radius: patch.camera?.radius ?? current.camera.radius,
+    },
     alerts: {
       enabled: patch.alerts?.enabled ?? current.alerts.enabled,
       rules: ruleRecord(

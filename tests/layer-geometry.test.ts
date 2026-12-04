@@ -29,6 +29,7 @@ import {
   DEFAULT_LAYERS,
   GRID_LAYERS,
   MIN_CELLS,
+  START_CELLS,
   emptyCells,
   layerEnabled,
   type CellRect,
@@ -76,6 +77,8 @@ describe("grid edits", () => {
     expect(layerAt(cells, { c: 30, r: 16 })).toBe("characters");
     expect(layerAt(cells, { c: 24, r: 4 })).toBe("poll");
     expect(layerAt(LAID.cells.horizontal, { c: 24, r: 4 })).toBeNull();
+    // A layer over the characters takes the cell: the characters are behind it.
+    expect(layerAt({ ...cells, poll: { c: 28, r: 14, w: 4, h: 2 } }, { c: 30, r: 15 })).toBe("poll");
   });
 
   it("refuses a cell over another layer or below the minimum size, and allows the layer's own place", () => {
@@ -85,13 +88,12 @@ describe("grid edits", () => {
       kind: "overlap",
       other: "chat",
     });
-    expect(placeProblem("horizontal", cells, "chat", { c: 0, r: 10, w: 10, h: 6 })).toEqual({
-      kind: "overlap",
-      other: "characters",
-    });
+    // The characters are behind the other layers: a layer may cover them, and they may cover a layer.
+    expect(placeProblem("horizontal", cells, "chat", { c: 0, r: 10, w: 10, h: 6 })).toBeNull();
+    expect(placeProblem("horizontal", cells, "characters", { c: 0, r: 0, w: 32, h: 18 })).toBeNull();
     expect(placeProblem("horizontal", cells, "chat", { c: 2, r: 2, w: 10, h: 10 })).toBeNull();
-    expect(placeProblem("horizontal", cells, "poll", { c: 20, r: 0, w: 6, h: 4 })).toEqual({ kind: "small" });
-    expect(placeProblem("horizontal", cells, "characters", { c: 12, r: 0, w: 10, h: 4 })).toEqual({ kind: "small" });
+    expect(placeProblem("horizontal", cells, "poll", { c: 20, r: 0, w: 3, h: 2 })).toEqual({ kind: "small" });
+    expect(placeProblem("horizontal", cells, "characters", { c: 12, r: 0, w: 5, h: 3 })).toEqual({ kind: "small" });
   });
 
   it("refuses a cell outside the grid of the orientation", () => {
@@ -134,7 +136,7 @@ describe("field-level patches", () => {
       orientation: "vertical",
       chat: { enabled: false, hideCommands: false, backgroundOpacity: 40 },
       characters: { enabled: true, pushEnabled: false, timeout: 90, max: 12 },
-      camera: { enabled: true },
+      camera: { ...DEFAULT_LAYERS.camera, enabled: true, radius: 8 },
       alerts: {
         enabled: true,
         rules: {
@@ -155,7 +157,7 @@ describe("field-level patches", () => {
       orientation: "vertical",
       chat: { enabled: false, hideCommands: false, backgroundOpacity: 40 },
       characters: { enabled: true, pushEnabled: false, timeout: 90, max: 12 },
-      camera: { enabled: true },
+      camera: { enabled: true, radius: 8 },
       alerts: { enabled: true, rules: { follow: { banner: true }, bits: { min: 250, chat: false } } },
       goal: { enabled: true, title: "New subscribers", counts: "follows", target: 100 },
       twitchOnly: { vertical: true },
@@ -337,12 +339,12 @@ describe("resize by a handle", () => {
       });
     }
     // Exactly the minimum is not below it.
-    expect(resizeCell("horizontal", "poll", box, "e", { c: 18, r: 0 })).toEqual({
-      rect: { c: 10, r: 4, w: 8, h: 8 },
+    expect(resizeCell("horizontal", "poll", box, "e", { c: 14, r: 0 })).toEqual({
+      rect: { c: 10, r: 4, w: 4, h: 8 },
       min: false,
     });
-    expect(resizeCell("horizontal", "poll", box, "e", { c: 17, r: 0 }).min).toBe(true);
-    expect(resizeCell("horizontal", "poll", box, "s", { c: 0, r: 7 }).min).toBe(true);
+    expect(resizeCell("horizontal", "poll", box, "e", { c: 13, r: 0 }).min).toBe(true);
+    expect(resizeCell("horizontal", "poll", box, "s", { c: 0, r: 5 }).min).toBe(true);
   });
 
   it("stops at the edges of the grid in both orientations", () => {
@@ -377,10 +379,10 @@ describe("resize by a handle", () => {
     const cells: LayerCells = LAID.cells.horizontal;
     const chat: CellRect = { c: 0, r: 0, w: 10, h: 14 };
     expect(cells.chat).toEqual(chat);
-    // The chat (10 x 14 at the top-left) grows two rows down, onto the characters slot.
+    // The chat (10 x 14 at the top-left) grows two rows down, over the characters: they are behind it.
     const down: CellRect = resizeCell("horizontal", "chat", chat, "s", { c: 0, r: 16 }).rect;
     expect(down).toEqual({ c: 0, r: 0, w: 10, h: 16 });
-    expect(placeProblem("horizontal", cells, "chat", down)).toEqual({ kind: "overlap", other: "characters" });
+    expect(placeProblem("horizontal", cells, "chat", down)).toBeNull();
     // To the right the cells are free.
     const right: CellRect = resizeCell("horizontal", "chat", chat, "e", { c: 18, r: 0 }).rect;
     expect(placeProblem("horizontal", cells, "chat", right)).toBeNull();
@@ -400,7 +402,7 @@ describe("resize by a handle", () => {
     expect(growCell("horizontal", "poll", box, { c: 0, r: 1 })).toEqual({ rect: { ...box, h: 9 }, min: false });
     expect(growCell("horizontal", "poll", box, { c: 0, r: -1 })).toEqual({ rect: { ...box, h: 7 }, min: false });
     // At the minimum size a smaller step changes nothing and reports the minimum.
-    const least: CellRect = { c: 10, r: 4, w: 8, h: 4 };
+    const least: CellRect = { c: 10, r: 4, w: 4, h: 2 };
     expect(growCell("horizontal", "poll", least, { c: -1, r: 0 })).toEqual({ rect: least, min: true });
     expect(growCell("horizontal", "poll", least, { c: 0, r: -1 })).toEqual({ rect: least, min: true });
     // At the edge of the grid a larger step changes nothing and does not report the minimum.
@@ -445,17 +447,21 @@ describe("resize by a handle", () => {
 });
 
 describe("layer palette", () => {
-  it("adds a layer at the first free place that fits its minimum size, row by row", () => {
+  it("adds a layer at the first free place that fits its start size, row by row", () => {
     // The default layout: chat 10 x 14 at the top-left, characters along the bottom.
     const cells: LayerCells = LAID.cells.horizontal;
+    expect(START_CELLS.poll).toEqual({ w: 8, h: 4 });
     expect(firstFreeCell("horizontal", cells, "poll")).toEqual({ c: 10, r: 0, w: 8, h: 4 });
     // A chat across the top rows moves the first place below it.
     const top: LayerCells = { ...cells, chat: { c: 0, r: 0, w: 28, h: 6 } };
     expect(firstFreeCell("horizontal", top, "poll")).toEqual({ c: 0, r: 6, w: 8, h: 4 });
-    // Three free columns at the right are too narrow: the place is in the first row that has four.
+    // Six free columns at the right are too narrow for the start size: the place is in the first row that has eight.
     const narrow: LayerCells = { ...cells, chat: { c: 0, r: 0, w: 26, h: 4 } };
     expect(firstFreeCell("horizontal", narrow, "poll")).toEqual({ c: 0, r: 4, w: 8, h: 4 });
     expect(firstFreeCell("vertical", LAID.cells.vertical, "poll")).toEqual({ c: 0, r: 0, w: 8, h: 4 });
+    // Without room for the start size, the layer takes its minimum size.
+    const tight: LayerCells = { ...cells, chat: { c: 0, r: 0, w: 32, h: 16 } };
+    expect(firstFreeCell("horizontal", tight, "poll")).toEqual({ c: 0, r: 16, w: 4, h: 2 });
   });
 
   it("finds a place that passes the placement rules for each layer", () => {
@@ -467,18 +473,27 @@ describe("layer palette", () => {
   });
 
   it("gives no place when the grid is full", () => {
-    const full: LayerCells = {
-      ...LAID.cells.horizontal,
-      chat: { c: 0, r: 0, w: 32, h: 14 },
-      characters: { c: 0, r: 14, w: 32, h: 4 },
-    };
+    // The characters are behind the other layers, so only the chat fills the grid.
+    const full: LayerCells = { ...LAID.cells.horizontal, chat: { c: 0, r: 0, w: 32, h: 18 } };
     expect(firstFreeCell("horizontal", full, "poll")).toBeNull();
     // One free row is not enough for two rows.
-    const row: LayerCells = { ...full, chat: { c: 0, r: 0, w: 32, h: 12 } };
+    const row: LayerCells = { ...full, chat: { c: 0, r: 0, w: 32, h: 17 } };
     expect(firstFreeCell("horizontal", row, "poll")).toBeNull();
+    expect(firstFreeCell("horizontal", row, "goal")).toEqual({ c: 0, r: 17, w: 4, h: 1 });
+    // The characters go to empty space when the grid has some, else over the other layers.
+    expect(firstFreeCell("horizontal", { ...LAID.cells.horizontal, characters: null }, "characters")).toEqual({
+      c: 10,
+      r: 0,
+      w: 12,
+      h: 4,
+    });
+    expect(firstFreeCell("horizontal", full, "characters")).toEqual({ c: 0, r: 0, w: 12, h: 4 });
+    // A new layer goes to empty space before it goes over the characters.
+    const low: LayerCells = { ...LAID.cells.horizontal, characters: { c: 10, r: 0, w: 22, h: 14 } };
+    expect(firstFreeCell("horizontal", low, "poll")).toEqual({ c: 0, r: 14, w: 8, h: 4 });
   });
 
-  it("drops a layer at its minimum size around the pointed cell, inside the grid", () => {
+  it("drops a layer at its start size around the pointed cell, inside the grid", () => {
     const drops: readonly (readonly [GridLayer, Cell, CellRect])[] = [
       ["poll", { c: 16, r: 8 }, { c: 12, r: 6, w: 8, h: 4 }],
       ["poll", { c: 0, r: 0 }, { c: 0, r: 0, w: 8, h: 4 }],
@@ -548,16 +563,16 @@ describe("layers on and off the grid", () => {
   });
 
   it("refuses a cell over a placed layer, also over one that is off stream, and a cell outside the grid", () => {
-    // The characters of LAID are off stream, and their cell still takes its place.
-    const rect: CellRect = { c: 0, r: 14, w: 8, h: 4 };
+    // The chat of LAID is off stream, and its cell still takes its place.
+    const rect: CellRect = { c: 4, r: 0, w: 8, h: 4 };
     expect(placeProblem("horizontal", LAID.cells.horizontal, "poll", rect)).toEqual({
       kind: "overlap",
-      other: "characters",
+      other: "chat",
     });
     expect(withPlaced(LAID, "horizontal", "poll", rect)).toBeNull();
     expect(withPlaced(LAID, "horizontal", "poll", { c: 28, r: 0, w: 8, h: 4 })).toBeNull();
-    // Off the grid, the characters leave the place free.
-    const free: OverlayLayers = withRemoved(LAID, "horizontal", "characters");
+    // Off the grid, the chat leaves the place free.
+    const free: OverlayLayers = withRemoved(LAID, "horizontal", "chat");
     expect(withPlaced(free, "horizontal", "poll", rect)?.cells.horizontal.poll).toEqual(rect);
   });
 

@@ -94,18 +94,19 @@ test("the owner steps through the comments of a topic on a live stream, and each
     const page = await newPage(owner, { deviceScaleFactor: shots ? 2 : 1 });
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/tools?view=live");
-    const topics = (await selectLayer(page, "topic")).locator('[data-live-part="topics"]');
-    const card = topics.locator("[data-live-card]");
+    const panel = await selectLayer(page, "topic");
+    const card = panel.locator("[data-live-card]");
+    const eye = panel.locator("[data-props-show]");
     await expect(card).toHaveCount(0);
 
     // The topic goes on stream: its time range starts by itself, and the card shows the topic.
-    await topics.getByRole("button", { name: "Feature on stream: Friday questions" }).click();
+    await panel.getByRole("combobox", { name: "Topic", exact: true }).click();
+    await page.getByRole("option", { name: "Friday questions", exact: true }).click();
     await expect(card).toHaveAttribute("data-live-card", "replying");
     await expect(card.locator("[data-card-title]")).toHaveText("Topic");
-    await expect(card.locator("[data-card-reply]")).toHaveText(/^Replying · \d+:\d\d$/);
+    await expect(card.getByRole("button", { name: "Stop replying" })).toBeVisible();
     await expect(obsCard.locator("h1")).toHaveText("Friday questions");
     await expect(card.getByRole("button", { name: "Previous comment" })).toBeDisabled();
-    await expect(card.getByRole("button", { name: "Back to the topic" })).toBeDisabled();
 
     // Each reader sees that the topic is on stream now, with a link for each platform: YouTube, then Twitch.
     const reader = await newPage(viewer, { deviceScaleFactor: shots ? 2 : 1 });
@@ -120,11 +121,11 @@ test("the owner steps through the comments of a topic on a live stream, and each
     await expect(line.locator("[data-answer-range]")).toHaveText(/^from 0:30:\d\d$/);
     await expect(line.locator(".comment-answer-links a")).toHaveText(["YouTube", "Twitch"]);
 
-    // The first comment, the oldest. The owner reads it in English. The overlay shows the original.
+    // The first comment, the oldest. The studio and the overlay show the original.
     await card.getByRole("button", { name: "Next comment" }).click();
     await expect(card.locator("[data-card-title]")).toHaveText("Comment 1 of 3");
-    await expect(card.locator("[data-card-comment]")).toContainText(ENGLISH);
-    await expect(card.locator("[data-card-comment]")).toContainText("From viewer");
+    await expect(card.locator("[data-card-comment]")).toContainText(RUSSIAN);
+    await expect(card.locator("[data-card-text-box]")).toContainText("From viewer");
     const obsText = obsCard.locator(".ov-comment-text");
     await expect(obsText).toHaveText(RUSSIAN);
     await expect(obsText).toHaveAttribute("data-comment-text", "original");
@@ -134,11 +135,14 @@ test("the owner steps through the comments of a topic on a live stream, and each
     expect(await obsText.evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize))).toBe(34);
     await shot(obs.locator('.ov-layer[data-layer="topic"]'), "overlay-comment-original");
 
-    // The switch puts the translation on stream, in the language of the owner.
-    await card.getByRole("button", { name: "Translated" }).click();
+    // The translate icon puts the translation on stream, in the language of the owner.
+    const translate = card.getByRole("button", { name: "Show the translation on stream" });
+    await expect(translate).toHaveAttribute("aria-pressed", "false");
+    await translate.click();
     await expect(obsText).toHaveText(ENGLISH);
     await expect(obsText).toHaveAttribute("data-comment-text", "translated");
-    await expect(card.getByRole("button", { name: "Translated" })).toHaveAttribute("aria-pressed", "true");
+    await expect(translate).toHaveAttribute("aria-pressed", "true");
+    await expect(card.locator("[data-card-comment]")).toContainText(ENGLISH);
     await shot(obs.locator('.ov-layer[data-layer="topic"]'), "overlay-comment-translated");
     await shot(card, "studio-replying");
     await shot(page.locator("[data-composition-editor]"), "studio-replying-wide");
@@ -146,11 +150,10 @@ test("the owner steps through the comments of a topic on a live stream, and each
     // "Stop replying" ends the time range of the comment while the card stays on stream.
     await card.getByRole("button", { name: "Stop replying" }).click();
     await expect(card).toHaveAttribute("data-live-card", "answered");
-    await expect(card.locator("[data-card-reply]")).toHaveText(/^Answered · 0:30:\d\d–0:30:\d\d$/);
     await expect(obsText).toHaveText(ENGLISH);
     await shot(card, "studio-stopped");
-    // "Start replying again" adds a second range to the comment.
-    await card.getByRole("button", { name: "Start replying again" }).click();
+    // "Start replying" adds a second range to the comment.
+    await card.getByRole("button", { name: "Start replying" }).click();
     await expect(card).toHaveAttribute("data-live-card", "replying");
 
     // The next comment ends the range of the first one. A comment without a translation shows as it is.
@@ -170,15 +173,17 @@ test("the owner steps through the comments of a topic on a live stream, and each
     ).toBeVisible();
     await shot(reader, "viewer-live");
 
-    // Back to the topic: the comment ends, the topic goes on.
-    await card.getByRole("button", { name: "Back to the topic" }).click();
+    // The left arrow goes back through the comments to the topic: the comment ends, the topic goes on.
+    await card.getByRole("button", { name: "Previous comment" }).click();
+    await expect(card.locator("[data-card-title]")).toHaveText("Comment 1 of 3");
+    await card.getByRole("button", { name: "Previous comment" }).click();
     await expect(card.locator("[data-card-title]")).toHaveText("Topic");
     await expect(card).toHaveAttribute("data-live-card", "replying");
     await expect(obsCard.locator("h1")).toHaveText("Friday questions");
 
-    // "Take off air" ends the range of the topic. The page then tells when the topic was on stream.
-    await topics.getByRole("button", { name: "Take off air: Friday questions" }).click();
-    await expect(card).toHaveCount(0);
+    // The eye hides the card, which ends the range of the topic. The page then tells when the topic was on stream.
+    await eye.click();
+    await expect(eye).toHaveAttribute("aria-pressed", "false");
     await expect(obsCard).toHaveCount(0);
     await reader.reload();
     await expect(line).toHaveAttribute("data-topic-on-stream", "done");
@@ -190,16 +195,14 @@ test("the owner steps through the comments of a topic on a live stream, and each
 
     // Without a live stream, the card shows on the overlay and no time is recorded.
     await runSql("topic-on-stream-offline", cleanup.slice(0, 3));
-    await topics.getByRole("button", { name: "Feature on stream: Friday questions" }).click();
+    await eye.click();
     await expect(card).toHaveAttribute("data-live-card", "notLive");
-    await expect(card.locator(".tl-state")).toHaveText("Not live");
-    await expect(card).toContainText("no time is recorded");
-    await expect(card.getByRole("button", { name: "Stop replying" })).toHaveCount(0);
+    await expect(card.locator("[data-card-reply-switch]")).toHaveCount(0);
     await expect(obsCard.locator("h1")).toHaveText("Friday questions");
     await shot(card, "studio-not-live");
     await reader.reload();
     await expect(line.locator("[data-answer-range]")).toHaveCount(1);
-    await topics.getByRole("button", { name: "Take off air: Friday questions" }).click();
+    await eye.click();
     await expect(obsCard).toHaveCount(0);
   } finally {
     await close(owner);

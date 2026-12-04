@@ -119,8 +119,13 @@ When the chat layer goes on stream while the screen is open, the picture shows t
 Select a layer on the picture or with its chip. The details panel then shows that layer.
 Without a selected layer, the panel shows the text **No layer selected**.
 
-The head of the panel has the name of the layer, its size on stream in pixels, and **Remove from grid**.
-The body has the live controls of the layer first, and then its settings:
+The head of the panel has the name of the layer and an eye icon button. The name of the button is **Show on stream**.
+The button shows as pressed while the layer is on stream. Its tooltip is **On stream** or **Hidden on stream**.
+
+Each layer has the eye. The eye shows or hides the layer in OBS. The layer stays on the grid.
+
+The body has the live controls of the layer first, and then its settings.
+For the poll, the topic, and the Community card, the list that selects the item is before the live controls:
 
 | Layer | Live controls |
 | --- | --- |
@@ -131,14 +136,11 @@ The body has the live controls of the layer first, and then its settings:
 
 The other layers have settings only. See [Settings of the selected layer](overlay-composition.md#settings-of-the-selected-layer).
 
-The poll, the topic, and the message banner go on stream and off stream with their live controls.
-Each other layer has one row for this in its panel: the state **On air** or **Off air**, and one button.
-The button shows `Put on air` while the layer is off stream, and `Take off air` while it is on stream.
-
-The row is the first setting of these layers: Chat, Characters, Camera frame, Up next, Community card, Support banner, Alerts, and Goal.
-The panel of the Goal layer then shows the count with **Start again**, the title, what the goal counts, and the target.
+The panel of the Goal layer shows the title, what the goal counts, the target, and the count with **Start again**.
 A layer has its live controls only while it has a place on the grid of the selected output.
 To add a layer to the grid, select its chip.
+To remove the selected layer from the grid, select the small X button at the top-right corner of the layer on the picture.
+See [Add and remove a layer](overlay-composition.md#add-and-remove-a-layer).
 
 #### Lock the layout
 
@@ -148,7 +150,7 @@ While the lock is on, these rules apply:
 - The picture does not move a layer, change its size, or remove it. The keys for these actions do nothing.
   A message tells the owner that the lock is on.
 - A chip does not add its layer. The chip of a layer that is off the grid is not available.
-- The picture shows no grid lines and no handles. **Remove from grid** does not show.
+- The picture shows no grid lines, no handles, and no X button to remove a layer.
 - The owner can select a layer, and each control of the details panel works.
 
 The browser keeps the lock in its local storage (`sb.studio.locked`). The layout is open for changes by default.
@@ -158,20 +160,25 @@ The browser keeps the lock in its local storage (`sb.studio.locked`). The layout
 These controls are in the details panel of the poll layer. They are for the poll of the poll layer.
 The poll layer shows the latest active poll, or the poll that the owner selected in the list **Poll** of the panel.
 
-The names of some controls are in code format here: the writing check of this repository reads them as text.
+The part shows the title of the poll, its status, and the number of votes. Below them, one row has these controls:
 
 | Control | Result |
 | --- | --- |
-| **Copy link** | Copies the address of the poll on the page. |
-| **Show QR code** or **Hide QR code** | Shows or hides the QR code in the card on stream. |
-| **Reveal results** or **Hide results** | Shows or hides the results on stream. Voting continues. |
+| **Copy link** | An icon button. It copies the address of the poll on the page. |
+| **Show results on stream** | An icon button and a toggle. Pressed, the results show on stream. Voting continues. |
 | **Close voting** | Ends the vote on the page. The page then shows the results. You cannot open the vote again. |
-| `Take off air` or `Put on air` | Hides or shows the poll layer. Voting stays open on the page. |
 
+**Close voting** asks first. It opens the dialog **Close voting?**. Select **Close voting** in the dialog to end the vote.
 **Close voting** shows only while viewers can vote. A Mash Battle has its own controls and no **Close voting**.
 
-**Copy link** and the button for the QR code are small buttons in one line.
-The three controls below them change the stream. They fill one row in equal columns: two columns when **Close voting** does not show.
+To hide the poll layer, use the eye in the head of the panel. Voting stays open on the page.
+To show or hide the QR code, use **Show QR code** in the settings of the layer.
+See [Settings of the selected layer](overlay-composition.md#settings-of-the-selected-layer).
+
+The OBS dock has its own poll part. The names of some controls are in code format here: the writing check of this repository reads them as text.
+The dock has **Copy link**, **Show QR code** or **Hide QR code**, `Reveal results` or **Hide results**, **Close voting**, and `Take off air` or `Put on air`.
+In the dock, **Close voting** does not ask first.
+The three controls that change the stream fill one row in equal columns: two columns when **Close voting** does not show.
 The row adapts to the width of the part:
 
 | Width of the part | Layout |
@@ -189,7 +196,12 @@ It then shows the next open poll of the owner. If no poll is open, it shows the 
 ### Topics from your viewers
 
 These controls are in the details panel of the topic layer.
-The part lists the six newest topics. If the topic layer shows an older topic, that topic is the first in the list.
+Select the topic in the list **Topic** of the panel. The list has the topics of the page.
+The eye in the head of the panel shows the topic layer on stream or hides it.
+When you hide the layer, the time range of the topic or the comment on the card ends.
+
+The OBS dock has a list of topics in place of the list **Topic**.
+The dock lists the six newest topics. If the topic layer shows an older topic, that topic is the first in the list.
 Each row shows the author and the number of likes of the topic.
 The link to the topic board is above the list.
 
@@ -200,42 +212,51 @@ It also shows the number of comments with an answer, for example **3 answered**.
 A title shows in the language of the owner, from the stored translation of the topic, as on the topic board.
 A topic in a language that the owner reads, or without a stored translation, shows the title of its author.
 The topic layer on stream and the picture show the title of the author.
-**Feature on stream** shows a topic in the topic layer and turns the layer on.
+In the dock, `Feature on stream` shows a topic in the topic layer and turns the layer on.
 `Take off air` turns the topic layer off. The topic stays on the page.
 
 When the Alerts layer is on stream, the author of a featured topic gets a credit: an alert of the **Featured topic** rule.
+The owner features a topic when the topic comes on stream in the topic layer.
 The credit also shows in **Activity** and in the chat list, with the name of the author and "topic on stream".
-The author gets one credit for each feature. A second **Feature on stream** of the topic on stream gives no credit.
+The author gets one credit for each feature. A topic that stays on stream gives no second credit.
 See [Topic credit](channel-connections.md#topic-credit).
 
-A line divides the rows of the list. The button of a topic is at the end of its row.
+In the dock, a line divides the rows of the list. The button of a topic is at the end of its row.
 The buttons of the topics and the buttons of the message banner have one width and the same right edge.
 In a part that is less than 30 rem wide, each of these buttons has the full width of the part.
 
 #### Topic card on stream
 
-While a topic is on stream, a card above the list shows what the topic layer shows: the topic, or one comment of it.
+Below the list **Topic**, the panel shows what the topic layer shows: the topic, or one comment of it.
+One line names what the card shows: **Topic**, or the comment, such as **Comment 3 of 12**. The line also has these controls:
+
+- **Show the translation on stream**: an icon button and a toggle. Pressed, the comment on stream shows its translation.
+  The translation is in the language that the owner reads at that moment.
+  The button shows only for a comment with a stored translation. Without it, the comment on stream shows its original text.
+- **Stop replying** or **Start replying**. See the time ranges below. The button does not show while no stream is live.
+
+Below the line, a box shows the text of the card between two arrow buttons:
 
 - **Next comment** and **Previous comment** show the comments of the topic one at a time, the oldest first.
+  **Previous comment** on the first comment shows the topic again.
   The card has the first 50 top-level comments of the topic. It does not show replies and removed comments.
-- **Back to the topic** shows the topic again.
+- The box has a fixed height. A long text scrolls in the box.
+- The box shows the text of the comment that the overlay shows: the original text or the translation.
 - On the overlay, the new card moves in from the side of the step.
   It comes from the right for the next comment, and from the left for the previous comment or the topic.
   With reduced motion on the computer that runs OBS, the new card shows without movement.
-- The card shows a comment in the language of the owner, as on the topic board.
-- **Comment text on stream** sets the text of the comment on the overlay. **Original** is the text of the author.
-  **Translated** is the translation to the language that the owner reads at that moment.
-  A comment without a stored translation shows its original text.
+
+The card of the OBS dock also has **Back to the topic**, and **Comment text on stream** with **Original** and **Translated**.
 
 The card records the time of each reply on a live stream. The owner does not start it.
 
 - The topic has its own time ranges. Each comment has its own time ranges.
-- A range starts when the card shows the topic or the comment on a live stream. The card then shows **Replying** and the time.
-- A range ends at the next comment, at a different topic, at `Take off air`, and at the end of the stream.
-- **Stop replying** ends the range, and the card stays on stream. The card then shows **Answered** and the time range.
+- A range starts when the card shows the topic or the comment on a live stream.
+- A range ends at the next comment, at a different topic, when the layer goes off stream, and at the end of the stream.
+- **Stop replying** ends the range, and the card stays on stream.
   With a comment on the card, it ends only the range of that comment. The range of the topic continues.
-- **Start replying again** starts a new range. The earlier ranges stay.
-- While no stream is live, the card shows **Not live** and records no time.
+- **Start replying** starts a new range. The earlier ranges stay.
+- While no stream is live, the card records no time.
 - A stream that is only on the schedule has no connected channel that tells its start.
   Keep **Live** open with the card on stream: at the scheduled start, the page asks the server to start the range.
   The page also asks when **Live** opens during such a stream.
@@ -248,12 +269,17 @@ See [Replies on stream](api.md#replies-on-stream).
 ### Message banner
 
 These controls are in the details panel of the message banner layer.
-The part has the text, the style, and the time of the message banner. The text has a maximum of 120 characters.
+The part has the field **Message**, the style, and **Hide after**. The text has a maximum of 120 characters.
 
-`Put on stream` saves the text, the style, and the time, and turns the message layer on.
-**Update on stream** saves a changed text, style, or time. `Take off air` turns the layer off.
+OBS follows the text while you type. The page saves the text 300 milliseconds after the last key.
+A change of the style or of **Hide after** saves at once.
+To hide the banner, use the eye in the head of the panel, or clear the text.
 The text is a draft while the layer is off: viewers do not get it.
-The state of the banner, on air or off air, is at the start of the row of the buttons.
+
+The style has two buttons, **Calm** and **Loud**. Each button shows a small sample of the banner.
+The API stores the two styles as `info` and `hype`.
+
+The OBS dock has its own message part. It has `Put on stream`, **Update on stream**, and `Take off air`.
 
 A banner without a text shows nothing in OBS: no card and no background.
 In the picture of the studio, a dashed box with **Message banner: nothing on stream** marks its place. OBS does not get this box.
@@ -262,16 +288,17 @@ In the picture of the studio, a dashed box with **Message banner: nothing on str
 
 - **Stay until I hide it**. This is the default.
 - 15 seconds, 30 seconds, 1 minute, or 5 minutes.
-- **Custom time**: a whole number of seconds, minutes, or hours, from 5 seconds to 24 hours.
+- In the OBS dock only, **Custom time**: a whole number of seconds, minutes, or hours, from 5 seconds to 24 hours.
   A value outside these limits shows an error below the field, and the button stays off. The page does not change the value.
+  In the studio, a time from the dock shows as its own value in the list.
 
 The server keeps the end of the banner in server time. Thus an OBS page that opens after the end does not show the banner.
 
 - The time starts when the banner comes on stream.
-- **Update on stream** starts the time again, also when you change only the text.
+- Each save of the text, the style, or the time starts the time again.
 - While the banner is on stream, the panel shows the remaining time, such as **Hides in 0:25**.
-- After the end, the panel shows **Off air** and **The time ended: the banner is off stream**. The text stays in the field.
-  `Put on stream` then shows the banner again for the same time.
+- After the end, the panel shows **The time ended: the banner is off stream**. The text stays in the field.
+  A new text or a different time shows the banner again.
 
 ### Chat
 
@@ -290,7 +317,7 @@ See [Support events](#support-events).
 
 The pause and the platform buttons apply to this browser only. They do not change what OBS shows.
 
-**Hide chat commands (!jump)** in the settings of the chat layer also applies to this list. The option is on by default.
+**Hide commands** in the settings of the chat layer also applies to this list. The option is on by default.
 With the option on, the list has no row for a command, and a paused list does not count it.
 The list keeps these messages: when you clear the option, they show again in their places.
 See [Commands](overlay-composition.md#commands).
@@ -395,13 +422,13 @@ The controls of the alerts are in the details panel of the alerts layer, before 
 
 | Control | Result |
 | --- | --- |
-| **Test alert** and **Send test** | Shows the selected sample alert on stream. |
-| **Mute alerts** | A toggle. Pressed, no alert shows on stream. |
+| **Test alert** and **Send test** | **Send test** is an icon button. It shows the selected sample alert on stream. |
+| **Mute alerts** | An icon button and a toggle. Pressed, no alert shows on stream. |
 | **Skip** | Ends the alert on stream. The next alert that waits then starts. |
 
 **Mute alerts** stops the alert on stream at once and removes the alerts that wait.
 An event that comes during the mute does not show later. It still counts for the goal.
-While the mute is on, the button has the gold fill.
+While the mute is on, the button shows as pressed.
 
 While an alert is on stream, a box with a gold border shows it, for example "On stream now: LanternFox gave 5 subscriptions".
 The box has these items:

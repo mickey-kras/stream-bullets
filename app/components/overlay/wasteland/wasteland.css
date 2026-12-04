@@ -76,7 +76,8 @@
 .ov-layer[data-layer="chat"] {
   z-index: 3;
 }
-/* Content in a grid cell: centred, at the full cell width, scaled down to fit the cell (useFitScale). */
+/* Content in a grid cell fills the cell. At the scale --ov-fit (useFitScale) it is laid out at the cell size divided
+   by the scale, then scaled: a long text gets smaller type over the full width, and the card covers the whole cell. */
 .ov-fit {
   position: absolute;
   inset: 0;
@@ -84,6 +85,14 @@
 .ov-fit > .ov-stage {
   transform: scale(var(--ov-fit, 1));
   transform-origin: 50% 50%;
+}
+.ov-fit > .ov-stage > * {
+  box-sizing: border-box;
+  width: calc(100% / var(--ov-fit, 1));
+  min-height: calc(100% / var(--ov-fit, 1));
+}
+.ov-fit > .ov-stage > .ov-card {
+  align-content: center;
 }
 /* The chat test tag in the top-right corner of the chat layer. */
 .wl-test {
@@ -452,30 +461,62 @@
 /* ---------- The camera frame: a band around a clear window. The camera is an OBS source under the overlay. ---------- */
 /* The band is the border, so its inner edge is round and covers the corners of the camera picture. Sizes are design
    pixels: the layer box scales them with the layer. */
+/* The camera frame (CameraFrame): a band of --ov-camera-border with corners of --ov-camera-radius. Each look stays
+   inside the cell, so the frame never paints on a neighbour. data-overlay-camera names the look. */
 .ov-camera {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  border: 16px solid #0b262b;
-  border-radius: 44px;
-  /* A gold line at each edge of the band. Both lines are inside the cell, so the frame never paints on a neighbour. */
+  border-radius: var(--ov-camera-radius, 44px);
+}
+/* The band of the theme with a gold line at each edge, and the plate at the bottom edge. */
+.ov-camera[data-overlay-camera="plate"] {
+  border: var(--ov-camera-border, 16px) solid #0b262b;
   outline: 3px solid var(--gold);
   outline-offset: -3px;
   box-shadow: inset 0 0 0 3px var(--gold);
 }
-/* The plate at the bottom edge, as on the cards of the theme. */
-.ov-camera::after {
+.ov-camera[data-overlay-camera="plate"]::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -16px;
+  bottom: calc(-1 * var(--ov-camera-border, 16px));
   width: 96px;
-  height: 16px;
+  height: var(--ov-camera-border, 16px);
   transform: translateX(-50%);
   border-radius: 6px 6px 0 0;
   background: repeating-linear-gradient(90deg, var(--gold) 0 10px, #0b262b 10px 16px);
+}
+.ov-camera[data-overlay-camera="line"] {
+  border: var(--ov-camera-border, 16px) solid var(--gold);
+}
+.ov-camera[data-overlay-camera="double"] {
+  border: max(6px, var(--ov-camera-border, 16px)) double var(--gold);
+}
+/* The glow is inside the cell: an inner shadow, and an outer one that the cell cuts at its edge. */
+.ov-camera[data-overlay-camera="glow"] {
+  border: var(--ov-camera-border, 16px) solid var(--gold);
+  box-shadow:
+    inset 0 0 24px 4px rgb(229 189 84 / 0.6),
+    0 0 24px 4px rgb(229 189 84 / 0.6);
+}
+/* Four gold corners: each is two bars of the band width, a quarter of the side long and at most 120 pixels. */
+.ov-camera[data-overlay-camera="corners"] {
+  --ov-corner: min(25%, 120px);
+  --ov-bar: var(--ov-camera-border, 16px);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left top / var(--ov-corner) var(--ov-bar),
+    linear-gradient(var(--gold), var(--gold)) left top / var(--ov-bar) var(--ov-corner),
+    linear-gradient(var(--gold), var(--gold)) right top / var(--ov-corner) var(--ov-bar),
+    linear-gradient(var(--gold), var(--gold)) right top / var(--ov-bar) var(--ov-corner),
+    linear-gradient(var(--gold), var(--gold)) left bottom / var(--ov-corner) var(--ov-bar),
+    linear-gradient(var(--gold), var(--gold)) left bottom / var(--ov-bar) var(--ov-corner),
+    linear-gradient(var(--gold), var(--gold)) right bottom / var(--ov-corner) var(--ov-bar),
+    linear-gradient(var(--gold), var(--gold)) right bottom / var(--ov-bar) var(--ov-corner);
+  background-repeat: no-repeat;
 }
 /* The text of the window in a preview. The overlay page has no such element. */
 .ov-camera-hint {
@@ -489,7 +530,7 @@
 /* ---------- The alerts layer: the banner of the alert on stream (alerts-layer.tsx) ----------
    The banner is a card of the theme with a gold border, as the approved design shows it. It is as high as its cell,
    so it has no shadow: the cell would cut the shadow. A long name wraps, and a card that is then higher than the
-   cell is made smaller to fit (FitStage): no text is cut. Two lines of the title fit the minimum cell of 8 x 3. */
+   cell is made smaller to fit (FitStage). */
 .ov-stage > .ov-alert {
   position: relative;
   box-sizing: border-box;

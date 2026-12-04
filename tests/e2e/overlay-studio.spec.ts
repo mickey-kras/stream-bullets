@@ -116,7 +116,7 @@ test("each content layer goes on the grid one time with its real content, and OB
     card: "Community cardPlaced",
     support: "Support bannerPlaced",
   };
-  // The poll, the topic and the message banner go on and off the stream with the live controls of their panel.
+  // The poll, the topic and the message banner have live controls in their panel. Each layer has the eye.
   const liveParts: Partial<Record<ContentLayer, string>> = { poll: "poll", topic: "topics", message: "message" };
   for (const layer of CONTENT_LAYERS) {
     await placeLayer(page, editor, layer);
@@ -125,20 +125,13 @@ test("each content layer goes on the grid one time with its real content, and OB
     const panel = settings(editor);
     await expect(panel).toHaveAttribute("data-comp-props", layer);
     const part: string | undefined = liveParts[layer];
-    const show = panel.locator("[data-props-show]");
-    if (part) {
-      await expect(panel.locator(`[data-live-part="${part}"]`)).toBeVisible();
-      await expect(show).toHaveCount(0);
-    } else {
-      await expect(panel.locator("[data-live-part]")).toHaveCount(0);
-      await expect(show).toHaveText("Take off air");
-    }
-    // The topic, the next item, the card and the support banner have the QR code switch in their settings. The
-    // poll has a button for it in its live controls. The message banner has none: it has no page to open.
-    const code = panel.getByRole("checkbox", { name: "Show QR code" });
-    if (layer === "poll") await expect(panel.locator("[data-live-poll-qr]")).toHaveText("Hide QR code");
-    if (layer === "poll" || layer === "message") await expect(code).toHaveCount(0);
-    else await expect(code).toHaveAccessibleDescription("Viewers scan it with a phone to open this item.");
+    await expect(panel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
+    if (part) await expect(panel.locator(`[data-live-part="${part}"]`)).toBeVisible();
+    else await expect(panel.locator("[data-live-part]")).toHaveCount(0);
+    // Each content layer but the message banner has the QR code toggle. The message banner has no page to open.
+    const code = panel.locator("[data-props-qr]");
+    if (layer === "message") await expect(code).toHaveCount(0);
+    else await expect(code).toHaveAccessibleName("Show QR code");
   }
   await expect(frame.locator("[data-grid-box]")).toHaveCount(6);
   // The preview shows the real content of each layer, like the stream.
@@ -242,7 +235,7 @@ test("The state on air and the background of a layer reach the OBS page at once"
   await slider.focus();
   for (let step = 0; step < 8; step += 1) await page.keyboard.press("ArrowLeft");
   await expect(slider).toHaveAttribute("aria-valuetext", "60%");
-  await expect(range.locator("[data-props-background-value]")).toHaveText("60%");
+  await expect(range.locator("[data-props-range-value]")).toHaveText("60%");
   await expect.poll(() => background(frame.locator('.ov-layer[data-layer="poll"]'))).toBe("0.6");
   await save;
   await expect.poll(() => background(obsPoll)).toBe("0.6");
@@ -254,27 +247,25 @@ test("The state on air and the background of a layer reach the OBS page at once"
   expect(await card.evaluate((element: Element) => getComputedStyle(element).opacity)).toBe("1");
   expect((await storedLayers(page)).items.poll.backgroundOpacity).toBe(60);
 
-  // "Take off air" in the live controls of the poll: the layer leaves OBS and stays on the grid, dimmed. "Put on
-  // air": it is back. The poll has no on-air button of the panel.
+  // The eye in the head of the panel: the layer leaves OBS and stays on the grid, dimmed. A second click brings it
+  // back.
   const show = panel.locator("[data-props-show]");
-  await expect(show).toHaveCount(0);
-  const air = panel.locator("[data-live-poll-air]");
-  await expect(air).toHaveText("Take off air");
+  await expect(show).toHaveAttribute("aria-pressed", "true");
   save = saved(page);
-  await air.click();
+  await show.click();
   await save;
   await expect(obsPoll).toHaveCount(0);
   await expect(frame.locator('[data-grid-box="poll"]')).toHaveAttribute("data-off", "true");
   await expect(frame.locator('.ov-layer[data-layer="poll"]')).toHaveCount(0);
   await expect(chip(editor, "poll")).toHaveText(/^PollPlaced/);
-  await expect(air).toHaveText("Put on air");
+  await expect(show).toHaveAttribute("aria-pressed", "false");
   save = saved(page);
-  await air.click();
+  await show.click();
   await save;
   await expect(obsPoll.locator("[data-overlay-mash]")).toBeVisible();
   expect(await background(obsPoll)).toBe("0.6");
 
-  // The chat has the on-air button in its settings.
+  // The chat has the same eye.
   await chip(editor, "chat").click();
   await expect(panel).toHaveAttribute("data-comp-props", "chat");
   save = saved(page);
@@ -286,9 +277,9 @@ test("The state on air and the background of a layer reach the OBS page at once"
   await show.click();
   await save;
   await expect(obs.locator('.ov-layer[data-layer="chat"]')).toHaveCount(1);
-  // "Remove from grid" also takes a layer off the stream.
+  // The X on the grid also takes a layer off the stream.
   save = saved(page);
-  await panel.getByRole("button", { name: "Remove from grid" }).click();
+  await editor.locator("[data-grid-remove]").click();
   await save;
   await expect(obs.locator('.ov-layer[data-layer="chat"]')).toHaveCount(0);
   // The OBS page followed each change live, without a page load.
@@ -335,15 +326,14 @@ test("the poll layer shows a QR code in OBS by default, and its switch removes i
   // The studio preview shows the same card.
   await expect(previewCode).toHaveCount(1);
 
-  // The switch is a button in the live controls of the poll, in the details panel.
+  // The toggle is an icon button in the details panel: pressed while the code shows.
   const panel = await selectLayer(page, "poll");
-  await expect(panel.getByRole("checkbox", { name: "Show QR code" })).toHaveCount(0);
-  const toggle = panel.locator("[data-live-poll-qr]");
-  await expect(toggle).toHaveText("Hide QR code");
+  const toggle = panel.getByRole("button", { name: "Show QR code" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   let save = saved(page);
   await toggle.click();
   await save;
-  await expect(toggle).toHaveText("Show QR code");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(code).toHaveCount(0);
   await expect(previewCode).toHaveCount(0);
   await expect(obsPoll.locator("[data-overlay-mash]")).toBeVisible();
@@ -536,7 +526,7 @@ test("state from before the studio shows as layers: the source that was on air, 
 
     // The conversion happens one time: the owner takes the banner off the grid, and it does not come back.
     const save = saved(page);
-    await settings(editor).getByRole("button", { name: "Remove from grid" }).click();
+    await editor.locator("[data-grid-remove]").click();
     await save;
     await page.reload();
     await expect(chip(editor, "message")).toHaveText("+Message banner");
@@ -715,10 +705,10 @@ test("the row of layers has no groups, and the closed help for the grid stays in
   await chip(editor, "support").focus();
   await page.keyboard.press("Tab");
   await expect(grid).toBeFocused();
-  // The layer stays selected. "Remove from grid" moves the focus to its chip.
+  // The layer stays selected. The X on the grid moves the focus to its chip.
   await expect(settings(editor)).toHaveAttribute("data-comp-props", "poll");
   const removed = saved(page);
-  await settings(editor).getByRole("button", { name: "Remove from grid" }).click();
+  await editor.locator("[data-grid-remove]").click();
   await removed;
   await expect(chip(editor, "poll")).toBeFocused();
   await expect(chip(editor, "poll")).toHaveText("+Poll");
@@ -818,23 +808,23 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   await expect(status).toHaveText("Community card placed at column 1, row 1, 8 × 4 cells.");
   await expect(grid).toBeFocused();
   await expect(panel).toHaveAttribute("data-comp-props", "card");
-  // The details panel is a named region after the grid. Tab goes to "Remove from grid" in its title row, then to
-  // the first setting.
+  // The details panel is a named region after the grid. Tab goes to the X of the layer on the grid, then to the eye in
+  // the title row of the panel.
   await expect(page.getByRole("region", { name: "Community card" })).toBeVisible();
   await page.keyboard.press("Tab");
-  await expect(panel.getByRole("button", { name: "Remove from grid" })).toBeFocused();
+  await expect(editor.locator("[data-grid-remove]")).toBeFocused();
   await page.keyboard.press("Tab");
   const show = panel.locator("[data-props-show]");
   await expect(show).toBeFocused();
   save = saved(page);
   await page.keyboard.press("Space");
   await save;
-  await expect(show).toHaveText("Put on air");
+  await expect(show).toHaveAttribute("aria-pressed", "false");
   expect((await storedLayers(page)).items.card.enabled).toBe(false);
   save = saved(page);
   await page.keyboard.press("Space");
   await save;
-  await expect(show).toHaveText("Take off air");
+  await expect(show).toHaveAttribute("aria-pressed", "true");
 
   // The picker opens and takes a choice with the keyboard.
   await page.keyboard.press("Tab");
@@ -847,13 +837,13 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await expect(picker).toBeFocused();
-  // The QR code switch follows the Space key.
+  // The QR code toggle follows the Space key.
   await page.keyboard.press("Tab");
-  const qr = panel.getByRole("checkbox", { name: "Show QR code" });
+  const qr = panel.getByRole("button", { name: "Show QR code" });
   await expect(qr).toBeFocused();
   save = saved(page);
   await page.keyboard.press("Space");
-  await expect(qr).toBeChecked();
+  await expect(qr).toHaveAttribute("aria-pressed", "true");
   await save;
   // The background slider follows the arrow keys.
   await page.keyboard.press("Tab");
@@ -895,18 +885,18 @@ test("the keyboard alone places, selects, changes and removes a layer", async ({
   await page.keyboard.press("Escape");
   await expect(panel).toHaveAttribute("data-comp-props", "card");
 
-  // A chip of a placed layer selects the layer with Enter. "Remove from grid" returns the focus to the chip.
+  // A chip of a placed layer selects the layer with Enter. The X on the grid returns the focus to the chip.
   await chip(editor, "support").focus();
   await page.keyboard.press("Enter");
   await expect(panel).toHaveAttribute("data-comp-props", "support");
   await expect(page.locator("#sb-announce-polite")).toHaveText("Support banner selected.");
-  const remove = panel.getByRole("button", { name: "Remove from grid" });
+  const remove = editor.locator("[data-grid-remove]");
   await remove.focus();
   save = saved(page);
   await page.keyboard.press("Enter");
   await save;
   await expect(chip(editor, "support")).toBeFocused();
-  await expect(page.locator("#sb-announce-polite")).toHaveText("Support banner removed from the grid.");
+  await expect(status).toHaveText("Support banner removed from the grid.");
   await expect(panel).toContainText("No layer selected");
   // Delete on the grid removes the selected layer.
   await grid.focus();
@@ -951,7 +941,7 @@ async function alphaAt(page: Page, x: number, y: number): Promise<number> {
   throw new Error(`The screenshot has colour type ${colourType}.`);
 }
 
-test("the camera frame has a clear window on stream at each size, and the editor tells where the camera goes", async ({
+test("the camera frame has a clear window on stream at each size, and the editor sets the look of the frame", async ({
   browser,
 }) => {
   const owner = await signedIn(browser, "featureowner", CAMERA_IP);
@@ -968,10 +958,15 @@ test("the camera frame has a clear window on stream at each size, and the editor
   await expect(frame.locator('[data-grid-box="camera"]')).toContainText("Camera frame · 360 × 240");
   const panel = settings(editor);
   await expect(panel).toHaveAttribute("data-comp-props", "camera");
-  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
-  await expect(panel).toContainText(
-    "In OBS, put your camera under the overlay source and make it as large as the window.",
-  );
+  await expect(panel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
+  // The frame has its look, its thickness and its corner radius, and no background or QR code.
+  await expect(panel.locator("[data-props-camera-style]")).toHaveText([
+    "Plate",
+    "Line",
+    "Double",
+    "Glow",
+    "Corners",
+  ]);
   await expect(panel.locator("[data-props-background], [data-props-qr]")).toHaveCount(0);
   expect(await storedLayers(page)).toMatchObject({
     camera: { enabled: true },
@@ -1017,7 +1012,14 @@ test("the camera frame has a clear window on stream at each size, and the editor
   expect(await layer.boundingBox()).toEqual({ x: 1020, y: 300, width: 900, height: 540 });
   expect(await clear()).toEqual({ window: [0, 0, 0, 0, 0], band: 255 });
 
-  // "Take off air" takes the frame off the stream and keeps its place on the grid.
+  // A look of the frame reaches OBS at once.
+  const look = saved(page);
+  await panel.locator('[data-props-camera-style="glow"]').click();
+  await look;
+  await expect(layer.locator("[data-overlay-camera]")).toHaveAttribute("data-overlay-camera", "glow");
+  await expect(panel.locator('[data-props-camera-style="glow"]')).toHaveAttribute("aria-pressed", "true");
+
+  // The eye takes the frame off the stream and keeps its place on the grid.
   const done = saved(page);
   await panel.locator("[data-props-show]").click();
   await done;
@@ -1081,7 +1083,7 @@ test("the owner picks a preset in the list, changes it, resets it, and keeps lay
   await expect(picker.locator("[data-layout-reset]")).toHaveCount(0);
   const removed = saved(page);
   await page.locator('[data-comp-layer="poll"]').click();
-  await page.getByRole("button", { name: "Remove from grid" }).click();
+  await editor.locator("[data-grid-remove]").click();
   await removed;
   await expect(list).toHaveText("Gameplay · preset, changed by you");
   const reset = picker.getByRole("button", { name: "Reset to the preset" });

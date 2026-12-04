@@ -69,7 +69,6 @@ function properties(layer: "alerts" | "goal", shown: OverlayLayers): string {
       change: nothing,
       characters: playground,
       feed: null,
-      onRemove: nothing,
     }),
   );
 }
@@ -93,9 +92,7 @@ describe("the alerts layer in the editor", () => {
       createElement(AlertRulesTable, { rules: DEFAULT_LAYERS.alerts.rules, onRule: nothing }),
     );
     expect(rows(html).map((row) => row.rule)).toEqual([...ALERT_RULES]);
-    expect(rows(html).at(-1)?.html).toContain(
-      '<span class="ov-rule-name">Featured topic</span> <span class="muted">Credits the author</span>',
-    );
+    expect(rows(html).at(-1)?.html).toContain('<span class="ov-rule-name">Featured topic</span></th>');
   });
 
   it("names each test alert with the amount of the sample that the server plays", () => {
@@ -112,12 +109,13 @@ describe("the alerts layer in the editor", () => {
     ]);
   });
 
-  it("has the name, the size on stream and Remove in the head of the panel, then the settings", () => {
+  it("has the name and the eye that shows it on stream in the head of the panel, then the settings", () => {
     const html: string = properties("alerts", layers(false));
     const head: string = html.slice(html.indexOf('class="ov-props-head"'), html.indexOf('class="ov-props-body"'));
     expect(head).toContain(">Alerts</h3>");
-    expect(head).toMatch(/<span class="muted ov-props-size" data-props-size="true">\d+ × \d+<\/span>/);
-    expect(head).toMatch(/<button type="button" class="small-button" data-props-remove="true">.*Remove from grid</);
+    expect(head).toMatch(/aria-label="Show on stream" title="Hidden on stream" aria-pressed="false"[^>]*data-props-show/);
+    expect(head).not.toContain("data-props-size");
+    expect(head).not.toContain("data-props-remove");
     // The test of an alert is one of the live controls, which the page gives to the panel.
     expect(html).not.toContain("data-alert-test");
     expect(html.indexOf("data-props-show")).toBeLessThan(html.indexOf("<table"));
@@ -125,14 +123,15 @@ describe("the alerts layer in the editor", () => {
 
   it("has the test of an alert: the list, Send test, and the reason when the layer is off stream", () => {
     const off: string = renderToStaticMarkup(createElement(AlertTest, { onStream: false }));
-    const label: string | undefined = /<span class="field-label" id="([^"]+)">Test alert<\/span>/.exec(off)?.[1];
+    const label: string | undefined = /<span class="sr-only" id="([^"]+)">Test alert<\/span>/.exec(off)?.[1];
     expect(off).toContain(`class="cselect-trigger" aria-labelledby="${label}"`);
-    const send: string | undefined = /<button type="button" class="small-button"[^>]*data-alert-send[^>]*>/.exec(
-      off,
-    )?.[0];
+    const send: string | undefined = /<button type="button" class="icon-button"[^>]*data-alert-send[^>]*>/.exec(off)?.[0];
+    expect(send).toContain('aria-label="Send test" title="Show the layer on stream to send a test."');
     expect(send).toContain('aria-disabled="true"');
     const reason: string | undefined = /aria-describedby="([^"]+)"/.exec(send ?? "")?.[1];
-    expect(off).toContain(`id="${reason}" data-alert-needs-layer="true">Select “Put on air” to send a test.</p>`);
+    expect(off).toContain(
+      `<p class="sr-only" id="${reason}" data-alert-needs-layer="true">Show the layer on stream to send a test.</p>`,
+    );
     // On stream: the button is available and has no reason.
     const on: string = renderToStaticMarkup(createElement(AlertTest, { onStream: true }));
     expect(on).toMatch(/aria-disabled="false" data-alert-send="true"/);
@@ -145,22 +144,18 @@ describe("the alerts layer in the editor", () => {
       createElement(AlertRulesTable, { rules: DEFAULT_LAYERS.alerts.rules, onRule: nothing }),
     );
     expect(html).toContain('<caption class="sr-only">What each event does</caption>');
-    expect([...html.matchAll(/<th scope="col">([^<]*)<\/th>/g)].map((match) => match[1])).toEqual([
+    expect([...html.matchAll(/<th scope="col"[^>]*>(.*?)<\/th>/g)].map((match) => match[1].replace(/<svg.*?<\/svg>/, ""))).toEqual([
       "Event",
-      "Starts at",
-      "Banner",
-      "In chat",
+      "Min",
+      '<span class="sr-only">Banner</span>',
+      '<span class="sr-only">In chat</span>',
       "Character",
     ]);
     const shown = rows(html);
     expect(shown.map((row) => row.rule)).toEqual(["follow", "subscription", "gift", "bits", "paid", "raid", "topic"]);
     for (const row of shown) expect(row.html).toMatch(/^<th scope="row" class="ov-rule-event">/);
     const byRule = (rule: AlertRuleId): string => shown.find((row) => row.rule === rule)?.html ?? "";
-    expect(byRule("follow")).toContain(
-      '<span class="ov-rule-name">Follow</span> <span class="muted">Twitch, Kick</span>',
-    );
-    expect(byRule("paid")).toContain("Super Chat, Super Sticker");
-    expect(byRule("gift")).toContain("One alert for the bundle");
+    expect(byRule("follow")).toContain('<span class="ov-rule-name">Follow</span></th>');
   });
 
   it("has a number only for the rules with an amount, and a named switch for each part of each rule", () => {
@@ -181,7 +176,7 @@ describe("the alerts layer in the editor", () => {
       "5|Starts at: smallest amount for Raid",
       null,
     ]);
-    expect(shown[0].html).toContain('<span class="muted">Each one</span>');
+    expect(shown[0].html).toContain('<span class="muted">All</span>');
     const switches = (html: string): string[] =>
       [...html.matchAll(/<input type="checkbox" aria-label="([^"]+)" data-rule-switch="([a-z]+)"( checked="")?/g)].map(
         (match: RegExpMatchArray): string => `${match[2]}:${match[3] ? "on" : "off"}:${match[1]}`,
@@ -196,24 +191,6 @@ describe("the alerts layer in the editor", () => {
     // The visible text of the character switch is the action, and it is part of the name of the switch.
     expect(shown[5].html).toContain("Character action for Raid: All cheer");
     expect(shown[5].html).toContain('<span aria-hidden="true">All cheer</span>');
-  });
-
-  it("explains the behavior in a closed details element, with the decisions of the owner", () => {
-    const html: string = renderToStaticMarkup(
-      createElement(AlertRulesTable, { rules: DEFAULT_LAYERS.alerts.rules, onRule: nothing }),
-    );
-    const help: string = html.slice(html.indexOf("<details"));
-    expect(help).toMatch(
-      /^<details class="ch-details ov-props-more" data-alert-help="true"><summary>How alerts behave/,
-    );
-    expect(help).not.toContain(" open");
-    const items: string[] = [...help.matchAll(/<li>([^<]*)<\/li>/g)].map((match: RegExpMatchArray): string => match[1]);
-    expect(items).toHaveLength(6);
-    expect(items[0]).toContain("with the name and the amount only");
-    expect(items[2]).toContain("never a name");
-    expect(items[3]).toBe("A test and a replay never count for a goal, a report, or revenue.");
-    expect(items[4]).toContain("Mute stops the alert on stream and discards the alerts that wait.");
-    expect(items[5]).toContain("reduced motion");
   });
 
   it("changes one field of one rule", () => {
@@ -246,7 +223,7 @@ describe("a whole number in the editor", () => {
 });
 
 describe("the goal layer in the editor", () => {
-  it("has the title, the count, the target, the count of the server with Start again, and the one-thing note", () => {
+  it("has the title, the count, the target, and the count of the server with Start again", () => {
     const html: string = properties("goal", layers(true, { title: "New subscribers", target: 40 }));
     expect(html).toContain(">Goal</h3>");
     expect(html).not.toContain("data-alert-test");
@@ -259,14 +236,11 @@ describe("the goal layer in the editor", () => {
     expect(html).toContain(`class="cselect-trigger" aria-labelledby="${counts}"`);
     const target: string | undefined = /<span class="field-label" id="([^"]+)">Target<\/span>/.exec(html)?.[1];
     expect(html).toContain(`aria-labelledby="${target}" data-goal-target="true" value="40"/>`);
-    expect(html).toContain("Up to 60 characters. Viewers can see the title as soon as it saves");
-    expect(html).toContain("A change of what the goal counts starts the count again at 0.");
     // Without a message of the server the count is 0, as on the overlay.
     expect(html).toMatch(/<progress value="0" max="40" aria-label="Count of the goal" aria-valuetext="0 of 40">/);
     expect(html).toContain('data-goal-progress="true">0 of 40</span>');
-    expect(html).toMatch(/aria-disabled="false" data-goal-reset="true">.*Start again<\/button>/s);
-    expect(html).toContain("A goal counts one thing. Bits, KICKs, and currencies do not convert.");
-    // The confirmation is closed.
+    expect(html).toMatch(/aria-label="Start again"[^>]*aria-disabled="false" data-goal-reset="true">/);
+    // The confirmations are closed.
     expect(html).not.toContain("Start the count again?");
   });
 

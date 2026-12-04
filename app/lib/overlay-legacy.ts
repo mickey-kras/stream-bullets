@@ -2,8 +2,8 @@ import type { OverlayPosition, OverlaySize, OverlaySourceRef } from "../types";
 import { firstFreeCell, placeProblem, withCell, withItem } from "./layer-geometry";
 import {
   CONTENT_LAYERS,
+  GRID_LAYERS,
   LAYERS_VERSION,
-  MIN_CELLS,
   ORIENTATIONS,
   REF_LAYERS,
   cellsOverlap,
@@ -11,6 +11,7 @@ import {
   storedLayersSchema,
   type CellRect,
   type ContentLayer,
+  type GridLayer,
   type LayerCells,
   type Orientation,
   type OverlayLayers,
@@ -31,6 +32,47 @@ import {
 const COARSE_VERSION = 2;
 /** The cells of today for each side of a cell of 120 px. */
 const COARSE = 2;
+
+/**
+ * The minimum sizes of the layers before they became smaller. An old text reads with them, so it converts to the same
+ * cells as before.
+ */
+const OLD_MIN: Readonly<Record<GridLayer, Readonly<{ w: number; h: number }>>> = {
+  chat: { w: 6, h: 4 },
+  characters: { w: 12, h: 4 },
+  poll: { w: 8, h: 4 },
+  topic: { w: 8, h: 4 },
+  next: { w: 8, h: 4 },
+  message: { w: 8, h: 4 },
+  card: { w: 8, h: 4 },
+  support: { w: 8, h: 4 },
+  camera: { w: 6, h: 4 },
+  alerts: { w: 8, h: 3 },
+  goal: { w: 8, h: 2 },
+};
+
+/** An old cell of `layer`: a valid cell that is not below its old minimum size, else null. */
+function oldCell(orientation: Orientation, layer: GridLayer, value: unknown): CellRect | null {
+  const rect: CellRect | null = readCell(orientation, layer, value);
+  return rect && rect.w >= OLD_MIN[layer].w && rect.h >= OLD_MIN[layer].h ? rect : null;
+}
+
+/**
+ * The cells of an old layout as the old code read them: an invalid cell, a cell below the old minimum size and a cell
+ * over the cell of an earlier layer of GRID_LAYERS are no cells. Then the characters kept their place too.
+ */
+function oldLayout(orientation: Orientation, value: unknown): Record<string, unknown> {
+  const raw: Record<string, unknown> = record(value);
+  const kept: CellRect[] = [];
+  const cells: Record<string, unknown> = {};
+  for (const layer of GRID_LAYERS) {
+    const rect: CellRect | null = oldCell(orientation, layer, raw[layer]);
+    if (rect === null || kept.some((other: CellRect): boolean => cellsOverlap(rect, other))) continue;
+    kept.push(rect);
+    cells[layer] = rect;
+  }
+  return cells;
+}
 
 /** The columns of `overlay_state` that held the source on air. */
 export interface LegacyContent {
@@ -100,8 +142,8 @@ function legacyPair(
   cells: Record<string, unknown>,
 ): { chat: CellRect; characters: CellRect } {
   const usual = LEGACY_CELLS[orientation];
-  const chat: CellRect = readCell(orientation, "chat", cells.chat) ?? usual.chat;
-  const characters: CellRect = readCell(orientation, "characters", cells.characters) ?? usual.characters;
+  const chat: CellRect = oldCell(orientation, "chat", cells.chat) ?? usual.chat;
+  const characters: CellRect = oldCell(orientation, "characters", cells.characters) ?? usual.characters;
   return cellsOverlap(chat, characters) ? usual : { chat, characters };
 }
 
@@ -128,7 +170,8 @@ function legacyLayers(value: unknown): OverlayLayers {
 /**
  * The cell for a content layer: `wanted` when it is free. Else the largest free cell that is not larger than
  * `wanted` and not below the minimum size, at its first free place. Null when the grid has no such cell. The search
- * tries each `step` cells of width and height: COARSE gives the cell that the grid of 120 px gave.
+ * tries each `step` cells of width and height: COARSE gives the cell that the grid of 120 px gave. The old layouts
+ * kept the content apart from the characters, so a migrated layer stays off their cell too.
  */
 function freeCell(
   orientation: Orientation,
@@ -137,14 +180,16 @@ function freeCell(
   wanted: CellRect,
   step: number,
 ): CellRect | null {
-  if (placeProblem(orientation, cells, layer, wanted) === null) return wanted;
-  const least = MIN_CELLS[layer];
+  const characters: CellRect | null = cells.characters;
+  if (placeProblem(orientation, cells, layer, wanted) === null && !(characters && cellsOverlap(wanted, characters)))
+    return wanted;
+  const least = OLD_MIN[layer];
   let best: CellRect | null = null;
   for (let h = wanted.h; h >= least.h; h -= step)
     for (let w = wanted.w; w >= least.w; w -= step) {
       // A smaller size cannot give a larger cell.
       if (best && w * h <= best.w * best.h) break;
-      best = firstFreeCell(orientation, cells, layer, { w, h }) ?? best;
+      best = firstFreeCell(orientation, cells, layer, { w, h }, characters ? [characters] : []) ?? best;
     }
   return best;
 }
@@ -193,7 +238,7 @@ function withLegacyContent(layers: OverlayLayers, value: unknown, legacy: Legacy
     withItem(layers, layer, { enabled: true, ref }),
     layer,
     (orientation: Orientation): CellRect =>
-      readCell(orientation, layer, record(old[orientation]).content) ?? LEGACY_PLACES[orientation][place][legacy.size],
+      oldCell(orientation, layer, record(old[orientation]).content) ?? LEGACY_PLACES[orientation][place][legacy.size],
     COARSE,
   );
 }
@@ -229,7 +274,16 @@ export function parseStoredLayers(raw: string, legacy?: LegacyContent): OverlayL
   const version: unknown = record(value).v;
   if (version === LAYERS_VERSION) return storedLayersSchema.parse(value);
   const fine: unknown = fineValue(value);
-  if (version === COARSE_VERSION) return storedLayersSchema.parse(fine);
+  if (version === COARSE_VERSION) {
+    const cells: Record<string, unknown> = record(record(fine).cells);
+    const layouts = Object.fromEntries(
+      ORIENTATIONS.map((orientation: Orientation): [Orientation, unknown] => [
+        orientation,
+        oldLayout(orientation, cells[orientation]),
+      ]),
+    );
+    return storedLayersSchema.parse({ ...record(fine), cells: layouts });
+  }
   const layers: OverlayLayers = legacyLayers(fine);
   return legacy ? withLegacyContent(layers, fine, legacy) : layers;
 }

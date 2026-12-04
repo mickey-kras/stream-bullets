@@ -64,6 +64,10 @@ import {
   Zap,
   Heart,
   Megaphone,
+  QrCode,
+  ChartColumn,
+  BellOff,
+  Maximize,
   Bold,
   Italic,
   Strikethrough,
@@ -150,6 +154,10 @@ const lucideIcons = {
   zap: Zap,
   heart: Heart,
   megaphone: Megaphone,
+  qr: QrCode,
+  results: ChartColumn,
+  "bell-off": BellOff,
+  maximize: Maximize,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof lucideIcons | LocalIconName;

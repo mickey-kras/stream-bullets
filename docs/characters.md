@@ -285,7 +285,9 @@ See the [capability matrix](channel-connections.md#capability-matrix).
 The characters layer is one of the layers of **On stream** in the **Live Studio** section of **Streamer tools**.
 To put it on the grid, select its chip in the row of layers. Its settings show when you select the layer:
 
-- `Put on air` and `Take off air` show or hide the layer. The layer stays on the grid.
+- The eye in the head of the panel, **Show on stream**, shows or hides the layer. The layer stays on the grid.
+- **Fill the screen** makes the cell of the characters the full grid. A second click puts the cell back in the lower half.
+  The characters can be under other layers, and they always show behind them.
 - **Seconds without chat before a character walks out** sets the inactivity timeout, from 10 to 600 seconds.
   The editor saves the value in the layers (`characters.timeout`) when you leave the field or press Enter.
 - **Maximum characters on screen** sets the number of visible characters, from 5 to 40.
@@ -302,7 +304,7 @@ To put it on the grid, select its chip in the row of layers. Its settings show w
 - Viewers see a **PAUSED** badge during a pause, and a **TEST** badge during a test.
 - **Characters on the playground** lists the visible characters with their platforms. **Remove** takes one character off.
   A removed participant stays off until a reset, or until the registry forgets the participant.
-- **Remove from grid** takes the layer off the grid of the selected orientation.
+- The X button on the selected layer of the grid takes the layer off the grid of the selected orientation.
 
 **Start test** in the toolbar of the studio plays a synthetic crowd for 60 seconds. **Stop test** ends it.
 The same button starts the test of the other layers. See [Test](overlay-composition.md#test).
@@ -311,7 +313,7 @@ The characters test needs the saved characters layer on stream.
 A start of the test also resumes a paused playground, so the test shows at once.
 During a pause, the tooltip of the button and the start message tell you this.
 
-The layer is on stream when it has a cell in an output and its state is **On air**.
+The layer is on stream when it has a cell in an output and **Show on stream** is on.
 One playground serves the two outputs. See [Outputs](overlay-composition.md#outputs).
 The preview opens the owner's own characters socket while the characters layer is on stream.
 The editor reads the pause and the test only while the saved characters layer is on stream.

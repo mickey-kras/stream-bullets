@@ -35,6 +35,7 @@ import { ControlApiContext, type ControlApi } from "../overlay/control-api";
 import { useAlerts } from "../overlay/use-alerts";
 import { PLATFORM_NAMES } from "../overlay/wasteland/theme";
 import { Icon, type IconName } from "../ui/icon";
+import { IconButton } from "../ui/icon-button";
 import { useToast } from "../ui/toast";
 import { LivePart } from "./live-part";
 
@@ -202,6 +203,20 @@ function OnStreamNow({
   );
 }
 
+/** The Mute alerts toggle of the details panel: an icon button that is pressed while the alerts are muted. */
+export function MuteToggle({ alerts, control }: Readonly<Pick<LiveAlerts, "alerts" | "control">>): ReactNode {
+  return (
+    <IconButton
+      label={t("tools.live.activity.mute")}
+      icon="bell-off"
+      aria-pressed={alerts.muted}
+      disabled={control.busy.has("mute")}
+      onClick={() => control.send({ op: "mute", on: !alerts.muted })}
+      data-live-alerts-mute
+    />
+  );
+}
+
 /** The Mute alerts toggle. It is pressed while the alerts are muted. */
 function MuteButton({ alerts, control }: Readonly<{ alerts: ShownAlerts; control: AlertsControl }>): ReactNode {
   return (
@@ -292,14 +307,13 @@ function EventRow({
 }
 
 /**
- * The controls of the alerts in the details panel of the studio, for the Alerts layer: Mute alerts, and the alert on
- * stream with Skip, its time left and the alerts that wait. They use the state and the controls of the Activity part
+ * The alert on stream in the details panel of the studio, for the Alerts layer: Skip, its time left and the alerts
+ * that wait. Mute alerts is in the test row (MuteToggle). They use the state and the controls of the Activity part
  * of the page (`useLiveAlerts`).
  */
 export function AlertControls({ alerts, control }: Readonly<Pick<LiveAlerts, "alerts" | "control">>): ReactNode {
   return (
     <div className="tl-alert-controls" data-live-alert-controls>
-      <MuteButton alerts={alerts} control={control} />
       {alerts.current && (
         <OnStreamNow
           alert={alerts.current}
