@@ -4773,7 +4773,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L284",
+      "source_location": "L285",
       "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
@@ -4785,7 +4785,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L286",
+      "source_location": "L287",
       "target": "app_lib_shell_useshell",
       "weight": 1.0
     },
@@ -4797,7 +4797,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L303",
+      "source_location": "L304",
       "target": "app_components_channels_channel_panel_usehydrated",
       "weight": 1.0
     },
@@ -4809,7 +4809,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L323",
+      "source_location": "L324",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -4821,7 +4821,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L367",
+      "source_location": "L368",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -4833,7 +4833,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L372",
+      "source_location": "L373",
       "target": "app_components_shell_sign_in_dialog_signinagain",
       "weight": 1.0
     },
@@ -4845,7 +4845,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L372",
+      "source_location": "L373",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -4857,7 +4857,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L398",
+      "source_location": "L399",
       "target": "app_components_channels_channel_panel_takeintent",
       "weight": 1.0
     },
@@ -4869,7 +4869,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L404",
+      "source_location": "L405",
       "target": "app_components_channels_channel_panel_channelpanel_connect",
       "weight": 1.0
     },
@@ -4881,7 +4881,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L417",
+      "source_location": "L418",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -4893,7 +4893,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L465",
+      "source_location": "L466",
       "target": "app_lib_channel_health_channelcardstate_48192f75b106",
       "weight": 1.0
     },
@@ -4905,7 +4905,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L471",
+      "source_location": "L472",
       "target": "app_components_overlay_wasteland_glyphs_platformicon",
       "weight": 1.0
     },
@@ -4917,7 +4917,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L476",
+      "source_location": "L477",
       "target": "app_components_channels_channel_panel_stateicon",
       "weight": 1.0
     },
@@ -4929,7 +4929,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L476",
+      "source_location": "L477",
       "target": "app_components_channels_channel_panel_statetext",
       "weight": 1.0
     },
@@ -4941,7 +4941,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L489",
+      "source_location": "L490",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -4953,7 +4953,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L555",
+      "source_location": "L556",
       "target": "app_components_channels_chat_bot_panel_chatbotpanel",
       "weight": 1.0
     },
@@ -4965,7 +4965,19 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L563",
+      "source_location": "L565",
+      "target": "app_components_channels_publish_panel_publishpanel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_channel_panel_channelpanel",
+      "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L571",
       "target": "app_components_ui_dialog_dialog",
       "weight": 1.0
     },
@@ -4977,7 +4989,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L572",
+      "source_location": "L580",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -4989,7 +5001,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L577",
+      "source_location": "L585",
       "target": "app_components_channels_channel_panel_channelpanel_disconnect",
       "weight": 1.0
     },
@@ -5001,7 +5013,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_connect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L388",
+      "source_location": "L389",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -5013,7 +5025,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L417",
+      "source_location": "L418",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5025,7 +5037,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L425",
+      "source_location": "L426",
       "target": "app_components_channels_channel_panel_channelpanel_focusconnectafterreload",
       "weight": 1.0
     },
@@ -5037,7 +5049,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L427",
+      "source_location": "L428",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -5049,7 +5061,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_disconnect",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L430",
+      "source_location": "L431",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -5061,7 +5073,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_failed",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L367",
+      "source_location": "L368",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -5073,7 +5085,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_failed",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L370",
+      "source_location": "L371",
       "target": "app_components_channels_channel_panel_rememberintent",
       "weight": 1.0
     },
@@ -5085,7 +5097,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_failed",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L372",
+      "source_location": "L373",
       "target": "app_components_shell_sign_in_dialog_signinagain",
       "weight": 1.0
     },
@@ -5097,7 +5109,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelpanel_failed",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L372",
+      "source_location": "L373",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -5109,7 +5121,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelproblem",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L220",
+      "source_location": "L221",
       "target": "app_components_channels_channel_panel_quotaresettext",
       "weight": 1.0
     },
@@ -5121,7 +5133,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_channelproblem",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L221",
+      "source_location": "L222",
       "target": "app_components_channels_channel_panel_statusmessage",
       "weight": 1.0
     },
@@ -5133,7 +5145,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L226",
+      "source_location": "L227",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5145,7 +5157,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L227",
+      "source_location": "L228",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -5157,7 +5169,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_lasteventtext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L227",
+      "source_location": "L228",
       "target": "app_lib_channel_health_relativeage",
       "weight": 1.0
     },
@@ -5169,7 +5181,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_parseintent",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L128",
+      "source_location": "L129",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -5181,7 +5193,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_quotaresettext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L206",
+      "source_location": "L207",
       "target": "app_lib_activity_quotaday",
       "weight": 1.0
     },
@@ -5193,7 +5205,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_quotaresettext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L208",
+      "source_location": "L209",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -5205,7 +5217,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_resultmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L160",
+      "source_location": "L161",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -5217,7 +5229,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_resultmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L161",
+      "source_location": "L162",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5229,7 +5241,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_stateicon",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L256",
+      "source_location": "L257",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -5241,7 +5253,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L238",
+      "source_location": "L239",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5253,7 +5265,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L242",
+      "source_location": "L243",
       "target": "app_components_channels_channel_panel_lasteventtext",
       "weight": 1.0
     },
@@ -5265,7 +5277,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statetext",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L245",
+      "source_location": "L246",
       "target": "app_components_channels_channel_panel_channelproblem",
       "weight": 1.0
     },
@@ -5277,7 +5289,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_statusmessage",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L177",
+      "source_location": "L178",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5289,7 +5301,7 @@
       "relation": "calls",
       "source": "app_components_channels_channel_panel_takeintent",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L148",
+      "source_location": "L149",
       "target": "app_components_channels_channel_panel_parseintent",
       "weight": 1.0
     },
@@ -6298,6 +6310,90 @@
       "source": "app_components_channels_chat_bot_panel_chatbotpanel_save",
       "source_file": "app/components/channels/chat-bot-panel.tsx",
       "source_location": "L122",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_publish_panel_publishpanel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L25",
+      "target": "app_components_ui_toast_usetoast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_publish_panel_publishpanel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L27",
+      "target": "app_components_schedule_publishing_usepublishview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_publish_panel_publishpanel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L43",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_publish_panel_publishpanel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L52",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_publish_panel_publishpanel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L69",
+      "target": "app_components_channels_publish_panel_publishpanel_save",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_publish_panel_publishpanel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L69",
+      "target": "app_lib_detached_detached",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_channels_publish_panel_publishpanel_save",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L43",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -19773,8 +19869,8 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L190",
-      "target": "app_components_api_sendjson",
+      "source_location": "L203",
+      "target": "app_components_schedule_publishing_savedmessage",
       "weight": 1.0
     },
     {
@@ -19785,7 +19881,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L192",
+      "source_location": "L203",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -19797,7 +19893,19 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L194",
+      "source_location": "L206",
+      "target": "app_components_schedule_publishing_deletedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_confirmstep",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L209",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -19809,7 +19917,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L202",
+      "source_location": "L217",
       "target": "app_components_schedule_format_whenline",
       "weight": 1.0
     },
@@ -19821,7 +19929,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L219",
+      "source_location": "L234",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -19833,7 +19941,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L220",
+      "source_location": "L235",
       "target": "app_components_schedule_event_dialog_confirmstep_confirm",
       "weight": 1.0
     },
@@ -19845,8 +19953,8 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep_confirm",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L190",
-      "target": "app_components_api_sendjson",
+      "source_location": "L203",
+      "target": "app_components_schedule_publishing_savedmessage",
       "weight": 1.0
     },
     {
@@ -19857,7 +19965,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep_confirm",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L192",
+      "source_location": "L203",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -19869,7 +19977,19 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_confirmstep_confirm",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L194",
+      "source_location": "L206",
+      "target": "app_components_schedule_publishing_deletedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_confirmstep_confirm",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L209",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -19881,7 +20001,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_downloadevent",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L19",
+      "source_location": "L21",
       "target": "app_server_ics_buildcalendar",
       "weight": 1.0
     },
@@ -19891,34 +20011,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_schedule_event_dialog_eventdialog",
-      "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L292",
-      "target": "app_components_page_translation_useoriginals",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_event_dialog_eventdialog",
-      "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L295",
-      "target": "app_components_page_translation_shownevent",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source": "app_components_schedule_event_dialog_editform",
       "source_file": "app/components/schedule/event-dialog.tsx",
       "source_location": "L298",
-      "target": "app_i18n_index_t",
+      "target": "app_components_schedule_publishing_usepublications",
       "weight": 1.0
     },
     {
@@ -19927,57 +20023,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source": "app_components_schedule_event_dialog_editform",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L305",
-      "target": "app_components_api_sendjson",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_event_dialog_eventdialog",
-      "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L309",
-      "target": "app_components_ui_sheet_sheet",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_event_dialog_eventdialog",
-      "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L318",
-      "target": "app_components_schedule_event_dialog_viewstep",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_event_dialog_eventdialog",
-      "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L324",
-      "target": "app_components_schedule_event_dialog_downloadevent",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_event_dialog_eventdialog",
-      "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L329",
+      "source_location": "L300",
       "target": "app_components_schedule_schedule_form_scheduleform",
       "weight": 1.0
     },
@@ -19989,7 +20037,103 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_eventdialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L339",
+      "source_location": "L340",
+      "target": "app_components_page_translation_useoriginals",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L343",
+      "target": "app_components_page_translation_shownevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L346",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L358",
+      "target": "app_components_schedule_publishing_savedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L361",
+      "target": "app_components_ui_sheet_sheet",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L370",
+      "target": "app_components_schedule_event_dialog_viewstep",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L376",
+      "target": "app_components_schedule_event_dialog_downloadevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L381",
+      "target": "app_components_schedule_event_dialog_editform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_eventdialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L384",
       "target": "app_components_schedule_event_dialog_confirmstep",
       "weight": 1.0
     },
@@ -20001,7 +20145,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_eventdialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L341",
+      "source_location": "L386",
       "target": "app_components_schedule_event_dialog_replaystep",
       "weight": 1.0
     },
@@ -20013,8 +20157,8 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_eventdialog_saveedit",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L305",
-      "target": "app_components_api_sendjson",
+      "source_location": "L358",
+      "target": "app_components_schedule_publishing_savedmessage",
       "weight": 1.0
     },
     {
@@ -20025,7 +20169,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_eventdialog_saveedit",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L306",
+      "source_location": "L358",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -20037,7 +20181,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_facts",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L49",
+      "source_location": "L51",
       "target": "app_components_schedule_format_statusword",
       "weight": 1.0
     },
@@ -20049,7 +20193,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_facts",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L52",
+      "source_location": "L54",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -20061,7 +20205,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_facts",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L53",
+      "source_location": "L55",
       "target": "app_components_schedule_format_whenline",
       "weight": 1.0
     },
@@ -20073,7 +20217,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_facts",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L57",
+      "source_location": "L59",
       "target": "app_components_schedule_format_durationlabel",
       "weight": 1.0
     },
@@ -20085,7 +20229,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_facts",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L58",
+      "source_location": "L60",
       "target": "app_components_schedule_format_repeatlabel",
       "weight": 1.0
     },
@@ -20097,7 +20241,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_facts",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L58",
+      "source_location": "L60",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -20109,7 +20253,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_facts",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L60",
+      "source_location": "L68",
       "target": "app_components_schedule_format_streamlinks",
       "weight": 1.0
     },
@@ -20121,7 +20265,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_facts",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L73",
+      "source_location": "L81",
       "target": "app_components_schedule_schedule_feed_topicchips",
       "weight": 1.0
     },
@@ -20133,7 +20277,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_replaystep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L235",
+      "source_location": "L250",
       "target": "app_components_api_sendjson",
       "weight": 1.0
     },
@@ -20145,7 +20289,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_replaystep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L236",
+      "source_location": "L251",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -20157,7 +20301,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_replaystep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L238",
+      "source_location": "L253",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -20169,7 +20313,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_replaystep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L242",
+      "source_location": "L257",
       "target": "app_components_schedule_event_dialog_replaystep_save",
       "weight": 1.0
     },
@@ -20181,7 +20325,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_replaystep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L258",
+      "source_location": "L273",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -20193,7 +20337,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_replaystep_save",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L235",
+      "source_location": "L250",
       "target": "app_components_api_sendjson",
       "weight": 1.0
     },
@@ -20205,7 +20349,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_replaystep_save",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L236",
+      "source_location": "L251",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -20217,7 +20361,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_replaystep_save",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L238",
+      "source_location": "L253",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -20229,32 +20373,8 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L101",
-      "target": "app_components_api_sendjson",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_event_dialog_viewstep",
-      "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L102",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_event_dialog_viewstep",
-      "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L104",
-      "target": "app_components_api_errormessage",
+      "source_location": "L105",
+      "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
     {
@@ -20266,7 +20386,7 @@
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
       "source_location": "L109",
-      "target": "app_components_schedule_event_dialog_facts",
+      "target": "app_components_api_sendjson",
       "weight": 1.0
     },
     {
@@ -20278,6 +20398,42 @@
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
       "source_location": "L110",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_viewstep",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L112",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_viewstep",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L117",
+      "target": "app_components_schedule_event_dialog_facts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_event_dialog_viewstep",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L118",
       "target": "app_components_page_translation_translationcontrol",
       "weight": 1.0
     },
@@ -20289,7 +20445,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L115",
+      "source_location": "L123",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -20301,7 +20457,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L121",
+      "source_location": "L129",
       "target": "app_components_schedule_schedule_feed_platformlink",
       "weight": 1.0
     },
@@ -20313,7 +20469,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L132",
+      "source_location": "L140",
       "target": "app_lib_clipboard_copytext",
       "weight": 1.0
     },
@@ -20325,8 +20481,8 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L152",
-      "target": "app_components_schedule_event_dialog_viewstep_sethidden",
+      "source_location": "L151",
+      "target": "app_components_schedule_publishing_publicationlist",
       "weight": 1.0
     },
     {
@@ -20337,8 +20493,8 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L97",
-      "target": "app_components_ui_toast_usetoast",
+      "source_location": "L161",
+      "target": "app_components_schedule_event_dialog_viewstep_sethidden",
       "weight": 1.0
     },
     {
@@ -20349,7 +20505,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep_sethidden",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L101",
+      "source_location": "L109",
       "target": "app_components_api_sendjson",
       "weight": 1.0
     },
@@ -20361,7 +20517,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep_sethidden",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L102",
+      "source_location": "L110",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -20373,7 +20529,7 @@
       "relation": "calls",
       "source": "app_components_schedule_event_dialog_viewstep_sethidden",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L104",
+      "source_location": "L112",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -20627,6 +20783,246 @@
       "source_file": "app/components/schedule/format.ts",
       "source_location": "L111",
       "target": "app_i18n_index_intllocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_deletedmessage",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L88",
+      "target": "app_components_schedule_publishing_names",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_deletedmessage",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L88",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_gamefield",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L109",
+      "target": "app_components_api_requestjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_gamefield",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L116",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_gamefield",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L128",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_gamefield",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L138",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L249",
+      "target": "app_components_ui_toast_usetoast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L250",
+      "target": "app_components_schedule_publishing_usepublications",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L264",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L266",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L283",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L298",
+      "target": "app_components_schedule_publishing_publicationlist_retry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L298",
+      "target": "app_lib_detached_detached",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist_retry",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L264",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publicationlist_retry",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L266",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_publishfields",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L205",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_savedmessage",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L83",
+      "target": "app_components_schedule_publishing_names",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_savedmessage",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L83",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_usepublications",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L62",
+      "target": "app_components_api_requestjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_publishing_usepublishview",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L45",
+      "target": "app_components_api_requestjson",
       "weight": 1.0
     },
     {
@@ -21825,7 +22221,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_initial",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L52",
+      "source_location": "L59",
       "target": "app_lib_zoned_zonedparts_e2803a10a8d4",
       "weight": 1.0
     },
@@ -21837,7 +22233,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_initial",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L56",
+      "source_location": "L63",
       "target": "app_lib_zoned_formatdate",
       "weight": 1.0
     },
@@ -21849,7 +22245,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_initial",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L63",
+      "source_location": "L70",
       "target": "app_lib_zoned_localdateof",
       "weight": 1.0
     },
@@ -21861,7 +22257,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_overlapping",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L71",
+      "source_location": "L80",
       "target": "app_lib_zoned_parsedate",
       "weight": 1.0
     },
@@ -21873,7 +22269,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_overlapping",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L74",
+      "source_location": "L83",
       "target": "app_lib_zoned_zonedtime",
       "weight": 1.0
     },
@@ -21885,7 +22281,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_repeatfields",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L103",
+      "source_location": "L112",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -21897,7 +22293,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_repeatfields",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L112",
+      "source_location": "L121",
       "target": "app_lib_zoned_weekdayof",
       "weight": 1.0
     },
@@ -21909,7 +22305,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_repeatfields",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L126",
+      "source_location": "L135",
       "target": "app_lib_schedule_hasweekday",
       "weight": 1.0
     },
@@ -21921,7 +22317,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_repeatfields",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L129",
+      "source_location": "L138",
       "target": "app_components_schedule_format_weekdayshort",
       "weight": 1.0
     },
@@ -21933,7 +22329,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L205",
+      "source_location": "L217",
       "target": "app_components_schedule_schedule_form_initial",
       "weight": 1.0
     },
@@ -21945,7 +22341,19 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L212",
+      "source_location": "L221",
+      "target": "app_components_schedule_publishing_usepublishview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_schedule_form_scheduleform",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L225",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -21957,7 +22365,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L216",
+      "source_location": "L229",
       "target": "app_components_schedule_format_durationlabel",
       "weight": 1.0
     },
@@ -21969,7 +22377,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L222",
+      "source_location": "L235",
       "target": "app_components_schedule_schedule_form_overlapping",
       "weight": 1.0
     },
@@ -21981,7 +22389,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L223",
+      "source_location": "L236",
       "target": "app_lib_zoned_parsedate",
       "weight": 1.0
     },
@@ -21993,7 +22401,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L236",
+      "source_location": "L253",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -22005,7 +22413,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L243",
+      "source_location": "L260",
       "target": "app_components_schedule_schedule_form_scheduleform_submit",
       "weight": 1.0
     },
@@ -22017,7 +22425,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L244",
+      "source_location": "L261",
       "target": "app_components_ui_required_requirednote",
       "weight": 1.0
     },
@@ -22029,7 +22437,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L248",
+      "source_location": "L265",
       "target": "app_components_ui_required_req",
       "weight": 1.0
     },
@@ -22041,7 +22449,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L292",
+      "source_location": "L309",
       "target": "app_components_ui_select_select",
       "weight": 1.0
     },
@@ -22053,7 +22461,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L313",
+      "source_location": "L330",
       "target": "app_components_schedule_schedule_form_repeatfields",
       "weight": 1.0
     },
@@ -22065,7 +22473,31 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L357",
+      "source_location": "L374",
+      "target": "app_components_schedule_publishing_gamefield",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_schedule_form_scheduleform",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L375",
+      "target": "app_components_schedule_publishing_publishfields",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_schedule_form_scheduleform",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L382",
       "target": "app_components_schedule_schedule_form_topicpicker",
       "weight": 1.0
     },
@@ -22077,7 +22509,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L361",
+      "source_location": "L386",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -22089,7 +22521,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L362",
+      "source_location": "L387",
       "target": "app_components_schedule_format_timeof",
       "weight": 1.0
     },
@@ -22101,7 +22533,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L379",
+      "source_location": "L404",
       "target": "app_components_ui_dialog_dialogactions",
       "weight": 1.0
     },
@@ -22113,7 +22545,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_scheduleform_submit",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L236",
+      "source_location": "L253",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -22125,7 +22557,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_topicpicker",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L159",
+      "source_location": "L168",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -22137,7 +22569,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_topicpicker",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L176",
+      "source_location": "L185",
       "target": "app_components_topic_icon_categoryicon",
       "weight": 1.0
     },
@@ -22149,7 +22581,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_form_topicpicker",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L176",
+      "source_location": "L185",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -22161,7 +22593,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L108",
+      "source_location": "L110",
       "target": "app_components_schedule_schedule_feed_schedulefeed",
       "weight": 1.0
     },
@@ -22173,7 +22605,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L114",
+      "source_location": "L116",
       "target": "app_components_schedule_event_dialog_downloadevent",
       "weight": 1.0
     },
@@ -22185,7 +22617,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L118",
+      "source_location": "L120",
       "target": "app_components_schedule_schedule_calendar_calendarnav",
       "weight": 1.0
     },
@@ -22197,7 +22629,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L122",
+      "source_location": "L124",
       "target": "app_components_schedule_schedule_calendar_stepanchor",
       "weight": 1.0
     },
@@ -22209,7 +22641,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L126",
+      "source_location": "L128",
       "target": "app_components_schedule_schedule_calendar_monthgrid",
       "weight": 1.0
     },
@@ -22221,7 +22653,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L128",
+      "source_location": "L130",
       "target": "app_components_schedule_schedule_calendar_timegrid",
       "weight": 1.0
     },
@@ -22233,7 +22665,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L129",
+      "source_location": "L131",
       "target": "app_components_schedule_schedule_calendar_dayview",
       "weight": 1.0
     },
@@ -22245,7 +22677,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L77",
+      "source_location": "L79",
       "target": "app_components_common_emptystate",
       "weight": 1.0
     },
@@ -22257,7 +22689,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L78",
+      "source_location": "L80",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -22269,32 +22701,8 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_schedulebody",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L82",
+      "source_location": "L84",
       "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_schedule_view_scheduleview",
-      "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L176",
-      "target": "app_components_schedule_format_useviewerzone",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_schedule_schedule_view_scheduleview",
-      "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L177",
-      "target": "app_components_schedule_format_usenarrow",
       "weight": 1.0
     },
     {
@@ -22306,7 +22714,7 @@
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
       "source_location": "L178",
-      "target": "app_components_ui_toast_usetoast",
+      "target": "app_components_schedule_format_useviewerzone",
       "weight": 1.0
     },
     {
@@ -22318,6 +22726,30 @@
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
       "source_location": "L179",
+      "target": "app_components_schedule_format_usenarrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_schedule_view_scheduleview",
+      "source_file": "app/components/schedule/schedule-view.tsx",
+      "source_location": "L180",
+      "target": "app_components_ui_toast_usetoast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_schedule_view_scheduleview",
+      "source_file": "app/components/schedule/schedule-view.tsx",
+      "source_location": "L181",
       "target": "app_components_page_translation_useoriginals",
       "weight": 1.0
     },
@@ -22329,7 +22761,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L184",
+      "source_location": "L186",
       "target": "app_components_schedule_schedule_view_merge",
       "weight": 1.0
     },
@@ -22341,7 +22773,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L185",
+      "source_location": "L187",
       "target": "app_components_use_clock_usescheduleclock",
       "weight": 1.0
     },
@@ -22353,7 +22785,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L186",
+      "source_location": "L188",
       "target": "app_lib_schedule_statusesat",
       "weight": 1.0
     },
@@ -22365,7 +22797,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L191",
+      "source_location": "L193",
       "target": "app_components_schedule_schedule_calendar_visibledays",
       "weight": 1.0
     },
@@ -22377,7 +22809,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L196",
+      "source_location": "L198",
       "target": "app_components_schedule_schedule_calendar_visiblerange",
       "weight": 1.0
     },
@@ -22389,7 +22821,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L209",
+      "source_location": "L211",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -22401,7 +22833,19 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L233",
+      "source_location": "L235",
+      "target": "app_components_schedule_publishing_savedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_schedule_view_scheduleview",
+      "source_file": "app/components/schedule/schedule-view.tsx",
+      "source_location": "L235",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -22413,7 +22857,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L261",
+      "source_location": "L263",
       "target": "app_components_schedule_schedule_view_scheduleview_show",
       "weight": 1.0
     },
@@ -22425,7 +22869,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L269",
+      "source_location": "L271",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -22437,7 +22881,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L285",
+      "source_location": "L287",
       "target": "app_components_schedule_schedule_view_schedulebody",
       "weight": 1.0
     },
@@ -22449,7 +22893,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L289",
+      "source_location": "L291",
       "target": "app_components_page_translation_shownevent",
       "weight": 1.0
     },
@@ -22461,7 +22905,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L300",
+      "source_location": "L302",
       "target": "app_components_schedule_event_dialog_eventdialog",
       "weight": 1.0
     },
@@ -22473,7 +22917,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L317",
+      "source_location": "L319",
       "target": "app_components_ui_sheet_sheet",
       "weight": 1.0
     },
@@ -22485,7 +22929,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L318",
+      "source_location": "L320",
       "target": "app_components_schedule_schedule_form_scheduleform",
       "weight": 1.0
     },
@@ -22497,7 +22941,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview_changed",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L227",
+      "source_location": "L229",
       "target": "app_components_schedule_schedule_view_scheduleview_fetchvisible",
       "weight": 1.0
     },
@@ -22509,7 +22953,19 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview_create",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L233",
+      "source_location": "L235",
+      "target": "app_components_schedule_publishing_savedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_schedule_schedule_view_scheduleview_create",
+      "source_file": "app/components/schedule/schedule-view.tsx",
+      "source_location": "L235",
       "target": "app_components_schedule_schedule_view_scheduleview_changed",
       "weight": 1.0
     },
@@ -22521,7 +22977,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview_create",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L233",
+      "source_location": "L235",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -22533,7 +22989,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview_fetchvisible",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L196",
+      "source_location": "L198",
       "target": "app_components_schedule_schedule_calendar_visiblerange",
       "weight": 1.0
     },
@@ -22545,7 +23001,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview_fetchvisible",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L207",
+      "source_location": "L209",
       "target": "app_components_schedule_schedule_view_merge",
       "weight": 1.0
     },
@@ -22557,7 +23013,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview_fetchvisible",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L209",
+      "source_location": "L211",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -22569,7 +23025,7 @@
       "relation": "calls",
       "source": "app_components_schedule_schedule_view_scheduleview_show",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L217",
+      "source_location": "L219",
       "target": "app_components_schedule_schedule_view_scheduleview_fetchvisible",
       "weight": 1.0
     },
@@ -84417,7 +84873,7 @@
       "relation": "calls",
       "source": "tests_e2e_client_ips_checkallocations",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L89",
+      "source_location": "L90",
       "target": "tests_e2e_client_ips_allocations",
       "weight": 1.0
     },
@@ -84429,7 +84885,7 @@
       "relation": "calls",
       "source": "tests_e2e_client_ips_clientaddress",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L111",
+      "source_location": "L112",
       "target": "tests_e2e_client_ips_clientip",
       "weight": 1.0
     },
@@ -85631,6 +86087,18 @@
       "source_file": "tests/e2e/roles.spec.ts",
       "source_location": "L14",
       "target": "tests_e2e_fixtures_signedin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L30",
+      "target": "tests_e2e_schedule_publishing_spec_connection",
       "weight": 1.0
     },
     {
@@ -95949,7 +96417,7 @@
       "relation": "re_exports",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "target": "app_lib_channel_health",
       "type_only": true,
       "weight": 1.0
@@ -96528,7 +96996,7 @@
       "relation": "references",
       "source": "app_components_channels_channel_panel_channelintent",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L104",
+      "source_location": "L105",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -97270,10 +97738,46 @@
       "confidence_score": 1.0,
       "context": "field",
       "relation": "references",
+      "source": "app_components_schedule_publishing_publishview",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L21",
+      "target": "app_lib_schedule_publish_publishsettings",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
       "source": "app_components_schedule_schedule_form_eventbody",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L22",
+      "source_location": "L24",
       "target": "app_types_streamplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_components_schedule_schedule_form_eventbody",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L29",
+      "target": "app_lib_schedule_publish_game",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_components_schedule_schedule_form_eventbody",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L31",
+      "target": "app_lib_schedule_publish_publishplatform",
       "weight": 1.0
     },
     {
@@ -100718,6 +101222,30 @@
       "source_file": "app/components/overlay/wasteland/playground-theme.ts",
       "source_location": "L44",
       "target": "app_components_overlay_characters_view_characterstate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "relation": "references",
+      "source": "app_components_schedule_publishing_publishview",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L22",
+      "target": "app_lib_schedule_publish_publishplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "relation": "references",
+      "source": "app_components_schedule_publishing_publishview",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L22",
+      "target": "app_lib_schedule_publish_publishstate",
       "weight": 1.0
     },
     {
@@ -104786,6 +105314,18 @@
       "relation": "imports",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L17",
+      "target": "app_components_channels_publish_panel_publishpanel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_channel_panel",
+      "source_file": "app/components/channels/channel-panel.tsx",
       "source_location": "L3",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
@@ -105892,6 +106432,162 @@
       "source_file": "app/components/channels/chat-bot-panel.tsx",
       "source_location": "L6",
       "target": "app_lib_chat_bot_timer_messages_min",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L2",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L3",
+      "target": "app_lib_activity_activityplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L4",
+      "target": "app_lib_channel_health_channelview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L5",
+      "target": "app_lib_detached_detached",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L6",
+      "target": "app_lib_schedule_publish_publishplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L6",
+      "target": "app_lib_schedule_publish_publishsettingspatch",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L6",
+      "target": "db_enums_publish_platforms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L7",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L7",
+      "target": "app_components_api_sendjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L8",
+      "target": "app_components_schedule_publishing_publish_names",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L8",
+      "target": "app_components_schedule_publishing_publishview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L8",
+      "target": "app_components_schedule_publishing_usepublishview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L9",
+      "target": "app_components_ui_toast_usetoast",
       "weight": 1.0
     },
     {
@@ -117146,6 +117842,78 @@
       "relation": "imports",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing_deletedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing_publicationlist",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing_savedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing_usepublications",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L16",
+      "target": "app_lib_schedule_publish_publication",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L16",
+      "target": "app_lib_schedule_publish_publishplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
       "source_location": "L2",
       "target": "app_i18n_index_t",
       "weight": 1.0
@@ -117388,6 +118156,198 @@
       "source_file": "app/components/schedule/format.ts",
       "source_location": "L5",
       "target": "app_components_ui_icon_iconname",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L14",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L14",
+      "target": "app_components_api_postjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L14",
+      "target": "app_components_api_requestjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L15",
+      "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L16",
+      "target": "app_components_ui_toast_usetoast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L2",
+      "target": "app_i18n_index_messageid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L2",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L3",
+      "target": "app_lib_detached_detached",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "app_lib_schedule_publish_game",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "app_lib_schedule_publish_gamechoice",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "app_lib_schedule_publish_publication",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "app_lib_schedule_publish_publishfailure",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "app_lib_schedule_publish_publishplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "app_lib_schedule_publish_publishsettings",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "app_lib_schedule_publish_publishstate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "db_enums_publish_platforms",
       "weight": 1.0
     },
     {
@@ -117963,6 +118923,18 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L10",
+      "target": "app_components_ui_dialog_dialogactions",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_schedule_form",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L11",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -117974,7 +118946,7 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_components_ui_required_req",
       "weight": 1.0
     },
@@ -117986,7 +118958,7 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_components_ui_required_requirednote",
       "weight": 1.0
     },
@@ -117998,7 +118970,7 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_components_ui_select_select",
       "weight": 1.0
     },
@@ -118010,7 +118982,7 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_components_ui_select_selectoption",
       "weight": 1.0
     },
@@ -118022,7 +118994,7 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "target": "app_components_schedule_format_durationlabel",
       "weight": 1.0
     },
@@ -118034,7 +119006,7 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "target": "app_components_schedule_format_platformicon",
       "weight": 1.0
     },
@@ -118046,7 +119018,7 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "target": "app_components_schedule_format_platformlabel",
       "weight": 1.0
     },
@@ -118058,7 +119030,7 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "target": "app_components_schedule_format_timeof",
       "weight": 1.0
     },
@@ -118070,8 +119042,44 @@
       "relation": "imports",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "target": "app_components_schedule_format_weekdayshort",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_schedule_form",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing_gamefield",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_schedule_form",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing_publishfields",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_schedule_form",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing_usepublishview",
       "weight": 1.0
     },
     {
@@ -118203,7 +119211,7 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L7",
-      "target": "app_types_eventtopic",
+      "target": "app_lib_schedule_publish_game",
       "weight": 1.0
     },
     {
@@ -118215,19 +119223,7 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L7",
-      "target": "app_types_streamevent",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_schedule_schedule_form",
-      "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L7",
-      "target": "app_types_streamplatform",
+      "target": "app_lib_schedule_publish_publishplatform",
       "weight": 1.0
     },
     {
@@ -118239,7 +119235,31 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L8",
-      "target": "app_components_topic_icon_categoryicon",
+      "target": "app_types_eventtopic",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_schedule_form",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L8",
+      "target": "app_types_streamevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_schedule_form",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L8",
+      "target": "app_types_streamplatform",
       "weight": 1.0
     },
     {
@@ -118251,7 +119271,7 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L9",
-      "target": "app_components_ui_dialog_dialogactions",
+      "target": "app_components_topic_icon_categoryicon",
       "weight": 1.0
     },
     {
@@ -118492,6 +119512,30 @@
       "source_file": "app/components/schedule/schedule-view.tsx",
       "source_location": "L26",
       "target": "app_components_schedule_schedule_form_scheduleform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_schedule_view",
+      "source_file": "app/components/schedule/schedule-view.tsx",
+      "source_location": "L27",
+      "target": "app_components_schedule_publishing_savedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_schedule_schedule_view",
+      "source_file": "app/components/schedule/schedule-view.tsx",
+      "source_location": "L28",
+      "target": "app_lib_schedule_publish_publication",
       "weight": 1.0
     },
     {
@@ -180516,6 +181560,114 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage_close",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage_expect",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage_newpage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage_ts_tests_e2e_coverage_test",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_fixtures_datefromtoday",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_fixtures_runsql",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_fixtures_signedin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_client_ips_clientip",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L5",
+      "target": "tests_e2e_grid_helpers_feature_host",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "tests_e2e_schedule_spec",
       "source_file": "tests/e2e/schedule.spec.ts",
       "source_location": "L2",
@@ -204905,6 +206057,18 @@
       "relation": "imports_from",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
+      "source_location": "L17",
+      "target": "app_components_channels_publish_panel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_channel_panel",
+      "source_file": "app/components/channels/channel-panel.tsx",
       "source_location": "L2",
       "target": "ref_react_router",
       "weight": 1.0
@@ -205430,6 +206594,116 @@
       "source_file": "app/components/channels/chat-bot-panel.tsx",
       "source_location": "L6",
       "target": "app_lib_chat_bot",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L1",
+      "target": "ref_react",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L2",
+      "target": "app_i18n_index",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L3",
+      "target": "app_lib_activity",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L4",
+      "target": "app_lib_channel_health",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L5",
+      "target": "app_lib_detached",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L6",
+      "target": "app_lib_schedule_publish",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L7",
+      "target": "app_components_api",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L8",
+      "target": "app_components_schedule_publishing",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L9",
+      "target": "app_components_ui_toast",
       "weight": 1.0
     },
     {
@@ -212358,6 +213632,31 @@
       "relation": "imports_from",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L16",
+      "target": "app_lib_schedule_publish",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
       "source_location": "L2",
       "target": "app_i18n_index",
       "weight": 1.0
@@ -212507,6 +213806,90 @@
       "source_location": "L5",
       "target": "app_components_ui_icon",
       "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L1",
+      "target": "ref_react",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L14",
+      "target": "app_components_api",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L15",
+      "target": "app_components_ui_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L16",
+      "target": "app_components_ui_toast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L2",
+      "target": "app_i18n_index",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L3",
+      "target": "app_lib_detached",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L4",
+      "target": "app_lib_schedule_publish",
       "weight": 1.0
     },
     {
@@ -212737,7 +214120,7 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L10",
-      "target": "app_components_ui_icon",
+      "target": "app_components_ui_dialog",
       "weight": 1.0
     },
     {
@@ -212749,7 +214132,7 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L11",
-      "target": "app_components_ui_required",
+      "target": "app_components_ui_icon",
       "weight": 1.0
     },
     {
@@ -212761,7 +214144,7 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L12",
-      "target": "app_components_ui_select",
+      "target": "app_components_ui_required",
       "weight": 1.0
     },
     {
@@ -212773,7 +214156,31 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L13",
+      "target": "app_components_ui_select",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_schedule_form",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L14",
       "target": "app_components_schedule_format",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_schedule_form",
+      "source_file": "app/components/schedule/schedule-form.tsx",
+      "source_location": "L15",
+      "target": "app_components_schedule_publishing",
       "weight": 1.0
     },
     {
@@ -212845,7 +214252,7 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L7",
-      "target": "app_types",
+      "target": "app_lib_schedule_publish",
       "type_only": true,
       "weight": 1.0
     },
@@ -212858,7 +214265,8 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L8",
-      "target": "app_components_topic_icon",
+      "target": "app_types",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -212870,7 +214278,7 @@
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
       "source_location": "L9",
-      "target": "app_components_ui_dialog",
+      "target": "app_components_topic_icon",
       "weight": 1.0
     },
     {
@@ -212991,6 +214399,31 @@
       "source_file": "app/components/schedule/schedule-view.tsx",
       "source_location": "L26",
       "target": "app_components_schedule_schedule_form",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_schedule_view",
+      "source_file": "app/components/schedule/schedule-view.tsx",
+      "source_location": "L27",
+      "target": "app_components_schedule_publishing",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_schedule_schedule_view",
+      "source_file": "app/components/schedule/schedule-view.tsx",
+      "source_location": "L28",
+      "target": "app_lib_schedule_publish",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -244942,6 +246375,66 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L1",
+      "target": "ref_node_crypto",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L2",
+      "target": "tests_e2e_coverage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L3",
+      "target": "tests_e2e_fixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L4",
+      "target": "tests_e2e_client_ips",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L5",
+      "target": "tests_e2e_grid_helpers",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_e2e_schedule_spec",
       "source_file": "tests/e2e/schedule.spec.ts",
       "source_location": "L1",
@@ -258973,7 +260466,7 @@
       "relation": "re_exports",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "target": "app_lib_channel_health_channelview",
       "type_only": true,
       "weight": 1.0
@@ -262493,7 +263986,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L103",
+      "source_location": "L104",
       "target": "app_components_channels_channel_panel_channelintent",
       "weight": 1.0
     },
@@ -262504,7 +263997,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L116",
+      "source_location": "L117",
       "target": "app_components_channels_channel_panel_parseintent",
       "weight": 1.0
     },
@@ -262515,7 +264008,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L134",
+      "source_location": "L135",
       "target": "app_components_channels_channel_panel_rememberintent",
       "weight": 1.0
     },
@@ -262526,7 +264019,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L144",
+      "source_location": "L145",
       "target": "app_components_channels_channel_panel_takeintent",
       "weight": 1.0
     },
@@ -262537,7 +264030,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L154",
+      "source_location": "L155",
       "target": "app_components_channels_channel_panel_isplatform",
       "weight": 1.0
     },
@@ -262548,7 +264041,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L159",
+      "source_location": "L160",
       "target": "app_components_channels_channel_panel_resultmessage",
       "weight": 1.0
     },
@@ -262559,7 +264052,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L169",
+      "source_location": "L170",
       "target": "app_components_channels_channel_panel_statusmessage",
       "weight": 1.0
     },
@@ -262570,7 +264063,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L188",
+      "source_location": "L189",
       "target": "app_components_channels_channel_panel_nosubscription",
       "weight": 1.0
     },
@@ -262581,7 +264074,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L193",
+      "source_location": "L194",
       "target": "app_components_channels_channel_panel_usehydrated",
       "weight": 1.0
     },
@@ -262592,7 +264085,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L205",
+      "source_location": "L206",
       "target": "app_components_channels_channel_panel_quotaresettext",
       "weight": 1.0
     },
@@ -262603,7 +264096,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L217",
+      "source_location": "L218",
       "target": "app_components_channels_channel_panel_channelproblem",
       "weight": 1.0
     },
@@ -262614,7 +264107,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L225",
+      "source_location": "L226",
       "target": "app_components_channels_channel_panel_lasteventtext",
       "weight": 1.0
     },
@@ -262625,7 +264118,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L236",
+      "source_location": "L237",
       "target": "app_components_channels_channel_panel_statetext",
       "weight": 1.0
     },
@@ -262636,7 +264129,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L24",
+      "source_location": "L25",
       "target": "app_components_channels_channel_panel_platform_names",
       "weight": 1.0
     },
@@ -262647,7 +264140,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L252",
+      "source_location": "L253",
       "target": "app_components_channels_channel_panel_stateicon",
       "weight": 1.0
     },
@@ -262658,7 +264151,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L267",
+      "source_location": "L268",
       "target": "app_components_channels_channel_panel_channelpanel",
       "weight": 1.0
     },
@@ -262669,7 +264162,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "target": "app_components_channels_channel_panel_result_messages",
       "weight": 1.0
     },
@@ -262680,7 +264173,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L45",
+      "source_location": "L46",
       "target": "app_components_channels_channel_panel_status_messages",
       "weight": 1.0
     },
@@ -262691,7 +264184,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L60",
+      "source_location": "L61",
       "target": "app_components_channels_channel_panel_notes",
       "weight": 1.0
     },
@@ -262702,7 +264195,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L88",
+      "source_location": "L89",
       "target": "app_components_channels_channel_panel_support_missing",
       "weight": 1.0
     },
@@ -262713,7 +264206,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L95",
+      "source_location": "L96",
       "target": "app_components_channels_channel_panel_state_icons",
       "weight": 1.0
     },
@@ -262724,7 +264217,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L330",
+      "source_location": "L331",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
       "weight": 1.0
     },
@@ -262735,7 +264228,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L356",
+      "source_location": "L357",
       "target": "app_components_channels_channel_panel_channelpanel_focusconnectafterreload",
       "weight": 1.0
     },
@@ -262746,7 +264239,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L364",
+      "source_location": "L365",
       "target": "app_components_channels_channel_panel_channelpanel_failed",
       "weight": 1.0
     },
@@ -262757,7 +264250,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L378",
+      "source_location": "L379",
       "target": "app_components_channels_channel_panel_channelpanel_connect",
       "weight": 1.0
     },
@@ -262768,7 +264261,7 @@
       "relation": "contains",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L410",
+      "source_location": "L411",
       "target": "app_components_channels_channel_panel_channelpanel_disconnect",
       "weight": 1.0
     },
@@ -263155,6 +264648,28 @@
       "source_file": "app/components/channels/chat-bot-panel.tsx",
       "source_location": "L153",
       "target": "app_components_channels_chat_bot_panel_chatbotpanel_commitcooldown",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_channels_publish_panel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L15",
+      "target": "app_components_channels_publish_panel_publishpanel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_channels_publish_panel_publishpanel",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L36",
+      "target": "app_components_channels_publish_panel_publishpanel_save",
       "weight": 1.0
     },
     {
@@ -270732,7 +272247,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L16",
+      "source_location": "L18",
       "target": "app_components_schedule_event_dialog_eventstep",
       "weight": 1.0
     },
@@ -270743,7 +272258,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L172",
+      "source_location": "L181",
       "target": "app_components_schedule_event_dialog_confirmstep",
       "weight": 1.0
     },
@@ -270754,7 +272269,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L18",
+      "source_location": "L20",
       "target": "app_components_schedule_event_dialog_downloadevent",
       "weight": 1.0
     },
@@ -270765,7 +272280,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L228",
+      "source_location": "L243",
       "target": "app_components_schedule_event_dialog_replaystep",
       "weight": 1.0
     },
@@ -270776,7 +272291,18 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L267",
+      "source_location": "L283",
+      "target": "app_components_schedule_event_dialog_editform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_event_dialog",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L315",
       "target": "app_components_schedule_event_dialog_eventdialog",
       "weight": 1.0
     },
@@ -270787,7 +272313,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L43",
+      "source_location": "L45",
       "target": "app_components_schedule_event_dialog_facts",
       "weight": 1.0
     },
@@ -270798,7 +272324,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L80",
+      "source_location": "L88",
       "target": "app_components_schedule_event_dialog_viewstep",
       "weight": 1.0
     },
@@ -270809,7 +272335,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog_confirmstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L186",
+      "source_location": "L195",
       "target": "app_components_schedule_event_dialog_confirmstep_confirm",
       "weight": 1.0
     },
@@ -270820,7 +272346,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog_eventdialog",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L303",
+      "source_location": "L351",
       "target": "app_components_schedule_event_dialog_eventdialog_saveedit",
       "weight": 1.0
     },
@@ -270831,7 +272357,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog_replaystep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L231",
+      "source_location": "L246",
       "target": "app_components_schedule_event_dialog_replaystep_save",
       "weight": 1.0
     },
@@ -270842,7 +272368,7 @@
       "relation": "contains",
       "source": "app_components_schedule_event_dialog_viewstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L99",
+      "source_location": "L107",
       "target": "app_components_schedule_event_dialog_viewstep_sethidden",
       "weight": 1.0
     },
@@ -271108,6 +272634,149 @@
       "source_file": "app/components/schedule/format.ts",
       "source_location": "L97",
       "target": "app_components_schedule_format_dayof",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L185",
+      "target": "app_components_schedule_publishing_publishfields",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L20",
+      "target": "app_components_schedule_publishing_publishview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L241",
+      "target": "app_components_schedule_publishing_states",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L248",
+      "target": "app_components_schedule_publishing_publicationlist",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L25",
+      "target": "app_components_schedule_publishing_publish_names",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L27",
+      "target": "app_components_schedule_publishing_failures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L41",
+      "target": "app_components_schedule_publishing_usepublishview",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L58",
+      "target": "app_components_schedule_publishing_usepublications",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L74",
+      "target": "app_components_schedule_publishing_names",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L79",
+      "target": "app_components_schedule_publishing_savedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L87",
+      "target": "app_components_schedule_publishing_deletedmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L92",
+      "target": "app_components_schedule_publishing_gamefield",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_schedule_publishing_publicationlist",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L254",
+      "target": "app_components_schedule_publishing_publicationlist_retry",
       "weight": 1.0
     },
     {
@@ -271491,7 +273160,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L149",
+      "source_location": "L158",
       "target": "app_components_schedule_schedule_form_topicpicker",
       "weight": 1.0
     },
@@ -271502,7 +273171,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L15",
+      "source_location": "L17",
       "target": "app_components_schedule_schedule_form_eventbody",
       "weight": 1.0
     },
@@ -271513,7 +273182,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L187",
+      "source_location": "L196",
       "target": "app_components_schedule_schedule_form_scheduleform",
       "weight": 1.0
     },
@@ -271524,7 +273193,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L30",
+      "source_location": "L35",
       "target": "app_components_schedule_schedule_form_durations",
       "weight": 1.0
     },
@@ -271535,7 +273204,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L31",
+      "source_location": "L36",
       "target": "app_components_schedule_schedule_form_zones",
       "weight": 1.0
     },
@@ -271546,7 +273215,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L33",
+      "source_location": "L38",
       "target": "app_components_schedule_schedule_form_initial",
       "weight": 1.0
     },
@@ -271557,7 +273226,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L70",
+      "source_location": "L79",
       "target": "app_components_schedule_schedule_form_overlapping",
       "weight": 1.0
     },
@@ -271568,7 +273237,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L87",
+      "source_location": "L96",
       "target": "app_components_schedule_schedule_form_repeatfields",
       "weight": 1.0
     },
@@ -271579,7 +273248,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_form_scheduleform",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L225",
+      "source_location": "L240",
       "target": "app_components_schedule_schedule_form_scheduleform_submit",
       "weight": 1.0
     },
@@ -271590,7 +273259,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L144",
+      "source_location": "L146",
       "target": "app_components_schedule_schedule_view_scheduleview",
       "weight": 1.0
     },
@@ -271601,7 +273270,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L28",
+      "source_location": "L30",
       "target": "app_components_schedule_schedule_view_schedulemode",
       "weight": 1.0
     },
@@ -271612,7 +273281,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L29",
+      "source_location": "L31",
       "target": "app_components_schedule_schedule_view_schedulemodes",
       "weight": 1.0
     },
@@ -271623,7 +273292,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L31",
+      "source_location": "L33",
       "target": "app_components_schedule_schedule_view_modelabel",
       "weight": 1.0
     },
@@ -271634,7 +273303,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L38",
+      "source_location": "L40",
       "target": "app_components_schedule_schedule_view_merge",
       "weight": 1.0
     },
@@ -271645,7 +273314,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L46",
+      "source_location": "L48",
       "target": "app_components_schedule_schedule_view_schedulebody",
       "weight": 1.0
     },
@@ -271656,7 +273325,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L195",
+      "source_location": "L197",
       "target": "app_components_schedule_schedule_view_scheduleview_fetchvisible",
       "weight": 1.0
     },
@@ -271667,7 +273336,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L214",
+      "source_location": "L216",
       "target": "app_components_schedule_schedule_view_scheduleview_show",
       "weight": 1.0
     },
@@ -271678,7 +273347,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L221",
+      "source_location": "L223",
       "target": "app_components_schedule_schedule_view_scheduleview_changed",
       "weight": 1.0
     },
@@ -271689,7 +273358,7 @@
       "relation": "contains",
       "source": "app_components_schedule_schedule_view_scheduleview",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L230",
+      "source_location": "L232",
       "target": "app_components_schedule_schedule_view_scheduleview_create",
       "weight": 1.0
     },
@@ -323290,7 +324959,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L103",
+      "source_location": "L104",
       "target": "tests_e2e_client_ips_clientip",
       "weight": 1.0
     },
@@ -323301,7 +324970,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L110",
+      "source_location": "L111",
       "target": "tests_e2e_client_ips_clientaddress",
       "weight": 1.0
     },
@@ -323323,7 +324992,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L78",
+      "source_location": "L79",
       "target": "tests_e2e_client_ips_spec",
       "weight": 1.0
     },
@@ -323334,7 +325003,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L80",
+      "source_location": "L81",
       "target": "tests_e2e_client_ips_allocations",
       "weight": 1.0
     },
@@ -323345,7 +325014,7 @@
       "relation": "contains",
       "source": "tests_e2e_client_ips",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L87",
+      "source_location": "L88",
       "target": "tests_e2e_client_ips_checkallocations",
       "weight": 1.0
     },
@@ -325283,6 +326952,50 @@
       "source_file": "tests/e2e/roles.spec.ts",
       "source_location": "L8",
       "target": "tests_e2e_roles_spec_role",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L12",
+      "target": "tests_e2e_schedule_publishing_spec_twitchid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L13",
+      "target": "tests_e2e_schedule_publishing_spec_youtubeid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L15",
+      "target": "tests_e2e_schedule_publishing_spec_connection",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_schedule_publishing_spec",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L20",
+      "target": "tests_e2e_schedule_publishing_spec_cleanup",
       "weight": 1.0
     },
     {
@@ -341754,7 +343467,7 @@
       "relation": "indirect_call",
       "source": "app_components_channels_channel_panel_channelpanel",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L333",
+      "source_location": "L334",
       "target": "app_components_channels_channel_panel_channelpanel_shown",
       "weight": 1.0
     },
@@ -341766,7 +343479,7 @@
       "relation": "indirect_call",
       "source": "app_components_channels_channel_panel_usehydrated",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L195",
+      "source_location": "L196",
       "target": "app_components_channels_channel_panel_nosubscription",
       "weight": 1.0
     },
@@ -342186,7 +343899,7 @@
       "relation": "indirect_call",
       "source": "app_components_schedule_schedule_view_scheduleview_fetchvisible",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L205",
+      "source_location": "L207",
       "target": "app_server_tip_webhooks_server_handle",
       "weight": 1.0
     },
@@ -349970,7 +351683,7 @@
       "label": "ChannelIntent",
       "norm_label": "channelintent",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L103"
+      "source_location": "L104"
     },
     {
       "_callable": true,
@@ -351290,7 +353003,19 @@
       "label": "EventStep",
       "norm_label": "eventstep",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L16"
+      "source_location": "L18"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_publishview",
+      "label": "PublishView",
+      "norm_label": "publishview",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L20"
     },
     {
       "_callable": true,
@@ -351362,7 +353087,7 @@
       "label": "EventBody",
       "norm_label": "eventbody",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L15"
+      "source_location": "L17"
     },
     {
       "_callable": true,
@@ -351374,7 +353099,7 @@
       "label": "ScheduleMode",
       "norm_label": "schedulemode",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L28"
+      "source_location": "L30"
     },
     {
       "_callable": true,
@@ -360206,7 +361931,7 @@
       "label": "Spec",
       "norm_label": "spec",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L78"
+      "source_location": "L79"
     },
     {
       "_callable": true,
@@ -362601,7 +364326,7 @@
       "label": "ChannelPanel()",
       "norm_label": "channelpanel()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L267"
+      "source_location": "L268"
     },
     {
       "_callable": true,
@@ -362612,7 +364337,7 @@
       "label": "connect()",
       "norm_label": "connect()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L378"
+      "source_location": "L379"
     },
     {
       "_callable": true,
@@ -362623,7 +364348,7 @@
       "label": "disconnect()",
       "norm_label": "disconnect()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L410"
+      "source_location": "L411"
     },
     {
       "_callable": true,
@@ -362634,7 +364359,7 @@
       "label": "failed()",
       "norm_label": "failed()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L364"
+      "source_location": "L365"
     },
     {
       "_callable": true,
@@ -362645,7 +364370,7 @@
       "label": "focusConnectAfterReload()",
       "norm_label": "focusconnectafterreload()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L356"
+      "source_location": "L357"
     },
     {
       "_callable": true,
@@ -362656,7 +364381,7 @@
       "label": "shown()",
       "norm_label": "shown()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L330"
+      "source_location": "L331"
     },
     {
       "_callable": true,
@@ -362667,7 +364392,7 @@
       "label": "channelProblem()",
       "norm_label": "channelproblem()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L217"
+      "source_location": "L218"
     },
     {
       "_callable": true,
@@ -362678,7 +364403,7 @@
       "label": "isPlatform()",
       "norm_label": "isplatform()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L154"
+      "source_location": "L155"
     },
     {
       "_callable": true,
@@ -362689,7 +364414,7 @@
       "label": "lastEventText()",
       "norm_label": "lasteventtext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L225"
+      "source_location": "L226"
     },
     {
       "_callable": true,
@@ -362700,7 +364425,7 @@
       "label": "noSubscription()",
       "norm_label": "nosubscription()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L188"
+      "source_location": "L189"
     },
     {
       "_callable": true,
@@ -362711,7 +364436,7 @@
       "label": "parseIntent()",
       "norm_label": "parseintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L116"
+      "source_location": "L117"
     },
     {
       "_callable": true,
@@ -362722,7 +364447,7 @@
       "label": "quotaResetText()",
       "norm_label": "quotaresettext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L205"
+      "source_location": "L206"
     },
     {
       "_callable": true,
@@ -362733,7 +364458,7 @@
       "label": "rememberIntent()",
       "norm_label": "rememberintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L134"
+      "source_location": "L135"
     },
     {
       "_callable": true,
@@ -362744,7 +364469,7 @@
       "label": "resultMessage()",
       "norm_label": "resultmessage()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L159"
+      "source_location": "L160"
     },
     {
       "_callable": true,
@@ -362755,7 +364480,7 @@
       "label": "StateIcon()",
       "norm_label": "stateicon()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L252"
+      "source_location": "L253"
     },
     {
       "_callable": true,
@@ -362766,7 +364491,7 @@
       "label": "stateText()",
       "norm_label": "statetext()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L236"
+      "source_location": "L237"
     },
     {
       "_callable": true,
@@ -362777,7 +364502,7 @@
       "label": "statusMessage()",
       "norm_label": "statusmessage()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L169"
+      "source_location": "L170"
     },
     {
       "_callable": true,
@@ -362788,7 +364513,7 @@
       "label": "takeIntent()",
       "norm_label": "takeintent()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L144"
+      "source_location": "L145"
     },
     {
       "_callable": true,
@@ -362799,7 +364524,7 @@
       "label": "useHydrated()",
       "norm_label": "usehydrated()",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L193"
+      "source_location": "L194"
     },
     {
       "_callable": true,
@@ -363152,6 +364877,28 @@
       "norm_label": "reconnecttext()",
       "source_file": "app/components/channels/chat-bot-panel.tsx",
       "source_location": "L32"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_channels_publish_panel_publishpanel",
+      "label": "PublishPanel()",
+      "norm_label": "publishpanel()",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L15"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_channels_publish_panel_publishpanel_save",
+      "label": "save()",
+      "norm_label": "save()",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L36"
     },
     {
       "_callable": true,
@@ -369020,7 +370767,7 @@
       "label": "ConfirmStep()",
       "norm_label": "confirmstep()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L172"
+      "source_location": "L181"
     },
     {
       "_callable": true,
@@ -369031,7 +370778,7 @@
       "label": "confirm()",
       "norm_label": "confirm()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L186"
+      "source_location": "L195"
     },
     {
       "_callable": true,
@@ -369042,7 +370789,18 @@
       "label": "downloadEvent()",
       "norm_label": "downloadevent()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L18"
+      "source_location": "L20"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_event_dialog_editform",
+      "label": "EditForm()",
+      "norm_label": "editform()",
+      "source_file": "app/components/schedule/event-dialog.tsx",
+      "source_location": "L283"
     },
     {
       "_callable": true,
@@ -369053,7 +370811,7 @@
       "label": "EventDialog()",
       "norm_label": "eventdialog()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L267"
+      "source_location": "L315"
     },
     {
       "_callable": true,
@@ -369064,7 +370822,7 @@
       "label": "saveEdit()",
       "norm_label": "saveedit()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L303"
+      "source_location": "L351"
     },
     {
       "_callable": true,
@@ -369075,7 +370833,7 @@
       "label": "Facts()",
       "norm_label": "facts()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L43"
+      "source_location": "L45"
     },
     {
       "_callable": true,
@@ -369086,7 +370844,7 @@
       "label": "ReplayStep()",
       "norm_label": "replaystep()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L228"
+      "source_location": "L243"
     },
     {
       "_callable": true,
@@ -369097,7 +370855,7 @@
       "label": "save()",
       "norm_label": "save()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L231"
+      "source_location": "L246"
     },
     {
       "_callable": true,
@@ -369108,7 +370866,7 @@
       "label": "ViewStep()",
       "norm_label": "viewstep()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L80"
+      "source_location": "L88"
     },
     {
       "_callable": true,
@@ -369119,7 +370877,7 @@
       "label": "setHidden()",
       "norm_label": "sethidden()",
       "source_file": "app/components/schedule/event-dialog.tsx",
-      "source_location": "L99"
+      "source_location": "L107"
     },
     {
       "_callable": true,
@@ -369351,6 +371109,105 @@
       "norm_label": "zonelabel()",
       "source_file": "app/components/schedule/format.ts",
       "source_location": "L109"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_deletedmessage",
+      "label": "deletedMessage()",
+      "norm_label": "deletedmessage()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L87"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_gamefield",
+      "label": "GameField()",
+      "norm_label": "gamefield()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L92"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_names",
+      "label": "names()",
+      "norm_label": "names()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L74"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_publicationlist",
+      "label": "PublicationList()",
+      "norm_label": "publicationlist()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L248"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_publicationlist_retry",
+      "label": "retry()",
+      "norm_label": "retry()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L254"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_publishfields",
+      "label": "PublishFields()",
+      "norm_label": "publishfields()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L185"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_savedmessage",
+      "label": "savedMessage()",
+      "norm_label": "savedmessage()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L79"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_usepublications",
+      "label": "usePublications()",
+      "norm_label": "usepublications()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L58"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_usepublishview",
+      "label": "usePublishView()",
+      "norm_label": "usepublishview()",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L41"
     },
     {
       "_callable": true,
@@ -369680,7 +371537,7 @@
       "label": "initial()",
       "norm_label": "initial()",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L33"
+      "source_location": "L38"
     },
     {
       "_callable": true,
@@ -369691,7 +371548,7 @@
       "label": "overlapping()",
       "norm_label": "overlapping()",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L70"
+      "source_location": "L79"
     },
     {
       "_callable": true,
@@ -369702,7 +371559,7 @@
       "label": "RepeatFields()",
       "norm_label": "repeatfields()",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L87"
+      "source_location": "L96"
     },
     {
       "_callable": true,
@@ -369713,7 +371570,7 @@
       "label": "ScheduleForm()",
       "norm_label": "scheduleform()",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L187"
+      "source_location": "L196"
     },
     {
       "_callable": true,
@@ -369724,7 +371581,7 @@
       "label": "submit()",
       "norm_label": "submit()",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L225"
+      "source_location": "L240"
     },
     {
       "_callable": true,
@@ -369735,7 +371592,7 @@
       "label": "TopicPicker()",
       "norm_label": "topicpicker()",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L149"
+      "source_location": "L158"
     },
     {
       "_callable": true,
@@ -369746,7 +371603,7 @@
       "label": "merge()",
       "norm_label": "merge()",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L38"
+      "source_location": "L40"
     },
     {
       "_callable": true,
@@ -369757,7 +371614,7 @@
       "label": "ScheduleBody()",
       "norm_label": "schedulebody()",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L46"
+      "source_location": "L48"
     },
     {
       "_callable": true,
@@ -369768,7 +371625,7 @@
       "label": "ScheduleView()",
       "norm_label": "scheduleview()",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L144"
+      "source_location": "L146"
     },
     {
       "_callable": true,
@@ -369779,7 +371636,7 @@
       "label": "changed()",
       "norm_label": "changed()",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L221"
+      "source_location": "L223"
     },
     {
       "_callable": true,
@@ -369790,7 +371647,7 @@
       "label": "create()",
       "norm_label": "create()",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L230"
+      "source_location": "L232"
     },
     {
       "_callable": true,
@@ -369801,7 +371658,7 @@
       "label": "fetchVisible()",
       "norm_label": "fetchvisible()",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L195"
+      "source_location": "L197"
     },
     {
       "_callable": true,
@@ -369812,7 +371669,7 @@
       "label": "show()",
       "norm_label": "show()",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L214"
+      "source_location": "L216"
     },
     {
       "_callable": true,
@@ -402819,7 +404676,7 @@
       "label": "allocations()",
       "norm_label": "allocations()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L80"
+      "source_location": "L81"
     },
     {
       "_callable": true,
@@ -402830,7 +404687,7 @@
       "label": "checkAllocations()",
       "norm_label": "checkallocations()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L87"
+      "source_location": "L88"
     },
     {
       "_callable": true,
@@ -402841,7 +404698,7 @@
       "label": "clientAddress()",
       "norm_label": "clientaddress()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L110"
+      "source_location": "L111"
     },
     {
       "_callable": true,
@@ -402852,7 +404709,7 @@
       "label": "clientIp()",
       "norm_label": "clientip()",
       "source_file": "tests/e2e/client-ips.ts",
-      "source_location": "L103"
+      "source_location": "L104"
     },
     {
       "_callable": true,
@@ -404212,6 +406069,17 @@
       "norm_label": "menurows()",
       "source_file": "tests/e2e/roles.spec.ts",
       "source_location": "L36"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_schedule_publishing_spec_connection",
+      "label": "connection()",
+      "norm_label": "connection()",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L15"
     },
     {
       "_callable": true,
@@ -412256,7 +414124,7 @@
       "label": "NOTES",
       "norm_label": "notes",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L60"
+      "source_location": "L61"
     },
     {
       "_origin": "ast",
@@ -412266,7 +414134,7 @@
       "label": "PLATFORM_NAMES",
       "norm_label": "platform_names",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L24"
+      "source_location": "L25"
     },
     {
       "_origin": "ast",
@@ -412276,7 +414144,7 @@
       "label": "RESULT_MESSAGES",
       "norm_label": "result_messages",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L31"
+      "source_location": "L32"
     },
     {
       "_origin": "ast",
@@ -412286,7 +414154,7 @@
       "label": "STATE_ICONS",
       "norm_label": "state_icons",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L95"
+      "source_location": "L96"
     },
     {
       "_origin": "ast",
@@ -412296,7 +414164,7 @@
       "label": "STATUS_MESSAGES",
       "norm_label": "status_messages",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L45"
+      "source_location": "L46"
     },
     {
       "_origin": "ast",
@@ -412306,7 +414174,7 @@
       "label": "SUPPORT_MISSING",
       "norm_label": "support_missing",
       "source_file": "app/components/channels/channel-panel.tsx",
-      "source_location": "L88"
+      "source_location": "L89"
     },
     {
       "_origin": "ast",
@@ -412367,6 +414235,16 @@
       "norm_label": "command_text",
       "source_file": "app/components/channels/chat-bot-panel.tsx",
       "source_location": "L25"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_channels_publish_panel",
+      "label": "publish-panel.tsx",
+      "norm_label": "publish-panel.tsx",
+      "source_file": "app/components/channels/publish-panel.tsx",
+      "source_location": "L1"
     },
     {
       "_origin": "ast",
@@ -414342,6 +416220,46 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_components_schedule_publishing",
+      "label": "publishing.tsx",
+      "norm_label": "publishing.tsx",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_failures",
+      "label": "FAILURES",
+      "norm_label": "failures",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L27"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_publish_names",
+      "label": "PUBLISH_NAMES",
+      "norm_label": "publish_names",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L25"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_schedule_publishing_states",
+      "label": "STATES",
+      "norm_label": "states",
+      "source_file": "app/components/schedule/publishing.tsx",
+      "source_location": "L241"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_components_schedule_schedule_calendar",
       "label": "schedule-calendar.tsx",
       "norm_label": "schedule-calendar.tsx",
@@ -414376,7 +416294,7 @@
       "label": "DURATIONS",
       "norm_label": "durations",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L30"
+      "source_location": "L35"
     },
     {
       "_origin": "ast",
@@ -414386,7 +416304,7 @@
       "label": "ZONES",
       "norm_label": "zones",
       "source_file": "app/components/schedule/schedule-form.tsx",
-      "source_location": "L31"
+      "source_location": "L36"
     },
     {
       "_origin": "ast",
@@ -414406,7 +416324,7 @@
       "label": "modeLabel",
       "norm_label": "modelabel",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L31"
+      "source_location": "L33"
     },
     {
       "_origin": "ast",
@@ -414416,7 +416334,7 @@
       "label": "scheduleModes",
       "norm_label": "schedulemodes",
       "source_file": "app/components/schedule/schedule-view.tsx",
-      "source_location": "L29"
+      "source_location": "L31"
     },
     {
       "_origin": "ast",
@@ -432514,6 +434432,46 @@
       "norm_label": "route-errors.spec.ts",
       "source_file": "tests/e2e/route-errors.spec.ts",
       "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_schedule_publishing_spec",
+      "label": "schedule-publishing.spec.ts",
+      "norm_label": "schedule-publishing.spec.ts",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_schedule_publishing_spec_cleanup",
+      "label": "cleanup",
+      "norm_label": "cleanup",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L20"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_schedule_publishing_spec_twitchid",
+      "label": "twitchId",
+      "norm_label": "twitchid",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L12"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_e2e_schedule_publishing_spec_youtubeid",
+      "label": "youtubeId",
+      "norm_label": "youtubeid",
+      "source_file": "tests/e2e/schedule-publishing.spec.ts",
+      "source_location": "L13"
     },
     {
       "_origin": "ast",

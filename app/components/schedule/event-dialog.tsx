@@ -12,6 +12,8 @@ import { useToast } from "../ui/toast";
 import { durationLabel, platformIcon, platformLabel, repeatLabel, statusWord, streamLinks, whenLine } from "./format";
 import { PlatformLink, TopicChips } from "./schedule-feed";
 import { ScheduleForm, type EventBody } from "./schedule-form";
+import { deletedMessage, PublicationList, savedMessage, usePublications } from "./publishing";
+import type { Publication, PublishPlatform } from "../../lib/schedule-publish";
 
 export type EventStep = "view" | "edit" | "cancel" | "delete" | "replay";
 
@@ -57,6 +59,12 @@ function Facts({ event, zone, handle }: Readonly<{ event: StreamEvent; zone: str
           {durationLabel(event.durationMin)}
           {event.seriesId && ` · ${t("schedule.every", { days: repeatLabel(event.repeatDays) })}`}
         </p>
+        {event.game && (
+          <p data-game={event.game.id}>
+            <Icon name="play" size={18} />
+            {event.game.name}
+          </p>
+        )}
         {streamLinks(event).map((link: StreamLink) => (
           <p key={link.platform}>
             <Icon name={platformIcon[link.platform]} size={18} />
@@ -140,6 +148,7 @@ function ViewStep({
         <div className="owner-tools">
           <span className="eyebrow">{t("schedule.owner")}</span>
           {event.hidden && <p className="muted">{t("schedule.hiddenNote")}</p>}
+          <PublicationList eventId={event.id} />
           <div className="sched-actions">
             <button type="button" onClick={() => onStep("edit")}>
               {t("common.edit")}
@@ -187,9 +196,15 @@ function ConfirmStep({
     setPending(true);
     setError("");
     try {
-      if (step === "cancel") await sendJson("PATCH", `/api/events/${event.id}`, { action: "cancel" });
-      else await sendJson("DELETE", `/api/events/${event.id}`, { scope });
-      await onDone(t(step === "cancel" ? "schedule.cancelled" : "schedule.deleted"));
+      if (step === "cancel") {
+        const result = await sendJson<{ publications?: Publication[] }>("PATCH", `/api/events/${event.id}`, {
+          action: "cancel",
+        });
+        await onDone(savedMessage(t("schedule.cancelled"), result.publications));
+      } else {
+        const result = await sendJson<{ left: PublishPlatform[] }>("DELETE", `/api/events/${event.id}`, { scope });
+        await onDone(deletedMessage(result.left));
+      }
     } catch (error_: unknown) {
       setError(errorMessage(error_));
       setPending(false);
@@ -264,6 +279,39 @@ function ReplayStep({ event, onDone }: Readonly<{ event: StreamEvent; onDone: (m
   );
 }
 
+/** The edit form, with the platforms that have the stream. */
+function EditForm({
+  event,
+  zone,
+  events,
+  topics,
+  owner,
+  onSubmit,
+}: Readonly<{
+  event: StreamEvent;
+  zone: string;
+  events: StreamEvent[];
+  topics: EventTopic[];
+  owner: boolean;
+  onSubmit: (body: EventBody) => Promise<void>;
+}>): ReactNode {
+  const [publications] = usePublications(owner ? event.id : "");
+  return (
+    <ScheduleForm
+      formId="event-edit"
+      event={event}
+      zone={zone}
+      events={events}
+      topics={topics}
+      published={publications
+        .filter((item: Publication) => item.state === "published" || item.state === "failed")
+        .filter((item: Publication) => item.url !== null)
+        .map((item: Publication) => item.platform)}
+      onSubmit={onSubmit}
+    />
+  );
+}
+
 export function EventDialog({
   event,
   step,
@@ -302,8 +350,12 @@ export function EventDialog({
   };
   async function saveEdit(body: EventBody): Promise<void> {
     if (!event) return;
-    await sendJson("PATCH", `/api/events/${event.id}`, { action: "edit", scope: "one", ...body });
-    await onChanged(t("schedule.saved"));
+    const result = await sendJson<{ publications?: Publication[] }>("PATCH", `/api/events/${event.id}`, {
+      action: "edit",
+      scope: "one",
+      ...body,
+    });
+    await onChanged(savedMessage(t("schedule.saved"), result.publications));
   }
   return (
     <Sheet
@@ -326,14 +378,7 @@ export function EventDialog({
         />
       )}
       {step === "edit" && (
-        <ScheduleForm
-          formId="event-edit"
-          event={event}
-          zone={zone}
-          events={events}
-          topics={topics}
-          onSubmit={saveEdit}
-        />
+        <EditForm event={event} zone={zone} events={events} topics={topics} owner={owner} onSubmit={saveEdit} />
       )}
       {(step === "cancel" || step === "delete") && (
         <ConfirmStep event={event} step={step} zone={zone} onDone={onChanged} />

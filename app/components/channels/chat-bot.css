@@ -178,3 +178,15 @@
 .ch-bot-commands > legend .muted {
   font-weight: 400;
 }
+/* Schedule publishing below the chatbot (app/components/channels/publish-panel.tsx). */
+.ch-publish {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-publish > li {
+  display: grid;
+  gap: 8px;
+}
