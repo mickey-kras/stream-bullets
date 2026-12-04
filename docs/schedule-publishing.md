@@ -35,9 +35,9 @@ The Worker sends it one request for each platform.
 | Delete | `DELETE helix/schedule/segment` | `liveBroadcasts.delete` |
 
 Twitch takes a duration from 30 to 1380 minutes. The server clamps the duration of the stream to this range.
-Twitch keeps a cancelled segment and shows it as cancelled. YouTube has no cancelled broadcast, so a cancel deletes it.
+Twitch keeps a segment after a cancel and marks it on the schedule. YouTube has no such mark, so a cancel deletes the broadcast.
 
-Only a single stream can be published. A series or a repeat on a published stream gets `publish_series`.
+The owner can publish only a single stream. A series or a repeat on a published stream gets `publish_series`.
 A stream that started stays on the platforms as it is.
 
 A delete removes the stream from the platforms first.
@@ -62,7 +62,7 @@ That API needs the session cookies of the owner, and the YouTube API terms do no
 
 Each YouTube call spends the daily quota of the page.
 A broadcast call costs 1 unit. The `videos.update` call of a game costs 50 more units.
-When the quota is spent, the publication gets the failure `quota`.
+When the page has no quota left, the publication gets the failure `quota`.
 
 ## States and retries
 
@@ -74,7 +74,7 @@ The state is `published`, `cancelled`, or `failed`. A failed row has one of thes
 | `reconnect` | No connection, or the connection does not have the scope. |
 | `refused` | The platform refused the call. Twitch does this for a channel that is not an affiliate or a partner. |
 | `rejected` | The platform refused a value, for example a start that overlaps another Twitch segment. |
-| `quota` | The YouTube quota of the day is spent. |
+| `quota` | The page has no YouTube quota left for the day. |
 | `gone` | The platform no longer has the stream. The next save or retry creates it again. |
 | `failed` | The platform did not answer. |
 | `unavailable` | Channels are off on the server. |
