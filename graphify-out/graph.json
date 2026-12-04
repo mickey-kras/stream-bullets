@@ -310717,7 +310717,7 @@
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
       "source_location": "L128",
-      "target": "docs_live_room_capacity_proposed_targets",
+      "target": "docs_live_room_capacity_targets",
       "weight": 1.0
     },
     {
@@ -310727,7 +310727,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L161",
+      "source_location": "L160",
       "target": "docs_live_room_capacity_reproduce_locally",
       "weight": 1.0
     },
@@ -310738,7 +310738,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L181",
+      "source_location": "L180",
       "target": "docs_live_room_capacity_workload",
       "weight": 1.0
     },
@@ -310749,7 +310749,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L199",
+      "source_location": "L198",
       "target": "docs_live_room_capacity_results_and_limits",
       "weight": 1.0
     },
@@ -310760,7 +310760,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L238",
+      "source_location": "L237",
       "target": "docs_live_room_capacity_activity_load_tests",
       "weight": 1.0
     },
@@ -310771,7 +310771,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L275",
+      "source_location": "L274",
       "target": "docs_live_room_capacity_activity_results_and_limits",
       "weight": 1.0
     },
@@ -310782,7 +310782,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L329",
+      "source_location": "L328",
       "target": "docs_live_room_capacity_bounded_reliability_change",
       "weight": 1.0
     },
@@ -310793,7 +310793,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L340",
+      "source_location": "L339",
       "target": "docs_live_room_capacity_remaining_bottlenecks",
       "weight": 1.0
     },
@@ -310804,7 +310804,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L352",
+      "source_location": "L351",
       "target": "docs_live_room_capacity_recovery_api",
       "weight": 1.0
     },
@@ -310815,7 +310815,7 @@
       "relation": "contains",
       "source": "docs_live_room_capacity_live_room_capacity",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L357",
+      "source_location": "L356",
       "target": "docs_live_room_capacity_signed_out_page_loads",
       "weight": 1.0
     },
@@ -321837,7 +321837,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L13",
+      "source_location": "L12",
       "target": "tests_helpers_load_targets_event_latency_p95_ms",
       "weight": 1.0
     },
@@ -321848,7 +321848,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L16",
+      "source_location": "L15",
       "target": "tests_helpers_load_targets_flood_event_latency_p95_ms",
       "weight": 1.0
     },
@@ -321859,7 +321859,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L19",
+      "source_location": "L18",
       "target": "tests_helpers_load_targets_moderation_latency_p95_ms",
       "weight": 1.0
     },
@@ -321870,7 +321870,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L22",
+      "source_location": "L21",
       "target": "tests_helpers_load_targets_dropped_events_below_admission",
       "weight": 1.0
     },
@@ -321881,7 +321881,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L28",
+      "source_location": "L27",
       "target": "tests_helpers_load_targets_lost_admitted_events",
       "weight": 1.0
     },
@@ -321892,7 +321892,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L34",
+      "source_location": "L33",
       "target": "tests_helpers_load_targets_storage_row_growth_per_live_hour",
       "weight": 1.0
     },
@@ -321903,7 +321903,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L37",
+      "source_location": "L36",
       "target": "tests_helpers_load_targets_storage_byte_growth_per_live_hour",
       "weight": 1.0
     },
@@ -321914,7 +321914,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L40",
+      "source_location": "L39",
       "target": "tests_helpers_load_targets_public_update_p95_ms",
       "weight": 1.0
     },
@@ -321925,7 +321925,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L43",
+      "source_location": "L42",
       "target": "tests_helpers_load_targets_reconnect_snapshot_p95_ms",
       "weight": 1.0
     },
@@ -321936,7 +321936,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L46",
+      "source_location": "L45",
       "target": "tests_helpers_load_targets_fleet_reconnect_snapshot_p95_ms",
       "weight": 1.0
     },
@@ -321947,7 +321947,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L49",
+      "source_location": "L48",
       "target": "tests_helpers_load_targets_provider_requests_per_reconnect",
       "weight": 1.0
     },
@@ -321958,7 +321958,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L52",
+      "source_location": "L51",
       "target": "tests_helpers_load_targets_youtube_units_per_live_hour",
       "weight": 1.0
     },
@@ -321969,7 +321969,7 @@
       "relation": "contains",
       "source": "tests_helpers_load_targets",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L58",
+      "source_location": "L57",
       "target": "tests_helpers_load_targets_cost_drivers_per_live_hour",
       "weight": 1.0
     },
@@ -342491,7 +342491,7 @@
       "relation": "references",
       "source": "docs_live_room_capacity_activity_load_tests",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L248",
+      "source_location": "L247",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -342683,7 +342683,7 @@
       "relation": "references",
       "source": "docs_live_room_capacity_reproduce_locally",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L170",
+      "source_location": "L169",
       "target": "app_server_poll_room_pollroom",
       "weight": 1.0
     },
@@ -426515,7 +426515,7 @@
       "label": "COST_DRIVERS_PER_LIVE_HOUR",
       "norm_label": "cost_drivers_per_live_hour",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L58"
+      "source_location": "L57"
     },
     {
       "_origin": "ast",
@@ -426525,7 +426525,7 @@
       "label": "DROPPED_EVENTS_BELOW_ADMISSION",
       "norm_label": "dropped_events_below_admission",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L22"
+      "source_location": "L21"
     },
     {
       "_origin": "ast",
@@ -426535,7 +426535,7 @@
       "label": "EVENT_LATENCY_P95_MS",
       "norm_label": "event_latency_p95_ms",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L13"
+      "source_location": "L12"
     },
     {
       "_origin": "ast",
@@ -426545,7 +426545,7 @@
       "label": "FLEET_RECONNECT_SNAPSHOT_P95_MS",
       "norm_label": "fleet_reconnect_snapshot_p95_ms",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L46"
+      "source_location": "L45"
     },
     {
       "_origin": "ast",
@@ -426555,7 +426555,7 @@
       "label": "FLOOD_EVENT_LATENCY_P95_MS",
       "norm_label": "flood_event_latency_p95_ms",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L16"
+      "source_location": "L15"
     },
     {
       "_origin": "ast",
@@ -426565,7 +426565,7 @@
       "label": "LOST_ADMITTED_EVENTS",
       "norm_label": "lost_admitted_events",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L28"
+      "source_location": "L27"
     },
     {
       "_origin": "ast",
@@ -426575,7 +426575,7 @@
       "label": "MODERATION_LATENCY_P95_MS",
       "norm_label": "moderation_latency_p95_ms",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L19"
+      "source_location": "L18"
     },
     {
       "_origin": "ast",
@@ -426585,7 +426585,7 @@
       "label": "PROVIDER_REQUESTS_PER_RECONNECT",
       "norm_label": "provider_requests_per_reconnect",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L49"
+      "source_location": "L48"
     },
     {
       "_origin": "ast",
@@ -426595,7 +426595,7 @@
       "label": "PUBLIC_UPDATE_P95_MS",
       "norm_label": "public_update_p95_ms",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L40"
+      "source_location": "L39"
     },
     {
       "_origin": "ast",
@@ -426605,7 +426605,7 @@
       "label": "RECONNECT_SNAPSHOT_P95_MS",
       "norm_label": "reconnect_snapshot_p95_ms",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L43"
+      "source_location": "L42"
     },
     {
       "_origin": "ast",
@@ -426615,7 +426615,7 @@
       "label": "STORAGE_BYTE_GROWTH_PER_LIVE_HOUR",
       "norm_label": "storage_byte_growth_per_live_hour",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L37"
+      "source_location": "L36"
     },
     {
       "_origin": "ast",
@@ -426625,7 +426625,7 @@
       "label": "STORAGE_ROW_GROWTH_PER_LIVE_HOUR",
       "norm_label": "storage_row_growth_per_live_hour",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L34"
+      "source_location": "L33"
     },
     {
       "_origin": "ast",
@@ -426635,7 +426635,7 @@
       "label": "YOUTUBE_UNITS_PER_LIVE_HOUR",
       "norm_label": "youtube_units_per_live_hour",
       "source_file": "tests/helpers/load-targets.ts",
-      "source_location": "L52"
+      "source_location": "L51"
     },
     {
       "_origin": "ast",
@@ -430739,7 +430739,7 @@
       "node_kind": "heading",
       "norm_label": "activity load tests",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L238"
+      "source_location": "L237"
     },
     {
       "_origin": "ast",
@@ -430750,7 +430750,7 @@
       "node_kind": "heading",
       "norm_label": "activity results and limits",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L275"
+      "source_location": "L274"
     },
     {
       "_origin": "ast",
@@ -430761,7 +430761,7 @@
       "node_kind": "heading",
       "norm_label": "bounded reliability change",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L329"
+      "source_location": "L328"
     },
     {
       "_origin": "ast",
@@ -430800,23 +430800,12 @@
       "_origin": "ast",
       "community": null,
       "file_type": "document",
-      "id": "docs_live_room_capacity_proposed_targets",
-      "label": "Proposed targets",
-      "node_kind": "heading",
-      "norm_label": "proposed targets",
-      "source_file": "docs/live-room-capacity.md",
-      "source_location": "L128"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "document",
       "id": "docs_live_room_capacity_recovery_api",
       "label": "Recovery API",
       "node_kind": "heading",
       "norm_label": "recovery api",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L352"
+      "source_location": "L351"
     },
     {
       "_origin": "ast",
@@ -430827,7 +430816,7 @@
       "node_kind": "heading",
       "norm_label": "remaining bottlenecks",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L340"
+      "source_location": "L339"
     },
     {
       "_origin": "ast",
@@ -430838,7 +430827,7 @@
       "node_kind": "heading",
       "norm_label": "reproduce locally",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L161"
+      "source_location": "L160"
     },
     {
       "_origin": "ast",
@@ -430849,7 +430838,7 @@
       "node_kind": "heading",
       "norm_label": "results and limits",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L199"
+      "source_location": "L198"
     },
     {
       "_origin": "ast",
@@ -430860,7 +430849,18 @@
       "node_kind": "heading",
       "norm_label": "signed-out page loads",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L357"
+      "source_location": "L356"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "document",
+      "id": "docs_live_room_capacity_targets",
+      "label": "Targets",
+      "node_kind": "heading",
+      "norm_label": "targets",
+      "source_file": "docs/live-room-capacity.md",
+      "source_location": "L128"
     },
     {
       "_origin": "ast",
@@ -430871,7 +430871,7 @@
       "node_kind": "heading",
       "norm_label": "workload",
       "source_file": "docs/live-room-capacity.md",
-      "source_location": "L181"
+      "source_location": "L180"
     },
     {
       "_origin": "ast",
