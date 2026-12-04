@@ -290,6 +290,16 @@ describe("the YouTube game", (): void => {
     expect(fake.calls.some((call: ProviderCall): boolean => call.url.pathname === "/youtube/v3/videos")).toBe(false);
   });
 
+  it("leaves a game tag that the owner added", async (): Promise<void> => {
+    await turnOn();
+    fake.video = { categoryId: "22", tags: ["speedrun", "Fortnite"] };
+    const { id } = await created({ game });
+    expect(fake.video.tags).toEqual(["speedrun", "Fortnite"]);
+    await patchEvent(env, "owner", id, { action: "edit", ...input({ game: null }) });
+    await syncEvent(env, id);
+    expect(fake.video).toMatchObject({ categoryId: "22", tags: ["speedrun", "Fortnite"] });
+  });
+
   it("keeps a broadcast whose game failed, and the retry sets the game on it", async (): Promise<void> => {
     await turnOn();
     fake.videoStatus = 403;

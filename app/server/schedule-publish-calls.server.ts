@@ -233,7 +233,10 @@ export async function youtubeGame(
   );
   if (items.length === 0) throw new ProviderError(404);
   const { categoryId, tags = [], defaultAudioLanguage } = items[0].snippet;
-  const tag: string | null = gameText && stream.game ? stream.game.name : null;
+  const wanted: string | null = gameText && stream.game ? stream.game.name : null;
+  const kept: string[] = tags.filter((value: string): boolean => value !== applied.tag);
+  // A tag that the owner added already stays theirs: the app owns only a tag that it adds.
+  const tag: string | null = wanted !== null && !kept.includes(wanted) ? wanted : null;
   const categoryBefore: string | null = stream.game
     ? (applied.categoryBefore ?? (categoryId === YOUTUBE_GAMING_CATEGORY ? null : categoryId))
     : null;
@@ -243,7 +246,7 @@ export async function youtubeGame(
       title: stream.title,
       description: youtubeDescription(stream, gameText),
       categoryId: stream.game ? YOUTUBE_GAMING_CATEGORY : (applied.categoryBefore ?? categoryId),
-      tags: [...tags.filter((value: string): boolean => value !== applied.tag && value !== tag), ...(tag ? [tag] : [])],
+      tags: tag ? [...kept, tag] : kept,
       ...(defaultAudioLanguage ? { defaultAudioLanguage } : {}),
     },
   });
