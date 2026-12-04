@@ -8,6 +8,7 @@ import { paths } from "../../lib/shell";
 import type { OverlayComment, OverlayMessageStyle, OverlayState } from "../../types";
 import { errorMessage } from "../api";
 import { CommentMarkdown } from "../comment-markdown";
+import { useCommentTranslation } from "../comment-translation";
 import { ControlApiContext, type ControlApi } from "../overlay/control-api";
 import { OVERLAY_MESSAGE_MAX } from "../overlay/layer-properties";
 import { overlayPoll, qrTarget, type OverlayPoll, type OverlayScene } from "../overlay/overlay-stage";
@@ -135,15 +136,13 @@ export function StudioPoll({
   );
 }
 
-/** The text of a comment as the overlay shows it: the translation when the card shows it and the page has one. */
-function shownText(comment: OverlayComment, item: TopicItem): { text: string; mentions: OverlayComment["mentions"] } {
-  const translation = item.commentText === "translated" ? comment.translation : null;
-  return translation ?? { text: comment.text, mentions: comment.mentions };
-}
+/** No comment: the translation hook asks for nothing while the card shows the topic. */
+const NO_COMMENT: Parameters<typeof useCommentTranslation>[0] = { id: "", text: "", mentions: [], translation: null };
 
 /**
  * The topic card of the topic layer. One line names what the card shows ("Topic" or "Comment 3 of 12"), with the
- * translation toggle of a translated comment and the reply switch. Below it, the text of the card sits between two
+ * translation toggle of a comment with a translation and the reply switch. A comment without a stored translation
+ * asks for one, as the comments of the page do. Below it, the text of the card sits between two
  * arrows: the left arrow goes back to the previous comment and then to the topic, the right arrow to the next
  * comment. The text box has a fixed height and scrolls, so the arrows stay in place. The overlay shows the same card.
  */
@@ -164,24 +163,31 @@ export function StudioTopic({
   const item: TopicItem = state.layers.items.topic;
   const topic = scene.data.topics.find((entry) => entry.id === item.ref);
   const comments = scene.data.topicComments;
-  if (!topic || !comments) return null;
-  const { items, total, reply } = comments;
+  const items: readonly OverlayComment[] = comments?.items ?? [];
   // -1 for the topic, else the index of the comment. A comment that the list does not hold reads as the topic.
   const at: number = items.findIndex((comment: OverlayComment): boolean => comment.id === item.comment);
   const shown: OverlayComment | undefined = items[at];
+  // The dock has no session, so it cannot ask for a translation.
+  const canAsk: boolean = useContext(ControlApiContext).key === null;
+  const asked = useCommentTranslation(shown ?? NO_COMMENT, canAsk && shown !== undefined);
+  // The hook gives a control only when the comment has a translation: stored, or the one that it asked for.
+  const hasTranslation: boolean = shown !== undefined && asked.control !== null;
+  if (!topic || !comments) return null;
+  const { total, reply } = comments;
   const replying: ReplyState = replyState(item, reply);
   const set = (patch: Partial<TopicItem>): void => run({ action: "layers", items: { topic: patch } });
   const go = (index: number): void => set({ comment: index < 0 ? null : (items[index]?.id ?? null) });
   const translated: boolean = item.commentText === "translated";
   const title: string = shown ? t("tools.live.card.comment", { n: at + 1, total }) : t("tools.live.card.topic");
-  const body = shown ? shownText(shown, item) : null;
+  let body: { text: string; mentions: OverlayComment["mentions"] } | null = null;
+  if (shown) body = translated && hasTranslation ? { text: asked.text, mentions: asked.mentions ?? [] } : shown;
   return (
     <div className="tl-studio" data-live-part="topics" data-live-card={replying}>
       <div className="tl-studio-row">
         <strong className="tl-studio-title" data-card-title>
           {title}
         </strong>
-        {shown?.translation && (
+        {hasTranslation && (
           <IconButton
             label={t("tools.live.card.translate")}
             icon="translate"
@@ -296,6 +302,13 @@ export function StudioMessage({
     // The field stays the owner's while a newer text waits for its pause.
     void send({ action: "message", ...next }).finally(() => setTyping(timer.current !== null));
   };
+  // A change of the look or the time saves the latest text with it, so a text that waits for its pause does not
+  // bring back the old setting.
+  const cancelWaiting = (): void => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    waiting.current = null;
+  };
   const type = (value: string): void => {
     setText(value);
     setTyping(true);
@@ -345,6 +358,7 @@ export function StudioMessage({
               aria-pressed={style === value}
               onClick={() => {
                 setStyle(value);
+                cancelWaiting();
                 save({ text, style: value, hideAfter });
               }}
               data-live-message-style={value}
@@ -368,6 +382,7 @@ export function StudioMessage({
           onValueChange={(value: string) => {
             const seconds: number = Number(value);
             setHideAfter(seconds);
+            cancelWaiting();
             save({ text, style, hideAfter: seconds });
           }}
         />
