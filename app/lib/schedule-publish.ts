@@ -82,6 +82,12 @@ export interface PublishSettings {
   youtubeGameText: boolean;
 }
 
+/** `GET /api/schedule/publishing`: the settings and the state of each platform. */
+export interface PublishView {
+  settings: PublishSettings;
+  states: Record<PublishPlatform, PublishState>;
+}
+
 export const DEFAULT_PUBLISH_SETTINGS: PublishSettings = { twitch: false, youtube: false, youtubeGameText: true };
 
 /** Twitch takes 30 to 1380 minutes. */

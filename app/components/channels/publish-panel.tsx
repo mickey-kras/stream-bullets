@@ -1,11 +1,16 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { t } from "../../i18n";
 import type { ActivityPlatform } from "../../lib/activity";
 import type { ChannelView } from "../../lib/channel-health";
 import { detached } from "../../lib/detached";
-import { PUBLISH_PLATFORMS, type PublishPlatform, type PublishSettingsPatch } from "../../lib/schedule-publish";
+import {
+  PUBLISH_PLATFORMS,
+  type PublishPlatform,
+  type PublishSettingsPatch,
+  type PublishView,
+} from "../../lib/schedule-publish";
 import { errorMessage, sendJson } from "../api";
-import { PUBLISH_NAMES, usePublishView, type PublishView } from "../schedule/publishing";
+import { PUBLISH_NAMES, usePublishView } from "../schedule/publishing";
 import { useToast } from "../ui/toast";
 
 /**
@@ -25,9 +30,10 @@ export function PublishPanel({
   const toast = useToast();
   const titleId: string = useId();
   const loaded: PublishView | null = usePublishView();
-  const [view, setView] = useState<PublishView | null>(null);
+  // The answer of the last save, or else the loaded view.
+  const [saved, setView] = useState<PublishView | null>(null);
+  const view: PublishView | null = saved ?? loaded;
   const [saving, setSaving] = useState<boolean>(false);
-  useEffect((): void => setView(loaded), [loaded]);
   const connected: PublishPlatform[] = PUBLISH_PLATFORMS.filter((platform: PublishPlatform) =>
     channels.some((channel: ChannelView) => channel.platform === platform && channel.connection !== null),
   );

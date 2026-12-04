@@ -15,6 +15,7 @@ import {
   type PublishPlatform,
   type PublishSettings,
   type PublishState,
+  type PublishView,
 } from "../lib/schedule-publish";
 import { assertStreamerWritable } from "./access.server";
 import { configuredPlatform } from "./channel-providers.server";
@@ -74,11 +75,6 @@ function stateOf(settings: PublishSettings, platform: PublishPlatform, rows: Con
   const row: ConnectionRow | undefined = rows.find((item: ConnectionRow): boolean => item.platform === platform);
   if (!row || row.status === "needs_reauth" || !publishGranted(platform, row.scopes.split(" "))) return "reconnect";
   return "ready";
-}
-
-export interface PublishView {
-  settings: PublishSettings;
-  states: Record<PublishPlatform, PublishState>;
 }
 
 export async function publishView(env: AppEnv, streamerId: string): Promise<PublishView> {

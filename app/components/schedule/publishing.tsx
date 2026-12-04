@@ -8,19 +8,13 @@ import {
   type Publication,
   type PublishFailure,
   type PublishPlatform,
-  type PublishState,
-  type PublishSettings,
+  type PublishView,
 } from "../../lib/schedule-publish";
 import { errorMessage, postJson, requestJson } from "../api";
 import { Icon } from "../ui/icon";
 import { useToast } from "../ui/toast";
 
 /** Publishing of a scheduled stream to the connected channels (docs/schedule-publishing.md). */
-
-export interface PublishView {
-  settings: PublishSettings;
-  states: Record<PublishPlatform, PublishState>;
-}
 
 export const PUBLISH_NAMES: Readonly<Record<PublishPlatform, string>> = { twitch: "Twitch", youtube: "YouTube" };
 
@@ -100,10 +94,7 @@ export function GameField({
 
   useEffect((): (() => void) | undefined => {
     const wanted: string = query.trim();
-    if (wanted.length === 0) {
-      setChoices(null);
-      return undefined;
-    }
+    if (wanted.length === 0) return undefined;
     let live = true;
     const timer = setTimeout((): void => {
       requestJson<{ games: GameChoice[] }>(`/api/schedule/games?${new URLSearchParams({ q: wanted })}`)
@@ -122,6 +113,8 @@ export function GameField({
     };
   }, [query]);
 
+  // An empty search shows no list.
+  const shown: GameChoice[] | null = query.trim().length > 0 ? choices : null;
   if (game)
     return (
       <div className="field">
@@ -156,7 +149,7 @@ export function GameField({
         />
       </label>
       <ul id={`${id}-games`} className="game-choices" aria-live="polite">
-        {choices?.map((choice: GameChoice) => (
+        {shown?.map((choice: GameChoice) => (
           <li key={choice.id}>
             <button
               type="button"
@@ -171,7 +164,7 @@ export function GameField({
             </button>
           </li>
         ))}
-        {choices?.length === 0 && <li className="muted">{t("schedule.form.gameNone")}</li>}
+        {shown?.length === 0 && <li className="muted">{t("schedule.form.gameNone")}</li>}
       </ul>
       {error && <p className="form-error">{error}</p>}
     </div>
