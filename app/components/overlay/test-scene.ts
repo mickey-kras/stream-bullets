@@ -40,7 +40,12 @@ export function testSource(layer: ContentLayer): ContentSource {
 export function testScene(scene: OverlayScene, elapsed: number): OverlayScene {
   return {
     ...scene,
-    overlay: { showResults: true, message: "Sample message: welcome to the stream!", messageStyle: "info", messageUntil: 0 },
+    overlay: {
+      showResults: true,
+      message: "Sample message: welcome to the stream!",
+      messageStyle: "info",
+      messageUntil: 0,
+    },
     polls: [testPoll(elapsed)],
     data: {
       polls: [],
