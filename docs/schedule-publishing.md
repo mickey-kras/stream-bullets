@@ -25,7 +25,7 @@ The settings are `twitch`, `youtube`, and `youtubeGameText`.
 ## Calls
 
 The `ChannelIngest` object of the page holds the tokens, so it makes each call.
-The Worker sends it one request for each platform.
+The Worker sends it one message for each platform.
 
 | Action | Twitch | YouTube |
 | --- | --- | --- |
