@@ -4,8 +4,8 @@ import { withItem, withPlaced, withRemoved } from "../../lib/layer-geometry";
 import {
   GRID_LAYERS,
   ORIENTATIONS,
-  onAnyOutput,
   onStream,
+  testable,
   type CellRect,
   type GridLayer,
   type LayerCells,
@@ -257,8 +257,7 @@ export function CompositionEditor({
           <StudioTest
             chatUntil={state.chatTestUntil}
             now={scene.now}
-            chatOn={onStream(layers, "chat")}
-            alertsOn={onAnyOutput(layers, "alerts")}
+            layersOn={testable(layers)}
             characters={characters}
             onSaved={onSaved}
           />

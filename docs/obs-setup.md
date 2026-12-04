@@ -21,7 +21,7 @@ The plugin names in this guide are examples. A different plugin that adds a vert
 5. If your layout has the camera frame, keep your camera below the overlay source.
    Move the camera and change its size until it fills the window of the frame.
    See [Camera frame](overlay-composition.md#camera-frame).
-6. To do a check, select `Start test` in **On stream**. Sample chat shows in OBS.
+6. To do a check, select `Start test` in **On stream**. Sample data shows in each layer in OBS.
 
 The overlay background is transparent. You do not need custom CSS.
 

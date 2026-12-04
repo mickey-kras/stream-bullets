@@ -676,7 +676,7 @@ describe("the studio screen", () => {
     expect(desk("vertical")).toContain("Set the OBS browser source to 1080 × 1920 for this orientation.");
   });
 
-  it("starts with no layer selected, and the test needs a layer on stream", () => {
+  it("starts with no layer selected, and the test is available for the poll on stream", () => {
     const html: string = studio();
     expect(html).toContain('data-comp-props=""');
     expect(html).toContain("No layer selected");
@@ -684,9 +684,9 @@ describe("the studio screen", () => {
     expect(html).not.toContain("data-props-remove");
     const [test] = iconButtons(html).filter((button): boolean => button.more.includes("data-test-toggle"));
     expect(test.name).toBe("Start test");
-    expect(test.title).toBe("Start test\nPut Chat, Characters, or Alerts on stream to start the test.");
-    expect(test.more).toMatch(/^ aria-disabled="true" aria-describedby="[^"]+" data-test-toggle="true"$/);
-    expect(html).toMatch(/<p class="sr-only" id="[^"]+" data-test-status="true">Put Chat, Characters, or Alerts on/);
+    expect(test.title).toMatch(/^Start test\nShows sample data in each layer on stream for 60 seconds in OBS\./);
+    expect(test.more).toMatch(/^ aria-disabled="false" aria-describedby="[^"]+" data-test-toggle="true"$/);
+    expect(html).toMatch(/<p class="sr-only" id="[^"]+" data-test-status="true">Shows sample data in each layer/);
     // The chat is on the grid and off stream: its box is dimmed and the preview has no chat.
     expect(html).toMatch(/data-grid-box="chat"[^>]* data-off="true"/);
     expect(html).not.toMatch(/data-grid-box="poll"[^>]* data-off/);
@@ -700,9 +700,8 @@ describe("the studio screen", () => {
     const html: string = studio({ ...state, layers: on });
     const [test] = iconButtons(html).filter((button): boolean => button.more.includes("data-test-toggle"));
     expect(test.name).toBe("Start test");
-    expect(test.title).toMatch(/^Start test\nShows sample chat for 60 seconds/);
+    expect(test.title).toMatch(/^Start test\nShows sample data in each layer on stream for 60 seconds/);
     expect(test.more).toMatch(/^ aria-disabled="false" aria-describedby="[^"]+" data-test-toggle="true"$/);
-    expect(html).toContain("Shows sample chat for 60 seconds and sample viewers as characters for 5 minutes in OBS.");
     expect(html).not.toContain("data-comp-sample");
     expect(html).not.toContain("The preview shows sample messages");
     expect(html).toContain('class="ov-layer" data-layer="chat"');
@@ -1011,18 +1010,12 @@ describe("settings of the selected layer", () => {
 });
 
 describe("the test control", () => {
-  function test(options: {
-    chatOn?: boolean;
-    alertsOn?: boolean;
-    chatUntil?: number;
-    characters?: Partial<CharactersControl>;
-  }): string {
+  function test(options: { layersOn?: boolean; chatUntil?: number; characters?: Partial<CharactersControl> }): string {
     return renderToStaticMarkup(
       createElement(StudioTest, {
         chatUntil: options.chatUntil ?? 0,
         now: 1000,
-        chatOn: options.chatOn ?? false,
-        alertsOn: options.alertsOn ?? false,
+        layersOn: options.layersOn ?? false,
         characters: playground(options.characters),
         onSaved: nothing,
       }),
@@ -1035,74 +1028,65 @@ describe("the test control", () => {
   /** The id of the text that describes the button. */
   const described = (html: string): string | undefined =>
     /aria-describedby="([^"]+)"/.exec(iconButtons(html)[0].more)?.[1];
+  const HINT =
+    "Shows sample data in each layer on stream for 60 seconds in OBS. Nothing goes to your channels. " +
+    "Viewers see a TEST badge.";
 
-  it("needs the chat, the characters, or the alerts on stream", () => {
+  it("needs a layer on stream", () => {
     const html: string = test({});
     expect(label(html)).toBe("Start test");
     expect(unavailable(html)).toBe(true);
-    expect(status(html)).toBe("Put Chat, Characters, or Alerts on stream to start the test.");
+    expect(status(html)).toBe("Put a layer on stream to start the test.");
     // The button shows the play icon. The text is its description and its tooltip, and it does not show.
     const [button] = iconButtons(html);
     expect(button.content).toContain("icon-play");
-    expect(button.title).toBe("Start test\nPut Chat, Characters, or Alerts on stream to start the test.");
+    expect(button.title).toBe("Start test\nPut a layer on stream to start the test.");
     expect(button.more).not.toContain("data-running");
     expect(html).toContain(`<p class="sr-only" id="${described(html)}" data-test-status="true">`);
     // The news region is empty until the test starts or stops.
     expect(html).toContain('<p class="sr-only" aria-live="polite" data-test-news="true"></p>');
   });
 
-  it("is available with one of the two layers on stream", () => {
-    for (const options of [{ chatOn: true }, { characters: { enabled: true } }]) {
+  it("is available with a layer on stream, and tells what a start does", () => {
+    for (const options of [{ layersOn: true }, { characters: { enabled: true } }]) {
       const html: string = test(options);
       expect(label(html)).toBe("Start test");
       expect(unavailable(html)).toBe(false);
-      expect(status(html)).toBe(
-        "Shows sample chat for 60 seconds and sample viewers as characters for 5 minutes in OBS. " +
-          "Nothing goes to your channels. Viewers see a TEST badge.",
-      );
+      expect(status(html)).toBe(HINT);
     }
     // A paused playground resumes with the test.
-    expect(status(test({ characters: { enabled: true, paused: true } }))).toContain(
-      "Starting the test resumes the playground.",
+    expect(status(test({ characters: { enabled: true, paused: true } }))).toBe(
+      `${HINT} Starting the test resumes the playground.`,
     );
-    expect(status(test({ chatOn: true, characters: { paused: true } }))).not.toContain("resumes");
-  });
-
-  it("also sends a test alert while the alerts layer is on stream, and tells what a start does", () => {
-    const alone: string = test({ alertsOn: true });
-    expect(unavailable(alone)).toBe(false);
-    expect(status(alone)).toBe("Shows one test alert in OBS. Nothing goes to your channels.");
-    const both: string = test({ chatOn: true, alertsOn: true });
-    expect(status(both)).toMatch(/^Shows sample chat for 60 seconds .* One test alert also shows\.$/);
-    expect(status(test({ chatOn: true }))).not.toContain("alert");
-    // An alert has no time to stop: the button does not run with the alerts alone.
-    expect(label(alone)).toBe("Start test");
+    expect(status(test({ layersOn: true, characters: { paused: true } }))).not.toContain("resumes");
   });
 
   it("ignores presses while a request of the playground runs", () => {
-    expect(unavailable(test({ chatOn: true, characters: { busy: true } }))).toBe(true);
+    expect(unavailable(test({ layersOn: true, characters: { busy: true } }))).toBe(true);
   });
 
-  it("offers Stop and counts down the longer of the two tests", () => {
-    const chat: string = test({ chatOn: true, chatUntil: 31_000 });
-    expect(label(chat)).toBe("Stop test");
-    expect(unavailable(chat)).toBe(false);
-    expect(status(chat)).toBe("The test runs in OBS. 30 s left.");
+  it("offers Stop and shows the time left as the circle of the icon", () => {
+    const half: string = test({ layersOn: true, chatUntil: 31_000 });
+    expect(label(half)).toBe("Stop test");
+    expect(unavailable(half)).toBe(false);
+    expect(status(half)).toBe("The test runs in OBS. 30 s left.");
     // A test that runs: the stop icon in the pressed colors and the name of the stop action. No text shows: the
     // circle of the icon is the time left, and half of the 60 seconds is half of the circle.
-    const [stop] = iconButtons(chat);
+    const [stop] = iconButtons(half);
     expect(stop.content).toContain("icon-stop");
     expect(stop.title).toBe("Stop test\nThe test runs in OBS. 30 s left.");
-    expect(chat).toMatch(/data-test-ring="true"><circle[^>]*stroke-dashoffset="50"/);
-    expect(test({ chatOn: true })).not.toContain("data-test-ring");
+    expect(half).toMatch(/data-test-ring="true"><circle[^>]*stroke-dashoffset="50"/);
+    expect(test({ layersOn: true })).not.toContain("data-test-ring");
     expect(stop.more).toContain('data-running="true"');
     expect(stop.more).not.toContain("aria-pressed");
-    expect(chat).toContain(`<p class="sr-only" id="${described(chat)}" data-test-status="true">`);
+    expect(half).toContain(`<p class="sr-only" id="${described(half)}" data-test-status="true">`);
+    // The characters test runs for the same time: the longer time left shows, and the circle is never more than full.
     const both: string = test({
       chatUntil: 31_000,
-      characters: { enabled: true, testRunning: true, testLeft: 240_500 },
+      characters: { enabled: true, testRunning: true, testLeft: 45_500 },
     });
-    expect(status(both)).toBe("The test runs in OBS. 241 s left.");
+    expect(status(both)).toBe("The test runs in OBS. 46 s left.");
+    expect(both).toMatch(/data-test-ring="true"><circle[^>]*stroke-dashoffset="24.1/);
     // A test can stop also after its layer went off stream.
     expect(label(test({ characters: { testRunning: true, testLeft: 9_000 } }))).toBe("Stop test");
     expect(unavailable(test({ characters: { testRunning: true, testLeft: 9_000 } }))).toBe(false);

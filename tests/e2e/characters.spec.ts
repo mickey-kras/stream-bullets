@@ -46,7 +46,7 @@ const CHARACTERS_ON: LayersPatch = {
   cells: { horizontal: { characters: CHARACTERS_CELL } },
 };
 /** The characters on the grid and off stream. */
-const CHARACTERS_OFF: LayersPatch = { cells: { horizontal: { characters: CHARACTERS_CELL } } };
+const CHARACTERS_OFF: LayersPatch = { cells: { horizontal: { characters: CHARACTERS_CELL }, vertical: {} } };
 
 test.beforeEach(async () => {
   await runSql("characters-key", [obsKeySql]);
@@ -474,7 +474,7 @@ test("the characters controls send their requests, keep focus and name every con
     bodies.push(body);
     if (body.op === "pause") reply = { ...reply, paused: true };
     if (body.op === "resume") reply = { ...reply, paused: false };
-    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 300_000, round: null };
+    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 60_000, round: null };
     if (body.op === "stopTest") reply = { ...reply, testEndsAt: null };
     await route.fulfill({ json: reply });
   });
@@ -716,7 +716,7 @@ test("a test started in another tab shows here: frames with the test make the ed
     bodies.push(route.request().postDataJSON());
     if (bodies.length === 1) return route.fulfill({ json: { paused: false, testEndsAt: null, round: null } });
     await held;
-    await route.fulfill({ json: { paused: false, testEndsAt: Date.now() + 300_000, round: null } });
+    await route.fulfill({ json: { paused: false, testEndsAt: Date.now() + 60_000, round: null } });
   });
   await page.goto("/tools?view=overlay");
   const editor = page.locator("[data-composition-editor]");
@@ -753,12 +753,12 @@ test("the test, pause and reset are unavailable while the saved characters layer
   const layer = settings(editor);
   const toggle = editor.locator("[data-test-toggle]");
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
-  await expect(toggle).toHaveAccessibleDescription("Put Chat, Characters, or Alerts on stream to start the test.");
+  await expect(toggle).toHaveAccessibleDescription("Put a layer on stream to start the test.");
   const hint = "Select “Put on air” to pause, reset, or test the characters.";
   // A press starts nothing and tells the reason; force skips Playwright's own check of aria-disabled.
   await toggle.click({ force: true });
   await expect(toggle).toBeFocused();
-  await expect(page.locator(".sb-toast")).toHaveText("Put Chat, Characters, or Alerts on stream to start the test.");
+  await expect(page.locator(".sb-toast")).toHaveText("Put a layer on stream to start the test.");
   for (const name of ["Pause", "Reset playground"]) {
     const button = layer.getByRole("button", { name });
     await expect(button).toHaveAttribute("aria-disabled", "true");

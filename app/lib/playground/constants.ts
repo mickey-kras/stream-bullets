@@ -114,8 +114,8 @@ export const RESTRICTED_MAX = 500;
 /** The registry and restrictions are swept for expiry at this interval. */
 export const SWEEP_TICKS = TICK_HZ;
 
-/** How long a characters test runs (5 min). */
-export const CHARACTERS_TEST_MS = 300_000;
+/** How long a characters test runs: the time of the test of the other layers (CHAT_TEST_MS). */
+export const CHARACTERS_TEST_MS = 60_000;
 export const CHARACTERS_TEST_TICKS = (CHARACTERS_TEST_MS * TICK_HZ) / 1000;
 /** The user id prefix of synthetic test participants. Stopping a test removes them. */
 export const TEST_USER_PREFIX = "playground-test-";

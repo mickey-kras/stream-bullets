@@ -271,32 +271,30 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
   await close(owner);
 });
 
-test("Start test also sends one test alert while the Alerts layer is on stream", async ({ browser }) => {
+test("Start test shows sample alerts in the Alerts layer and sends no alert to the server", async ({ browser }) => {
   await runSql("alerts-editor-start", [
-    layersSql({ alerts: { enabled: true }, cells: { horizontal: { alerts: { c: 8, r: 0, w: 16, h: 3 } } } }),
+    layersSql({ alerts: { enabled: true }, cells: { horizontal: { alerts: { c: 8, r: 0, w: 16, h: 3 } }, vertical: {} } }),
   ]);
-  const { owner, page, editor } = await openEditor(browser, ALERTS_IP);
+  const { owner, page, editor, frame } = await openEditor(browser, ALERTS_IP);
   const controls: unknown[] = alertControls(page);
-  await page.route("**/api/overlay/alerts", (route: Route) =>
-    route.fulfill({ json: { at: 1, muted: false, current: null, waiting: 0, goal: null } }),
-  );
   const toggle = editor.locator(".ov-comp-bar").getByRole("button", { name: "Start test" });
   await expect(toggle).toHaveAttribute("aria-disabled", "false");
-  await expect(toggle).toHaveAccessibleDescription("Shows one test alert in OBS. Nothing goes to your channels.");
+  await expect(toggle).toHaveAccessibleDescription(
+    "Shows sample data in each layer on stream for 60 seconds in OBS. Nothing goes to your channels. Viewers see a TEST badge.",
+  );
+  await expect(frame.locator("[data-overlay-alert]")).toHaveCount(0);
   await toggle.click();
-  await expect.poll(() => controls).toEqual([{ op: "test" }]);
-  // An alert has no time to stop: the button stays Start test, and a polite region tells the result.
-  await expect(editor.locator("[data-test-news]")).toHaveText("Test alert sent.");
+  // The test runs for its time, as with each other layer: the button is Stop test.
+  const stop = editor.locator(".ov-comp-bar").getByRole("button", { name: "Stop test" });
+  await expect(stop).toBeVisible();
+  // The picture shows the first sample alert, with the TEST tag. The page makes it: the server gets no alert.
+  const banner = frame.locator("[data-overlay-alert]");
+  await expect(banner).toHaveAttribute("data-alert-origin", "test");
+  await expect(banner.locator("[data-alert-test]")).toHaveText("TEST");
+  await stop.click();
   await expect(toggle).toBeVisible();
-  // A refusal shows in a toast.
-  await page.unroute("**/api/overlay/alerts");
-  await page.route("**/api/overlay/alerts", (route: Route) =>
-    route.fulfill({ status: 409, json: { error: "No page shows alerts now.", code: "alerts_unwatched" } }),
-  );
-  await toggle.click();
-  await expect(page.locator(".sb-toast")).toHaveText(
-    "Test alert not sent: No page shows alerts now. Open the overlay in OBS first.",
-  );
+  await expect(banner).toHaveCount(0);
+  expect(controls).toEqual([]);
   await close(owner);
 });
 

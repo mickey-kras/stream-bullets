@@ -356,7 +356,7 @@ test("the poll layer shows a QR code in OBS by default, and its switch removes i
   await close(owner);
 });
 
-test("one Start test starts and stops the chat test and the characters test together", async ({ browser }) => {
+test("one Start test starts and stops the test of the layers and the characters test together", async ({ browser }) => {
   await runSql("overlay-studio-test", [
     layersSql({
       chat: { enabled: true },
@@ -374,7 +374,7 @@ test("one Start test starts and stops the chat test and the characters test toge
   await page.route("**/api/overlay/characters", async (route: Route) => {
     const body = route.request().postDataJSON() as { op: string };
     controls.push(body.op);
-    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 300_000, round: null };
+    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 60_000, round: null };
     if (body.op === "stopTest") reply = { ...reply, testEndsAt: null };
     await route.fulfill({ json: reply });
   });
@@ -393,15 +393,15 @@ test("one Start test starts and stops the chat test and the characters test toge
   const status = editor.locator("[data-test-status]");
   const news = editor.locator("[data-test-news]");
   await expect(toggle).toHaveAttribute("aria-disabled", "false");
-  await expect(status).toContainText("Shows sample chat for 60 seconds and sample viewers as characters for 5 minutes");
+  await expect(status).toContainText("Shows sample data in each layer on stream for 60 seconds in OBS.");
   await expect(news).toHaveText("");
 
-  // One press starts both tests. The time left is that of the longer test, the characters test.
+  // One press starts both tests. They run for the same time.
   await toggle.click();
   const stop = editor.locator(".ov-comp-bar").getByRole("button", { name: "Stop test" });
   await expect(stop).toBeFocused();
   await expect(news).toHaveText("Test started. OBS shows sample data.");
-  await expect(status).toHaveText(/^The test runs in OBS\. (300|29\d) s left\.$/);
+  await expect(status).toHaveText(/^The test runs in OBS\. (60|5\d) s left\.$/);
   expect(actions).toEqual([{ action: "chatTest", on: true }]);
   expect(controls).toEqual(["status", "test"]);
   // The chat preview keeps its sample chat. OBS gets the TEST tag of the chat test.
@@ -413,14 +413,14 @@ test("one Start test starts and stops the chat test and the characters test toge
   await stop.click();
   await expect(toggle).toBeFocused();
   await expect(news).toHaveText("Test stopped.");
-  await expect(status).toContainText("Shows sample chat for 60 seconds");
+  await expect(status).toContainText("Shows sample data in each layer on stream for 60 seconds");
   expect(actions).toEqual([
     { action: "chatTest", on: true },
     { action: "chatTest", on: false },
   ]);
   expect(controls).toEqual(["status", "test", "stopTest"]);
 
-  // With the chat off stream the button starts the characters test alone.
+  // With the chat off stream the characters are still a layer of the test: the button starts both tests again.
   await chip(editor, "chat").click();
   const save = saved(page);
   await settings(editor).locator("[data-props-show]").click();
@@ -428,10 +428,66 @@ test("one Start test starts and stops the chat test and the characters test toge
   await toggle.click();
   await expect(stop).toBeVisible();
   expect(controls).toEqual(["status", "test", "stopTest", "test"]);
-  expect(actions.filter((action) => (action as { action: string }).action === "chatTest")).toHaveLength(2);
+  expect(actions.filter((action) => (action as { action: string }).action === "chatTest")).toHaveLength(3);
   await stop.click();
   await expect(toggle).toBeVisible();
   expect(controls).toEqual(["status", "test", "stopTest", "test", "stopTest"]);
+  await close(owner);
+});
+
+test("a test shows sample data with the TEST tag in each layer on stream, in OBS and in the picture", async ({
+  browser,
+}) => {
+  await runSql("overlay-studio-test-layers", [
+    layersSql({
+      alerts: { enabled: true },
+      goal: { enabled: true, title: "Sub goal", counts: "subs", target: 25 },
+      items: { poll: { enabled: true }, topic: { enabled: true }, message: { enabled: true }, next: { enabled: true } },
+      cells: {
+        horizontal: {
+          poll: { c: 0, r: 0, w: 12, h: 8 },
+          topic: { c: 12, r: 0, w: 10, h: 4 },
+          next: { c: 22, r: 0, w: 10, h: 4 },
+          message: { c: 12, r: 4, w: 20, h: 4 },
+          alerts: { c: 0, r: 8, w: 16, h: 3 },
+          goal: { c: 16, r: 8, w: 16, h: 3 },
+        },
+        vertical: {},
+      },
+    }),
+  ]);
+  const owner = await signedIn(browser, "featureowner", TEST_IP);
+  const page = await newPage(owner);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await emptyFeed(page);
+  await page.goto("/tools?view=overlay");
+  const editor = page.locator("[data-composition-editor]");
+  const obs = await obsPage(browser);
+  // Before the test the page has no topic, no next stream and no message: those layers show nothing.
+  await expect(obs.locator('[data-overlay-source="topic"]')).toHaveCount(0);
+  await expect(obs.locator("[data-layer-test]")).toHaveCount(0);
+  await editor.getByRole("button", { name: "Start test" }).click();
+  await expect(editor.getByRole("button", { name: "Stop test" })).toBeVisible();
+  for (const view of [obs, editor.locator(".ov-comp-frame")]) {
+    await expect(view.locator('[data-overlay-poll="test"] h1')).toHaveText("Where do we go next?");
+    await expect(view.locator('[data-overlay-source="topic"] h1')).toHaveText("Which boss do we fight first?");
+    await expect(view.locator('[data-overlay-source="next"]')).toContainText("Sample stream");
+    await expect(view.locator('[data-overlay-source="message"]')).toContainText("Sample message");
+    await expect(view.locator("[data-overlay-alert]")).toHaveAttribute("data-alert-origin", "test");
+    await expect(view.locator("[data-overlay-goal]")).toBeVisible();
+    // The poll, the topic, the next stream, the message and the goal have the tag of the layer. The alert has its own.
+    await expect(view.locator("[data-layer-test]")).toHaveCount(5);
+    await expect(view.locator("[data-alert-test]")).toHaveText("TEST");
+  }
+  // The sample count of the goal goes up with the time of the test.
+  await expect(obs.locator("[data-goal-count]")).not.toHaveText("0 of 25");
+  await editor.getByRole("button", { name: "Stop test" }).click();
+  // The samples go at once, and the layers show the data of the page again.
+  await expect(obs.locator("[data-layer-test]")).toHaveCount(0);
+  await expect(obs.locator('[data-overlay-source="topic"]')).toHaveCount(0);
+  await expect(obs.locator("[data-overlay-alert]")).toHaveCount(0);
+  await expect(obs.locator("[data-goal-count]")).toHaveText("0 of 25");
+  await close(obs);
   await close(owner);
 });
 

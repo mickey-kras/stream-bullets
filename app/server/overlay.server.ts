@@ -9,7 +9,7 @@ import {
   STORED_LAYERS_LENGTH,
   layersPatchSchema,
   mergeLayers,
-  onAnyOutput,
+  testable,
   overlappingPair,
   storedLayersText,
   type ContentLayer,
@@ -69,7 +69,7 @@ export const overlayActionSchema = z.discriminatedUnion("action", [
     .strict(),
   // Layer edits go live at once. `write` orders the writes of one editor (see updateOverlay).
   layersPatchSchema.extend({ action: z.literal("layers"), write: layersWriteSchema.optional() }),
-  // Starts (`on`) or stops the chat test. The overlay pages play sample chat until the stored end time.
+  // Starts (`on`) or stops the test. The overlay pages show sample data in each layer until the stored end time.
   z.object({ action: z.literal("chatTest"), on: z.boolean() }).strict(),
 ]);
 export type OverlayAction = z.infer<typeof overlayActionSchema>;
@@ -172,12 +172,11 @@ export async function nextOverlayState(
   }
   if (action.action === "layers") next.layers = await mergedLayers(env, streamerId, current.layers, action);
   next.messageUntil = messageEnd(current, next, now, action.action === "message");
-  // The test plays in the chat layer, so taking the layer off stream also ends a running test.
-  if (!onAnyOutput(next.layers, "chat")) next.chatTestUntil = 0;
+  // The test plays in the layers on stream, so taking the last of them off stream also ends a running test.
+  if (!testable(next.layers)) next.chatTestUntil = 0;
   if (action.action === "chatTest") {
-    // The test cannot start while the chat layer is off stream. Stop always works.
-    if (action.on && !onAnyOutput(current.layers, "chat"))
-      throw new HttpError(400, "Put the chat layer on stream first.");
+    // The test cannot start while no layer that it plays in is on stream. Stop always works.
+    if (action.on && !testable(current.layers)) throw new HttpError(400, "Put a layer on stream first.");
     next.chatTestUntil = action.on ? now + CHAT_TEST_MS : 0;
   }
   return next;

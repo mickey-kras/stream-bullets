@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from "react";
 import { intlLocale, t } from "../../i18n";
 import { goalBar, type GoalBar } from "../../lib/alert-feed";
+import { testGoal } from "../../lib/chat-test";
 import type { GoalProgress } from "../../lib/goals";
 import type { GoalLayer as GoalSettings } from "../../lib/overlay-layers";
 import type { ActivityFeed } from "./activity-feed";
@@ -58,15 +59,18 @@ export function GoalCard({
 export const GoalLayer = memo(function GoalLayer({
   feed,
   goal,
+  testSecond = null,
 }: Readonly<{
   /** The activity feed of the page, or null for none. */
   feed: ActivityFeed | null;
   goal: Pick<GoalSettings, "title" | "counts" | "target">;
+  /** The second of a test that runs, or null: the layer then shows a sample count that goes up to the target. */
+  testSecond?: number | null;
 }>): ReactNode {
   const { goal: progress } = useAlerts(feed);
   return (
     <FitStage type="goal">
-      <GoalCard goal={goal} progress={progress} />
+      <GoalCard goal={goal} progress={testSecond === null ? progress : testGoal(goal, testSecond * 1_000)} />
     </FitStage>
   );
 });
