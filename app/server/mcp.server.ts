@@ -446,10 +446,112 @@ async function sourceUrl(
   return `${url}&${new URLSearchParams({ comment: commentId }).toString()}`;
 }
 
+interface PublishReplyArgs {
+  entryId: string;
+  commentId?: string;
+  text: string;
+  key: string;
+}
+
+// publish_reply: a comment of the streamer in a topic or poll of the streamer's page.
+async function publishReply(
+  context: ToolContext,
+  { entryId, commentId, text, key }: PublishReplyArgs,
+): Promise<Record<string, unknown>> {
+  const { env, grant, origin } = context;
+  const streamer: Streamer = await ownStreamer(env, grant.userId);
+  const entry: Entry | null = await getEntry(env, entryId, grant.userId);
+  if (entry?.streamerId !== streamer.id) throw new HttpError(404, "No topic or poll with this id.");
+  const { action, duplicate } = await once(context, "publish_reply", key, async (record) => {
+    const after: CreatedStatements = (id: string) => [record({ entryId: entry.id, commentId: id })];
+    const { id } = await mutateEntry(
+      env,
+      grant.userId,
+      streamer.id,
+      {
+        action: "comment",
+        id: entry.id,
+        text,
+        parentId: commentId ?? null,
+      },
+      undefined,
+      after,
+    );
+    notifyRoom(env, streamer.id);
+    translateAfterPost(env, "comment", id, grant.userId);
+    return { entryId: entry.id, commentId: id };
+  });
+  // A retry can name another topic or poll. The link is that of the first call.
+  const target: Entry | null = action.entryId === entry.id ? entry : await getEntry(env, action.entryId, grant.userId);
+  if (!target) throw new HttpError(404, "The topic or poll of the first call no longer exists.");
+  const comment: string = new URLSearchParams({
+    comment: action.commentId ?? "",
+  }).toString();
+  return {
+    reply: {
+      id: action.commentId,
+      url: `${entryUrl(origin, streamer.handle, target)}&${comment}`,
+    },
+    duplicate,
+  };
+}
+
+interface CreateSuggestionArgs {
+  title: string;
+  body: string;
+  category: (typeof IDEA_CATEGORIES)[number];
+  sourceEntryId?: string;
+  sourceCommentId?: string;
+  key: string;
+}
+
+// create_suggestion: a topic of the streamer on the official Ideas board, with the link of its source.
+async function createSuggestion(
+  context: ToolContext,
+  { title, body, category, sourceEntryId, sourceCommentId, key }: CreateSuggestionArgs,
+): Promise<Record<string, unknown>> {
+  const { env, grant, origin } = context;
+  if (sourceCommentId !== undefined && sourceEntryId === undefined)
+    throw new HttpError(400, "sourceCommentId needs sourceEntryId.");
+  const board: Streamer = await ideasBoard(env);
+  const source: string | null =
+    sourceEntryId === undefined ? null : await sourceUrl(context, sourceEntryId, sourceCommentId);
+  const { action, duplicate } = await once(context, "create_suggestion", key, async (record) => {
+    const after: CreatedStatements = (id: string) => [record({ entryId: id, commentId: null })];
+    const { id } = await mutateEntry(
+      env,
+      grant.userId,
+      board.id,
+      {
+        action: "create",
+        kind: "topic",
+        title,
+        body: source === null ? body : `${body}\n\nSource: ${source}`,
+        category,
+      },
+      undefined,
+      after,
+    );
+    notifyRoom(env, board.id);
+    notifyGoalCount(env, board.id, topicKey(id));
+    translateAfterPost(env, "entry", id, grant.userId);
+    return { entryId: id, commentId: null };
+  });
+  return {
+    suggestion: {
+      id: action.entryId,
+      url: entryUrl(origin, board.handle, {
+        id: action.entryId,
+        kind: "topic",
+      }),
+    },
+    duplicate,
+  };
+}
+
 // The tools of the scope `discussion:write`. They write through the service of the site, as the streamer: its
 // validation, limits and notifications apply.
 function registerWriteTools(server: McpServer, context: ToolContext): void {
-  const { env, grant, origin } = context;
   server.registerTool(
     "publish_reply",
     {
@@ -467,45 +569,7 @@ function registerWriteTools(server: McpServer, context: ToolContext): void {
       }),
       annotations: { title: "Publish a reply", ...WRITE_ANNOTATIONS },
     },
-    async ({ entryId, commentId, text, key }) =>
-      tool(async () => {
-        const streamer: Streamer = await ownStreamer(env, grant.userId);
-        const entry: Entry | null = await getEntry(env, entryId, grant.userId);
-        if (entry?.streamerId !== streamer.id) throw new HttpError(404, "No topic or poll with this id.");
-        const { action, duplicate } = await once(context, "publish_reply", key, async (record) => {
-          const after: CreatedStatements = (id: string) => [record({ entryId: entry.id, commentId: id })];
-          const { id } = await mutateEntry(
-            env,
-            grant.userId,
-            streamer.id,
-            {
-              action: "comment",
-              id: entry.id,
-              text,
-              parentId: commentId ?? null,
-            },
-            undefined,
-            after,
-          );
-          notifyRoom(env, streamer.id);
-          translateAfterPost(env, "comment", id, grant.userId);
-          return { entryId: entry.id, commentId: id };
-        });
-        // A retry can name another topic or poll. The link is that of the first call.
-        const target: Entry | null =
-          action.entryId === entry.id ? entry : await getEntry(env, action.entryId, grant.userId);
-        if (!target) throw new HttpError(404, "The topic or poll of the first call no longer exists.");
-        const comment: string = new URLSearchParams({
-          comment: action.commentId ?? "",
-        }).toString();
-        return {
-          reply: {
-            id: action.commentId,
-            url: `${entryUrl(origin, streamer.handle, target)}&${comment}`,
-          },
-          duplicate,
-        };
-      }),
+    async (args: PublishReplyArgs) => tool(() => publishReply(context, args)),
   );
 
   server.registerTool(
@@ -535,45 +599,7 @@ function registerWriteTools(server: McpServer, context: ToolContext): void {
         ...WRITE_ANNOTATIONS,
       },
     },
-    async ({ title, body, category, sourceEntryId, sourceCommentId, key }) =>
-      tool(async () => {
-        if (sourceCommentId !== undefined && sourceEntryId === undefined)
-          throw new HttpError(400, "sourceCommentId needs sourceEntryId.");
-        const board: Streamer = await ideasBoard(env);
-        const source: string | null =
-          sourceEntryId === undefined ? null : await sourceUrl(context, sourceEntryId, sourceCommentId);
-        const { action, duplicate } = await once(context, "create_suggestion", key, async (record) => {
-          const after: CreatedStatements = (id: string) => [record({ entryId: id, commentId: null })];
-          const { id } = await mutateEntry(
-            env,
-            grant.userId,
-            board.id,
-            {
-              action: "create",
-              kind: "topic",
-              title,
-              body: source === null ? body : `${body}\n\nSource: ${source}`,
-              category,
-            },
-            undefined,
-            after,
-          );
-          notifyRoom(env, board.id);
-          notifyGoalCount(env, board.id, topicKey(id));
-          translateAfterPost(env, "entry", id, grant.userId);
-          return { entryId: id, commentId: null };
-        });
-        return {
-          suggestion: {
-            id: action.entryId,
-            url: entryUrl(origin, board.handle, {
-              id: action.entryId,
-              kind: "topic",
-            }),
-          },
-          duplicate,
-        };
-      }),
+    async (args: CreateSuggestionArgs) => tool(() => createSuggestion(context, args)),
   );
 }
 
