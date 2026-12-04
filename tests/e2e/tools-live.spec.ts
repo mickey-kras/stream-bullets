@@ -201,7 +201,10 @@ test("the owner features a viewer topic and types the message banner on stream",
   await expect(picker).toHaveText("Rank the bosses");
 
   // The message banner follows the text as the owner types. Without a text it does not show.
-  const message = (await selectLayer(page, "message")).locator('[data-live-part="message"]');
+  const messagePanel = await selectLayer(page, "message");
+  const message = messagePanel.locator('[data-live-part="message"]');
+  await messagePanel.locator("[data-props-show]").click();
+  await expect(messagePanel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
   await expect(obsMessage).toHaveCount(0);
   const field = message.getByRole("textbox", { name: "Message" });
   await expect(field).toHaveAttribute("placeholder", "Type to show a banner");
@@ -270,15 +273,18 @@ test("the poll actions are one row in the details panel, and the looks of the me
   const row = poll.locator("[data-live-poll-actions]");
   const looks = panel.locator("[data-live-message-style]");
 
-  /** The poll actions are one line inside the part. Each one is a touch target and shows all of its text. */
-  const oneRow = async (): Promise<void> => {
+  /**
+   * The poll actions are one line inside the part. Each one is a control of the page (40 px) or, on a phone, a touch
+   * target (44 px), and shows all of its text.
+   */
+  const oneRow = async (least: number): Promise<void> => {
     await selectLayer(page, "poll");
     const part: Box = await content(poll);
     const actions: Box[] = await boxes(row.getByRole("button"));
     expect(actions).toHaveLength(3);
     for (const action of actions) {
       expect(action.y + action.height / 2).toBeCloseTo(actions[0].y + actions[0].height / 2, 0);
-      expect(action.height).toBeGreaterThanOrEqual(44);
+      expect(action.height).toBeGreaterThanOrEqual(least);
       expect(action.cut).toBe(false);
       expect(action.x + action.width).toBeLessThanOrEqual(part.x + part.width + 1);
     }
@@ -298,11 +304,11 @@ test("the poll actions are one row in the details panel, and the looks of the me
     expect(loud.x + loud.width).toBeCloseTo(part.x + part.width, 0);
   };
 
-  await oneRow();
+  await oneRow(40);
   await twoColumns();
   // A phone keeps both: the panel fits the screen.
   await page.setViewportSize({ width: 390, height: 844 });
-  await oneRow();
+  await oneRow(44);
   await twoColumns();
   expect(await page.evaluate((): number => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   // A larger text size still shows the whole text of each poll action.

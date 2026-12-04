@@ -121,11 +121,11 @@ test("the owner steps through the comments of a topic on a live stream, and each
     await expect(line.locator("[data-answer-range]")).toHaveText(/^from 0:30:\d\d$/);
     await expect(line.locator(".comment-answer-links a")).toHaveText(["YouTube", "Twitch"]);
 
-    // The first comment, the oldest. The owner reads it in English. The overlay shows the original.
+    // The first comment, the oldest. The studio and the overlay show the original.
     await card.getByRole("button", { name: "Next comment" }).click();
     await expect(card.locator("[data-card-title]")).toHaveText("Comment 1 of 3");
-    await expect(card.locator("[data-card-comment]")).toContainText(ENGLISH);
-    await expect(card.locator("[data-card-comment]")).toContainText("From viewer");
+    await expect(card.locator("[data-card-comment]")).toContainText(RUSSIAN);
+    await expect(card.locator("[data-card-text-box]")).toContainText("From viewer");
     const obsText = obsCard.locator(".ov-comment-text");
     await expect(obsText).toHaveText(RUSSIAN);
     await expect(obsText).toHaveAttribute("data-comment-text", "original");
@@ -142,6 +142,7 @@ test("the owner steps through the comments of a topic on a live stream, and each
     await expect(obsText).toHaveText(ENGLISH);
     await expect(obsText).toHaveAttribute("data-comment-text", "translated");
     await expect(translate).toHaveAttribute("aria-pressed", "true");
+    await expect(card.locator("[data-card-comment]")).toContainText(ENGLISH);
     await shot(obs.locator('.ov-layer[data-layer="topic"]'), "overlay-comment-translated");
     await shot(card, "studio-replying");
     await shot(page.locator("[data-composition-editor]"), "studio-replying-wide");

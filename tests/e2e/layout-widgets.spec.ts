@@ -148,13 +148,21 @@ test("the owner resizes a placed layer by its handles and by the keyboard", asyn
   await page.mouse.move(line(10, 6).x, line(10, 6).y, { steps: 3 });
   await expect(status).toHaveText("Poll resized to 12 × 6 cells at column 1, row 1.");
   await page.mouse.move(line(2, 2).x, line(2, 2).y, { steps: 6 });
-  await expect(status).toHaveText("Poll needs at least 8 × 4 cells.");
-  await expect(frame.locator('[data-grid-box="poll"]')).toContainText("Poll · 480 × 240");
+  await expect(status).toHaveText("Poll needs at least 4 × 2 cells.");
+  await expect(frame.locator('[data-grid-box="poll"]')).toContainText("Poll · 240 × 120");
+  save = saved(page);
+  await page.mouse.up();
+  await save;
+  await expect(status).toHaveText("Poll resized to 4 × 2 cells at column 1, row 1.");
+  expect((await storedLayers(page)).cells.horizontal.poll).toEqual({ c: 0, r: 0, w: 4, h: 2 });
+  // The corner takes it back to 8 × 4 cells.
+  await page.mouse.move(line(4, 2).x, line(4, 2).y);
+  await page.mouse.down();
+  await page.mouse.move(line(8, 4).x, line(8, 4).y, { steps: 4 });
   save = saved(page);
   await page.mouse.up();
   await save;
   await expect(status).toHaveText("Poll resized to 8 × 4 cells at column 1, row 1.");
-  expect((await storedLayers(page)).cells.horizontal.poll).toEqual({ c: 0, r: 0, w: 8, h: 4 });
 
   // A resize onto another layer shows red and is not kept, like a move. The chat is in columns 21 to 30.
   await page.mouse.move(line(8, 2).x, line(8, 2).y);
@@ -174,12 +182,12 @@ test("the owner resizes a placed layer by its handles and by the keyboard", asyn
   await expect(status).toHaveText("Poll selected.");
 
   // Keyboard resize: Alt + arrow moves the bottom-right corner of the selected layer one cell.
-  await page.keyboard.press("Alt+ArrowLeft");
-  await expect(status).toHaveText("Not resized. Poll needs at least 8 × 4 cells.");
-  await page.keyboard.press("Alt+ArrowUp");
-  await expect(status).toHaveText("Not resized. Poll needs at least 8 × 4 cells.");
-  await expect(page).toHaveURL(/\/tools\?view=overlay$/);
   save = saved(page);
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(status).toHaveText("Poll resized to 7 × 4 cells at column 1, row 1.");
+  await expect(page).toHaveURL(/\/tools\?view=overlay$/);
+  await page.keyboard.press("Alt+ArrowRight");
+  await expect(status).toHaveText("Poll resized to 8 × 4 cells at column 1, row 1.");
   await page.keyboard.press("Alt+ArrowRight");
   await expect(status).toHaveText("Poll resized to 9 × 4 cells at column 1, row 1.");
   await page.keyboard.press("Alt+ArrowRight");
