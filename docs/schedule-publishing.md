@@ -54,6 +54,14 @@ YouTube has no API field for the game title.
 With a game, the server sets the video category to Gaming (`20`) with `videos.update`.
 When `youtubeGameText` is on, the game name also goes into the description and the tags. This setting is on by default.
 
+The `videos.update` call clears each snippet field that it does not get.
+So the server first reads the video with `videos.list` and sends back the tags and the audio language of the owner.
+The publication keeps the tag that the server added and the category before Gaming.
+When the game changes or goes, the server removes only its own tag and restores that category.
+
+The broadcast stays when its game call fails. The publication then has the failure and keeps the broadcast.
+The retry updates that broadcast and does not create a second one.
+
 The owner can set the game title in YouTube Studio. Each YouTube publication has a `studioUrl` for this.
 The server does not use the private API of YouTube Studio.
 That API needs the session cookies of the owner, and the YouTube API terms do not allow it.
@@ -61,7 +69,8 @@ That API needs the session cookies of the owner, and the YouTube API terms do no
 ## Quota
 
 Each YouTube call spends the daily quota of the page.
-A broadcast call costs 1 unit. The `videos.update` call of a game costs 50 more units.
+A broadcast call costs 1 unit. A game costs 51 more units: 1 for `videos.list` and 50 for `videos.update`.
+A save without a game spends these units only when it removes a game that the server set.
 When the page has no quota left, the publication gets the failure `quota`.
 
 ## States and retries

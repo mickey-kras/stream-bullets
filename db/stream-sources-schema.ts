@@ -82,6 +82,10 @@ export const streamEventPublications = sqliteTable(
     url: text("url"),
     state: text("state", { enum: PUBLICATION_STATES }).notNull(),
     failure: text("failure", { enum: PUBLISH_FAILURES }),
+    /** YouTube: the game tag that the app added to the video, to remove it when the game changes. */
+    gameTag: text("game_tag"),
+    /** YouTube: the video category before the app set Gaming, to restore it when the game goes. */
+    categoryBefore: text("category_before"),
     updatedAt: integer("updated_at").notNull(),
   },
   (table) => [

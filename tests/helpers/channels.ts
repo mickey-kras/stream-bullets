@@ -20,6 +20,10 @@ export interface FakeProviders {
   publishReason: string | null;
   /** Search Categories answers. */
   categories: { id: string; name: string; box_art_url: string }[];
+  /** Status for each YouTube videos call, when set: the broadcast calls still work. */
+  videoStatus: number | null;
+  /** The snippet of each YouTube video: videos.list reads it, and videos.update replaces it. */
+  video: { categoryId: string; tags?: string[]; defaultAudioLanguage?: string };
   /** Status for every token request (code exchange and refresh). */
   tokenStatus: number;
   /** Status for refresh requests only, when set. */
@@ -152,6 +156,8 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
     publishStatus: null,
     publishReason: null,
     categories: [],
+    videoStatus: null,
+    video: { categoryId: "22", tags: ["speedrun"], defaultAudioLanguage: "de" },
     tokenStatus: 200,
     refreshStatus: null,
     refreshes: 0,
@@ -432,6 +438,11 @@ function publishAnswer(fake: FakeProviders, method: string, path: string, url: U
       fake.publishStatus,
     );
   if (method === "DELETE") return new Response(null, { status: 204 });
+  if (path === "www.googleapis.com/youtube/v3/videos") {
+    if (fake.videoStatus !== null) return json({ message: "refused" }, fake.videoStatus);
+    if (method === "GET") return json({ items: [{ id: url.searchParams.get("id"), snippet: fake.video }] });
+    fake.video = (JSON.parse(body) as { snippet: FakeProviders["video"] }).snippet;
+  }
   published += 1;
   if (segment)
     return json({

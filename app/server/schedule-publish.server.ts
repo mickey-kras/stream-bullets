@@ -25,10 +25,12 @@ import { HttpError } from "./http.server";
 import { callIngest } from "./ingest-call.server";
 import { consumeMutationQuota, consumeQuota } from "./quota.server";
 import {
+  NOTHING_APPLIED,
   studioUrl,
   twitchCategories,
   type PlatformStream,
   type PublishedStream,
+  type YoutubeGameApplied,
 } from "./schedule-publish-calls.server";
 import { publishAnswerSchema, type PublishAnswer, type PublishRequest } from "./schedule-publish-host";
 
@@ -178,6 +180,8 @@ interface PublicationRow {
   url: string | null;
   state: PublicationState;
   failure: PublishFailure | null;
+  game_tag: string | null;
+  category_before: string | null;
   updated_at: number;
 }
 
@@ -196,7 +200,7 @@ function publicationValue(row: PublicationRow): Publication {
 async function publicationRows(env: AppEnv, eventIds: readonly string[]): Promise<PublicationRow[]> {
   if (eventIds.length === 0) return [];
   const { results } = await env.DB.prepare(`SELECT event_id, streamer_id, platform, external_id, url, state, failure,
-      updated_at FROM stream_event_publications WHERE event_id IN (SELECT value FROM json_each(?)) ORDER BY event_id, platform`)
+      game_tag, category_before, updated_at FROM stream_event_publications WHERE event_id IN (SELECT value FROM json_each(?)) ORDER BY event_id, platform`)
     .bind(JSON.stringify(eventIds))
     .all<PublicationRow>();
   return results;
@@ -207,7 +211,7 @@ export async function listPublications(env: AppEnv, viewerId: string, now: numbe
   const streamerId: string = await ownPage(env, viewerId);
   const { results } =
     await env.DB.prepare(`SELECT p.event_id, p.streamer_id, p.platform, p.external_id, p.url, p.state, p.failure,
-        p.updated_at FROM stream_event_publications p JOIN stream_events e ON e.id=p.event_id
+        p.game_tag, p.category_before, p.updated_at FROM stream_event_publications p JOIN stream_events e ON e.id=p.event_id
       WHERE p.streamer_id=? AND e.starts_at >= ? ORDER BY e.starts_at, p.platform LIMIT 1000`)
       .bind(streamerId, now - 86_400_000)
       .all<PublicationRow>();
@@ -263,7 +267,8 @@ function requestFor(
     game: event.game_id && event.game_name ? { id: event.game_id, name: event.game_name } : null,
   };
   if (externalId === null) return { action: "create", platform, stream, gameText };
-  return { action: "update", platform, externalId, stream, gameText };
+  const applied: YoutubeGameApplied = { tag: row?.game_tag ?? null, categoryBefore: row?.category_before ?? null };
+  return { action: "update", platform, externalId, stream, gameText, applied };
 }
 
 function sourceLink(env: AppEnv, event: EventRow, platform: PublishPlatform, made: PlatformStream, now: number) {
@@ -288,6 +293,56 @@ function sourceUnlink(env: AppEnv, streamerId: string, platform: PublishPlatform
   );
 }
 
+interface PublicationWrite {
+  externalId: string | null;
+  url: string | null;
+  state: PublicationState;
+  failure: PublishFailure | null;
+  applied?: YoutubeGameApplied;
+}
+
+function writePublication(env: AppEnv, event: EventRow, platform: PublishPlatform, row: PublicationWrite, now: number) {
+  const applied: YoutubeGameApplied = row.applied ?? NOTHING_APPLIED;
+  return env.DB.prepare(`INSERT INTO stream_event_publications
+      (event_id, streamer_id, platform, external_id, url, state, failure, game_tag, category_before, updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(event_id, platform) DO UPDATE SET external_id=excluded.external_id, url=excluded.url,
+      state=excluded.state, failure=excluded.failure, game_tag=excluded.game_tag,
+      category_before=excluded.category_before, updated_at=excluded.updated_at`).bind(
+    event.id,
+    event.streamer_id,
+    platform,
+    row.externalId,
+    row.url,
+    row.state,
+    row.failure,
+    applied.tag,
+    applied.categoryBefore,
+    now,
+  );
+}
+
+/** An update went through. Twitch has no applied game, so its columns stay as they are. */
+function markPublished(
+  env: AppEnv,
+  event: EventRow,
+  platform: PublishPlatform,
+  applied: YoutubeGameApplied | undefined,
+  now: number,
+) {
+  if (!applied)
+    return env.DB.prepare(`UPDATE stream_event_publications SET state='published', failure=NULL, updated_at=?
+      WHERE event_id=? AND platform=?`).bind(now, event.id, platform);
+  return env.DB.prepare(`UPDATE stream_event_publications SET state='published', failure=NULL, game_tag=?,
+      category_before=?, updated_at=? WHERE event_id=? AND platform=?`).bind(
+    applied.tag,
+    applied.categoryBefore,
+    now,
+    event.id,
+    platform,
+  );
+}
+
 /** The statements that store the answer of one platform. */
 function storeAnswer(
   env: AppEnv,
@@ -297,42 +352,30 @@ function storeAnswer(
   now: number,
 ): D1PreparedStatement[] {
   const { platform } = request;
-  const write = (
-    externalId: string | null,
-    url: string | null,
-    state: PublicationState,
-    failure: PublishFailure | null,
-  ) =>
-    env.DB.prepare(`INSERT INTO stream_event_publications
-        (event_id, streamer_id, platform, external_id, url, state, failure, updated_at) VALUES (?,?,?,?,?,?,?,?)
-      ON CONFLICT(event_id, platform) DO UPDATE SET external_id=excluded.external_id, url=excluded.url,
-        state=excluded.state, failure=excluded.failure, updated_at=excluded.updated_at`).bind(
-      event.id,
-      event.streamer_id,
-      platform,
-      externalId,
-      url,
-      state,
-      failure,
-      now,
-    );
   const before: string | null = "externalId" in request ? request.externalId : null;
   const ended: boolean = request.action === "cancel" || request.action === "delete";
-  if (answer.result === "done" || (ended && answer.result === "gone")) {
-    if (request.action === "create" && answer.result === "done" && answer.stream)
-      return [
-        write(answer.stream.externalId, answer.stream.url, "published", null),
-        sourceLink(env, event, platform, answer.stream, now),
-      ];
-    if (ended) return [write(before, null, "cancelled", null), sourceUnlink(env, event.streamer_id, platform, before!)];
+  // A create whose game failed keeps the stream with the failure: the retry updates it.
+  if (request.action === "create" && answer.result === "done" && answer.stream) {
+    const failure: PublishFailure | null = answer.failure ?? null;
+    const state: PublicationState = failure ? "failed" : "published";
+    const { externalId, url } = answer.stream;
     return [
-      env.DB.prepare(`UPDATE stream_event_publications SET state='published', failure=NULL, updated_at=?
-      WHERE event_id=? AND platform=?`).bind(now, event.id, platform),
+      writePublication(env, event, platform, { externalId, url, state, failure, applied: answer.applied }, now),
+      sourceLink(env, event, platform, answer.stream, now),
     ];
   }
+  if (ended && (answer.result === "done" || answer.result === "gone"))
+    return [
+      writePublication(env, event, platform, { externalId: before, url: null, state: "cancelled", failure: null }, now),
+      sourceUnlink(env, event.streamer_id, platform, before!),
+    ];
+  if (answer.result === "done") return [markPublished(env, event, platform, answer.applied, now)];
   // The platform no longer has the stream: the next save or a retry creates it again.
   if (answer.result === "gone" && before !== null)
-    return [write(null, null, "failed", "gone"), sourceUnlink(env, event.streamer_id, platform, before)];
+    return [
+      writePublication(env, event, platform, { externalId: null, url: null, state: "failed", failure: "gone" }, now),
+      sourceUnlink(env, event.streamer_id, platform, before),
+    ];
   return [
     env.DB.prepare(`INSERT INTO stream_event_publications
         (event_id, streamer_id, platform, external_id, url, state, failure, updated_at) VALUES (?,?,?,NULL,NULL,'failed',?,?)

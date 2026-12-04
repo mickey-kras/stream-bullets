@@ -42,7 +42,7 @@ export interface PlatformStream {
 }
 
 async function call(
-  method: "POST" | "PUT" | "PATCH" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   url: string,
   headers: Record<string, string>,
   body?: unknown,
@@ -169,7 +169,15 @@ export async function twitchCategories(env: AppEnv, query: string): Promise<Game
 const YOUTUBE_API = "https://www.googleapis.com/youtube/v3";
 
 /** The quota units of each call (YouTube Data API quota table). */
-export const YOUTUBE_UNITS = { broadcast: 1, video: 50 } as const;
+export const YOUTUBE_UNITS = { broadcast: 1, videoRead: 1, video: 50 } as const;
+
+/** What the app changed on a YouTube video for the game: the tag it added, and the category before Gaming. */
+export interface YoutubeGameApplied {
+  tag: string | null;
+  categoryBefore: string | null;
+}
+
+export const NOTHING_APPLIED: YoutubeGameApplied = { tag: null, categoryBefore: null };
 
 /**
  * YouTube has no API field for the game title (Google issue 136362569): the game sets the Gaming category, and,
@@ -189,33 +197,67 @@ function broadcastSnippet(stream: PublishedStream, gameText: boolean): Record<st
   };
 }
 
-/** Sets the Gaming category and, when `gameText`, the game as a tag (videos.update, 50 units). */
-async function youtubeGame(accessToken: string, id: string, stream: PublishedStream, gameText: boolean): Promise<void> {
-  if (!stream.game) return;
-  await call(
-    "PUT",
-    `${YOUTUBE_API}/videos?part=snippet`,
-    { Authorization: `Bearer ${accessToken}` },
-    {
-      id,
-      snippet: {
-        title: stream.title,
-        description: youtubeDescription(stream, gameText),
-        categoryId: YOUTUBE_GAMING_CATEGORY,
-        ...(gameText ? { tags: [stream.game.name] } : {}),
-      },
-    },
+/** The video needs a call when the stream has a game, or when the app set a game that must go. */
+function gameStep(stream: PublishedStream, applied: YoutubeGameApplied): boolean {
+  return stream.game !== null || applied.tag !== null || applied.categoryBefore !== null;
+}
+
+const youtubeVideoSchema = z.object({
+  items: z.array(
+    z.object({
+      snippet: z.object({
+        categoryId: z.string().regex(/^\d{1,4}$/),
+        tags: z.array(z.string()).optional(),
+        defaultAudioLanguage: z.string().optional(),
+      }),
+    }),
+  ),
+});
+
+/**
+ * Sets or clears the game on the video of the broadcast: videos.list (1 unit), then videos.update (50 units).
+ * videos.update clears each snippet field that it does not get, so the call sends back the tags and the audio
+ * language of the owner. Returns what the app changed, which the next call gets as `applied`.
+ */
+export async function youtubeGame(
+  accessToken: string,
+  id: string,
+  stream: PublishedStream,
+  gameText: boolean,
+  applied: YoutubeGameApplied,
+): Promise<YoutubeGameApplied> {
+  if (!gameStep(stream, applied)) return applied;
+  const auth: Record<string, string> = { Authorization: `Bearer ${accessToken}` };
+  const { items } = youtubeVideoSchema.parse(
+    await call("GET", `${YOUTUBE_API}/videos?${new URLSearchParams({ part: "snippet", id })}`, auth),
   );
+  if (items.length === 0) throw new ProviderError(404);
+  const { categoryId, tags = [], defaultAudioLanguage } = items[0].snippet;
+  const tag: string | null = gameText && stream.game ? stream.game.name : null;
+  const categoryBefore: string | null = stream.game
+    ? (applied.categoryBefore ?? (categoryId === YOUTUBE_GAMING_CATEGORY ? null : categoryId))
+    : null;
+  await call("PUT", `${YOUTUBE_API}/videos?part=snippet`, auth, {
+    id,
+    snippet: {
+      title: stream.title,
+      description: youtubeDescription(stream, gameText),
+      categoryId: stream.game ? YOUTUBE_GAMING_CATEGORY : (applied.categoryBefore ?? categoryId),
+      tags: [...tags.filter((value: string): boolean => value !== applied.tag && value !== tag), ...(tag ? [tag] : [])],
+      ...(defaultAudioLanguage ? { defaultAudioLanguage } : {}),
+    },
+  });
+  return { tag, categoryBefore };
 }
 
 /** The units that a create or an update of this stream spends. */
-export function youtubeUnits(stream: PublishedStream): number {
-  return YOUTUBE_UNITS.broadcast + (stream.game ? YOUTUBE_UNITS.video : 0);
+export function youtubeUnits(stream: PublishedStream, applied: YoutubeGameApplied): number {
+  return YOUTUBE_UNITS.broadcast + (gameStep(stream, applied) ? YOUTUBE_UNITS.videoRead + YOUTUBE_UNITS.video : 0);
 }
 
 const youtubeBroadcastSchema = z.object({ id: z.string().regex(/^[\w-]{1,64}$/) });
 
-/** liveBroadcasts.insert: a public scheduled broadcast, then its category. */
+/** liveBroadcasts.insert: a public scheduled broadcast. The caller then sets the game with youtubeGame. */
 export async function youtubeCreate(
   accessToken: string,
   stream: PublishedStream,
@@ -232,27 +274,24 @@ export async function youtubeCreate(
       },
     ),
   );
-  // The broadcast exists now: a failed category leaves it as it is, so a retry does not create a second one.
-  await youtubeGame(accessToken, id, stream, gameText).catch((error: unknown): void => {
-    console.warn("youtube_game_failed", { status: error instanceof ProviderError ? error.status : null });
-  });
   return { externalId: id, url: `https://www.youtube.com/watch?v=${id}` };
 }
 
-/** liveBroadcasts.update of the snippet, then the category. */
+/** liveBroadcasts.update of the snippet, then the game. */
 export async function youtubeUpdate(
   accessToken: string,
   id: string,
   stream: PublishedStream,
   gameText: boolean,
-): Promise<void> {
+  applied: YoutubeGameApplied,
+): Promise<YoutubeGameApplied> {
   await call(
     "PUT",
     `${YOUTUBE_API}/liveBroadcasts?part=snippet`,
     { Authorization: `Bearer ${accessToken}` },
     { id, snippet: broadcastSnippet(stream, gameText) },
   );
-  await youtubeGame(accessToken, id, stream, gameText);
+  return youtubeGame(accessToken, id, stream, gameText, applied);
 }
 
 /** YouTube has no cancelled broadcast: a cancel deletes it, as a delete does. */

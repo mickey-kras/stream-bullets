@@ -71,12 +71,12 @@ function input(extra: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
+/** The calls that change a platform. */
 function publishCalls(): ProviderCall[] {
   return fake.calls.filter(
     (call: ProviderCall): boolean =>
-      call.url.pathname === "/helix/schedule/segment" ||
-      (call.url.pathname === "/youtube/v3/liveBroadcasts" && call.method !== "GET") ||
-      call.url.pathname === "/youtube/v3/videos",
+      call.method !== "GET" &&
+      ["/helix/schedule/segment", "/youtube/v3/liveBroadcasts", "/youtube/v3/videos"].includes(call.url.pathname),
   );
 }
 
@@ -187,7 +187,10 @@ describe("publishing a stream", (): void => {
       status: { privacyStatus: "public" },
     });
     expect(video.method).toBe("PUT");
-    expect(sent(video)).toMatchObject({ snippet: { categoryId: "20", tags: ["Fortnite"] } });
+    // The owner's tag and audio language stay: videos.update clears each field that it does not get.
+    expect(sent(video)).toMatchObject({
+      snippet: { categoryId: "20", tags: ["speedrun", "Fortnite"], defaultAudioLanguage: "de" },
+    });
     expect((await sources()).map((row) => [row.platform, row.event_id])).toEqual([
       ["twitch", id],
       ["youtube", id],
@@ -201,7 +204,13 @@ describe("publishing a stream", (): void => {
     await patchPublishSettings(env, "owner", { youtubeGameText: false });
     await created({ game });
     const video = publishCalls().find((call: ProviderCall): boolean => call.url.pathname === "/youtube/v3/videos")!;
-    expect(sent(video).snippet).toEqual({ title: "Ranked night", description: "Bring snacks", categoryId: "20" });
+    expect(sent(video).snippet).toEqual({
+      title: "Ranked night",
+      description: "Bring snacks",
+      categoryId: "20",
+      tags: ["speedrun"],
+      defaultAudioLanguage: "de",
+    });
   });
 
   it("sends edits as updates and the import adds no second entry", async (): Promise<void> => {
@@ -258,6 +267,46 @@ describe("publishing a stream", (): void => {
     const { id } = await created();
     fake.publishStatus = 500;
     expect(await deleteEvent(env, "owner", id, {})).toEqual(["twitch", "youtube"]);
+  });
+});
+
+describe("the YouTube game", (): void => {
+  it("restores the category and removes only its own tag when the game goes", async (): Promise<void> => {
+    await turnOn();
+    const { id } = await created({ game });
+    expect(fake.video).toMatchObject({ categoryId: "20", tags: ["speedrun", "Fortnite"] });
+    await patchEvent(env, "owner", id, { action: "edit", ...input({ game: null }) });
+    expect((await syncEvent(env, id)).map((item: Publication) => item.state)).toEqual(["published", "published"]);
+    expect(fake.video).toEqual({
+      title: "Ranked night",
+      description: "Bring snacks",
+      categoryId: "22",
+      tags: ["speedrun"],
+      defaultAudioLanguage: "de",
+    });
+    // Nothing of the app is left on the video: the next save does not touch it.
+    fake.calls.length = 0;
+    await syncEvent(env, id);
+    expect(fake.calls.some((call: ProviderCall): boolean => call.url.pathname === "/youtube/v3/videos")).toBe(false);
+  });
+
+  it("keeps a broadcast whose game failed, and the retry sets the game on it", async (): Promise<void> => {
+    await turnOn();
+    fake.videoStatus = 403;
+    const { id, publications } = await created({ game });
+    expect([publications[1].state, publications[1].failure]).toEqual(["failed", "refused"]);
+    expect(publications[1].studioUrl).not.toBeNull();
+    fake.videoStatus = null;
+    fake.calls.length = 0;
+    const [, youtube] = await publishEvent(env, "owner", id, { platforms: ["youtube"] });
+    expect(youtube.state).toBe("published");
+    // No second broadcast: the retry updates the one that exists.
+    expect(publishCalls().map((call: ProviderCall) => [call.method, call.url.pathname])).toEqual([
+      ["PATCH", "/helix/schedule/segment"],
+      ["PUT", "/youtube/v3/liveBroadcasts"],
+      ["PUT", "/youtube/v3/videos"],
+    ]);
+    expect(fake.video.categoryId).toBe("20");
   });
 });
 

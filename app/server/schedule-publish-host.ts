@@ -7,12 +7,15 @@ import type { Connection } from "./channel-ingest-state";
 import { ProviderError, ReauthRequired } from "./channel-providers.server";
 import { channelsOff, type StoredTokens } from "./channel-tokens.server";
 import {
+  NOTHING_APPLIED,
+  YOUTUBE_UNITS,
   twitchCancel,
   twitchCreate,
   twitchDelete,
   twitchUpdate,
   youtubeCreate,
   youtubeDelete,
+  youtubeGame,
   youtubeUnits,
   youtubeUpdate,
   type PlatformStream,
@@ -37,6 +40,11 @@ const streamSchema = z
 
 const externalIdSchema = z.string().regex(/^[\w+/=-]{1,256}$/);
 
+/** What the app changed on a YouTube video for the game (YoutubeGameApplied). Twitch sends nothing changed. */
+const appliedSchema = z
+  .object({ tag: z.string().min(1).max(100).nullable(), categoryBefore: z.string().regex(/^\d{1,4}$/).nullable() })
+  .strict();
+
 export const publishRequestSchema = z.discriminatedUnion("action", [
   z
     .object({
@@ -53,6 +61,7 @@ export const publishRequestSchema = z.discriminatedUnion("action", [
       externalId: externalIdSchema,
       stream: streamSchema,
       gameText: z.boolean(),
+      applied: appliedSchema,
     })
     .strict(),
   z
@@ -65,6 +74,10 @@ export const publishAnswerSchema = z.union([
   z.object({
     result: z.literal("done"),
     stream: z.object({ externalId: externalIdSchema, url: z.string().regex(/^https:\/\/\S{1,490}$/) }).nullable(),
+    /** YouTube: what the app now has on the video for the game. */
+    applied: appliedSchema.optional(),
+    /** A create whose game failed: the broadcast exists, so it keeps its id and the retry updates it. */
+    failure: z.enum(PUBLISH_FAILURES).optional(),
   }),
   z.object({ result: z.enum(PUBLISH_FAILURES) }),
 ]);
@@ -94,21 +107,36 @@ async function run(
   request: PublishRequest,
   connection: Connection,
   accessToken: string,
-): Promise<PlatformStream | null> {
+): Promise<PublishAnswer> {
   const stream: PublishedStream | null = "stream" in request ? request.stream : null;
   const gameText: boolean = "gameText" in request && request.gameText;
   if (request.platform === "twitch") {
     const channel: string = connection.externalId;
-    if (request.action === "create") return twitchCreate(env, accessToken, channel, stream!);
+    if (request.action === "create")
+      return { result: "done", stream: await twitchCreate(env, accessToken, channel, stream!) };
     if (request.action === "update") await twitchUpdate(env, accessToken, channel, request.externalId, stream!);
     else if (request.action === "cancel") await twitchCancel(env, accessToken, channel, request.externalId);
     else await twitchDelete(env, accessToken, channel, request.externalId);
-    return null;
+    return { result: "done", stream: null };
   }
-  if (request.action === "create") return youtubeCreate(accessToken, stream!, gameText);
-  if (request.action === "update") await youtubeUpdate(accessToken, request.externalId, stream!, gameText);
-  else await youtubeDelete(accessToken, request.externalId);
-  return null;
+  if (request.action === "create") {
+    const made: PlatformStream = await youtubeCreate(accessToken, stream!, gameText);
+    // The broadcast exists now: a failed game keeps its id, so the retry updates it and creates no second one.
+    try {
+      const applied = await youtubeGame(accessToken, made.externalId, stream!, gameText, NOTHING_APPLIED);
+      return { result: "done", stream: made, applied };
+    } catch (error: unknown) {
+      const failure: PublishFailure = publishFailure(error);
+      console.warn("schedule_publish_failed", { platform: "youtube", action: "game", failure });
+      return { result: "done", stream: made, failure };
+    }
+  }
+  if (request.action === "update") {
+    const applied = await youtubeUpdate(accessToken, request.externalId, stream!, gameText, request.applied);
+    return { result: "done", stream: null, applied };
+  }
+  await youtubeDelete(accessToken, request.externalId);
+  return { result: "done", stream: null };
 }
 
 /** One publish call. A failure never changes the connection: reading the channel can still work without the scope. */
@@ -121,10 +149,13 @@ export async function publishRequested(deps: PublishDeps, request: PublishReques
   try {
     const tokens: StoredTokens = await deps.freshTokens(request.platform, connection);
     if (request.platform === "youtube") {
-      const units: number = "stream" in request ? youtubeUnits(request.stream) : 1;
+      const units: number =
+        "stream" in request
+          ? youtubeUnits(request.stream, request.action === "update" ? request.applied : NOTHING_APPLIED)
+          : YOUTUBE_UNITS.broadcast;
       if ((await spendYoutubeQuota(env.DB, deps.streamerId(), units, Date.now())) === null) return { result: "quota" };
     }
-    return { result: "done", stream: await run(env, request, connection, tokens.accessToken) };
+    return await run(env, request, connection, tokens.accessToken);
   } catch (error: unknown) {
     const failure: PublishFailure = publishFailure(error);
     console.warn("schedule_publish_failed", {
