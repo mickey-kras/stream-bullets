@@ -39,7 +39,7 @@ import {
 /**
  * Load tests of the activity path in the isolated harness (docs/live-room-capacity.md): many quiet channels, one
  * viral channel, a reconnect burst and a stream of several hours. Each scenario adds one entry to the JSON report
- * and asserts the proposed targets of tests/helpers/load-targets.ts. `LIVE_CAPACITY=1` turns the file on.
+ * and asserts the targets of tests/helpers/load-targets.ts. `LIVE_CAPACITY=1` turns the file on.
  */
 
 const enabled: boolean = process.env.LIVE_CAPACITY === "1";
