@@ -206,12 +206,6 @@ export function CompositionEditor({
     setSelected(layer);
     announce(t("overlay.grid.selected", { layer: t(LAYER_NAMES[layer]) }));
   };
-  // The Remove button goes away with its layer: the focus moves to the chip of that layer in the band.
-  const removeSelected = (layer: GridLayer): void => {
-    remove(layer);
-    announce(t("overlay.grid.removed", { layer: t(LAYER_NAMES[layer]) }));
-    palette.current?.querySelector<HTMLButtonElement>(`[data-comp-layer="${layer}"]`)?.focus();
-  };
 
   let statusText: string = "";
   if (status === "saving") statusText = t("overlay.comp.saving");
@@ -319,7 +313,6 @@ export function CompositionEditor({
           change={change}
           characters={characters}
           feed={feed}
-          onRemove={locked ? null : removeSelected}
         />
         <div className="ov-desk-foot">
           <output className="ov-comp-status">{statusText}</output>

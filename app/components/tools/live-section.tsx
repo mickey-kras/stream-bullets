@@ -40,12 +40,11 @@ import { controlLayouts, useOverlayState, type LayoutsAt } from "../overlay/use-
 import { PlatformIcon } from "../overlay/wasteland/glyphs";
 import { Icon, type IconName } from "../ui/icon";
 import { useToast } from "../ui/toast";
-import { ActivityView, AlertControls, useLiveAlerts, type LiveAlerts } from "./live-activity";
+import { ActivityView, AlertControls, MuteToggle, useLiveAlerts, type LiveAlerts } from "./live-activity";
 import { LiveChat } from "./live-chat";
-import { LiveMessage } from "./live-message";
 import { LivePart } from "./live-part";
-import { LivePoll, pollSource } from "./live-poll";
-import { LiveTopics } from "./live-topics";
+import { pollSource } from "./live-poll";
+import { StudioMessage, StudioPoll, StudioTopic } from "./studio-live";
 
 /** The health of a channel in words. A platform that this site does not offer has no line. */
 const HEALTH_TEXT: Readonly<Record<Exclude<ChannelHealth, "unavailable">, MessageId>> = {
@@ -266,25 +265,16 @@ export function LiveSection({
   const activity: LiveAlerts = useLiveAlerts(feed, serverOffset);
   const alertsOn: boolean = onAnyOutput(state.layers, "alerts");
   const liveControls = (layer: GridLayer): ReactNode => {
-    if (layer === "poll") return <LivePoll scene={view} state={state} busy={busy} run={run} embedded />;
-    if (layer === "topic")
-      return <LiveTopics scene={view} state={state} busy={busy} run={run} titles={topicTitles} embedded />;
-    if (layer === "message")
-      return (
-        <LiveMessage
-          key={`${state.message}:${state.messageStyle}:${state.messageHideAfter}`}
-          now={scene.now}
-          state={state}
-          busy={busy}
-          send={send}
-          embedded
-        />
-      );
+    if (layer === "poll") return <StudioPoll scene={view} state={state} busy={busy} run={run} />;
+    if (layer === "topic") return <StudioTopic scene={view} state={state} busy={busy} run={run} titles={topicTitles} />;
+    if (layer === "message") return <StudioMessage state={state} now={scene.now} send={send} />;
     if (layer !== "alerts") return null;
     return (
       <>
         {/* The server checks the saved layers, not an unsaved draft. */}
-        <AlertTest onStream={alertsOn} />
+        <AlertTest onStream={alertsOn}>
+          <MuteToggle alerts={activity.alerts} control={activity.control} />
+        </AlertTest>
         <AlertControls alerts={activity.alerts} control={activity.control} />
       </>
     );

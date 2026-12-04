@@ -1094,7 +1094,7 @@ describe("overlay control", (): void => {
         orientation: "vertical",
         chat: { enabled: true, hideCommands: false, backgroundOpacity: 45 },
         characters: { enabled: true, pushEnabled: true, timeout: 60, max: 40 },
-        camera: { enabled: false },
+        camera: { ...DEFAULT_LAYERS.camera, enabled: false },
         alerts: DEFAULT_LAYERS.alerts,
         goal: DEFAULT_LAYERS.goal,
         twitchOnly: { horizontal: false, vertical: true },
@@ -1230,8 +1230,8 @@ describe("overlay control", (): void => {
         { goal: { title: "x".repeat(61) } },
         { goal: { title: "two\nlines" } },
         { goal: { value: 17 } },
-        { cells: { horizontal: { alerts: { c: 0, r: 0, w: 7, h: 3 } } } },
-        { cells: { horizontal: { goal: { c: 0, r: 0, w: 8, h: 1 } } } },
+        { cells: { horizontal: { alerts: { c: 0, r: 0, w: 3, h: 2 } } } },
+        { cells: { horizontal: { goal: { c: 0, r: 0, w: 3, h: 1 } } } },
         { cells: { horizontal: { alerts: { c: 8, r: 0, w: 16, h: 3 }, goal: { c: 20, r: 2, w: 8, h: 2 } } } },
       ];
       for (const patch of refused)
@@ -1249,19 +1249,19 @@ describe("overlay control", (): void => {
         { cells: { horizontal: { chat: { c: 27, r: 0, w: 6, h: 4 } } } },
         { cells: { vertical: { chat: { c: 0, r: 29, w: 6, h: 4 } } } },
         { cells: { horizontal: { chat: { c: -1, r: 0, w: 6, h: 4 } } } },
-        { cells: { horizontal: { chat: { c: 0, r: 0, w: 5, h: 4 } } } },
-        { cells: { horizontal: { chat: { c: 0, r: 0, w: 6, h: 3 } } } },
-        { cells: { horizontal: { characters: { c: 0, r: 0, w: 11, h: 4 } } } },
+        { cells: { horizontal: { chat: { c: 0, r: 0, w: 3, h: 3 } } } },
+        { cells: { horizontal: { chat: { c: 0, r: 0, w: 4, h: 2 } } } },
+        { cells: { horizontal: { characters: { c: 0, r: 0, w: 5, h: 3 } } } },
         { cells: { horizontal: { content: { c: 12, r: 0, w: 8, h: 4 } } } },
         { cells: { horizontal: { content: null } } },
         { cells: { horizontal: { chat: { c: 0.5, r: 0, w: 6, h: 4 } } } },
         { cells: { horizontal: { chat: { c: 0, r: 0, w: 6 } } } },
         { cells: { horizontal: { chat: { ...chatCell, z: 1 } } } },
         // Over each other in the same patch.
-        { cells: { horizontal: { chat: chatCell, characters: { c: 20, r: 8, w: 12, h: 4 } } } },
+        { cells: { horizontal: { chat: chatCell, goal: { c: 20, r: 8, w: 12, h: 4 } } } },
         // A content layer over the chat cell, below the minimum, and over another content layer.
         { cells: { horizontal: { chat: chatCell, poll: { c: 13, r: 0, w: 8, h: 4 } } } },
-        { cells: { horizontal: { card: { c: 12, r: 0, w: 7, h: 4 } } } },
+        { cells: { horizontal: { card: { c: 12, r: 0, w: 3, h: 2 } } } },
         { cells: { horizontal: { poll: { c: 12, r: 0, w: 8, h: 4 }, topic: { c: 18, r: 2, w: 8, h: 4 } } } },
         { items: { next: { ref: "n1" } } },
         { items: { poll: { ref: "" } } },
@@ -1292,12 +1292,15 @@ describe("overlay control", (): void => {
       // The chat is on the grid and off stream.
       await send({ action: "layers", cells: { horizontal: { chat: chatCell } } });
       const before = await storedLayers(page);
-      for (const cells of [{ poll: { c: 18, r: 0, w: 8, h: 4 } }, { characters: { c: 20, r: 8, w: 12, h: 4 } }]) {
+      for (const cells of [{ poll: { c: 18, r: 0, w: 8, h: 4 } }, { goal: { c: 20, r: 8, w: 12, h: 4 } }]) {
         const response = await send({ action: "layers", cells: { horizontal: cells } });
         expect(response.status).toBe(400);
         expect(await body(response)).toEqual({ error: "Layers must not overlap." });
       }
       expect(await storedLayers(page)).toEqual(before);
+      // The characters are behind the other layers: their cell may cover the chat.
+      const behind = await send({ action: "layers", cells: { horizontal: { characters: { c: 0, r: 0, w: 32, h: 18 } } } });
+      expect(behind.status).toBe(200);
       // The other orientation has its own cells.
       expect((await send({ action: "layers", cells: { vertical: { poll: { c: 0, r: 0, w: 8, h: 4 } } } })).status).toBe(
         200,

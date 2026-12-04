@@ -180,15 +180,15 @@ describe("tAround", () => {
 
   it("splits around a placeholder at the start or the end", () => {
     expect(tAround("overlay.chat.name", "name")).toEqual(["", ": "]);
-    expect(tAround("overlay.comp.chatSource", "link")).toEqual([
-      "Chat shows messages from the channels you connect. ",
+    expect(tAround("overlay.characters.participantsNone", "link")).toEqual([
+      "No characters yet. A chat message brings a character in. ",
       "",
     ]);
   });
 
   it("returns the whole message before an empty second part when the placeholder is missing", () => {
-    expect(tAround("overlay.comp.chatSource", "missing")).toEqual([
-      "Chat shows messages from the channels you connect. {link}",
+    expect(tAround("overlay.characters.participantsNone", "missing")).toEqual([
+      "No characters yet. A chat message brings a character in. {link}",
       "",
     ]);
   });

@@ -65,16 +65,13 @@ test("a message banner without a text shows nothing on OBS, and a banner hides a
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/tools?view=live");
   const panel = (await selectLayer(page, "message")).locator('[data-live-part="message"]');
-  const show = panel.locator("[data-live-message-show]");
-  const state = panel.locator("[data-live-message-state]");
-  // The picture of the studio marks the place of the banner. The panel shows it as off air.
+  const field = panel.locator("[data-live-message]");
+  // The picture of the studio marks the place of the banner.
   const editor = page.locator("[data-composition-editor]");
   await expect(editor.locator("[data-message-off]")).toHaveText("Message banner: nothing on stream");
-  await expect(state).toHaveAttribute("data-live-message-state", "off");
-  await expect(panel.locator("[data-live-message]")).toHaveAttribute("placeholder", "No text: the banner does not show");
-  await expect(show).toBeDisabled();
+  await expect(field).toHaveAttribute("placeholder", "Type to show a banner");
 
-  // "Hide after" is one setting: the times of the list, or a time that the owner types.
+  // "Hide after" is one list of times.
   const hide = panel.getByRole("combobox", { name: "Hide after" });
   await hide.click();
   await expect(page.getByRole("option")).toHaveText([
@@ -83,55 +80,32 @@ test("a message banner without a text shows nothing on OBS, and a banner hides a
     "30 seconds",
     "1 minute",
     "5 minutes",
-    "Custom time",
   ]);
-  await page.getByRole("option", { name: "Custom time", exact: true }).click();
-  await panel.locator("[data-live-message]").fill("Back soon");
-  const amount = panel.getByRole("textbox", { name: "Time", exact: true });
-  const range = panel.locator("[data-live-message-range]");
-  await expect(range).toHaveText("From 5 seconds to 24 hours.");
-  // A time outside the limits shows an error, and the button waits. The page changes no value.
-  for (const bad of ["4", "1.5", "0", "abc", "86401"]) {
-    await amount.fill(bad);
-    await expect(range).toHaveText("Enter a whole number from 5 seconds to 24 hours.");
-    await expect(range).toHaveAttribute("role", "alert");
-    await expect(amount).toHaveAttribute("aria-invalid", "true");
-    await expect(amount).toHaveValue(bad);
-    await expect(show).toBeDisabled();
-  }
-  await pick(page, panel.getByRole("combobox", { name: "Unit of time" }), "hours");
-  await amount.fill("25");
-  await expect(range).toHaveAttribute("role", "alert");
-  await amount.fill("24");
-  await expect(range).not.toHaveAttribute("role", "alert");
-  await expect(show).toBeEnabled();
-  // The API refuses such a time too.
+  await page.getByRole("option", { name: "15 seconds", exact: true }).click();
+  await expect.poll(async () => (await overlay(owner)).messageHideAfter).toBe(15);
+  // The API refuses a time outside the limits.
   const refused = await owner.request.post("/api/overlay", {
     data: { action: "message", text: "Back soon", style: "info", hideAfter: 4 },
   });
   expect(refused.status()).toBe(400);
-  expect(await overlay(owner)).toMatchObject({ message: "", messageHideAfter: 0, messageUntil: 0 });
+  expect(await overlay(owner)).toMatchObject({ message: "", messageUntil: 0 });
 
-  // 6 seconds: the banner comes on OBS with its time, and the panel counts it down.
-  await pick(page, panel.getByRole("combobox", { name: "Unit of time" }), "seconds");
-  await amount.fill("6");
-  await expect(show).toHaveText("Put on stream");
+  // A text comes on OBS with its time, and the panel counts it down.
   const before: number = Date.now();
-  await show.click();
+  await field.fill("Back soon");
   await expect(obsMessage).toContainText("Back soon");
-  await expect(state).toHaveAttribute("data-live-message-state", "on");
-  await expect(panel.locator("[data-live-message-left]")).toHaveText(/^Hides in 0:0[0-6]$/);
+  await expect(panel.locator("[data-live-message-left]")).toHaveText(/^Hides in 0:(0\d|1[0-5])$/);
   await expect(editor.locator("[data-message-off]")).toHaveCount(0);
   const running: OverlayState = await overlay(owner);
-  expect(running).toMatchObject({ message: "Back soon", messageHideAfter: 6 });
+  expect(running).toMatchObject({ message: "Back soon", messageHideAfter: 15 });
   expect(running.messageUntil).toBeGreaterThan(before);
 
   // After the time the banner leaves OBS without an action of the owner. The text stays in the panel.
-  await expect(obsMessage).toHaveCount(0, { timeout: 15_000 });
-  await expect(state).toHaveAttribute("data-live-message-state", "off");
+  await expect(obsMessage).toHaveCount(0, { timeout: 25_000 });
   await expect(panel.locator("[data-live-message-ended]")).toHaveText("The time ended: the banner is off stream");
+  await expect(panel.locator("[data-live-message-left]")).toHaveCount(0);
   await expect(editor.locator("[data-message-off]")).toBeVisible();
-  await expect(panel.locator("[data-live-message]")).toHaveValue("Back soon");
+  await expect(field).toHaveValue("Back soon");
   // An OBS page that opens after the end does not show the banner, and the server sends it no text.
   const late = await obsPage(browser);
   await expect(late.locator('.ov-layer[data-layer="poll"]')).toHaveCount(1);
@@ -140,27 +114,28 @@ test("a message banner without a text shows nothing on OBS, and a banner hides a
   expect(live.overlay?.message ?? "").toBe("");
   await close(late);
 
-  // The owner puts it on stream again with a time of the list, then lets it stay.
+  // Another time of the list starts the banner again, then the owner lets it stay.
   await pick(page, hide, "5 minutes");
-  await expect(panel.locator("[data-live-message-custom]")).toHaveCount(0);
-  await expect(show).toHaveText("Put on stream");
-  await show.click();
   await expect(obsMessage).toContainText("Back soon");
   await expect(panel.locator("[data-live-message-left]")).toHaveText(/^Hides in [45]:\d\d$/);
+  await expect(panel.locator("[data-live-message-ended]")).toHaveCount(0);
   expect(await overlay(owner)).toMatchObject({ messageHideAfter: 300 });
   await pick(page, hide, "Stay until I hide it");
-  await expect(show).toHaveText("Update on stream");
-  await show.click();
   await expect(panel.locator("[data-live-message-left]")).toHaveCount(0);
-  expect(await overlay(owner)).toMatchObject({ message: "Back soon", messageHideAfter: 0, messageUntil: 0 });
+  await expect.poll(async () => await overlay(owner)).toMatchObject({
+    message: "Back soon",
+    messageHideAfter: 0,
+    messageUntil: 0,
+  });
   await expect(obsMessage).toContainText("Back soon");
-  await panel.locator("[data-live-message-off]").click();
+  // An empty text takes the banner off stream.
+  await field.fill("");
   await expect(obsMessage).toHaveCount(0);
   await close(obs);
   await close(page);
 });
 
-test("the goal goes on air and off air from its details panel in Live Studio", async ({ browser }) => {
+test("the goal shows on stream and hides from its details panel in Live Studio", async ({ browser }) => {
   await runSql("live-layers-goal", [
     layersSql({
       goal: { enabled: false, title: "New subscribers", target: 40 },
@@ -177,12 +152,10 @@ test("the goal goes on air and off air from its details panel in Live Studio", a
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/tools?view=live");
   const panel = await selectLayer(page, "goal");
-  // The panel has the state on air first, then the count, then the settings of the goal.
-  const air = panel.locator("[data-props-air]");
+  // The eye in the head of the panel shows the layer on stream. Below it are the count and the settings of the goal.
   const button = panel.locator("[data-props-show]");
-  await expect(air).toHaveAttribute("data-props-air", "off");
-  await expect(air.locator(".tl-state")).toHaveText("Off air");
-  await expect(button).toHaveText("Put on air");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(button).toHaveAccessibleName("Show on stream");
   await expect(panel.locator("[data-goal-progress]")).toHaveText("0 of 40");
   await expect(panel.locator("[data-goal-title-input]")).toHaveValue("New subscribers");
   await expect(panel.getByRole("combobox", { name: "Counts" })).toBeVisible();
@@ -190,15 +163,12 @@ test("the goal goes on air and off air from its details panel in Live Studio", a
   await expect(panel.getByRole("button", { name: "Start again" })).toBeVisible();
 
   await button.click();
-  await expect(air).toHaveAttribute("data-props-air", "on");
-  await expect(air.locator(".tl-state")).toHaveText("On air");
-  await expect(button).toHaveText("Take off air");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
   await expect(obsGoal).toContainText("New subscribers · 0 of 40");
   expect((await storedLayers(page)).goal.enabled).toBe(true);
 
   await button.click();
-  await expect(air).toHaveAttribute("data-props-air", "off");
-  await expect(button).toHaveText("Put on air");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
   await expect(obsGoal).toHaveCount(0);
   expect((await storedLayers(page)).goal.enabled).toBe(false);
   await close(obs);

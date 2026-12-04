@@ -29,8 +29,6 @@ interface PollProps {
   state: OverlayState;
   busy: boolean;
   run: (action: ControlAction) => void;
-  /** The part is in the details panel of the studio (see LivePart). */
-  embedded?: boolean;
 }
 
 /** The on-air controls of the poll that the poll layer shows. */
@@ -111,13 +109,13 @@ function PollActions({ scene, state, busy, run, poll }: Readonly<PollProps & { p
  * the page. "Close voting" ends the vote on the page, which shows the results there. It does not undo.
  */
 export function LivePoll(props: Readonly<PollProps>): ReactNode {
-  const { scene, state, embedded } = props;
+  const { scene, state } = props;
   const layers: OverlayLayers = state.layers;
   const poll: OverlayPoll | undefined = overlayPoll(pollSource(layers), scene.polls, scene.now);
   const onAir: boolean = onAnyOutput(layers, "poll");
   if (!poll)
     return (
-      <LivePart name="poll" title={t("tools.live.poll")} embedded={embedded}>
+      <LivePart name="poll" title={t("tools.live.poll")}>
         <p className="muted" data-live-poll-none>
           {t("tools.live.poll.none")}{" "}
           <a className="text-link" href={`${paths.streamer(scene.handle)}?view=polls`}>
@@ -127,7 +125,7 @@ export function LivePoll(props: Readonly<PollProps>): ReactNode {
       </LivePart>
     );
   return (
-    <LivePart name="poll" title={t("tools.live.poll")} embedded={embedded}>
+    <LivePart name="poll" title={t("tools.live.poll")}>
       <p className="tl-title" data-live-poll-title>
         {poll.title}
       </p>

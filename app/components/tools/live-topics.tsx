@@ -47,7 +47,6 @@ export function LiveTopics({
   busy,
   run,
   titles = {},
-  embedded,
 }: Readonly<{
   scene: OverlayScene;
   state: OverlayState;
@@ -55,8 +54,6 @@ export function LiveTopics({
   run: (action: ControlAction) => void;
   // The titles in the language of the owner, by topic id. The topic layer on stream keeps the title of the viewer.
   titles?: Readonly<Record<string, string>>;
-  /** The part is in the details panel of the studio (see LivePart). */
-  embedded?: boolean;
 }>): ReactNode {
   const layers: OverlayLayers = state.layers;
   const ref: string | null = layers.items.topic.ref;
@@ -67,7 +64,7 @@ export function LiveTopics({
     <LivePart
       name="topics"
       title={t("tools.live.topics")}
-      embedded={embedded}
+     
       action={
         <a className="text-link" href={`${paths.streamer(scene.handle)}?view=topics`}>
           {t("tools.live.topics.open")}

@@ -18,6 +18,7 @@ import {
 } from "../../lib/alerts";
 import { ApiError, errorMessage } from "../api";
 import { Icon } from "../ui/icon";
+import { IconButton } from "../ui/icon-button";
 import { Select, type SelectOption } from "../ui/select";
 import { ALERT_ICONS } from "./alerts-layer";
 import { ControlApiContext, type ControlApi } from "./control-api";
@@ -36,17 +37,6 @@ const RULE_NAMES: Readonly<Record<AlertRuleId, MessageId>> = {
   paid: "overlay.alerts.rule.paid",
   raid: "overlay.alerts.rule.raid",
   topic: "overlay.alerts.rule.topic",
-};
-
-/** The line under the name of a rule: the platforms of the rule, or how it counts. */
-const RULE_NOTES: Readonly<Record<AlertRuleId, MessageId>> = {
-  follow: "overlay.alerts.ruleNote.follow",
-  subscription: "overlay.alerts.ruleNote.subscription",
-  gift: "overlay.alerts.ruleNote.gift",
-  bits: "overlay.alerts.ruleNote.bits",
-  paid: "overlay.alerts.ruleNote.paid",
-  raid: "overlay.alerts.ruleNote.raid",
-  topic: "overlay.alerts.ruleNote.topic",
 };
 
 /** The icon of each rule: the icon of its first kind on the banner (ALERT_ICONS). */
@@ -201,11 +191,12 @@ export function WholeNumberInput({
 }
 
 /**
- * The test list and **Send test** of the alerts layer. The server checks the saved layers, so the button is
- * unavailable while the saved alerts layer is not on stream, with the reason below it. A refusal of the server shows
- * as text under the button. The button keeps the focus during its request and ignores presses meanwhile.
+ * The test list and the **Send test** icon of the alerts layer, and `children` at the end of the row. The server
+ * checks the saved layers, so the button is unavailable while the saved alerts layer is not on stream: its tooltip
+ * and its description tell why. A refusal of the server shows as text under the row. The button keeps the focus
+ * during its request and ignores presses meanwhile.
  */
-export function AlertTest({ onStream }: Readonly<{ onStream: boolean }>): ReactNode {
+export function AlertTest({ onStream, children }: Readonly<{ onStream: boolean; children?: ReactNode }>): ReactNode {
   const api: ControlApi = useContext(ControlApiContext);
   const labelId: string = useId();
   const reasonId: string = useId();
@@ -243,7 +234,7 @@ export function AlertTest({ onStream }: Readonly<{ onStream: boolean }>): ReactN
   return (
     <div className="ov-alert-test" data-alert-test>
       <div className="ov-alert-test-row">
-        <span className="field-label" id={labelId}>
+        <span className="sr-only" id={labelId}>
           {t("overlay.alerts.testLabel")}
         </span>
         <Select
@@ -254,20 +245,19 @@ export function AlertTest({ onStream }: Readonly<{ onStream: boolean }>): ReactN
             if (isTestAlert(value)) setTest(value);
           }}
         />
-        <button
-          type="button"
-          className="small-button"
+        <IconButton
+          label={t("overlay.alerts.sendTest")}
+          title={onStream ? t("overlay.alerts.sendTest") : t("overlay.alerts.testNeedsLayer")}
+          icon="play"
           aria-disabled={unavailable}
           aria-describedby={onStream ? undefined : reasonId}
           onClick={() => void send()}
           data-alert-send
-        >
-          <Icon name="play" size={16} />
-          {t("overlay.alerts.sendTest")}
-        </button>
+        />
+        {children}
       </div>
       {!onStream && (
-        <p className="muted ov-comp-note" id={reasonId} data-alert-needs-layer>
+        <p className="sr-only" id={reasonId} data-alert-needs-layer>
           {t("overlay.alerts.testNeedsLayer")}
         </p>
       )}
@@ -311,18 +301,6 @@ function RuleSwitch({
   );
 }
 
-/**
- * The name of a column in each cell. It shows only when a narrow table stacks its rows, where the header row is
- * hidden. A screen reader skips it: the control of the cell has the full name.
- */
-function StackLabel({ id }: Readonly<{ id: MessageId }>): ReactNode {
-  return (
-    <span className="ov-rules-stack" aria-hidden="true">
-      {t(id)}
-    </span>
-  );
-}
-
 /** One row of the rules table. */
 function RuleRow({
   rule,
@@ -339,12 +317,9 @@ function RuleRow({
     <tr data-rule={rule}>
       <th scope="row" className="ov-rule-event">
         <Icon name={ALERT_ICONS[RULE_KINDS[rule]]} size={16} className="ov-rule-icon" />
-        <span>
-          <span className="ov-rule-name">{name}</span> <span className="muted">{t(RULE_NOTES[rule])}</span>
-        </span>
+        <span className="ov-rule-name">{name}</span>
       </th>
       <td>
-        <StackLabel id="overlay.alerts.column.startsAt" />
         {hasThreshold(rule) ? (
           <WholeNumberInput
             value={value.min}
@@ -354,11 +329,10 @@ function RuleRow({
             data-rule-min
           />
         ) : (
-          <span className="muted">{t("overlay.alerts.eachOne")}</span>
+          <span className="muted">{t("overlay.alerts.all")}</span>
         )}
       </td>
       <td>
-        <StackLabel id="overlay.alerts.column.banner" />
         <RuleSwitch
           checked={value.banner}
           label={t("overlay.alerts.bannerLabel", { rule: name })}
@@ -367,7 +341,6 @@ function RuleRow({
         />
       </td>
       <td>
-        <StackLabel id="overlay.alerts.column.chat" />
         <RuleSwitch
           checked={value.chat}
           label={t("overlay.alerts.chatLabel", { rule: name })}
@@ -376,7 +349,6 @@ function RuleRow({
         />
       </td>
       <td>
-        <StackLabel id="overlay.alerts.column.character" />
         <RuleSwitch
           checked={value.character}
           label={t("overlay.alerts.characterLabel", { rule: name, action })}
@@ -389,21 +361,11 @@ function RuleRow({
   );
 }
 
-const HOW_ALERTS_BEHAVE: readonly MessageId[] = [
-  "overlay.alerts.how.banner",
-  "overlay.alerts.how.columns",
-  "overlay.alerts.how.anonymous",
-  "overlay.alerts.how.count",
-  "overlay.alerts.how.controls",
-  "overlay.alerts.how.motion",
-];
-
 /**
- * The rules of the alerts layer: a table with one row for each event. **Starts at** is a number for the rules with
- * an amount (THRESHOLD_RULES), and each of the three switches is one field of the rule. Each change saves as one
- * field of a layer change. In a narrow box each row stacks: the event, then its cells in two columns, each with the
- * name of its column. The table keeps its semantics, and each control has its own full name. Below it, the closed
- * **How alerts behave**.
+ * The rules of the alerts layer: a compact table with one row for each event. **Min** is a number for the rules with
+ * an amount (THRESHOLD_RULES), and each of the three switches is one field of the rule. The banner and the chat
+ * columns have icons with their names for a screen reader, and each control has its own full name. Each change saves
+ * as one field of a layer change.
  */
 export function AlertRulesTable({
   rules,
@@ -413,16 +375,21 @@ export function AlertRulesTable({
   onRule: (rule: AlertRuleId, patch: Partial<AlertRule>, when: EditTiming) => void;
 }>): ReactNode {
   return (
-    <>
-      <div className="ov-rules" data-alert-rules>
+    <div className="ov-rules" data-alert-rules>
         <table className="ov-rules-table">
           <caption className="sr-only">{t("overlay.alerts.rules")}</caption>
           <thead>
             <tr>
               <th scope="col">{t("overlay.alerts.column.event")}</th>
-              <th scope="col">{t("overlay.alerts.column.startsAt")}</th>
-              <th scope="col">{t("overlay.alerts.column.banner")}</th>
-              <th scope="col">{t("overlay.alerts.column.chat")}</th>
+              <th scope="col">{t("overlay.alerts.column.min")}</th>
+              <th scope="col" title={t("overlay.alerts.column.banner")}>
+                <Icon name="megaphone" size={16} />
+                <span className="sr-only">{t("overlay.alerts.column.banner")}</span>
+              </th>
+              <th scope="col" title={t("overlay.alerts.column.chat")}>
+                <Icon name="comment" size={16} />
+                <span className="sr-only">{t("overlay.alerts.column.chat")}</span>
+              </th>
               <th scope="col">{t("overlay.alerts.column.character")}</th>
             </tr>
           </thead>
@@ -431,16 +398,7 @@ export function AlertRulesTable({
               <RuleRow key={rule} rule={rule} value={rules[rule]} onRule={onRule} />
             ))}
           </tbody>
-        </table>
-      </div>
-      <details className="ch-details ov-props-more" data-alert-help>
-        <summary>{t("overlay.alerts.how.title")}</summary>
-        <ul>
-          {HOW_ALERTS_BEHAVE.map((id: MessageId) => (
-            <li key={id}>{t(id)}</li>
-          ))}
-        </ul>
-      </details>
-    </>
+      </table>
+    </div>
   );
 }

@@ -101,13 +101,16 @@ export function qrTarget(scene: OverlayScene, source: ContentSource): string | n
   }
 }
 
-/** The content of a card. With a QR code link, the text keeps the left side and the code sits at the right edge. */
+/**
+ * The content of a card. With a QR code link, the code is at the start of the card and the text takes the rest of
+ * the width, so a long comment keeps its lines wide.
+ */
 function CardBody({ qr, children }: Readonly<{ qr: string | null; children: ReactNode }>): ReactNode {
   if (qr === null) return children;
   return (
     <div className="ov-qr-row">
-      <div className="ov-qr-text">{children}</div>
       <QrCode url={qr} />
+      <div className="ov-qr-text">{children}</div>
     </div>
   );
 }

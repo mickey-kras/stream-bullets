@@ -318,7 +318,9 @@
   border-style: dashed;
   opacity: 0.7;
 }
+/* The characters are behind the other layers and share cells with them, so their box is below the others. */
 .ov-grid-box[data-grid-box="characters"] {
+  z-index: 4;
   background: repeating-linear-gradient(135deg, rgb(242 210 46 / 0.08) 0 24px, transparent 24px 48px);
 }
 .ov-grid-box[data-selected] {
@@ -416,6 +418,35 @@
   position: absolute;
   inset: 0;
   z-index: 7;
+}
+/* The remove button of the selected layer: 24 screen pixels inside its top-right corner, as on a window. It is over
+   the grid input, so a press on it removes the layer and does not start a move. */
+.ov-grid-remove {
+  --ov-remove: calc(24px / var(--ov-scale, 1));
+  position: absolute;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: var(--ov-remove);
+  height: var(--ov-remove);
+  min-width: 0;
+  min-height: 0;
+  margin: calc(4px / var(--ov-scale, 1)) 0 0;
+  padding: 0;
+  transform: translateX(calc(-100% - 4px / var(--ov-scale, 1)));
+  border: calc(1px / var(--ov-scale, 1)) solid var(--danger-border);
+  border-radius: calc(4px / var(--ov-scale, 1));
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  box-shadow: none;
+}
+.ov-grid-remove:hover {
+  background: var(--danger-border);
+  color: var(--on-gold);
+}
+.ov-grid-remove svg {
+  width: calc(14px / var(--ov-scale, 1));
+  height: calc(14px / var(--ov-scale, 1));
 }
 .ov-grid-input {
   position: absolute;
@@ -645,11 +676,6 @@
   text-transform: uppercase;
   letter-spacing: 0.6px;
 }
-.ov-props-size {
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .ov-props .field-label {
   font-size: 0.875rem;
 }
@@ -727,7 +753,7 @@
   min-width: 4ch;
   font-variant-numeric: tabular-nums;
 }
-/* The head of the panel: the name of the selected layer, its size, and Remove at the end. */
+/* The head of the panel: the name of the selected layer and the eye that shows or hides it on stream. */
 .ov-props-head {
   display: flex;
   flex: none;
@@ -741,19 +767,60 @@
   background: var(--field);
   box-shadow: inset 3px 0 0 var(--gold);
 }
-.ov-props-head .small-button {
-  min-height: 44px;
+.ov-props-eye {
   margin-inline-start: auto;
 }
-/* A closed disclosure that explains a layer. */
-.ov-props-more ul {
+.ov-props-eye[aria-pressed="true"] {
+  color: var(--gold);
+}
+/* The QR toggle and the background slider of a content layer, in one row. */
+.ov-props-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+}
+.ov-props-row:empty {
+  display: none;
+}
+.ov-props-row > .ov-comp-range {
+  flex: 1 1 12rem;
+}
+.ov-props-row > .icon-button[aria-pressed="true"],
+.ov-props-fill[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+/* Hide commands, with examples of the commands it hides. */
+.ov-props-commands {
+  flex-wrap: wrap;
+}
+.ov-props-chip {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  font-size: 0.8125rem;
+}
+/* The five looks of the camera frame. */
+.seg.ov-props-styles {
   display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ov-props-styles > * {
+  min-width: 0;
+  padding-inline: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-props-fill {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  max-width: 70ch;
-  margin: 0;
-  padding: 0 0 8px 20px;
-  color: var(--muted);
-  font-size: 0.875rem;
+  justify-self: start;
+  min-height: 44px;
 }
 /* A whole number with its error below it (WholeNumberInput in alerts-settings.tsx). */
 .ov-number {
@@ -804,16 +871,12 @@
   gap: 6px;
   min-height: 44px;
 }
-/* The rules table. In a narrow box (a phone, or the side of a narrow screen) each row stacks: the event, then the
-   four cells in two columns, each with the name of its column. The header row is then hidden but stays for a screen
-   reader. The box scrolls only if a word is wider than it. */
+/* The rules table: the event, Min, and three switches. It is compact enough for the side panel; the box scrolls only
+   if it is narrower than the table. */
 .ov-rules {
-  container: rules / inline-size;
   min-width: 0;
   overflow-x: auto;
-}
-.ov-rules-stack {
-  display: none;
+  container-type: inline-size;
 }
 .ov-rules-table {
   width: 100%;
@@ -821,13 +884,13 @@
 }
 .ov-rules-table th,
 .ov-rules-table td {
-  padding: 4px 12px 4px 0;
+  padding: 2px 8px 2px 0;
   border-top: 1px solid var(--line);
   text-align: start;
   vertical-align: middle;
 }
 .ov-rules-table thead th {
-  padding-block: 8px;
+  padding-block: 6px;
   border-top: 0;
   color: var(--muted);
   font-size: 0.75rem;
@@ -835,16 +898,40 @@
   letter-spacing: 0.6px;
   text-transform: uppercase;
 }
+.ov-rules-table thead .icon {
+  display: block;
+}
 .ov-rules-table tbody th {
-  min-width: 10rem;
+  min-width: 7rem;
   font-weight: 400;
   overflow-wrap: break-word;
   hyphens: auto;
 }
+.ov-rules-table .ov-number input {
+  width: 4.5em;
+  padding-inline: 8px;
+}
+/* A phone: the event names wrap and the columns close up, so the five columns fit without a sideways scroll. */
+@container (max-width: 420px) {
+  .ov-rules-table th,
+  .ov-rules-table td {
+    padding-inline-end: 4px;
+  }
+  .ov-rules-table thead th {
+    letter-spacing: 0;
+  }
+  .ov-rules-table tbody th {
+    min-width: 0;
+  }
+  .ov-rules-table .ov-number input {
+    width: 3.5em;
+    padding-inline: 4px;
+  }
+}
 .ov-rule-event {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .ov-rule-icon {
   flex: none;
@@ -860,46 +947,6 @@
   width: 20px;
   height: 20px;
   accent-color: var(--gold);
-}
-@container rules (max-width: 36rem) {
-  .ov-rules-table thead tr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-  .ov-rules-table tbody tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px 12px;
-    padding: 8px 0;
-    border-top: 1px solid var(--line);
-  }
-  .ov-rules-table tbody th,
-  .ov-rules-table td {
-    padding: 0;
-    border-top: 0;
-  }
-  .ov-rules-table tbody th {
-    grid-column: 1 / -1;
-    min-width: 0;
-  }
-  .ov-rules-table td {
-    display: grid;
-    align-content: start;
-    gap: 2px;
-    min-width: 0;
-  }
-  .ov-rules-stack {
-    display: block;
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-  }
 }
 /* ---------- Goal layer (goal-settings.tsx) ---------- */
 .ov-goal-settings {

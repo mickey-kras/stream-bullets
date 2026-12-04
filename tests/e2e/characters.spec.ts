@@ -421,7 +421,7 @@ test("the studio reads the playground through its one activity socket only while
   const layer = settings(editor);
   await expect(layer).toHaveAttribute("data-comp-props", "characters");
   await expect(layer.locator("[data-characters-empty]")).toHaveText(
-    "Select “Put on air” to see the characters here.",
+    "Show the layer on stream to see the characters here.",
   );
   expect(sockets).toHaveLength(1);
   await layer.locator("[data-props-show]").click();
@@ -754,7 +754,7 @@ test("the test, pause and reset are unavailable while the saved characters layer
   const toggle = editor.locator("[data-test-toggle]");
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
   await expect(toggle).toHaveAccessibleDescription("Put Chat, Characters, or Alerts on stream to start the test.");
-  const hint = "Select “Put on air” to pause, reset, or test the characters.";
+  const hint = "Show the layer on stream to pause, reset, or test the characters.";
   // A press starts nothing and tells the reason; force skips Playwright's own check of aria-disabled.
   await toggle.click({ force: true });
   await expect(toggle).toBeFocused();

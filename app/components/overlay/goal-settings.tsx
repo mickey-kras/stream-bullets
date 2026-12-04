@@ -4,7 +4,7 @@ import { goalBar, type GoalBar } from "../../lib/alert-feed";
 import { GOAL_COUNTS, GOAL_TARGET, GOAL_TITLE_LENGTH, type GoalCount } from "../../lib/goals";
 import type { GoalLayer } from "../../lib/overlay-layers";
 import { Dialog, DialogActions } from "../ui/dialog";
-import { Icon } from "../ui/icon";
+import { IconButton } from "../ui/icon-button";
 import { Select, type SelectOption } from "../ui/select";
 import type { ActivityFeed } from "./activity-feed";
 import { WholeNumberInput, alertsFailure } from "./alerts-settings";
@@ -27,8 +27,9 @@ function isGoalCount(value: string): value is GoalCount {
 }
 
 /**
- * The goal layer in its details panel. First the count of the server with **Start again**, which asks first, because
- * it sets the count to 0. Then the settings: the title on stream, what the goal counts, and the target. Each change
+ * The goal layer in its details panel. First the settings: the title on stream, then what the goal counts beside the
+ * target. Then the count of the server with the **Start again** icon, which asks first, because it sets the count to
+ * 0. A new choice of what the goal counts also asks first: it starts the count again at 0. Each change
  * saves as one field of a layer change: the title and the target after a pause in typing, the count at once.
  *
  * The count comes from `feed`, the owner's activity socket: the server sends it in each `alerts` message. Without a
@@ -46,11 +47,12 @@ export function GoalSettings({
 }>): ReactNode {
   const api: ControlApi = useContext(ControlApiContext);
   const titleId: string = useId();
-  const titleHintId: string = useId();
   const countsId: string = useId();
   const targetId: string = useId();
   const { goal: progress } = useAlerts(feed);
   const [confirming, setConfirming] = useState<boolean>(false);
+  // A new count that waits for the owner to confirm: it starts the count again at 0.
+  const [pendingCount, setPendingCount] = useState<GoalCount | null>(null);
   const [resetting, setResetting] = useState<boolean>(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [news, setNews] = useState<string>("");
@@ -83,29 +85,6 @@ export function GoalSettings({
 
   return (
     <div className="ov-goal-settings" data-goal-settings>
-      <div className="ov-goal-progress">
-        <progress
-          value={Math.min(bar.value, bar.target)}
-          max={bar.target}
-          aria-label={t("overlay.goal.progressLabel")}
-          aria-valuetext={count}
-        />
-        <span className="ov-goal-progress-text" data-goal-progress>
-          {count}
-        </span>
-        <button
-          type="button"
-          className="small-button"
-          aria-disabled={resetting}
-          onClick={() => {
-            if (!resetting) setConfirming(true);
-          }}
-          data-goal-reset
-        >
-          <Icon name="refresh" size={16} />
-          {t("overlay.goal.reset")}
-        </button>
-      </div>
       <div className="ov-goal-fields">
         <div className="ov-props-field ov-goal-title">
           <label className="field-label" htmlFor={titleId}>
@@ -115,13 +94,9 @@ export function GoalSettings({
             id={titleId}
             maxLength={GOAL_TITLE_LENGTH}
             value={goal.title}
-            aria-describedby={titleHintId}
             onChange={(event) => onGoal({ title: event.currentTarget.value }, "idle")}
             data-goal-title-input
           />
-          <p className="muted ov-comp-note" id={titleHintId}>
-            {t("overlay.goal.titleHint", { n: GOAL_TITLE_LENGTH })}
-          </p>
         </div>
         <div className="ov-props-field ov-goal-counts">
           <span className="field-label" id={countsId}>
@@ -132,10 +107,9 @@ export function GoalSettings({
             options={options}
             value={goal.counts}
             onValueChange={(value: string) => {
-              if (isGoalCount(value) && value !== goal.counts) onGoal({ counts: value }, "now");
+              if (isGoalCount(value) && value !== goal.counts) setPendingCount(value);
             }}
           />
-          <p className="muted ov-comp-note">{t("overlay.goal.countsHint")}</p>
         </div>
         <div className="ov-props-field ov-goal-target">
           <span className="field-label" id={targetId}>
@@ -150,12 +124,31 @@ export function GoalSettings({
           />
         </div>
       </div>
+      <div className="ov-goal-progress">
+        <progress
+          value={Math.min(bar.value, bar.target)}
+          max={bar.target}
+          aria-label={t("overlay.goal.progressLabel")}
+          aria-valuetext={count}
+        />
+        <span className="ov-goal-progress-text" data-goal-progress>
+          {count}
+        </span>
+        <IconButton
+          label={t("overlay.goal.reset")}
+          icon="refresh"
+          aria-disabled={resetting}
+          onClick={() => {
+            if (!resetting) setConfirming(true);
+          }}
+          data-goal-reset
+        />
+      </div>
       {failure && (
         <p className="ov-chars-invalid" role="alert" data-goal-failed>
           {failure}
         </p>
       )}
-      <p className="muted ov-comp-note">{t("overlay.goal.oneThing")}</p>
       <p className="sr-only" aria-live="polite" data-goal-news>
         {news}
       </p>
@@ -174,6 +167,29 @@ export function GoalSettings({
               data-goal-reset-confirm
             >
               {t("overlay.goal.reset")}
+            </button>
+          </DialogActions>
+        }
+      />
+      <Dialog
+        open={pendingCount !== null}
+        onOpenChange={(open: boolean) => {
+          if (!open) setPendingCount(null);
+        }}
+        title={t("overlay.goal.resetTitle")}
+        description={t("overlay.goal.countsHint")}
+        actions={
+          <DialogActions>
+            <button
+              type="button"
+              className="danger"
+              onClick={() => {
+                if (pendingCount !== null) onGoal({ counts: pendingCount }, "now");
+                setPendingCount(null);
+              }}
+              data-goal-counts-confirm
+            >
+              {t("overlay.goal.change")}
             </button>
           </DialogActions>
         }

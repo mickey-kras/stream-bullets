@@ -887,3 +887,94 @@ body:has(.dock-page) {
   min-width: 0;
   margin: 0;
 }
+/* ---------- The live controls of the side panel in Streamer tools (studio-live.tsx) ---------- */
+.tl-studio {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.tl-studio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tl-studio-title {
+  min-width: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.tl-studio-end {
+  margin-inline-start: auto;
+}
+.tl-studio-row .icon-button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+/* The topic or the comment on stream between the arrows. The text box keeps one height and scrolls. */
+.tl-viewer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+.tl-viewer-text {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 168px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.tl-viewer-text:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.tl-viewer-topic {
+  margin: 0;
+  font-weight: 600;
+}
+/* The two looks of the banner, each with a small sample of the banner on stream. */
+.tl-looks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tl-look {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--tab-border);
+  border-radius: var(--radius-control);
+  background: var(--tab);
+  font-weight: 600;
+}
+.tl-look[aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.tl-look-sample {
+  width: 100%;
+  padding: 4px 8px;
+  overflow: hidden;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  background: var(--field);
+  font-size: 0.75rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-look-sample.style-hype {
+  border-left-color: var(--live);
+  background: linear-gradient(110deg, var(--c-0a2025ed), var(--live-glow));
+  color: var(--cream);
+}

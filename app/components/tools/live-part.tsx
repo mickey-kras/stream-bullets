@@ -5,25 +5,15 @@ import { StepHeading } from "../overlay/step-heading";
 
 /**
  * One part of the first section of Streamer tools and of the dock: a titled panel. `name` is for styles and tests.
- * `action` is a control beside the title, at the end of the title line. `embedded` is for a part in the details
- * panel of the studio: that panel is the region with the name of the layer, so the part is a plain group without a
- * title of its own.
+ * `action` is a control beside the title, at the end of the title line.
  */
 export function LivePart({
   name,
   title,
   action,
-  embedded = false,
   children,
-}: Readonly<{ name: string; title: string; action?: ReactNode; embedded?: boolean; children: ReactNode }>): ReactNode {
+}: Readonly<{ name: string; title: string; action?: ReactNode; children: ReactNode }>): ReactNode {
   const id: string = useId();
-  if (embedded)
-    return (
-      <div className="ov-step tl-part" data-live-part={name}>
-        {action && <div className="tl-part-head">{action}</div>}
-        {children}
-      </div>
-    );
   return (
     <section className="ov-step tl-part" aria-labelledby={id} data-live-part={name}>
       {action ? (

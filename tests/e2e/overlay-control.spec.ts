@@ -62,51 +62,45 @@ test("the owner builds the overlay from layers and the one OBS URL follows at on
   );
   await expect(obs.locator('.ov-layer[data-layer="poll"]')).toBeVisible();
 
-  // The message banner: the live controls of its panel save the text and the style with one button. A digit in the
-  // field is only text.
+  // The message banner: OBS follows the text as the owner types. A digit in the field is only text.
   await placeLayer(control, editor, "message");
   const panel = settings(editor);
   const message = panel.locator("[data-live-message]");
-  const update = panel.locator("[data-live-message-show]");
   await expect(message).toHaveAttribute("maxlength", "120");
   // Without a text the banner shows nothing on OBS. The picture of the studio marks its place.
   await expect(obs.locator('.ov-layer[data-layer="topic"]')).toBeVisible();
   await expect(obs.locator('.ov-layer[data-layer="message"]')).toHaveCount(0);
   await expect(editor.locator("[data-message-off]")).toHaveText("Message banner: nothing on stream");
   await message.fill("Back in 5 minutes 4");
-  await expect(update).toHaveText("Put on stream");
-  await update.click();
-  await expect(update).toBeDisabled();
   await expect(obs.locator('[data-overlay-source="message"]')).toContainText("Back in 5 minutes 4");
-  await panel.getByRole("button", { name: "Hype" }).click();
-  await expect(panel.getByRole("button", { name: "Hype" })).toHaveAttribute("aria-pressed", "true");
-  await update.click();
+  const loud = panel.locator('[data-live-message-style="hype"]');
+  await loud.click();
+  await expect(loud).toHaveAttribute("aria-pressed", "true");
   await expect(obs.locator(".ov-message.style-hype")).toBeVisible();
   // The old shortcuts do nothing: 8 was Hidden and T was Take.
   await control.locator("body").press("8");
   await control.locator("body").press("t");
   await expect(obs.locator('[data-overlay-source="message"]')).toBeVisible();
 
-  // "Take off air" hides the layer on OBS and keeps it on the grid. The message is then private again. The banner
-  // has no on-air button of the panel: its live controls do that.
-  await expect(panel.locator("[data-props-show]")).toHaveCount(0);
+  // The eye hides the layer on OBS and keeps it and its text on the grid.
+  const eye = panel.locator("[data-props-show]");
   let done = saved(control);
-  await panel.locator("[data-live-message-off]").click();
+  await eye.click();
   await done;
+  await expect(eye).toHaveAttribute("aria-pressed", "false");
   await expect(obs.locator('.ov-layer[data-layer="message"]')).toHaveCount(0);
   await expect(editor.locator('[data-grid-box="message"]')).toHaveAttribute("data-off", "true");
   await expect(chip(editor, "message")).toHaveAttribute("data-placed", "true");
   const live = (await (await obs.request.get("/api/live/feature_host")).json()) as { overlay?: { message?: string } };
   expect(live.overlay?.message ?? "").toBe("");
   done = saved(control);
-  await expect(update).toHaveText("Put on stream");
-  await update.click();
+  await eye.click();
   await done;
   await expect(obs.locator('[data-overlay-source="message"]')).toContainText("Back in 5 minutes 4");
 
-  // "Remove from grid" takes the layer off OBS. The focus goes to its chip, which offers the layer again.
+  // The X on the grid takes the layer off OBS. The focus goes to its chip, which offers the layer again.
   done = saved(control);
-  await settings(editor).getByRole("button", { name: "Remove from grid" }).click();
+  await editor.locator("[data-grid-remove]").click();
   await done;
   await expect(obs.locator('.ov-layer[data-layer="message"]')).toHaveCount(0);
   await expect(chip(editor, "message")).toBeFocused();
@@ -472,9 +466,9 @@ test("the pickers of a layer change what it shows, hide poll results and recover
     await expect(preview.getByRole("heading", { name: "Overlay picker poll" })).toBeVisible();
     // The results switch is in the live controls of the poll, in the same panel.
     const results = panel.locator("[data-live-poll-results]");
-    await expect(results).toHaveText("Hide results");
+    await expect(results).toHaveAttribute("aria-pressed", "true");
     await results.click();
-    await expect(results).toHaveText("Reveal results");
+    await expect(results).toHaveAttribute("aria-pressed", "false");
     await expect(preview).toContainText("Results hidden");
 
     // The topic layer takes the newest topic when it comes on the grid. The picker changes it.
@@ -508,18 +502,18 @@ test("the pickers of a layer change what it shows, hide poll results and recover
     await results.click();
     await expect(control.locator(".sb-toast")).toHaveText("The request failed. Please try again.");
     await expect(results).toBeEnabled();
-    await expect(results).toHaveText("Reveal results");
+    await expect(results).toHaveAttribute("aria-pressed", "false");
     // A failed save of a layer setting shows under the panel, and the setting goes back. A click, not `uncheck`:
     // the setting can go back before `uncheck` reads it, and `uncheck` then reports that the click changed nothing.
     await chip(editor, "card").click();
     await expect(panel).toHaveAttribute("data-comp-props", "card");
     await panel.locator("[data-props-show]").click();
     await expect(editor.locator("[data-comp-error]")).toContainText("Layout not saved");
-    await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
+    await expect(panel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
     await control.unroute("**/api/overlay");
     await chip(editor, "poll").click();
     await results.click();
-    await expect(results).toHaveText("Hide results");
+    await expect(results).toHaveAttribute("aria-pressed", "true");
     await expect(preview).not.toContainText("Results hidden");
 
     await placeLayer(control, editor, "support");
@@ -713,13 +707,9 @@ test("Streamer tools has the studio screen with the closed OBS setup and the Cha
     const notes = kick.locator("details");
     await expect(notes).not.toHaveAttribute("open");
     expect((await notes.boundingBox())!.y).toBeGreaterThanOrEqual(left.y + left.height);
-    // The "Connect channels" link in the settings of the chat layer opens the Channels section at its heading.
+    // The address of the "Connect channels" links in the studio opens the Channels section at its heading.
     await sections.getByRole("link", { name: "Live Studio" }).click();
-    await placeLayer(control, build, "chat");
-    const link = build.getByRole("region", { name: "Chat" }).getByRole("link", { name: "Connect channels" });
-    await expect(link).toHaveAttribute("href", "/tools?view=channels#channels-title");
-    await link.click();
-    await expect(control).toHaveURL(/\/tools\?view=channels#channels-title$/);
+    await control.goto("/tools?view=channels#channels-title");
     await expect(control.locator("#channels-title")).toBeInViewport();
     await expect(kick).toBeVisible();
     // The address has the fragment now: a load shows the heading and the cards again.

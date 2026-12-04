@@ -27,7 +27,7 @@ function inUnit(seconds: number): { amount: number; unit: number } {
 }
 
 /** A time with the name of its unit in the language of the owner, such as "30 seconds". */
-function timeText(seconds: number): string {
+export function timeText(seconds: number): string {
   const { amount, unit } = inUnit(seconds);
   const name = UNITS.find(([size]): boolean => size === unit)?.[2];
   return new Intl.NumberFormat(intlLocale(), { style: "unit", unit: name, unitDisplay: "long" }).format(amount);
@@ -151,15 +151,12 @@ export function LiveMessage({
   now,
   busy,
   send,
-  embedded,
 }: Readonly<{
   state: OverlayState;
   /** Server time. */
   now: number;
   busy: boolean;
   send: (action: ControlAction) => Promise<boolean>;
-  /** The part is in the details panel of the studio (see LivePart). */
-  embedded?: boolean;
 }>): ReactNode {
   const saved: number = state.messageHideAfter;
   const [text, setText] = useState<string>(state.message);
@@ -186,7 +183,7 @@ export function LiveMessage({
     void show();
   }
   return (
-    <LivePart name="message" title={t("tools.live.message")} embedded={embedded}>
+    <LivePart name="message" title={t("tools.live.message")}>
       <form className="tl-form tl-message" onSubmit={submit} noValidate>
         <div className="tl-field">
           <label className="field-label" htmlFor={inputId}>

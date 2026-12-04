@@ -44,6 +44,7 @@ import {
   type OverlayLayers,
 } from "../../lib/overlay-layers";
 import type { ActivityFeed } from "./activity-feed";
+import { Icon } from "../ui/icon";
 import { OverlayComposition, frameStyle } from "./overlay-composition";
 import type { OverlayScene } from "./overlay-stage";
 import { useDesignScale } from "./use-design-scale";
@@ -93,6 +94,9 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 const HANDLE_REACH_PX = 14;
 
 const REMOVE_KEYS: ReadonlySet<string> = new Set<string>(["Delete", "Backspace"]);
+
+/** The corner of the selected layer with its remove button in place of a resize handle, as on a window. */
+const REMOVE_CORNER: ResizeHandle = "ne";
 
 /**
  * A drag in progress. `move` carries a placed layer: `away` when the pointer is over the place that takes it off
@@ -170,6 +174,12 @@ function boxStyle(rect: CellRect): CSSProperties {
   return { left: x, top: y, width: w, height: h };
 }
 
+/** The top-right corner of a cell, where the remove button of the selected layer sits. */
+function cornerStyle(rect: CellRect): CSSProperties {
+  const { x, y, w } = cellPixels(rect);
+  return { left: x + w, top: y };
+}
+
 /** A box of at most this many rows is too low for its name and size inside it: they would cover its content. */
 const LOW_BOX_ROWS = 2;
 
@@ -210,7 +220,7 @@ function removeDrop(drag: Drag | null): RemoveDrop | null {
 
 /**
  * The layout grid of the selected orientation over a live preview of the composition. Pointer (mouse, touch or pen):
- * press a placed layer to select it and drag it to move it. The selected layer shows eight resize handles, on its
+ * press a placed layer to select it and drag it to move it. The selected layer shows seven resize handles, on its
  * corners and edges: drag one to resize the layer in whole cells. The layer and its content follow the new size
  * during the drag. Keyboard (the grid is one native button inside an element with role "application", so screen
  * readers pass the keys through): arrow keys move a cursor, Space or Enter picks up and puts down a layer, Shift +
@@ -219,7 +229,10 @@ function removeDrop(drag: Drag | null): RemoveDrop | null {
  * grid ends a drag. A shape that touches another layer shows red and is not kept. A resize stops at the minimum
  * size of the layer and at the grid edge. A polite live region tells the result.
  *
- * A layer leaves the grid when a pointer drops it on `removeZone`, or by Delete or Backspace for the selected layer.
+ * A layer leaves the grid by the small remove button in the top-right corner of the selected layer, when a pointer
+ * drops it on `removeZone`, or by Delete or Backspace for the selected layer. That corner has no resize handle. The
+ * characters share cells with the other layers and stay behind them: a press where they overlap selects the other
+ * layer.
  * The grid draws a box for each layer with a cell. A layer with "Show on stream" off keeps its box, dimmed, and the
  * preview does not show its content.
  *
@@ -311,10 +324,11 @@ export function LayoutGrid({
     const box: DOMRect | undefined = input.current?.getBoundingClientRect();
     return box && box.width > 0 && box.height > 0 ? gridHit(box, x, y, cols, rows) : null;
   };
-  /** The resize handle of the selected layer under a pointer, or null. */
+  /** The resize handle of the selected layer under a pointer, or null. The top-right corner has the remove button. */
   const handleUnder = (hit: GridHit): ResizeHandle | null => {
     const rect: CellRect | null = chosen ? cells[chosen] : null;
-    return rect ? handleAt(rect, hit.point, hit.reach) : null;
+    const handle: ResizeHandle | null = rect ? handleAt(rect, hit.point, hit.reach) : null;
+    return handle === REMOVE_CORNER ? null : handle;
   };
 
   /** Picks up the layer at a cell to move it, and selects it. Null for an empty cell. */
@@ -627,9 +641,9 @@ export function LayoutGrid({
                 </span>
                 {layer === chosen &&
                   !locked &&
-                  RESIZE_HANDLES.map((handle: ResizeHandle) => (
-                    <span key={handle} className="ov-grid-handle" data-grid-handle={handle} />
-                  ))}
+                  RESIZE_HANDLES.filter((handle: ResizeHandle): boolean => handle !== REMOVE_CORNER).map(
+                    (handle: ResizeHandle) => <span key={handle} className="ov-grid-handle" data-grid-handle={handle} />,
+                  )}
               </div>
             );
           })}
@@ -668,6 +682,23 @@ export function LayoutGrid({
               )}
             </button>
           </div>
+          {chosen && !locked && !drag && shown[chosen] && (
+            <button
+              type="button"
+              className="ov-grid-remove"
+              style={cornerStyle(shown[chosen])}
+              aria-label={t("overlay.grid.remove", { layer: name(chosen) })}
+              title={t("overlay.grid.remove", { layer: name(chosen) })}
+              onClick={() => {
+                remove(chosen);
+                // The button goes away with its layer: the focus moves to the chip of that layer in the palette.
+                removeZone.current?.querySelector<HTMLButtonElement>(`[data-comp-layer="${chosen}"]`)?.focus();
+              }}
+              data-grid-remove={chosen}
+            >
+              <Icon name="close" size={14} />
+            </button>
+          )}
         </div>
       </section>
       {/* The description of the grid for a screen reader. It is hidden and outside the closed help (GridHelp), so

@@ -155,21 +155,21 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
   await expect(frame.locator('[data-grid-box="alerts"]')).toContainText("Alerts · 480 × 180");
   // The picture shows the alerts of the page, not a sample banner: no alert plays now.
   await expect(frame.locator(".ov-layer [data-overlay-alert]")).toHaveCount(0);
-  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
+  await expect(panel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
   const send = panel.getByRole("button", { name: "Send test" });
   await expect(send).toHaveAttribute("aria-disabled", "false");
 
-  // The table has a header row and one row for each rule, with the credit of a featured topic.
+  // The table has a header row and one row for each rule.
   const table = panel.getByRole("table", { name: "What each event does" });
-  await expect(table.getByRole("columnheader")).toHaveText(["Event", "Starts at", "Banner", "In chat", "Character"]);
+  await expect(table.getByRole("columnheader")).toHaveText(["Event", "Min", "Banner", "In chat", "Character"]);
   await expect(table.getByRole("rowheader")).toHaveText([
-    "Follow Twitch, Kick",
-    "Subscription, membership Twitch, YouTube, Kick",
-    "Gift One alert for the bundle",
-    "Bits, KICKs Twitch, Kick",
-    "Super Chat, Super Sticker, tip YouTube, Ko-fi, Buy Me a Coffee",
-    "Raid Twitch · viewers",
-    "Featured topic Credits the author",
+    "Follow",
+    "Subscription, membership",
+    "Gift",
+    "Bits, KICKs",
+    "Super Chat, Super Sticker, tip",
+    "Raid",
+    "Featured topic",
   ]);
   await expect(table.getByRole("textbox")).toHaveCount(3);
   const bits = table.getByRole("textbox", { name: "Starts at: smallest amount for Bits, KICKs" });
@@ -216,12 +216,8 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
   expect(stored.follow.banner).toBe(true);
   expect(stored.raid.min).toBe(12);
   await expect(table.getByRole("checkbox", { name: "Character action for Raid: All cheer" })).toBeChecked();
-  // The help is closed, with the behaviour that the owner decided.
-  const help = panel.locator("[data-alert-help]");
-  await expect(help).toHaveJSProperty("open", false);
-  await help.locator("summary").click();
-  await expect(help.locator("li")).toHaveCount(6);
-  await expect(help).toContainText("Mute stops the alert on stream and discards the alerts that wait.");
+  // The panel has no help text: the table is the settings.
+  await expect(panel.locator("details")).toHaveCount(0);
   await shot(page, "1440-h-alerts");
 
   // A test from the editor plays on the OBS page, with the TEST mark.
@@ -259,7 +255,7 @@ test("the owner places the Alerts layer, changes its rules, and a test from the 
   await panel.locator("[data-props-show]").click();
   await save;
   await expect(send).toHaveAttribute("aria-disabled", "true");
-  await expect(send).toHaveAccessibleDescription("Select “Put on air” to send a test.");
+  await expect(send).toHaveAccessibleDescription("Show the layer on stream to send a test.");
   await expect(panel.locator("[data-alert-needs-layer]")).toBeVisible();
   // The reason of the old refusal goes: the reason in view is the layer.
   await expect(panel.locator("[data-alert-failed]")).toHaveCount(0);
@@ -362,8 +358,12 @@ test("the owner places the Goal layer, edits it, sees its count, and starts the 
     "People who chat",
     "Poll votes and new topics",
   ]);
-  save = saved(page);
+  // A change of what the goal counts starts the count again, so it asks first.
   await page.getByRole("option", { name: "Bits", exact: true }).click();
+  const recount = page.getByRole("dialog", { name: "Start the count again?" });
+  await expect(recount).toContainText("A change of what the goal counts starts the count again at 0.");
+  save = saved(page);
+  await recount.getByRole("button", { name: "Change" }).click();
   await save;
   expect(saves.at(-1)).toEqual({ action: "layers", goal: { counts: "bits" } });
   const target = panel.getByRole("textbox", { name: "Target" });
@@ -376,7 +376,6 @@ test("the owner places the Goal layer, edits it, sees its count, and starts the 
     "aria-valuetext",
     "0 of 40",
   );
-  await expect(panel).toContainText("A goal counts one thing. Bits, KICKs, and currencies do not convert.");
   await shot(page, "1440-h-goal");
 
   // The OBS page shows the goal with its title.
@@ -419,8 +418,9 @@ test("a goal for poll votes counts each vote and each new topic one time", async
   // The saved change tells the server what the goal counts.
   const counts = panel.getByRole("combobox", { name: "Counts" });
   await counts.click();
-  const save = saved(page);
   await page.getByRole("option", { name: "Poll votes and new topics", exact: true }).click();
+  const save = saved(page);
+  await page.getByRole("dialog", { name: "Start the count again?" }).getByRole("button", { name: "Change" }).click();
   await save;
   await expect(counts).toHaveText("Poll votes and new topics");
   const progress = panel.locator("[data-goal-progress]");
@@ -475,11 +475,11 @@ test("the keyboard alone places the Alerts layer and reaches and changes each of
     names.push(await focusedName(page));
   }
   expect(names).toEqual([
-    "Remove from grid",
+    "Remove Alerts from the layout",
+    "Show on stream",
     "Gift of 5 subscriptions",
     "Send test",
     "Mute alerts",
-    "Take off air",
     "Banner for Follow",
     "Mark in chat for Follow",
     "Character action for Follow: Wave",
@@ -525,11 +525,6 @@ test("the keyboard alone places the Alerts layer and reaches and changes each of
   await expect(panel.locator("[data-alert-failed]")).toHaveCount(0);
   await expect(editor.locator('.ov-comp-frame .ov-layer [data-overlay-alert="bits"]')).toBeVisible();
   await expect(send).toBeFocused();
-  // The help opens with Enter on its summary.
-  const help = panel.locator("[data-alert-help]");
-  await help.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  await expect(help).toHaveJSProperty("open", true);
   // The layer moves and goes away with the keyboard, as each layer does.
   await grid.focus();
   save = saved(page);
@@ -591,7 +586,6 @@ for (const locale of ["en", "de", "ru"])
     for (const layer of ["alerts", "goal"] as const) {
       await chip(editor, layer).click();
       await expect(panel).toHaveAttribute("data-comp-props", layer);
-      if (layer === "alerts") await panel.locator("[data-alert-help] summary").click();
       expect(await problems(), `${locale} ${layer}`).toEqual([]);
       // Each control is inside the screen. Buttons, lists, fields, and the labels of the switches are 44 px high.
       for (const control of await panel.locator("button:visible, input:visible, [role=combobox]:visible").all()) {
@@ -605,11 +599,11 @@ for (const locale of ["en", "de", "ru"])
         expect((await target.boundingBox())?.height ?? 0, `${locale} ${layer} target`).toBeGreaterThanOrEqual(44);
       await shot(page, `390-${locale}-h-${layer}`);
     }
-    // The rules stack on a phone: the column names show in each row, and the header row is only for a screen reader.
+    // The compact table keeps its columns and its header row on a phone.
     const table = panel.locator("table");
     await chip(editor, "alerts").click();
-    await expect(table.locator(".ov-rules-stack").first()).toBeVisible();
     await expect(table.getByRole("columnheader")).toHaveCount(5);
+    await expect(table.locator("thead")).toBeVisible();
     // The vertical output keeps its own layout, and its settings fit too.
     const save = saved(page);
     await editor.locator('[data-comp-orientation="vertical"]').click();
@@ -640,8 +634,8 @@ test("on a wide screen the settings of the two layers are beside the grid of the
     const side = await panel.boundingBox();
     if (!grid || !side) throw new Error("No box.");
     expect(grid.x + grid.width).toBeLessThanOrEqual(side.x);
-    // The rules keep their columns beside the grid.
-    if (layer === "alerts") await expect(panel.locator(".ov-rules-stack").first()).toBeHidden();
+    // The rules keep their header row beside the grid.
+    if (layer === "alerts") await expect(panel.locator("thead")).toBeVisible();
     await shot(page, `1440-v-${layer}`);
   }
   await close(owner);

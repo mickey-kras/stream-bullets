@@ -56,11 +56,9 @@ test("a topic that the owner features in Live credits its author on the overlay 
   const activity = live.locator('[data-live-part="activity"]');
   await expect(activity.getByRole("heading", { level: 2, name: "Activity" })).toBeVisible();
 
-  // The topics are in the details panel of the topic layer.
-  await (await selectLayer(live, "topic"))
-    .locator('[data-live-part="topics"]')
-    .getByRole("button", { name: `Feature on stream: ${TITLE}` })
-    .click();
+  // The dropdown of the topic layer puts the topic on stream.
+  await (await selectLayer(live, "topic")).getByRole("combobox", { name: "Topic", exact: true }).click();
+  await live.getByRole("option", { name: TITLE, exact: true }).click();
   // The banner of the Featured topic rule shows the author on the output, which shows only Twitch chat.
   const banner = obs.locator('[data-overlay-alert="topic"]');
   await expect(banner.locator("[data-alert-title]")).toHaveText("viewer topic on stream");

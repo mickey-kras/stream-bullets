@@ -1048,7 +1048,7 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .ov-body { margin: 0; font-size: 26px; color: var(--c-e7e9e2); }
 /* A comment on the topic card: the title of its topic is the small line, and the comment has a smaller text than a title. */
 .ov-comment .eyebrow { font-size: 20px; overflow-wrap: anywhere; }
-.ov-comment-text { max-width: 1100px; font: 500 34px/1.3 var(--body); color: var(--cream); }
+.ov-comment-text { font: 500 34px/1.3 var(--body); color: var(--cream); }
 .ov-comment-text > :first-child { margin-top: 0; }
 .ov-comment-text > :last-child { margin-bottom: 0; }
 .ov-cta { margin: 0; font: 600 26px/1.2 var(--body); color: var(--gold); }
@@ -1065,8 +1065,8 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .ov-message.style-hype { border-left-color: var(--live); background: linear-gradient(110deg, var(--c-0a2025ed), var(--live-glow)); }
 .ov-message.style-hype h1 svg { color: var(--live); }
 .ov-support h1 span { color: var(--gold); }
-/* A card with a QR code (qr-code.tsx): the text keeps the left side and the code sits at the right edge. */
-.ov-qr-row { display: flex; align-items: center; gap: 28px; }
+/* A card with a QR code (qr-code.tsx): the code sits at the start, and the text takes the rest of the width. */
+.ov-qr-row { display: flex; align-items: flex-start; gap: 28px; }
 .ov-qr-text { flex: 1; min-width: 0; }
 .ov-card .ov-qr-text { display: grid; gap: 10px; }
 /* On a poll card the code sits at the bottom, to the right of the votes line or the "Tap at" hint. */

@@ -887,7 +887,7 @@ describe("Live section", (): void => {
   it("marks the window of the camera frame in the picture", (): void => {
     const framed: OverlayLayers = {
       ...onGrid,
-      camera: { enabled: true },
+      camera: { ...DEFAULT_LAYERS.camera, enabled: true },
       cells: { ...onGrid.cells, horizontal: { ...onGrid.cells.horizontal, camera: { c: 20, r: 12, w: 12, h: 6 } } },
     };
     expect(section({ initial: stateOf(framed) })).toContain("Your OBS camera shows here");
