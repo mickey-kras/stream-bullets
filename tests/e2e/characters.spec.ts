@@ -420,9 +420,7 @@ test("the studio reads the playground through its one activity socket only while
   await chip(editor, "characters").click();
   const layer = settings(editor);
   await expect(layer).toHaveAttribute("data-comp-props", "characters");
-  await expect(layer.locator("[data-characters-empty]")).toHaveText(
-    "Select “Put on air” to see the characters here.",
-  );
+  await expect(layer.locator("[data-characters-empty]")).toHaveText("Select “Put on air” to see the characters here.");
   expect(sockets).toHaveLength(1);
   await layer.locator("[data-props-show]").click();
   // The socket opens again with the playground. It is still the one socket of the page.
@@ -468,7 +466,11 @@ test("the characters controls send their requests, keep focus and name every con
   await page.setViewportSize({ width: 1440, height: 900 });
   const sockets = await mockFeed(page, () => [SNAPSHOT, frames.full]);
   const bodies: unknown[] = [];
-  let reply: { paused: boolean; testEndsAt: number | null; round: null } = { paused: false, testEndsAt: null, round: null };
+  let reply: { paused: boolean; testEndsAt: number | null; round: null } = {
+    paused: false,
+    testEndsAt: null,
+    round: null,
+  };
   await page.route("**/api/overlay/characters", async (route: Route) => {
     const body: { op: string } = route.request().postDataJSON() as { op: string };
     bodies.push(body);
@@ -771,6 +773,32 @@ test("the test, pause and reset are unavailable while the saved characters layer
   await expect(layer.locator("[data-characters-news]")).toHaveText("");
   // With the saved layer off the page does not even read the state: the playground keeps nothing then.
   expect(bodies).toEqual([]);
+  await close(owner);
+});
+
+test("the test starts the characters when their layer is on stream only in the output that the studio does not show", async ({
+  browser,
+}) => {
+  await setLayers("characters-other-output", {
+    characters: { enabled: true },
+    cells: { horizontal: {}, vertical: { characters: { c: 0, r: 26, w: 18, h: 6 } } },
+  });
+  const owner = await signedIn(browser, "featureowner", CONTROLS_IP);
+  const page = await newPage(owner);
+  const bodies: unknown[] = [];
+  await page.route("**/api/overlay/characters", async (route: Route) => {
+    const body: { op: string } = route.request().postDataJSON() as { op: string };
+    bodies.push(body);
+    const testEndsAt: number | null = body.op === "test" ? Date.now() + 60_000 : null;
+    await route.fulfill({ json: { paused: false, testEndsAt, round: null } });
+  });
+  await page.goto("/tools?view=overlay");
+  const editor = page.locator("[data-composition-editor]");
+  // The studio shows the horizontal output, where the layer has no cell.
+  await expect(editor.locator('[data-comp-orientation="horizontal"]')).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => bodies).toEqual([{ op: "status" }]);
+  await editor.locator("[data-test-toggle]").click();
+  await expect.poll(() => bodies).toEqual([{ op: "status" }, { op: "test" }]);
   await close(owner);
 });
 

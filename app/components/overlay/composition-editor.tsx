@@ -4,7 +4,7 @@ import { withItem, withPlaced, withRemoved } from "../../lib/layer-geometry";
 import {
   GRID_LAYERS,
   ORIENTATIONS,
-  onStream,
+  onAnyOutput,
   testable,
   type CellRect,
   type GridLayer,
@@ -186,8 +186,8 @@ export function CompositionEditor({
   const orientation: Orientation = shown.orientation;
   const cells: LayerCells = shown.cells[orientation];
   // The server checks the saved layers, so an unsaved draft does not make the test or the controls available. The
-  // feed of the page has the playground while the saved characters layer is on stream.
-  const charactersOn: boolean = CHARACTERS_READY && onStream(layers, "characters");
+  // feed of the page has the playground while the saved characters layer is on stream in an output.
+  const charactersOn: boolean = CHARACTERS_READY && onAnyOutput(layers, "characters");
   const characters: CharactersControl = useCharactersControl(charactersOn ? feed : null, charactersOn, scene.now);
   const placed: GridLayer[] = GRID_LAYERS.filter((layer: GridLayer): boolean => cells[layer] !== null);
   // The details panel shows the selected layer while it is on the grid of this orientation.
