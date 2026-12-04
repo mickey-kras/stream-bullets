@@ -140,7 +140,7 @@ Migration `0046` keeps that picture. The link of a page that showed the vertical
 Each other link is the link of the horizontal output.
 An OBS source that connected before the two outputs connects again one time when a link of the page changes.
 
-| Layer | Minimum size in cells | Minimum size in pixels | Start size in cells |
+| Layer | Minimum size in cells | Minimum size in pixels | The start size in cells |
 | --- | --- | --- | --- |
 | `chat` | 4 × 3 | 240 × 180 | 6 × 4 |
 | `characters` | 6 × 3 | 360 × 180 | 12 × 4 |
@@ -337,7 +337,7 @@ The goal layer has one count that goes up to a target. The server counts, so eac
 The alert host in the `ChannelIngest` object of the page holds the count. See [Alert host](channel-connections.md#alert-host).
 The goal layer shows it. See [Goal layer](#goal-layer).
 
-- The goal counts while its layer has a place on the grid of an output. A layer that is hidden on stream continues to count.
+- The goal counts while its layer has a place on the grid of an output. The count continues while the eye hides the layer.
 - While the layer has no place on a grid, the page counts no goal. The server keeps the value.
   When the layer comes back to a grid, the count continues from that value. Events from the time between do not count.
 - `counts` tells what adds to the value. See [Alerts and the goal](channel-connections.md#alerts-and-the-goal) for the amounts.
@@ -706,6 +706,7 @@ The area that takes a press on a handle is a band of 28 screen pixels along each
 During a move or a drop from the row of layers, a dashed rectangle shows the new cells. During a change of size, it shows around the layer.
 If the new cells touch another layer, the rectangle is red.
 Then the editor does not keep the change. A message under the grid gives the reason.
+
 The characters layer does not count: a layer can go over the characters, and the characters can go below the other layers.
 Where a layer is over the characters, a press selects that layer.
 
@@ -859,7 +860,8 @@ The picture shows the same count in the layer. See [Goal layer](#goal-layer).
 
 ### Keyboard
 
-Tab moves to the toolbar, the chips of the row of layers, the grid, the X button of the selected layer, the details panel, and the help, in that sequence.
+Tab moves to the toolbar, the chips of the row of layers, and the grid.
+Then it moves to the X button of the selected layer, the details panel, and the help.
 In the panel of the alerts layer, Tab moves to the eye, the test list, **Send test**, **Mute alerts**, and the table.
 While an alert is on stream, **Skip** is before the table.
 Enter or Space on a chip adds its layer, or selects the layer if it is on the grid.

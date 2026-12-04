@@ -120,7 +120,8 @@ Select a layer on the picture or with its chip. The details panel then shows tha
 Without a selected layer, the panel shows the text **No layer selected**.
 
 The head of the panel has the name of the layer and an eye icon button. The name of the button is **Show on stream**.
-The button is pressed while the layer is on stream. Its tooltip is **On stream** or **Hidden on stream**.
+The button shows as pressed while the layer is on stream. Its tooltip is **On stream** or **Hidden on stream**.
+
 Each layer has the eye. The eye shows or hides the layer in OBS. The layer stays on the grid.
 
 The body has the live controls of the layer first, and then its settings.
@@ -215,7 +216,7 @@ In the dock, `Feature on stream` shows a topic in the topic layer and turns the 
 `Take off air` turns the topic layer off. The topic stays on the page.
 
 When the Alerts layer is on stream, the author of a featured topic gets a credit: an alert of the **Featured topic** rule.
-A topic is featured when it comes on stream in the topic layer.
+The owner features a topic when the topic comes on stream in the topic layer.
 The credit also shows in **Activity** and in the chat list, with the name of the author and "topic on stream".
 The author gets one credit for each feature. A topic that stays on stream gives no second credit.
 See [Topic credit](channel-connections.md#topic-credit).

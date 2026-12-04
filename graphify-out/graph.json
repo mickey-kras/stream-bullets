@@ -310999,7 +310999,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1016",
+      "source_location": "L1018",
       "target": "docs_overlay_composition_chat_appearance",
       "weight": 1.0
     },
@@ -311010,7 +311010,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1045",
+      "source_location": "L1047",
       "target": "docs_overlay_composition_message_background",
       "weight": 1.0
     },
@@ -311021,7 +311021,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1063",
+      "source_location": "L1065",
       "target": "docs_overlay_composition_moderation",
       "weight": 1.0
     },
@@ -311032,7 +311032,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1074",
+      "source_location": "L1076",
       "target": "docs_overlay_composition_commands",
       "weight": 1.0
     },
@@ -311043,7 +311043,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_chat_behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1094",
+      "source_location": "L1096",
       "target": "docs_overlay_composition_reconnection",
       "weight": 1.0
     },
@@ -311054,7 +311054,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L712",
+      "source_location": "L713",
       "target": "docs_overlay_composition_add_and_remove_a_layer",
       "weight": 1.0
     },
@@ -311065,7 +311065,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L764",
+      "source_location": "L765",
       "target": "docs_overlay_composition_settings_of_the_selected_layer",
       "weight": 1.0
     },
@@ -311076,7 +311076,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L860",
+      "source_location": "L861",
       "target": "docs_overlay_composition_keyboard",
       "weight": 1.0
     },
@@ -311087,7 +311087,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L894",
+      "source_location": "L896",
       "target": "docs_overlay_composition_how_the_content_follows_the_size",
       "weight": 1.0
     },
@@ -311098,7 +311098,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_editor",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L915",
+      "source_location": "L917",
       "target": "docs_overlay_composition_saves",
       "weight": 1.0
     },
@@ -311252,7 +311252,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1112",
+      "source_location": "L1114",
       "target": "docs_overlay_composition_youtube_quota_and_sockets",
       "weight": 1.0
     },
@@ -311263,7 +311263,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1130",
+      "source_location": "L1132",
       "target": "docs_overlay_composition_security",
       "weight": 1.0
     },
@@ -311274,7 +311274,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1146",
+      "source_location": "L1148",
       "target": "docs_overlay_composition_limits_and_known_gaps",
       "weight": 1.0
     },
@@ -311373,7 +311373,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L938",
+      "source_location": "L940",
       "target": "docs_overlay_composition_test",
       "weight": 1.0
     },
@@ -311384,7 +311384,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_overlay_composition_and_merged_chat",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L992",
+      "source_location": "L994",
       "target": "docs_overlay_composition_chat_behavior",
       "weight": 1.0
     },
@@ -311395,7 +311395,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_settings_of_the_selected_layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L800",
+      "source_location": "L801",
       "target": "docs_overlay_composition_alerts_settings",
       "weight": 1.0
     },
@@ -311406,7 +311406,7 @@
       "relation": "contains",
       "source": "docs_overlay_composition_settings_of_the_selected_layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L843",
+      "source_location": "L844",
       "target": "docs_overlay_composition_goal_settings",
       "weight": 1.0
     },
@@ -311824,7 +311824,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L157",
+      "source_location": "L158",
       "target": "docs_streamer_tools_poll",
       "weight": 1.0
     },
@@ -311835,7 +311835,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L195",
+      "source_location": "L196",
       "target": "docs_streamer_tools_topics_from_your_viewers",
       "weight": 1.0
     },
@@ -311846,7 +311846,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L268",
+      "source_location": "L269",
       "target": "docs_streamer_tools_message_banner",
       "weight": 1.0
     },
@@ -311857,7 +311857,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L302",
+      "source_location": "L303",
       "target": "docs_streamer_tools_chat",
       "weight": 1.0
     },
@@ -311868,7 +311868,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L333",
+      "source_location": "L334",
       "target": "docs_streamer_tools_support_events",
       "weight": 1.0
     },
@@ -311879,7 +311879,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L356",
+      "source_location": "L357",
       "target": "docs_streamer_tools_full_screen_chat",
       "weight": 1.0
     },
@@ -311890,7 +311890,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L391",
+      "source_location": "L392",
       "target": "docs_streamer_tools_activity",
       "weight": 1.0
     },
@@ -311901,7 +311901,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L418",
+      "source_location": "L419",
       "target": "docs_streamer_tools_alert_controls",
       "weight": 1.0
     },
@@ -311934,7 +311934,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_obs_dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L472",
+      "source_location": "L473",
       "target": "docs_streamer_tools_dock_link",
       "weight": 1.0
     },
@@ -311945,7 +311945,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_obs_dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L483",
+      "source_location": "L484",
       "target": "docs_streamer_tools_what_the_dock_key_allows",
       "weight": 1.0
     },
@@ -311967,7 +311967,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_on_stream",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L144",
+      "source_location": "L145",
       "target": "docs_streamer_tools_lock_the_layout",
       "weight": 1.0
     },
@@ -311989,7 +311989,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L450",
+      "source_location": "L451",
       "target": "docs_streamer_tools_obs_dock",
       "weight": 1.0
     },
@@ -312011,7 +312011,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_topics_from_your_viewers",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L227",
+      "source_location": "L228",
       "target": "docs_streamer_tools_topic_card_on_stream",
       "weight": 1.0
     },
@@ -335566,7 +335566,7 @@
       "relation": "references",
       "source": "docs_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L266",
+      "source_location": "L267",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -335577,7 +335577,7 @@
       "relation": "references",
       "source": "docs_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L506",
+      "source_location": "L507",
       "target": "docs_live_room_capacity",
       "weight": 1.0
     },
@@ -431056,7 +431056,7 @@
       "node_kind": "heading",
       "norm_label": "add and remove a layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L712"
+      "source_location": "L713"
     },
     {
       "_origin": "ast",
@@ -431078,7 +431078,7 @@
       "node_kind": "heading",
       "norm_label": "alerts settings",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L800"
+      "source_location": "L801"
     },
     {
       "_origin": "ast",
@@ -431122,7 +431122,7 @@
       "node_kind": "heading",
       "norm_label": "chat appearance",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1016"
+      "source_location": "L1018"
     },
     {
       "_origin": "ast",
@@ -431133,7 +431133,7 @@
       "node_kind": "heading",
       "norm_label": "chat behavior",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L992"
+      "source_location": "L994"
     },
     {
       "_origin": "ast",
@@ -431144,7 +431144,7 @@
       "node_kind": "heading",
       "norm_label": "commands",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1074"
+      "source_location": "L1076"
     },
     {
       "_origin": "ast",
@@ -431188,7 +431188,7 @@
       "node_kind": "heading",
       "norm_label": "goal settings",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L843"
+      "source_location": "L844"
     },
     {
       "_origin": "ast",
@@ -431210,7 +431210,7 @@
       "node_kind": "heading",
       "norm_label": "how the content follows the size",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L894"
+      "source_location": "L896"
     },
     {
       "_origin": "ast",
@@ -431232,7 +431232,7 @@
       "node_kind": "heading",
       "norm_label": "keyboard",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L860"
+      "source_location": "L861"
     },
     {
       "_origin": "ast",
@@ -431276,7 +431276,7 @@
       "node_kind": "heading",
       "norm_label": "limits and known gaps",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1146"
+      "source_location": "L1148"
     },
     {
       "_origin": "ast",
@@ -431298,7 +431298,7 @@
       "node_kind": "heading",
       "norm_label": "message background",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1045"
+      "source_location": "L1047"
     },
     {
       "_origin": "ast",
@@ -431309,7 +431309,7 @@
       "node_kind": "heading",
       "norm_label": "moderation",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1063"
+      "source_location": "L1065"
     },
     {
       "_origin": "ast",
@@ -431364,7 +431364,7 @@
       "node_kind": "heading",
       "norm_label": "reconnection",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1094"
+      "source_location": "L1096"
     },
     {
       "_origin": "ast",
@@ -431375,7 +431375,7 @@
       "node_kind": "heading",
       "norm_label": "saves",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L915"
+      "source_location": "L917"
     },
     {
       "_origin": "ast",
@@ -431386,7 +431386,7 @@
       "node_kind": "heading",
       "norm_label": "security",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1130"
+      "source_location": "L1132"
     },
     {
       "_origin": "ast",
@@ -431397,7 +431397,7 @@
       "node_kind": "heading",
       "norm_label": "settings of the selected layer",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L764"
+      "source_location": "L765"
     },
     {
       "_origin": "ast",
@@ -431441,7 +431441,7 @@
       "node_kind": "heading",
       "norm_label": "test",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L938"
+      "source_location": "L940"
     },
     {
       "_origin": "ast",
@@ -431474,7 +431474,7 @@
       "node_kind": "heading",
       "norm_label": "youtube quota and sockets",
       "source_file": "docs/overlay-composition.md",
-      "source_location": "L1112"
+      "source_location": "L1114"
     },
     {
       "_origin": "ast",
@@ -431914,7 +431914,7 @@
       "node_kind": "heading",
       "norm_label": "activity",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L391"
+      "source_location": "L392"
     },
     {
       "_origin": "ast",
@@ -431925,7 +431925,7 @@
       "node_kind": "heading",
       "norm_label": "alert controls",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L418"
+      "source_location": "L419"
     },
     {
       "_origin": "ast",
@@ -431947,7 +431947,7 @@
       "node_kind": "heading",
       "norm_label": "chat",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L302"
+      "source_location": "L303"
     },
     {
       "_origin": "ast",
@@ -431969,7 +431969,7 @@
       "node_kind": "heading",
       "norm_label": "dock link",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L472"
+      "source_location": "L473"
     },
     {
       "_origin": "ast",
@@ -431980,7 +431980,7 @@
       "node_kind": "heading",
       "norm_label": "full-screen chat",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L356"
+      "source_location": "L357"
     },
     {
       "_origin": "ast",
@@ -432002,7 +432002,7 @@
       "node_kind": "heading",
       "norm_label": "lock the layout",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L144"
+      "source_location": "L145"
     },
     {
       "_origin": "ast",
@@ -432013,7 +432013,7 @@
       "node_kind": "heading",
       "norm_label": "message banner",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L268"
+      "source_location": "L269"
     },
     {
       "_origin": "ast",
@@ -432024,7 +432024,7 @@
       "node_kind": "heading",
       "norm_label": "obs dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L450"
+      "source_location": "L451"
     },
     {
       "_origin": "ast",
@@ -432057,7 +432057,7 @@
       "node_kind": "heading",
       "norm_label": "poll",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L157"
+      "source_location": "L158"
     },
     {
       "_origin": "ast",
@@ -432079,7 +432079,7 @@
       "node_kind": "heading",
       "norm_label": "support events",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L333"
+      "source_location": "L334"
     },
     {
       "_origin": "ast",
@@ -432101,7 +432101,7 @@
       "node_kind": "heading",
       "norm_label": "topic card on stream",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L227"
+      "source_location": "L228"
     },
     {
       "_origin": "ast",
@@ -432112,7 +432112,7 @@
       "node_kind": "heading",
       "norm_label": "topics from your viewers",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L195"
+      "source_location": "L196"
     },
     {
       "_origin": "ast",
@@ -432123,7 +432123,7 @@
       "node_kind": "heading",
       "norm_label": "what the dock key allows",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L483"
+      "source_location": "L484"
     },
     {
       "_origin": "ast",
