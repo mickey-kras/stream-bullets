@@ -72561,7 +72561,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_publishevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L447",
+      "source_location": "L468",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -72573,7 +72573,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_publishevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L448",
+      "source_location": "L469",
       "target": "app_server_schedule_publish_server_ownpage",
       "weight": 1.0
     },
@@ -72585,7 +72585,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_publishevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L449",
+      "source_location": "L470",
       "target": "app_server_access_server_assertstreamerwritable",
       "weight": 1.0
     },
@@ -72597,7 +72597,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_publishevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L450",
+      "source_location": "L471",
       "target": "app_server_quota_server_consumemutationquota",
       "weight": 1.0
     },
@@ -72609,7 +72609,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_publishevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L457",
+      "source_location": "L478",
       "target": "app_server_schedule_publish_server_assertpublishtargets",
       "weight": 1.0
     },
@@ -72621,7 +72621,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_publishevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L458",
+      "source_location": "L479",
       "target": "app_server_schedule_publish_server_syncevent",
       "weight": 1.0
     },
@@ -72825,7 +72825,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_syncevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L409",
+      "source_location": "L428",
       "target": "app_server_schedule_publish_server_eventrow_301f7d0c842a",
       "weight": 1.0
     },
@@ -72837,7 +72837,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_syncevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L411",
+      "source_location": "L430",
       "target": "app_server_schedule_publish_server_publicationrows",
       "weight": 1.0
     },
@@ -72849,7 +72849,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_syncevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L417",
+      "source_location": "L436",
       "target": "app_server_schedule_publish_server_publishview",
       "weight": 1.0
     },
@@ -72861,7 +72861,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_syncevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L421",
+      "source_location": "L440",
       "target": "app_server_schedule_publish_server_requestfor",
       "weight": 1.0
     },
@@ -72873,7 +72873,19 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_syncevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L432",
+      "source_location": "L452",
+      "target": "app_server_schedule_publish_server_claimcreate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_schedule_publish_server_syncevent",
+      "source_file": "app/server/schedule-publish.server.ts",
+      "source_location": "L453",
       "target": "app_server_schedule_publish_server_send",
       "weight": 1.0
     },
@@ -72885,7 +72897,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_syncevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L433",
+      "source_location": "L454",
       "target": "app_server_schedule_publish_server_storeanswer",
       "weight": 1.0
     },
@@ -72897,7 +72909,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_unpublishevents",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L467",
+      "source_location": "L488",
       "target": "app_server_schedule_publish_server_publicationrows",
       "weight": 1.0
     },
@@ -72909,7 +72921,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_unpublishevents",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L471",
+      "source_location": "L492",
       "target": "app_server_schedule_publish_server_send",
       "weight": 1.0
     },
@@ -72921,7 +72933,7 @@
       "relation": "calls",
       "source": "app_server_schedule_publish_server_unpublishevents",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L473",
+      "source_location": "L494",
       "target": "app_server_schedule_publish_server_sourceunlink",
       "weight": 1.0
     },
@@ -78573,7 +78585,7 @@
       "relation": "calls",
       "source": "db_stream_sources_schema_streameventpublications",
       "source_file": "db/stream-sources-schema.ts",
-      "source_location": "L96",
+      "source_location": "L98",
       "target": "db_enums_sqllist",
       "weight": 1.0
     },
@@ -309863,7 +309875,7 @@
       "relation": "contains",
       "source": "app_server_schedule_publish_server",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L392",
+      "source_location": "L393",
       "target": "app_server_schedule_publish_server_eventrow_301f7d0c842a",
       "weight": 1.0
     },
@@ -309874,8 +309886,8 @@
       "relation": "contains",
       "source": "app_server_schedule_publish_server",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L403",
-      "target": "app_server_schedule_publish_server_syncevent",
+      "source_location": "L407",
+      "target": "app_server_schedule_publish_server_claimcreate",
       "weight": 1.0
     },
     {
@@ -309885,8 +309897,8 @@
       "relation": "contains",
       "source": "app_server_schedule_publish_server",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L440",
-      "target": "app_server_schedule_publish_server_publishevent",
+      "source_location": "L422",
+      "target": "app_server_schedule_publish_server_syncevent",
       "weight": 1.0
     },
     {
@@ -309907,7 +309919,18 @@
       "relation": "contains",
       "source": "app_server_schedule_publish_server",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L465",
+      "source_location": "L461",
+      "target": "app_server_schedule_publish_server_publishevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_schedule_publish_server",
+      "source_file": "app/server/schedule-publish.server.ts",
+      "source_location": "L486",
       "target": "app_server_schedule_publish_server_unpublishevents",
       "weight": 1.0
     },
@@ -309918,7 +309941,7 @@
       "relation": "contains",
       "source": "app_server_schedule_publish_server",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L480",
+      "source_location": "L501",
       "target": "app_server_schedule_publish_server_ispublished",
       "weight": 1.0
     },
@@ -319048,7 +319071,7 @@
       "relation": "contains",
       "source": "docs_schedule_publishing_schedule_publishing",
       "source_file": "docs/schedule-publishing.md",
-      "source_location": "L100",
+      "source_location": "L103",
       "target": "docs_schedule_publishing_test_deployment",
       "weight": 1.0
     },
@@ -319114,7 +319137,7 @@
       "relation": "contains",
       "source": "docs_schedule_publishing_schedule_publishing",
       "source_file": "docs/schedule-publishing.md",
-      "source_location": "L95",
+      "source_location": "L98",
       "target": "docs_schedule_publishing_import",
       "weight": 1.0
     },
@@ -344708,7 +344731,7 @@
       "relation": "indirect_call",
       "source": "app_server_schedule_publish_server_syncevent",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L436",
+      "source_location": "L457",
       "target": "app_server_schedule_publish_server_publicationvalue",
       "weight": 1.0
     },
@@ -397527,6 +397550,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_schedule_publish_server_claimcreate",
+      "label": "claimCreate()",
+      "norm_label": "claimcreate()",
+      "source_file": "app/server/schedule-publish.server.ts",
+      "source_location": "L407"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_schedule_publish_server_connectionrows",
       "label": "connectionRows()",
       "norm_label": "connectionrows()",
@@ -397542,7 +397576,7 @@
       "label": "eventRow()",
       "norm_label": "eventrow()",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L392"
+      "source_location": "L393"
     },
     {
       "_callable": true,
@@ -397553,7 +397587,7 @@
       "label": "isPublished()",
       "norm_label": "ispublished()",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L480"
+      "source_location": "L501"
     },
     {
       "_callable": true,
@@ -397641,7 +397675,7 @@
       "label": "publishEvent()",
       "norm_label": "publishevent()",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L440"
+      "source_location": "L461"
     },
     {
       "_callable": true,
@@ -397773,7 +397807,7 @@
       "label": "syncEvent()",
       "norm_label": "syncevent()",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L403"
+      "source_location": "L422"
     },
     {
       "_callable": true,
@@ -397795,7 +397829,7 @@
       "label": "unpublishEvents()",
       "norm_label": "unpublishevents()",
       "source_file": "app/server/schedule-publish.server.ts",
-      "source_location": "L465"
+      "source_location": "L486"
     },
     {
       "_callable": true,
@@ -441329,7 +441363,7 @@
       "node_kind": "heading",
       "norm_label": "import",
       "source_file": "docs/schedule-publishing.md",
-      "source_location": "L95"
+      "source_location": "L98"
     },
     {
       "_origin": "ast",
@@ -441384,7 +441418,7 @@
       "node_kind": "heading",
       "norm_label": "test deployment",
       "source_file": "docs/schedule-publishing.md",
-      "source_location": "L100"
+      "source_location": "L103"
     },
     {
       "_origin": "ast",

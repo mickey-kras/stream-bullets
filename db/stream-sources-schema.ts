@@ -86,6 +86,8 @@ export const streamEventPublications = sqliteTable(
     gameTag: text("game_tag"),
     /** YouTube: the video category before the app set Gaming, to restore it when the game goes. */
     categoryBefore: text("category_before"),
+    /** When a create started: a second create waits until this one stores its answer, or until it is stale. */
+    creatingAt: integer("creating_at"),
     updatedAt: integer("updated_at").notNull(),
   },
   (table) => [

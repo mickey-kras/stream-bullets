@@ -308,7 +308,7 @@ function writePublication(env: AppEnv, event: EventRow, platform: PublishPlatfor
       VALUES (?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(event_id, platform) DO UPDATE SET external_id=excluded.external_id, url=excluded.url,
       state=excluded.state, failure=excluded.failure, game_tag=excluded.game_tag,
-      category_before=excluded.category_before, updated_at=excluded.updated_at`).bind(
+      category_before=excluded.category_before, creating_at=NULL, updated_at=excluded.updated_at`).bind(
     event.id,
     event.streamer_id,
     platform,
@@ -379,7 +379,8 @@ function storeAnswer(
   return [
     env.DB.prepare(`INSERT INTO stream_event_publications
         (event_id, streamer_id, platform, external_id, url, state, failure, updated_at) VALUES (?,?,?,NULL,NULL,'failed',?,?)
-      ON CONFLICT(event_id, platform) DO UPDATE SET state='failed', failure=excluded.failure, updated_at=excluded.updated_at`).bind(
+      ON CONFLICT(event_id, platform) DO UPDATE SET state='failed', failure=excluded.failure, creating_at=NULL,
+        updated_at=excluded.updated_at`).bind(
       event.id,
       event.streamer_id,
       platform,
@@ -394,6 +395,24 @@ async function eventRow(env: AppEnv, eventId: string): Promise<EventRow | null> 
       g.game_id, g.game_name FROM stream_events e LEFT JOIN stream_event_games g ON g.event_id=e.id WHERE e.id=?`)
     .bind(eventId)
     .first<EventRow>();
+}
+
+/** A create that has not stored its answer by then has failed: a new create may start. */
+const CREATE_STALE_MS = 120_000;
+
+/**
+ * Claims the create of one platform, so that overlapping syncs (two tabs, a retry during a save) create one
+ * stream. A new row starts as failed: a create that never stores its answer leaves a retry.
+ */
+async function claimCreate(env: AppEnv, event: EventRow, platform: PublishPlatform, now: number): Promise<boolean> {
+  const result = await env.DB.prepare(`INSERT INTO stream_event_publications
+      (event_id, streamer_id, platform, external_id, url, state, failure, creating_at, updated_at)
+      VALUES (?1,?2,?3,NULL,NULL,'failed','failed',?4,?4)
+    ON CONFLICT(event_id, platform) DO UPDATE SET creating_at=excluded.creating_at
+      WHERE external_id IS NULL AND (creating_at IS NULL OR creating_at < ?5)`)
+    .bind(event.id, event.streamer_id, platform, now, now - CREATE_STALE_MS)
+    .run();
+  return result.meta.changes === 1;
 }
 
 /**
@@ -428,8 +447,10 @@ export async function syncEvent(
         );
       continue;
     }
-    const answer: PublishAnswer =
-      view.states[platform] === "ready" ? await send(env, event.streamer_id, request) : { result: "reconnect" };
+    const ready: boolean = view.states[platform] === "ready";
+    // Another sync creates the stream on this platform now: its answer stands.
+    if (ready && request.action === "create" && !(await claimCreate(env, event, platform, now))) continue;
+    const answer: PublishAnswer = ready ? await send(env, event.streamer_id, request) : { result: "reconnect" };
     statements.push(...storeAnswer(env, event, request, answer, now));
   }
   if (statements.length > 0) await env.DB.batch(statements);

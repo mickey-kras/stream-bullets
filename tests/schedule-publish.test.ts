@@ -344,6 +344,24 @@ describe("publish failures", (): void => {
     expect(publishCalls()).toEqual([]);
   });
 
+  it("creates one stream when two syncs overlap, and a stale claim does not block a retry", async (): Promise<void> => {
+    await turnOn();
+    const event = await createEvents(env, "owner", input());
+    await Promise.all([syncEvent(env, event.id, ["youtube"]), syncEvent(env, event.id, ["youtube"])]);
+    const creates = (): number =>
+      publishCalls().filter((call: ProviderCall): boolean => call.method === "POST").length;
+    expect(creates()).toBe(1);
+    const second = await createEvents(env, "owner", input({ title: "Second night" }));
+    const old: number = Date.now() - 10 * 60_000;
+    await env.DB.prepare(`INSERT INTO stream_event_publications (event_id, streamer_id, platform, state, failure,
+        creating_at, updated_at) VALUES (?, ?, 'youtube', 'failed', 'failed', ?, ?)`)
+      .bind(second.id, page, old, old)
+      .run();
+    const [published] = await publishEvent(env, "owner", second.id, { platforms: ["youtube"] });
+    expect(published.state).toBe("published");
+    expect(creates()).toBe(2);
+  });
+
   it("creates the stream again when the platform lost it", async (): Promise<void> => {
     await turnOn();
     const event = await createEvents(env, "owner", input());

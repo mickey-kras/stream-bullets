@@ -90,6 +90,9 @@ The state is `published`, `cancelled`, or `failed`. A failed row has one of thes
 
 Each save sends the stream to each platform that has it.
 `POST /api/events/:id/publish {platforms}` retries a failure or adds a platform after the save.
+Overlapping saves or retries create one stream on each platform.
+The first sync claims the create, and the others skip that platform until it stores its answer.
+A claim expires after two minutes, so a lost answer does not block the retry.
 `GET /api/schedule/publications` gives the states of the upcoming published streams.
 
 ## Import
