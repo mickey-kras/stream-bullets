@@ -34,6 +34,31 @@ export async function listAssistantGrants(env: AppEnv, userId: string): Promise<
   });
 }
 
+/** What an assistant published for the account: the tool, and the topic, poll or comment that the call made. */
+export interface AssistantAction {
+  clientId: string;
+  tool: string;
+  entryId: string;
+  commentId: string | null;
+  createdAt: string;
+}
+
+// The oldest `limit` writes of the assistants of the account, for the data export.
+export async function listAssistantActions(env: AppEnv, userId: string, limit: number): Promise<AssistantAction[]> {
+  const { results } = await env.DB.prepare(
+    "SELECT client_id, tool, entry_id, comment_id, created_at FROM assistant_actions WHERE user_id=? ORDER BY created_at, id LIMIT ?",
+  )
+    .bind(userId, limit)
+    .all<{ client_id: string; tool: string; entry_id: string; comment_id: string | null; created_at: number }>();
+  return results.map((row) => ({
+    clientId: row.client_id,
+    tool: row.tool,
+    entryId: row.entry_id,
+    commentId: row.comment_id,
+    createdAt: new Date(row.created_at).toISOString(),
+  }));
+}
+
 // The grant and every token of the pair go in one batch. The MCP endpoint checks the grant on each call, so access
 // tokens that were issued before stop working at once. Returns false when the grant did not exist.
 export async function revokeAssistant(env: AppEnv, userId: string, clientId: string): Promise<boolean> {

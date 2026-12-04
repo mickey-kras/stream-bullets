@@ -132,6 +132,15 @@ async function auth(path: string, init: RequestInit & { user?: string } = {}): P
   return createAuth(env).handler(new Request(`${origin}/api/auth${path}`, { ...init, headers }));
 }
 
+// What the assistant asks for, and what the streamer selects on the consent page.
+interface Scopes {
+  asked: string;
+  granted?: string;
+}
+const READ: Scopes = { asked: "read offline_access" };
+const ALL = "read discussion:write offline_access";
+const WRITE: Scopes = { asked: ALL, granted: ALL };
+
 interface Tokens {
   access_token: string;
   refresh_token: string;
@@ -143,6 +152,7 @@ async function authorize(
   user: string,
   client: string = CLAUDE,
   redirect: string = CLAUDE_REDIRECT,
+  scopes: Scopes = READ,
 ): Promise<{ code: string; verifier: string; location: URL }> {
   const verifier: string = base64Url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge: string = base64Url(
@@ -152,7 +162,7 @@ async function authorize(
     response_type: "code",
     client_id: client,
     redirect_uri: redirect,
-    scope: "read offline_access",
+    scope: scopes.asked,
     state: "state-1",
     code_challenge: challenge,
     code_challenge_method: "S256",
@@ -177,6 +187,7 @@ async function authorize(
     headers: { "Content-Type": "application/json", Origin: origin },
     body: JSON.stringify({
       accept: true,
+      scope: scopes.granted,
       oauth_query: consentPage.search.slice(1),
     }),
   });
@@ -196,8 +207,13 @@ async function token(body: Record<string, string>): Promise<Response> {
   });
 }
 
-async function connect(user: string, client: string = CLAUDE, redirect: string = CLAUDE_REDIRECT): Promise<Tokens> {
-  const { code, verifier } = await authorize(user, client, redirect);
+async function connect(
+  user: string,
+  client: string = CLAUDE,
+  redirect: string = CLAUDE_REDIRECT,
+  scopes: Scopes = READ,
+): Promise<Tokens> {
+  const { code, verifier } = await authorize(user, client, redirect, scopes);
   const response: Response = await token({
     grant_type: "authorization_code",
     code,
@@ -301,7 +317,7 @@ describe("discovery", () => {
     expect(await response.json()).toMatchObject({
       resource: `${origin}/mcp`,
       authorization_servers: [`${origin}/api/auth`],
-      scopes_supported: ["read"],
+      scopes_supported: ["read", "discussion:write"],
     });
   });
 
@@ -635,6 +651,173 @@ describe("tools", () => {
     });
     expect(response.isError).toBe(true);
     expect(JSON.stringify(response.content)).toContain("cursor");
+  });
+});
+
+const writer = async (user: string = "owner"): Promise<Client> =>
+  mcpClient((await connect(user, CLAUDE, CLAUDE_REDIRECT, WRITE)).access_token);
+const count = async (table: string): Promise<number | null> =>
+  env.DB.prepare(`SELECT count(*) AS n FROM ${table}`).first<number>("n");
+const errorText = (response: ToolResult): string => JSON.stringify(response.content);
+
+describe("write tools", () => {
+  const question = "40000000-0000-4000-8000-000000000021";
+  beforeEach(async (): Promise<void> => {
+    await env.DB.prepare(
+      "INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES (?,?,'fan','Which map is next?',20)",
+    )
+      .bind(question, topic)
+      .run();
+  });
+
+  it("offers them only to a grant with discussion:write, and the streamer selects that scope", async () => {
+    const asked: Scopes = { asked: ALL, granted: "read offline_access" };
+    const narrow: Tokens = await connect("rival", CLAUDE, CLAUDE_REDIRECT, asked);
+    expect(narrow.scope.split(" ")).not.toContain("discussion:write");
+    const reader: Client = await mcpClient(narrow.access_token);
+    expect((await reader.listTools()).tools.map((item) => item.name)).not.toContain("publish_reply");
+    await expect(
+      reader.callTool({ name: "publish_reply", arguments: { entryId: rivalTopic, text: "Hi", key: "key-00000001" } }),
+    ).rejects.toThrow();
+    expect(await count("assistant_actions")).toBe(0);
+
+    const { tools } = await (await writer()).listTools();
+    const added = tools.filter((item) => ["create_suggestion", "publish_reply"].includes(item.name));
+    expect(tools).toHaveLength(7);
+    expect(added).toHaveLength(2);
+    for (const item of added)
+      expect(item.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
+  });
+
+  it("publishes a reply as the streamer one time for its key, with an audit record", async () => {
+    const client: Client = await writer();
+    const args = { entryId: topic, commentId: question, text: "The desert map.", key: "key-00000001" };
+    const first = (await callTool(client, "publish_reply", args)) as {
+      reply: { id: string; url: string };
+      duplicate: boolean;
+    };
+    expect(first.duplicate).toBe(false);
+    expect(first.reply.url).toBe(`${origin}/@owner_page?view=topics&entry=${topic}&comment=${first.reply.id}`);
+    expect(
+      await env.DB.prepare("SELECT author_id, parent_id, text FROM entry_comments WHERE id=?")
+        .bind(first.reply.id)
+        .first(),
+    ).toEqual({ author_id: "owner", parent_id: question, text: "The desert map." });
+    // The author of the comment gets the reply notification of the site.
+    expect(
+      await env.DB.prepare("SELECT user_id, kind FROM notifications WHERE comment_id=?").bind(first.reply.id).first(),
+    ).toEqual({ user_id: "fan", kind: "reply" });
+    expect(
+      await env.DB.prepare("SELECT user_id, client_id, tool, entry_id, comment_id FROM assistant_actions").first(),
+    ).toEqual({
+      user_id: "owner",
+      client_id: CLAUDE,
+      tool: "publish_reply",
+      entry_id: topic,
+      comment_id: first.reply.id,
+    });
+
+    const comments: number | null = await count("entry_comments");
+    const retry = await callTool(client, "publish_reply", { ...args, text: "Another text." });
+    expect(retry).toMatchObject({ reply: first.reply, duplicate: true });
+    expect(await count("entry_comments")).toBe(comments);
+    expect(await count("assistant_actions")).toBe(1);
+    // A key belongs to one tool.
+    const other = await client.callTool({
+      name: "create_suggestion",
+      arguments: { title: "Maps", body: "More maps", category: "feature", key: args.key },
+    });
+    expect(other.isError).toBe(true);
+    expect(errorText(other)).toContain("Send a new key");
+  });
+
+  it("creates a suggestion under review on the Ideas board with the link of its source", async () => {
+    const client: Client = await writer();
+    const args = {
+      title: "Vote on the next map",
+      body: "A viewer asked for it.",
+      category: "feature",
+      sourceEntryId: topic,
+      sourceCommentId: question,
+      key: crypto.randomUUID(),
+    };
+    const first = (await callTool(client, "create_suggestion", args)) as {
+      suggestion: { id: string; url: string };
+      duplicate: boolean;
+    };
+    expect(first.suggestion.url).toBe(`${origin}/@streambullets?view=topics&entry=${first.suggestion.id}`);
+    expect(
+      await env.DB.prepare("SELECT streamer_id, author_id, category, status, body FROM entries WHERE id=?")
+        .bind(first.suggestion.id)
+        .first(),
+    ).toEqual({
+      streamer_id: ideasPage,
+      author_id: "owner",
+      category: "feature",
+      status: "review",
+      body: `A viewer asked for it.\n\nSource: ${origin}/@owner_page?view=topics&entry=${topic}&comment=${question}`,
+    });
+    const entries: number | null = await count("entries");
+    expect(await callTool(client, "create_suggestion", args)).toEqual({
+      notice: expect.any(String) as string,
+      ...first,
+      duplicate: true,
+    });
+    expect(await count("entries")).toBe(entries);
+  });
+
+  it("keeps the content and its audit record together when the site refuses the write", async () => {
+    const client: Client = await writer();
+    const missing = "40000000-0000-4000-8000-00000000dead";
+    const refused = await client.callTool({
+      name: "publish_reply",
+      arguments: { entryId: topic, commentId: missing, text: "Hello", key: "key-00000002" },
+    });
+    expect(refused.isError).toBe(true);
+    expect(await count("assistant_actions")).toBe(0);
+    // The key is free after a refusal.
+    const done = await callTool(client, "publish_reply", { entryId: topic, text: "Hello", key: "key-00000002" });
+    expect(done).toMatchObject({ duplicate: false });
+  });
+
+  it("writes one reply for two calls with one key at the same time", async () => {
+    const client: Client = await writer();
+    const comments: number = (await count("entry_comments")) ?? 0;
+    const args = { entryId: topic, text: "Hello", key: "key-00000005" };
+    const [first, second] = (await Promise.all([
+      callTool(client, "publish_reply", args),
+      callTool(client, "publish_reply", args),
+    ])) as { reply: { id: string }; duplicate: boolean }[];
+    expect(second.reply.id).toBe(first.reply.id);
+    expect(await count("entry_comments")).toBe(comments + 1);
+    expect(await count("assistant_actions")).toBe(1);
+  });
+
+  it("isolates streamers: no reply on another page and no source from it", async () => {
+    const client: Client = await writer();
+    const comments: number | null = await count("entry_comments");
+    const reply = await client.callTool({
+      name: "publish_reply",
+      arguments: { entryId: rivalTopic, text: "Hello", key: "key-00000003" },
+    });
+    expect(reply.isError).toBe(true);
+    const suggestion = await client.callTool({
+      name: "create_suggestion",
+      arguments: { title: "Idea", body: "Text", category: "feature", sourceEntryId: rivalTopic, key: "key-00000004" },
+    });
+    expect(suggestion.isError).toBe(true);
+    expect(errorText(suggestion)).toContain("No topic or poll with this id.");
+    expect(await count("entry_comments")).toBe(comments);
+    expect(await count("assistant_actions")).toBe(0);
+  });
+
+  it("ends the write tools at once when a later consent leaves the scope out", async () => {
+    const tokens: Tokens = await connect("owner", CLAUDE, CLAUDE_REDIRECT, WRITE);
+    await env.DB.prepare("UPDATE oauth_consent SET scopes=? WHERE user_id='owner'")
+      .bind(JSON.stringify(["read", "offline_access"]))
+      .run();
+    const client: Client = await mcpClient(tokens.access_token);
+    expect((await client.listTools()).tools).toHaveLength(5);
   });
 });
 

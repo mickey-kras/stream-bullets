@@ -3,9 +3,11 @@
 
 export const MCP_PATH: string = "/mcp";
 
-// `read` is the only resource scope in this step. `offline_access` asks for a refresh token.
+// `read` serves the read tools. `discussion:write` serves the tools that publish a reply or a suggestion: the consent
+// page grants it only when the streamer selects it. `offline_access` asks for a refresh token.
 export const READ_SCOPE: string = "read";
-export const ASSISTANT_SCOPES: readonly string[] = [READ_SCOPE, "offline_access"];
+export const DISCUSSION_WRITE_SCOPE: string = "discussion:write";
+export const ASSISTANT_SCOPES: readonly string[] = [READ_SCOPE, DISCUSSION_WRITE_SCOPE, "offline_access"];
 
 export type AssistantName = "Claude" | "ChatGPT";
 

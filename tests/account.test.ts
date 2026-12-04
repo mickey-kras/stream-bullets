@@ -464,6 +464,7 @@ describe("account export", (): void => {
       chatBot: null,
     });
     expect(data.assistantGrants).toEqual([]);
+    expect(data.assistantActions).toEqual([]);
     expect(data.streamerApplication).toMatchObject({
       links: ["https://www.twitch.tv/leaver"],
       note: "Please",
@@ -600,8 +601,21 @@ describe("account export", (): void => {
         `INSERT INTO oauth_refresh_token (id,token,client_id,user_id,expires_at,scopes)
           VALUES ('assistant-refresh','assistant-refresh-secret',?,'leaver',?,'[]')`,
       ).bind(claude, now + day),
+      env.DB.prepare(
+        `INSERT INTO assistant_actions (id,user_id,client_id,tool,call_key,entry_id,comment_id,created_at)
+          VALUES ('action','leaver',?,'publish_reply','key-00000001','entry-1','comment-1',?)`,
+      ).bind(claude, now),
     ]);
     const data = await exportAccount(env, "leaver");
+    expect(data.assistantActions).toEqual([
+      {
+        clientId: claude,
+        tool: "publish_reply",
+        entryId: "entry-1",
+        commentId: "comment-1",
+        createdAt: new Date(now).toISOString(),
+      },
+    ]);
     expect(data.streamerPage?.chatBot).toEqual({ settings, updatedAt: new Date(now).toISOString() });
     expect(data.assistantGrants).toEqual([
       {

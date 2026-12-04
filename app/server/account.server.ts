@@ -11,7 +11,12 @@ import { notifyRoom } from "./live.server";
 import { commentExport, commentsSql, type CommentExport, type CommentRow } from "./account-comments.server";
 import { exportStreamReports, type StreamReportExport } from "./stream-reports.server";
 import { exportTips, type TipConnectionExport, type TipExport } from "./tip-ledger.server";
-import { listAssistantGrants, type AssistantGrant } from "./assistants.server";
+import {
+  listAssistantActions,
+  listAssistantGrants,
+  type AssistantAction,
+  type AssistantGrant,
+} from "./assistants.server";
 
 // Bound export memory to one page per query.
 export const EXPORT_PAGE_SIZE = 500;
@@ -351,6 +356,7 @@ export interface AccountExport {
   } | null;
   /** Claude and ChatGPT grants (docs/assistant-integration.md). Their tokens are credentials and stay out. */
   assistantGrants: { assistant: string; clientId: string; scopes: string[]; connectedAt: string }[];
+  assistantActions: AssistantAction[];
   streamerApplication: {
     links: string[];
     note: string;
@@ -823,6 +829,7 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
       scopes: grant.scopes,
       connectedAt: iso(grant.connectedAt),
     })),
+    assistantActions: await listAssistantActions(env, userId, EXPORT_PAGE_SIZE),
     streamerApplication: application
       ? {
           links: JSON.parse(application.links) as string[],
