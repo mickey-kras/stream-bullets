@@ -2,13 +2,15 @@ import { memo, useState, type CSSProperties, type ReactNode } from "react";
 import { t } from "../../i18n";
 import type { ActivityPlatform } from "../../lib/activity";
 import { SAMPLE_ALERT, alertFace, type AlertFace } from "../../lib/alert-feed";
-import { alertShownOn, type AlertKind, type AlertView } from "../../lib/alerts";
+import { ALERT_SHOW_MS, alertShownOn, type AlertKind, type AlertView } from "../../lib/alerts";
+import { TEST_ALERT_STEP_MS, testAlert } from "../../lib/chat-test";
 import { supportText } from "../../lib/support-line";
 import { Icon, type IconName } from "../ui/icon";
 import type { ActivityFeed } from "./activity-feed";
 import { FitStage } from "./fit-stage";
 import { useAlerts, type AlertsView } from "./use-alerts";
 import { useMotionReduced } from "./use-motion-reduced";
+import { useTestStep } from "./use-test";
 import { PLATFORM_NAMES } from "./wasteland/theme";
 
 /** The fade of a banner that goes, in milliseconds (`ov-alert-out` in wasteland.css). */
@@ -109,6 +111,7 @@ export const AlertsLayer = memo(function AlertsLayer({
   serverOffset = 0,
   platform = null,
   sample = false,
+  testUntil = 0,
 }: Readonly<{
   /** The activity feed of the page, or null for none. */
   feed: ActivityFeed | null;
@@ -117,9 +120,12 @@ export const AlertsLayer = memo(function AlertsLayer({
   /** The one platform whose alerts the output shows, or null for all platforms. */
   platform?: ActivityPlatform | null;
   sample?: boolean;
+  /** The server time when the test ends. During a test the layer shows one sample alert after the other. */
+  testUntil?: number;
 }>): ReactNode {
   const alerts: AlertsView = useAlerts(feed, serverOffset);
   const still: boolean = useMotionReduced();
+  const step: number | null = useTestStep(testUntil, serverOffset, TEST_ALERT_STEP_MS);
   const shown: AlertFace | null = bannerAlert(alerts.current, platform);
   if (sample)
     return (
@@ -127,6 +133,15 @@ export const AlertsLayer = memo(function AlertsLayer({
         <AlertBanner alert={SAMPLE_ALERT} still />
       </FitStage>
     );
+  if (step !== null) {
+    const test: AlertFace | null = testAlert(step, platform);
+    // The key is the step: each sample alert is a new banner with its own time.
+    return (
+      <FitStage type="alerts">
+        {test && <AlertBanner key={step} alert={test} showMs={ALERT_SHOW_MS} still={still} />}
+      </FitStage>
+    );
+  }
   return (
     <FitStage type="alerts">
       {/* The key is the play of the alert: the next alert is a new banner with its own time. */}

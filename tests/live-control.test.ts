@@ -2124,13 +2124,25 @@ describe("overlay control", (): void => {
       expect(moved.chatTestUntil).toBe(9_000);
     });
 
-    it("refuses to start while the chat layer is off stream, but stops", async (): Promise<void> => {
+    it("refuses to start while no layer of the test is on stream, but stops", async (): Promise<void> => {
       const refused = await send({ action: "chatTest", on: true });
       expect(refused.status).toBe(400);
-      expect(await body<{ error: string }>(refused)).toEqual({ error: "Put the chat layer on stream first." });
+      expect(await body<{ error: string }>(refused)).toEqual({ error: "Put a layer on stream first." });
       // On without a cell is not on stream.
       const onOnly: OverlayState = { ...DEFAULT_OVERLAY, layers: { ...layers, cells: DEFAULT_LAYERS.cells } };
       await expect(nextOverlayState(env, page, onOnly, { action: "chatTest", on: true })).rejects.toMatchObject({
+        status: 400,
+      });
+      // The camera frame shows no data: it alone starts no test.
+      const camera: OverlayState = {
+        ...DEFAULT_OVERLAY,
+        layers: {
+          ...layers,
+          camera: { ...layers.camera, enabled: true },
+          cells: { horizontal: { ...emptyCells(), camera: chatCell }, vertical: emptyCells() },
+        },
+      };
+      await expect(nextOverlayState(env, page, camera, { action: "chatTest", on: true })).rejects.toMatchObject({
         status: 400,
       });
       expect((await getOverlayState(env, page)).chatTestUntil).toBe(0);
@@ -2146,6 +2158,22 @@ describe("overlay control", (): void => {
       expect(verticalOnly.layers.orientation).toBe("horizontal");
       const started = await nextOverlayState(env, page, verticalOnly, { action: "chatTest", on: true }, 5_000);
       expect(started.chatTestUntil).toBe(5_000 + CHAT_TEST_MS);
+    });
+
+    it("starts with a layer other than the chat on stream, and ends when the last layer goes", async (): Promise<void> => {
+      const goalOnly: OverlayState = {
+        ...DEFAULT_OVERLAY,
+        layers: {
+          ...layers,
+          chat: { ...layers.chat, enabled: false },
+          goal: { ...layers.goal, enabled: true },
+          cells: { horizontal: { ...emptyCells(), goal: chatCell }, vertical: emptyCells() },
+        },
+      };
+      const started = await nextOverlayState(env, page, goalOnly, { action: "chatTest", on: true }, 5_000);
+      expect(started.chatTestUntil).toBe(5_000 + CHAT_TEST_MS);
+      const gone = await nextOverlayState(env, page, started, { action: "layers", cells: { horizontal: { goal: null } } });
+      expect(gone.chatTestUntil).toBe(0);
     });
 
     it("refuses a bad body and a viewer", async (): Promise<void> => {

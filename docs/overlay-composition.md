@@ -932,43 +932,47 @@ The picture shows the real chat. It reads the activity socket of the studio scre
 
 ## Test
 
-Use the test to see the chat, the characters, and an alert in your real OBS scene before you go live.
+Use the test to see each layer on stream with sample data in your real OBS scene before you go live.
 In the toolbar of the studio, select the `play` button, **Start test**.
 During a test, the same button shows the `stop` icon and has the colors of a pressed control. Its name is then **Stop test**, and it ends the test at once.
 
-One button starts two tests together:
+One button starts two tests together. Each test runs for 60 seconds (`CHAT_TEST_MS`, `CHARACTERS_TEST_MS`).
 
-- The chat test, if the saved chat layer is on stream. It runs for 60 seconds (`CHAT_TEST_MS`).
-- The characters test, if the saved characters layer is on stream. It runs for 5 minutes.
+- The test of the layers, if a saved layer other than the camera is on stream in an output.
+- The characters test, if the saved characters layer is on stream.
   See [Characters test](characters.md#characters-test).
 
-A start also sends one test alert, a gift of 5 subscriptions, if the saved alerts layer is on stream in an output.
-An alert has no time to stop. Thus the alert alone does not make the button show **Stop test**.
-If the server refuses the alert, a message gives the reason. The other tests start.
-
-If only one of the two layers is on stream, the button starts only that test.
+If only one of the two conditions is true, the button starts only that test.
 If no layer of the test is on stream, the button starts nothing.
 Its tooltip gives the reason, and a message gives the reason when you press it.
-The server also refuses the start of a test whose layer is off stream.
+The server also refuses the start of a test when no such layer is on stream.
 
 - The tooltip of **Start test** tells what the test does. A screen reader reads the same text as the description of the button.
-- During a test, the circle of the `stop` icon shows the remaining time of the longer test.
+- During a test, the circle of the `stop` icon shows the remaining time.
   The circle gets shorter, as the hand of a clock goes.
-  The whole circle is 60 seconds, or 5 minutes while the characters test runs. No text shows beside the button, so the toolbar keeps its layout.
+  The whole circle is 60 seconds. No text shows beside the button, so the toolbar keeps its layout.
   The tooltip and the description of the button give the seconds left.
   A screen reader reads only the start and the end of the test.
 - A start of the test also ends a pause of the playground.
-- If you take the chat layer off stream, the chat test stops. It does not continue when the layer is on stream again.
+- If you take all these layers off stream, the test stops. It does not continue when a layer is on stream again.
 
-During the chat test:
+During the test, each overlay page shows sample data in each layer that it shows:
 
-- Each overlay page that shows the chat layer plays sample chat from all three platforms.
-  The samples include a message that a moderator removes and a user timeout.
-- A **TEST** tag shows in the top-right corner of the chat layer.
-- The samples use the normal chat behavior and motion.
+| Layer | Sample |
+| --- | --- |
+| Chat | Sample chat from all three platforms. The samples include a message that a moderator removes and a user timeout. |
+| Alerts | The test alerts, one after the other. A page shows only the alerts that its platform filter permits. |
+| Goal | A goal that counts up to its target in 45 seconds. |
+| Poll | A sample poll with three options. The votes increase. |
+| Message, topic, card, up next | A sample text. The card has no QR code. |
 
-The overlay page makes the sample messages itself. Nothing goes to Twitch, YouTube, or Kick, and the server stores no messages.
-The server stores only the end time of the chat test, in the overlay state.
+- A **TEST** tag shows in the top-right corner of each of these layers.
+- The samples use the normal behavior and motion of the layer.
+- The samples replace the real content of the layer until the test ends.
+- The sample texts are in English.
+
+The overlay page makes the samples itself. Nothing goes to Twitch, YouTube, or Kick. The server stores no samples and plays no alert.
+The server stores only the end time of the test, in the overlay state.
 The end time and the write sequence of the editors are technical values. The account export does not include them.
 
 The live room sends the end time to each open overlay page. Thus an OBS source that opens during the test also shows it.

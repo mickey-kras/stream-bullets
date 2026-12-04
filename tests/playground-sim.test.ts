@@ -1414,20 +1414,19 @@ describe("checkpoint", () => {
 });
 
 describe("characters test script", () => {
-  it("is seeded, sorted and covers each minute", () => {
+  it("is seeded, sorted and has each command, a deleted message and a timeout", () => {
     const script: TestCrowdEvent[] = testCrowdScript(11, T0);
     expect(testCrowdScript(11, T0)).toEqual(script);
     expect(testCrowdScript(12, T0)).not.toEqual(script);
     for (let i = 1; i < script.length; i++) expect(script[i].atMs).toBeGreaterThanOrEqual(script[i - 1].atMs);
     expect(script[script.length - 1].atMs).toBeLessThan(CHARACTERS_TEST_MS);
     const users = new Set<string>();
-    for (let minute = 0; minute < 5; minute++) {
+    for (let minute = 0; minute * 60_000 < CHARACTERS_TEST_MS; minute++) {
       const events = script.filter((e) => Math.floor(e.atMs / 60_000) === minute).map((e) => e.event);
       const texts = events.flatMap((e: ActivityEvent) => (e.kind === "chat" ? [e.text] : []));
       for (const command of COMMANDS) expect(texts).toContain(`!${command}`);
       expect(events.some((e) => e.kind === "delete")).toBe(true);
       expect(events.some((e) => e.kind === "ban")).toBe(true);
-      if (minute > 0) expect(texts).toContain("wait, I am back!");
       for (const e of events) if (e.kind === "chat") users.add(e.user.id);
     }
     expect(users.size).toBeLessThanOrEqual(TEST_CROWD_SIZE);
@@ -1440,21 +1439,14 @@ describe("characters test script", () => {
     sim.startTest();
     const script = testCrowdScript(5, T0);
     let next = 0;
-    let reversed = false;
     for (let i = 0; i <= CHARACTERS_TEST_TICKS + 30; i++) {
       while (next < script.length && script[next].atMs * 30 <= i * 1000) {
-        const event = script[next].event;
-        if (event.kind === "chat" && event.text === "wait, I am back!") {
-          const p = sim.participants.get(`${event.platform}:${event.user.id}`);
-          if (p && (p.state === "goto" || p.state === "exit")) reversed = true;
-        }
-        sim.receive(event);
+        sim.receive(script[next].event);
         next += 1;
       }
       sim.tick();
       expect(admitted(sim).length).toBeLessThanOrEqual(VISIBLE_MAX);
     }
-    expect(reversed).toBe(true);
     expect(sim.testEndsAt).toBeNull();
     expect(sim.participants.size).toBe(0);
   });

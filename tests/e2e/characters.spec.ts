@@ -46,7 +46,7 @@ const CHARACTERS_ON: LayersPatch = {
   cells: { horizontal: { characters: CHARACTERS_CELL } },
 };
 /** The characters on the grid and off stream. */
-const CHARACTERS_OFF: LayersPatch = { cells: { horizontal: { characters: CHARACTERS_CELL } } };
+const CHARACTERS_OFF: LayersPatch = { cells: { horizontal: { characters: CHARACTERS_CELL }, vertical: {} } };
 
 test.beforeEach(async () => {
   await runSql("characters-key", [obsKeySql]);
@@ -468,13 +468,17 @@ test("the characters controls send their requests, keep focus and name every con
   await page.setViewportSize({ width: 1440, height: 900 });
   const sockets = await mockFeed(page, () => [SNAPSHOT, frames.full]);
   const bodies: unknown[] = [];
-  let reply: { paused: boolean; testEndsAt: number | null; round: null } = { paused: false, testEndsAt: null, round: null };
+  let reply: { paused: boolean; testEndsAt: number | null; round: null } = {
+    paused: false,
+    testEndsAt: null,
+    round: null,
+  };
   await page.route("**/api/overlay/characters", async (route: Route) => {
     const body: { op: string } = route.request().postDataJSON() as { op: string };
     bodies.push(body);
     if (body.op === "pause") reply = { ...reply, paused: true };
     if (body.op === "resume") reply = { ...reply, paused: false };
-    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 300_000, round: null };
+    if (body.op === "test") reply = { paused: false, testEndsAt: Date.now() + 60_000, round: null };
     if (body.op === "stopTest") reply = { ...reply, testEndsAt: null };
     await route.fulfill({ json: reply });
   });
@@ -716,7 +720,7 @@ test("a test started in another tab shows here: frames with the test make the ed
     bodies.push(route.request().postDataJSON());
     if (bodies.length === 1) return route.fulfill({ json: { paused: false, testEndsAt: null, round: null } });
     await held;
-    await route.fulfill({ json: { paused: false, testEndsAt: Date.now() + 300_000, round: null } });
+    await route.fulfill({ json: { paused: false, testEndsAt: Date.now() + 60_000, round: null } });
   });
   await page.goto("/tools?view=overlay");
   const editor = page.locator("[data-composition-editor]");
@@ -753,12 +757,12 @@ test("the test, pause and reset are unavailable while the saved characters layer
   const layer = settings(editor);
   const toggle = editor.locator("[data-test-toggle]");
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
-  await expect(toggle).toHaveAccessibleDescription("Put Chat, Characters, or Alerts on stream to start the test.");
+  await expect(toggle).toHaveAccessibleDescription("Put a layer on stream to start the test.");
   const hint = "Show the layer on stream to pause, reset, or test the characters.";
   // A press starts nothing and tells the reason; force skips Playwright's own check of aria-disabled.
   await toggle.click({ force: true });
   await expect(toggle).toBeFocused();
-  await expect(page.locator(".sb-toast")).toHaveText("Put Chat, Characters, or Alerts on stream to start the test.");
+  await expect(page.locator(".sb-toast")).toHaveText("Put a layer on stream to start the test.");
   for (const name of ["Pause", "Reset playground"]) {
     const button = layer.getByRole("button", { name });
     await expect(button).toHaveAttribute("aria-disabled", "true");
@@ -771,6 +775,32 @@ test("the test, pause and reset are unavailable while the saved characters layer
   await expect(layer.locator("[data-characters-news]")).toHaveText("");
   // With the saved layer off the page does not even read the state: the playground keeps nothing then.
   expect(bodies).toEqual([]);
+  await close(owner);
+});
+
+test("the test starts the characters when their layer is on stream only in the output that the studio does not show", async ({
+  browser,
+}) => {
+  await setLayers("characters-other-output", {
+    characters: { enabled: true },
+    cells: { horizontal: {}, vertical: { characters: { c: 0, r: 26, w: 18, h: 6 } } },
+  });
+  const owner = await signedIn(browser, "featureowner", CONTROLS_IP);
+  const page = await newPage(owner);
+  const bodies: unknown[] = [];
+  await page.route("**/api/overlay/characters", async (route: Route) => {
+    const body: { op: string } = route.request().postDataJSON() as { op: string };
+    bodies.push(body);
+    const testEndsAt: number | null = body.op === "test" ? Date.now() + 60_000 : null;
+    await route.fulfill({ json: { paused: false, testEndsAt, round: null } });
+  });
+  await page.goto("/tools?view=overlay");
+  const editor = page.locator("[data-composition-editor]");
+  // The studio shows the horizontal output, where the layer has no cell.
+  await expect(editor.locator('[data-comp-orientation="horizontal"]')).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => bodies).toEqual([{ op: "status" }]);
+  await editor.locator("[data-test-toggle]").click();
+  await expect.poll(() => bodies).toEqual([{ op: "status" }, { op: "test" }]);
   await close(owner);
 });
 

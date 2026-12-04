@@ -12,7 +12,6 @@ import type { ShownAlerts } from "../../lib/live-activity";
 import {
   forOutput,
   onAnyOutput,
-  onStream,
   ORIENTATIONS,
   placedContent,
   type GridLayer,
@@ -259,8 +258,8 @@ export function LiveSection({
     }
   };
   const view: OverlayScene = { ...scene, overlay: state };
-  // One socket for the whole screen. It has the playground while the characters layer is on stream.
-  const characters: boolean = CHARACTERS_READY && onStream(state.layers, "characters");
+  // One socket for the whole screen. It has the playground while the characters layer is on stream in an output.
+  const characters: boolean = CHARACTERS_READY && onAnyOutput(state.layers, "characters");
   const feed: ActivityFeed = useActivityFeed(scene.handle, null, true, { characters, owner: true });
   const activity: LiveAlerts = useLiveAlerts(feed, serverOffset);
   const alertsOn: boolean = onAnyOutput(state.layers, "alerts");
