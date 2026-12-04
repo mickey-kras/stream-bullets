@@ -718,7 +718,8 @@ describe("write tools", () => {
     });
 
     const comments: number | null = await count("entry_comments");
-    const retry = await callTool(client, "publish_reply", { ...args, text: "Another text." });
+    // A retry with other arguments, also another poll of the page, returns the first result with its link.
+    const retry = await callTool(client, "publish_reply", { ...args, entryId: poll, text: "Another text." });
     expect(retry).toMatchObject({ reply: first.reply, duplicate: true });
     expect(await count("entry_comments")).toBe(comments);
     expect(await count("assistant_actions")).toBe(1);

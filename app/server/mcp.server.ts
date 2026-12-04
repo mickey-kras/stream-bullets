@@ -491,13 +491,17 @@ function registerWriteTools(server: McpServer, context: ToolContext): void {
           translateAfterPost(env, "comment", id, grant.userId);
           return { entryId: entry.id, commentId: id };
         });
+        // A retry can name another topic or poll. The link is that of the first call.
+        const target: Entry | null =
+          action.entryId === entry.id ? entry : await getEntry(env, action.entryId, grant.userId);
+        if (!target) throw new HttpError(404, "The topic or poll of the first call no longer exists.");
         const comment: string = new URLSearchParams({
           comment: action.commentId ?? "",
         }).toString();
         return {
           reply: {
             id: action.commentId,
-            url: `${entryUrl(origin, streamer.handle, entry)}&${comment}`,
+            url: `${entryUrl(origin, streamer.handle, target)}&${comment}`,
           },
           duplicate,
         };

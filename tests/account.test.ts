@@ -1,3 +1,4 @@
+import { listAssistantActions } from "../app/server/assistants.server";
 import { makeSignature } from "better-auth/crypto";
 import { RouterContextProvider } from "react-router";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -606,6 +607,16 @@ describe("account export", (): void => {
           VALUES ('action','leaver',?,'publish_reply','key-00000001','entry-1','comment-1',?)`,
       ).bind(claude, now),
     ]);
+    // The export reads every action, in pages.
+    expect(await listAssistantActions(env, "leaver", 1)).toHaveLength(1);
+    await env.DB.prepare(
+      `INSERT INTO assistant_actions (id,user_id,client_id,tool,call_key,entry_id,created_at)
+        VALUES ('action-2','leaver',?,'create_suggestion','key-00000002','entry-2',?)`,
+    )
+      .bind(claude, now)
+      .run();
+    expect(await listAssistantActions(env, "leaver", 1)).toHaveLength(2);
+    await env.DB.prepare("DELETE FROM assistant_actions WHERE id='action-2'").run();
     const data = await exportAccount(env, "leaver");
     expect(data.assistantActions).toEqual([
       {

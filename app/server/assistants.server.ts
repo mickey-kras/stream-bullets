@@ -43,20 +43,36 @@ export interface AssistantAction {
   createdAt: string;
 }
 
-// The oldest `limit` writes of the assistants of the account, for the data export.
-export async function listAssistantActions(env: AppEnv, userId: string, limit: number): Promise<AssistantAction[]> {
-  const { results } = await env.DB.prepare(
-    "SELECT client_id, tool, entry_id, comment_id, created_at FROM assistant_actions WHERE user_id=? ORDER BY created_at, id LIMIT ?",
-  )
-    .bind(userId, limit)
-    .all<{ client_id: string; tool: string; entry_id: string; comment_id: string | null; created_at: number }>();
-  return results.map((row) => ({
-    clientId: row.client_id,
-    tool: row.tool,
-    entryId: row.entry_id,
-    commentId: row.comment_id,
-    createdAt: new Date(row.created_at).toISOString(),
-  }));
+// Every write of the assistants of the account in rowid order, for the data export. One bounded page per query.
+export async function listAssistantActions(env: AppEnv, userId: string, pageSize: number): Promise<AssistantAction[]> {
+  const actions: AssistantAction[] = [];
+  let cursor = 0;
+  for (;;) {
+    const { results } = await env.DB.prepare(
+      `SELECT rowid AS row_cursor, client_id, tool, entry_id, comment_id, created_at FROM assistant_actions
+        WHERE user_id=? AND rowid>? ORDER BY rowid LIMIT ?`,
+    )
+      .bind(userId, cursor, pageSize)
+      .all<{
+        row_cursor: number;
+        client_id: string;
+        tool: string;
+        entry_id: string;
+        comment_id: string | null;
+        created_at: number;
+      }>();
+    for (const row of results)
+      actions.push({
+        clientId: row.client_id,
+        tool: row.tool,
+        entryId: row.entry_id,
+        commentId: row.comment_id,
+        createdAt: new Date(row.created_at).toISOString(),
+      });
+    const last = results.at(-1);
+    if (!last || results.length < pageSize) return actions;
+    cursor = last.row_cursor;
+  }
 }
 
 // The grant and every token of the pair go in one batch. The MCP endpoint checks the grant on each call, so access
