@@ -201,7 +201,7 @@ it("measures local room admission, saturation, votes, mash and recovery", { skip
     expect((await request("refresh")).status).toBe(204);
   }));
   await Promise.all(updates);
-  // The proposed target of public-page responsiveness (docs/live-room-capacity.md).
+  // The target of public-page responsiveness (docs/live-room-capacity.md).
   expect(percentiles(latency).p95).toBeLessThanOrEqual(PUBLIC_UPDATE_P95_MS);
   const afterVotes: Metrics = await metrics();
   reports.push({ scenario: "20-votes-200-sockets", updateMs: percentiles(latency), roomD1Statements: afterVotes.statements - beforeVotes.statements, fixtureVoteStatements: 40 });

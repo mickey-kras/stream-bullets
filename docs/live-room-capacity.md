@@ -125,35 +125,34 @@ The admission rate does not limit the deliveries. The Worker sends each signed d
 Thus a viral channel that gets 500 chat messages each second also causes 500 deliveries each second.
 The object then admits 50 of them each second and sends only those to the sockets.
 
-## Proposed targets
+## Targets
 
-The owner sets the targets. The owner did not set them yet.
-Each number in this table is a proposal. A proposed target becomes a target only when the owner confirms it.
+The owner confirmed each target in this table on December 4, 2026.
 
-The load tests assert each proposed target. The constants are in `tests/helpers/load-targets.ts`.
+The load tests assert each target. The constants are in `tests/helpers/load-targets.ts`.
 To change a target, change its constant and this table.
 
 The baseline is the recorded run of November 26, 2026. Latency is in milliseconds at `p95`.
 The harness measures event-to-screen latency from the webhook call of the provider to the event on an activity socket.
 
-| Measurement | Constant | Baseline | Proposed target | Reason | Set by the owner |
+| Measurement | Constant | Baseline | Target | Reason | Set by the owner |
 | --- | --- | ---: | ---: | --- | --- |
-| Event-to-screen latency, channel below the admission rate | `EVENT_LATENCY_P95_MS` | 11.83 for chat, 8.55 for moderation | 100 | The server part must stay small, because the provider network and OBS add time that the harness does not measure. | No |
-| Event-to-screen latency, admitted chat at 10 times the admission rate | `FLOOD_EVENT_LATENCY_P95_MS` | 724.15 | 1,500 | A burst of 200 admitted messages goes to 20 sockets at one time, and a viewer cannot read a flood faster. | No |
-| Event-to-screen latency, moderation during that flood | `MODERATION_LATENCY_P95_MS` | 224.02 | 1,000 | A deleted message must leave the overlay in about one second, also during a flood. | No |
-| Dropped chat events below the admission rate | `DROPPED_EVENTS_BELOW_ADMISSION.chat` | 0 of 29,240 | 0 | The feed must drop chat only above the admission rate. | No |
-| Dropped moderation events below the admission rate | `DROPPED_EVENTS_BELOW_ADMISSION.moderation` | 0 of 440 | 0 | A lost deletion keeps a removed message on the stream. | No |
-| Admitted events that do not get to an open socket | `LOST_ADMITTED_EVENTS` | 0 | 0 | Each consumer must show the same feed. | No |
-| Memory growth for each live hour, storage rows | `STORAGE_ROW_GROWTH_PER_LIVE_HOUR` | 0 rows | 0 rows | Retention limits each table, so a longer stream must not add rows. | No |
-| Memory growth for each live hour, storage bytes | `STORAGE_BYTE_GROWTH_PER_LIVE_HOUR` | 4,096 bytes | 65,536 bytes | SQLite frees and takes full pages, so the target is 16 pages. | No |
-| Public-page responsiveness, 20 votes to 200 sockets | `PUBLIC_UPDATE_P95_MS` | 402.01 | 1,000 | A viewer must see a poll result change in about one second. | No |
-| Reconnect burst of one channel, time to the snapshot | `RECONNECT_SNAPSHOT_P95_MS` | 97.19 | 500 | An overlay must show chat again quickly after a network fault. | No |
-| Reconnect burst of 100 channels, time to the snapshot | `FLEET_RECONNECT_SNAPSHOT_P95_MS` | 1,257.77 | 5,000 | A deployment closes each socket at one time, and each overlay must recover without help. | No |
-| Provider calls for each reconnect | `PROVIDER_REQUESTS_PER_RECONNECT` | 0 | 0 | A reconnect storm must not spend provider quota. | No |
-| Provider quota for one live channel, YouTube units each hour | `YOUTUBE_UNITS_PER_LIVE_HOUR` | 1,802 | 1,810 | The 10-second interval gives 1,800 units, and 10 more are for the start checks. | No |
-| Cost for one live channel-hour, D1 statements | `COST_DRIVERS_PER_LIVE_HOUR.d1Statements` | 1,572 | 2,000 | D1 work must follow the poll rate and the 30-second caches, not the chat rate. | No |
-| Cost for one live channel-hour, alarm runs | `COST_DRIVERS_PER_LIVE_HOUR.alarmRuns` | 361 | 400 | One alarm for each YouTube poll is the design. | No |
-| Cost for one live channel-hour, provider calls | `COST_DRIVERS_PER_LIVE_HOUR.providerRequests` | 375 | 400 | One call for each YouTube poll, plus the subscription checks and token refresh. | No |
+| Event-to-screen latency, channel below the admission rate | `EVENT_LATENCY_P95_MS` | 11.83 for chat, 8.55 for moderation | 100 | The server part must stay small, because the provider network and OBS add time that the harness does not measure. | Yes |
+| Event-to-screen latency, admitted chat at 10 times the admission rate | `FLOOD_EVENT_LATENCY_P95_MS` | 724.15 | 1,500 | A burst of 200 admitted messages goes to 20 sockets at one time, and a viewer cannot read a flood faster. | Yes |
+| Event-to-screen latency, moderation during that flood | `MODERATION_LATENCY_P95_MS` | 224.02 | 1,000 | A deleted message must leave the overlay in about one second, also during a flood. | Yes |
+| Dropped chat events below the admission rate | `DROPPED_EVENTS_BELOW_ADMISSION.chat` | 0 of 29,240 | 0 | The feed must drop chat only above the admission rate. | Yes |
+| Dropped moderation events below the admission rate | `DROPPED_EVENTS_BELOW_ADMISSION.moderation` | 0 of 440 | 0 | A lost deletion keeps a removed message on the stream. | Yes |
+| Admitted events that do not get to an open socket | `LOST_ADMITTED_EVENTS` | 0 | 0 | Each consumer must show the same feed. | Yes |
+| Memory growth for each live hour, storage rows | `STORAGE_ROW_GROWTH_PER_LIVE_HOUR` | 0 rows | 0 rows | Retention limits each table, so a longer stream must not add rows. | Yes |
+| Memory growth for each live hour, storage bytes | `STORAGE_BYTE_GROWTH_PER_LIVE_HOUR` | 4,096 bytes | 65,536 bytes | SQLite frees and takes full pages, so the target is 16 pages. | Yes |
+| Public-page responsiveness, 20 votes to 200 sockets | `PUBLIC_UPDATE_P95_MS` | 402.01 | 1,000 | A viewer must see a poll result change in about one second. | Yes |
+| Reconnect burst of one channel, time to the snapshot | `RECONNECT_SNAPSHOT_P95_MS` | 97.19 | 500 | An overlay must show chat again quickly after a network fault. | Yes |
+| Reconnect burst of 100 channels, time to the snapshot | `FLEET_RECONNECT_SNAPSHOT_P95_MS` | 1,257.77 | 5,000 | A deployment closes each socket at one time, and each overlay must recover without help. | Yes |
+| Provider calls for each reconnect | `PROVIDER_REQUESTS_PER_RECONNECT` | 0 | 0 | A reconnect storm must not spend provider quota. | Yes |
+| Provider quota for one live channel, YouTube units each hour | `YOUTUBE_UNITS_PER_LIVE_HOUR` | 1,802 | 1,810 | The 10-second interval gives 1,800 units, and 10 more are for the start checks. | Yes |
+| Cost for one live channel-hour, D1 statements | `COST_DRIVERS_PER_LIVE_HOUR.d1Statements` | 1,572 | 2,000 | D1 work must follow the poll rate and the 30-second caches, not the chat rate. | Yes |
+| Cost for one live channel-hour, alarm runs | `COST_DRIVERS_PER_LIVE_HOUR.alarmRuns` | 361 | 400 | One alarm for each YouTube poll is the design. | Yes |
+| Cost for one live channel-hour, provider calls | `COST_DRIVERS_PER_LIVE_HOUR.providerRequests` | 375 | 400 | One call for each YouTube poll, plus the subscription checks and token refresh. | Yes |
 
 The memory rows are a storage proxy. They count rows and bytes of the SQLite storage of the object, not heap bytes.
 The harness cannot read the heap of an object.

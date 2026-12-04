@@ -1,9 +1,8 @@
 /**
- * The proposed targets of the live load model (docs/live-room-capacity.md, issue #1028).
- *
- * The owner has not set these numbers. Each one is a proposal until the owner confirms it. The load tests
+ * The targets of the live load model (docs/live-room-capacity.md, issue #1028). The owner confirmed them on
+ * December 4, 2026. The load tests
  * (tests/activity-capacity.test.ts, tests/live-capacity.test.ts) assert each constant, so a change here is the only
- * change that a new target needs. Keep the table "Proposed targets" in the document equal to this file.
+ * change that a new target needs. Keep the table "Targets" in the document equal to this file.
  */
 
 /**
