@@ -309,9 +309,19 @@ export function StudioMessage({
     },
     [],
   );
+  // Saves go one after another, so an older text cannot reach the server last.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const saving = useRef<number>(0);
   const save = (next: { text: string; style: OverlayMessageStyle; hideAfter: number }): void => {
-    // The field stays the owner's while a newer text waits for its pause.
-    void send({ action: "message", ...next }).finally(() => setTyping(timer.current !== null));
+    saving.current += 1;
+    setTyping(true);
+    const run: Promise<boolean> = queue.current.then(() => send({ action: "message", ...next }));
+    queue.current = run;
+    // The field stays the owner's while a newer text waits for its pause or its save.
+    void run.finally(() => {
+      saving.current -= 1;
+      setTyping(timer.current !== null || saving.current > 0);
+    });
   };
   // A change of the look or the time saves the latest text with it, so a text that waits for its pause does not
   // bring back the old setting.
