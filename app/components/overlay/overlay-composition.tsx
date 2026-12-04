@@ -12,6 +12,7 @@ import {
   onStream,
   placedContent,
   shownPlatform,
+  type CameraLayer,
   type ContentSource,
   type GridLayer,
   type LayerRect,
@@ -272,12 +273,17 @@ function ContentLayers({
 
 /**
  * The camera frame: a frame with a clear window. The streamer puts the camera in OBS under the overlay source and
- * makes it as large as the window. The inner edge of the frame is round, so the frame covers the corners of the
- * camera picture. `hint` shows a text in the window of the editor preview. The text never shows on stream.
+ * makes it as large as the window. The frame has the look, the band width and the corner radius of `camera`, and
+ * its round corners cover the corners of the camera picture. `hint` shows a text in the window of the editor
+ * preview. The text never shows on stream.
  */
-function CameraFrame({ hint }: Readonly<{ hint: boolean }>): ReactNode {
+function CameraFrame({ camera, hint }: Readonly<{ camera: CameraLayer; hint: boolean }>): ReactNode {
+  const style: CSSProperties & Record<`--${string}`, string> = {
+    "--ov-camera-border": `${camera.border}px`,
+    "--ov-camera-radius": `${camera.radius}px`,
+  };
   return (
-    <div className="ov-camera" data-overlay-camera>
+    <div className="ov-camera" data-overlay-camera={camera.style} style={style}>
       {hint && (
         <p className="ov-camera-hint" data-camera-hint>
           {t("overlay.camera.window")}
@@ -393,7 +399,7 @@ export function OverlayComposition({
       )}
       {shows("content") && camera && (
         <LayerBox layer="camera" rect={camera} frame={frame} alone={false}>
-          <CameraFrame hint={hints} />
+          <CameraFrame camera={layers.camera} hint={hints} />
         </LayerBox>
       )}
       {shows("content") && alerts && (

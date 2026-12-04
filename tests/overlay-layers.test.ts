@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ALERT_MIN, ALERT_RULES, DEFAULT_RULES, type AlertRule, type AlertRules } from "../app/lib/alerts";
 import { GOAL_COUNTS, GOAL_TARGET, GOAL_TITLE_LENGTH } from "../app/lib/goals";
 import {
+  CAMERA_STYLES,
   CELL_PX,
   CHARACTERS_MAX,
   CHARACTERS_TIMEOUT,
@@ -14,6 +15,7 @@ import {
   LAYERS_VERSION,
   LAYER_BACKGROUND,
   MIN_CELLS,
+  START_CELLS,
   ORIENTATIONS,
   OVERLAY_LAYERS,
   STORED_LAYERS_LENGTH,
@@ -94,20 +96,26 @@ describe("grid and defaults", (): void => {
     expect(GRID).toEqual({ horizontal: { cols: 32, rows: 18 }, vertical: { cols: 18, rows: 32 } });
     expect(frameSize("horizontal")).toEqual({ w: 1920, h: 1080 });
     expect(frameSize("vertical")).toEqual({ w: 1080, h: 1920 });
-    const least = { w: 8, h: 4 };
+    const least = { w: 4, h: 2 };
     expect(MIN_CELLS).toEqual({
-      chat: { w: 6, h: 4 },
-      characters: { w: 12, h: 4 },
+      chat: { w: 4, h: 3 },
+      characters: { w: 6, h: 3 },
       poll: least,
       topic: least,
       next: least,
       message: least,
       card: least,
       support: least,
-      camera: { w: 6, h: 4 },
-      alerts: { w: 8, h: 3 },
-      goal: { w: 8, h: 2 },
+      camera: { w: 3, h: 2 },
+      alerts: { w: 4, h: 2 },
+      goal: { w: 4, h: 1 },
     });
+    // A new layer starts larger than its minimum, and its start size fits both grids.
+    for (const layer of GRID_LAYERS) {
+      expect(START_CELLS[layer].w, layer).toBeGreaterThanOrEqual(MIN_CELLS[layer].w);
+      expect(START_CELLS[layer].h, layer).toBeGreaterThanOrEqual(MIN_CELLS[layer].h);
+      expect(START_CELLS[layer].w, layer).toBeLessThanOrEqual(GRID.vertical.cols);
+    }
   });
 
   it("has one grid layer for each content source, after the chat and the characters, and each newer layer at the end", (): void => {
@@ -125,7 +133,7 @@ describe("grid and defaults", (): void => {
       orientation: "horizontal",
       chat: { enabled: false, hideCommands: true, backgroundOpacity: 100 },
       characters: { enabled: false, pushEnabled: true, timeout: 60, max: 40 },
-      camera: { enabled: false },
+      camera: { ...DEFAULT_LAYERS.camera, enabled: false },
       alerts: { enabled: false, rules: DEFAULT_RULES },
       goal: { enabled: false, title: "", counts: "subs", target: 25 },
       items: defaultItems,
@@ -179,16 +187,17 @@ describe("grid and defaults", (): void => {
     expect(cellFits("horizontal", "chat", { c: 26, r: 14, w: 6, h: 4 })).toBe(true);
     expect(cellFits("horizontal", "chat", { c: 27, r: 14, w: 6, h: 4 })).toBe(false);
     expect(cellFits("horizontal", "chat", { c: 0, r: 15, w: 6, h: 4 })).toBe(false);
-    expect(cellFits("horizontal", "chat", { c: 0, r: 0, w: 5, h: 4 })).toBe(false);
-    expect(cellFits("horizontal", "chat", { c: 0, r: 0, w: 6, h: 3 })).toBe(false);
+    expect(cellFits("horizontal", "chat", { c: 0, r: 0, w: 4, h: 3 })).toBe(true);
+    expect(cellFits("horizontal", "chat", { c: 0, r: 0, w: 3, h: 3 })).toBe(false);
+    expect(cellFits("horizontal", "chat", { c: 0, r: 0, w: 4, h: 2 })).toBe(false);
     expect(cellFits("vertical", "characters", { c: 0, r: 0, w: 18, h: 4 })).toBe(true);
     expect(cellFits("vertical", "characters", { c: 0, r: 0, w: 19, h: 4 })).toBe(false);
-    expect(cellFits("horizontal", "characters", { c: 0, r: 0, w: 12, h: 3 })).toBe(false);
-    expect(cellFits("horizontal", "characters", { c: 0, r: 0, w: 11, h: 4 })).toBe(false);
+    expect(cellFits("horizontal", "characters", { c: 0, r: 0, w: 6, h: 2 })).toBe(false);
+    expect(cellFits("horizontal", "characters", { c: 0, r: 0, w: 5, h: 3 })).toBe(false);
     for (const layer of CONTENT_LAYERS) {
-      expect(cellFits("horizontal", layer, { c: 24, r: 14, w: 8, h: 4 }), layer).toBe(true);
-      expect(cellFits("horizontal", layer, { c: 0, r: 0, w: 7, h: 4 }), layer).toBe(false);
-      expect(cellFits("horizontal", layer, { c: 0, r: 0, w: 8, h: 3 }), layer).toBe(false);
+      expect(cellFits("horizontal", layer, { c: 28, r: 16, w: 4, h: 2 }), layer).toBe(true);
+      expect(cellFits("horizontal", layer, { c: 0, r: 0, w: 3, h: 2 }), layer).toBe(false);
+      expect(cellFits("horizontal", layer, { c: 0, r: 0, w: 4, h: 1 }), layer).toBe(false);
       expect(cellFits("vertical", layer, { c: 10, r: 0, w: 8, h: 4 }), layer).toBe(true);
       expect(cellFits("vertical", layer, { c: 11, r: 0, w: 8, h: 4 }), layer).toBe(false);
     }
@@ -198,7 +207,9 @@ describe("grid and defaults", (): void => {
     const cells = LAID.cells.horizontal;
     expect(overlappingPair(cells)).toBeNull();
     expect(overlappingPair(LAID.cells.vertical)).toBeNull();
-    expect(overlappingPair({ ...cells, characters: { c: 0, r: 12, w: 32, h: 4 } })).toEqual(["chat", "characters"]);
+    // The characters share their cells with the other layers: they are behind them on stream.
+    expect(overlappingPair({ ...cells, characters: { c: 0, r: 0, w: 32, h: 18 } })).toBeNull();
+    expect(overlappingPair({ ...cells, poll: { c: 0, r: 12, w: 8, h: 4 } })).toEqual(["chat", "poll"]);
     expect(overlappingPair({ ...cells, chat: null, poll: { c: 0, r: 0, w: 8, h: 4 } })).toBeNull();
     expect(overlappingPair({})).toBeNull();
     expect(overlappingPair(emptyCells())).toBeNull();
@@ -279,7 +290,7 @@ describe("stored layers", (): void => {
       orientation: "vertical",
       chat: { enabled: true, hideCommands: false, backgroundOpacity: 35 },
       characters: { enabled: true, pushEnabled: true, timeout: 60, max: 40 },
-      camera: { enabled: true },
+      camera: { ...DEFAULT_LAYERS.camera, enabled: true },
       alerts: { enabled: true, rules: { ...DEFAULT_RULES, bits: { ...DEFAULT_RULES.bits, min: 250, chat: false } } },
       goal: { enabled: true, title: "New subscribers", counts: "follows", target: 100 },
       items: {
@@ -337,16 +348,19 @@ describe("stored layers", (): void => {
       poll: pollCell,
       topic: topicCell,
     });
-    // Outside the grid, below the minimum, not a cell, over the chat and over the characters.
-    for (const poll of [{ c: 26, r: 0, w: 8, h: 4 }, { c: 10, r: 0, w: 6, h: 4 }, "cell", 7])
+    // Outside the grid, below the minimum, not a cell, and over the chat.
+    for (const poll of [{ c: 26, r: 0, w: 8, h: 4 }, { c: 10, r: 0, w: 3, h: 2 }, "cell", 7])
       expect(read({ ...usual, poll })).toEqual(usual);
     expect(read({ ...usual, poll: { c: 8, r: 0, w: 8, h: 4 } })).toEqual(usual);
-    expect(read({ ...usual, support: { c: 12, r: 12, w: 8, h: 4 } })).toEqual(usual);
-    // The earlier layer of GRID_LAYERS keeps its cell: chat, characters, poll, then the layers after it.
-    expect(read({ chat: usual.chat, characters: { c: 0, r: 12, w: 32, h: 4 } })).toEqual({
+    // The characters are behind the other layers, so a layer over them keeps its cell.
+    const support: CellRect = { c: 12, r: 12, w: 8, h: 4 };
+    expect(read({ ...usual, support })).toEqual({ ...usual, support });
+    expect(read({ chat: usual.chat, characters: { c: 0, r: 0, w: 32, h: 18 } })).toEqual({
       ...emptyCells(),
       chat: usual.chat,
+      characters: { c: 0, r: 0, w: 32, h: 18 },
     });
+    // The earlier layer of GRID_LAYERS keeps its cell: chat, poll, then the layers after it.
     expect(read({ poll: pollCell, topic: { c: 16, r: 2, w: 8, h: 4 }, card: topicCell })).toEqual({
       ...emptyCells(),
       poll: pollCell,
@@ -388,7 +402,7 @@ describe("stored layers", (): void => {
     ["past the right edge", { c: 28, r: 0, w: 6, h: 4 }],
     ["past the bottom edge", { c: 0, r: 16, w: 6, h: 4 }],
     ["negative", { c: -2, r: 0, w: 6, h: 4 }],
-    ["below the minimum", { c: 0, r: 0, w: 4, h: 4 }],
+    ["below the minimum", { c: 0, r: 0, w: 3, h: 3 }],
     ["fractions", { c: 0.5, r: 0, w: 3, h: 2 }],
     ["text", { c: "0", r: 0, w: 3, h: 2 }],
     ["partial", { c: 0, r: 0, w: 3 }],
@@ -496,7 +510,7 @@ describe("stored layers", (): void => {
       orientation: "horizontal",
       chat: { enabled: false, hideCommands: false, backgroundOpacity: 100 },
       characters: { enabled: false, pushEnabled: true, timeout: 600, max: 5 },
-      camera: { enabled: true },
+      camera: { ...DEFAULT_LAYERS.camera, enabled: true },
       alerts: { enabled: true, rules },
       goal: { enabled: true, title, counts: "chatters", target: GOAL_TARGET.max },
       items: {
@@ -610,11 +624,12 @@ describe("camera frame", (): void => {
   const frame: CellRect = { c: 20, r: 6, w: 12, h: 6 };
 
   it("is a grid layer with its own switch, off until the owner puts it on the grid", (): void => {
-    expect(DEFAULT_LAYERS.camera).toEqual({ enabled: false });
+    expect(DEFAULT_LAYERS.camera).toEqual({ enabled: false, style: "plate", border: 16, radius: 44 });
+    expect(CAMERA_STYLES).toEqual(["plate", "line", "double", "glow", "corners"]);
     expect(layerEnabled(DEFAULT_LAYERS, "camera")).toBe(false);
     const placed: OverlayLayers = withCells({ camera: frame });
     expect(onStream(placed, "camera")).toBe(false);
-    const on: OverlayLayers = { ...placed, camera: { enabled: true } };
+    const on: OverlayLayers = { ...placed, camera: { ...DEFAULT_LAYERS.camera, enabled: true } };
     expect(onStream(on, "camera")).toBe(true);
     expect(layerPixels(on, "camera")).toEqual({ x: 1200, y: 360, w: 720, h: 360 });
     // The vertical orientation has no camera frame.
@@ -623,10 +638,10 @@ describe("camera frame", (): void => {
     expect(contentSources(on)).toEqual([]);
   });
 
-  it("has a smallest size of 6 x 4 cells and keeps other layers out of its cells", (): void => {
-    expect(cellFits("horizontal", "camera", { c: 26, r: 14, w: 6, h: 4 })).toBe(true);
-    expect(cellFits("horizontal", "camera", { c: 0, r: 0, w: 5, h: 4 })).toBe(false);
-    expect(cellFits("horizontal", "camera", { c: 0, r: 0, w: 6, h: 3 })).toBe(false);
+  it("has a smallest size of 3 x 2 cells and keeps other layers out of its cells", (): void => {
+    expect(cellFits("horizontal", "camera", { c: 29, r: 16, w: 3, h: 2 })).toBe(true);
+    expect(cellFits("horizontal", "camera", { c: 0, r: 0, w: 2, h: 2 })).toBe(false);
+    expect(cellFits("horizontal", "camera", { c: 0, r: 0, w: 3, h: 1 })).toBe(false);
     expect(cellFits("vertical", "camera", { c: 13, r: 0, w: 6, h: 4 })).toBe(false);
     expect(overlappingPair({ ...emptyCells(), poll: pollCell, camera: { c: 14, r: 2, w: 6, h: 4 } })).toEqual([
       "poll",
@@ -635,49 +650,58 @@ describe("camera frame", (): void => {
     expect(overlappingPair({ ...emptyCells(), poll: pollCell, camera: frame })).toBeNull();
   });
 
-  it("stores the frame only while it is on, and reads a value without it as off", (): void => {
+  it("stores the frame only while it is on, with only the settings that differ, and reads a wrong value as the default", (): void => {
     const off: OverlayLayers = withCells({ camera: frame });
     expect(stored(off)).not.toHaveProperty("camera");
     expect(stored(off)).toMatchObject({ cells: { horizontal: { camera: frame } } });
-    const on: OverlayLayers = { ...off, camera: { enabled: true } };
+    const on: OverlayLayers = { ...off, camera: { ...DEFAULT_LAYERS.camera, enabled: true } };
     expect(stored(on)).toMatchObject({ camera: { enabled: true } });
     expect(storedLayersSchema.parse(stored(on))).toEqual(on);
     expect(storedLayersSchema.parse(stored(off))).toEqual(off);
-    // A value from before the camera frame, and a value with an incorrect setting.
-    expect(storedLayersSchema.parse({}).camera).toEqual({ enabled: false });
-    expect(storedLayersSchema.parse({ camera: "on" }).camera).toEqual({ enabled: false });
-    expect(storedLayersSchema.parse({ camera: { enabled: "yes", size: 3 } }).camera).toEqual({ enabled: false });
+    const styled: OverlayLayers = { ...on, camera: { ...on.camera, style: "glow", radius: 0 } };
+    expect(stored(styled)).toMatchObject({ camera: { enabled: true, style: "glow", radius: 0 } });
+    expect(stored(styled)).not.toHaveProperty("camera.border");
+    expect(storedLayersSchema.parse(stored(styled))).toEqual(styled);
+    // A value from before the camera frame, and a value with incorrect settings.
+    expect(storedLayersSchema.parse({}).camera).toEqual(DEFAULT_LAYERS.camera);
+    expect(storedLayersSchema.parse({ camera: "on" }).camera).toEqual(DEFAULT_LAYERS.camera);
+    expect(
+      storedLayersSchema.parse({ camera: { enabled: "yes", size: 3, style: "gold", border: 3, radius: 500 } }).camera,
+    ).toEqual(DEFAULT_LAYERS.camera);
   });
 
   it("reads a frame cell that is invalid, or over an earlier layer, as no cell", (): void => {
     const read = (camera: unknown): CellRect | null =>
       storedLayersSchema.parse({ cells: { horizontal: { chat: chatCell, camera } } }).cells.horizontal.camera;
     expect(read({ c: 0, r: 0, w: 12, h: 6 })).toEqual({ c: 0, r: 0, w: 12, h: 6 });
-    expect(read({ c: 0, r: 0, w: 5, h: 4 })).toBeNull();
+    expect(read({ c: 0, r: 0, w: 2, h: 2 })).toBeNull();
     expect(read({ c: 30, r: 0, w: 6, h: 4 })).toBeNull();
     // The chat is earlier in the order of the layers, so it keeps its cell.
     expect(read({ c: 18, r: 2, w: 6, h: 4 })).toBeNull();
     expect(read("frame")).toBeNull();
   });
 
-  it("takes the switch and the cell in a patch, and refuses other fields and invalid cells", (): void => {
+  it("takes the switch, the look and the cell in a patch, and refuses other fields and invalid values", (): void => {
     const ok = (patch: unknown): boolean => layersPatchSchema.safeParse(patch).success;
     expect(
       ok({ camera: { enabled: true }, cells: { horizontal: { camera: frame }, vertical: { camera: null } } }),
     ).toBe(true);
     expect(ok({ camera: {} })).toBe(true);
     expect(ok({ camera: { enabled: "yes" } })).toBe(false);
-    expect(ok({ camera: { enabled: true, style: "gold" } })).toBe(false);
-    expect(ok({ cells: { horizontal: { camera: { c: 0, r: 0, w: 5, h: 4 } } } })).toBe(false);
+    expect(ok({ camera: { style: "corners", border: 40, radius: 0 } })).toBe(true);
+    for (const camera of [{ style: "gold" }, { border: 3 }, { border: 42 }, { radius: 6 }, { radius: 84 }, { size: 3 }])
+      expect(ok({ camera }), JSON.stringify(camera)).toBe(false);
+    expect(ok({ cells: { horizontal: { camera: { c: 0, r: 0, w: 2, h: 2 } } } })).toBe(false);
     expect(ok({ cells: { horizontal: { poll: pollCell, camera: { c: 14, r: 2, w: 6, h: 4 } } } })).toBe(false);
     const next: OverlayLayers = mergeLayers(LAID, {
-      camera: { enabled: true },
+      camera: { ...DEFAULT_LAYERS.camera, enabled: true },
       cells: { horizontal: { camera: frame } },
     });
-    expect(next.camera).toEqual({ enabled: true });
+    expect(next.camera).toEqual({ ...DEFAULT_LAYERS.camera, enabled: true });
     expect(next.cells.horizontal.camera).toEqual(frame);
     expect(next.cells.horizontal.camera).not.toBe(frame);
-    expect(mergeLayers(next, {}).camera).toEqual({ enabled: true });
+    expect(mergeLayers(next, {}).camera).toEqual(next.camera);
+    expect(mergeLayers(next, { camera: { radius: 8 } }).camera).toEqual({ ...next.camera, radius: 8 });
     expect(mergeLayers(next, { cells: { horizontal: { camera: null } } }).cells.horizontal.camera).toBeNull();
   });
 });
@@ -703,10 +727,10 @@ describe("alerts layer", (): void => {
     expect(contentSources(on)).toEqual([]);
   });
 
-  it("has a smallest size of 8 x 3 cells and keeps other layers out of its cells", (): void => {
-    expect(cellFits("horizontal", "alerts", { c: 24, r: 15, w: 8, h: 3 })).toBe(true);
-    expect(cellFits("horizontal", "alerts", { c: 0, r: 0, w: 7, h: 3 })).toBe(false);
-    expect(cellFits("horizontal", "alerts", { c: 0, r: 0, w: 8, h: 2 })).toBe(false);
+  it("has a smallest size of 4 x 2 cells and keeps other layers out of its cells", (): void => {
+    expect(cellFits("horizontal", "alerts", { c: 28, r: 16, w: 4, h: 2 })).toBe(true);
+    expect(cellFits("horizontal", "alerts", { c: 0, r: 0, w: 3, h: 2 })).toBe(false);
+    expect(cellFits("horizontal", "alerts", { c: 0, r: 0, w: 4, h: 1 })).toBe(false);
     expect(cellFits("vertical", "alerts", { c: 0, r: 0, w: 18, h: 3 })).toBe(true);
     expect(overlappingPair({ ...emptyCells(), poll: pollCell, alerts: { c: 14, r: 2, w: 8, h: 3 } })).toEqual([
       "poll",
@@ -757,7 +781,7 @@ describe("alerts layer", (): void => {
     ["an amount on the subscription rule", { alerts: { rules: { subscription: { min: 1 } } } }],
     ["an amount on the Super Chat rule", { alerts: { rules: { paid: { min: 5 } } } }],
     ["an amount on the topic rule", { alerts: { rules: { topic: { min: 2 } } } }],
-    ["an alerts cell below the minimum", { cells: { horizontal: { alerts: { c: 0, r: 0, w: 8, h: 2 } } } }],
+    ["an alerts cell below the minimum", { cells: { horizontal: { alerts: { c: 0, r: 0, w: 4, h: 1 } } } }],
     ["an alerts cell outside the grid", { cells: { vertical: { alerts: { c: 12, r: 0, w: 8, h: 3 } } } }],
     [
       "an alerts cell over the goal cell",
@@ -871,7 +895,7 @@ describe("alerts layer", (): void => {
     const read = (cells: Record<string, unknown>): LayerCells =>
       storedLayersSchema.parse({ cells: { horizontal: cells } }).cells.horizontal;
     expect(read({ alerts: bannerCell }).alerts).toEqual(bannerCell);
-    expect(read({ alerts: { c: 0, r: 0, w: 8, h: 2 } }).alerts).toBeNull();
+    expect(read({ alerts: { c: 0, r: 0, w: 4, h: 1 } }).alerts).toBeNull();
     // Each layer from before the alerts is earlier in the order, so it keeps its cell.
     expect(read({ camera: { c: 12, r: 1, w: 6, h: 4 }, alerts: bannerCell })).toEqual({
       ...emptyCells(),
@@ -902,10 +926,10 @@ describe("goal layer", (): void => {
     expect(contentSources(on)).toEqual([]);
   });
 
-  it("has a smallest size of 8 x 2 cells", (): void => {
-    expect(cellFits("horizontal", "goal", { c: 24, r: 16, w: 8, h: 2 })).toBe(true);
-    expect(cellFits("horizontal", "goal", { c: 0, r: 0, w: 7, h: 2 })).toBe(false);
-    expect(cellFits("horizontal", "goal", { c: 0, r: 0, w: 8, h: 1 })).toBe(false);
+  it("has a smallest size of 4 x 1 cells", (): void => {
+    expect(cellFits("horizontal", "goal", { c: 28, r: 17, w: 4, h: 1 })).toBe(true);
+    expect(cellFits("horizontal", "goal", { c: 0, r: 0, w: 3, h: 1 })).toBe(false);
+    expect(cellFits("horizontal", "goal", { c: 0, r: 0, w: 4, h: 0 })).toBe(false);
     expect(cellFits("vertical", "goal", { c: 0, r: 3, w: 18, h: 2 })).toBe(true);
     expect(cellFits("vertical", "goal", { c: 11, r: 0, w: 8, h: 2 })).toBe(false);
   });
@@ -938,7 +962,7 @@ describe("goal layer", (): void => {
     ["a title with a control character", { goal: { title: "New\u0007" } }],
     ["a title that is not text", { goal: { title: 5 } }],
     ["a null title", { goal: { title: null } }],
-    ["a goal cell below the minimum", { cells: { horizontal: { goal: { c: 0, r: 0, w: 8, h: 1 } } } }],
+    ["a goal cell below the minimum", { cells: { horizontal: { goal: { c: 0, r: 0, w: 3, h: 1 } } } }],
     ["a goal cell outside the grid", { cells: { horizontal: { goal: { c: 26, r: 0, w: 8, h: 2 } } } }],
   ])("refuses %s", (_name: string, patch: Record<string, unknown>): void => {
     expect(layersPatchSchema.safeParse(patch).success).toBe(false);
@@ -1001,7 +1025,7 @@ describe("goal layer", (): void => {
     const read = (cells: Record<string, unknown>): CellRect | null =>
       storedLayersSchema.parse({ cells: { horizontal: cells } }).cells.horizontal.goal;
     expect(read({ goal: goalCell })).toEqual(goalCell);
-    expect(read({ goal: { c: 0, r: 0, w: 8, h: 1 } })).toBeNull();
+    expect(read({ goal: { c: 0, r: 0, w: 3, h: 1 } })).toBeNull();
     expect(read({ chat: chatCell, goal: goalCell })).toBeNull();
     expect(read({ goal: "top" })).toBeNull();
   });
@@ -1057,7 +1081,7 @@ describe("two outputs on stream at the same time", (): void => {
     const chat: OverlayLayers = {
       ...DEFAULT_LAYERS,
       chat: { ...DEFAULT_LAYERS.chat, enabled: true },
-      camera: { enabled: true },
+      camera: { ...DEFAULT_LAYERS.camera, enabled: true },
       cells: { horizontal: emptyCells(), vertical: { ...emptyCells(), chat: { c: 0, r: 0, w: 6, h: 4 } } },
     };
     expect(onStream(chat, "chat")).toBe(false);
@@ -1151,14 +1175,14 @@ describe("layer patches", (): void => {
     ["an unknown orientation", { orientation: "square" }],
     ["an unknown grid", { cells: { square: {} } }],
     ["an unknown cell key", { cells: { horizontal: { chat: { ...chatCell, z: 1 } } } }],
-    ["a chat cell below the minimum", { cells: { horizontal: { chat: { c: 0, r: 0, w: 4, h: 4 } } } }],
-    ["a characters cell below the minimum", { cells: { vertical: { characters: { c: 0, r: 0, w: 10, h: 4 } } } }],
+    ["a chat cell below the minimum", { cells: { horizontal: { chat: { c: 0, r: 0, w: 3, h: 3 } } } }],
+    ["a characters cell below the minimum", { cells: { vertical: { characters: { c: 0, r: 0, w: 5, h: 3 } } } }],
     ["a cell outside the grid", { cells: { vertical: { chat: { c: 14, r: 0, w: 6, h: 4 } } } }],
     ["a cell of the old content layer", { cells: { horizontal: { content: null } } }],
     ["fractions", { cells: { horizontal: { poll: { c: 0.5, r: 0, w: 4, h: 2 } } } }],
     [
       "overlapping cells",
-      { cells: { horizontal: { chat: { c: 0, r: 0, w: 8, h: 8 }, characters: { c: 0, r: 6, w: 12, h: 4 } } } },
+      { cells: { horizontal: { chat: { c: 0, r: 0, w: 8, h: 8 }, poll: { c: 0, r: 6, w: 12, h: 4 } } } },
     ],
     ["a null value", { chat: { enabled: null } }],
     ["a chat commands switch as text", { chat: { hideCommands: "true" } }],
@@ -1182,7 +1206,7 @@ describe("layer patches", (): void => {
     ["a content layer switch that is not a boolean", { items: { poll: { enabled: "yes" } } }],
     ["a QR switch that is not a boolean", { items: { poll: { qr: 1 } } }],
     ["a null content layer", { items: { poll: null } }],
-    ["a content layer cell below the minimum", { cells: { horizontal: { poll: { c: 10, r: 0, w: 6, h: 4 } } } }],
+    ["a content layer cell below the minimum", { cells: { horizontal: { poll: { c: 10, r: 0, w: 3, h: 2 } } } }],
     ["a content layer cell outside the grid", { cells: { vertical: { card: { c: 12, r: 0, w: 8, h: 4 } } } }],
     ["a content layer cell over the chat cell", { cells: { horizontal: { chat: chatCell, poll: chatCell } } }],
     ["two content layers in one cell", { cells: { horizontal: { poll: pollCell, support: pollCell } } }],

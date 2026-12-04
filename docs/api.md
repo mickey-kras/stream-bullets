@@ -158,7 +158,7 @@ See [Tip services](tip-services.md#owner-setup).
 | Endpoint | Body | Response |
 | --- | --- | --- |
 | `GET /api/overlay` | - | `{overlay, data, handle}`. The `OverlayState` of the page of the signed-in owner, and the polls, topics, and cards for the pickers. `data` also has the comments of the topic card. See [Replies on stream](#replies-on-stream). |
-| `POST /api/overlay` | `{action: "layers", write?, orientation?, chat?: {enabled?, hideCommands?, backgroundOpacity?}, characters?: {enabled?, timeout?, max?}, items?: {poll?, topic?, next?, message?, card?, support?}, camera?: {enabled?}, alerts?: {enabled?, rules?}, goal?: {enabled?, title?, counts?, target?}, cells?: {horizontal?, vertical?}, twitchOnly?: {horizontal?, vertical?}}` | `{overlay}`. The whole new `OverlayState`, with `layers` |
+| `POST /api/overlay` | `{action: "layers", write?, orientation?, chat?: {enabled?, hideCommands?, backgroundOpacity?}, characters?: {enabled?, timeout?, max?}, items?: {poll?, topic?, next?, message?, card?, support?}, camera?: {enabled?, style?, border?, radius?}, alerts?: {enabled?, rules?}, goal?: {enabled?, title?, counts?, target?}, cells?: {horizontal?, vertical?}, twitchOnly?: {horizontal?, vertical?}}` | `{overlay}`. The whole new `OverlayState`, with `layers` |
 | `POST /api/overlay` | `{action: "showResults", on: boolean}` | `{overlay}`. The whole new `OverlayState`, with `showResults` |
 | `POST /api/overlay` | `{action: "message", text, style: "info" \| "hype", hideAfter?}` | `{overlay}`. The whole new `OverlayState`, with `message`, `messageStyle`, `messageHideAfter`, and `messageUntil` |
 | `POST /api/overlay` | `{action: "chatTest", on: boolean}` | `{overlay}`. The whole new `OverlayState`, with `chatTestUntil` |
@@ -200,8 +200,11 @@ See [Tip services](tip-services.md#owner-setup).
     The answer does not wait for the credit. See [Topic credit](channel-connections.md#topic-credit).
 - `twitchOnly` has one boolean for each output. With `true`, that output shows chat and characters from Twitch only.
   The default is `false`: the merged chat. See [Twitch chat only](overlay-composition.md#twitch-chat-only).
-- `camera` is the camera frame: a frame with a clear window. It has only the `enabled` value.
-  See [Camera frame](overlay-composition.md#camera-frame).
+- `camera` is the camera frame: a frame with a clear window. It has `enabled`, `style`, `border`, and `radius`.
+  - `style` is `plate`, `line`, `double`, `glow`, or `corners`. The default is `plate`.
+  - `border` is the width of the frame in design pixels: an even integer from 2 to 40. The default is 16.
+  - `radius` is the radius of the corners in design pixels: a multiple of 4 from 0 to 80. The default is 44.
+  - Other values return `400`. See [Camera frame](overlay-composition.md#camera-frame).
 - `alerts.rules` holds the rules of the alerts: `{follow?, subscription?, gift?, bits?, paid?, raid?, topic?}`.
   - Each rule is `{min?, banner?, chat?, character?}`. The three switches are booleans.
   - `min` is the amount where the alert starts: a whole number from 1 to 1,000,000.
@@ -214,9 +217,10 @@ See [Tip services](tip-services.md#owner-setup).
   - `target` is a whole number from 1 to 10,000,000.
 - `chat.backgroundOpacity` is the opacity of the message cards in percent: an integer from 0 to 100 that is a multiple of 5.
   Other values return `400`. See [Message background](overlay-composition.md#message-background).
-- The minimum size is 6 × 4 cells for `chat`, 12 × 4 for `characters`, 8 × 4 for each content layer, and 6 × 4 for `camera`.
-  It is 8 × 3 cells for `alerts` and 8 × 2 cells for `goal`.
+- The minimum size is 4 × 3 cells for `chat`, 6 × 3 for `characters`, 4 × 2 for each content layer, and 3 × 2 for `camera`.
+  It is 4 × 2 cells for `alerts` and 4 × 1 cell for `goal`.
 - After the merge, no two layers can overlap in an orientation. A layer without a cell does not count.
+  The `characters` layer is the exception: its cell can overlap the other layers.
   A layer with a cell counts also while its `enabled` value is `false`.
 - The stored layers have a limit of 4000 characters. The server stores only the cells and the settings that are not the defaults.
   A change that goes above the limit returns `400`. The values that the API accepts stay below the limit.
@@ -264,7 +268,7 @@ See [Tip services](tip-services.md#owner-setup).
 - `OverlayState` and `OverlayPublic` are `{showResults, message, messageStyle, messageHideAfter, messageUntil, layers, chatTestUntil, revision}`.
   `OverlayPublic` is what the overlay page and the live room get. Its `message` is empty unless the `message` layer is on stream.
   Its `message` is also empty after `messageUntil`, so a page that opens late gets no text.
-- `layers` is `{orientation, chat: {enabled, hideCommands, backgroundOpacity}, characters: {enabled, timeout, max}, camera: {enabled}, alerts: {enabled, rules}, goal: {enabled, title, counts, target}, items, cells: {horizontal, vertical}, twitchOnly: {horizontal, vertical}}`.
+- `layers` is `{orientation, chat: {enabled, hideCommands, backgroundOpacity}, characters: {enabled, timeout, max}, camera: {enabled, style, border, radius}, alerts: {enabled, rules}, goal: {enabled, title, counts, target}, items, cells: {horizontal, vertical}, twitchOnly: {horizontal, vertical}}`.
   Each orientation in `cells` is `{chat, characters, poll, topic, next, message, card, support, camera, alerts, goal}`. Each value is a cell or `null`.
   `items` holds `{enabled, ref, backgroundOpacity, qr}` for each content layer.
   Missing, unknown, or incorrect stored fields take the defaults. Reads never fail because of a stored `layers` value.

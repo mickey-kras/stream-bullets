@@ -1,23 +1,30 @@
 import { useContext, useId, type ReactNode } from "react";
 import { t, tAround, type MessageId } from "../../i18n";
-import { withEnabled, withItem } from "../../lib/layer-geometry";
+import { withEnabled, withItem, withPlaced } from "../../lib/layer-geometry";
 import { MASH_NAME } from "../../lib/mash";
-import { channelsSectionPath, paths } from "../../lib/shell";
+import { channelsSectionPath } from "../../lib/shell";
 import type { AlertRule, AlertRuleId } from "../../lib/alerts";
 import {
+  CAMERA_BORDER,
+  CAMERA_RADIUS,
+  CAMERA_STYLES,
+  GRID,
   LAYER_BACKGROUND,
-  cellPixels,
   isContentLayer,
   layerEnabled,
+  type CameraLayer,
+  type CameraStyle,
   type CellRect,
   type ContentLayer,
   type GoalLayer,
   type GridLayer,
+  type Orientation,
   type OverlayLayers,
 } from "../../lib/overlay-layers";
 import type { OverlayData, OverlayMessageStyle } from "../../types";
 import { ChatDeliveryContext } from "../channels/use-live-channels";
 import { Icon } from "../ui/icon";
+import { IconButton } from "../ui/icon-button";
 import { Select, type SelectOption } from "../ui/select";
 import type { ActivityFeed } from "./activity-feed";
 import { AlertRulesTable } from "./alerts-settings";
@@ -139,9 +146,10 @@ function CardSettings({ layers, data, change }: Readonly<SettingsProps>): ReactN
   );
 }
 
+/** Examples of chat commands beside "Hide commands". Commands are not translated. */
+const COMMAND_EXAMPLES: readonly string[] = ["!jump", "!dig"];
+
 function ChatSettings({ layers, change }: Readonly<Pick<SettingsProps, "layers" | "change">>): ReactNode {
-  const commandsId: string = useId();
-  const [sourceBefore, sourceAfter] = tAround("overlay.comp.chatSource", "link");
   const [downBefore, downAfter] = tAround("overlay.comp.chatDown", "link");
   // The chat is on stream, and no connected platform delivers chat at the moment.
   const down: boolean = !useContext(ChatDeliveryContext) && layerEnabled(layers, "chat");
@@ -159,18 +167,10 @@ function ChatSettings({ layers, change }: Readonly<Pick<SettingsProps, "layers" 
           </span>
         </p>
       )}
-      <p className="muted ov-comp-note" data-comp-chat-source>
-        {sourceBefore}
-        <a className="text-link" href={channelsSectionPath}>
-          {t("overlay.comp.chatSourceLink")}
-        </a>
-        {sourceAfter}
-      </p>
-      <label className="choice">
+      <label className="choice ov-props-commands">
         <input
           type="checkbox"
           checked={layers.chat.hideCommands}
-          aria-describedby={commandsId}
           onChange={(event) => {
             const hideCommands: boolean = event.currentTarget.checked;
             change((current: OverlayLayers) => ({ ...current, chat: { ...current.chat, hideCommands } }));
@@ -178,10 +178,12 @@ function ChatSettings({ layers, change }: Readonly<Pick<SettingsProps, "layers" 
           data-props-commands
         />
         <span>{t("overlay.comp.hideCommands")}</span>
+        {COMMAND_EXAMPLES.map((command: string) => (
+          <code key={command} className="ov-props-chip">
+            {command}
+          </code>
+        ))}
       </label>
-      <p className="muted ov-comp-note" id={commandsId}>
-        {t("overlay.comp.hideCommandsHint")}
-      </p>
     </>
   );
 }
@@ -189,34 +191,55 @@ function ChatSettings({ layers, change }: Readonly<Pick<SettingsProps, "layers" 
 /** The background opacity of a layer. The preview follows each step. The save waits for a pause. */
 function BackgroundRange({
   label,
-  hint,
   value,
   onValue,
-}: Readonly<{ label: string; hint: string; value: number; onValue: (percent: number) => void }>): ReactNode {
-  const inputId: string = useId();
-  const hintId: string = useId();
-  const text: string = t("overlay.comp.chatBackgroundValue", { percent: value });
+}: Readonly<{ label: string; value: number; onValue: (percent: number) => void }>): ReactNode {
   return (
-    <div className="ov-comp-range" data-props-background>
+    <PropsRange
+      label={label}
+      value={value}
+      limits={LAYER_BACKGROUND}
+      text={t("overlay.comp.chatBackgroundValue", { percent: value })}
+      onValue={onValue}
+      data-props-background
+    />
+  );
+}
+
+/** A labelled slider with its value beside the label. `text` is the value in words, also for a screen reader. */
+function PropsRange({
+  label,
+  value,
+  limits,
+  text,
+  onValue,
+  ...data
+}: Readonly<{
+  label: string;
+  value: number;
+  limits: Readonly<{ min: number; max: number; step: number }>;
+  text: string;
+  onValue: (value: number) => void;
+  [key: `data-${string}`]: boolean;
+}>): ReactNode {
+  const inputId: string = useId();
+  return (
+    <div className="ov-comp-range" {...data}>
       <label htmlFor={inputId}>{label}</label>
       <input
         id={inputId}
         type="range"
-        min={LAYER_BACKGROUND.min}
-        max={LAYER_BACKGROUND.max}
-        step={LAYER_BACKGROUND.step}
+        min={limits.min}
+        max={limits.max}
+        step={limits.step}
         value={value}
         aria-valuetext={text}
-        aria-describedby={hintId}
         onChange={(event) => onValue(event.currentTarget.valueAsNumber)}
       />
       {/* The slider already names the value (aria-valuetext), so a screen reader skips this copy. */}
-      <span className="ov-comp-range-value" aria-hidden="true" data-props-background-value>
+      <span className="ov-comp-range-value" aria-hidden="true" data-props-range-value>
         {text}
       </span>
-      <p className="muted ov-comp-note" id={hintId}>
-        {hint}
-      </p>
     </div>
   );
 }
@@ -231,7 +254,6 @@ function LayerBackground({
     return (
       <BackgroundRange
         label={t("overlay.comp.chatBackground")}
-        hint={t("overlay.comp.chatBackgroundHint")}
         value={layers.chat.backgroundOpacity}
         onValue={(backgroundOpacity: number) =>
           change((current: OverlayLayers) => ({ ...current, chat: { ...current.chat, backgroundOpacity } }), "idle")
@@ -242,7 +264,6 @@ function LayerBackground({
   return (
     <BackgroundRange
       label={t("overlay.props.background")}
-      hint={t("overlay.props.backgroundHint")}
       value={layers.items[layer].backgroundOpacity}
       onValue={(backgroundOpacity: number) =>
         change((current: OverlayLayers) => withItem(current, layer, { backgroundOpacity }), "idle")
@@ -252,39 +273,28 @@ function LayerBackground({
 }
 
 /**
- * The QR code switch of a content layer. The message banner has no page to open, so it has no switch. The poll has
- * its switch in its live controls.
+ * The QR code toggle of a content layer: an icon button that is pressed while the card shows its code. The message
+ * banner has no page to open, so it has no toggle.
  */
 function QrSetting({
   layer,
   layers,
   change,
 }: Readonly<{ layer: GridLayer; layers: OverlayLayers; change: ChangeLayers }>): ReactNode {
-  const hintId: string = useId();
-  if (!isContentLayer(layer) || layer === "message" || layer === "poll") return null;
+  if (!isContentLayer(layer) || layer === "message") return null;
+  const qr: boolean = layers.items[layer].qr;
   return (
-    <>
-      <label className="choice">
-        <input
-          type="checkbox"
-          checked={layers.items[layer].qr}
-          aria-describedby={hintId}
-          onChange={(event) => {
-            const qr: boolean = event.currentTarget.checked;
-            change((current: OverlayLayers) => withItem(current, layer, { qr }));
-          }}
-          data-props-qr
-        />
-        <span>{t("overlay.props.qr")}</span>
-      </label>
-      <p className="muted ov-comp-note" id={hintId}>
-        {t("overlay.props.qrHint")}
-      </p>
-    </>
+    <IconButton
+      label={t("overlay.props.qr")}
+      icon="qr"
+      aria-pressed={qr}
+      onClick={() => change((current: OverlayLayers) => withItem(current, layer, { qr: !qr }))}
+      data-props-qr
+    />
   );
 }
 
-/** The settings that only one content layer has. Up next, the message banner and the support banner have none. */
+/** The settings that only one content layer has: what the poll, the topic and the community card show. */
 function ContentSettings({ layer, ...props }: Readonly<SettingsProps & { layer: ContentLayer }>): ReactNode {
   if (layer === "poll") return <PollSettings {...props} />;
   if (layer === "topic") return <TopicSettings {...props} />;
@@ -292,8 +302,97 @@ function ContentSettings({ layer, ...props }: Readonly<SettingsProps & { layer: 
   return null;
 }
 
-/** The layers with on-air controls of their own in the details panel: these put the layer on stream and take it off. */
-const LIVE_LAYERS: ReadonlySet<GridLayer> = new Set<GridLayer>(["poll", "topic", "message"]);
+const CAMERA_STYLE_NAMES: Readonly<Record<CameraStyle, MessageId>> = {
+  plate: "overlay.camera.style.plate",
+  line: "overlay.camera.style.line",
+  double: "overlay.camera.style.double",
+  glow: "overlay.camera.style.glow",
+  corners: "overlay.camera.style.corners",
+};
+
+/** The look of the camera frame, the width of its band and the radius of its corners. Corners have no radius. */
+function CameraSettings({ layers, change }: Readonly<Pick<SettingsProps, "layers" | "change">>): ReactNode {
+  const camera: CameraLayer = layers.camera;
+  const set = (patch: Partial<CameraLayer>, when: EditTiming = "now"): void =>
+    change((current: OverlayLayers) => ({ ...current, camera: { ...current.camera, ...patch } }), when);
+  return (
+    <>
+      <fieldset className="ov-seg-field">
+        <legend className="field-label">{t("overlay.camera.style")}</legend>
+        <div className="seg ov-props-styles">
+          {CAMERA_STYLES.map((style: CameraStyle) => (
+            <button
+              key={style}
+              type="button"
+              aria-pressed={camera.style === style}
+              onClick={() => set({ style })}
+              data-props-camera-style={style}
+            >
+              {t(CAMERA_STYLE_NAMES[style])}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <PropsRange
+        label={t("overlay.camera.border")}
+        value={camera.border}
+        limits={CAMERA_BORDER}
+        text={t("overlay.camera.pixels", { n: camera.border })}
+        onValue={(border: number) => set({ border }, "idle")}
+        data-props-camera-border
+      />
+      {camera.style !== "corners" && (
+        <PropsRange
+          label={t("overlay.camera.radius")}
+          value={camera.radius}
+          limits={CAMERA_RADIUS}
+          text={t("overlay.camera.pixels", { n: camera.radius })}
+          onValue={(radius: number) => set({ radius }, "idle")}
+          data-props-camera-radius
+        />
+      )}
+    </>
+  );
+}
+
+/** The whole grid of `orientation`: the cell of characters that fill the screen. */
+function fullScreen(orientation: Orientation): CellRect {
+  return { c: 0, r: 0, w: GRID[orientation].cols, h: GRID[orientation].rows };
+}
+
+/** The lower half of the grid: where characters that leave the full screen go. */
+function lowerHalf(orientation: Orientation): CellRect {
+  const { cols, rows } = GRID[orientation];
+  return { c: 0, r: Math.floor(rows / 2), w: cols, h: rows - Math.floor(rows / 2) };
+}
+
+/**
+ * "Fill the screen" of the characters: pressed while they have the whole grid. The characters stay behind the other
+ * layers, so the cards keep their places over them. A second press gives them the lower half of the grid.
+ */
+function CharactersScreen({ layers, change }: Readonly<Pick<SettingsProps, "layers" | "change">>): ReactNode {
+  const orientation: Orientation = layers.orientation;
+  const rect: CellRect | null = layers.cells[orientation].characters;
+  const full: CellRect = fullScreen(orientation);
+  const filled: boolean = rect !== null && rect.w === full.w && rect.h === full.h;
+  return (
+    <button
+      type="button"
+      className="small-button ov-props-fill"
+      aria-pressed={filled}
+      onClick={() =>
+        change(
+          (current: OverlayLayers) =>
+            withPlaced(current, current.orientation, "characters", filled ? lowerHalf(orientation) : full) ?? current,
+        )
+      }
+      data-props-fill
+    >
+      <Icon name="maximize" size={16} />
+      {t("overlay.characters.fill")}
+    </button>
+  );
+}
 
 /** `layers` with some fields of one alert rule replaced. */
 export function withRule(layers: OverlayLayers, rule: AlertRuleId, patch: Partial<AlertRule>): OverlayLayers {
@@ -307,19 +406,17 @@ export function withGoal(layers: OverlayLayers, patch: Partial<GoalLayer>): Over
 }
 
 /**
- * The details panel of the studio, for the selected layer. The head has the name of the layer, its size on stream in
- * pixels, and "Remove from grid" while the layout is open for changes. The body has the live controls of the layer
- * first (`live`), then its settings: "Show on stream", what it shows, its QR code and its background. The poll, the
- * topic and the message banner go on stream and off stream with their live controls, so they have no "Show on
- * stream" switch. With no layer (`layer` null) a hint shows. Layer settings save through `change` like grid edits.
- * The goal layer has its settings and its count (`feed`).
+ * The details panel of the studio, for the selected layer. The head has the name of the layer and the eye that
+ * shows the layer on stream or hides it. The body has what the layer shows first (the poll, the topic or the card),
+ * then its live controls (`live`), then its settings, with the QR code toggle beside the background slider. The
+ * layer leaves the grid by the remove button on the grid. With no layer (`layer` null) a hint shows. Layer settings
+ * save through `change` like grid edits. The goal layer has its settings and its count (`feed`).
  */
 export function LayerProperties({
   layer,
   live,
   characters,
   feed,
-  onRemove,
   ...props
 }: Readonly<
   SettingsProps & {
@@ -330,8 +427,6 @@ export function LayerProperties({
     characters: CharactersControl;
     /** The owner's activity feed, for the count of the goal. Null while it is closed. */
     feed: ActivityFeed | null;
-    /** Takes the layer off the grid. Null while the layout is locked: the button does not show. */
-    onRemove: ((layer: GridLayer) => void) | null;
   }
 >): ReactNode {
   const titleId: string = useId();
@@ -348,7 +443,6 @@ export function LayerProperties({
         </div>
       </section>
     );
-  const size = cellPixels(rect);
   const onAir: boolean = layerEnabled(layers, layer);
   return (
     <section className="ov-props" aria-labelledby={titleId} data-comp-props={layer}>
@@ -356,62 +450,42 @@ export function LayerProperties({
         <h3 className="ov-props-name" id={titleId}>
           {t(LAYER_NAMES[layer])}
         </h3>
-        <span className="muted ov-props-size" data-props-size>
-          {size.w} × {size.h}
-        </span>
-        {onRemove && (
-          <button type="button" className="small-button" onClick={() => onRemove(layer)} data-props-remove>
-            <Icon name="close" size={16} />
-            {t("overlay.props.remove")}
-          </button>
-        )}
+        <IconButton
+          label={t("overlay.props.show")}
+          title={t(onAir ? "overlay.props.shown" : "overlay.props.hidden")}
+          icon={onAir ? "eye" : "eye-off"}
+          className="ov-props-eye"
+          aria-pressed={onAir}
+          disabled={layer === "characters" && !CHARACTERS_READY}
+          onClick={() => change((current: OverlayLayers) => withEnabled(current, layer, !onAir))}
+          data-props-show
+        />
       </div>
       <div className="ov-props-body">
+        {isContentLayer(layer) && <ContentSettings layer={layer} {...props} />}
         {live}
-        {layer === "characters" && (
-          <p className="muted ov-comp-note">
-            {t("overlay.characters.intro")}{" "}
-            <a className="text-link" href={paths.commands} target="_blank" rel="noopener noreferrer">
-              {t("overlay.characters.commandsLink")}
-            </a>
-          </p>
-        )}
-        {!LIVE_LAYERS.has(layer) && (
-          <div className="tl-actions tl-air-row" data-props-air={onAir ? "on" : "off"}>
-            <span className="tl-state" data-on-air={onAir || undefined}>
-              {t(onAir ? "tools.live.onAir" : "tools.live.offAir")}
-            </span>
-            <button
-              type="button"
-              className="tl-action"
-              disabled={layer === "characters" && !CHARACTERS_READY}
-              onClick={() => change((current: OverlayLayers) => withEnabled(current, layer, !onAir))}
-              data-props-show
-            >
-              <Icon name={onAir ? "stop" : "live"} size={18} />
-              {t(onAir ? "tools.live.takeOff" : "tools.live.putOn")}
-            </button>
-          </div>
-        )}
         {layer === "chat" && <ChatSettings layers={layers} change={change} />}
         {layer === "characters" && (
-          <CharactersControls
-            control={characters}
-            timeout={layers.characters.timeout}
-            onTimeout={(timeout: number) =>
-              change((current: OverlayLayers) => ({ ...current, characters: { ...current.characters, timeout } }))
-            }
-            pushEnabled={layers.characters.pushEnabled}
-            onPushEnabled={(pushEnabled: boolean) =>
-              change((current: OverlayLayers) => ({ ...current, characters: { ...current.characters, pushEnabled } }))
-            }
-            max={layers.characters.max}
-            onMax={(max: number) =>
-              change((current: OverlayLayers) => ({ ...current, characters: { ...current.characters, max } }))
-            }
-          />
+          <>
+            <CharactersScreen layers={layers} change={change} />
+            <CharactersControls
+              control={characters}
+              timeout={layers.characters.timeout}
+              onTimeout={(timeout: number) =>
+                change((current: OverlayLayers) => ({ ...current, characters: { ...current.characters, timeout } }))
+              }
+              pushEnabled={layers.characters.pushEnabled}
+              onPushEnabled={(pushEnabled: boolean) =>
+                change((current: OverlayLayers) => ({ ...current, characters: { ...current.characters, pushEnabled } }))
+              }
+              max={layers.characters.max}
+              onMax={(max: number) =>
+                change((current: OverlayLayers) => ({ ...current, characters: { ...current.characters, max } }))
+              }
+            />
+          </>
         )}
-        {layer === "camera" && <p className="muted ov-comp-note">{t("overlay.camera.note")}</p>}
+        {layer === "camera" && <CameraSettings layers={layers} change={change} />}
         {layer === "alerts" && (
           <AlertRulesTable
             rules={layers.alerts.rules}
@@ -429,9 +503,10 @@ export function LayerProperties({
             }
           />
         )}
-        {isContentLayer(layer) && <ContentSettings layer={layer} {...props} />}
-        <QrSetting layer={layer} layers={layers} change={change} />
-        <LayerBackground layer={layer} layers={layers} change={change} />
+        <div className="ov-props-row">
+          <QrSetting layer={layer} layers={layers} change={change} />
+          <LayerBackground layer={layer} layers={layers} change={change} />
+        </div>
       </div>
     </section>
   );

@@ -55,9 +55,10 @@ The API saves their cells and their settings. See [Overlay layers](api.md#overla
 
 A layer is on stream in an output when it has a cell in the orientation of that output and its `enabled` setting is on.
 See [Outputs](#outputs).
-In the editor, the `enabled` setting is the state **On air** or **Off air**, with the button `Put on air` or `Take off air`.
+In the editor, the `enabled` setting is the eye button **Show on stream** in the head of the details panel.
 The characters are at the bottom, then the content layers, the camera frame, the alerts, and the goal, and the chat is on top.
-Layers cannot overlap, so this sequence shows only at shared edges.
+The characters can overlap the other layers, and they are always behind them.
+The other layers cannot overlap, so their sequence shows only at shared edges.
 
 No layer is on the grid by default. The chat layer and the characters layer are off by default.
 A page whose owner never saved the overlay shows the poll layer with the latest active poll.
@@ -139,18 +140,20 @@ Migration `0046` keeps that picture. The link of a page that showed the vertical
 Each other link is the link of the horizontal output.
 An OBS source that connected before the two outputs connects again one time when a link of the page changes.
 
-| Layer | Minimum size in cells | Minimum size in pixels |
-| --- | --- | --- |
-| `chat` | 6 × 4 | 360 × 240 |
-| `characters` | 12 × 4 | 720 × 240 |
-| Each content layer | 8 × 4 | 480 × 240 |
-| `camera` | 6 × 4 | 360 × 240 |
-| `alerts` | 8 × 3 | 480 × 180 |
-| `goal` | 8 × 2 | 480 × 120 |
+| Layer | Minimum size in cells | Minimum size in pixels | The start size in cells |
+| --- | --- | --- | --- |
+| `chat` | 4 × 3 | 240 × 180 | 6 × 4 |
+| `characters` | 6 × 3 | 360 × 180 | 12 × 4 |
+| Each content layer | 4 × 2 | 240 × 120 | 8 × 4 |
+| `camera` | 3 × 2 | 180 × 120 | 6 × 4 |
+| `alerts` | 4 × 2 | 240 × 120 | 8 × 3 |
+| `goal` | 4 × 1 | 240 × 60 | 8 × 2 |
+
+A layer that you add to the grid starts at its start size. If the grid has no place for the start size, the layer starts at its minimum size.
 
 The characters cell sets the size of the playground world: each cell is 20 × 20 world pixels.
 A wide cell gives a long ground. A tall cell gives more sky above the ground.
-In a small cell, such as the minimum of 12 × 4 cells, up to 40 characters stand close together on a short ground.
+In a small cell, such as the minimum of 6 × 3 cells, up to 40 characters stand close together on a short ground.
 Give the characters a wide cell when your chat is busy.
 
 A content layer shows its content in the middle of its cell, at the full width of the cell.
@@ -165,7 +168,7 @@ Each layer has the `enabled` setting. The other settings are these:
 | `chat` | `hideCommands` and `backgroundOpacity`. See [Commands](#commands) and [Message background](#message-background). |
 | `characters` | `timeout` and `max`. See [Interactive characters](characters.md). |
 | Each content layer | `ref`, `backgroundOpacity`, and `qr` |
-| `camera` | No other setting. See [Camera frame](#camera-frame). |
+| `camera` | `style`, `border`, and `radius`. See [Camera frame](#camera-frame). |
 | `alerts` | `rules`: what each support event does. See [Alerts settings](#alerts-settings). |
 | `goal` | `title`, `counts`, and `target`. See [Goal settings](#goal-settings). |
 
@@ -204,7 +207,7 @@ Two more values are not in the layers. They apply to the layer that uses them:
   A banner without a text has no box in OBS. See [Message banner](streamer-tools.md#message-banner).
 
 The title of the goal is a part of the layers. Thus the public overlay state has the title when the editor saves it,
-also while the goal layer is off stream. The title has no draft. The editor tells this under the title field.
+also while the goal layer is off stream. The title has no draft.
 
 ### QR code
 
@@ -220,7 +223,7 @@ A viewer scans the QR code with a phone. The phone then opens the public page of
 | `message` | No QR code. The message banner has no page to open. |
 
 - Each link starts with the origin of the app (`APP_ORIGIN`), the same value that gives the host in the **Tap at** hint.
-- The code is in the card of the layer, at the right edge.
+- The code is at the left edge of the card. The text, such as a comment on the topic card, takes the remaining width.
 - The side of the code is 22 percent of the card height, and at least 96 design pixels.
   It is at most 30 percent of the card width, unless that is below the minimum.
   The card with the code becomes smaller with its cell, as each card does.
@@ -252,9 +255,16 @@ To show the camera in the frame, do these steps:
 2. In OBS, move the camera source below the overlay source in the list of sources.
 3. In OBS, give the camera source the place and the size of the window of the frame.
 
-The frame covers 19 design pixels at each edge of its cell. The remaining area of the cell is the window.
-Thus the window starts 19 design pixels from the left edge and the top edge of the cell.
-Its width and its height are 38 design pixels less than those of the cell.
+The details panel of the camera frame has these settings:
+
+- **Style**: **Plate**, **Line**, **Double**, **Glow**, or **Corners**. The default is **Plate**.
+- **Thickness**: the width of the frame, from 2 to 40 design pixels in steps of 2. The default is 16.
+- **Corner radius**: the radius of the corners, from 0 to 80 design pixels in steps of 4. The default is 44.
+  The **Corners** style has square corners, so it does not show this setting.
+
+The frame covers the **Thickness** at each edge of its cell. The remaining area of the cell is the window.
+Thus, at the default, the window starts 16 design pixels from the left edge and the top edge of the cell.
+Its width and its height are then 32 design pixels less than those of the cell.
 
 The window has round corners. Thus the frame hides the corners of the camera picture.
 The outer corners of the frame are also round. A camera picture as large as the cell shows outside them.
@@ -284,7 +294,7 @@ These rules apply to the banner:
 - A test alert has a small **TEST** tag. A replay looks the same as a live alert.
 - The name is text. A long name continues on the next line, and the banner shows the full name.
 - The banner is as high as its cell. If its text is higher than the cell, the banner becomes smaller until it fits.
-- The minimum size of the layer is 8 × 3 cells. A cell of 16 × 3 cells shows a short line on one line.
+- The minimum size of the layer is 4 × 2 cells. A layer that you add starts at 8 × 3 cells. A cell of 16 × 3 cells shows a short line on one line.
 
 The server sends the alert with its start time and its end time. See [Alerts and the goal](channel-connections.md#alerts-and-the-goal).
 
@@ -314,7 +324,8 @@ The goal layer shows the title of the goal, the count, and a bar. An example is 
 - A count above the target shows the real number. The bar is then full, and it does not become longer.
 - A goal without a title shows the count and the bar only.
 - The numbers use the format of the language of the page.
-- The minimum size of the layer is 8 × 2 cells. If the title is too long for the cell, the content becomes smaller until it fits.
+- The minimum size of the layer is 4 × 1 cell. A layer that you add starts at 8 × 2 cells.
+  If the title is too long for the cell, the content becomes smaller until it fits.
 - Each output shows the goal. The switch **Show Twitch chat only** does not change it, because the goal counts each platform.
 
 In the picture of the studio, the goal layer shows the count of the page.
@@ -326,7 +337,7 @@ The goal layer has one count that goes up to a target. The server counts, so eac
 The alert host in the `ChannelIngest` object of the page holds the count. See [Alert host](channel-connections.md#alert-host).
 The goal layer shows it. See [Goal layer](#goal-layer).
 
-- The goal counts while its layer has a place on the grid of an output. The state **Off air** does not stop the count.
+- The goal counts while its layer has a place on the grid of an output. The count continues while the eye hides the layer.
 - While the layer has no place on a grid, the page counts no goal. The server keeps the value.
   When the layer comes back to a grid, the count continues from that value. Events from the time between do not count.
 - `counts` tells what adds to the value. See [Alerts and the goal](channel-connections.md#alerts-and-the-goal) for the amounts.
@@ -372,7 +383,7 @@ The overlay reads stored and broadcast layers leniently. Thus a value from an ol
 - It ignores unknown fields.
 - A field with an incorrect value takes its default value.
 - A cell outside the grid or below the minimum size reads as no cell.
-- A cell that overlaps an earlier layer reads as no cell.
+- A cell that overlaps an earlier layer reads as no cell. The characters cell does not count for this rule.
   The sequence is `chat`, `characters`, `poll`, `topic`, `next`, `message`, `card`, `support`, `camera`, `alerts`, `goal`.
   A newer layer is later in the sequence. Thus a stored layout keeps the cells that it has.
 - A layer with an incorrect value takes the defaults of that layer.
@@ -677,13 +688,15 @@ To change the layout, do these steps:
 1. In the toolbar, select **Horizontal** or **Vertical**. This is the output that you edit.
    The selection does not change the picture in OBS. Each output keeps its own layout.
 2. To select a layer, press it on the grid, or select its chip in the row of layers.
-   The selected layer shows eight handles: four on its corners and four on its edges.
+   The selected layer shows seven handles: three on its corners and four on its edges.
+   The top-right corner has a small X button in place of a handle. See [Add and remove a layer](#add-and-remove-a-layer).
 3. To move a layer, drag it.
 4. To change the size of the selected layer, drag one of its handles.
 
 A press on an empty cell clears the selection. You cannot draw a layer on empty cells.
 
 A handle changes the size in full cells. The edges that the handle does not hold stay in their place.
+A handle on an edge changes only the width or only the height.
 The layer, its label, and its content show the new size during the drag. The editor saves the change when you release the handle.
 
 A layer stops at its minimum size and at the edge of the grid.
@@ -693,6 +706,9 @@ The area that takes a press on a handle is a band of 28 screen pixels along each
 During a move or a drop from the row of layers, a dashed rectangle shows the new cells. During a change of size, it shows around the layer.
 If the new cells touch another layer, the rectangle is red.
 Then the editor does not keep the change. A message under the grid gives the reason.
+
+The characters layer does not count: a layer can go over the characters, and the characters can go below the other layers.
+Where a layer is over the characters, a press selects that layer.
 
 ### Add and remove a layer
 
@@ -718,10 +734,12 @@ Each layer can be on the grid one time.
 
 To add a layer, use its chip:
 
-- Select the chip, or press Enter or Space on it. The layer goes to the first free place at its minimum size.
+- Select the chip, or press Enter or Space on it. The layer goes to the first free place at its start size.
+  If no place is free for the start size, the layer goes to the first free place at its minimum size.
   The editor looks for the place row by row, from the top-left corner.
+  It looks for empty cells first. If no empty place is free, the layer can go over the characters.
 - Or drag the chip onto the grid, with a mouse, a finger, or a pen.
-  The layer drops at its minimum size around the cell at the pointer, inside the grid.
+  The layer drops at its start size around the cell at the pointer, inside the grid.
 
 If no place is free, or the drop touches another layer, the editor adds nothing and gives the reason.
 After the editor adds a layer, it selects the layer and the grid has the focus.
@@ -733,41 +751,43 @@ To remove a layer, use one of these procedures:
 - Drag the layer from the grid onto the row of layers. During the drag, the row shows **Drop here to remove**.
   The row changes color while the pointer is on it. Release the layer there.
 - Select the layer on the grid and press Delete or Backspace.
-- Select the layer and select **Remove from grid** in the head of the details panel.
+- Select the layer on the grid. Then select the small X button at the top-right corner of the layer.
+  The name of the button is, for example, **Remove Poll from the layout**.
   The focus then goes to the chip of the layer.
+  The X button does not show while **Lock the layout** is on, and it does not show during a drag.
 
 A removed layer has no cell in the selected orientation. OBS does not show it.
 The layer keeps its settings and its cell in the other orientation. Its chip offers it again.
 
 While **Lock the layout** is on, you cannot add, move, or remove a layer. See [Lock the layout](streamer-tools.md#lock-the-layout).
-A message under the grid tells the removal.
+A message under the grid tells the removal, for example **Poll removed from the grid.**
 
 ### Settings of the selected layer
 
-The details panel shows the name of the selected layer and its size in its head.
+The details panel shows the name of the selected layer and the eye button **Show on stream** in its head.
 Its body has the live controls of the layer first. See [Details panel](streamer-tools.md#details-panel).
 Then it has these settings:
 
 | Control | Layers | Result |
 | --- | --- | --- |
-| **On air** or **Off air**, with `Put on air` or `Take off air` | Each layer but Poll, Topic, and Message banner | Shows or hides the layer in OBS. The layer stays on the grid. |
+| The eye button **Show on stream**, in the head of the panel | Each layer | Shows or hides the layer in OBS. The layer stays on the grid. |
 | **Poll** | Poll | **Latest active poll**, or a poll of the page. The list names a Mash Battle and the author of a viewer poll. |
 | **Topic** | Topic | The topic that the layer shows. |
 | **Community card** | Community card | The card that the layer shows. |
-| **Hide chat commands (!jump)** | Chat | See [Commands](#commands). |
+| **Hide commands** | Chat | See [Commands](#commands). The examples `!jump` and `!dig` show beside the option. |
 | **Message background** | Chat | See [Message background](#message-background). |
-| **Show QR code** | Each content layer but the poll and the message banner | Shows or hides the QR code in the card. See [QR code](#qr-code). |
+| **Show QR code** | Each content layer but the message banner | An icon button and a toggle. Pressed, the card shows the QR code. See [QR code](#qr-code). |
 | **Background** | Each content layer | The opacity of the card background, from 0 to 100 in steps of 5. |
+| **Fill the screen** | Characters | A toggle. Pressed, the characters cell is the full grid. A second press gives the characters the lower half of the grid. |
 | Timeout, **Maximum characters on screen**, **Pause**, **Reset playground**, and the participants | Characters | See [Interactive characters](characters.md). |
-| The rules and **How alerts behave** | Alerts | See [Alerts settings](#alerts-settings). |
+| **Style**, **Thickness**, and **Corner radius** | Camera frame | See [Camera frame](#camera-frame). |
+| The rules | Alerts | See [Alerts settings](#alerts-settings). |
 | **Title on stream**, **Counts**, **Target**, the count, and **Start again** | Goal | See [Goal settings](#goal-settings). |
 
-The poll, the topic, and the message banner go on stream and off stream with their live controls.
-The live controls of the poll also have its results and its QR code. Those of the message banner have its text, its style, and its time.
-**Remove from grid** is in the head of the panel. It does not show while **Lock the layout** is on.
+The live controls of the poll also have its results. Those of the message banner have its text, its style, and its time.
+To remove the layer from the grid, use the X button on the grid. See [Add and remove a layer](#add-and-remove-a-layer).
 
 Up next and the support banner have no picker. The characters layer has no background.
-The camera frame shows only a note about the camera source in OBS. See [Camera frame](#camera-frame).
 Without a selected layer, the panel shows a hint.
 
 The chat settings show a warning when the chat layer is on stream and no connected platform is healthy.
@@ -782,17 +802,15 @@ When you select a layer with its chip, a screen reader reads the selection. The 
 
 The details panel of the alerts layer has these parts:
 
-- **Test alert** and **Send test**, at the start of the body.
+- **Test alert** and **Send test**, at the start of the body. **Send test** is an icon button.
   The list has the samples of the server: a follow, a subscription, a gift of 5 subscriptions, and 500 Bits.
   It also has a Super Chat, a tip of 3 EUR, a raid with 38 viewers, a featured topic, and an anonymous gift.
   **Send test** sends `{op: "test", kind}`. See [Alert controls](api.md#alert-controls).
-- **Mute alerts**, and the alert on stream with **Skip**. See [Alert controls](streamer-tools.md#alert-controls).
-- The state on air with `Put on air` or `Take off air`.
-- A table with one row for each rule: **Event**, **Starts at**, **Banner**, **In chat**, and **Character**.
-- **How alerts behave**: a closed `details` element with the behavior of the alerts.
+- **Mute alerts**, an icon button in the same row, and the alert on stream with **Skip**. See [Alert controls](streamer-tools.md#alert-controls).
+- A compact table with one row for each rule. The columns are **Event**, **Min**, **Banner**, **In chat**, and **Character**.
 
 **Send test** needs the saved alerts layer on stream in an output.
-While the layer is not on stream, the button is not available. A text under the button gives the reason.
+While the layer is not on stream, the button is not available. The tooltip of the button gives the reason.
 A test plays on each overlay page that shows the alerts layer. A test never counts for a goal, a report, or revenue.
 
 When the server refuses a control, a text under the button gives the reason in the language of the page.
@@ -810,44 +828,31 @@ The text comes from the code of the refusal:
 | `503` | The server has no alerts, or the alert host cannot answer. |
 
 The table has a row for each rule: follow, subscription and membership, gift, Bits and KICKs, paid messages and tips, raid, and featured topic.
-The row of paid messages and tips is "Super Chat, Super Sticker, tip".
+The header of a row is the name of the event only. The row of paid messages and tips is "Super Chat, Super Sticker, tip".
 The **Featured topic** rule is for the credit of the author of a topic that you feature on stream.
 See [Topic credit](channel-connections.md#topic-credit).
 
-- **Starts at** is a number only for the rules with an amount: gift, Bits and KICKs, and raid.
-  The number is a whole number from 1 to 1,000,000. The other rules show **Each one**.
+- **Min** is a number field only for the rules with an amount: gift, Bits and KICKs, and raid.
+  Its name for a screen reader is **Starts at: smallest amount for** and the name of the rule.
+  The number is a whole number from 1 to 1,000,000. The other rules show **All**.
 - **Banner**, **In chat**, and **Character** are switches. The **Character** switch also shows the action of the character.
 - Each control has a full name for a screen reader, such as **Banner for Follow**.
 - Each change saves one field of one rule. A switch saves at once. A number saves 400 milliseconds after you stop typing.
 - A number that is not in the limits does not save. When you leave the field, a text gives the limits.
-- In a narrow box, such as on a phone, each row of the table shows its event on one line.
-  The four cells show below it in two columns, each with the name of its column.
-  The editor then hides the header row, but a screen reader still reads it.
-
-**How alerts behave** tells these points:
-
-- The banner shows one alert at a time, with the name and the amount only. The text of the supporter never shows on stream.
-- **In chat** marks the event in the chat layer. **Character** makes the character of the viewer react in the characters layer.
-- An anonymous event shows **Anonymous** and never a name. It makes all characters cheer.
-- A test and a replay never count for a goal, a report, or revenue.
-- **Mute** and **Skip** are in the details panel of the alerts layer and in the dock. **Replay** is in **Activity** and in the dock.
-  The mute stops the alert on stream and removes the alerts that wait. Alerts from the muted time do not play later.
-- With reduced motion on the computer that runs OBS, a banner shows and goes without movement.
+- In a narrow box, such as on a phone, the table keeps its five columns. The columns become narrower.
 
 #### Goal settings
 
 The settings of the goal layer have these parts:
 
-- The state on air with `Put on air` or `Take off air`.
-- The count of the goal as a bar and as a text, such as **12 of 50**, with **Start again**.
 - **Title on stream**: up to 60 characters. The title saves 400 milliseconds after you stop typing.
-  A text under the field tells that viewers can see the title when it saves. See [Layer settings](#layer-settings).
+  Viewers can see the title when it saves. See [Layer settings](#layer-settings).
 - **Counts**: what the goal counts. The list has subscriptions with memberships and gifts, follows, Bits, KICKs,
-  people who chat, and poll votes with new topics. A change starts the count again at 0. A text under the list tells this.
+  people who chat, and poll votes with new topics. A change starts the count again at 0.
+  Thus a change asks first, with the dialog **Start the count again?**. Select **Change** to keep the change.
 - **Target**: a whole number from 1 to 10,000,000.
 - The count of the server, as a bar and as text, such as **17 of 25**.
-- **Start again**: it asks first, because it sets the count to 0. Then it sends `{op: "goalReset"}`.
-- One line: a goal counts one thing. Bits, KICKs, and currencies do not convert.
+- **Start again**: an icon button. It asks first, because it sets the count to 0. Then it sends `{op: "goalReset"}`.
 
 While the goal layer has a place on a grid, the editor opens the activity socket of the owner.
 The count comes from the `alerts` messages of that socket. Without a message, the count is 0.
@@ -855,8 +860,10 @@ The picture shows the same count in the layer. See [Goal layer](#goal-layer).
 
 ### Keyboard
 
-Tab moves to the toolbar, the chips of the row of layers, the grid, the details panel, and the help, in that sequence.
-In the panel of the alerts layer, Tab moves to the test list, **Send test**, **Mute alerts**, `Take off air` or `Put on air`, and the table.
+Tab moves to the toolbar, the chips of the row of layers, and the grid.
+Then it moves to the X button of the selected layer, the details panel, and the help.
+In the panel of the alerts layer, Tab moves to the eye, the test list, **Send test**, **Mute alerts**, and the table.
+While an alert is on stream, **Skip** is before the table.
 Enter or Space on a chip adds its layer, or selects the layer if it is on the grid.
 Enter or Space on **How the grid works** opens or closes the help.
 
@@ -1071,7 +1078,7 @@ The chat keeps the IDs of removed messages. Thus a late copy of a removed messag
 The chat hides commands by default. A command is a message that starts with `!` and a word, such as `!jump`.
 The full-width `！` also starts a command. A message that starts with `!` and no word, such as `! hi` or `!!!`, is not a command.
 
-To show commands, clear **Hide chat commands (!jump)** in the settings of the chat layer.
+To show commands, clear **Hide commands** in the settings of the chat layer.
 When you select the option again, the chat also hides the command rows that are on the screen.
 The chat never runs a command. It only shows or hides the message.
 
@@ -1142,6 +1149,6 @@ Thus close the overlay sources that you do not use.
 
 - The server orders only the saves of one editor. If two editors save almost together, their saves can arrive in a different sequence.
 - The overlay has one theme. There is no theme selection.
-- Layer edits go live at once. To prepare a layer, select `Take off air` for it first.
+- Layer edits go live at once. To prepare a layer, hide it first with the eye **Show on stream**.
 - Kick has no message deletion events. YouTube has no clear events. See the capability matrix in
   [Channel connections and activity](channel-connections.md#capability-matrix).

@@ -1,16 +1,20 @@
 import { ALERT_RULES, type AlertRule } from "./alerts";
 import {
   CONTENT_LAYERS,
+  CAMERA_FIELDS,
   GOAL_FIELDS,
   GRID,
   GRID_LAYERS,
   ITEM_FIELDS,
   MIN_CELLS,
+  START_CELLS,
   ORIENTATIONS,
   RULE_FIELDS,
   cellFits,
   cellsOverlap,
   changedFields,
+  keepApart,
+  SHARED_LAYER,
   changedRules,
   copyCell,
   isContentLayer,
@@ -169,7 +173,7 @@ export function diffLayers(before: OverlayLayers, after: OverlayLayers): LayersP
   if (before.chat.backgroundOpacity !== after.chat.backgroundOpacity)
     patch.chat = { ...patch.chat, backgroundOpacity: after.chat.backgroundOpacity };
   patch.characters = changedFields(after.characters, before.characters, CHARACTER_FIELDS);
-  if (before.camera.enabled !== after.camera.enabled) patch.camera = { enabled: after.camera.enabled };
+  patch.camera = changedFields(after.camera, before.camera, CAMERA_FIELDS);
   patch.alerts = { rules: changedRules(after.alerts.rules, before.alerts.rules) };
   if (before.alerts.enabled !== after.alerts.enabled) patch.alerts.enabled = after.alerts.enabled;
   patch.goal = changedFields(after.goal, before.goal, GOAL_FIELDS);
@@ -241,7 +245,7 @@ export function withoutSent(draft: LayersPatch, sent: LayersPatch): LayersPatch 
   removeSentFields(result, sent, ["orientation"]);
   removeSentFields(result.chat, sent.chat, ["enabled", "hideCommands", "backgroundOpacity"]);
   removeSentFields(result.characters, sent.characters, CHARACTER_FIELDS);
-  removeSentFields(result.camera, sent.camera, ["enabled"]);
+  removeSentFields(result.camera, sent.camera, CAMERA_FIELDS);
   removeSentFields(result.alerts, sent.alerts, ["enabled"]);
   for (const rule of ALERT_RULES)
     removeSentFields(result.alerts?.rules?.[rule], sent.alerts?.rules?.[rule], RULE_FIELDS);
@@ -315,7 +319,9 @@ export function withRemoved(layers: OverlayLayers, orientation: Orientation, lay
 
 /** The placed layer at a cell, or null for an empty cell. */
 export function layerAt(cells: LayerCells, cell: Cell): GridLayer | null {
-  for (const layer of GRID_LAYERS) {
+  // The characters are behind the other layers: a layer over them takes the cell.
+  const order: GridLayer[] = [...GRID_LAYERS.filter((name: GridLayer): boolean => name !== SHARED_LAYER), SHARED_LAYER];
+  for (const layer of order) {
     const rect: CellRect | null = cells[layer];
     if (rect && cell.c >= rect.c && cell.c < rect.c + rect.w && cell.r >= rect.r && cell.r < rect.r + rect.h)
       return layer;
@@ -339,7 +345,7 @@ export function placeProblem(
   if (rect.c < 0 || rect.r < 0 || rect.c + rect.w > cols || rect.r + rect.h > rows) return { kind: "outside" };
   for (const other of GRID_LAYERS) {
     const place: CellRect | null = cells[other];
-    if (other !== layer && place && cellsOverlap(rect, place)) return { kind: "overlap", other };
+    if (keepApart(layer, other) && place && cellsOverlap(rect, place)) return { kind: "overlap", other };
   }
   return cellFits(orientation, layer, rect) ? null : { kind: "small" };
 }
@@ -447,28 +453,54 @@ export function handleAt(rect: CellRect, point: GridPoint, reach: GridPoint): Re
   );
 }
 
-/** The minimum-size cell of `layer` with its middle at the cell `at`, moved inside the grid: a drop from the palette. */
+/** The start-size cell of `layer` with its middle at the cell `at`, moved inside the grid: a drop from the palette. */
 export function dropCell(orientation: Orientation, layer: GridLayer, at: Cell): CellRect {
-  const { w, h } = MIN_CELLS[layer];
+  const { w, h } = START_CELLS[layer];
   return moveCell(orientation, { c: 0, r: 0, w, h }, { c: Math.floor(w / 2), r: Math.floor(h / 2) }, at);
 }
 
 /**
- * The first free place for `layer` at `size` (default: its minimum size), row by row from the top-left corner, or
- * null when no place is free.
+ * The first place of `size` for `layer`, row by row from the top-left corner, that placeProblem allows and that covers
+ * no cell in `avoid`.
+ */
+function scanFree(
+  orientation: Orientation,
+  cells: LayerCells,
+  layer: GridLayer,
+  { w, h }: Readonly<{ w: number; h: number }>,
+  avoid: readonly CellRect[],
+): CellRect | null {
+  const { cols, rows } = GRID[orientation];
+  for (let r = 0; r + h <= rows; r += 1)
+    for (let c = 0; c + w <= cols; c += 1) {
+      const rect: CellRect = { c, r, w, h };
+      const free: boolean = !avoid.some((other: CellRect): boolean => cellsOverlap(rect, other));
+      if (free && placeProblem(orientation, cells, layer, rect) === null) return rect;
+    }
+  return null;
+}
+
+/**
+ * The first free place for `layer` at `size`, row by row from the top-left corner, or null when no place is free. A
+ * place over a cell in `avoid` is not free either. Without a size: the start size, else the minimum size when the grid
+ * has no room for the start size. Each first looks for a place that covers no other layer, also not the characters.
  */
 export function firstFreeCell(
   orientation: Orientation,
   cells: LayerCells,
   layer: GridLayer,
-  size: Readonly<{ w: number; h: number }> = MIN_CELLS[layer],
+  size?: Readonly<{ w: number; h: number }>,
+  avoid: readonly CellRect[] = [],
 ): CellRect | null {
-  const { cols, rows } = GRID[orientation];
-  const { w, h } = size;
-  for (let r = 0; r + h <= rows; r += 1)
-    for (let c = 0; c + w <= cols; c += 1) {
-      const rect: CellRect = { c, r, w, h };
-      if (placeProblem(orientation, cells, layer, rect) === null) return rect;
+  if (size !== undefined) return scanFree(orientation, cells, layer, size, avoid);
+  const taken: CellRect[] = GRID_LAYERS.flatMap((other: GridLayer): CellRect[] => {
+    const place: CellRect | null = other === layer ? null : cells[other];
+    return place ? [place] : [];
+  });
+  for (const least of [START_CELLS[layer], MIN_CELLS[layer]])
+    for (const kept of [taken, avoid]) {
+      const rect: CellRect | null = scanFree(orientation, cells, layer, least, kept);
+      if (rect) return rect;
     }
   return null;
 }

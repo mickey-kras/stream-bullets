@@ -99,29 +99,29 @@ test("the owner runs the poll from Live Studio, and each change reaches OBS with
   // The controls of the poll are in the details panel of the poll layer: a region with the name of the layer.
   const panel = await selectLayer(page, "poll");
   await expect(panel.getByRole("heading", { level: 3, name: "Poll" })).toBeVisible();
+  const eye = panel.locator("[data-props-show]");
+  await expect(eye).toHaveAttribute("aria-pressed", "true");
   const poll = panel.locator('[data-live-part="poll"]');
-  await expect(poll).toBeVisible();
   await expect(poll.locator("[data-live-poll-title]")).toHaveText("Tea or coffee");
   const status = poll.locator("[data-live-poll-status]");
-  await expect(status).toContainText("On air");
   await expect(status).toContainText("Voting live");
-  await expect(status).toContainText("Results hidden on stream");
   // The picture shows what OBS shows.
   const preview = page.getByRole("region", { name: "Composition preview" });
   await expect(preview.locator('.ov-layer[data-layer="poll"]')).toContainText("Tea or coffee");
   await expect(page.locator("[data-comp-live-note]")).toHaveText("Changes go live right away");
 
-  // Reveal results, by keyboard.
-  await poll.getByRole("button", { name: "Reveal results" }).focus();
+  // Show the results on stream, by keyboard.
+  const results = poll.getByRole("button", { name: "Show results on stream" });
+  await expect(results).toHaveAttribute("aria-pressed", "false");
+  await results.focus();
   await page.keyboard.press("Enter");
-  await expect(poll.getByRole("button", { name: "Hide results" })).toBeVisible();
-  await expect(status).toContainText("Results show on stream");
+  await expect(results).toHaveAttribute("aria-pressed", "true");
   expect((await overlay(owner)).showResults).toBe(true);
   await expect(obsPoll.locator(".ov-hidden-results")).toHaveCount(0);
 
-  // Off air: OBS drops the poll, and viewers can still vote on the page.
-  await poll.getByRole("button", { name: "Take off air" }).click();
-  await expect(status).toContainText("Off air");
+  // Hidden on stream: OBS drops the poll, and viewers can still vote on the page.
+  await eye.click();
+  await expect(eye).toHaveAttribute("aria-pressed", "false");
   await expect(obsPoll).toHaveCount(0);
   await expect(preview.locator('.ov-layer[data-layer="poll"]')).toHaveCount(0);
   await expect(status).toContainText("Voting live");
@@ -131,19 +131,28 @@ test("the owner runs the poll from Live Studio, and each change reaches OBS with
   await expect(viewer.getByText("Voting live").first()).toBeVisible();
   await close(viewer);
 
-  // Back on air.
-  await poll.getByRole("button", { name: "Put on air" }).click();
-  await expect(status).toContainText("On air");
+  // Back on stream.
+  await eye.click();
+  await expect(eye).toHaveAttribute("aria-pressed", "true");
   await expect(obsPoll).toContainText("Tea or coffee");
 
   // The QR code of the card on stream.
   await expect(obsPoll.locator("[data-overlay-qr]")).toHaveCount(1);
-  await poll.getByRole("button", { name: "Hide QR code" }).click();
-  await expect(poll.getByRole("button", { name: "Show QR code" })).toBeVisible();
+  const qr = panel.getByRole("button", { name: "Show QR code" });
+  await expect(qr).toHaveAttribute("aria-pressed", "true");
+  await qr.click();
+  await expect(qr).toHaveAttribute("aria-pressed", "false");
   await expect(obsPoll.locator("[data-overlay-qr]")).toHaveCount(0);
 
-  // Close voting ends the vote on the page. A closed vote does not open again.
-  await poll.getByRole("button", { name: "Close voting" }).click();
+  // Close voting asks first, because a closed vote does not open again. Cancel keeps the vote.
+  await poll.locator("[data-live-poll-close]").click();
+  const dialog = page.getByRole("dialog", { name: "Close voting?" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(status).toContainText("Voting live");
+  await poll.locator("[data-live-poll-close]").click();
+  await dialog.locator("[data-live-poll-close-confirm]").click();
   const closed = await newPage(browser, { extraHTTPHeaders: { "CF-Connecting-IP": `192.0.2.${OBS_IP}` } });
   await closed.goto(`/@feature_host?view=polls&entry=${POLL_ID}`);
   await expect(closed.getByText("Ended by host").first()).toBeVisible();
@@ -151,13 +160,13 @@ test("the owner runs the poll from Live Studio, and each change reaches OBS with
   // The poll layer shows the latest active poll. This one is closed, so the next open poll of the owner takes its
   // place: the Mash Battle of the test page. A Mash Battle has its own controls and no Close voting here.
   await expect(poll.locator("[data-live-poll-title]")).toHaveText("Which boss first?");
-  await expect(poll.getByRole("button", { name: "Close voting" })).toHaveCount(0);
+  await expect(poll.locator("[data-live-poll-close]")).toHaveCount(0);
   await expect(obsPoll).toContainText("Which boss first?");
   await close(obs);
   await close(owner);
 });
 
-test("the owner features a viewer topic and puts the message banner on stream", async ({ browser }) => {
+test("the owner features a viewer topic and types the message banner on stream", async ({ browser }) => {
   const owner = await signedIn(browser, "featureowner", TOPIC_IP);
   const obs = await obsPage(browser);
   // The topic layer has a box also while it shows no topic, so look for the topic card.
@@ -168,42 +177,49 @@ test("the owner features a viewer topic and puts the message banner on stream", 
   const page = await newPage(owner);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/tools?view=live");
-  // The topics are in the details panel of the topic layer.
-  const topics = (await selectLayer(page, "topic")).locator('[data-live-part="topics"]');
-  await expect(topics.locator("[data-live-topic]").first()).toContainText("Speedrun the tutorial");
-  await expect(topics.getByRole("link", { name: "Open the topic board" })).toHaveAttribute(
-    "href",
-    "/@feature_host?view=topics",
-  );
-
-  await topics.getByRole("button", { name: "Feature on stream: Speedrun the tutorial" }).click();
-  const first = topics.locator(`[data-live-topic="${TOPIC_A}"]`);
-  await expect(first).toContainText("On air");
+  // One dropdown picks the topic of the layer. The viewer below it shows the card that OBS shows.
+  const panel = await selectLayer(page, "topic");
+  const picker = panel.getByRole("combobox", { name: "Topic", exact: true });
+  await picker.click();
+  await page.getByRole("option", { name: "Speedrun the tutorial", exact: true }).click();
   await expect(obsTopic).toContainText("Speedrun the tutorial");
+  const card = panel.locator('[data-live-part="topics"]');
+  await expect(card.locator("[data-card-title]")).toHaveText("Topic");
+  await expect(card.locator("[data-card-text-box]")).toContainText("Speedrun the tutorial");
+  // The topic has no comments, so both arrows are off.
+  await expect(card.locator('[data-card-step="previous"]')).toBeDisabled();
+  await expect(card.locator('[data-card-step="next"]')).toBeDisabled();
   // Another topic takes its place.
-  await topics.getByRole("button", { name: "Feature on stream: Rank the bosses" }).click();
+  await picker.click();
+  await page.getByRole("option", { name: "Rank the bosses", exact: true }).click();
   await expect(obsTopic).toContainText("Rank the bosses");
-  await expect(first).not.toContainText("On air");
-  expect((await overlay(owner)).layers.items.topic).toMatchObject({ ref: TOPIC_B, enabled: true });
-  await topics.getByRole("button", { name: "Take off air: Rank the bosses" }).click();
+  await expect(card.locator("[data-card-text-box]")).toContainText("Rank the bosses");
+  await expect.poll(async () => (await overlay(owner)).layers.items.topic).toMatchObject({ ref: TOPIC_B, enabled: true });
+  // The eye hides the card on stream and keeps the topic.
+  await panel.locator("[data-props-show]").click();
   await expect(obsTopic).toHaveCount(0);
-  await expect(topics.getByRole("button", { name: /^Take off air/ })).toHaveCount(0);
+  await expect(picker).toHaveText("Rank the bosses");
 
-  // The message banner, in the details panel of its layer: one button saves the text and puts the banner on stream.
-  const message = (await selectLayer(page, "message")).locator('[data-live-part="message"]');
-  const show = message.locator("[data-live-message-show]");
-  await expect(show).toHaveText("Put on stream");
-  await expect(show).toBeDisabled();
+  // The message banner follows the text as the owner types. Without a text it does not show.
+  const messagePanel = await selectLayer(page, "message");
+  const message = messagePanel.locator('[data-live-part="message"]');
+  await messagePanel.locator("[data-props-show]").click();
+  await expect(messagePanel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
   await expect(obsMessage).toHaveCount(0);
-  await message.getByLabel("Message (up to 120 characters)").fill("Back in 5 minutes");
-  await message.getByRole("button", { name: "Hype" }).click();
-  await show.click();
+  const field = message.getByRole("textbox", { name: "Message" });
+  await expect(field).toHaveAttribute("placeholder", "Type to show a banner");
+  await message.locator('[data-live-message-style="hype"]').click();
+  await expect(message.locator('[data-live-message-style="hype"]')).toHaveAttribute("aria-pressed", "true");
+  await field.fill("Back in 5 minutes");
   await expect(obsMessage).toContainText("Back in 5 minutes");
-  await expect(message.locator("[data-live-message-show]")).toHaveText("Update on stream");
-  expect(await overlay(owner)).toMatchObject({ message: "Back in 5 minutes", messageStyle: "hype" });
-  await message.locator("[data-live-message-off]").click();
+  await expect.poll(async () => await overlay(owner)).toMatchObject({
+    message: "Back in 5 minutes",
+    messageStyle: "hype",
+  });
+  await field.fill("Back in 10 minutes");
+  await expect(obsMessage).toContainText("Back in 10 minutes");
+  await field.fill("");
   await expect(obsMessage).toHaveCount(0);
-  await expect(message.locator("[data-live-message-show]")).toHaveText("Put on stream");
   await close(obs);
   await close(owner);
 });
@@ -237,7 +253,7 @@ function content(locator: Locator): Promise<Box> {
   });
 }
 
-test("the poll actions are one row in the details panel, and the buttons of the topics and of the message banner fill its width", async ({
+test("the poll actions are one row in the details panel, and the looks of the message banner are two equal columns", async ({
   browser,
 }) => {
   const owner = await signedIn(browser, "featureowner", LAYOUT_IP);
@@ -245,105 +261,63 @@ test("the poll actions are one row in the details panel, and the buttons of the 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/tools?view=live");
   // The state icons are outlines: a fill would hide the check and the cross inside their circles.
-  const state = page.locator('[data-live-obs] .ch-state svg');
+  const state = page.locator("[data-live-obs] .ch-state svg");
   await expect(state).toHaveCSS("fill", "none");
   await expect(state).toHaveCSS("stroke", /rgb/);
   // The studio is on this page: no link goes to a different page to edit the overlay, and the address stays.
   await expect(page.getByRole("link", { name: "Edit the overlay" })).toHaveCount(0);
   await expect(page.locator('a[href="/tools?view=overlay"]')).toHaveCount(0);
 
-  const panel = await selectLayer(page, "poll");
+  const panel = page.locator("[data-composition-editor] [data-comp-props]");
   const poll = panel.locator('[data-live-part="poll"]');
   const row = poll.locator("[data-live-poll-actions]");
-  const topics = panel.locator('[data-live-part="topics"]');
-  const feature = topics.locator(".tl-action");
-  const message = panel.locator('[data-live-part="message"]');
-  const put = message.locator("[data-live-message-show]");
-  await expect(row.getByRole("button")).toHaveText(["Reveal results", "Close voting", "Take off air"]);
+  const looks = panel.locator("[data-live-message-style]");
 
-  /** The poll actions are one line of equal columns that fills the part. Each one is a touch target. */
-  const oneRow = async (): Promise<void> => {
+  /**
+   * The poll actions are one line inside the part. Each one is a control of the page (40 px) or, on a phone, a touch
+   * target (44 px), and shows all of its text.
+   */
+  const oneRow = async (least: number): Promise<void> => {
     await selectLayer(page, "poll");
     const part: Box = await content(poll);
     const actions: Box[] = await boxes(row.getByRole("button"));
     expect(actions).toHaveLength(3);
     for (const action of actions) {
-      expect(action.y).toBe(actions[0].y);
-      expect(action.height).toBe(actions[0].height);
-      expect(action.width).toBeCloseTo(actions[0].width, 0);
-      expect(action.height).toBeGreaterThanOrEqual(44);
+      expect(action.y + action.height / 2).toBeCloseTo(actions[0].y + actions[0].height / 2, 0);
+      expect(action.height).toBeGreaterThanOrEqual(least);
       expect(action.cut).toBe(false);
+      expect(action.x + action.width).toBeLessThanOrEqual(part.x + part.width + 1);
     }
     expect(actions[0].x).toBeCloseTo(part.x, 0);
+    // Close voting ends the row.
     expect(actions[2].x + actions[2].width).toBeCloseTo(part.x + part.width, 0);
   };
-  /** The buttons of a part fill the width of the part. Each one is a touch target and shows all of its text. */
-  const fills = async (buttons: Locator, part: Locator, count: number): Promise<Box[]> => {
-    const area: Box = await content(part);
-    const found: Box[] = await boxes(buttons);
-    expect(found).toHaveLength(count);
-    for (const button of found) {
-      expect(button.x).toBeCloseTo(area.x, 0);
-      expect(button.width).toBeCloseTo(area.width, 0);
-      expect(button.height).toBeGreaterThanOrEqual(44);
-      expect(button.cut).toBe(false);
-    }
-    return found;
-  };
-  /** The buttons that feature a topic and the button of the message banner: one width in the panel. */
-  const oneWidth = async (): Promise<number> => {
-    await selectLayer(page, "topic");
-    await expect(feature).toHaveText(["Feature on stream", "Feature on stream", "Feature on stream"]);
-    const [first] = await fills(feature, topics, 3);
+  /** The two looks of the banner are equal columns that fill the part. */
+  const twoColumns = async (): Promise<void> => {
     await selectLayer(page, "message");
-    await expect(put).toHaveText("Put on stream");
-    const [button] = await fills(put, message, 1);
-    expect(button.width).toBeCloseTo(first.width, 0);
-    return first.width;
+    const part: Box = await content(panel.locator('[data-live-part="message"]'));
+    const [calm, loud] = await boxes(looks);
+    expect(calm.y).toBeCloseTo(loud.y, 0);
+    expect(calm.width).toBeCloseTo(loud.width, 0);
+    expect(calm.height).toBeGreaterThanOrEqual(44);
+    expect(calm.x).toBeCloseTo(part.x, 0);
+    expect(loud.x + loud.width).toBeCloseTo(part.x + part.width, 0);
   };
 
-  await oneRow();
-  const wide: number = await oneWidth();
-  // The panel is 390 px wide, so its buttons are narrower than it.
-  expect(wide).toBeLessThan(390);
-  expect(wide).toBeGreaterThan(300);
-
-  // The message on stream has two buttons of that width, one below the other. The topic on stream keeps the width
-  // of its button.
-  await message.locator("[data-live-message]").fill("Back soon.");
-  await put.click();
-  const off = message.locator("[data-live-message-off]");
-  await expect(off).toBeVisible();
-  const [update, takeOff] = await fills(message.locator(".tl-action"), message, 2);
-  expect(update.width).toBeCloseTo(wide, 0);
-  expect(update.y + update.height).toBeLessThanOrEqual(takeOff.y);
-  await selectLayer(page, "topic");
-  await feature.first().click();
-  await expect(feature.first()).toHaveText("Take off air");
-  for (const button of await fills(feature, topics, 3)) expect(button.width).toBeCloseTo(wide, 0);
-  // The two layers are off stream again for the checks on a phone.
-  await feature.first().click();
-  await expect(feature.first()).toHaveText("Feature on stream");
-  await selectLayer(page, "message");
-  await off.click();
-  await expect(put).toHaveText("Put on stream");
-
-  // A phone keeps the poll actions in one row. The other buttons fill the width of the panel there too.
+  await oneRow(40);
+  await twoColumns();
+  // A phone keeps both: the panel fits the screen.
   await page.setViewportSize({ width: 390, height: 844 });
-  await oneRow();
-  expect(await oneWidth()).toBeGreaterThan(300);
+  await oneRow(44);
+  await twoColumns();
   expect(await page.evaluate((): number => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  // A larger text size has no room for three columns: the actions are one column of equal buttons.
+  // A larger text size still shows the whole text of each poll action.
   await selectLayer(page, "poll");
   await page.evaluate((): void => {
     document.documentElement.dataset.text = "130";
   });
-  const stacked: Box[] = await boxes(row.getByRole("button"));
-  expect(new Set(stacked.map((action: Box): number => action.y)).size).toBe(3);
-  for (const action of stacked) {
-    expect(action.width).toBeCloseTo(stacked[0].width, 0);
-    expect(action.cut).toBe(false);
-  }
+  for (const action of await boxes(row.getByRole("button"))) expect(action.cut).toBe(false);
+  expect(await page.evaluate((): number => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.evaluate((): void => {
     delete document.documentElement.dataset.text;
   });
@@ -604,9 +578,10 @@ test("after a reconnect Live shows the on-air state of the server", async ({ bro
   });
   await page.goto("/tools?view=live");
   const poll = (await selectLayer(page, "poll")).locator('[data-live-part="poll"]');
-  const status = poll.locator("[data-live-poll-status]");
-  await expect(status).toContainText("On air");
-  await expect(poll.getByRole("button", { name: "Reveal results" })).toBeVisible();
+  const eye = page.locator("[data-composition-editor] [data-props-show]");
+  const results = poll.locator("[data-live-poll-results]");
+  await expect(eye).toHaveAttribute("aria-pressed", "true");
+  await expect(results).toHaveAttribute("aria-pressed", "false");
   // The connection goes away. Another device changes the state meanwhile.
   down = true;
   for (const socket of open) await socket.close({ code: 1013, reason: "Test outage" });
@@ -620,9 +595,8 @@ test("after a reconnect Live shows the on-air state of the server", async ({ bro
   await close(other);
   down = false;
   await expect(page.locator(".ov-conn")).toHaveCount(0, { timeout: 30_000 });
-  await expect(status).toContainText("Off air");
-  await expect(status).toContainText("Results show on stream");
-  await expect(poll.getByRole("button", { name: "Put on air" })).toBeVisible();
+  await expect(eye).toHaveAttribute("aria-pressed", "false");
+  await expect(results).toHaveAttribute("aria-pressed", "true");
   await close(owner);
 });
 
@@ -908,10 +882,10 @@ test("the OBS dock runs the live controls with its own link in a narrow panel, a
   await selectLayer(live, "poll");
   const liveResults = live.locator("[data-live-poll-results]");
   const dockResults = dock.locator("[data-live-poll-results]");
-  await expect(liveResults).toHaveText("Reveal results");
+  await expect(liveResults).toHaveAttribute("aria-pressed", "false");
   await dockResults.click();
   await expect(dockResults).toHaveText("Hide results");
-  await expect(liveResults).toHaveText("Hide results");
+  await expect(liveResults).toHaveAttribute("aria-pressed", "true");
   expect((await overlay(owner)).showResults).toBe(true);
   await liveResults.click();
   await expect(dockResults).toHaveText("Reveal results");

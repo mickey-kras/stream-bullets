@@ -6,6 +6,7 @@ import { ControlApiContext, SESSION_API, dockApi } from "../app/components/overl
 import {
   ActivityView,
   AlertControls,
+  MuteToggle,
   failedText,
   type ActivityViewProps,
   type AlertsControl,
@@ -103,6 +104,11 @@ function controls(alerts: ShownAlerts = quiet, control: AlertsControl = idle): s
   return renderToStaticMarkup(createElement(AlertControls, { alerts, control }));
 }
 
+/** The Mute alerts toggle beside the test of an alert in the details panel. */
+function mute(alerts: ShownAlerts = quiet, control: AlertsControl = idle): string {
+  return renderToStaticMarkup(createElement(MuteToggle, { alerts, control }));
+}
+
 /** The HTML of one element that `marker` starts, up to its end tag. */
 function element(html: string, marker: string, end: string): string {
   const start: number = html.indexOf(marker);
@@ -126,16 +132,14 @@ describe("the controls of the alerts", (): void => {
     expect(html).not.toContain("data-live-alert-now");
   });
 
-  it("has Mute alerts in the details panel, and no alert on stream without one", (): void => {
-    const html: string = controls();
-    expect(html).toMatch(
-      /^<div class="tl-alert-controls" data-live-alert-controls="true"><button[^>]*aria-pressed="false"[^>]*data-live-alerts-mute[^>]*>.*Mute alerts<\/button><\/div>$/,
-    );
+  it("has a Mute alerts toggle with its name, and no alert on stream without one", (): void => {
+    expect(controls()).toBe('<div class="tl-alert-controls" data-live-alert-controls="true"></div>');
+    expect(mute()).toMatch(/^<button type="button" class="icon-button" aria-label="Mute alerts"[^>]*aria-pressed="false"[^>]*data-live-alerts-mute="true">/);
   });
 
   it("shows clearly that the alerts are muted: a pressed toggle and a line", (): void => {
     const muted: ShownAlerts = { ...quiet, muted: true };
-    expect(controls(muted)).toMatch(/<button[^>]*aria-pressed="true"[^>]*data-live-alerts-mute/);
+    expect(mute(muted)).toMatch(/<button[^>]*aria-pressed="true"[^>]*data-live-alerts-mute/);
     const html: string = render({ alerts: muted });
     expect(html).toContain('<p class="tl-activity-muted" data-live-alerts-muted="true">');
     expect(html).toContain("Alerts are muted. No alert shows on stream. Events still count for the goal.");
@@ -143,12 +147,12 @@ describe("the controls of the alerts", (): void => {
 
   it("disables only the control that runs", (): void => {
     const now: ShownAlerts = { ...quiet, current: alert(), until: T0 + 4000 };
-    const html: string = controls(now, { ...idle, busy: new Set<string>(["mute"]) });
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-live-alerts-mute/);
-    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*data-live-alert-skip/);
-    const skipping: string = controls(now, { ...idle, busy: new Set<string>(["skip"]) });
-    expect(skipping).toMatch(/<button[^>]*disabled=""[^>]*data-live-alert-skip/);
-    expect(skipping).not.toMatch(/<button[^>]*disabled=""[^>]*data-live-alerts-mute/);
+    const muting: AlertsControl = { ...idle, busy: new Set<string>(["mute"]) };
+    expect(mute(now, muting)).toMatch(/<button[^>]*disabled=""[^>]*data-live-alerts-mute/);
+    expect(controls(now, muting)).not.toMatch(/<button[^>]*disabled=""[^>]*data-live-alert-skip/);
+    const skipping: AlertsControl = { ...idle, busy: new Set<string>(["skip"]) };
+    expect(controls(now, skipping)).toMatch(/<button[^>]*disabled=""[^>]*data-live-alert-skip/);
+    expect(mute(now, skipping)).not.toMatch(/<button[^>]*disabled=""[^>]*data-live-alerts-mute/);
   });
 });
 

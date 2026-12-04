@@ -105,10 +105,10 @@ test("the owner resizes a placed layer by its handles and by the keyboard", asyn
   const first = await gridCells(grid, 32, 18);
   await page.mouse.click(first(25, 7).x, first(25, 7).y);
   await expect(status).toHaveText("Chat selected.");
-  await expect(frame.locator('[data-grid-box="chat"] [data-grid-handle]')).toHaveCount(8);
+  await expect(frame.locator('[data-grid-box="chat"] [data-grid-handle]')).toHaveCount(7);
   await page.mouse.click(first(3, 1).x, first(3, 1).y + 6);
   await expect(status).toHaveText("Poll selected.");
-  await expect(frame.locator('[data-grid-box="poll"] [data-grid-handle]')).toHaveCount(8);
+  await expect(frame.locator('[data-grid-box="poll"] [data-grid-handle]')).toHaveCount(7);
   await expect(frame.locator('[data-grid-box="chat"] [data-grid-handle]')).toHaveCount(0);
   // A handle is at least 24 pixels to press, also where it shows smaller.
   const handle = await frame.locator('[data-grid-handle="se"]').boundingBox();
@@ -148,13 +148,21 @@ test("the owner resizes a placed layer by its handles and by the keyboard", asyn
   await page.mouse.move(line(10, 6).x, line(10, 6).y, { steps: 3 });
   await expect(status).toHaveText("Poll resized to 12 × 6 cells at column 1, row 1.");
   await page.mouse.move(line(2, 2).x, line(2, 2).y, { steps: 6 });
-  await expect(status).toHaveText("Poll needs at least 8 × 4 cells.");
-  await expect(frame.locator('[data-grid-box="poll"]')).toContainText("Poll · 480 × 240");
+  await expect(status).toHaveText("Poll needs at least 4 × 2 cells.");
+  await expect(frame.locator('[data-grid-box="poll"]')).toContainText("Poll · 240 × 120");
+  save = saved(page);
+  await page.mouse.up();
+  await save;
+  await expect(status).toHaveText("Poll resized to 4 × 2 cells at column 1, row 1.");
+  expect((await storedLayers(page)).cells.horizontal.poll).toEqual({ c: 0, r: 0, w: 4, h: 2 });
+  // The corner takes it back to 8 × 4 cells.
+  await page.mouse.move(line(4, 2).x, line(4, 2).y);
+  await page.mouse.down();
+  await page.mouse.move(line(8, 4).x, line(8, 4).y, { steps: 4 });
   save = saved(page);
   await page.mouse.up();
   await save;
   await expect(status).toHaveText("Poll resized to 8 × 4 cells at column 1, row 1.");
-  expect((await storedLayers(page)).cells.horizontal.poll).toEqual({ c: 0, r: 0, w: 8, h: 4 });
 
   // A resize onto another layer shows red and is not kept, like a move. The chat is in columns 21 to 30.
   await page.mouse.move(line(8, 2).x, line(8, 2).y);
@@ -174,12 +182,12 @@ test("the owner resizes a placed layer by its handles and by the keyboard", asyn
   await expect(status).toHaveText("Poll selected.");
 
   // Keyboard resize: Alt + arrow moves the bottom-right corner of the selected layer one cell.
-  await page.keyboard.press("Alt+ArrowLeft");
-  await expect(status).toHaveText("Not resized. Poll needs at least 8 × 4 cells.");
-  await page.keyboard.press("Alt+ArrowUp");
-  await expect(status).toHaveText("Not resized. Poll needs at least 8 × 4 cells.");
-  await expect(page).toHaveURL(/\/tools\?view=overlay$/);
   save = saved(page);
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(status).toHaveText("Poll resized to 7 × 4 cells at column 1, row 1.");
+  await expect(page).toHaveURL(/\/tools\?view=overlay$/);
+  await page.keyboard.press("Alt+ArrowRight");
+  await expect(status).toHaveText("Poll resized to 8 × 4 cells at column 1, row 1.");
   await page.keyboard.press("Alt+ArrowRight");
   await expect(status).toHaveText("Poll resized to 9 × 4 cells at column 1, row 1.");
   await page.keyboard.press("Alt+ArrowRight");
@@ -218,7 +226,7 @@ test("the owner adds a layer from the palette by click, key and drag, and Remove
   const support = chip(editor, "support");
   // The palette has each layer one time. The chat is on the grid, and its chip says so.
   await expect(palette.getByRole("button")).toHaveText([...ALL_CHIPS.slice(0, 5), "ChatPlaced", ...ALL_CHIPS.slice(6)]);
-  await expect(panel.getByRole("button", { name: "Remove from grid" })).toHaveCount(0);
+  await expect(editor.locator("[data-grid-remove]")).toHaveCount(0);
   // Drag the chip onto the grid: the layer drops at its minimum size around the pointed cell.
   await frame.evaluate((element: Element) => element.scrollIntoView({ block: "center" }));
   const at = await gridCells(grid, 32, 18);
@@ -267,7 +275,7 @@ test("the owner adds a layer from the palette by click, key and drag, and Remove
   // The chip also works from the keyboard. Remove moves the focus to it, and Enter adds the layer at the first free
   // place.
   save = saved(page);
-  await panel.getByRole("button", { name: "Remove from grid" }).click();
+  await editor.locator("[data-grid-remove]").click();
   await save;
   await expect(support).toBeFocused();
   await expect(support).toHaveText("+Support banner");
@@ -276,10 +284,10 @@ test("the owner adds a layer from the palette by click, key and drag, and Remove
   await save;
   await expect(status).toHaveText("Support banner placed at column 1, row 1, 8 × 4 cells.");
   save = saved(page);
-  await panel.getByRole("button", { name: "Remove from grid" }).click();
+  await editor.locator("[data-grid-remove]").click();
   await save;
   await expect(support).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Remove from grid" })).toHaveCount(0);
+  await expect(editor.locator("[data-grid-remove]")).toHaveCount(0);
   expect((await storedLayers(page)).cells.horizontal.support).toBeNull();
   await close(owner);
 });
@@ -413,7 +421,7 @@ test("the owner takes each layer off the grid by a drag to the palette or by a k
   await expect(status).toHaveText("Chat placed at column 1, row 1, 6 × 4 cells.");
   await expect(frame.locator('[data-grid-box="chat"]')).toHaveAttribute("data-selected", "true");
   await expect(grid).toBeFocused();
-  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
+  await expect(panel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
   stored = await storedLayers(page);
   expect(stored.chat.enabled).toBe(true);
   expect(stored.cells.horizontal.chat).toEqual({ c: 0, r: 0, w: 6, h: 4 });
@@ -431,12 +439,12 @@ test("the owner takes each layer off the grid by a drag to the palette or by a k
   await save;
   await expect(status).toHaveText("Characters placed at column 16, row 14, 12 × 4 cells.");
   await expect(panel).toHaveAttribute("data-comp-props", "characters");
-  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
+  await expect(panel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
   stored = await storedLayers(page);
   expect(stored.characters.enabled).toBe(true);
   expect(stored.cells.horizontal.characters).toEqual({ c: 15, r: 13, w: 12, h: 4 });
 
-  // "Take off air" hides a layer in the preview and keeps it on the grid, with its chip marked.
+  // The eye hides a layer in the preview and keeps it on the grid, with its chip marked.
   await chip(editor, "chat").click();
   const show = panel.locator("[data-props-show]");
   save = saved(page);
@@ -502,7 +510,7 @@ test("on a phone a finger resizes a layer and drags a chip, and the page does no
   await touch("touchStart", at(5, 7));
   await touch("touchEnd");
   await expect(status).toHaveText("Chat selected.");
-  await expect(frame.locator('[data-grid-box="chat"] [data-grid-handle]')).toHaveCount(8);
+  await expect(frame.locator('[data-grid-box="chat"] [data-grid-handle]')).toHaveCount(7);
   // The right edge of the selected chat (10 x 14 cells) goes four columns right. The layer follows the finger.
   await swipe(line(10, 6), line(14, 6));
   await expect(frame.locator('[data-grid-box="chat"]')).toContainText("Chat · 840 × 840");

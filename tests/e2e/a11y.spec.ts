@@ -149,9 +149,8 @@ test("the overlay studio names every control and keeps 44 px touch targets on a 
   // A page that the owner did not change has the poll layer on the grid. Its chip selects it.
   await editor.locator('[data-comp-layer="poll"]').click();
   const panel = page.getByRole("region", { name: "Poll" });
-  // The poll goes on stream with its live controls, which are first in the panel.
-  await expect(panel.locator('[data-live-part="poll"]')).toBeVisible();
-  await expect(panel.locator("[data-props-show]")).toHaveCount(0);
+  // The eye in the head of the panel shows the poll on stream.
+  await expect(panel.locator("[data-props-show]")).toHaveAccessibleName("Show on stream");
   expect(await problems(page)).toEqual({ unnamed: [], noAlt: 0, duplicateIds: [] });
   // The parts of the studio have names: the toolbar groups, the palette, the grid and the settings.
   for (const name of ["Screen orientation", "Layers · one of each"])

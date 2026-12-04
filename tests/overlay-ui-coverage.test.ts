@@ -741,7 +741,6 @@ describe("settings of the selected layer", () => {
       data?: OverlayData;
       characters?: CharactersControl;
       live?: ReactNode;
-      onRemove?: null;
     } = {},
   ): string {
     return renderToStaticMarkup(
@@ -753,7 +752,6 @@ describe("settings of the selected layer", () => {
         change: nothing,
         characters: options.characters ?? playground(),
         feed: null,
-        onRemove: options.onRemove === null ? null : nothing,
       }),
     );
   }
@@ -770,29 +768,23 @@ describe("settings of the selected layer", () => {
     expect(html).not.toContain("<button");
   });
 
-  it.each(GRID_LAYERS)("names the %s layer with its size, and offers Remove from grid", (layer: GridLayer) => {
+  it.each(GRID_LAYERS)("names the %s layer, with the eye that shows it on stream and no other control", (layer: GridLayer) => {
     const cells = { ...placed.cells, horizontal: { ...emptyCells(), [layer]: { c: 0, r: 0, w: 10, h: 14 } } };
     const html: string = settings(layer, { layers: { ...placed, cells } });
     expect(html).toContain(`data-comp-props="${layer}"`);
     const head: string = html.slice(html.indexOf('class="ov-props-head"'), html.indexOf('class="ov-props-body"'));
     expect(head).toMatch(new RegExp(`<h3 class="ov-props-name" id="[^"]+">${t(LAYER_NAMES[layer])}</h3>`));
-    expect(head).toContain('<span class="muted ov-props-size" data-props-size="true">600 × 840</span>');
-    expect(head).toMatch(
-      /<button type="button" class="small-button" data-props-remove="true"><svg[^>]*icon-close[^>]*>.*?<\/svg>Remove from grid<\/button>/,
-    );
-    // The poll, the topic and the message banner go on stream with their live controls.
-    const live: boolean = layer === "poll" || layer === "topic" || layer === "message";
-    // Each other layer has its state on air and one button that changes it.
-    expect(html.includes("data-props-air")).toBe(!live);
-    expect(html.includes("data-props-show")).toBe(!live);
-    expect(html).not.toContain("Show on stream");
-    // Only the chat and the content layers have a background. Only the content layers but the message banner and
-    // the poll have a QR code switch here.
+    expect(head.match(/<button/g)).toHaveLength(1);
+    expect(head).toMatch(/<button type="button" class="icon-button ov-props-eye" aria-label="Show on stream"[^>]*data-props-show="true">/);
+    // No size, no Remove (the grid has it on the selected layer) and no help text in the panel.
+    for (const gone of ["data-props-size", "data-props-remove", "data-props-air", "600 × 840", "ov-props-more"])
+      expect(html, gone).not.toContain(gone);
+    // Only the chat and the content layers have a background. Only the content layers but the message banner have
+    // a QR code switch.
     const plain: boolean = layer !== "chat" && !isContentLayer(layer);
     expect(html.includes("data-props-background")).toBe(!plain);
-    expect(html.includes("data-props-qr")).toBe(!plain && layer !== "chat" && layer !== "message" && layer !== "poll");
-    // The camera frame says where the camera goes.
-    expect(html.includes("put your camera under the overlay source")).toBe(layer === "camera");
+    expect(html.includes("data-props-qr")).toBe(isContentLayer(layer) && layer !== "message");
+    expect(html.includes("put your camera under the overlay source")).toBe(false);
   });
 
   it("warns in the chat settings when the chat is on stream and no channel delivers chat", () => {
@@ -809,7 +801,6 @@ describe("settings of the selected layer", () => {
             change: nothing,
             characters: playground(),
             feed: null,
-            onRemove: nothing,
           }),
         ),
       );
@@ -825,13 +816,12 @@ describe("settings of the selected layer", () => {
     );
   });
 
-  it("reads the state on air from the layer, and offers the other state", () => {
+  it("reads the state on stream from the layer: an open eye that is pressed, or a closed eye", () => {
     const shown = (html: string): boolean => {
-      const on: boolean = html.includes('data-props-air="on"><span class="tl-state" data-on-air="true">On air</span>');
-      expect(html.includes('data-props-air="off"><span class="tl-state">Off air</span>')).toBe(!on);
-      expect(/data-props-show="true">(?:<svg.*?<\/svg>)?([^<]+)<\/button>/.exec(html)?.[1]).toBe(
-        on ? "Take off air" : "Put on air",
-      );
+      const eye: string = /<button[^>]*data-props-show="true">.*?<\/button>/.exec(html)?.[0] ?? "";
+      const on: boolean = eye.includes('aria-pressed="true"');
+      expect(eye).toContain(on ? 'title="On stream"' : 'title="Hidden on stream"');
+      expect(eye).toMatch(on ? /icon-eye(?!-)/ : /icon-eye-off/);
       return on;
     };
     expect(shown(settings("chat"))).toBe(false);
@@ -892,41 +882,34 @@ describe("settings of the selected layer", () => {
   it("puts the live controls of the layer first in the body, before its settings", () => {
     const html: string = settings("poll", { live: createElement("p", { "data-live-stub": true }, "Live") });
     const body: string = html.slice(html.indexOf('class="ov-props-body"'));
-    expect(body).toMatch(/^class="ov-props-body"><p data-live-stub="true">Live<\/p>/);
-    expect(html.indexOf("data-props-remove")).toBeLessThan(html.indexOf("data-live-stub"));
+    // The picker of the poll, then the live controls, then the settings of the layer.
+    expect(body).toMatch(/^class="ov-props-body"><div class="[^"]*"/);
+    expect(html.indexOf('role="combobox"')).toBeLessThan(html.indexOf("data-live-stub"));
+    expect(html.indexOf("data-props-show")).toBeLessThan(html.indexOf("data-live-stub"));
     expect(html.indexOf("data-live-stub")).toBeLessThan(html.indexOf("data-props-background"));
-  });
-
-  it("has no Remove button while the layout is locked", () => {
-    const html: string = settings("chat", { onRemove: null });
-    expect(html).not.toContain("data-props-remove");
-    // The settings of the layer stay available.
-    expect(html).toContain("data-props-show");
-    expect(html).toContain("data-props-commands");
   });
 
   it("gives Up next and the support banner no settings of their own", () => {
     for (const layer of ["next", "support"] as const) {
       const html: string = settings(layer);
       expect(html).not.toContain('role="combobox"');
-      // The QR code switch and the background. The state on air is a button.
-      expect(html.match(/<input/g)).toHaveLength(2);
+      // The background. The QR code and the state on stream are buttons.
+      expect(html.match(/<input/g)).toHaveLength(1);
       expect(html).toContain("data-props-show");
+      expect(html).toContain("data-props-qr");
     }
   });
 
-  it("offers the QR code switch on each content layer with a page, with the saved value and a hint", () => {
+  it("offers the QR code toggle on each content layer with a page, with the saved value", () => {
     const next: string = settings("next", { layers: withItem("next", { qr: true }) });
     expect(next).toMatch(
-      /<input type="checkbox" aria-describedby="([^"]+)" data-props-qr="true" checked=""\/><span>Show QR code<\/span>/,
+      /<button type="button" class="icon-button" aria-label="Show QR code" title="Show QR code" aria-pressed="true" data-props-qr="true">/,
     );
-    expect(next).toMatch(
-      /<p class="muted ov-comp-note" id="[^"]+">Viewers scan it with a phone to open this item\.<\/p>/,
-    );
-    for (const layer of ["topic", "next", "card", "support"] as const)
-      expect(settings(layer), layer).toContain('data-props-qr="true"/><span>Show QR code</span>');
-    // No page to open: the message banner, the chat and the characters. The poll has its switch in its live controls.
-    for (const layer of ["poll", "message", "chat", "characters"] as const)
+    expect(next).not.toContain("Viewers scan it with a phone");
+    for (const layer of ["poll", "topic", "next", "card", "support"] as const)
+      expect(settings(layer), layer).toMatch(/aria-pressed="(?:true|false)" data-props-qr="true"/);
+    // No page to open: the message banner, the chat and the characters.
+    for (const layer of ["message", "chat", "characters"] as const)
       expect(settings(layer), layer).not.toContain("data-props-qr");
   });
 
@@ -936,7 +919,7 @@ describe("settings of the selected layer", () => {
       /<input id="[^"]+" type="range" min="0" max="100" step="5" aria-valuetext="45%"[^>]* value="45"\/>/,
     );
     expect(poll).toContain(">Background</label>");
-    expect(poll).toContain('data-props-background-value="true">45%</span>');
+    expect(poll).toContain('aria-hidden="true" data-props-range-value="true">45%</span>');
     const chat: string = settings("chat", { layers: { ...placed, chat: { ...placed.chat, backgroundOpacity: 0 } } });
     expect(chat).toContain(">Message background</label>");
     expect(chat).toContain('aria-valuetext="0%"');
@@ -944,21 +927,20 @@ describe("settings of the selected layer", () => {
 
   it("keeps the chat settings on the chat layer", () => {
     const html: string = settings("chat");
-    expect(html).toContain("Hide chat commands (!jump)");
-    expect(html).toContain('data-props-commands="true" checked=""');
-    // The hint names each chat that the setting applies to.
-    expect(html).toMatch(
-      /<p class="muted ov-comp-note" id="[^"]+">Messages that start with ! do not show in the chat on stream, in Live and in the OBS dock\. The characters still move\.<\/p>/,
+    expect(html).toContain(
+      'data-props-commands="true" checked=""/><span>Hide commands</span><code class="ov-props-chip">!jump</code><code class="ov-props-chip">!dig</code></label>',
     );
+    expect(html).not.toContain("Messages that start with !");
     const shown: OverlayLayers = { ...placed, chat: { ...placed.chat, hideCommands: false } };
     expect(settings("chat", { layers: shown })).toContain('data-props-commands="true"/>');
-    expect(html).toContain('<a class="text-link" href="/tools?view=channels#channels-title">Connect channels</a>');
+    expect(html).not.toContain("Connect channels");
     expect(settings("poll")).not.toContain("data-props-commands");
   });
 
   it("keeps the characters settings on the characters layer, without a test button of their own", () => {
     const off: string = settings("characters");
-    expect(off).toContain("Each viewer who chats gets a character.");
+    expect(off).not.toContain("Each viewer who chats gets a character.");
+    expect(off).toMatch(/<button type="button" class="small-button ov-props-fill" aria-pressed="false" data-props-fill="true">.*Fill the screen<\/button>/);
     expect(off).toContain("data-characters-timeout");
     expect(off).toMatch(/>Maximum characters on screen<\/label><input id="[^"]+" type="text" inputMode="numeric"/);
     expect(off).toMatch(/aria-describedby="[^"]+" data-characters-max="true" value="40"\/>/);
@@ -971,7 +953,7 @@ describe("settings of the selected layer", () => {
       /<button type="button" aria-disabled="true" aria-describedby="[^"]+" data-characters-pause="true">Pause</,
     );
     expect(off).toContain("data-characters-needs-layer");
-    expect(off).toContain("Select “Put on air” to see the characters here.");
+    expect(off).toContain("Show the layer on stream to see the characters here.");
     expect(off).not.toContain("data-characters-test-toggle");
     expect(off).not.toMatch(/Start (characters )?test/);
     const on: string = settings("characters", { characters: playground({ enabled: true, paused: true }) });
@@ -1219,7 +1201,12 @@ describe("layer palette and layout grid", () => {
     ]);
     expect(html).toMatch(/data-grid-box="poll" data-selected="true"/);
     expect(html).toContain("Poll · 1320 × 840");
-    expect(html.match(/data-grid-handle=/g)).toHaveLength(8);
+    // Seven handles, and the X that takes the layer off the grid in the eighth corner.
+    expect(html.match(/data-grid-handle=/g)).toHaveLength(7);
+    expect(html).not.toContain('data-grid-handle="ne"');
+    expect(html).toMatch(/<button type="button" class="ov-grid-remove"[^>]*aria-label="Remove Poll from the layout"[^>]*data-grid-remove="poll"/);
+    expect(layout(placed, "poll", true)).not.toContain("data-grid-remove");
+    expect(layout(placed, null)).not.toContain("data-grid-remove");
     // No selection, or a selected layer that is off this grid: no handles.
     expect(layout(placed, null)).not.toContain("data-grid-handle");
     expect(layout(placed, "topic")).not.toContain("data-selected");
@@ -1402,14 +1389,14 @@ describe("overlay source fallbacks", () => {
       for (const source of sources) {
         const on: string = stage(source, full, true);
         const link: string = (qrTarget(full, source) ?? "").replaceAll("&", "&amp;");
-        // The text keeps the left side. The code is the last part of the card. A poll has the code beside its
+        // The code is the first part of the card, and the text fills the rest. A poll has the code beside its
         // question, in the head of the card.
         if (source.type === "auto" || source.type === "poll") {
           expect(on, source.type).toMatch(/<div class="ov-poll-head"><h1>[^<]+<\/h1><img class="ov-qr"/);
           expect(on, source.type).toContain(`data-overlay-qr="${link}"/></div><div class="poll-choices`);
         } else {
-          expect(on, source.type).toMatch(/<article [^>]*><div class="ov-qr-row"><div class="ov-qr-text">/);
-          expect(on.endsWith(`data-overlay-qr="${link}"/></div></article></div>`), source.type).toBe(true);
+          expect(on, source.type).toMatch(/<article [^>]*><div class="ov-qr-row"><img class="ov-qr"/);
+          expect(on, source.type).toContain(`data-overlay-qr="${link}"/><div class="ov-qr-text">`);
         }
         expect(on.match(/class="ov-qr"/g), source.type).toHaveLength(1);
         const off: string = stage(source, full);
@@ -1453,7 +1440,7 @@ describe("overlay source fallbacks", () => {
         },
       });
       const html: string = stage({ type: "poll", ref: "battle" }, { ...full, polls: [battle] }, true);
-      expect(html).toContain('data-overlay-mash="live"><div class="ov-qr-row"><div class="ov-qr-text">');
+      expect(html).toContain('data-overlay-mash="live"><div class="ov-qr-row"><img class="ov-qr"');
       expect(html).toContain(`data-overlay-qr="${page}?view=polls&amp;entry=battle"`);
     });
   });
@@ -1670,13 +1657,18 @@ describe("layers in the composition", () => {
   it("shows the camera frame with a clear window, and the text of the window only in a preview", () => {
     const framed: OverlayLayers = {
       ...layers,
-      camera: { enabled: true },
+      camera: { ...DEFAULT_LAYERS.camera, enabled: true },
       cells: { ...layers.cells, horizontal: { ...layers.cells.horizontal, camera: { c: 20, r: 12, w: 12, h: 6 } } },
     };
     const html: string = composition(framed);
     expect(boxes(html).at(-2)).toBe("camera left:62.5%;top:66.66666666666666%;width:37.5%;height:33.33333333333333%");
     // The frame is an empty element: the window has no fill, no picture and no text on the overlay page.
-    expect(html).toContain('<div class="ov-camera" data-overlay-camera="true"></div>');
+    expect(html).toContain(
+      '<div class="ov-camera" data-overlay-camera="plate" style="--ov-camera-border:16px;--ov-camera-radius:44px"></div>',
+    );
+    // The look, the thickness and the corner radius come from the settings of the frame.
+    const glow: string = composition({ ...framed, camera: { enabled: true, style: "glow", border: 4, radius: 0 } });
+    expect(glow).toContain('data-overlay-camera="glow" style="--ov-camera-border:4px;--ov-camera-radius:0px"');
     expect(html).not.toContain("Your OBS camera shows here");
     const preview: string = renderToStaticMarkup(
       createElement(OverlayComposition, { scene: shown, layers: framed, only: null, feed: null, hints: true }),
@@ -1686,8 +1678,8 @@ describe("layers in the composition", () => {
     expect(boxes(composition(framed, "content")).map((box: string): string => box.split(" ")[0])).toContain("camera");
     expect(composition(framed, "chat")).not.toContain("ov-camera");
     // Off, or without a cell, the frame does not show.
-    expect(composition({ ...framed, camera: { enabled: false } })).not.toContain("ov-camera");
-    expect(composition({ ...layers, camera: { enabled: true } })).not.toContain("ov-camera");
+    expect(composition({ ...framed, camera: { ...DEFAULT_LAYERS.camera, enabled: false } })).not.toContain("ov-camera");
+    expect(composition({ ...layers, camera: { ...DEFAULT_LAYERS.camera, enabled: true } })).not.toContain("ov-camera");
   });
 
   it("uses the design canvas for the composition and for the content layers alone", () => {

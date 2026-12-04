@@ -128,7 +128,7 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   await expect(chip(editor, "chat")).toHaveAttribute("aria-pressed", "true");
   await expect(grid).toBeFocused();
   await expect(panel).toHaveAttribute("data-comp-props", "chat");
-  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
+  await expect(panel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
   expect(await storedLayers(page)).toMatchObject({
     chat: { enabled: true },
     cells: { horizontal: { chat: { c: 0, r: 0, w: 6, h: 4 } } },
@@ -150,7 +150,7 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   await expect(status).toHaveText("Characters placed at column 12, row 1, 12 × 4 cells.");
   await expect(frame.locator('[data-grid-box="characters"]')).toHaveText("Characters · 720 × 240");
   await expect(frame.locator('.ov-layer[data-layer="characters"] canvas.characters-layer')).toBeVisible();
-  await expect(frame.locator('[data-grid-box="characters"] [data-grid-handle]')).toHaveCount(8);
+  await expect(frame.locator('[data-grid-box="characters"] [data-grid-handle]')).toHaveCount(7);
   await expect(frame.locator('[data-grid-box="chat"] [data-grid-handle]')).toHaveCount(0);
 
   // Drag a placed layer to move it. The characters go to the bottom rows: the grid keeps them inside.
@@ -166,27 +166,27 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   await expect(status).toHaveText("Chat moved to column 21, row 1, 11 × 14 cells.");
   expect((await storedLayers(page)).cells.horizontal.chat).toEqual({ c: 20, r: 0, w: 11, h: 14 });
 
-  // A move onto the characters shows red and is not kept.
-  await page.mouse.move(at(25, 7).x, at(25, 7).y);
-  await page.mouse.down();
-  await page.mouse.move(at(17, 13).x, at(17, 13).y, { steps: 4 });
-  await expect(frame.locator("[data-grid-preview]")).toHaveAttribute("data-invalid", "true");
-  await page.mouse.up();
-  await expect(status).toHaveText("Not moved. It touches Characters.");
-  await expect(status).toHaveAttribute("data-bad", "true");
-  await expect(frame.locator("[data-grid-preview]")).toHaveCount(0);
-  expect((await storedLayers(page)).cells.horizontal.chat).toEqual({ c: 20, r: 0, w: 11, h: 14 });
-
   // A content layer comes on the grid in the same way, with its real content.
   await placeLayer(page, editor, "poll");
   await expect(status).toHaveText("Poll placed at column 1, row 1, 8 × 4 cells.");
   await expect(frame.locator('[data-grid-box="poll"]')).toContainText("Poll · 480 × 240");
   await expect(frame.locator('[data-grid-box="poll"]')).toHaveAttribute("data-selected", "true");
-  await expect(frame.locator('[data-grid-box="poll"] [data-grid-handle]')).toHaveCount(8);
+  await expect(frame.locator('[data-grid-box="poll"] [data-grid-handle]')).toHaveCount(7);
   await expect(frame.locator('[data-grid-box="characters"] [data-grid-handle]')).toHaveCount(0);
   await expect(frame.locator('.ov-layer[data-layer="poll"] [data-overlay-mash]')).toBeVisible();
   await expect(grid).toBeFocused();
   expect((await storedLayers(page)).cells.horizontal.poll).toEqual({ c: 0, r: 0, w: 8, h: 4 });
+
+  // A move of the chat onto the poll shows red and is not kept. Only the characters can be under another layer.
+  await page.mouse.move(at(25, 7).x, at(25, 7).y);
+  await page.mouse.down();
+  await page.mouse.move(at(5, 7).x, at(5, 7).y, { steps: 4 });
+  await expect(frame.locator("[data-grid-preview]")).toHaveAttribute("data-invalid", "true");
+  await page.mouse.up();
+  await expect(status).toHaveText("Not moved. It touches Poll.");
+  await expect(status).toHaveAttribute("data-bad", "true");
+  await expect(frame.locator("[data-grid-preview]")).toHaveCount(0);
+  expect((await storedLayers(page)).cells.horizontal.chat).toEqual({ c: 20, r: 0, w: 11, h: 14 });
 
   // Keyboard: after a new page load no layer is selected and the cursor starts at the first cell.
   await page.reload();
@@ -241,13 +241,13 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
     poll: { c: 0, r: 1, w: 8, h: 4 },
   });
 
-  // The chip of a placed layer selects it. "Remove from grid" takes it off, and the chip offers it again.
+  // The chip of a placed layer selects it. The X on the grid takes it off, and the chip offers it again.
   await chip(editor, "poll").click();
   await expect(panel).toHaveAttribute("data-comp-props", "poll");
   await expect(chip(editor, "poll")).toHaveAttribute("aria-pressed", "true");
   await expect(chip(editor, "chat")).toHaveAttribute("aria-pressed", "false");
   save = saved(page);
-  await panel.getByRole("button", { name: "Remove from grid" }).click();
+  await editor.locator("[data-grid-remove]").click();
   await save;
   await expect(frame.locator('[data-grid-box="poll"]')).toHaveCount(0);
   await expect(chip(editor, "poll")).toHaveText("+Poll");
@@ -275,15 +275,15 @@ test("the owner places layers on the grid by mouse and keyboard, and the layout 
   expect((await storedLayers(page)).cells.vertical.chat).toEqual({ c: 6, r: 18, w: 6, h: 4 });
 
   save = saved(page);
-  await panel.getByRole("checkbox", { name: "Hide chat commands (!jump)" }).uncheck();
+  await panel.getByRole("checkbox", { name: "Hide commands" }).uncheck();
   await save;
   await expect(editor.getByRole("status")).toHaveText("Layout saved.");
 
   await page.reload();
   await expect(frame).toHaveAttribute("data-orientation", "vertical");
   await chip(editor, "chat").click();
-  await expect(panel.locator("[data-props-show]")).toHaveText("Take off air");
-  await expect(panel.getByRole("checkbox", { name: "Hide chat commands (!jump)" })).not.toBeChecked();
+  await expect(panel.locator("[data-props-show]")).toHaveAttribute("aria-pressed", "true");
+  await expect(panel.getByRole("checkbox", { name: "Hide commands" })).not.toBeChecked();
   save = saved(page);
   await editor.getByRole("button", { name: "Horizontal", exact: true }).click();
   await save;
@@ -558,16 +558,9 @@ test("a save sends only the changed fields, and a failure rolls back only its ow
   await chip(editor, "chat").click();
   const panel = settings(editor);
   const show = panel.locator("[data-props-show]");
-  const hide = panel.getByRole("checkbox", { name: "Hide chat commands (!jump)" });
-  await expect(show).toHaveText("Put on air");
+  const hide = panel.getByRole("checkbox", { name: "Hide commands" });
+  await expect(show).toHaveAttribute("aria-pressed", "false");
   await expect(hide).toBeChecked();
-  // The chat source note links to the channel cards in the Channels section.
-  const connect = panel.getByRole("link", { name: "Connect channels" });
-  await expect(connect).toHaveAttribute("href", "/tools?view=channels#channels-title");
-  await expect(connect).toHaveClass("text-link");
-  await expect(panel.locator("[data-comp-chat-source]")).toHaveText(
-    "Chat shows messages from the channels you connect. Connect channels",
-  );
   const bodies: unknown[] = [];
   const gate: { release?: () => void; next?: () => void } = {};
   await page.route("**/api/overlay", async (route) => {
@@ -589,7 +582,7 @@ test("a save sends only the changed fields, and a failure rolls back only its ow
   await show.click();
   await expect.poll(() => bodies.length).toBe(1);
   await hide.click();
-  await expect(show).toHaveText("Take off air");
+  await expect(show).toHaveAttribute("aria-pressed", "true");
   await expect(hide).not.toBeChecked();
   expect(gate.release).toBeDefined();
   gate.release?.();
@@ -605,7 +598,7 @@ test("a save sends only the changed fields, and a failure rolls back only its ow
   const [first, second] = writes(bodies);
   expect(second.writer).toBe(first.writer);
   expect(second.seq).toBeGreaterThan(first.seq);
-  await expect(show).toHaveText("Put on air");
+  await expect(show).toHaveAttribute("aria-pressed", "false");
   await expect(hide).not.toBeChecked();
   await expect(editor.getByRole("status")).toHaveText("Layout saved.");
   await close(owner);
@@ -641,7 +634,7 @@ test("the message background slider changes the chat cards in the preview and th
   const range = settings(editor).locator("[data-props-background]");
   const slider = range.getByRole("slider", { name: "Message background" });
   await expect(slider).toHaveValue("100");
-  await expect(range.locator("[data-props-background-value]")).toHaveText("100%");
+  await expect(range.locator("[data-props-range-value]")).toHaveText("100%");
   await expect.poll(() => cardLook(page)).toEqual({ background: 1, text: 1, outline: "none" });
   // Each key press is one step of 5. The preview follows at once and the save waits for a pause.
   const bodies: unknown[] = [];
@@ -653,14 +646,14 @@ test("the message background slider changes the chat cards in the preview and th
   for (let step = 0; step < 8; step += 1) await page.keyboard.press("ArrowLeft");
   await expect(slider).toHaveValue("60");
   await expect(slider).toHaveAttribute("aria-valuetext", "60%");
-  await expect(range.locator("[data-props-background-value]")).toHaveText("60%");
+  await expect(range.locator("[data-props-range-value]")).toHaveText("60%");
   await expect.poll(() => cardLook(page)).toEqual({ background: 0.6, text: 1, outline: "none" });
   await first;
   expect(withoutWrite(bodies)).toEqual([{ action: "layers", chat: { backgroundOpacity: 60 } }]);
   // At 0 the card background is gone. The text stays opaque and gets an outline.
   const second = saved(page);
   await page.keyboard.press("Home");
-  await expect(range.locator("[data-props-background-value]")).toHaveText("0%");
+  await expect(range.locator("[data-props-range-value]")).toHaveText("0%");
   await expect.poll(async () => (await cardLook(page)).background).toBe(0);
   const bare = await cardLook(page);
   expect(bare.text).toBe(1);
