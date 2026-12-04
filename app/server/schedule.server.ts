@@ -8,6 +8,8 @@ import { consumeMutationQuota } from "./data.server";
 import { HttpError } from "./http.server";
 import { refreshPageOverlay } from "./overlay.server";
 import { buildCalendar, type IcsEvent } from "./ics";
+import type { Game, PublishPlatform } from "../lib/schedule-publish";
+import { isPublished, unpublishEvents } from "./schedule-publish.server";
 import { eventDeleteSchema, eventInputSchema, eventPatchSchema, type EventInput, type EventPatch } from "./validation";
 
 // Cap upcoming streams in writes and cron below `UPCOMING_LIMIT`, so reads include every upcoming stream.
@@ -110,20 +112,34 @@ async function sourcesFor(env: AppEnv, rows: EventRow[]): Promise<Map<string, So
   return map;
 }
 
-async function eventValues(env: AppEnv, rows: EventRow[], now: number): Promise<StreamEvent[]> {
-  const [topics, sources] = await Promise.all([
-    topicsFor(
-      env,
-      rows.map((row: EventRow): string => row.id),
-    ),
-    sourcesFor(env, rows),
-  ]);
-  return rows.map(
-    (row: EventRow): StreamEvent => eventValue(row, topics.get(row.id) ?? [], sources.get(row.id) ?? NO_SOURCES, now),
+// The game of each single stream that has one (docs/schedule-publishing.md).
+async function gamesFor(env: AppEnv, ids: string[]): Promise<Map<string, Game>> {
+  if (ids.length === 0) return new Map<string, Game>();
+  const { results } = await env.DB.prepare(`SELECT event_id, game_id, game_name FROM stream_event_games
+    WHERE event_id IN (SELECT value FROM json_each(?))`)
+    .bind(JSON.stringify(ids))
+    .all<{ event_id: string; game_id: string; game_name: string }>();
+  return new Map<string, Game>(
+    results.map((row): [string, Game] => [row.event_id, { id: row.game_id, name: row.game_name }]),
   );
 }
 
-function eventValue(row: EventRow, topics: EventTopic[], sources: SourceInfo, now: number): StreamEvent {
+async function eventValues(env: AppEnv, rows: EventRow[], now: number): Promise<StreamEvent[]> {
+  const ids: string[] = rows.map((row: EventRow): string => row.id);
+  const [topics, sources, games] = await Promise.all([topicsFor(env, ids), sourcesFor(env, rows), gamesFor(env, ids)]);
+  return rows.map(
+    (row: EventRow): StreamEvent =>
+      eventValue(row, topics.get(row.id) ?? [], sources.get(row.id) ?? NO_SOURCES, games.get(row.id) ?? null, now),
+  );
+}
+
+function eventValue(
+  row: EventRow,
+  topics: EventTopic[],
+  sources: SourceInfo,
+  game: Game | null,
+  now: number,
+): StreamEvent {
   return {
     id: row.id,
     seriesId: row.series_id,
@@ -142,6 +158,7 @@ function eventValue(row: EventRow, topics: EventTopic[], sources: SourceInfo, no
     alsoOn: sources.alsoOn,
     category: sources.category,
     image: sources.image,
+    game,
     updatedAt: row.updated_at,
     sequence: row.sequence,
     hidden: row.hidden === 1,
@@ -444,6 +461,8 @@ function templateOf(input: EventInput): Template {
 // `POST /api/events`: one stream, or a weekly series written 12 weeks ahead. Returns the first one.
 export async function createEvents(env: AppEnv, viewerId: string, value: unknown): Promise<StreamEvent> {
   const input = parsed(eventInputSchema, value);
+  if (input.publishTo.length > 0 && input.repeatDays > 0)
+    throw new HttpError(400, "Only a single stream can be published.", "publish_series");
   const streamerId = await ownStreamerId(env, viewerId);
   await assertStreamerWritable(env, streamerId, viewerId);
   await consumeMutationQuota(env, viewerId, true);
@@ -452,7 +471,9 @@ export async function createEvents(env: AppEnv, viewerId: string, value: unknown
   await assertRoom(env, streamerId, plan.starts.length, now);
   const topics = await validTopics(env, streamerId, input.topicIds);
   const { statements, ids } = insertStatements(env, streamerId, templateOf(input), plan, topics, now);
-  await guardedBatch(env, [...statements, capacityGuard(env, streamerId, now)]);
+  const game: D1PreparedStatement[] =
+    input.repeatDays === 0 && ids.length === 1 ? gameStatements(env, ids[0], input.game) : [];
+  await guardedBatch(env, [...statements, ...game, capacityGuard(env, streamerId, now)]);
   const created = await getEvent(env, ids[0], now);
   if (!created) throw new Error("The stream was not saved.");
   return created;
@@ -550,6 +571,7 @@ async function editOneEvent(
     env.DB.prepare(
       "INSERT OR IGNORE INTO stream_event_topics (event_id,entry_id) SELECT ?, value FROM json_each(?)",
     ).bind(id, JSON.stringify(topics)),
+    ...gameStatements(env, id, row.series_id === null ? patch.game : null),
     ...(upcoming ? [capacityGuard(env, row.streamer_id, now)] : []),
   ]);
   return (await getEvent(env, id, now))!;
@@ -564,6 +586,11 @@ async function editEvent(
 ): Promise<StreamEvent> {
   const topics = await validTopics(env, row.streamer_id, patch.topicIds);
   const regenerate = patch.repeatDays > 0 && (patch.scope === "following" || row.series_id === null);
+  // A published stream stays a single stream: a series would replace it with new streams that no platform has.
+  if (patch.publishTo.length > 0 && (patch.repeatDays > 0 || row.series_id !== null))
+    throw new HttpError(409, "Only a single stream can be published.", "publish_series");
+  if (patch.repeatDays > 0 && row.series_id === null && (await isPublished(env, id)))
+    throw new HttpError(409, "A published stream cannot repeat. Delete it and add a series.", "publish_series");
   if (!regenerate && !(patch.scope === "following" && row.series_id !== null)) {
     return editOneEvent(env, id, row, patch, topics, now);
   }
@@ -590,12 +617,22 @@ async function editEvent(
   return (await getEvent(env, ids[0], now))!;
 }
 
-// `DELETE /api/events/:id`: this stream, or this and the following ones of its series.
-export async function deleteEvent(env: AppEnv, viewerId: string, id: string, value: unknown): Promise<void> {
+// `DELETE /api/events/:id`: this stream, or this and the following ones of its series. The streams leave the
+// platforms first; returns the platforms that kept one of them.
+export async function deleteEvent(
+  env: AppEnv,
+  viewerId: string,
+  id: string,
+  value: unknown,
+): Promise<PublishPlatform[]> {
   const { scope } = parsed(eventDeleteSchema, value ?? {});
   const row = await ownedEvent(env, viewerId, id);
   await assertStreamerWritable(env, row.streamer_id, viewerId);
   await consumeMutationQuota(env, viewerId);
+  const left: PublishPlatform[] = await unpublishEvents(
+    env,
+    row.series_id === null ? [id] : await seriesFrom(env, id, row, scope),
+  );
   if (scope === "following" && row.series_id) {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM stream_events WHERE series_id=? AND starts_at >= ?").bind(
@@ -607,6 +644,30 @@ export async function deleteEvent(env: AppEnv, viewerId: string, id: string, val
   } else {
     await env.DB.prepare("DELETE FROM stream_events WHERE id=?").bind(id).run();
   }
+  return left;
+}
+
+// The streams that a delete of `scope` removes from a series.
+async function seriesFrom(env: AppEnv, id: string, row: OwnedEventRow, scope: "one" | "following"): Promise<string[]> {
+  if (scope === "one") return [id];
+  const { results } = await env.DB.prepare("SELECT id FROM stream_events WHERE series_id=? AND starts_at >= ?")
+    .bind(row.series_id, row.starts_at)
+    .all<{ id: string }>();
+  return results.map((item: { id: string }): string => item.id);
+}
+
+// The game row of a single stream: replaced on each save, removed without a game.
+function gameStatements(env: AppEnv, id: string, game: Game | null): D1PreparedStatement[] {
+  const remove = env.DB.prepare("DELETE FROM stream_event_games WHERE event_id=?").bind(id);
+  if (game === null) return [remove];
+  return [
+    remove,
+    env.DB.prepare("INSERT INTO stream_event_games (event_id, game_id, game_name) VALUES (?,?,?)").bind(
+      id,
+      game.id,
+      game.name,
+    ),
+  ];
 }
 
 // A series as the cron extends it: its template, its time of day and how far it is written.

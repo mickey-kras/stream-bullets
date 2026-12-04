@@ -478,6 +478,8 @@ export interface StreamEvent {
   // first). Null: none.
   category: { name: string; cover: string | null } | null;
   image: StreamImage | null;
+  // The game that the owner picked for a single stream (a Twitch category). Null: none.
+  game: { id: string; name: string } | null;
   // Last change: the DTSTAMP of the download and the feed.
   updatedAt: number;
   // iCalendar SEQUENCE: each update raises it by one.

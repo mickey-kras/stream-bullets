@@ -1,0 +1,448 @@
+import { z } from "zod";
+import type { AppEnv } from "../env";
+import type { ActivityPlatform } from "../lib/activity";
+import {
+  DEFAULT_PUBLISH_SETTINGS,
+  PUBLISH_PLATFORMS,
+  SCHEDULE_SCOPES,
+  publishGranted,
+  publishSettingsSchema,
+  publishTargetsSchema,
+  type GameChoice,
+  type Publication,
+  type PublicationState,
+  type PublishFailure,
+  type PublishPlatform,
+  type PublishSettings,
+  type PublishState,
+} from "../lib/schedule-publish";
+import { assertStreamerWritable } from "./access.server";
+import { configuredPlatform } from "./channel-providers.server";
+import { activityAvailable } from "./channel-tokens.server";
+import { getOwnStreamer } from "./data.server";
+import { HttpError } from "./http.server";
+import { callIngest } from "./ingest-call.server";
+import { consumeMutationQuota, consumeQuota } from "./quota.server";
+import {
+  studioUrl,
+  twitchCategories,
+  type PlatformStream,
+  type PublishedStream,
+} from "./schedule-publish-calls.server";
+import { publishAnswerSchema, type PublishAnswer, type PublishRequest } from "./schedule-publish-host";
+
+/**
+ * Publishing of scheduled streams (docs/schedule-publishing.md). A stream that the owner publishes keeps one row in
+ * `stream_event_publications` for each platform, with its state there. Each save of the stream sends the stream to
+ * each platform that has it; a failure stays on the row until a retry or the next save. A published stream is also
+ * a source in `stream_event_sources`, so the import (schedule-import.server.ts) finds it and adds no second entry.
+ */
+
+// Settings -----------------------------------------------------------------------------------------------------
+
+export async function readPublishSettings(db: D1Database, streamerId: string): Promise<PublishSettings> {
+  const row = await db
+    .prepare("SELECT twitch, youtube, youtube_game_text FROM schedule_publish_settings WHERE streamer_id=?")
+    .bind(streamerId)
+    .first<{ twitch: number; youtube: number; youtube_game_text: number }>();
+  if (!row) return DEFAULT_PUBLISH_SETTINGS;
+  return { twitch: row.twitch === 1, youtube: row.youtube === 1, youtubeGameText: row.youtube_game_text === 1 };
+}
+
+/** The scopes that a connect asks for so the platform can publish: none while publishing is off there. */
+export function scheduleScopes(settings: PublishSettings, platform: ActivityPlatform): readonly string[] {
+  return platform !== "kick" && settings[platform] ? SCHEDULE_SCOPES[platform] : [];
+}
+
+interface ConnectionRow {
+  platform: ActivityPlatform;
+  status: string;
+  scopes: string;
+}
+
+async function connectionRows(env: AppEnv, streamerId: string): Promise<ConnectionRow[]> {
+  const { results } = await env.DB.prepare(
+    "SELECT platform, status, scopes FROM channel_connections WHERE streamer_id=? AND platform IN ('twitch','youtube')",
+  )
+    .bind(streamerId)
+    .all<ConnectionRow>();
+  return results;
+}
+
+function stateOf(settings: PublishSettings, platform: PublishPlatform, rows: ConnectionRow[]): PublishState {
+  if (!settings[platform]) return "off";
+  const row: ConnectionRow | undefined = rows.find((item: ConnectionRow): boolean => item.platform === platform);
+  if (!row || row.status === "needs_reauth" || !publishGranted(platform, row.scopes.split(" "))) return "reconnect";
+  return "ready";
+}
+
+export interface PublishView {
+  settings: PublishSettings;
+  states: Record<PublishPlatform, PublishState>;
+}
+
+export async function publishView(env: AppEnv, streamerId: string): Promise<PublishView> {
+  const [settings, rows] = await Promise.all([
+    readPublishSettings(env.DB, streamerId),
+    connectionRows(env, streamerId),
+  ]);
+  return {
+    settings,
+    states: { twitch: stateOf(settings, "twitch", rows), youtube: stateOf(settings, "youtube", rows) },
+  };
+}
+
+async function ownPage(env: AppEnv, viewerId: string): Promise<string> {
+  const streamer = await getOwnStreamer(env, viewerId);
+  if (!streamer) throw new HttpError(404, "You do not have a streamer page.");
+  return streamer.id;
+}
+
+/** `GET /api/schedule/publishing`. */
+export async function ownPublishView(env: AppEnv, viewerId: string): Promise<PublishView> {
+  return publishView(env, await ownPage(env, viewerId));
+}
+
+/** `PATCH /api/schedule/publishing`: the fields that change. A platform that turns on needs a reconnect. */
+export async function patchPublishSettings(env: AppEnv, viewerId: string, value: unknown): Promise<PublishView> {
+  const patch = publishSettingsSchema.safeParse(value);
+  if (!patch.success) throw new HttpError(400, patch.error.issues[0]?.message ?? "Invalid settings.");
+  const streamerId: string = await ownPage(env, viewerId);
+  await assertStreamerWritable(env, streamerId, viewerId);
+  await consumeMutationQuota(env, viewerId);
+  const next: PublishSettings = { ...(await readPublishSettings(env.DB, streamerId)), ...patch.data };
+  await env.DB.prepare(`INSERT INTO schedule_publish_settings (streamer_id, twitch, youtube, youtube_game_text, updated_at)
+      VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(streamer_id) DO UPDATE SET twitch=excluded.twitch,
+      youtube=excluded.youtube, youtube_game_text=excluded.youtube_game_text, updated_at=excluded.updated_at`)
+    .bind(streamerId, next.twitch ? 1 : 0, next.youtube ? 1 : 0, next.youtubeGameText ? 1 : 0, Date.now())
+    .run();
+  return publishView(env, streamerId);
+}
+
+// Games --------------------------------------------------------------------------------------------------------
+
+/** The game list of the test deployment, which calls no platform. */
+export const TEST_GAMES: readonly GameChoice[] = [
+  { id: "1000001", name: "Test Racing", cover: null },
+  { id: "1000002", name: "Test Quest", cover: null },
+  { id: "1000003", name: "Just Testing", cover: null },
+];
+
+export const gameQuerySchema = z.object({ q: z.string().trim().min(1).max(100) }).strict();
+
+/** `GET /api/schedule/games?q=`: the Twitch categories that match, for the owner's form. */
+export async function searchGames(env: AppEnv, viewerId: string, query: string): Promise<GameChoice[]> {
+  await ownPage(env, viewerId);
+  await consumeQuota(env, `games:${viewerId}`, 30);
+  if (env.APP_ENV === "test") {
+    const wanted: string = query.toLowerCase();
+    return TEST_GAMES.filter((game: GameChoice): boolean => game.name.toLowerCase().includes(wanted));
+  }
+  if (!configuredPlatform(env, "twitch")) throw new HttpError(503, "The game list is not available now.");
+  try {
+    return await twitchCategories(env, query);
+  } catch (error: unknown) {
+    console.warn("game_search_failed", { cause: error instanceof Error ? error.name : "unknown" });
+    throw new HttpError(502, "Twitch did not answer. Try again.");
+  }
+}
+
+// Publishing ---------------------------------------------------------------------------------------------------
+
+/** Refuses a save that asks for a platform where publishing is off. */
+export async function assertPublishTargets(
+  env: AppEnv,
+  viewerId: string,
+  targets: readonly PublishPlatform[],
+): Promise<void> {
+  if (targets.length === 0) return;
+  const settings: PublishSettings = await readPublishSettings(env.DB, await ownPage(env, viewerId));
+  const off: PublishPlatform | undefined = targets.find((platform: PublishPlatform): boolean => !settings[platform]);
+  if (off) throw new HttpError(409, "Turn on publishing for this platform in Channels first.", "publish_off");
+}
+
+interface EventRow {
+  id: string;
+  streamer_id: string;
+  title: string;
+  notes: string;
+  starts_at: number;
+  duration_min: number;
+  tz: string;
+  status: string;
+  game_id: string | null;
+  game_name: string | null;
+}
+
+interface PublicationRow {
+  event_id: string;
+  streamer_id: string;
+  platform: PublishPlatform;
+  external_id: string | null;
+  url: string | null;
+  state: PublicationState;
+  failure: PublishFailure | null;
+  updated_at: number;
+}
+
+function publicationValue(row: PublicationRow): Publication {
+  return {
+    eventId: row.event_id,
+    platform: row.platform,
+    state: row.state,
+    failure: row.failure,
+    url: row.url,
+    studioUrl: studioUrl(row.platform, row.external_id),
+    updatedAt: row.updated_at,
+  };
+}
+
+async function publicationRows(env: AppEnv, eventIds: readonly string[]): Promise<PublicationRow[]> {
+  if (eventIds.length === 0) return [];
+  const { results } = await env.DB.prepare(`SELECT event_id, streamer_id, platform, external_id, url, state, failure,
+      updated_at FROM stream_event_publications WHERE event_id IN (SELECT value FROM json_each(?)) ORDER BY event_id, platform`)
+    .bind(JSON.stringify(eventIds))
+    .all<PublicationRow>();
+  return results;
+}
+
+/** `GET /api/schedule/publications`: the state of each stream of the page that starts after yesterday. */
+export async function listPublications(env: AppEnv, viewerId: string, now: number): Promise<Publication[]> {
+  const streamerId: string = await ownPage(env, viewerId);
+  const { results } =
+    await env.DB.prepare(`SELECT p.event_id, p.streamer_id, p.platform, p.external_id, p.url, p.state, p.failure,
+        p.updated_at FROM stream_event_publications p JOIN stream_events e ON e.id=p.event_id
+      WHERE p.streamer_id=? AND e.starts_at >= ? ORDER BY e.starts_at, p.platform LIMIT 1000`)
+      .bind(streamerId, now - 86_400_000)
+      .all<PublicationRow>();
+  return results.map(publicationValue);
+}
+
+/** The test deployment calls no platform: each call succeeds with a made-up stream. */
+function testAnswer(request: PublishRequest): PublishAnswer {
+  if (request.action !== "create") return { result: "done", stream: null };
+  const id: string = `test-${crypto.randomUUID()}`;
+  const url: string =
+    request.platform === "twitch" ? "https://www.twitch.tv/test_channel" : `https://www.youtube.com/watch?v=${id}`;
+  return { result: "done", stream: { externalId: id, url } };
+}
+
+async function send(env: AppEnv, streamerId: string, request: PublishRequest): Promise<PublishAnswer> {
+  if (env.APP_ENV === "test") return testAnswer(request);
+  if (!activityAvailable(env)) return { result: "unavailable" };
+  try {
+    const response: Response = await callIngest(env, streamerId, "publish", {
+      init: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) },
+    });
+    const answer = publishAnswerSchema.safeParse(response.ok ? await response.json().catch((): null => null) : null);
+    if (answer.success) return answer.data;
+    console.error("schedule_publish_ingest_failed", { status: response.status });
+  } catch (error: unknown) {
+    console.error("schedule_publish_ingest_failed", { cause: error instanceof Error ? error.name : "unknown" });
+  }
+  return { result: "failed" };
+}
+
+/** One sync of one platform: the request to send, or null when the platform already has the stream as it is. */
+function requestFor(
+  event: EventRow,
+  row: PublicationRow | undefined,
+  platform: PublishPlatform,
+  gameText: boolean,
+  now: number,
+): PublishRequest | null {
+  const externalId: string | null = row?.external_id ?? null;
+  if (event.status === "cancelled") {
+    if (externalId === null || row?.state === "cancelled") return null;
+    return { action: platform === "twitch" ? "cancel" : "delete", platform, externalId };
+  }
+  // A stream that started stays on the platforms as it is.
+  if (event.starts_at < now) return null;
+  const stream: PublishedStream = {
+    title: event.title,
+    notes: event.notes,
+    startsAt: event.starts_at,
+    durationMin: event.duration_min,
+    tz: event.tz,
+    game: event.game_id && event.game_name ? { id: event.game_id, name: event.game_name } : null,
+  };
+  if (externalId === null) return { action: "create", platform, stream, gameText };
+  return { action: "update", platform, externalId, stream, gameText };
+}
+
+function sourceLink(env: AppEnv, event: EventRow, platform: PublishPlatform, made: PlatformStream, now: number) {
+  return env.DB.prepare(`INSERT INTO stream_event_sources (streamer_id,platform,external_id,event_id,url,category,
+      image_url,read_at,unlisted) VALUES (?,?,?,?,?,?,NULL,?,0)
+    ON CONFLICT(streamer_id,platform,external_id) DO UPDATE SET event_id=excluded.event_id, url=excluded.url`).bind(
+    event.streamer_id,
+    platform,
+    made.externalId,
+    event.id,
+    made.url,
+    platform === "twitch" ? event.game_name : null,
+    now,
+  );
+}
+
+function sourceUnlink(env: AppEnv, streamerId: string, platform: PublishPlatform, externalId: string) {
+  return env.DB.prepare("DELETE FROM stream_event_sources WHERE streamer_id=? AND platform=? AND external_id=?").bind(
+    streamerId,
+    platform,
+    externalId,
+  );
+}
+
+/** The statements that store the answer of one platform. */
+function storeAnswer(
+  env: AppEnv,
+  event: EventRow,
+  request: PublishRequest,
+  answer: PublishAnswer,
+  now: number,
+): D1PreparedStatement[] {
+  const { platform } = request;
+  const write = (
+    externalId: string | null,
+    url: string | null,
+    state: PublicationState,
+    failure: PublishFailure | null,
+  ) =>
+    env.DB.prepare(`INSERT INTO stream_event_publications
+        (event_id, streamer_id, platform, external_id, url, state, failure, updated_at) VALUES (?,?,?,?,?,?,?,?)
+      ON CONFLICT(event_id, platform) DO UPDATE SET external_id=excluded.external_id, url=excluded.url,
+        state=excluded.state, failure=excluded.failure, updated_at=excluded.updated_at`).bind(
+      event.id,
+      event.streamer_id,
+      platform,
+      externalId,
+      url,
+      state,
+      failure,
+      now,
+    );
+  const before: string | null = "externalId" in request ? request.externalId : null;
+  const ended: boolean = request.action === "cancel" || request.action === "delete";
+  if (answer.result === "done" || (ended && answer.result === "gone")) {
+    if (request.action === "create" && answer.result === "done" && answer.stream)
+      return [
+        write(answer.stream.externalId, answer.stream.url, "published", null),
+        sourceLink(env, event, platform, answer.stream, now),
+      ];
+    if (ended) return [write(before, null, "cancelled", null), sourceUnlink(env, event.streamer_id, platform, before!)];
+    return [
+      env.DB.prepare(`UPDATE stream_event_publications SET state='published', failure=NULL, updated_at=?
+      WHERE event_id=? AND platform=?`).bind(now, event.id, platform),
+    ];
+  }
+  // The platform no longer has the stream: the next save or a retry creates it again.
+  if (answer.result === "gone" && before !== null)
+    return [write(null, null, "failed", "gone"), sourceUnlink(env, event.streamer_id, platform, before)];
+  return [
+    env.DB.prepare(`INSERT INTO stream_event_publications
+        (event_id, streamer_id, platform, external_id, url, state, failure, updated_at) VALUES (?,?,?,NULL,NULL,'failed',?,?)
+      ON CONFLICT(event_id, platform) DO UPDATE SET state='failed', failure=excluded.failure, updated_at=excluded.updated_at`).bind(
+      event.id,
+      event.streamer_id,
+      platform,
+      answer.result,
+      now,
+    ),
+  ];
+}
+
+async function eventRow(env: AppEnv, eventId: string): Promise<EventRow | null> {
+  return env.DB.prepare(`SELECT e.id, e.streamer_id, e.title, e.notes, e.starts_at, e.duration_min, e.tz, e.status,
+      g.game_id, g.game_name FROM stream_events e LEFT JOIN stream_event_games g ON g.event_id=e.id WHERE e.id=?`)
+    .bind(eventId)
+    .first<EventRow>();
+}
+
+/**
+ * Sends the stream to each platform that has it, and to `add`. A platform without publishing on or without the
+ * scope gets a `reconnect` failure without a call. Returns the states after the sync. The caller checked the owner.
+ */
+export async function syncEvent(
+  env: AppEnv,
+  eventId: string,
+  add: readonly PublishPlatform[] = [],
+  now: number = Date.now(),
+): Promise<Publication[]> {
+  const event: EventRow | null = await eventRow(env, eventId);
+  if (!event) return [];
+  const rows: PublicationRow[] = await publicationRows(env, [eventId]);
+  const targets: PublishPlatform[] = PUBLISH_PLATFORMS.filter(
+    (platform: PublishPlatform): boolean =>
+      add.includes(platform) || rows.some((row: PublicationRow): boolean => row.platform === platform),
+  );
+  if (targets.length === 0) return [];
+  const view: PublishView = await publishView(env, event.streamer_id);
+  const statements: D1PreparedStatement[] = [];
+  for (const platform of targets) {
+    const row: PublicationRow | undefined = rows.find((item: PublicationRow): boolean => item.platform === platform);
+    const request: PublishRequest | null = requestFor(event, row, platform, view.settings.youtubeGameText, now);
+    if (request === null) {
+      // A failed stream that never reached the platform and was cancelled since: nothing is left to do there.
+      if (row?.external_id === null && event.status === "cancelled")
+        statements.push(
+          env.DB.prepare(`UPDATE stream_event_publications SET state='cancelled', failure=NULL,
+          updated_at=? WHERE event_id=? AND platform=?`).bind(now, eventId, platform),
+        );
+      continue;
+    }
+    const answer: PublishAnswer =
+      view.states[platform] === "ready" ? await send(env, event.streamer_id, request) : { result: "reconnect" };
+    statements.push(...storeAnswer(env, event, request, answer, now));
+  }
+  if (statements.length > 0) await env.DB.batch(statements);
+  return (await publicationRows(env, [eventId])).map(publicationValue);
+}
+
+/** `POST /api/events/:id/publish {platforms}`: a retry, or a stream published after its save. */
+export async function publishEvent(
+  env: AppEnv,
+  viewerId: string,
+  eventId: string,
+  value: unknown,
+): Promise<Publication[]> {
+  const parsed = z.object({ platforms: publishTargetsSchema }).strict().safeParse(value);
+  if (!parsed.success) throw new HttpError(400, "Pick the platforms.");
+  const streamerId: string = await ownPage(env, viewerId);
+  await assertStreamerWritable(env, streamerId, viewerId);
+  await consumeMutationQuota(env, viewerId);
+  const event = await env.DB.prepare("SELECT repeat_days FROM stream_events WHERE id=? AND streamer_id=?")
+    .bind(eventId, streamerId)
+    .first<{ repeat_days: number }>();
+  if (!event) throw new HttpError(404, "Stream not found.");
+  if (event.repeat_days > 0 && parsed.data.platforms.length > 0)
+    throw new HttpError(409, "Only a single stream can be published.", "publish_series");
+  await assertPublishTargets(env, viewerId, parsed.data.platforms);
+  return syncEvent(env, eventId, parsed.data.platforms);
+}
+
+/**
+ * Before a delete: removes the streams from the platforms. Returns the platforms that still have one of them, so
+ * the owner can remove it there by hand. The rows go with the streams.
+ */
+export async function unpublishEvents(env: AppEnv, eventIds: readonly string[]): Promise<PublishPlatform[]> {
+  const left = new Set<PublishPlatform>();
+  for (const row of await publicationRows(env, eventIds)) {
+    // A cancelled YouTube broadcast is deleted already; a cancelled Twitch segment stays until this delete.
+    if (row.external_id === null || (row.state === "cancelled" && row.platform === "youtube")) continue;
+    const request: PublishRequest = { action: "delete", platform: row.platform, externalId: row.external_id };
+    const answer: PublishAnswer = await send(env, row.streamer_id, request);
+    if (answer.result === "done" || answer.result === "gone")
+      await sourceUnlink(env, row.streamer_id, row.platform, row.external_id).run();
+    else left.add(row.platform);
+  }
+  return [...left];
+}
+
+/** Whether a stream has a copy on a platform, so it must stay a single stream. */
+export async function isPublished(env: AppEnv, eventId: string): Promise<boolean> {
+  const row = await env.DB.prepare(
+    "SELECT 1 AS found FROM stream_event_publications WHERE event_id=? AND external_id IS NOT NULL LIMIT 1",
+  )
+    .bind(eventId)
+    .first<{ found: number }>();
+  return row !== null;
+}

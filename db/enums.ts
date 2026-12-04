@@ -63,6 +63,12 @@ export const CHANNEL_PLATFORMS = ["twitch", "youtube", "kick"] as const;
 /** `needs_reauth`: the provider revoked access or the refresh failed; the owner must reconnect. */
 export const CHANNEL_STATUSES = ["active", "needs_reauth", "error"] as const;
 
+// Publishing of scheduled streams (docs/schedule-publishing.md): the platforms with a schedule API, the state of
+// one stream on one platform, and why a platform does not have its current version.
+export const PUBLISH_PLATFORMS = ["twitch", "youtube"] as const;
+export const PUBLICATION_STATES = ["published", "cancelled", "failed"] as const;
+export const PUBLISH_FAILURES = ["reconnect", "refused", "rejected", "quota", "gone", "failed", "unavailable"] as const;
+
 /** Tip services that send a signed notification for each tip (docs/tip-services.md). */
 export const TIP_SERVICES = ["kofi", "bmc"] as const;
 /** The kinds of a tip ledger entry. Only Buy Me a Coffee reports a refund. */

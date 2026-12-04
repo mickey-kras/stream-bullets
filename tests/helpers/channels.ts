@@ -14,6 +14,12 @@ export interface ProviderCall {
 
 export interface FakeProviders {
   calls: ProviderCall[];
+  /** Status for each publish call to a Twitch segment or a YouTube broadcast or video, when set. */
+  publishStatus: number | null;
+  /** The Google reason of a refused publish call. */
+  publishReason: string | null;
+  /** Search Categories answers. */
+  categories: { id: string; name: string; box_art_url: string }[];
   /** Status for every token request (code exchange and refresh). */
   tokenStatus: number;
   /** Status for refresh requests only, when set. */
@@ -143,6 +149,9 @@ export function installFakeProviders(): FakeProviders {
 export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
   const fake: FakeProviders = {
     calls: [],
+    publishStatus: null,
+    publishReason: null,
+    categories: [],
     tokenStatus: 200,
     refreshStatus: null,
     refreshes: 0,
@@ -354,6 +363,8 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
       const ids = url.searchParams.getAll("id");
       return json({ data: fake.twitchGames.filter((game) => ids.includes(game.id)) });
     }
+    const published: Response | null = publishAnswer(fake, request.method, path, url, body);
+    if (published) return published;
     if (
       path === "www.googleapis.com/youtube/v3/liveBroadcasts" &&
       url.searchParams.get("broadcastStatus") === "upcoming"
@@ -403,6 +414,35 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
     return json({ error: `unexpected ${request.method} ${path}` }, 599);
   };
   return { fake, fetch };
+}
+
+let published = 0;
+
+/** The publish calls of docs/schedule-publishing.md, or null for another request. */
+function publishAnswer(fake: FakeProviders, method: string, path: string, url: URL, body: string): Response | null {
+  if (path === "api.twitch.tv/helix/search/categories") return json({ data: fake.categories, pagination: {} });
+  const segment: boolean = path === "api.twitch.tv/helix/schedule/segment";
+  const youtube: boolean =
+    (path === "www.googleapis.com/youtube/v3/liveBroadcasts" && method !== "GET") ||
+    path === "www.googleapis.com/youtube/v3/videos";
+  if (!segment && !youtube) return null;
+  if (fake.publishStatus !== null)
+    return json(
+      fake.publishReason ? { error: { errors: [{ reason: fake.publishReason }] } } : { message: "refused" },
+      fake.publishStatus,
+    );
+  if (method === "DELETE") return new Response(null, { status: 204 });
+  published += 1;
+  if (segment)
+    return json({
+      data: {
+        segments: [{ id: url.searchParams.get("id") ?? `seg-${published}`, start_time: "", title: "" }],
+        broadcaster_id: "111",
+        broadcaster_login: "TwitchHost",
+      },
+    });
+  const sent = JSON.parse(body) as { id?: string };
+  return json({ id: sent.id ?? `yt${published}`, snippet: {} });
 }
 
 /** A YouTube text message as liveChatMessages.list returns it. */

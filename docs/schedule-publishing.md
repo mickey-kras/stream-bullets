@@ -1,0 +1,94 @@
+# Schedule publishing
+
+The owner can publish a single scheduled stream to the connected Twitch and YouTube channels.
+One save of the schedule form sends the stream to each selected platform.
+Kick is not in the list. Its public API has no schedule calls.
+
+## Settings and scopes
+
+Publishing is off by default. The owner turns it on for each platform in **Channels**.
+A platform with publishing on asks for one more scope at the next connect or reconnect:
+
+| Platform | Scope |
+| --- | --- |
+| Twitch | `channel:manage:schedule` |
+| YouTube | `https://www.googleapis.com/auth/youtube.force-ssl` |
+
+On YouTube, chat posting uses the same scope.
+The state of each platform is `off`, `ready`, or `reconnect`.
+The state is `reconnect` when publishing is on and the connection does not have the scope.
+A save to a platform with publishing off gets `409 publish_off`.
+
+The API is `GET` and `PATCH /api/schedule/publishing`.
+The settings are `twitch`, `youtube`, and `youtubeGameText`.
+
+## Calls
+
+The `ChannelIngest` object of the page holds the tokens, so it makes each call.
+The Worker sends it one request for each platform.
+
+| Action | Twitch | YouTube |
+| --- | --- | --- |
+| Create | `POST helix/schedule/segment`, not recurring | `liveBroadcasts.insert`, public |
+| Edit | `PATCH helix/schedule/segment` | `liveBroadcasts.update` |
+| Cancel | `PATCH` with `is_canceled: true` | `liveBroadcasts.delete` |
+| Delete | `DELETE helix/schedule/segment` | `liveBroadcasts.delete` |
+
+Twitch takes a duration from 30 to 1380 minutes. The server clamps the duration of the stream to this range.
+Twitch keeps a cancelled segment and shows it as cancelled. YouTube has no cancelled broadcast, so a cancel deletes it.
+
+Only a single stream can be published. A series or a repeat on a published stream gets `publish_series`.
+A stream that started stays on the platforms as it is.
+
+A delete removes the stream from the platforms first.
+The answer lists in `left` each platform that did not remove its copy. The owner removes that copy by hand.
+
+## Games
+
+The schedule form has one game list for all platforms. It is the Twitch category list.
+`GET /api/schedule/games?q=` reads it with the app token of Twitch, at most 30 times a minute for each account.
+The interface waits for a pause in typing before it searches.
+
+On Twitch, the game is the `category_id` of the segment.
+YouTube has no API field for the game title.
+With a game, the server sets the video category to Gaming (`20`) with `videos.update`.
+When `youtubeGameText` is on, the game name also goes into the description and the tags. This setting is on by default.
+
+The owner can set the game title in YouTube Studio. Each YouTube publication has a `studioUrl` for this.
+The server does not use the private API of YouTube Studio.
+That API needs the session cookies of the owner, and the YouTube API terms do not allow it.
+
+## Quota
+
+Each YouTube call spends the daily quota of the page.
+A broadcast call costs 1 unit. The `videos.update` call of a game costs 50 more units.
+When the quota is spent, the publication gets the failure `quota`.
+
+## States and retries
+
+Each published stream has one row in `stream_event_publications` for each platform.
+The state is `published`, `cancelled`, or `failed`. A failed row has one of these failures:
+
+| Failure | Meaning |
+| --- | --- |
+| `reconnect` | No connection, or the connection does not have the scope. |
+| `refused` | The platform refused the call. Twitch does this for a channel that is not an affiliate or a partner. |
+| `rejected` | The platform refused a value, for example a start that overlaps another Twitch segment. |
+| `quota` | The YouTube quota of the day is spent. |
+| `gone` | The platform no longer has the stream. The next save or retry creates it again. |
+| `failed` | The platform did not answer. |
+| `unavailable` | Channels are off on the server. |
+
+Each save sends the stream to each platform that has it.
+`POST /api/events/:id/publish {platforms}` retries a failure or adds a platform after the save.
+`GET /api/schedule/publications` gives the states of the upcoming published streams.
+
+## Import
+
+A published stream is also a source in `stream_event_sources`.
+The schedule import then finds the stream on the platform and links it to the same entry. It adds no second entry.
+
+## Test deployment
+
+The test deployment calls no platform.
+Each call succeeds with a made-up stream. The game list has three test games.
