@@ -281,6 +281,8 @@ export function StudioMessage({
   const [style, setStyle] = useState<OverlayMessageStyle>(state.messageStyle);
   const [hideAfter, setHideAfter] = useState<number>(state.messageHideAfter);
   const [seen, setSeen] = useState<string>(state.message);
+  const [seenStyle, setSeenStyle] = useState<OverlayMessageStyle>(state.messageStyle);
+  const [seenHide, setSeenHide] = useState<number>(state.messageHideAfter);
   const [typing, setTyping] = useState<boolean>(false);
   const inputId: string = useId();
   const hideId: string = useId();
@@ -290,6 +292,15 @@ export function StudioMessage({
   if (state.message !== seen) {
     setSeen(state.message);
     if (!typing) setText(state.message);
+  }
+  // A look or a time set in another panel shows here, so the next text does not send the old one back.
+  if (state.messageStyle !== seenStyle) {
+    setSeenStyle(state.messageStyle);
+    if (!typing) setStyle(state.messageStyle);
+  }
+  if (state.messageHideAfter !== seenHide) {
+    setSeenHide(state.messageHideAfter);
+    if (!typing) setHideAfter(state.messageHideAfter);
   }
   useEffect(
     () => (): void => {
