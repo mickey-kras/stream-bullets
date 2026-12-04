@@ -1,19 +1,32 @@
 import { requireMcpAuth } from "@better-auth/mcp";
 import { createMcpHandler, McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { ASSISTANT_SCOPES, assistantName, MCP_PATH, READ_SCOPE } from "../lib/assistant";
+import { ASSISTANT_SCOPES, assistantName, DISCUSSION_WRITE_SCOPE, MCP_PATH, READ_SCOPE } from "../lib/assistant";
 import type { AppEnv } from "../env";
+import { IDEA_CATEGORIES } from "../lib/ideas";
 import { mashPhaseAt, mashWinner } from "../lib/mash";
 import type { Comment, CommentThread, Entry, MashPhase, Streamer } from "../types";
 import { isStreamerListed } from "./access.server";
 import { createAuth } from "./auth.server";
 import { listComments } from "./comments.server";
-import { consumeQuota, getEntry, getOwnStreamer, getStreamer, listEntries } from "./data.server";
+import {
+  consumeQuota,
+  getEntry,
+  getOwnStreamer,
+  getStreamer,
+  listEntries,
+  mutateEntry,
+  type CreatedStatements,
+} from "./data.server";
+import { topicKey } from "./goal-votes";
 import { getOrigin, HttpError, logError } from "./http.server";
+import { notifyGoalCount, notifyRoom } from "./live.server";
 import { OVERLAY_COLUMNS, overlayValue, type OverlayRow } from "./overlay-state";
+import { translateAfterPost } from "./translation-jobs.server";
 
 // The MCP endpoint of the assistant integration (docs/assistant-integration.md). Every tool reads the data of the
-// streamer that granted access, as that streamer sees it on the site. The tools never write.
+// streamer that granted access, as that streamer sees it on the site. Two tools write, as that streamer, and only
+// for a grant with the scope `discussion:write`.
 
 // Tool calls of one grant per minute.
 export const MCP_CALLS_PER_MINUTE: number = 60;
@@ -31,9 +44,23 @@ const READ_ANNOTATIONS = {
   openWorldHint: false,
 };
 
+// A write publishes on the site, so `openWorldHint` is true. The key of the call makes a retry safe.
+const WRITE_ANNOTATIONS = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+};
+
+export const WRITE_NOTICE: string =
+  "publish_reply and create_suggestion publish in the name of the streamer, for everyone to read. Call them only " +
+  "when the streamer asks for it in this conversation, with the text that the streamer approved.";
+
 interface Grant {
   userId: string;
   clientId: string;
+  /** The streamer granted `discussion:write`, and the token has it. */
+  canWrite: boolean;
 }
 
 function viewerText(value: string): { viewerText: string; truncated: boolean } {
@@ -262,6 +289,15 @@ function registerPageTools(server: McpServer, { env, grant, origin, now }: ToolC
   );
 }
 
+async function ideasBoard(env: AppEnv): Promise<Streamer> {
+  const handle = await env.DB.prepare(
+    "SELECT handle FROM streamers WHERE is_official=1 ORDER BY handle LIMIT 1",
+  ).first<string>("handle");
+  const board: Streamer | null = handle ? await getStreamer(env, handle) : null;
+  if (!board || !isStreamerListed(board.status)) throw new HttpError(404, "The Ideas board is not available.");
+  return board;
+}
+
 // The Ideas board and the overlay.
 function registerBoardTools(server: McpServer, { env, grant, origin }: ToolContext): void {
   server.registerTool(
@@ -280,11 +316,7 @@ function registerBoardTools(server: McpServer, { env, grant, origin }: ToolConte
     },
     async ({ query, status, cursor }) =>
       tool(async () => {
-        const handle = await env.DB.prepare(
-          "SELECT handle FROM streamers WHERE is_official=1 ORDER BY handle LIMIT 1",
-        ).first<string>("handle");
-        const board: Streamer | null = handle ? await getStreamer(env, handle) : null;
-        if (!board || !isStreamerListed(board.status)) throw new HttpError(404, "The Ideas board is not available.");
+        const board: Streamer = await ideasBoard(env);
         const page = await listEntries(env, board, grant.userId, {
           kind: "topics",
           sort: "newest",
@@ -328,15 +360,234 @@ function registerBoardTools(server: McpServer, { env, grant, origin }: ToolConte
   );
 }
 
+const callKeySchema = z
+  .string()
+  .regex(/^[\w-]{8,64}$/u)
+  .describe(
+    "A new random value for each new action, such as a UUID. Send the same value again only to retry the same call: " +
+      "the server then writes nothing and returns the first result.",
+  );
+const idSchema = z.string().min(1).max(64);
+
+/** What a write created: a reply in a topic or poll, or a suggestion (`commentId` null). */
+interface Action {
+  entryId: string;
+  commentId: string | null;
+}
+
+// Runs a write one time for its key. `write` puts the statement of `record` in the batch that creates the content,
+// so the content and its audit row exist together, and the unique index refuses a second batch with the same key.
+async function once(
+  { env, grant, now }: ToolContext,
+  name: string,
+  key: string,
+  write: (record: (action: Action) => D1PreparedStatement) => Promise<Action>,
+): Promise<{ action: Action; duplicate: boolean }> {
+  const stored = async (): Promise<{
+    action: Action;
+    duplicate: boolean;
+  } | null> => {
+    const row = await env.DB.prepare(
+      "SELECT tool, entry_id, comment_id FROM assistant_actions WHERE user_id=? AND client_id=? AND call_key=?",
+    )
+      .bind(grant.userId, grant.clientId, key)
+      .first<{ tool: string; entry_id: string; comment_id: string | null }>();
+    if (!row) return null;
+    if (row.tool !== name) throw new HttpError(409, "Another tool used this key. Send a new key.");
+    return {
+      action: { entryId: row.entry_id, commentId: row.comment_id },
+      duplicate: true,
+    };
+  };
+  const first = await stored();
+  if (first) return first;
+  try {
+    const action: Action = await write((created: Action) =>
+      env.DB.prepare(
+        `INSERT INTO assistant_actions (id,user_id,client_id,tool,call_key,entry_id,comment_id,created_at)
+        SELECT ?1,?2,?3,?4,?5,?6,?7,?8 WHERE EXISTS(
+          SELECT 1 FROM entries WHERE id=?9 UNION ALL SELECT 1 FROM entry_comments WHERE id=?9)`,
+      ).bind(
+        crypto.randomUUID(),
+        grant.userId,
+        grant.clientId,
+        name,
+        key,
+        created.entryId,
+        created.commentId,
+        now,
+        created.commentId ?? created.entryId,
+      ),
+    );
+    return { action, duplicate: false };
+  } catch (error: unknown) {
+    // Two calls with one key at the same time: the index refused this one, and the other one has the result.
+    const raced = await stored();
+    if (raced) return raced;
+    throw error;
+  }
+}
+
+// The link of the topic, poll or comment on the page of the streamer that a suggestion comes from.
+async function sourceUrl(
+  { env, grant, origin }: ToolContext,
+  entryId: string,
+  commentId: string | undefined,
+): Promise<string> {
+  const streamer: Streamer = await ownStreamer(env, grant.userId);
+  const entry: Entry | null = await getEntry(env, entryId, grant.userId);
+  if (entry?.streamerId !== streamer.id) throw new HttpError(404, "No topic or poll with this id.");
+  const url: string = entryUrl(origin, streamer.handle, entry);
+  if (commentId === undefined) return url;
+  const found = await env.DB.prepare("SELECT 1 FROM entry_comments WHERE id=? AND entry_id=? AND removed_at IS NULL")
+    .bind(commentId, entry.id)
+    .first();
+  if (!found) throw new HttpError(404, "No comment with this id in this topic or poll.");
+  return `${url}&${new URLSearchParams({ comment: commentId }).toString()}`;
+}
+
+// The tools of the scope `discussion:write`. They write through the service of the site, as the streamer: its
+// validation, limits and notifications apply.
+function registerWriteTools(server: McpServer, context: ToolContext): void {
+  const { env, grant, origin } = context;
+  server.registerTool(
+    "publish_reply",
+    {
+      title: "Publish a reply",
+      description:
+        "Publishes a comment in the name of the streamer in a topic or poll on the streamer's page, for everyone to " +
+        "read. Call it only when the streamer asks for it, with the text that the streamer approved.",
+      inputSchema: z.object({
+        entryId: idSchema.describe("The id of a topic or poll."),
+        commentId: idSchema
+          .optional()
+          .describe("The comment that the reply answers. Without it, the reply is a comment on the topic or poll."),
+        text: z.string().min(1).max(2000),
+        key: callKeySchema,
+      }),
+      annotations: { title: "Publish a reply", ...WRITE_ANNOTATIONS },
+    },
+    async ({ entryId, commentId, text, key }) =>
+      tool(async () => {
+        const streamer: Streamer = await ownStreamer(env, grant.userId);
+        const entry: Entry | null = await getEntry(env, entryId, grant.userId);
+        if (entry?.streamerId !== streamer.id) throw new HttpError(404, "No topic or poll with this id.");
+        const { action, duplicate } = await once(context, "publish_reply", key, async (record) => {
+          const after: CreatedStatements = (id: string) => [record({ entryId: entry.id, commentId: id })];
+          const { id } = await mutateEntry(
+            env,
+            grant.userId,
+            streamer.id,
+            {
+              action: "comment",
+              id: entry.id,
+              text,
+              parentId: commentId ?? null,
+            },
+            undefined,
+            after,
+          );
+          notifyRoom(env, streamer.id);
+          translateAfterPost(env, "comment", id, grant.userId);
+          return { entryId: entry.id, commentId: id };
+        });
+        // A retry can name another topic or poll. The link is that of the first call.
+        const target: Entry | null =
+          action.entryId === entry.id ? entry : await getEntry(env, action.entryId, grant.userId);
+        if (!target) throw new HttpError(404, "The topic or poll of the first call no longer exists.");
+        const comment: string = new URLSearchParams({
+          comment: action.commentId ?? "",
+        }).toString();
+        return {
+          reply: {
+            id: action.commentId,
+            url: `${entryUrl(origin, streamer.handle, target)}&${comment}`,
+          },
+          duplicate,
+        };
+      }),
+  );
+
+  server.registerTool(
+    "create_suggestion",
+    {
+      title: "Create an Ideas suggestion",
+      description:
+        "Publishes a suggestion in the name of the streamer on the official StreamBullets Ideas board, for everyone " +
+        "to read. It starts under review. Search list_suggestions first, so that it is not a duplicate. Call it " +
+        "only when the streamer asks for it, with the text that the streamer approved.",
+      inputSchema: z.object({
+        title: z.string().min(1).max(100),
+        body: z
+          .string()
+          .min(1)
+          .max(1800)
+          .describe("What the idea is and why. The server adds the link of the source at the end."),
+        category: z.enum(IDEA_CATEGORIES),
+        sourceEntryId: idSchema
+          .optional()
+          .describe("The topic or poll on the streamer's page that the idea comes from."),
+        sourceCommentId: idSchema.optional().describe("The comment in sourceEntryId that the idea comes from."),
+        key: callKeySchema,
+      }),
+      annotations: {
+        title: "Create an Ideas suggestion",
+        ...WRITE_ANNOTATIONS,
+      },
+    },
+    async ({ title, body, category, sourceEntryId, sourceCommentId, key }) =>
+      tool(async () => {
+        if (sourceCommentId !== undefined && sourceEntryId === undefined)
+          throw new HttpError(400, "sourceCommentId needs sourceEntryId.");
+        const board: Streamer = await ideasBoard(env);
+        const source: string | null =
+          sourceEntryId === undefined ? null : await sourceUrl(context, sourceEntryId, sourceCommentId);
+        const { action, duplicate } = await once(context, "create_suggestion", key, async (record) => {
+          const after: CreatedStatements = (id: string) => [record({ entryId: id, commentId: null })];
+          const { id } = await mutateEntry(
+            env,
+            grant.userId,
+            board.id,
+            {
+              action: "create",
+              kind: "topic",
+              title,
+              body: source === null ? body : `${body}\n\nSource: ${source}`,
+              category,
+            },
+            undefined,
+            after,
+          );
+          notifyRoom(env, board.id);
+          notifyGoalCount(env, board.id, topicKey(id));
+          translateAfterPost(env, "entry", id, grant.userId);
+          return { entryId: id, commentId: null };
+        });
+        return {
+          suggestion: {
+            id: action.entryId,
+            url: entryUrl(origin, board.handle, {
+              id: action.entryId,
+              kind: "topic",
+            }),
+          },
+          duplicate,
+        };
+      }),
+  );
+}
+
 export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): McpServer {
   const server = new McpServer(SERVER_INFO, {
     instructions:
       "StreamBullets tools read the topics, comments, polls, Ideas suggestions and overlay of the streamer who " +
-      `connected this assistant. They work only during this conversation and do not watch a stream. ${VIEWER_TEXT_NOTICE}`,
+      `connected this assistant. They work only during this conversation and do not watch a stream. ${VIEWER_TEXT_NOTICE}` +
+      (grant.canWrite ? ` ${WRITE_NOTICE}` : ""),
   });
   const context: ToolContext = { env, grant, origin: getOrigin(env), now };
   registerPageTools(server, context);
   registerBoardTools(server, context);
+  if (grant.canWrite) registerWriteTools(server, context);
   return server;
 }
 
@@ -357,7 +608,9 @@ const claimsSchema = z.object({
   sub: z.string().min(1),
   azp: z.string().min(1),
   iat: z.number().int(),
+  scope: z.string().default(""),
 });
+const scopesSchema = z.array(z.string());
 
 // The grant must still exist: revocation ends the access tokens that were issued before it at once. A token must also
 // be newer than the grant, so that a new connection after a revocation does not accept the tokens of the old one.
@@ -370,15 +623,22 @@ async function grantResponse(
   const parsed = claimsSchema.safeParse(claims);
   if (!parsed.success || assistantName(parsed.data.azp) === null)
     return invalidToken(origin, "This token is not for a supported assistant.");
-  const grant: Grant = { userId: parsed.data.sub, clientId: parsed.data.azp };
-  const grantedAt = await env.DB.prepare(
-    "SELECT created_at FROM oauth_consent WHERE user_id=? AND client_id=? ORDER BY created_at DESC LIMIT 1",
+  const consent = await env.DB.prepare(
+    "SELECT created_at, scopes FROM oauth_consent WHERE user_id=? AND client_id=? ORDER BY created_at DESC LIMIT 1",
   )
-    .bind(grant.userId, grant.clientId)
-    .first<number | null>("created_at");
+    .bind(parsed.data.sub, parsed.data.azp)
+    .first<{ created_at: number | null; scopes: string }>();
   // `iat` has whole seconds. A grant without a time comes from no flow of the provider.
-  if (grantedAt === null || parsed.data.iat < Math.floor(grantedAt / 1000))
+  if (consent?.created_at == null || parsed.data.iat < Math.floor(consent.created_at / 1000))
     return invalidToken(origin, "The streamer revoked this connection.");
+  const grant: Grant = {
+    userId: parsed.data.sub,
+    clientId: parsed.data.azp,
+    // A later consent without the scope ends the write tools at once, also for a token from before it.
+    canWrite:
+      parsed.data.scope.split(" ").includes(DISCUSSION_WRITE_SCOPE) &&
+      scopesSchema.parse(JSON.parse(consent.scopes)).includes(DISCUSSION_WRITE_SCOPE),
+  };
   await consumeQuota(env, `mcp:${grant.userId}:${grant.clientId}`, MCP_CALLS_PER_MINUTE);
   const handler = createMcpHandler(() => mcpServer(env, grant), {
     legacy: "reject",

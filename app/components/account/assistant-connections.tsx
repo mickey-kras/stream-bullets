@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { intlLocale, t } from "../../i18n";
-import type { AssistantName } from "../../lib/assistant";
+import { DISCUSSION_WRITE_SCOPE, type AssistantName } from "../../lib/assistant";
 import { requestJson, sendJson } from "../api";
 
 interface AssistantGrant {
   clientId: string;
   assistant: AssistantName;
+  scopes: string[];
   connectedAt: number;
 }
 
@@ -53,7 +54,7 @@ export function AssistantConnections(): ReactNode {
       {grants.map((grant: AssistantGrant) => (
         <div key={grant.clientId}>
           <p>
-            {t("assistants.connected", {
+            {t(grant.scopes.includes(DISCUSSION_WRITE_SCOPE) ? "assistants.connectedWrite" : "assistants.connected", {
               assistant: grant.assistant,
               date: date.format(grant.connectedAt),
             })}

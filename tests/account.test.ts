@@ -1,3 +1,4 @@
+import { listAssistantActions } from "../app/server/assistants.server";
 import { makeSignature } from "better-auth/crypto";
 import { RouterContextProvider } from "react-router";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -464,6 +465,7 @@ describe("account export", (): void => {
       chatBot: null,
     });
     expect(data.assistantGrants).toEqual([]);
+    expect(data.assistantActions).toEqual([]);
     expect(data.streamerApplication).toMatchObject({
       links: ["https://www.twitch.tv/leaver"],
       note: "Please",
@@ -600,8 +602,31 @@ describe("account export", (): void => {
         `INSERT INTO oauth_refresh_token (id,token,client_id,user_id,expires_at,scopes)
           VALUES ('assistant-refresh','assistant-refresh-secret',?,'leaver',?,'[]')`,
       ).bind(claude, now + day),
+      env.DB.prepare(
+        `INSERT INTO assistant_actions (id,user_id,client_id,tool,call_key,entry_id,comment_id,created_at)
+          VALUES ('action','leaver',?,'publish_reply','key-00000001','entry-1','comment-1',?)`,
+      ).bind(claude, now),
     ]);
+    // The export reads every action, in pages.
+    expect(await listAssistantActions(env, "leaver", 1)).toHaveLength(1);
+    await env.DB.prepare(
+      `INSERT INTO assistant_actions (id,user_id,client_id,tool,call_key,entry_id,created_at)
+        VALUES ('action-2','leaver',?,'create_suggestion','key-00000002','entry-2',?)`,
+    )
+      .bind(claude, now)
+      .run();
+    expect(await listAssistantActions(env, "leaver", 1)).toHaveLength(2);
+    await env.DB.prepare("DELETE FROM assistant_actions WHERE id='action-2'").run();
     const data = await exportAccount(env, "leaver");
+    expect(data.assistantActions).toEqual([
+      {
+        clientId: claude,
+        tool: "publish_reply",
+        entryId: "entry-1",
+        commentId: "comment-1",
+        createdAt: new Date(now).toISOString(),
+      },
+    ]);
     expect(data.streamerPage?.chatBot).toEqual({ settings, updatedAt: new Date(now).toISOString() });
     expect(data.assistantGrants).toEqual([
       {

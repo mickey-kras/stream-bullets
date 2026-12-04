@@ -248,7 +248,7 @@ button.gold:hover { background:var(--gold-hover); }
 .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; }
 .sign-in-options { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
 .sign-in-options > button { width: 100%; }
-.sign-in-options label.sign-in-accept { display: flex; align-items: flex-start; gap: 10px; }
+.sign-in-options label.sign-in-accept, .settings-page label.sign-in-accept { display: flex; align-items: flex-start; gap: 10px; }
 .sign-in-accept > span { flex: 1 1 0; min-width: 0; min-height: 24px; line-height: 24px; }
 .form-error { color: var(--error); font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .form-error:empty { display: none; }

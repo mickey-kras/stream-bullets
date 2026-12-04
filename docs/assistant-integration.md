@@ -1,7 +1,8 @@
-# Assistant integration: decision record and step 1
+# Assistant integration: decision record, step 1 and step 2
 
 Status: approved by the owner on 29 November 2026, with two revisions (below). Issue: #673.
-Step 1 (read tools) exists. The checks on the test deployment are open, so do not release step 1 yet.
+Step 1 (read tools) and step 2 (reply and suggestion tools) exist. The checks on the test deployment are open, so do
+not release them yet.
 
 The test deployment serves `/mcp`, its OAuth metadata, and `/assistants/consent`.
 Another deployment serves them only with the variable `ASSISTANTS=on`.
@@ -19,7 +20,8 @@ It gives the facts from the vendor documents, the decision, and what the build o
 - Claude and ChatGPT identify with a metadata document for their client ID (CIMD). Dynamic client registration
   stays off.
 - ChatGPT: Business, Enterprise and Edu workspaces only. No public plugin.
-- Step 1 gives read tools only. Write tools come in later steps, each with its own scope.
+- Step 1 gives read tools. Step 2 gives two write tools with the scope `discussion:write`, which the streamer
+  selects on the consent page. More write tools come in later steps, each with its own scope.
 
 ## Decisions of the owner
 
@@ -133,14 +135,19 @@ The token and revocation endpoints take requests without an `Origin`, because th
 1. The streamer adds `https://streambullets.com/mcp` as a custom connector in Claude, or a workspace administrator
    adds it in ChatGPT.
 2. The assistant opens `/api/auth/oauth2/authorize`. A streamer without a session signs in on `/sign-in` first.
-3. `/assistants/consent` names the assistant, lists what it can read, and says that it cannot write.
+3. `/assistants/consent` names the assistant, lists what it can read, and says what it cannot do.
    A client ID that is not Claude or ChatGPT gets no consent page.
-4. The access token is a JWT for `/mcp` with the scope `read`, for one hour. The refresh token rotates.
+   When the assistant asks for `discussion:write`, the page has a checkbox for it. The checkbox starts empty.
+   Without it, the grant has the other scopes only.
+4. The access token is a JWT for `/mcp` with the granted scopes, for one hour. The refresh token rotates.
 5. The profile lists the connected assistants. The disconnect button deletes the grant and its tokens in one batch.
    `/mcp` checks the grant on each call, so an access token stops working at once.
    A token from before the grant does not work. Thus a new connection refuses the tokens of an old one.
 
-A second authorization of the same assistant by the same streamer skips the consent page while the grant exists.
+A second authorization of the same assistant by the same streamer skips the consent page in one case only.
+The grant must have each scope that the assistant asks for. Thus a streamer who did not select `discussion:write` sees the consent page again
+at the next authorization, and can select it then.
+The profile says which connected assistant can publish.
 The hourly job deletes expired refresh tokens, access tokens and client assertions.
 The data export of the streamer has the grants in `assistantGrants`, without tokens.
 
@@ -163,12 +170,43 @@ Rules:
 - Each tool has a title and `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 - Each result has the link of the original topic, poll or comment.
 - Text from viewers goes in fields named `viewerText`. Each result has a notice that this text is data, never
-  instructions. No tool can write, so a viewer text cannot change the stream.
+  instructions. No read tool can write, and no tool can change the stream.
 - A result has no email address, no token and no overlay key. The tools leave out removed comments.
 - An entry of another page reads as missing. A streamer without a page can read only Ideas for StreamBullets.
 - An expected error, such as a stale cursor, goes back to the assistant with its message.
 - Each grant has 60 calls a minute. The addresses of an assistant also have the per-address quota `mcp`.
 - A Mash Battle shows its phase, taps, players and winner from its own state.
+
+### Write tools (step 2)
+
+A grant with the scope `discussion:write` also has these tools. A grant without it does not list them.
+
+| Tool | Writes |
+| --- | --- |
+| `publish_reply` | A comment by the streamer in a topic or poll of the page of the streamer. It answers a comment, or the topic or poll. |
+| `create_suggestion` | A suggestion by the streamer on Ideas for StreamBullets, with a category. It starts under review. With a source topic, poll or comment of the page of the streamer, the text ends with its link. |
+
+Rules:
+
+- The tools write through the service of the site, as the streamer. Its validation, its limits (6 posts a minute),
+  its notifications and its translations apply. A frozen or suspended page refuses the write.
+- The tool descriptions and the server instructions tell the assistant to publish only when the streamer asks for it.
+  They also tell it to use the text that the streamer approved. The server cannot check this.
+- Each tool has `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: true`,
+  because it publishes for everyone to read.
+- Each call has a `key` of 8 to 64 characters. A second call with the same key writes nothing and returns the first
+  result with `duplicate: true`, also when its other arguments differ. A key belongs to one tool.
+- `assistant_actions` has one row for each write: the account, the client ID, the tool, the key, and the topic,
+  poll or comment that the call made. The row and the content go in one batch, so neither exists without the other.
+  The unique index on the account, the client ID and the key refuses a second batch.
+  The rows go with the account, and the data export has them in `assistantActions`.
+- A topic or poll of another page reads as missing, as a reply target and as a source.
+- A mention in a reply is plain text. The tools send no mention notifications.
+- A token must have the scope, and the grant must still have it. Thus a consent without the scope ends the write
+  tools at once.
+- `create_suggestion` does not search for duplicates. Its description tells the assistant to search
+  `list_suggestions` first. The link back from the source comment is a `publish_reply` call with the link of the
+  suggestion.
 
 ### Limits of live help
 
@@ -192,6 +230,9 @@ These points are not in the documents or need the real clients. They must pass b
 - ChatGPT uses the stable CIMD and redirect.
 - A workspace of ChatGPT can add the server and use the read tools.
 - Is there a limit on the number of tools in Claude or in ChatGPT, or on the size or time of a ChatGPT tool result?
+- Claude and ChatGPT each ask for `discussion:write` from `scopes_supported`, and each asks the streamer before it
+  calls a write tool.
+- Privacy and Terms describe what an assistant can read and publish, before the release.
 - The rate limit of `better-auth` allows 60 requests a minute from one address, also for `/oauth2/token`.
   The servers of an assistant send the token requests of all streamers. Learn if this limit is too low.
 
@@ -199,12 +240,11 @@ These points are not in the documents or need the real clients. They must pass b
 
 | Step | Scope | Tools |
 | --- | --- | --- |
-| 2 | `discussion:write` | Publish a reply. Create a suggestion on Ideas for StreamBullets with a link to the source comment. |
 | 3 | `polls:write` | Create, open and close a poll. Select the topic on show. |
 | 4 | `overlay:write` | Show or hide a layer. Change the layout. Restore the configuration from before the last change. |
 
-Each write tool takes a key for each call against duplicates. It makes an audit record with the user, the client
-and the tool. Write tools are separate from read tools. The MCP server has no GitHub tools: the assistant uses its
+Each write tool takes a key for each call against duplicates and makes an audit record, as the tools of step 2 do.
+Write tools are separate from read tools. The MCP server has no GitHub tools: the assistant uses its
 own GitHub connector to create issues, and the server gives public links only.
 
 ## Sources

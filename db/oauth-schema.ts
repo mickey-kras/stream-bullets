@@ -202,3 +202,23 @@ export const oauthClientAssertion = sqliteTable(
   },
   (table) => [index("oauth_client_assertion_expiry_idx").on(table.expiresAt)],
 );
+
+// One row for each write of an assistant: the audit record, and the key of the call against a second write on a retry.
+export const assistantActions = sqliteTable(
+  "assistant_actions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    clientId: text("client_id").notNull(),
+    tool: text("tool").notNull(),
+    callKey: text("call_key").notNull(),
+    // The topic of the reply, or the suggestion that the call created.
+    entryId: text("entry_id").notNull(),
+    // The reply that the call created.
+    commentId: text("comment_id"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("assistant_actions_call_idx").on(table.userId, table.clientId, table.callKey)],
+);

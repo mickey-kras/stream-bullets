@@ -34,6 +34,7 @@ import { HANDLE_RACE, handleConflict, handleUpdate, writeStreamerEdit } from "./
 import { ON_STREAM_COLUMN, onStreamValue } from "./answer-sql";
 import { assertBattle, MASH_COLUMN, mashValue } from "./mash-sql";
 import { POLL_GROUP_AFTER, POLL_GROUP_ORDER, SQL_NOW, autoPoll, groupedPolls, notHeld, openPoll } from "./poll-sql";
+import { consumeMutationQuota } from "./quota.server";
 import {
   directoryQuerySchema,
   displayPrefsSchema,
@@ -46,6 +47,9 @@ import {
   streamerSchema,
 } from "./validation";
 import type { DirectoryQuery, EntryAction, EntryQuery, ProfileInput, StreamerEdit, StreamerInput } from "./validation";
+
+// The rate limits live in their own module. Callers keep this import path.
+export { consumeMutationQuota, consumeQuota } from "./quota.server";
 
 const PAGE_SIZE = 50;
 const MAX_ENTRIES = 1000;
@@ -269,25 +273,6 @@ export async function getOwnStreamer(env: AppEnv, userId: string): Promise<Strea
     .where(eq(streamers.ownerId, userId))
     .limit(1);
   return row ? streamerValue(row, true) : null;
-}
-
-export async function consumeMutationQuota(env: AppEnv, userId: string, content = false): Promise<void> {
-  await consumeQuota(env, `${content ? "content" : "write"}:${userId}`, content ? 6 : 60);
-}
-
-// One-minute window per key in `app_rate_limits`; 429 above `limit`.
-export async function consumeQuota(env: AppEnv, key: string, limit: number): Promise<void> {
-  const result = await env.DB.prepare(`
-    INSERT INTO app_rate_limits (key, count, window_start) VALUES (?, 1, CAST(strftime('%s','now') AS INTEGER)/60*60000)
-    ON CONFLICT(key) DO UPDATE SET
-      count = CASE WHEN app_rate_limits.window_start < excluded.window_start THEN 1 ELSE app_rate_limits.count + 1 END,
-      window_start = excluded.window_start
-    WHERE app_rate_limits.window_start < excluded.window_start OR app_rate_limits.count < ?
-    RETURNING count
-  `)
-    .bind(key, limit)
-    .first<{ count: number }>();
-  if (!result) throw new HttpError(429, "Too many requests. Wait one minute and try again.");
 }
 
 async function ownerAvatarPreset(env: AppEnv, userId: string): Promise<number | null> {
@@ -847,11 +832,18 @@ function customBinaryLabels(action: Extract<EntryAction, { action: "create" }>):
   return custom ? JSON.stringify(action.options) : null;
 }
 
+/**
+ * More statements for the batch that creates a topic, poll or comment with this id. Each must do nothing when that
+ * row is missing: the batch also runs them after an insert that a limit refused.
+ */
+export type CreatedStatements = (id: string) => D1PreparedStatement[];
+
 async function createEntry(
   env: AppEnv,
   userId: string,
   streamerId: string,
   action: Extract<EntryAction, { action: "create" }>,
+  after: CreatedStatements,
 ): Promise<{ id: string }> {
   const id = crypto.randomUUID();
   const options = action.kind === "binary" ? BINARY_OPTIONS : (action.options ?? []);
@@ -881,6 +873,8 @@ async function createEntry(
     ),
     403,
     "Each page can contain up to 1000 topics and polls.",
+    false,
+    after(id),
   );
   return { id };
 }
@@ -891,12 +885,13 @@ export async function mutateEntry(
   streamerId: string,
   input: unknown,
   stepUp?: StepUpGate,
+  after: CreatedStatements = () => [],
 ): Promise<{ id: string }> {
   const action = parsed(entryActionSchema, input);
   await assertStreamerWritable(env, streamerId, viewerId, { moderation: action.action === "delete" });
   await consumeMutationQuota(env, viewerId);
   if (action.action === "create" || action.action === "comment") await consumeMutationQuota(env, viewerId, true);
-  if (action.action === "create") return createEntry(env, viewerId, streamerId, action);
+  if (action.action === "create") return createEntry(env, viewerId, streamerId, action, after);
   const permission = await entryPermission(env, action.id, streamerId);
   switch (action.action) {
     case "vote": {
@@ -980,7 +975,11 @@ export async function mutateEntry(
         400,
         "Reply target is invalid or the discussion has reached 10000 comments.",
         false,
-        [...mentionStatements(env, id, action.mentions), ...notificationStatements(env, id, viewerId, now)],
+        [
+          ...mentionStatements(env, id, action.mentions),
+          ...notificationStatements(env, id, viewerId, now),
+          ...after(id),
+        ],
       );
       return { id };
     }

@@ -449,6 +449,13 @@
       "when": 1796286245968,
       "tag": "0063_message_hide",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1796376299584,
+      "tag": "0064_assistant_actions",
+      "breakpoints": true
     }
   ]
 }

@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0063", (): void => {
+  it("covers 0006 to 0064", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -341,7 +341,34 @@ describe("migrations 0006 onwards", (): void => {
       "0061",
       "0062",
       "0063",
+      "0064",
     ]);
+  });
+
+  it("keeps one assistant action for each call key, and the actions go with the account (0064)", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase();
+    const action = (id: string, client: string): D1PreparedStatement =>
+      own.db
+        .prepare(
+          `INSERT INTO assistant_actions (id,user_id,client_id,tool,call_key,entry_id,created_at)
+            VALUES (?,'host',?,'create_suggestion','key-00000001','entry',1)`,
+        )
+        .bind(id, client);
+    try {
+      await own.db
+        .prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','host','host@example.test',1,1,1)",
+        )
+        .run();
+      await action("a", "claude").run();
+      await expect(action("b", "claude").run()).rejects.toThrow(/UNIQUE/u);
+      // The same key of another assistant is another call.
+      await action("c", "chatgpt").run();
+      await own.db.prepare("DELETE FROM user WHERE id='host'").run();
+      expect(await own.db.prepare("SELECT count(*) AS n FROM assistant_actions").first<number>("n")).toBe(0);
+    } finally {
+      await own.dispose();
+    }
   });
 
   it("keeps each stream on the schedule until the owner hides it (0061)", async (): Promise<void> => {
