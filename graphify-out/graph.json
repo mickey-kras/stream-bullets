@@ -395416,7 +395416,7 @@
       "label": ".getItem()",
       "norm_label": ".getitem()",
       "source_file": "tests/e2e/a11y.spec.ts",
-      "source_location": "L266"
+      "source_location": "L265"
     },
     {
       "_callable": true,
@@ -395427,7 +395427,7 @@
       "label": ".setItem()",
       "norm_label": ".setitem()",
       "source_file": "tests/e2e/a11y.spec.ts",
-      "source_location": "L272"
+      "source_location": "L271"
     },
     {
       "_callable": true,
@@ -423116,7 +423116,7 @@
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/a11y.spec.ts",
             "lang": "typescript",
-            "line": "L168",
+            "line": "L167",
             "receiver_type": "Element"
           }
         ]

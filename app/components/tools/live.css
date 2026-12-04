@@ -908,6 +908,15 @@ body:has(.dock-page) {
 .tl-studio-end {
   margin-inline-start: auto;
 }
+/* A text button of the studio has the height of the icon buttons beside it: a control size, and 44 px on a phone. */
+.tl-studio .small-button {
+  min-height: var(--control-size);
+}
+@media (max-width: 43.75em) {
+  .tl-studio .small-button {
+    min-height: 44px;
+  }
+}
 .tl-studio-row .icon-button[aria-pressed="true"] {
   border-color: var(--gold);
   color: var(--gold);
