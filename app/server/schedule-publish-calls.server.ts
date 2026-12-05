@@ -237,9 +237,8 @@ export async function youtubeGame(
   const kept: string[] = tags.filter((value: string): boolean => value !== applied.tag);
   // A tag that the owner added already stays theirs: the app owns only a tag that it adds.
   const tag: string | null = wanted !== null && !kept.includes(wanted) ? wanted : null;
-  const categoryBefore: string | null = stream.game
-    ? (applied.categoryBefore ?? (categoryId === YOUTUBE_GAMING_CATEGORY ? null : categoryId))
-    : null;
+  const ownCategory: string | null = categoryId === YOUTUBE_GAMING_CATEGORY ? null : categoryId;
+  const categoryBefore: string | null = stream.game ? (applied.categoryBefore ?? ownCategory) : null;
   await call("PUT", `${YOUTUBE_API}/videos?part=snippet`, auth, {
     id,
     snippet: {

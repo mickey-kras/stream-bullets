@@ -32,7 +32,7 @@ export function PublishPanel({
   const titleId: string = useId();
   const loaded: PublishView | null = usePublishView();
   // The answer of the last save, or else the loaded view.
-  const [saved, setView] = useState<PublishView | null>(null);
+  const [saved, setSaved] = useState<PublishView | null>(null);
   const view: PublishView | null = saved ?? loaded;
   const [saving, setSaving] = useState<boolean>(false);
   const connected: PublishPlatform[] = PUBLISH_PLATFORMS.filter((platform: PublishPlatform) =>
@@ -42,13 +42,13 @@ export function PublishPanel({
 
   async function save(patch: PublishSettingsPatch): Promise<void> {
     const before: PublishView | null = view;
-    if (before) setView({ ...before, settings: { ...before.settings, ...patch } });
+    if (before) setSaved({ ...before, settings: { ...before.settings, ...patch } });
     setSaving(true);
     try {
-      setView(await sendJson<PublishView>("PATCH", "/api/schedule/publishing", patch));
+      setSaved(await sendJson<PublishView>("PATCH", "/api/schedule/publishing", patch));
     } catch (error: unknown) {
       toast(errorMessage(error), { tone: "error" });
-      setView(before);
+      setSaved(before);
     } finally {
       setSaving(false);
     }
