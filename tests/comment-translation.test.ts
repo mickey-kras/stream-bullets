@@ -337,6 +337,18 @@ describe("comment translation", (): void => {
     expect((await translateComment(env, id, "fan", "de", NOW))?.text).toContain("Mischa");
   });
 
+  it("keeps a handle on a different site in Cyrillic letters, and still rejects a name in them", async (): Promise<void> => {
+    const id: string = await plainComment(
+      "Забаньте, пожалуйста, пользователя @Татьяна-з1о1э в ютубе, там угрозы насилием, оскорбления сплошные",
+    );
+    const english = "Ban, please, the user @Татьяна-з1о1э on YouTube, there are threats of violence, constant insults";
+    run.mockResolvedValue(answer(english));
+    expect((await translateComment(env, id, "fan", "en", NOW))?.text).toBe(english);
+    // A different handle is not one that the model copied.
+    run.mockResolvedValue(answer("Bitte bannt den Benutzer @Татьяна auf YouTube, dort gibt es Drohungen und Beleidigungen"));
+    expect(await translateComment(env, id, "fan", "de", NOW)).toBeNull();
+  });
+
   it("gives English text to an English reader as it is, and does not show an answer in Spanish", async (): Promise<void> => {
     const text =
       "What are your thoughts about the massive Microsoft outage yesterday?! Some rumors about rogue AI bots.";

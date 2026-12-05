@@ -6,7 +6,13 @@ import type { Entry, EntryText } from "../types";
 import { getEntry, getVisibleEntry } from "./data.server";
 import { HttpError } from "./http.server";
 import { translateAnswers } from "./comment-answers.server";
-import { inLanguageOf, loadLanguageDetector, readsOriginal, sourceLanguage } from "../lib/text-language";
+import {
+  inLanguageOf,
+  loadLanguageDetector,
+  readsOriginal,
+  sourceLanguage,
+  withoutKeptHandles,
+} from "../lib/text-language";
 import { LANGUAGES, needsTranslation, reserveStart, sha256, TRANSLATION_MODEL } from "./translation.server";
 
 // `POST /api/entries/:id/translation`. The text fields are the text that the reader sees.
@@ -108,7 +114,11 @@ function checkedEntry(source: EntryText, answer: EntryText | null, locale: Local
     body: kept(source.body, answer.body),
     options: source.options.map((option: string, index: number): string => kept(option, answer.options[index])),
   };
-  if (signature(text) === signature(source) || !inLanguageOf(locale, allText(text), translated.join("\n"))) return null;
+  if (
+    signature(text) === signature(source) ||
+    !inLanguageOf(locale, allText(text), withoutKeptHandles(allText(source), translated.join("\n")))
+  )
+    return null;
   const sameOptions: boolean =
     text.options.length === source.options.length &&
     new Set(text.options).size === text.options.length &&
