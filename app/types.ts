@@ -567,6 +567,9 @@ export interface OverlayData {
   // The comment that the topic card shows in place of its topic, or null. It has a translation only when the card
   // shows the translation (`commentText` and `commentLocale` of the topic layer).
   topicComment: OverlayComment | null;
+  // The comments that the card can show, as `items` of `topicComments`, with the translation of `topicComment`. A
+  // step of the card shows its comment from this list at once, before the page loads again.
+  topicCards?: OverlayComment[];
   // Only for the owner. `items`: the comments that the card can show, the oldest first and a maximum of 50, with
   // their translations to the language of the owner. `total`: all such comments of the topic. `reply`: the newest
   // automatic time range of what the card shows, its comment or else its topic. Null without one.

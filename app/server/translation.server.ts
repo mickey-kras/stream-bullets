@@ -94,6 +94,14 @@ function withoutMentions(text: string, mentions: readonly MentionRange[]): strin
   return plain;
 }
 
+/**
+ * The text without the handles that the source has too, as `@Татьяна-з1о1э`: a name of an account on a different
+ * site, not a mention of this site. The model copies it as it is, so its letters do not count for the language check.
+ */
+function withoutHandles(text: string, source: string): string {
+  return text.replaceAll(/@[\p{L}\p{N}._-]+/gu, (handle: string): string => (source.includes(handle) ? " " : handle));
+}
+
 // The translation with the mention ranges of the source moved to it. Null when a check fails.
 function checked(
   source: string,
@@ -105,7 +113,9 @@ function checked(
   // The stored results from before these checks have text in the language of the source, and text in English.
   if (!needsTranslation(source, locale, mentions)) return null;
   const moved: MentionRange[] | null = moveMentions(source, mentions, text);
-  if (!moved || !inLanguageOf(locale, withoutMentions(text, moved))) return null;
+  if (!moved) return null;
+  const plain: string = withoutMentions(text, moved);
+  if (!inLanguageOf(locale, plain, withoutHandles(plain, source))) return null;
   const from: Locale | undefined = sourceLanguage(withoutMentions(source, mentions));
   return from ? { text, mentions: moved, from } : { text, mentions: moved };
 }

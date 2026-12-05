@@ -427,6 +427,8 @@
   z-index: 8;
   display: grid;
   place-items: center;
+  /* A button rule of the grid makes it a flex box: this centres the cross in that case too. */
+  justify-content: center;
   width: var(--ov-remove);
   height: var(--ov-remove);
   min-width: 0;
