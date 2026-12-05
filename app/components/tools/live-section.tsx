@@ -265,7 +265,8 @@ export function LiveSection({
   const alertsOn: boolean = onAnyOutput(state.layers, "alerts");
   const liveControls = (layer: GridLayer): ReactNode => {
     if (layer === "poll") return <StudioPoll scene={view} state={state} busy={busy} run={run} />;
-    if (layer === "topic") return <StudioTopic scene={view} state={state} busy={busy} send={send} titles={topicTitles} />;
+    if (layer === "topic")
+      return <StudioTopic scene={view} state={state} busy={busy} send={send} titles={topicTitles} />;
     if (layer === "message") return <StudioMessage state={state} now={scene.now} send={send} />;
     if (layer !== "alerts") return null;
     return (
