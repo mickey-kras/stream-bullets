@@ -170,6 +170,13 @@ export function StudioTopic({
   const [stepped, setStepped] = useState<string | null | undefined>(undefined);
   const steps = useRef<Promise<unknown>>(Promise.resolve());
   const lastStep = useRef<number>(0);
+  // A step that waits in the queue does not save after the panel closes: a later panel may have saved a newer step.
+  useEffect(
+    () => (): void => {
+      lastStep.current += 1;
+    },
+    [],
+  );
   const current: string | null = stepped === undefined ? item.comment : stepped;
   // -1 for the topic, else the index of the comment. A comment that the list does not hold reads as the topic.
   const at: number = items.findIndex((comment: OverlayComment): boolean => comment.id === current);

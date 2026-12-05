@@ -34881,7 +34881,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L365",
+      "source_location": "L372",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -34893,7 +34893,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L366",
+      "source_location": "L373",
       "target": "app_lib_overlay_message_shownmessage",
       "weight": 1.0
     },
@@ -34905,7 +34905,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L373",
+      "source_location": "L380",
       "target": "app_components_tools_live_message_timetext",
       "weight": 1.0
     },
@@ -34917,7 +34917,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L373",
+      "source_location": "L380",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -34929,7 +34929,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L419",
+      "source_location": "L426",
       "target": "app_components_ui_select_select",
       "weight": 1.0
     },
@@ -34941,7 +34941,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L433",
+      "source_location": "L440",
       "target": "app_components_tools_live_topic_card_elapsed",
       "weight": 1.0
     },
@@ -35169,7 +35169,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L179",
+      "source_location": "L186",
       "target": "app_components_comment_translation_usecommenttranslation",
       "weight": 1.0
     },
@@ -35181,7 +35181,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L184",
+      "source_location": "L191",
       "target": "app_components_tools_live_topic_card_replystate_038eb049f99e",
       "weight": 1.0
     },
@@ -35193,7 +35193,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L199",
+      "source_location": "L206",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -35205,7 +35205,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L209",
+      "source_location": "L216",
       "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
@@ -35217,7 +35217,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L217",
+      "source_location": "L224",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -35229,7 +35229,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L251",
+      "source_location": "L258",
       "target": "app_components_comment_markdown_commentmarkdown",
       "weight": 1.0
     },
@@ -273347,7 +273347,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L276",
+      "source_location": "L283",
       "target": "app_components_tools_studio_live_looks",
       "weight": 1.0
     },
@@ -273358,7 +273358,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L290",
+      "source_location": "L297",
       "target": "app_components_tools_studio_live_studiomessage",
       "weight": 1.0
     },
@@ -369591,7 +369591,7 @@
       "label": "StudioMessage()",
       "norm_label": "studiomessage()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L290"
+      "source_location": "L297"
     },
     {
       "_callable": true,
@@ -409823,7 +409823,7 @@
       "label": "LOOKS",
       "norm_label": "looks",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L276"
+      "source_location": "L283"
     },
     {
       "_origin": "ast",
