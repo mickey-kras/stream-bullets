@@ -245,7 +245,7 @@ async function getJson(url: string, headers: Record<string, string>): Promise<un
 }
 
 /** The first `error.errors[].reason` of a Google API error body, which names quota and chat states. */
-function youtubeReason(body: unknown): string | null {
+export function youtubeReason(body: unknown): string | null {
   const parsed = z
     .object({ error: z.object({ errors: z.array(z.object({ reason: z.string().max(64) })).min(1) }) })
     .safeParse(body);
@@ -283,7 +283,7 @@ export async function channelIdentity(
 }
 
 /** An app access token for Twitch EventSub webhooks (client credentials). It is never stored. */
-async function twitchAppToken(env: AppEnv): Promise<string> {
+export async function twitchAppToken(env: AppEnv): Promise<string> {
   const client = providerClient(env, "twitch");
   const response = await postForm("https://id.twitch.tv/oauth2/token", {
     client_id: client.id,

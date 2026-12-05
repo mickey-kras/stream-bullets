@@ -4,6 +4,7 @@ import { STREAM_PLATFORMS } from "../../../db/enums";
 import { t } from "../../i18n";
 import { hasWeekday } from "../../lib/schedule";
 import { formatDate, localDateOf, parseDate, weekdayOf, zonedParts, zonedTime } from "../../lib/zoned";
+import type { Game, PublishPlatform } from "../../lib/schedule-publish";
 import type { EventTopic, StreamEvent, StreamPlatform } from "../../types";
 import { categoryIcon } from "../topic-icon";
 import { DialogActions } from "../ui/dialog";
@@ -11,6 +12,7 @@ import { Icon } from "../ui/icon";
 import { Req, RequiredNote } from "../ui/required";
 import { Select, type SelectOption } from "../ui/select";
 import { durationLabel, platformIcon, platformLabel, timeOf, weekdayShort } from "./format";
+import { GameField, PublishFields, usePublishView } from "./publishing";
 
 export interface EventBody {
   title: string;
@@ -24,6 +26,9 @@ export interface EventBody {
   repeatDays: number;
   repeatUntil: string | null;
   topicIds: string[];
+  game: Game | null;
+  /** The platforms that get the stream on this save, beyond those that have it (docs/schedule-publishing.md). */
+  publishTo: PublishPlatform[];
   scope?: "one" | "following";
 }
 
@@ -48,6 +53,8 @@ function initial(
       repeatDays: 0,
       repeatUntil: null,
       topicIds: [],
+      game: null,
+      publishTo: [],
     };
   const local = zonedParts(event.startsAt, event.tz);
   return {
@@ -62,6 +69,8 @@ function initial(
     repeatDays: event.repeatDays,
     repeatUntil: event.repeatUntil === null ? null : formatDate(localDateOf(event.repeatUntil, event.tz)),
     topicIds: event.topics.map((topic: EventTopic) => topic.id),
+    game: event.game,
+    publishTo: [],
     scope: event.seriesId ? "one" : undefined,
   };
 }
@@ -190,6 +199,7 @@ export function ScheduleForm({
   zone,
   events,
   topics,
+  published = [],
   onSubmit,
 }: Readonly<{
   formId: string;
@@ -197,6 +207,8 @@ export function ScheduleForm({
   zone: string;
   events: StreamEvent[];
   topics: EventTopic[];
+  /** The platforms that have this stream. */
+  published?: readonly PublishPlatform[];
   onSubmit: (body: EventBody) => Promise<void>;
 }>): ReactNode {
   const id = useId();
@@ -206,6 +218,7 @@ export function ScheduleForm({
   const [repeat, setRepeat] = useState<boolean>(body.repeatDays > 0);
   const [error, setError] = useState<string>("");
   const [pending, setPending] = useState<boolean>(false);
+  const publishView = usePublishView();
   const update = (patch: Partial<EventBody>): void => setBody((current: EventBody) => ({ ...current, ...patch }));
   const zones: SelectOption[] = [...new Set([zone, body.tz, ...ZONES])].map((value: string) => ({
     value,
@@ -221,6 +234,8 @@ export function ScheduleForm({
   }));
   const overlap = overlapping(body, events, event?.id ?? null);
   const firstDay = parseDate(body.date);
+  // Only a single stream keeps a game and can be published.
+  const single: boolean = !repeat && !event?.seriesId;
 
   async function submit(formEvent: FormEvent<HTMLFormElement>): Promise<void> {
     formEvent.preventDefault();
@@ -231,6 +246,8 @@ export function ScheduleForm({
         ...body,
         repeatDays: repeat ? body.repeatDays : 0,
         repeatUntil: repeat ? body.repeatUntil : null,
+        game: single ? body.game : null,
+        publishTo: single ? body.publishTo : [],
       });
     } catch (error_: unknown) {
       setError(errorMessage(error_));
@@ -354,6 +371,14 @@ export function ScheduleForm({
           />
         </label>
       </div>
+      {single && <GameField game={body.game} onChange={(game: Game | null) => update({ game })} />}
+      <PublishFields
+        view={publishView}
+        single={single}
+        published={published}
+        selected={body.publishTo}
+        onChange={(publishTo: PublishPlatform[]) => update({ publishTo })}
+      />
       <TopicPicker topics={topics} selected={body.topicIds} onChange={(topicIds: string[]) => update({ topicIds })} />
       <output className="handle-warn overlap-warn">
         {overlap && (

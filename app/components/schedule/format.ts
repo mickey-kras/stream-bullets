@@ -45,7 +45,7 @@ export const platformLabel: Readonly<Record<StreamPlatform, string>> = {
 
 // Each platform of the stream, the owner's own first.
 export function streamLinks(event: StreamEvent): StreamLink[] {
-  return [{ platform: event.platform, url: event.url }, ...event.alsoOn];
+  return [{ platform: event.platform, url: event.publishedUrl ?? event.url }, ...event.alsoOn];
 }
 
 export function platformsLabel(event: StreamEvent): string {

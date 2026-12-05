@@ -461,7 +461,10 @@ export interface StreamEvent {
   startsAt: number;
   durationMin: number;
   platform: StreamPlatform;
+  // The address that the owner entered.
   url: string;
+  // The stream that StreamBullets published on `platform`. Public links take it over `url`. Null: none.
+  publishedUrl: string | null;
   // Current status: scheduled, live, ended or cancelled.
   status: StreamEventStatus;
   vodUrl: string | null;
@@ -478,6 +481,8 @@ export interface StreamEvent {
   // first). Null: none.
   category: { name: string; cover: string | null } | null;
   image: StreamImage | null;
+  // The game that the owner picked for a single stream (a Twitch category). Null: none.
+  game: { id: string; name: string } | null;
   // Last change: the DTSTAMP of the download and the feed.
   updatedAt: number;
   // iCalendar SEQUENCE: each update raises it by one.
@@ -562,6 +567,9 @@ export interface OverlayData {
   // The comment that the topic card shows in place of its topic, or null. It has a translation only when the card
   // shows the translation (`commentText` and `commentLocale` of the topic layer).
   topicComment: OverlayComment | null;
+  // The comments that the card can show, as `items` of `topicComments`, with the translation of `topicComment`. A
+  // step of the card shows its comment from this list at once, before the page loads again.
+  topicCards?: OverlayComment[];
   // Only for the owner. `items`: the comments that the card can show, the oldest first and a maximum of 50, with
   // their translations to the language of the owner. `total`: all such comments of the topic. `reply`: the newest
   // automatic time range of what the card shows, its comment or else its topic. Null without one.

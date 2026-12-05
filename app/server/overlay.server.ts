@@ -457,29 +457,27 @@ async function cardComments(
   env: AppEnv,
   streamerId: string,
   { item, list }: CardComments,
-): Promise<Pick<OverlayData, "topicComment" | "topicComments">> {
+): Promise<Pick<OverlayData, "topicComment" | "topicCards" | "topicComments">> {
   if (item.ref === null) return { topicComment: null };
   const scope: [string, string] = [item.ref, streamerId];
   const [shown, listed, count, range] = await env.DB.batch([
     env.DB.prepare(`${CARD_COMMENT_COLUMNS} AND c.id=?3`).bind(...scope, item.comment),
-    env.DB.prepare(`${CARD_COMMENT_COLUMNS} ORDER BY c.created_at,c.id LIMIT ?3`).bind(
-      ...scope,
-      list ? CARD_COMMENT_LIMIT : 0,
-    ),
+    env.DB.prepare(`${CARD_COMMENT_COLUMNS} ORDER BY c.created_at,c.id LIMIT ?3`).bind(...scope, CARD_COMMENT_LIMIT),
     env.DB.prepare(`SELECT count(*) AS total ${CARD_COMMENTS}`).bind(...scope),
     // The automatic time ranges of what the card shows: of its comment, else of its topic.
     env.DB.prepare(`SELECT ${CARD_RANGES} AS answer`).bind(...scope, item.comment),
   ]);
   const topicComment: OverlayComment | null = (shown.results as CommentRow[]).map(cardComment)[0] ?? null;
-  if (topicComment && item.commentText === "translated" && item.commentLocale !== null)
-    await attachTranslations(env, [topicComment], item.commentLocale);
-  if (!list) return { topicComment };
+  const topicCards: OverlayComment[] = (listed.results as CommentRow[]).map(cardComment);
+  if (item.commentText === "translated" && item.commentLocale !== null)
+    await attachTranslations(env, topicComment ? [topicComment, ...topicCards] : topicCards, item.commentLocale);
+  if (!list) return { topicComment, topicCards };
   const items: OverlayComment[] = (listed.results as CommentRow[]).map(cardComment);
   if (list.locale !== null) await attachTranslations(env, items, list.locale, list.keep);
   const total: number = (count.results[0] as { total: number } | undefined)?.total ?? 0;
   const answer: string | null = (range.results[0] as { answer: string | null } | undefined)?.answer ?? null;
   const reply: AnswerRange | null = answer === null ? null : (answerValue(answer).ranges.at(-1) ?? null);
-  return { topicComment, topicComments: { items, total, reply } };
+  return { topicComment, topicCards, topicComments: { items, total, reply } };
 }
 
 // Include referenced topics older than the newest 50.

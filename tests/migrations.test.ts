@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0064", (): void => {
+  it("covers 0006 to 0066", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -342,7 +342,38 @@ describe("migrations 0006 onwards", (): void => {
       "0062",
       "0063",
       "0064",
+      "0065",
+      "0066",
     ]);
+  });
+
+  it("removes the game and the platform states of a stream with it, and checks their values (0065)", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase();
+    const publication = (state: string): D1PreparedStatement =>
+      own.db
+        .prepare(
+          `INSERT INTO stream_event_publications (event_id,streamer_id,platform,state,updated_at)
+            VALUES ('e1','s1','twitch',?,1)`,
+        )
+        .bind(state);
+    try {
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','host','host@example.test',1,1,1)",
+        ),
+        own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('s1','host','host_page','Host')"),
+        own.db.prepare(`INSERT INTO stream_events (id,streamer_id,title,starts_at,duration_min,platform,url,tz,created_at,updated_at)
+            VALUES ('e1','s1','Show',1,60,'twitch','https://example.test/','UTC',1,1)`),
+        own.db.prepare("INSERT INTO stream_event_games (event_id,game_id,game_name) VALUES ('e1','33214','Fortnite')"),
+      ]);
+      await expect(publication("live").run()).rejects.toThrow(/CHECK/u);
+      await publication("failed").run();
+      await own.db.prepare("DELETE FROM stream_events WHERE id='e1'").run();
+      for (const table of ["stream_event_games", "stream_event_publications"])
+        expect(await own.db.prepare(`SELECT count(*) AS n FROM ${table}`).first<number>("n")).toBe(0);
+    } finally {
+      await own.dispose();
+    }
   });
 
   it("keeps one assistant action for each call key, and the actions go with the account (0064)", async (): Promise<void> => {

@@ -664,6 +664,12 @@ a.topic-chip:hover, .topic-chip.toggle:hover { border-color: var(--gold); }
 .sched-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .sched-actions > * { margin: 0; }
 .sched-actions button, .platform-link { display: inline-flex; align-items: center; gap: 8px; }
+/* Schedule publishing (app/components/schedule/publishing.tsx). */
+.game-choices { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; margin: 0; padding: 0; list-style: none; }
+.topic-chip img { border-radius: 2px; object-fit: cover; }
+.publication-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.publication-list p { margin: 4px 0; }
+.publish-field { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .platform-link:not(.gold) { border-color: var(--btn-border); }
 .sched-day h3 { margin: 14px 0 6px; color: var(--gold); font: 600 13px/1.3 var(--body); letter-spacing: 2px; text-transform: uppercase; }
 .sched-list { display: grid; gap: 8px; }

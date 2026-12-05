@@ -185,6 +185,20 @@ describe("GET /api/channels", (): void => {
 });
 
 describe("POST /api/channels/:platform/connect", (): void => {
+  it("asks for the schedule scope on each platform where publishing is on", async (): Promise<void> => {
+    await env.DB.prepare(
+      "INSERT INTO schedule_publish_settings (streamer_id,twitch,youtube,youtube_game_text,updated_at) VALUES (?,1,1,1,1)",
+    )
+      .bind(page)
+      .run();
+    expect((await startConnect("twitch")).searchParams.get("scope")?.split(" ")).toContain("channel:manage:schedule");
+    expect((await startConnect("youtube")).searchParams.get("scope")?.split(" ")).toEqual([
+      "https://www.googleapis.com/auth/youtube.readonly",
+      "https://www.googleapis.com/auth/youtube.force-ssl",
+    ]);
+    expect((await startConnect("kick")).searchParams.get("scope")).not.toMatch(/schedule/);
+  });
+
   it("builds each provider's authorization URL with its own redirect and a single-use hashed state", async (): Promise<void> => {
     const twitch = await startConnect("twitch");
     expect(twitch.origin + twitch.pathname).toBe("https://id.twitch.tv/oauth2/authorize");

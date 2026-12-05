@@ -29,6 +29,7 @@ import { followAnswerRanges } from "./answer-ranges.server";
 import { tipEventSchema } from "../lib/tips";
 import { ChatBotHost } from "./chat-bot-host";
 import { chatModerationSchema } from "../lib/chat-moderation";
+import { type PublishDeps, publishRequestSchema, publishRequested } from "./schedule-publish-host";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
 import { pageSuspended, readConnection, type Connection } from "./channel-ingest-state";
@@ -81,6 +82,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/session-forget": "POST",
   "/chat-bot-config": "POST",
   "/chat-moderate": "POST",
+  "/publish": "POST",
 };
 
 function reply(message: string, status: number): Response {
@@ -224,11 +226,13 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (url.pathname === "/close") return this.closeAll();
     if (url.pathname === "/refresh") return Response.json(await this.youtube.refreshRequested());
     if (url.pathname === "/chat-moderate") return this.chatModerate(request);
-    if (/^\/(alert|goal-count|playground|tip$)/.test(url.pathname)) return this.hostRequest(url.pathname, request);
+    if (/^\/(alert|goal-count|playground|tip$|publish$)/.test(url.pathname))
+      return this.hostRequest(url.pathname, request);
     return this.platformRequest(url.pathname, platform, request);
   }
-  /** A request for the alert host or for the playground, or a tip, which goes to the alerts too. */
+  /** A request for the alert host or for the playground, a tip, which goes to the alerts too, or a publish. */
   private async hostRequest(pathname: string, request: Request): Promise<Response> {
+    if (pathname === "/publish") return this.publish(request);
     if (pathname === "/tip") return this.tip(request);
     if (pathname.startsWith("/alert")) return this.alerts.route(pathname, request, this.ingest.bind(this));
     if (pathname === "/goal-count") return this.alerts.goalCount(request);
@@ -252,6 +256,19 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     const parsed = chatModerationSchema.safeParse(await request.json().catch((): null => null));
     if (!parsed.success) return reply("Invalid moderation", 400);
     return Response.json({ result: await this.chatBot.moderate(parsed.data) });
+  }
+
+  /** A publish of a scheduled stream (docs/schedule-publishing.md). The Worker checked the owner and the scope. */
+  private async publish(request: Request): Promise<Response> {
+    const parsed = publishRequestSchema.safeParse(await request.json().catch((): null => null));
+    if (!parsed.success) return reply("Invalid publish", 400);
+    const deps: PublishDeps = {
+      env: this.env,
+      streamerId: () => this.streamerId,
+      connection: this.connection.bind(this),
+      freshTokens: this.freshTokens.bind(this),
+    };
+    return Response.json(await publishRequested(deps, parsed.data));
   }
 
   /** An administrator deletes the person key of one viewer (docs/stream-reports.md). */
