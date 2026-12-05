@@ -372,6 +372,31 @@ describe("publish failures", (): void => {
     expect(creates()).toBe(2);
   });
 
+  it("ends a stream that a cancel or a delete overtook while it was created", async (): Promise<void> => {
+    await turnOn();
+    const providers = globalThis.fetch;
+    let during: (() => Promise<unknown>) | null = null;
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+      const url: string = input instanceof Request ? input.url : input.toString();
+      const creating: boolean = init?.method === "POST" && url.includes("/youtube/v3/liveBroadcasts");
+      if (creating && during) {
+        const run = during;
+        during = null;
+        await run();
+      }
+      return providers(input, init);
+    });
+    const cancelled = await createEvents(env, "owner", input());
+    during = () => patchEvent(env, "owner", cancelled.id, { action: "cancel" });
+    const [youtube] = await syncEvent(env, cancelled.id, ["youtube"]);
+    expect(youtube.state).toBe("cancelled");
+    const deleted = await createEvents(env, "owner", input({ title: "Deleted night" }));
+    during = () => env.DB.prepare("DELETE FROM stream_events WHERE id=?").bind(deleted.id).run();
+    expect(await syncEvent(env, deleted.id, ["youtube"])).toEqual([]);
+    expect(publishCalls().map((call: ProviderCall) => call.method)).toEqual(["POST", "DELETE", "POST", "DELETE"]);
+    expect(await sources()).toEqual([]);
+  });
+
   it("creates the stream again when the platform lost it", async (): Promise<void> => {
     await turnOn();
     const event = await createEvents(env, "owner", input());

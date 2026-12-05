@@ -93,6 +93,8 @@ Each save sends the stream to each platform that has it.
 Overlapping saves or retries create one stream on each platform.
 The first sync claims the create, and the others skip that platform until it stores its answer.
 A claim expires after two minutes, so a lost answer does not block the retry.
+A cancel or a delete can run while a create waits for the platform.
+The create then ends the new stream on the platform, as the cancel or the delete would.
 `GET /api/schedule/publications` gives the states of the upcoming published streams.
 
 ## Import

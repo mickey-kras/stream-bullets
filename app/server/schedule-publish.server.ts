@@ -416,6 +416,64 @@ async function claimCreate(env: AppEnv, event: EventRow, platform: PublishPlatfo
 }
 
 /**
+ * A cancel or a delete can run while a create waits for the platform. The new stream then goes again, so the
+ * platform does not keep a stream that the page no longer has.
+ */
+async function settleCreate(
+  env: AppEnv,
+  event: EventRow,
+  request: PublishRequest,
+  made: PlatformStream,
+  answer: PublishAnswer,
+  now: number,
+): Promise<D1PreparedStatement[]> {
+  const latest: EventRow | null = await eventRow(env, event.id);
+  if (latest !== null && latest.status !== "cancelled") return storeAnswer(env, event, request, answer, now);
+  const { platform } = request;
+  const end: PublishRequest = {
+    action: latest === null || platform === "youtube" ? "delete" : "cancel",
+    platform,
+    externalId: made.externalId,
+  };
+  const ended: PublishAnswer = await send(env, event.streamer_id, end);
+  if (latest === null) {
+    // The rows went with the stream: only a log names a copy that is left.
+    if (ended.result !== "done" && ended.result !== "gone")
+      console.error("schedule_publish_orphan", { platform, failure: ended.result });
+    return [];
+  }
+  return [...storeAnswer(env, event, request, answer, now), ...storeAnswer(env, latest, end, ended, now)];
+}
+
+/** The statements that store the sync of one platform. */
+async function syncOne(
+  env: AppEnv,
+  event: EventRow,
+  row: PublicationRow | undefined,
+  platform: PublishPlatform,
+  view: PublishView,
+  now: number,
+): Promise<D1PreparedStatement[]> {
+  const request: PublishRequest | null = requestFor(event, row, platform, view.settings.youtubeGameText, now);
+  if (request === null) {
+    // A failed stream that never reached the platform and was cancelled since: nothing is left to do there.
+    if (row?.external_id === null && event.status === "cancelled")
+      return [
+        env.DB.prepare(`UPDATE stream_event_publications SET state='cancelled', failure=NULL,
+          updated_at=? WHERE event_id=? AND platform=?`).bind(now, event.id, platform),
+      ];
+    return [];
+  }
+  const ready: boolean = view.states[platform] === "ready";
+  // Another sync creates the stream on this platform now: its answer stands.
+  if (ready && request.action === "create" && !(await claimCreate(env, event, platform, now))) return [];
+  const answer: PublishAnswer = ready ? await send(env, event.streamer_id, request) : { result: "reconnect" };
+  if (request.action === "create" && answer.result === "done" && answer.stream)
+    return settleCreate(env, event, request, answer.stream, answer, now);
+  return storeAnswer(env, event, request, answer, now);
+}
+
+/**
  * Sends the stream to each platform that has it, and to `add`. A platform without publishing on or without the
  * scope gets a `reconnect` failure without a call. Returns the states after the sync. The caller checked the owner.
  */
@@ -437,21 +495,7 @@ export async function syncEvent(
   const statements: D1PreparedStatement[] = [];
   for (const platform of targets) {
     const row: PublicationRow | undefined = rows.find((item: PublicationRow): boolean => item.platform === platform);
-    const request: PublishRequest | null = requestFor(event, row, platform, view.settings.youtubeGameText, now);
-    if (request === null) {
-      // A failed stream that never reached the platform and was cancelled since: nothing is left to do there.
-      if (row?.external_id === null && event.status === "cancelled")
-        statements.push(
-          env.DB.prepare(`UPDATE stream_event_publications SET state='cancelled', failure=NULL,
-          updated_at=? WHERE event_id=? AND platform=?`).bind(now, eventId, platform),
-        );
-      continue;
-    }
-    const ready: boolean = view.states[platform] === "ready";
-    // Another sync creates the stream on this platform now: its answer stands.
-    if (ready && request.action === "create" && !(await claimCreate(env, event, platform, now))) continue;
-    const answer: PublishAnswer = ready ? await send(env, event.streamer_id, request) : { result: "reconnect" };
-    statements.push(...storeAnswer(env, event, request, answer, now));
+    statements.push(...(await syncOne(env, event, row, platform, view, now)));
   }
   if (statements.length > 0) await env.DB.batch(statements);
   return (await publicationRows(env, [eventId])).map(publicationValue);
