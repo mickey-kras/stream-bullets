@@ -3,7 +3,14 @@ import { LOCALES } from "../../db/enums";
 import type { AppEnv } from "../env";
 import type { Locale } from "../i18n";
 import type { Comment } from "../types";
-import { inLanguageOf, loadLanguageDetector, readsOriginal, sourceLanguage, writtenIn } from "../lib/text-language";
+import {
+  inLanguageOf,
+  loadLanguageDetector,
+  readsOriginal,
+  sourceLanguage,
+  withoutKeptHandles,
+  writtenIn,
+} from "../lib/text-language";
 import { keepsStructure, moveMentions, readAnswer, type MentionRange } from "../lib/translation-check";
 import { getVisibleEntry } from "./data.server";
 import { HttpError } from "./http.server";
@@ -94,14 +101,6 @@ function withoutMentions(text: string, mentions: readonly MentionRange[]): strin
   return plain;
 }
 
-/**
- * The text without the handles that the source has too, as `@Татьяна-з1о1э`: a name of an account on a different
- * site, not a mention of this site. The model copies it as it is, so its letters do not count for the language check.
- */
-function withoutHandles(text: string, source: string): string {
-  return text.replaceAll(/@[\p{L}\p{N}._-]+/gu, (handle: string): string => (source.includes(handle) ? " " : handle));
-}
-
 // The translation with the mention ranges of the source moved to it. Null when a check fails.
 function checked(
   source: string,
@@ -115,7 +114,7 @@ function checked(
   const moved: MentionRange[] | null = moveMentions(source, mentions, text);
   if (!moved) return null;
   const plain: string = withoutMentions(text, moved);
-  if (!inLanguageOf(locale, plain, withoutHandles(plain, source))) return null;
+  if (!inLanguageOf(locale, plain, withoutKeptHandles(source, plain))) return null;
   const from: Locale | undefined = sourceLanguage(withoutMentions(source, mentions));
   return from ? { text, mentions: moved, from } : { text, mentions: moved };
 }

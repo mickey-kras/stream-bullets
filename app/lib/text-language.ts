@@ -137,6 +137,16 @@ export function inLanguageOf(locale: Locale, text: string, translated: string = 
   return language === null || language === locale;
 }
 
+// A handle on a different site, for example @Татьяна-з1о1э on YouTube. It is not a mention of an account, and a
+// translation must keep it as the author wrote it.
+const HANDLE = /@[\p{L}\p{N}_](?:[\p{L}\p{N}_.-]*[\p{L}\p{N}_])?/gu;
+
+/** `translation` without the handles that it copies from `source`, for the `translated` part of `inLanguageOf`. */
+export function withoutKeptHandles(source: string, translation: string): string {
+  const handles = new Set<string>(source.match(HANDLE) ?? []);
+  return translation.replaceAll(HANDLE, (handle: string): string => (handles.has(handle) ? " " : handle));
+}
+
 /** The languages of one text, with short Cyrillic text without a letter of only one language as both. */
 function languagesOf(text: string): readonly Locale[] {
   const languages: readonly Locale[] = writtenIn(text);
