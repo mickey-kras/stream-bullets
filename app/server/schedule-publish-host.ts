@@ -20,6 +20,7 @@ import {
   youtubeUpdate,
   type PlatformStream,
   type PublishedStream,
+  type YoutubeGameApplied,
 } from "./schedule-publish-calls.server";
 
 /**
@@ -162,10 +163,11 @@ export async function publishRequested(deps: PublishDeps, request: PublishReques
   try {
     const tokens: StoredTokens = await deps.freshTokens(request.platform, connection);
     if (request.platform === "youtube") {
-      const units: number =
-        "stream" in request
-          ? youtubeUnits(request.stream, request.action === "update" ? request.applied : NOTHING_APPLIED)
-          : YOUTUBE_UNITS.broadcast;
+      let units: number = YOUTUBE_UNITS.broadcast;
+      if ("stream" in request) {
+        const applied: YoutubeGameApplied = request.action === "update" ? request.applied : NOTHING_APPLIED;
+        units = youtubeUnits(request.stream, applied);
+      }
       if ((await spendYoutubeQuota(env.DB, deps.streamerId(), units, Date.now())) === null) return { result: "quota" };
     }
     return await run(env, request, connection, tokens.accessToken);

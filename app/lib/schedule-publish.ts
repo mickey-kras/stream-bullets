@@ -7,7 +7,7 @@ import type { ActivityPlatform } from "./activity";
  * each platform, and the connect then asks for the schedule write scope. Kick has no schedule API.
  */
 
-export { PUBLICATION_STATES, PUBLISH_FAILURES, PUBLISH_PLATFORMS };
+export { PUBLICATION_STATES, PUBLISH_FAILURES, PUBLISH_PLATFORMS } from "../../db/enums";
 export type PublishPlatform = (typeof PUBLISH_PLATFORMS)[number];
 
 /** The scopes that publishing needs. On YouTube it is the scope of chat posting too. */
