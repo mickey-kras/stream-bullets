@@ -2426,7 +2426,7 @@ describe("schedule and Community routes", (): void => {
     expect(all.results.length).toBeGreaterThan(3);
     const third = all.results[2].id;
     const deleted = await call("DELETE", `events/${third}`, { user: "owner", body: { scope: "following" } });
-    expect(await body(deleted)).toEqual({ deleted: true });
+    expect(await body(deleted)).toEqual({ deleted: true, left: [] });
     expect(await env.DB.prepare("SELECT count(*) AS n FROM stream_events").first()).toEqual({ n: 2 });
   });
 

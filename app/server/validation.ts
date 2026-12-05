@@ -13,6 +13,7 @@ import {
 import type { Locale } from "../i18n";
 import { IDEA_CATEGORIES, TOPIC_CATEGORIES } from "../lib/ideas";
 import { BINARY_LABEL_MAX_LENGTH, isBinaryLabelPair } from "../lib/polls";
+import { gameSchema, publishTargetsSchema } from "../lib/schedule-publish";
 import { isPlainUrlText } from "../lib/url-text";
 import { isValidZone, parseDate } from "../lib/zoned";
 
@@ -356,6 +357,10 @@ export const eventInputSchema = z
     repeatDays: z.number().int().min(0).max(127).default(0),
     repeatUntil: localDate.nullable().default(null),
     topicIds: z.array(id).max(5).default([]),
+    // The game of the stream, from the Twitch categories (docs/schedule-publishing.md). Only a single stream keeps it.
+    game: gameSchema.nullable().default(null),
+    // The platforms that get the stream on this save, beyond those that have it already.
+    publishTo: publishTargetsSchema,
   })
   .strict();
 

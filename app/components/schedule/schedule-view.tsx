@@ -24,6 +24,8 @@ import {
 } from "./schedule-calendar";
 import { ScheduleFeed } from "./schedule-feed";
 import { ScheduleForm, type EventBody } from "./schedule-form";
+import { savedMessage } from "./publishing";
+import type { Publication } from "../../lib/schedule-publish";
 
 export type ScheduleMode = "feed" | CalendarMode;
 export const scheduleModes: readonly ScheduleMode[] = ["feed", "day", "week", "month"];
@@ -228,9 +230,9 @@ export function ScheduleView({
   }
 
   async function create(body: EventBody): Promise<void> {
-    const result = await postJson<{ event: StreamEvent }>("/api/events", body);
+    const result = await postJson<{ event: StreamEvent; publications: Publication[] }>("/api/events", body);
     setAnchor(result.event.startsAt);
-    await changed(t("schedule.saved"), result.event.startsAt);
+    await changed(savedMessage(t("schedule.saved"), result.publications), result.event.startsAt);
   }
 
   const openId = (id: string): void => {

@@ -14,6 +14,7 @@ import { detached } from "../../lib/detached";
 import { PlatformIcon } from "../overlay/wasteland/glyphs";
 import type { ChatBotSettings } from "../../lib/chat-bot";
 import { ChatBotPanel } from "./chat-bot-panel";
+import { PublishPanel } from "./publish-panel";
 
 export type { ChannelView } from "../../lib/channel-health";
 
@@ -556,6 +557,13 @@ export function ChannelPanel({
           channels={channels}
           names={PLATFORM_NAMES}
           initial={chatBot}
+          busy={busy !== null}
+          onReconnect={(platform: ActivityPlatform) => void connect(platform, true)}
+        />
+      )}
+      {chatBot && (
+        <PublishPanel
+          channels={channels}
           busy={busy !== null}
           onReconnect={(platform: ActivityPlatform) => void connect(platform, true)}
         />

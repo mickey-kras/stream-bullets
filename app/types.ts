@@ -461,7 +461,10 @@ export interface StreamEvent {
   startsAt: number;
   durationMin: number;
   platform: StreamPlatform;
+  // The address that the owner entered.
   url: string;
+  // The stream that StreamBullets published on `platform`. Public links take it over `url`. Null: none.
+  publishedUrl: string | null;
   // Current status: scheduled, live, ended or cancelled.
   status: StreamEventStatus;
   vodUrl: string | null;
@@ -478,6 +481,8 @@ export interface StreamEvent {
   // first). Null: none.
   category: { name: string; cover: string | null } | null;
   image: StreamImage | null;
+  // The game that the owner picked for a single stream (a Twitch category). Null: none.
+  game: { id: string; name: string } | null;
   // Last change: the DTSTAMP of the download and the feed.
   updatedAt: number;
   // iCalendar SEQUENCE: each update raises it by one.

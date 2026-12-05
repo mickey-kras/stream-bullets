@@ -30,6 +30,7 @@ import {
   type PostingState,
 } from "../lib/chat-bot";
 import { moderationState, postingState, readChatBotSettings } from "./chat-bot.server";
+import { readPublishSettings, scheduleScopes } from "./schedule-publish.server";
 import { youtubePostPaused } from "./channel-ingest-limits";
 import { getOwnStreamer } from "./data.server";
 import { HttpError, getOrigin, logError } from "./http.server";
@@ -174,7 +175,8 @@ const stateValueSchema = z.object({
 /**
  * Starts a connection: stores a single-use state (only its SHA-256 is the lookup key) with the PKCE verifier,
  * bound to the account and page, and returns the provider's authorization URL. The URL asks for the scopes of chat
- * and of support events at each connect and reconnect, and the scopes of posting when the chatbot posts there.
+ * and of support events at each connect and reconnect, the scopes of posting when the chatbot posts there, and the
+ * schedule scope when the owner publishes scheduled streams there (docs/schedule-publishing.md).
  */
 export async function startConnect(
   env: AppEnv,
@@ -193,7 +195,12 @@ export async function startConnect(
     state,
     redirectUri: redirectUri(env, platform),
     codeChallenge: challenge,
-    extraScopes: writeScopes(await readChatBotSettings(env.DB, streamerId), platform),
+    extraScopes: [
+      ...new Set<string>([
+        ...writeScopes(await readChatBotSettings(env.DB, streamerId), platform),
+        ...scheduleScopes(await readPublishSettings(env.DB, streamerId), platform),
+      ]),
+    ],
   });
   await env.DB.prepare(
     "INSERT INTO verification (id, identifier, value, expires_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
