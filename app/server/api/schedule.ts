@@ -82,7 +82,7 @@ export const scheduleRoutes: ApiRoute[] = [
   write("PATCH", eventPath, async ({ request, env, match, viewer }) => {
     const body: unknown = await readJson(request, z.unknown());
     const { targets, sync } = publishIntent(body);
-    await assertPublishTargets(env, viewer.id, targets);
+    await assertPublishTargets(env, viewer.id, targets, eventId(match));
     const event = await patchEvent(env, viewer.id, eventId(match), body);
     await scheduleChanged(env, viewer.id);
     return json({ event, publications: sync ? await syncEvent(env, event.id, targets) : undefined });

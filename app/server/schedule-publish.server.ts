@@ -3,6 +3,7 @@ import type { AppEnv } from "../env";
 import type { ActivityPlatform } from "../lib/activity";
 import {
   DEFAULT_PUBLISH_SETTINGS,
+  PUBLISH_NAMES,
   PUBLISH_PLATFORMS,
   SCHEDULE_SCOPES,
   publishGranted,
@@ -152,11 +153,26 @@ export async function assertPublishTargets(
   env: AppEnv,
   viewerId: string,
   targets: readonly PublishPlatform[],
+  eventId: string | null = null,
 ): Promise<void> {
   if (targets.length === 0) return;
   const settings: PublishSettings = await readPublishSettings(env.DB, await ownPage(env, viewerId));
   const off: PublishPlatform | undefined = targets.find((platform: PublishPlatform): boolean => !settings[platform]);
   if (off) throw new HttpError(409, "Turn on publishing for this platform in Channels first.", "publish_off");
+  if (eventId === null) return;
+  // The import found the stream on the platform: a create there would add a second copy. Its id can name a
+  // recurring Twitch segment, so the app does not take that stream over either.
+  const imported = await env.DB.prepare(`SELECT s.platform FROM stream_event_sources s WHERE s.event_id=?
+      AND s.platform IN (SELECT value FROM json_each(?)) AND NOT EXISTS (SELECT 1 FROM stream_event_publications p
+        WHERE p.event_id=s.event_id AND p.platform=s.platform) LIMIT 1`)
+    .bind(eventId, JSON.stringify(targets))
+    .first<{ platform: PublishPlatform }>();
+  if (imported)
+    throw new HttpError(
+      409,
+      `This stream is on ${PUBLISH_NAMES[imported.platform]} already. Edit it there.`,
+      "publish_imported",
+    );
 }
 
 interface EventRow {
@@ -519,7 +535,7 @@ export async function publishEvent(
   if (!event) throw new HttpError(404, "Stream not found.");
   if (event.repeat_days > 0 && parsed.data.platforms.length > 0)
     throw new HttpError(409, "Only a single stream can be published.", "publish_series");
-  await assertPublishTargets(env, viewerId, parsed.data.platforms);
+  await assertPublishTargets(env, viewerId, parsed.data.platforms, eventId);
   return syncEvent(env, eventId, parsed.data.platforms);
 }
 

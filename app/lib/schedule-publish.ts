@@ -64,6 +64,9 @@ export interface GameChoice extends Game {
 }
 
 /** The YouTube video category of games. */
+/** The names of the platforms in messages. */
+export const PUBLISH_NAMES: Readonly<Record<PublishPlatform, string>> = { twitch: "Twitch", youtube: "YouTube" };
+
 export const YOUTUBE_GAMING_CATEGORY = "20";
 
 export const publishSettingsSchema = z

@@ -4,13 +4,14 @@ import type { ActivityPlatform } from "../../lib/activity";
 import type { ChannelView } from "../../lib/channel-health";
 import { detached } from "../../lib/detached";
 import {
+  PUBLISH_NAMES,
   PUBLISH_PLATFORMS,
   type PublishPlatform,
   type PublishSettingsPatch,
   type PublishView,
 } from "../../lib/schedule-publish";
 import { errorMessage, sendJson } from "../api";
-import { PUBLISH_NAMES, usePublishView } from "../schedule/publishing";
+import { usePublishView } from "../schedule/publishing";
 import { useToast } from "../ui/toast";
 
 /**

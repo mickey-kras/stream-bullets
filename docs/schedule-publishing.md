@@ -102,6 +102,9 @@ The create then ends the new stream on the platform, as the cancel or the delete
 A published stream is also a source in `stream_event_sources`.
 The schedule import then finds the stream on the platform and links it to the same entry. It adds no second entry.
 
+A stream that the import found on a platform cannot be published to that platform again: the save gets `409 publish_imported`.
+The app does not take over that copy either. On Twitch, its id can name a recurring segment. An edit of its title, category, or duration changes each date.
+
 ## Test deployment
 
 The test deployment calls no platform.

@@ -397,6 +397,26 @@ describe("publish failures", (): void => {
     expect(await sources()).toEqual([]);
   });
 
+  it("does not publish a stream again to a platform that the import found it on", async (): Promise<void> => {
+    await turnOn();
+    const event = await createEvents(env, "owner", input());
+    await env.DB.prepare(`INSERT INTO stream_event_sources (streamer_id, platform, external_id, event_id, url, read_at,
+        unlisted) VALUES (?, 'youtube', 'imported-1', ?, 'https://www.youtube.com/watch?v=imported-1', ?, 0)`)
+      .bind(page, event.id, Date.now())
+      .run();
+    await expect(assertPublishTargets(env, "owner", ["twitch", "youtube"], event.id)).rejects.toMatchObject({
+      status: 409,
+      code: "publish_imported",
+      message: "This stream is on YouTube already. Edit it there.",
+    });
+    await expect(publishEvent(env, "owner", event.id, { platforms: ["youtube"] })).rejects.toMatchObject({
+      code: "publish_imported",
+    });
+    const [twitch] = await publishEvent(env, "owner", event.id, { platforms: ["twitch"] });
+    expect(twitch.state).toBe("published");
+    expect(publishCalls().map((call: ProviderCall) => call.url.pathname)).toEqual(["/helix/schedule/segment"]);
+  });
+
   it("creates the stream again when the platform lost it", async (): Promise<void> => {
     await turnOn();
     const event = await createEvents(env, "owner", input());

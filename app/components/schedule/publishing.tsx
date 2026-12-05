@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { t, type MessageId } from "../../i18n";
 import { detached } from "../../lib/detached";
 import {
+  PUBLISH_NAMES,
   PUBLISH_PLATFORMS,
   type Game,
   type GameChoice,
@@ -15,8 +16,6 @@ import { Icon } from "../ui/icon";
 import { useToast } from "../ui/toast";
 
 /** Publishing of a scheduled stream to the connected channels (docs/schedule-publishing.md). */
-
-export const PUBLISH_NAMES: Readonly<Record<PublishPlatform, string>> = { twitch: "Twitch", youtube: "YouTube" };
 
 const FAILURES: Readonly<Record<PublishFailure, MessageId>> = {
   reconnect: "schedule.publish.failure.reconnect",
