@@ -386,18 +386,29 @@ function TopicComment({
  */
 function TopicOverlay({ scene, source, qr }: CardProps & Readonly<{ source: ContentSource }>): ReactNode {
   const topic = scene.data.topics.find((item) => item.id === source.ref);
-  return topic ? <TopicCard topic={topic} shown={scene.data.topicComment} source={source} qr={qr} /> : null;
+  return topic ? (
+    <TopicCard
+      topic={topic}
+      shown={scene.data.topicComment}
+      cached={scene.data.topicCards ?? []}
+      source={source}
+      qr={qr}
+    />
+  ) : null;
 }
 
 function TopicCard({
   topic,
   shown,
+  cached,
   source,
   qr,
 }: Readonly<{
   topic: OverlayData["topics"][number];
   /** The comment that the page loaded for the card. */
   shown: OverlayComment | null;
+  /** The comments of the topic that the page loaded: a step to one of them shows it before the page loads again. */
+  cached: readonly OverlayComment[];
   source: ContentSource;
   qr: string | null;
 }>): ReactNode {
@@ -405,7 +416,9 @@ function TopicCard({
   // topic until the comment loads. A card that goes to a different comment of its topic keeps the comment that it
   // showed until then: thus each step is one change of the card, and one slide.
   const [held, setHeld] = useState<{ topic: string; comment: OverlayComment } | null>(null);
-  const loaded: OverlayComment | null = source.comment && shown?.id === source.comment.id ? shown : null;
+  const wanted: string | undefined = source.comment?.id;
+  const known: readonly OverlayComment[] = shown ? [shown, ...cached] : cached;
+  const loaded: OverlayComment | null = known.find((item: OverlayComment): boolean => item.id === wanted) ?? null;
   if (loaded ? held?.comment !== loaded : held && !source.comment)
     setHeld(loaded && { topic: topic.id, comment: loaded });
   const kept: OverlayComment | null = source.comment && held?.topic === topic.id ? held.comment : null;
