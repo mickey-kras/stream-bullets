@@ -145,18 +145,20 @@ const NO_COMMENT: Parameters<typeof useCommentTranslation>[0] = { id: "", text: 
  * asks for one, as the comments of the page do. Below it, the text of the card sits between two
  * arrows: the left arrow goes back to the previous comment and then to the topic, the right arrow to the next
  * comment. The text box has a fixed height and scrolls, so the arrows stay in place. The overlay shows the same card.
+ * A step shows its comment at once from the loaded list. The saves go one after another, and quick steps save only
+ * the last one.
  */
 export function StudioTopic({
   scene,
   state,
   busy,
-  run,
+  send,
   titles = {},
 }: Readonly<{
   scene: OverlayScene;
   state: OverlayState;
   busy: boolean;
-  run: (action: ControlAction) => void;
+  send: (action: ControlAction) => Promise<boolean>;
   /** The titles in the language of the owner, by topic id. */
   titles?: Readonly<Record<string, string>>;
 }>): ReactNode {
@@ -164,8 +166,13 @@ export function StudioTopic({
   const topic = scene.data.topics.find((entry) => entry.id === item.ref);
   const comments = scene.data.topicComments;
   const items: readonly OverlayComment[] = comments?.items ?? [];
+  // The comment of the last step while its save runs. Undefined: the card shows the saved comment.
+  const [stepped, setStepped] = useState<string | null | undefined>(undefined);
+  const steps = useRef<Promise<unknown>>(Promise.resolve());
+  const lastStep = useRef<number>(0);
+  const current: string | null = stepped === undefined ? item.comment : stepped;
   // -1 for the topic, else the index of the comment. A comment that the list does not hold reads as the topic.
-  const at: number = items.findIndex((comment: OverlayComment): boolean => comment.id === item.comment);
+  const at: number = items.findIndex((comment: OverlayComment): boolean => comment.id === current);
   const shown: OverlayComment | undefined = items[at];
   // The dock has no session, so it cannot ask for a translation.
   const canAsk: boolean = useContext(ControlApiContext).key === null;
@@ -175,8 +182,19 @@ export function StudioTopic({
   if (!topic || !comments) return null;
   const { total, reply } = comments;
   const replying: ReplyState = replyState(item, reply);
-  const set = (patch: Partial<TopicItem>): void => run({ action: "layers", items: { topic: patch } });
-  const go = (index: number): void => set({ comment: index < 0 ? null : (items[index]?.id ?? null) });
+  const set = (patch: Partial<TopicItem>): Promise<boolean> => send({ action: "layers", items: { topic: patch } });
+  const go = (index: number): void => {
+    const comment: string | null = index < 0 ? null : (items[index]?.id ?? null);
+    lastStep.current += 1;
+    const step: number = lastStep.current;
+    setStepped(comment);
+    steps.current = steps.current.then(async (): Promise<void> => {
+      if (step !== lastStep.current) return;
+      await set({ comment });
+      // A failed save shows the saved comment again; the toast of `send` gives the reason.
+      if (step === lastStep.current) setStepped(undefined);
+    });
+  };
   const translated: boolean = item.commentText === "translated";
   const title: string = shown ? t("tools.live.card.comment", { n: at + 1, total }) : t("tools.live.card.topic");
   let body: { text: string; mentions: OverlayComment["mentions"] } | null = null;
@@ -195,7 +213,9 @@ export function StudioTopic({
             disabled={busy}
             // The translation on stream is in the language that the owner reads at this moment.
             onClick={() =>
-              set(translated ? { commentText: "original" } : { commentText: "translated", commentLocale: getLocale() })
+              void set(
+                translated ? { commentText: "original" } : { commentText: "translated", commentLocale: getLocale() },
+              )
             }
             data-card-text={translated ? "translated" : "original"}
           />
@@ -205,7 +225,7 @@ export function StudioTopic({
             type="button"
             className="small-button tl-studio-end"
             disabled={busy}
-            onClick={() => set({ replying: replying !== "replying" })}
+            onClick={() => void set({ replying: replying !== "replying" })}
             data-card-reply-switch
           >
             {t(replying === "replying" ? "tools.live.card.stop" : "discussion.startReplying")}
@@ -216,7 +236,7 @@ export function StudioTopic({
         <IconButton
           label={t("tools.live.card.previous")}
           icon="chevron-left"
-          disabled={busy || !shown}
+          disabled={!shown}
           onClick={() => go(at - 1)}
           data-card-step="previous"
         />
@@ -243,7 +263,7 @@ export function StudioTopic({
         <IconButton
           label={t("tools.live.card.next")}
           icon="chevron-right"
-          disabled={busy || at >= items.length - 1}
+          disabled={at >= items.length - 1}
           onClick={() => go(at + 1)}
           data-card-step="next"
         />

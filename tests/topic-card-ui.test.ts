@@ -133,6 +133,14 @@ describe("the comment on the topic card of the overlay", (): void => {
     expect(html).not.toContain("Topic spotlight");
   });
 
+  it("shows a comment of the loaded list at once, before the page loads it as the card comment", (): void => {
+    const source: ContentSource = { type: "topic", ref: "t1", comment: { id: "c4", text: "original" } };
+    const scene: OverlayScene = sceneOf({ topicComment: comment(3), topicCards: [comment(3), comment(4)] });
+    const html: string = renderToStaticMarkup(createElement(OverlayStage, { scene, source, qr: false }));
+    expect(html).toContain('data-overlay-comment="c4"');
+    expect(html).toContain("<p>Question 4</p>");
+  });
+
   it("shows the translation only when the owner selected it and the page has one", (): void => {
     const translated: OverlayComment = comment(3, { translation: { text: "Вопрос 3", mentions: [], from: "en" } });
     const as = (text: "original" | "translated", shown: OverlayComment): string =>

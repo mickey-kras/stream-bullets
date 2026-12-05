@@ -921,12 +921,18 @@ body:has(.dock-page) {
   border-color: var(--gold);
   color: var(--gold);
 }
-/* The topic or the comment on stream between the arrows. The text box keeps one height and scrolls. */
+/* The topic or the comment on stream between the arrows. The text box keeps one height and scrolls. The arrows are
+   narrow and as tall as the box. */
 .tl-viewer {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: stretch;
   gap: 6px;
+}
+.tl-viewer > .icon-button {
+  width: 32px;
+  min-width: 32px;
+  height: auto;
 }
 .tl-viewer-root {
   min-width: 0;
