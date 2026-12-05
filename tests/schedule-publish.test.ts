@@ -372,7 +372,7 @@ describe("publish failures", (): void => {
     expect(creates()).toBe(2);
   });
 
-  it("ends a stream that a cancel or a delete overtook while it was created", async (): Promise<void> => {
+  it("applies an edit, a cancel or a delete that overtook a create", async (): Promise<void> => {
     await turnOn();
     const providers = globalThis.fetch;
     let during: (() => Promise<unknown>) | null = null;
@@ -395,6 +395,13 @@ describe("publish failures", (): void => {
     expect(await syncEvent(env, deleted.id, ["youtube"])).toEqual([]);
     expect(publishCalls().map((call: ProviderCall) => call.method)).toEqual(["POST", "DELETE", "POST", "DELETE"]);
     expect(await sources()).toEqual([]);
+    const edited = await createEvents(env, "owner", input({ title: "Edited night" }));
+    during = () => patchEvent(env, "owner", edited.id, { action: "edit", ...input({ title: "Renamed night" }) });
+    fake.calls.length = 0;
+    const [renamed] = await syncEvent(env, edited.id, ["youtube"]);
+    expect(renamed.state).toBe("published");
+    const [, update] = publishCalls();
+    expect([update.method, sent(update)]).toMatchObject(["PUT", { snippet: { title: "Renamed night" } }]);
   });
 
   it("does not publish a stream again to a platform that the import found it on", async (): Promise<void> => {

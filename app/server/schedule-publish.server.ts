@@ -259,6 +259,17 @@ async function send(env: AppEnv, streamerId: string, request: PublishRequest): P
   return { result: "failed" };
 }
 
+function publishedStream(event: EventRow): PublishedStream {
+  return {
+    title: event.title,
+    notes: event.notes,
+    startsAt: event.starts_at,
+    durationMin: event.duration_min,
+    tz: event.tz,
+    game: event.game_id && event.game_name ? { id: event.game_id, name: event.game_name } : null,
+  };
+}
+
 /** One sync of one platform: the request to send, or null when the platform already has the stream as it is. */
 function requestFor(
   event: EventRow,
@@ -274,14 +285,7 @@ function requestFor(
   }
   // A stream that started stays on the platforms as it is.
   if (event.starts_at < now) return null;
-  const stream: PublishedStream = {
-    title: event.title,
-    notes: event.notes,
-    startsAt: event.starts_at,
-    durationMin: event.duration_min,
-    tz: event.tz,
-    game: event.game_id && event.game_name ? { id: event.game_id, name: event.game_name } : null,
-  };
+  const stream: PublishedStream = publishedStream(event);
   if (externalId === null) return { action: "create", platform, stream, gameText };
   const applied: YoutubeGameApplied = { tag: row?.game_tag ?? null, categoryBefore: row?.category_before ?? null };
   return { action: "update", platform, externalId, stream, gameText, applied };
@@ -432,8 +436,8 @@ async function claimCreate(env: AppEnv, event: EventRow, platform: PublishPlatfo
 }
 
 /**
- * A cancel or a delete can run while a create waits for the platform. The new stream then goes again, so the
- * platform does not keep a stream that the page no longer has.
+ * A cancel, a delete or an edit can run while a create waits for the platform, and the claim makes its sync skip
+ * that platform. The create then applies it: an edit goes to the new stream, and a cancel or a delete ends it.
  */
 async function settleCreate(
   env: AppEnv,
@@ -444,8 +448,22 @@ async function settleCreate(
   now: number,
 ): Promise<D1PreparedStatement[]> {
   const latest: EventRow | null = await eventRow(env, event.id);
-  if (latest !== null && latest.status !== "cancelled") return storeAnswer(env, event, request, answer, now);
   const { platform } = request;
+  if (latest !== null && latest.status !== "cancelled") {
+    const stored: D1PreparedStatement[] = storeAnswer(env, event, request, answer, now);
+    const stream: PublishedStream = publishedStream(latest);
+    if (request.action !== "create" || JSON.stringify(stream) === JSON.stringify(request.stream)) return stored;
+    // An edit skipped this platform while the create ran: the new stream gets it now.
+    const update: PublishRequest = {
+      action: "update",
+      platform,
+      externalId: made.externalId,
+      stream,
+      gameText: request.gameText,
+      applied: (answer.result === "done" ? answer.applied : undefined) ?? NOTHING_APPLIED,
+    };
+    return [...stored, ...storeAnswer(env, latest, update, await send(env, event.streamer_id, update), now)];
+  }
   const end: PublishRequest = {
     action: latest === null || platform === "youtube" ? "delete" : "cancel",
     platform,
