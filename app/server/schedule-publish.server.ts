@@ -375,12 +375,14 @@ function storeAnswer(
   const before: string | null = "externalId" in request ? request.externalId : null;
   const ended: boolean = request.action === "cancel" || request.action === "delete";
   // A create whose game failed keeps the stream with the failure: the retry updates it.
-  if (request.action === "create" && answer.result === "done" && answer.stream) {
-    const failure: PublishFailure | null = answer.failure ?? null;
-    const state: PublicationState = failure ? "failed" : "published";
+  if (request.action === "create" && answer.stream) {
+    const done: boolean = answer.result === "done";
+    const failure: PublishFailure | null = answer.result === "done" ? null : answer.result;
+    const applied: YoutubeGameApplied | undefined = answer.result === "done" ? answer.applied : undefined;
     const { externalId, url } = answer.stream;
+    const state: PublicationState = done ? "published" : "failed";
     return [
-      writePublication(env, event, platform, { externalId, url, state, failure, applied: answer.applied }, now),
+      writePublication(env, event, platform, { externalId, url, state, failure, applied }, now),
       sourceLink(env, event, platform, answer.stream, now),
     ];
   }
@@ -400,13 +402,7 @@ function storeAnswer(
     env.DB.prepare(`INSERT INTO stream_event_publications
         (event_id, streamer_id, platform, external_id, url, state, failure, updated_at) VALUES (?,?,?,NULL,NULL,'failed',?,?)
       ON CONFLICT(event_id, platform) DO UPDATE SET state='failed', failure=excluded.failure, creating_at=NULL,
-        updated_at=excluded.updated_at`).bind(
-      event.id,
-      event.streamer_id,
-      platform,
-      answer.result,
-      now,
-    ),
+        updated_at=excluded.updated_at`).bind(event.id, event.streamer_id, platform, answer.result, now),
   ];
 }
 
@@ -502,7 +498,7 @@ async function syncOne(
   // Another sync creates the stream on this platform now: its answer stands.
   if (ready && request.action === "create" && !(await claimCreate(env, event, platform, now))) return [];
   const answer: PublishAnswer = ready ? await send(env, event.streamer_id, request) : { result: "reconnect" };
-  if (request.action === "create" && answer.result === "done" && answer.stream)
+  if (request.action === "create" && answer.stream)
     return settleCreate(env, event, request, answer.stream, answer, now);
   return storeAnswer(env, event, request, answer, now);
 }

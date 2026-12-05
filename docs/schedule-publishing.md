@@ -90,19 +90,20 @@ The state is `published`, `cancelled`, or `failed`. A failed row has one of thes
 
 Each save sends the stream to each platform that has it.
 `POST /api/events/:id/publish {platforms}` retries a failure or adds a platform after the save.
+`GET /api/schedule/publications` gives the states of the upcoming published streams.
+
 Overlapping saves or retries create one stream on each platform.
 The first sync claims the create, and the others skip that platform until it stores its answer.
 A claim expires after two minutes, so a lost answer does not block the retry.
 An edit, a cancel, or a delete can run while a create waits for the platform.
 The create then applies it: it sends the edit to the new stream, or ends that stream.
-`GET /api/schedule/publications` gives the states of the upcoming published streams.
 
 ## Import
 
 A published stream is also a source in `stream_event_sources`.
 The schedule import then finds the stream on the platform and links it to the same entry. It adds no second entry.
 
-A stream that the import found on a platform cannot be published to that platform again: the save gets `409 publish_imported`.
+The app does not publish a stream again to a platform where the import found it: the save gets `409 publish_imported`.
 The app does not take over that copy either. On Twitch, its id can name a recurring segment. An edit of its title, category, or duration changes each date.
 
 ## Test deployment

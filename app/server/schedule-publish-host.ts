@@ -42,7 +42,13 @@ const externalIdSchema = z.string().regex(/^[\w+/=-]{1,256}$/);
 
 /** What the app changed on a YouTube video for the game (YoutubeGameApplied). Twitch sends nothing changed. */
 const appliedSchema = z
-  .object({ tag: z.string().min(1).max(100).nullable(), categoryBefore: z.string().regex(/^\d{1,4}$/).nullable() })
+  .object({
+    tag: z.string().min(1).max(100).nullable(),
+    categoryBefore: z
+      .string()
+      .regex(/^\d{1,4}$/)
+      .nullable(),
+  })
   .strict();
 
 export const publishRequestSchema = z.discriminatedUnion("action", [
@@ -70,16 +76,23 @@ export const publishRequestSchema = z.discriminatedUnion("action", [
 ]);
 export type PublishRequest = z.infer<typeof publishRequestSchema>;
 
+const platformStreamSchema = z.object({
+  externalId: externalIdSchema,
+  url: z.string().regex(/^https:\/\/\S{1,490}$/),
+});
+
 export const publishAnswerSchema = z.union([
   z.object({
     result: z.literal("done"),
-    stream: z.object({ externalId: externalIdSchema, url: z.string().regex(/^https:\/\/\S{1,490}$/) }).nullable(),
+    stream: platformStreamSchema.nullable(),
     /** YouTube: what the app now has on the video for the game. */
     applied: appliedSchema.optional(),
-    /** A create whose game failed: the broadcast exists, so it keeps its id and the retry updates it. */
-    failure: z.enum(PUBLISH_FAILURES).optional(),
   }),
-  z.object({ result: z.enum(PUBLISH_FAILURES) }),
+  z.object({
+    result: z.enum(PUBLISH_FAILURES),
+    /** A create whose game failed: the broadcast exists, so it keeps its id and the retry updates it. */
+    stream: platformStreamSchema.optional(),
+  }),
 ]);
 export type PublishAnswer = z.infer<typeof publishAnswerSchema>;
 
@@ -128,7 +141,7 @@ async function run(
     } catch (error: unknown) {
       const failure: PublishFailure = publishFailure(error);
       console.warn("schedule_publish_failed", { platform: "youtube", action: "game", failure });
-      return { result: "done", stream: made, failure };
+      return { result: failure, stream: made };
     }
   }
   if (request.action === "update") {
