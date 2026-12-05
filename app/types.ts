@@ -461,7 +461,10 @@ export interface StreamEvent {
   startsAt: number;
   durationMin: number;
   platform: StreamPlatform;
+  // The address that the owner entered.
   url: string;
+  // The stream that StreamBullets published on `platform`. Public links take it over `url`. Null: none.
+  publishedUrl: string | null;
   // Current status: scheduled, live, ended or cancelled.
   status: StreamEventStatus;
   vodUrl: string | null;

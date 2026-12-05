@@ -69,7 +69,11 @@ export function eventsJsonLd(
         endDate: new Date(event.startsAt + event.durationMin * 60_000).toISOString(),
         eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
-        location: { "@type": "VirtualLocation", name: PLATFORM_NAMES[event.platform] ?? "Online", url: event.url },
+        location: {
+          "@type": "VirtualLocation",
+          name: PLATFORM_NAMES[event.platform] ?? "Online",
+          url: event.publishedUrl ?? event.url,
+        },
         organizer: { "@type": "Person", name: streamer.name, url: `${origin}/@${streamer.handle}` },
         url: `${origin}/@${streamer.handle}?view=schedule&event=${event.id}`,
       }),

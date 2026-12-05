@@ -92,11 +92,15 @@ Each save sends the stream to each platform that has it.
 `POST /api/events/:id/publish {platforms}` retries a failure or adds a platform after the save.
 `GET /api/schedule/publications` gives the states of the upcoming published streams.
 
-Overlapping saves or retries create one stream on each platform.
-The first sync claims the create, and the others skip that platform until it stores its answer.
-A claim expires after two minutes, so a lost answer does not block the retry.
-An edit, a cancel, or a delete can run while a create waits for the platform.
-The create then applies it: it sends the edit to the new stream, or ends that stream.
+Overlapping saves or retries make one call at a time on each platform.
+The first sync claims the platform, and the others skip it.
+The claim ends when the sync stores its answer. It expires after two minutes, so a lost answer does not block the retry.
+After it stores the answer, the sync reads the stream again and sends the edits that came in meanwhile.
+Each call starts from the stored game tag and category, and a cancel or a delete ends a stream that a create just made.
+
+The public schedule, the calendar feed, and the search data link the published stream on the primary platform.
+The owner can enter a channel page, but viewers then get the scheduled stream itself.
+The form keeps the address that the owner entered.
 
 ## Import
 

@@ -328,7 +328,7 @@ function writePublication(env: AppEnv, event: EventRow, platform: PublishPlatfor
       VALUES (?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(event_id, platform) DO UPDATE SET external_id=excluded.external_id, url=excluded.url,
       state=excluded.state, failure=excluded.failure, game_tag=excluded.game_tag,
-      category_before=excluded.category_before, creating_at=NULL, updated_at=excluded.updated_at`).bind(
+      category_before=excluded.category_before, syncing_at=NULL, updated_at=excluded.updated_at`).bind(
     event.id,
     event.streamer_id,
     platform,
@@ -351,10 +351,10 @@ function markPublished(
   now: number,
 ) {
   if (!applied)
-    return env.DB.prepare(`UPDATE stream_event_publications SET state='published', failure=NULL, updated_at=?
-      WHERE event_id=? AND platform=?`).bind(now, event.id, platform);
+    return env.DB.prepare(`UPDATE stream_event_publications SET state='published', failure=NULL, syncing_at=NULL,
+      updated_at=? WHERE event_id=? AND platform=?`).bind(now, event.id, platform);
   return env.DB.prepare(`UPDATE stream_event_publications SET state='published', failure=NULL, game_tag=?,
-      category_before=?, updated_at=? WHERE event_id=? AND platform=?`).bind(
+      category_before=?, syncing_at=NULL, updated_at=? WHERE event_id=? AND platform=?`).bind(
     applied.tag,
     applied.categoryBefore,
     now,
@@ -401,7 +401,7 @@ function storeAnswer(
   return [
     env.DB.prepare(`INSERT INTO stream_event_publications
         (event_id, streamer_id, platform, external_id, url, state, failure, updated_at) VALUES (?,?,?,NULL,NULL,'failed',?,?)
-      ON CONFLICT(event_id, platform) DO UPDATE SET state='failed', failure=excluded.failure, creating_at=NULL,
+      ON CONFLICT(event_id, platform) DO UPDATE SET state='failed', failure=excluded.failure, syncing_at=NULL,
         updated_at=excluded.updated_at`).bind(event.id, event.streamer_id, platform, answer.result, now),
   ];
 }
@@ -413,94 +413,81 @@ async function eventRow(env: AppEnv, eventId: string): Promise<EventRow | null> 
     .first<EventRow>();
 }
 
-/** A create that has not stored its answer by then has failed: a new create may start. */
-const CREATE_STALE_MS = 120_000;
+/** A sync that has not stored its answer by then has failed: a new sync may start. */
+const SYNC_STALE_MS = 120_000;
+/** Each round sends the edits that came in while the one before it waited for the platform. */
+const SYNC_ROUNDS = 3;
 
 /**
- * Claims the create of one platform, so that overlapping syncs (two tabs, a retry during a save) create one
- * stream. A new row starts as failed: a create that never stores its answer leaves a retry.
+ * Claims the sync of one platform, so that overlapping syncs (two tabs, a retry during a save) create one stream
+ * and each update starts from the stored state. A new row starts as failed: a create that never stores its answer
+ * leaves a retry. Claims nothing when the stream is gone.
  */
-async function claimCreate(env: AppEnv, event: EventRow, platform: PublishPlatform, now: number): Promise<boolean> {
+async function claimSync(env: AppEnv, eventId: string, platform: PublishPlatform, now: number): Promise<boolean> {
   const result = await env.DB.prepare(`INSERT INTO stream_event_publications
-      (event_id, streamer_id, platform, external_id, url, state, failure, creating_at, updated_at)
-      VALUES (?1,?2,?3,NULL,NULL,'failed','failed',?4,?4)
-    ON CONFLICT(event_id, platform) DO UPDATE SET creating_at=excluded.creating_at
-      WHERE external_id IS NULL AND (creating_at IS NULL OR creating_at < ?5)`)
-    .bind(event.id, event.streamer_id, platform, now, now - CREATE_STALE_MS)
+      (event_id, streamer_id, platform, external_id, url, state, failure, syncing_at, updated_at)
+      SELECT id, streamer_id, ?2, NULL, NULL, 'failed', 'failed', ?3, ?3 FROM stream_events WHERE id=?1
+    ON CONFLICT(event_id, platform) DO UPDATE SET syncing_at=excluded.syncing_at
+      WHERE syncing_at IS NULL OR syncing_at < ?4`)
+    .bind(eventId, platform, now, now - SYNC_STALE_MS)
     .run();
   return result.meta.changes === 1;
 }
 
-/**
- * A cancel, a delete or an edit can run while a create waits for the platform, and the claim makes its sync skip
- * that platform. The create then applies it: an edit goes to the new stream, and a cancel or a delete ends it.
- */
-async function settleCreate(
-  env: AppEnv,
-  event: EventRow,
-  request: PublishRequest,
-  made: PlatformStream,
-  answer: PublishAnswer,
-  now: number,
-): Promise<D1PreparedStatement[]> {
-  const latest: EventRow | null = await eventRow(env, event.id);
-  const { platform } = request;
-  if (latest !== null && latest.status !== "cancelled") {
-    const stored: D1PreparedStatement[] = storeAnswer(env, event, request, answer, now);
-    const stream: PublishedStream = publishedStream(latest);
-    if (request.action !== "create" || JSON.stringify(stream) === JSON.stringify(request.stream)) return stored;
-    // An edit skipped this platform while the create ran: the new stream gets it now.
-    const update: PublishRequest = {
-      action: "update",
-      platform,
-      externalId: made.externalId,
-      stream,
-      gameText: request.gameText,
-      applied: (answer.result === "done" ? answer.applied : undefined) ?? NOTHING_APPLIED,
-    };
-    return [...stored, ...storeAnswer(env, latest, update, await send(env, event.streamer_id, update), now)];
-  }
-  const end: PublishRequest = {
-    action: latest === null || platform === "youtube" ? "delete" : "cancel",
-    platform,
-    externalId: made.externalId,
-  };
-  const ended: PublishAnswer = await send(env, event.streamer_id, end);
-  if (latest === null) {
-    // The rows went with the stream: only a log names a copy that is left.
-    if (ended.result !== "done" && ended.result !== "gone")
-      console.error("schedule_publish_orphan", { platform, failure: ended.result });
-    return [];
-  }
-  return [...storeAnswer(env, event, request, answer, now), ...storeAnswer(env, latest, end, ended, now)];
+/** Ends a claim that had nothing to send. A stream that never reached the platform and was cancelled since is done. */
+function releaseSync(env: AppEnv, event: EventRow, row: PublicationRow | undefined, platform: PublishPlatform) {
+  const cancelled: boolean = event.status === "cancelled" && row?.external_id === null;
+  return env.DB.prepare(`UPDATE stream_event_publications SET syncing_at=NULL,
+      state=CASE WHEN ?1 THEN 'cancelled' ELSE state END, failure=CASE WHEN ?1 THEN NULL ELSE failure END
+    WHERE event_id=?2 AND platform=?3`).bind(cancelled ? 1 : 0, event.id, platform);
 }
 
-/** The statements that store the sync of one platform. */
-async function syncOne(
-  env: AppEnv,
-  event: EventRow,
-  row: PublicationRow | undefined,
-  platform: PublishPlatform,
-  view: PublishView,
-  now: number,
-): Promise<D1PreparedStatement[]> {
-  const request: PublishRequest | null = requestFor(event, row, platform, view.settings.youtubeGameText, now);
-  if (request === null) {
-    // A failed stream that never reached the platform and was cancelled since: nothing is left to do there.
-    if (row?.external_id === null && event.status === "cancelled")
-      return [
-        env.DB.prepare(`UPDATE stream_event_publications SET state='cancelled', failure=NULL,
-          updated_at=? WHERE event_id=? AND platform=?`).bind(now, event.id, platform),
-      ];
-    return [];
+/** The stream was deleted while the create waited: its rows are gone, so the new copy goes too. */
+async function dropOrphan(env: AppEnv, event: EventRow, platform: PublishPlatform, made: PlatformStream) {
+  const ended: PublishAnswer = await send(env, event.streamer_id, {
+    action: "delete",
+    platform,
+    externalId: made.externalId,
+  });
+  if (ended.result !== "done" && ended.result !== "gone")
+    console.error("schedule_publish_orphan", { platform, failure: ended.result });
+}
+
+/** What a sync sends: a change to it after the send needs another round. */
+function syncKey(event: EventRow): string {
+  return JSON.stringify([event.status, publishedStream(event)]);
+}
+
+/**
+ * Syncs one platform. A sync that finds the platform claimed stops: the holder reads the stream again after it
+ * stores its answer, and sends the edits that came in meanwhile (docs/schedule-publishing.md).
+ */
+async function syncOne(env: AppEnv, eventId: string, platform: PublishPlatform, view: PublishView, now: number) {
+  for (let round = 0; round < SYNC_ROUNDS; round++) {
+    if (!(await claimSync(env, eventId, platform, now))) return;
+    const event: EventRow | null = await eventRow(env, eventId);
+    if (!event) return;
+    const row: PublicationRow | undefined = (await publicationRows(env, [eventId])).find(
+      (item: PublicationRow): boolean => item.platform === platform,
+    );
+    const request: PublishRequest | null = requestFor(event, row, platform, view.settings.youtubeGameText, now);
+    if (request === null) {
+      await releaseSync(env, event, row, platform).run();
+      return;
+    }
+    const answer: PublishAnswer =
+      view.states[platform] === "ready" ? await send(env, event.streamer_id, request) : { result: "reconnect" };
+    if (request.action === "create" && answer.stream && !(await eventRow(env, eventId))) {
+      await dropOrphan(env, event, platform, answer.stream);
+      return;
+    }
+    // The answer ends the claim before the read below: an edit that this round missed finds the platform free,
+    // or this read finds the edit.
+    await env.DB.batch(storeAnswer(env, event, request, answer, now));
+    const latest: EventRow | null = await eventRow(env, eventId);
+    if (!latest || syncKey(latest) === syncKey(event)) return;
   }
-  const ready: boolean = view.states[platform] === "ready";
-  // Another sync creates the stream on this platform now: its answer stands.
-  if (ready && request.action === "create" && !(await claimCreate(env, event, platform, now))) return [];
-  const answer: PublishAnswer = ready ? await send(env, event.streamer_id, request) : { result: "reconnect" };
-  if (request.action === "create" && answer.stream)
-    return settleCreate(env, event, request, answer.stream, answer, now);
-  return storeAnswer(env, event, request, answer, now);
+  console.error("schedule_publish_busy", { platform });
 }
 
 /**
@@ -522,12 +509,7 @@ export async function syncEvent(
   );
   if (targets.length === 0) return [];
   const view: PublishView = await publishView(env, event.streamer_id);
-  const statements: D1PreparedStatement[] = [];
-  for (const platform of targets) {
-    const row: PublicationRow | undefined = rows.find((item: PublicationRow): boolean => item.platform === platform);
-    statements.push(...(await syncOne(env, event, row, platform, view, now)));
-  }
-  if (statements.length > 0) await env.DB.batch(statements);
+  for (const platform of targets) await syncOne(env, eventId, platform, view, now);
   return (await publicationRows(env, [eventId])).map(publicationValue);
 }
 

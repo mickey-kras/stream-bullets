@@ -4,7 +4,7 @@ import type { Publication } from "../app/lib/schedule-publish";
 import { ChannelIngest } from "../app/server/channel-ingest";
 import { tokenStatement } from "../app/server/channel-tokens.server";
 import { HttpError } from "../app/server/http.server";
-import { createEvents, deleteEvent, listEvents, patchEvent } from "../app/server/schedule.server";
+import { createEvents, deleteEvent, listEvents, patchEvent, scheduleCalendar } from "../app/server/schedule.server";
 import { syncPlatform } from "../app/server/schedule-import.server";
 import {
   TEST_GAMES,
@@ -199,6 +199,23 @@ describe("publishing a stream", (): void => {
     expect(event.game).toEqual(game);
   });
 
+  it("links the published stream of the primary platform in public, and keeps the entered URL", async (): Promise<void> => {
+    await turnOn();
+    const channel = "https://www.youtube.com/@host";
+    const { id, publications } = await created({ platform: "youtube", url: channel });
+    const broadcast: string | null = publications[1].url;
+    expect(broadcast).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/);
+    const listed = async () => (await listEvents(env, page, 0, Date.now() + 30 * day)).find((item) => item.id === id);
+    expect(await listed()).toMatchObject({ url: channel, publishedUrl: broadcast });
+    const calendar = (): Promise<string> =>
+      scheduleCalendar(env, { id: page, name: "Host", handle: "host" }, "https://x.test");
+    expect(await calendar()).toContain(`URL:${broadcast}`);
+    await patchEvent(env, "owner", id, { action: "cancel" });
+    await syncEvent(env, id);
+    expect((await listed())?.publishedUrl).toBeNull();
+    expect(await calendar()).toContain(`URL:${channel}`);
+  });
+
   it("leaves the game out of the YouTube text when the owner turned that off", async (): Promise<void> => {
     await turnOn();
     await patchPublishSettings(env, "owner", { youtubeGameText: false });
@@ -358,13 +375,12 @@ describe("publish failures", (): void => {
     await turnOn();
     const event = await createEvents(env, "owner", input());
     await Promise.all([syncEvent(env, event.id, ["youtube"]), syncEvent(env, event.id, ["youtube"])]);
-    const creates = (): number =>
-      publishCalls().filter((call: ProviderCall): boolean => call.method === "POST").length;
+    const creates = (): number => publishCalls().filter((call: ProviderCall): boolean => call.method === "POST").length;
     expect(creates()).toBe(1);
     const second = await createEvents(env, "owner", input({ title: "Second night" }));
     const old: number = Date.now() - 10 * 60_000;
     await env.DB.prepare(`INSERT INTO stream_event_publications (event_id, streamer_id, platform, state, failure,
-        creating_at, updated_at) VALUES (?, ?, 'youtube', 'failed', 'failed', ?, ?)`)
+        syncing_at, updated_at) VALUES (?, ?, 'youtube', 'failed', 'failed', ?, ?)`)
       .bind(second.id, page, old, old)
       .run();
     const [published] = await publishEvent(env, "owner", second.id, { platforms: ["youtube"] });
@@ -402,6 +418,31 @@ describe("publish failures", (): void => {
     expect(renamed.state).toBe("published");
     const [, update] = publishCalls();
     expect([update.method, sent(update)]).toMatchObject(["PUT", { snippet: { title: "Renamed night" } }]);
+  });
+
+  it("sends an edit that came in during an update with the game state that update stored", async (): Promise<void> => {
+    await turnOn();
+    const { id } = await created({ game });
+    const providers = globalThis.fetch;
+    let during: (() => Promise<unknown>) | null = async (): Promise<void> => {
+      await patchEvent(env, "owner", id, { action: "edit", ...input({ game: { id: "2", name: "Mario Kart" } }) });
+      await syncEvent(env, id);
+    };
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+      const url: string = input instanceof Request ? input.url : input.toString();
+      if (init?.method === "PUT" && url.includes("/youtube/v3/videos") && during) {
+        const run = during;
+        during = null;
+        await run();
+      }
+      return providers(input, init);
+    });
+    await patchEvent(env, "owner", id, { action: "edit", ...input({ game: { id: "1", name: "Zelda" } }) });
+    await syncEvent(env, id);
+    expect(fake.video.tags).toEqual(["speedrun", "Mario Kart"]);
+    await patchEvent(env, "owner", id, { action: "edit", ...input({ game: null }) });
+    await syncEvent(env, id);
+    expect(fake.video).toMatchObject({ categoryId: "22", tags: ["speedrun"] });
   });
 
   it("does not publish a stream again to a platform that the import found it on", async (): Promise<void> => {

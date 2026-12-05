@@ -112,6 +112,18 @@ async function sourcesFor(env: AppEnv, rows: EventRow[]): Promise<Map<string, So
   return map;
 }
 
+// The stream that StreamBullets published on the primary platform of each event, for the public links: the URL that
+// the owner entered can be a channel page (docs/schedule-publishing.md).
+async function publishedUrls(env: AppEnv, rows: readonly EventRow[]): Promise<Map<string, string>> {
+  if (rows.length === 0) return new Map<string, string>();
+  const { results } = await env.DB.prepare(`SELECT p.event_id, p.url FROM stream_event_publications p
+      JOIN stream_events e ON e.id=p.event_id AND e.platform=p.platform
+    WHERE p.event_id IN (SELECT value FROM json_each(?)) AND p.url IS NOT NULL AND p.state <> 'cancelled'`)
+    .bind(JSON.stringify(rows.map((row: EventRow): string => row.id)))
+    .all<{ event_id: string; url: string }>();
+  return new Map<string, string>(results.map((row): [string, string] => [row.event_id, row.url]));
+}
+
 // The game of each single stream that has one (docs/schedule-publishing.md).
 async function gamesFor(env: AppEnv, ids: string[]): Promise<Map<string, Game>> {
   if (ids.length === 0) return new Map<string, Game>();
@@ -126,10 +138,17 @@ async function gamesFor(env: AppEnv, ids: string[]): Promise<Map<string, Game>> 
 
 async function eventValues(env: AppEnv, rows: EventRow[], now: number): Promise<StreamEvent[]> {
   const ids: string[] = rows.map((row: EventRow): string => row.id);
-  const [topics, sources, games] = await Promise.all([topicsFor(env, ids), sourcesFor(env, rows), gamesFor(env, ids)]);
+  const [topics, sources, games, published] = await Promise.all([
+    topicsFor(env, ids),
+    sourcesFor(env, rows),
+    gamesFor(env, ids),
+    publishedUrls(env, rows),
+  ]);
   return rows.map(
-    (row: EventRow): StreamEvent =>
-      eventValue(row, topics.get(row.id) ?? [], sources.get(row.id) ?? NO_SOURCES, games.get(row.id) ?? null, now),
+    (row: EventRow): StreamEvent => ({
+      ...eventValue(row, topics.get(row.id) ?? [], sources.get(row.id) ?? NO_SOURCES, games.get(row.id) ?? null, now),
+      publishedUrl: published.get(row.id) ?? null,
+    }),
   );
 }
 
@@ -139,7 +158,7 @@ function eventValue(
   sources: SourceInfo,
   game: Game | null,
   now: number,
-): StreamEvent {
+): Omit<StreamEvent, "publishedUrl"> {
   return {
     id: row.id,
     seriesId: row.series_id,
@@ -861,6 +880,7 @@ export async function scheduleCalendar(
     { from: now - 30 * 86_400_000, to: now + SERIES_HORIZON_MS + 7 * 86_400_000, now },
     { upcoming: UPCOMING_LIMIT, past: FEED_PAST_LIMIT, hidden: false },
   );
+  const published: Map<string, string> = await publishedUrls(env, results);
   const events: IcsEvent[] = results.map(
     (row: EventRow): IcsEvent => ({
       id: row.id,
@@ -868,7 +888,7 @@ export async function scheduleCalendar(
       notes: row.notes,
       startsAt: row.starts_at,
       durationMin: row.duration_min,
-      url: row.url,
+      url: published.get(row.id) ?? row.url,
       cancelled: row.status === "cancelled",
       updatedAt: row.updated_at,
       sequence: row.sequence,

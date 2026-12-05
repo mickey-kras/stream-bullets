@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "f8a224dd-9cc4-4942-8381-6e2941ef9333",
+  "id": "738894e9-3988-47ed-b6a2-37f5ba980cce",
   "prevId": "38cb994f-b6d2-4ccd-a784-67278deb8aec",
   "tables": {
     "ai_interest": {
@@ -6392,8 +6392,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "creating_at": {
-          "name": "creating_at",
+        "syncing_at": {
+          "name": "syncing_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,

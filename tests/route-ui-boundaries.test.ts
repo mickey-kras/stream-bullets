@@ -222,6 +222,7 @@ const event: StreamEvent = {
   tz: "UTC",
   topics: [],
   alsoOn: [],
+  publishedUrl: null,
   game: null,
   category: null,
   image: null,
