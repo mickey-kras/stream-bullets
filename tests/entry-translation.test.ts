@@ -209,6 +209,22 @@ describe("entry translation", (): void => {
     });
   });
 
+  it("keeps a handle of a different site in its letters", async (): Promise<void> => {
+    const id: string = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO entries (id,streamer_id,author_id,kind,title,body,created_at) VALUES (?,'page','host','topic','Забаньте @Татьяна-з1о1э в ютубе','Там угрозы и оскорбления.',1)",
+    )
+      .bind(id)
+      .run();
+    run.mockResolvedValue({ response: answer("Ban @Татьяна-з1о1э on YouTube", [], "There are threats and insults.") });
+    expect((await translateEntry(env, id, "fan", "en", NOW))?.title).toBe("Ban @Татьяна-з1о1э on YouTube");
+    // A handle that the source does not have still fails the check.
+    run.mockResolvedValue({
+      response: answer("Sperrt @Татьяна auf YouTube", [], "Dort gibt es Drohungen und Beleidigungen."),
+    });
+    expect(await translateEntry(env, id, "fan", "de", NOW)).toBeNull();
+  });
+
   it("keeps a part in the language of the reader as the author wrote it", async (): Promise<void> => {
     const id: string = crypto.randomUUID();
     await env.DB.prepare(
