@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { intlLocale, t } from "../../i18n";
-import { DISCUSSION_WRITE_SCOPE, type AssistantName } from "../../lib/assistant";
+import { DISCUSSION_WRITE_SCOPE, POLLS_WRITE_SCOPE, type AssistantName } from "../../lib/assistant";
 import { requestJson, sendJson } from "../api";
 
 interface AssistantGrant {
@@ -59,6 +59,7 @@ export function AssistantConnections(): ReactNode {
               date: date.format(grant.connectedAt),
             })}
           </p>
+          {grant.scopes.includes(POLLS_WRITE_SCOPE) && <p>{t("assistants.canPolls")}</p>}
           <button type="button" disabled={pending} onClick={() => void revoke(grant.clientId)}>
             {t("assistants.revoke", { assistant: grant.assistant })}
           </button>

@@ -3,11 +3,14 @@
 
 export const MCP_PATH: string = "/mcp";
 
-// `read` serves the read tools. `discussion:write` serves the tools that publish a reply or a suggestion: the consent
-// page grants it only when the streamer selects it. `offline_access` asks for a refresh token.
+// `read` serves the read tools. `discussion:write` serves the tools that publish a reply or a suggestion.
+// `polls:write` serves the tools that create and close a poll and put a poll or topic on stream. The consent page
+// grants a write scope only when the streamer selects it. `offline_access` asks for a refresh token.
 export const READ_SCOPE: string = "read";
 export const DISCUSSION_WRITE_SCOPE: string = "discussion:write";
-export const ASSISTANT_SCOPES: readonly string[] = [READ_SCOPE, DISCUSSION_WRITE_SCOPE, "offline_access"];
+export const POLLS_WRITE_SCOPE: string = "polls:write";
+export const WRITE_SCOPES: readonly string[] = [DISCUSSION_WRITE_SCOPE, POLLS_WRITE_SCOPE];
+export const ASSISTANT_SCOPES: readonly string[] = [READ_SCOPE, ...WRITE_SCOPES, "offline_access"];
 
 export type AssistantName = "Claude" | "ChatGPT";
 

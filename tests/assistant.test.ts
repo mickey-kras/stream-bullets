@@ -3,6 +3,7 @@ import type { AppEnv } from "../app/env";
 import { action as authAction } from "../app/routes/auth";
 import { createAuth } from "../app/server/auth.server";
 import { mcpResponse } from "../app/server/mcp.server";
+import { getOverlayState, updateOverlay } from "../app/server/overlay.server";
 import { apiCaller } from "./helpers/api";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
@@ -140,6 +141,8 @@ interface Scopes {
 const READ: Scopes = { asked: "read offline_access" };
 const ALL = "read discussion:write offline_access";
 const WRITE: Scopes = { asked: ALL, granted: ALL };
+const POLLS_ONLY = "read polls:write offline_access";
+const POLLS: Scopes = { asked: POLLS_ONLY, granted: POLLS_ONLY };
 
 interface Tokens {
   access_token: string;
@@ -317,7 +320,7 @@ describe("discovery", () => {
     expect(await response.json()).toMatchObject({
       resource: `${origin}/mcp`,
       authorization_servers: [`${origin}/api/auth`],
-      scopes_supported: ["read", "discussion:write"],
+      scopes_supported: ["read", "discussion:write", "polls:write"],
     });
   });
 
@@ -819,6 +822,175 @@ describe("write tools", () => {
       .run();
     const client: Client = await mcpClient(tokens.access_token);
     expect((await client.listTools()).tools).toHaveLength(5);
+  });
+});
+
+describe("poll tools", () => {
+  const rivalPoll = "40000000-0000-4000-8000-000000000031";
+  const battle = "40000000-0000-4000-8000-000000000032";
+  beforeEach(async (): Promise<void> => {
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at) VALUES
+          (?1,?2,'rival','choice','Rival poll','["A","B"]',7),(?3,?4,'owner','choice','Red or blue','["Red","Blue"]',8)`,
+      ).bind(rivalPoll, rivalPage, battle, page),
+      env.DB.prepare(
+        "INSERT INTO entry_mash (entry_id,duration_s,phase,starts_at,ends_at,winner) VALUES (?,30,'live',?,?,NULL)",
+      ).bind(battle, now, now + 30_000),
+    ]);
+  });
+  const pollster = async (user: string = "owner"): Promise<Client> =>
+    mcpClient((await connect(user, CLAUDE, CLAUDE_REDIRECT, POLLS)).access_token);
+  const pollTools = ["close_poll", "create_poll", "show_on_stream"];
+
+  it("offers them only to a grant with polls:write, and the streamer selects that scope", async () => {
+    const asked: Scopes = { asked: "read discussion:write polls:write offline_access", granted: ALL };
+    const narrow: Tokens = await connect("rival", CLAUDE, CLAUDE_REDIRECT, asked);
+    expect(narrow.scope.split(" ")).not.toContain("polls:write");
+    const names = (await (await mcpClient(narrow.access_token)).listTools()).tools.map((item) => item.name);
+    expect(names).toContain("publish_reply");
+    expect(names.filter((name) => pollTools.includes(name))).toEqual([]);
+
+    const { tools } = await (await pollster()).listTools();
+    expect(tools.map((item) => item.name)).not.toContain("publish_reply");
+    const added = tools.filter((item) => pollTools.includes(item.name));
+    expect(tools).toHaveLength(8);
+    expect(added).toHaveLength(3);
+    for (const item of added)
+      expect(item.annotations).toMatchObject({
+        readOnlyHint: false,
+        destructiveHint: item.name === "close_poll",
+        idempotentHint: true,
+      });
+  });
+
+  it("creates a poll as the streamer one time for its key, with an audit record", async () => {
+    const client: Client = await pollster();
+    const args = { title: "Next map?", kind: "choice", options: ["Desert", "Snow"], duration: 120, key: "key-00000011" };
+    const first = (await callTool(client, "create_poll", args)) as { poll: { id: string; url: string }; duplicate: boolean };
+    expect(first.duplicate).toBe(false);
+    expect(first.poll.url).toBe(`${origin}/@owner_page?view=polls&entry=${first.poll.id}`);
+    const row = await env.DB.prepare("SELECT streamer_id, author_id, kind, options, ends_at FROM entries WHERE id=?")
+      .bind(first.poll.id)
+      .first<{ streamer_id: string; author_id: string; kind: string; options: string; ends_at: number }>();
+    expect(row).toMatchObject({ streamer_id: page, author_id: "owner", kind: "choice", options: '["Desert","Snow"]' });
+    expect(row?.ends_at).toBeGreaterThan(Date.now() + 100_000);
+    expect(await env.DB.prepare("SELECT tool, entry_id, comment_id FROM assistant_actions").first()).toEqual({
+      tool: "create_poll",
+      entry_id: first.poll.id,
+      comment_id: null,
+    });
+    const entries: number | null = await count("entries");
+    expect(await callTool(client, "create_poll", { ...args, title: "Other" })).toMatchObject({
+      poll: first.poll,
+      duplicate: true,
+    });
+    expect(await count("entries")).toBe(entries);
+  });
+
+  it("answers a poll that the site refuses with its message and records nothing", async () => {
+    const client: Client = await pollster();
+    const refused = await client.callTool({
+      name: "create_poll",
+      arguments: { title: "Same", kind: "choice", options: ["Go", "Go"], key: "key-00000012" },
+    });
+    expect(refused.isError).toBe(true);
+    expect(errorText(refused)).toContain("2 to 6 different poll options");
+    const timer = await client.callTool({
+      name: "create_poll",
+      arguments: { title: "Quick", kind: "binary", duration: 5, key: "key-00000013" },
+    });
+    expect(timer.isError).toBe(true);
+    expect(await count("assistant_actions")).toBe(0);
+  });
+
+  it("closes the voting of a poll of the page, and refuses a Mash Battle, a topic and another page", async () => {
+    const client: Client = await pollster();
+    const closed = await callTool(client, "close_poll", { pollId: poll, key: "key-00000014" });
+    expect(closed).toMatchObject({ poll: { id: poll, open: false }, duplicate: false });
+    expect(await env.DB.prepare("SELECT revealed FROM entries WHERE id=?").bind(poll).first("revealed")).toBe(1);
+    const polls = (await callTool(client, "list_polls")) as { polls: Record<string, unknown>[] };
+    expect(polls.polls.find((entry) => entry.id === poll)).toMatchObject({ open: false });
+    expect(await callTool(client, "close_poll", { pollId: poll, key: "key-00000014" })).toMatchObject({ duplicate: true });
+    const again = await client.callTool({ name: "close_poll", arguments: { pollId: poll, key: "key-00000019" } });
+    expect(again.isError).toBe(true);
+    expect(errorText(again)).toContain("already closed");
+
+    for (const [pollId, message] of [
+      [battle, "Mash Battle"],
+      [topic, "No poll with this id."],
+      [rivalPoll, "No poll with this id."],
+    ]) {
+      const refused = await client.callTool({ name: "close_poll", arguments: { pollId, key: crypto.randomUUID() } });
+      expect(refused.isError).toBe(true);
+      expect(errorText(refused)).toContain(message);
+    }
+    expect(await env.DB.prepare("SELECT revealed FROM entries WHERE id=?").bind(rivalPoll).first("revealed")).toBe(0);
+    // A binary poll whose timer ended keeps its counts hidden: the tool does not reveal it.
+    const ended = "40000000-0000-4000-8000-000000000033";
+    await env.DB.prepare(
+      `INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at,ends_at)
+        VALUES (?,?,'owner','binary','Ended','["Yes","No"]',9,?)`,
+    )
+      .bind(ended, page, Date.now() - 1000)
+      .run();
+    const late = await client.callTool({ name: "close_poll", arguments: { pollId: ended, key: "key-00000020" } });
+    expect(errorText(late)).toContain("already closed");
+    expect(await env.DB.prepare("SELECT revealed FROM entries WHERE id=?").bind(ended).first("revealed")).toBe(0);
+    expect(await count("assistant_actions")).toBe(1);
+  });
+
+  it("shows a topic on stream as the dock does, and tells when its layer has no place", async () => {
+    const client: Client = await pollster();
+    const hidden = await callTool(client, "show_on_stream", { kind: "topic", entryId: topic, key: "key-00000015" });
+    expect(hidden).toMatchObject({ shown: { kind: "topic", id: topic }, onStream: false, duplicate: false });
+
+    // The topic layer alone on the grid of the horizontal output.
+    const { layers } = await getOverlayState(env, page);
+    const empty = Object.fromEntries(Object.keys(layers.cells.horizontal).map((layer: string) => [layer, null]));
+    await updateOverlay(env, "owner", page, {
+      action: "layers",
+      cells: { horizontal: { ...empty, topic: { c: 0, r: 0, w: 16, h: 9 } } },
+    });
+    const shown = await callTool(client, "show_on_stream", { kind: "topic", entryId: topic, key: "key-00000016" });
+    expect(shown).toMatchObject({ onStream: true, duplicate: false });
+    // The feature of the topic goes in the stream record, as a feature from Streamer Tools.
+    expect(await env.DB.prepare("SELECT entry_id FROM stream_features WHERE streamer_id=?").bind(page).first()).toEqual(
+      { entry_id: topic },
+    );
+    // The default layout keeps the poll layer in the vertical output.
+    const shownPoll = await callTool(client, "show_on_stream", { kind: "poll", entryId: poll, key: "key-00000017" });
+    expect(shownPoll).toMatchObject({ shown: { kind: "poll", id: poll }, onStream: true });
+    expect((await getOverlayState(env, page)).layers.items.poll).toMatchObject({ ref: poll, enabled: true });
+    expect(await count("assistant_actions")).toBe(3);
+  });
+
+  it("isolates streamers: no poll on another page and no entry of another page on stream", async () => {
+    const client: Client = await pollster();
+    for (const [kind, entryId] of [
+      ["topic", rivalTopic],
+      ["poll", rivalPoll],
+      ["poll", topic],
+    ]) {
+      const refused = await client.callTool({
+        name: "show_on_stream",
+        arguments: { kind, entryId, key: crypto.randomUUID() },
+      });
+      expect(refused.isError).toBe(true);
+    }
+    const rival: Client = await pollster("rival");
+    await callTool(rival, "create_poll", { title: "Rival", kind: "binary", key: "key-00000018" });
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM entries WHERE streamer_id=?").bind(page).first("n")).toBe(3);
+    expect(await count("assistant_actions")).toBe(1);
+  });
+
+  it("ends the poll tools at once when a later consent leaves the scope out", async () => {
+    const tokens: Tokens = await connect("owner", CLAUDE, CLAUDE_REDIRECT, POLLS);
+    await env.DB.prepare("UPDATE oauth_consent SET scopes=? WHERE user_id='owner'")
+      .bind(JSON.stringify(["read", "offline_access"]))
+      .run();
+    expect((await (await mcpClient(tokens.access_token)).listTools()).tools).toHaveLength(5);
   });
 });
 
