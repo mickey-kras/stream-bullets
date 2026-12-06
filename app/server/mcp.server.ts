@@ -749,14 +749,10 @@ function registerPollTools(server: McpServer, context: ToolContext): void {
         "needs 2 to 6 different options. A binary poll has the labels Yes and No, or two labels of the streamer. " +
         "Call it only when the streamer asks for it, with the question and options that the streamer approved.",
       inputSchema: z.object({
-        title: z.string().min(1).max(160),
+        title: z.string().min(1).max(160).describe("The question that viewers vote on."),
         kind: z.enum(["choice", "binary"]),
         options: z.array(z.string().min(1).max(BINARY_LABEL_MAX_LENGTH)).min(2).max(6).optional(),
-        duration: z
-          .number()
-          .int()
-          .default(0)
-          .describe("Seconds of voting: 0 for no end, or 15 to 3600."),
+        duration: z.number().int().default(0).describe("Seconds of voting: 0 for no end, or 15 to 3600."),
         key: callKeySchema,
       }),
       annotations: { title: "Create a poll", ...WRITE_ANNOTATIONS },
