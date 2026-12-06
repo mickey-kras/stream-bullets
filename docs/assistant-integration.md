@@ -230,7 +230,7 @@ Rules:
   `destructiveHint: false`. Each tool has `idempotentHint: true` and `openWorldHint: true`.
 - Each call has a `key`, as in step 2. A retry with the same key returns the first result with `duplicate: true`.
 - `create_poll` puts its row in `assistant_actions` in the batch of the poll.
-  `close_poll` and `show_on_stream` change a poll or the overlay, and then write the row.
+  `close_poll` and `show_on_stream` write the row after their change of a poll or of the overlay.
   The same change again gives the same state, so a retry after a failed row is safe.
 - `close_poll` refuses a poll that takes no votes. A closed binary poll thus keeps its counts hidden.
 - A topic or poll of another page reads as missing.
