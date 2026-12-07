@@ -470,6 +470,13 @@
       "when": 1796432299082,
       "tag": "0066_youtube_game_applied",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1796678601168,
+      "tag": "0067_assistant_overlay",
+      "breakpoints": true
     }
   ]
 }

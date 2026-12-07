@@ -5,6 +5,7 @@ import { t, type MessageId } from "../i18n";
 import {
   assistantName,
   DISCUSSION_WRITE_SCOPE,
+  OVERLAY_WRITE_SCOPE,
   POLLS_WRITE_SCOPE,
   WRITE_SCOPES,
   type AssistantName,
@@ -19,10 +20,12 @@ import { postJson } from "../components/api";
 const WRITE_CHOICES = [
   [DISCUSSION_WRITE_SCOPE, "assistants.consent.write"],
   [POLLS_WRITE_SCOPE, "assistants.consent.polls"],
+  [OVERLAY_WRITE_SCOPE, "assistants.consent.overlay"],
 ] as const;
 
 // What the assistant cannot do with the selected write scopes.
 function limits(selected: ReadonlySet<string>): MessageId {
+  if (selected.has(OVERLAY_WRITE_SCOPE)) return "assistants.consent.limitsOverlay";
   if (selected.has(POLLS_WRITE_SCOPE)) return "assistants.consent.limitsPolls";
   if (selected.size > 0) return "assistants.consent.limitsWrite";
   return "assistants.consent.limits";

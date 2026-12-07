@@ -65,24 +65,40 @@ export function nextLayoutState(state: LayoutState, action: LayoutAction): Layou
 
 /**
  * The result of `updateLayouts`. `layersChanged` is false for a new name and for a deleted layout. `featured` is the
- * topic that the layout put on stream (`featuredTopic`), or null, as in `updateOverlay`.
+ * topic that the layout put on stream (`featuredTopic`), or null, as in `updateOverlay`. `before` is the state that
+ * the write replaced. `changed` is false when the change gave the same state: then nothing is written.
  */
 export interface LayoutUpdate {
+  changed: boolean;
   overlay: OverlayState;
   layouts: OverlayLayouts;
   layersChanged: boolean;
   featured: string | null;
+  before: LayoutState;
 }
 
 // Retry limit for a save that meets a save of another tab.
 const WRITE_ATTEMPTS = 3;
 
-// Compare-and-set the revision, as `updateOverlay` does. The layers and the layouts change in one statement.
 export async function updateLayouts(
   env: AppEnv,
   userId: string,
   streamerId: string,
   action: LayoutAction,
+): Promise<LayoutUpdate> {
+  return writeLayouts(env, userId, streamerId, (state: LayoutState): LayoutState => nextLayoutState(state, action));
+}
+
+/**
+ * Writes the layers and the layouts that `change` makes of the current state, in one statement. Compare-and-set the
+ * revision, as `updateOverlay` does: on conflict, `change` runs again on the new state. `change` gets the revision
+ * of the state too, and can refuse with an HttpError. A change that returns its state writes nothing.
+ */
+export async function writeLayouts(
+  env: AppEnv,
+  userId: string,
+  streamerId: string,
+  change: (state: LayoutState, revision: number) => LayoutState,
 ): Promise<LayoutUpdate> {
   const page = await assertStreamerWritable(env, streamerId, userId);
   if (page.ownerId !== userId) throw new HttpError(403, "Only the streamer can control the overlay.");
@@ -92,7 +108,16 @@ export async function updateLayouts(
       .first<OverlayRow & { layouts: string }>();
     const current: OverlayState = overlayValue(row);
     const before: LayoutState = { layouts: parseStoredLayouts(row?.layouts ?? "{}"), layers: current.layers };
-    const after: LayoutState = nextLayoutState(before, action);
+    const after: LayoutState = change(before, current.revision);
+    if (after === before)
+      return {
+        changed: false,
+        overlay: current,
+        layouts: before.layouts,
+        layersChanged: false,
+        featured: null,
+        before,
+      };
     const layersText: string = storedLayersText(after.layers);
     const layoutsText: string = storedLayoutsText(after.layouts);
     if (layersText.length > STORED_LAYERS_LENGTH || layoutsText.length > STORED_LAYOUTS_LENGTH)
@@ -130,7 +155,14 @@ export async function updateLayouts(
         : [featureRecord(env, streamerId, featured, { revision: next.revision, at: now, layers: layersText })];
     const [result] = await env.DB.batch([upsert, ...record]);
     if (result.meta.changes > 0)
-      return { overlay: next, layouts: after.layouts, layersChanged: after.layers !== before.layers, featured };
+      return {
+        changed: true,
+        overlay: next,
+        layouts: after.layouts,
+        layersChanged: after.layers !== before.layers,
+        featured,
+        before,
+      };
   }
   throw new HttpError(409, "The overlay changed in another tab. Try again.");
 }
