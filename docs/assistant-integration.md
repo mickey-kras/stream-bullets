@@ -257,8 +257,8 @@ Rules:
 - Each tool takes `preview`. With `preview: true`, the tool applies the change to the overlay of now and returns the
   overlay before and after the change. It writes nothing. The server instructions tell the assistant to show the
   preview to the streamer first.
-- A layout on stream that is not saved becomes a saved layout before `select_layout` replaces it, as in Live.
-  Its name is "Layout before Claude" or "Layout before ChatGPT".
+- Before `select_layout` replaces a layout on stream without a saved copy, it saves that layout, as Live does.
+  The saved layout gets the name "Layout before Claude" or "Layout before ChatGPT".
 - Each tool has `destructiveHint: false`, because `restore_overlay` can put back the overlay from before a change.
   Each tool has `idempotentHint: true` and `openWorldHint: true`.
 - Each call has a `key`, as in step 2. Each write has a row in `assistant_actions` without a topic, poll or comment.
@@ -302,7 +302,7 @@ These points are not in the documents or need the real clients. They must pass b
 
 ## Next steps
 
-No more tool steps are planned. The MCP server has no GitHub tools: the assistant uses its own GitHub connector to
+The plan has no more tool steps. The MCP server has no GitHub tools: the assistant uses its own GitHub connector to
 create issues, and the server gives public links only.
 
 ## Sources
