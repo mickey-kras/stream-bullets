@@ -184,6 +184,35 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           avatar. If the import fails, we use the default Space explorer picture.
         </p>
         <p>You can replace or remove the photo in Your profile. Later sign-ins do not replace your chosen picture.</p>
+        <h3>From an AI assistant you connect (Claude or ChatGPT)</h3>
+        <p>
+          You can connect your account to Claude (Anthropic) or ChatGPT (OpenAI) from that assistant. On our consent
+          page you see what the assistant can read, and you choose what it can do. When you connect one, we keep:
+        </p>
+        <ul>
+          <li>
+            The connection: the assistant, the permissions you gave it, and when you gave them. We store its sign-in
+            tokens only as one-way hashes.
+          </li>
+          <li>
+            A record of each change that the assistant makes for you: the assistant, the action, the request key of the
+            assistant, the topic, poll or comment that the action made or changed, and the time.
+          </li>
+          <li>
+            If the assistant changes your overlay: a copy of your overlay layers and layouts from before its last
+            change, so that you can put them back. A layout that it replaces on stream is saved to your layouts, as in
+            Live.
+          </li>
+        </ul>
+        <p>
+          The assistant can read the topics, polls, comments and overlay settings of your page, and Ideas for
+          StreamBullets. What it reads includes the display names and the text of people who posted on your page. It
+          never gets email addresses, sign-in tokens or your overlay key. It reads only when you ask it for help in a
+          conversation. We do not send it data on our own, and we do not watch your stream for it. It can act only with
+          the permissions that you select on the consent page: publish replies and Ideas suggestions in your name;
+          create and close polls and put a poll or topic on stream; show or hide overlay layers, select a layout and
+          restore your overlay.
+        </p>
         <h3>What you give us</h3>
         <ul>
           <li>Your display name if you change it, the preset picture you pick, and any avatar image you upload.</li>
@@ -292,6 +321,13 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
                 </td>
               </tr>
               <tr>
+                <td>
+                  Let an AI assistant that you connect read your page and act for you with the permissions that you give
+                  it, and keep a record of what it changed.
+                </td>
+                <td>Contract: you ask us to connect the assistant (Art. 6(1)(b)).</td>
+              </tr>
+              <tr>
                 <td>Keep the service secure: sessions, rate limits, abuse and spam prevention, and fixing errors.</td>
                 <td>Legitimate interests in a safe, working service (Art. 6(1)(f)).</td>
               </tr>
@@ -337,7 +373,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         the details of reports. A frozen streamer page stays public but read-only. A suspended page is hidden from
         everyone except its owner and administrators. Support links a streamer adds are public on their page. A tip
         alert on the overlay shows the name of the supporter, unless they asked for privacy, and the amount. The AI
-        interest counter shows only totals.
+        interest counter shows only totals. A reply, suggestion or poll that an AI assistant publishes for you shows
+        your name, as if you published it yourself.
       </p>
     ),
   },
@@ -391,6 +428,14 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             connects them. We send them nothing. They process the payment, and their own terms and privacy policies
             apply to it.
           </li>
+          <li>
+            <strong>Anthropic</strong> (Claude) and <strong>OpenAI</strong> (ChatGPT), only if you connect them to your
+            account. When you ask your assistant for help, it gets the results of what it reads or changes: content of
+            your page, with the display names and the text of the people who posted there. It gets no email address,
+            sign-in token or overlay key. Anthropic and OpenAI are not our processors. You share this data with your own
+            assistant, and the terms and privacy policy of that provider, or of your workspace, apply to what it does
+            with the data.
+          </li>
           <li>Authorities, courts, or advisers, only when the law requires it or to protect rights and safety.</li>
           <li>A successor, if the service is ever transferred. We will tell you before that happens.</li>
         </ul>
@@ -405,7 +450,9 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         Cloudflare runs a global network, so your data can be processed in countries outside your own, including the
         United States. For transfers out of the EU, EEA, UK, or Switzerland, we rely on Cloudflare’s data processing
         terms. These include the EU Standard Contractual Clauses, the UK addendum, and Cloudflare’s certification under
-        the EU-US Data Privacy Framework and its UK and Swiss extensions. Contact us for a copy of the safeguards.
+        the EU-US Data Privacy Framework and its UK and Swiss extensions. Contact us for a copy of the safeguards. If
+        you connect an AI assistant, its provider can process what the assistant reads in other countries, such as the
+        United States, under its own terms with you.
       </p>
     ),
   },
@@ -442,6 +489,14 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           its webhook address and its secret at once, and keeps the tips that came in.
         </li>
         <li>
+          <strong>AI assistant connections</strong> stay until you disconnect the assistant in Your profile or delete
+          your account. A disconnect deletes the connection and its tokens, and the assistant loses access at once. An
+          access token ends after one hour. A refresh token ends 30 days after it was issued, and each use replaces it.
+          The hourly task deletes expired tokens. The records of the changes that an assistant made stay with your
+          account until you delete it. The copy of your overlay for a restore is deleted when you restore it or
+          disconnect the assistant, and the next overlay change of the same assistant replaces it.
+        </li>
+        <li>
           <strong>AI interest votes</strong> are deleted after 30 days by the hourly task.
         </li>
         <li>
@@ -470,7 +525,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           <strong>Your account</strong> and everything linked to it stay until you delete the account. Deletion removes
           your profile, preferences, sessions, sign-in links, content, votes, reactions, Mash Battle taps, uploaded
           images, streamer page with its logo, schedule, community cards, support links, channel connections, tip
-          service connections and tips, waitlist application, security keys, and reports.
+          service connections and tips, AI assistant connections with their records, waitlist application, security
+          keys, and reports.
         </li>
         <li>
           <strong>Reports</strong> stay open until an administrator decides. We keep a resolved report for one year as a
@@ -670,6 +726,10 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         <li>Provider sign-in tokens and channel connection tokens are encrypted in the database.</li>
         <li>Owner and permission checks run on the server. Only administrators can review applications and reports.</li>
         <li>Rate limits slow down abuse. The general limiter keys on a one-way hash of your IP address.</li>
+        <li>
+          An AI assistant gets access only through OAuth with the permissions you select. Each connection can make at
+          most 60 calls a minute, and we check on each call that you did not disconnect it.
+        </li>
         <li>
           Cloudflare Workers Logs record each request: the method and URL, the response status, the timing, the request
           headers, and the request data that Cloudflare adds, such as the Ray ID and the approximate location. They also
