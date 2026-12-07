@@ -65337,7 +65337,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_changeoverlay",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L143",
+      "source_location": "L146",
       "target": "app_server_mcp_tools_server_ownstreamer",
       "weight": 1.0
     },
@@ -65349,7 +65349,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_changeoverlay",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L145",
+      "source_location": "L148",
       "target": "app_server_mcp_overlay_server_readoverlay",
       "weight": 1.0
     },
@@ -65361,7 +65361,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_changeoverlay",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L148",
+      "source_location": "L151",
       "target": "app_server_mcp_overlay_server_overlayview",
       "weight": 1.0
     },
@@ -65373,7 +65373,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_changeoverlay",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L150",
+      "source_location": "L153",
       "target": "app_server_mcp_tools_server_once",
       "weight": 1.0
     },
@@ -65385,7 +65385,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_changeoverlay",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L152",
+      "source_location": "L155",
       "target": "app_server_owner_overlay_server_ownerlayouts",
       "weight": 1.0
     },
@@ -65397,7 +65397,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_changeoverlay",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L157",
+      "source_location": "L160",
       "target": "app_server_mcp_overlay_server_keeprestore",
       "weight": 1.0
     },
@@ -65409,7 +65409,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_keeprestore",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L122",
+      "source_location": "L125",
       "target": "app_lib_overlay_layers_storedlayerstext",
       "weight": 1.0
     },
@@ -65421,7 +65421,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_keeprestore",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L123",
+      "source_location": "L126",
       "target": "app_lib_overlay_layouts_storedlayoutstext",
       "weight": 1.0
     },
@@ -65529,7 +65529,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaytools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L264",
+      "source_location": "L267",
       "target": "app_server_mcp_tools_server_tool",
       "weight": 1.0
     },
@@ -65541,7 +65541,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaytools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L265",
+      "source_location": "L268",
       "target": "app_server_mcp_tools_server_ownstreamer",
       "weight": 1.0
     },
@@ -65553,7 +65553,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaytools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L266",
+      "source_location": "L269",
       "target": "app_server_mcp_overlay_server_readoverlay",
       "weight": 1.0
     },
@@ -65565,7 +65565,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaytools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L274",
+      "source_location": "L277",
       "target": "app_server_mcp_overlay_server_overlayview",
       "weight": 1.0
     },
@@ -65577,7 +65577,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaytools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L279",
+      "source_location": "L282",
       "target": "app_server_mcp_overlay_server_registeroverlaywritetools",
       "weight": 1.0
     },
@@ -65589,7 +65589,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaywritetools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L202",
+      "source_location": "L205",
       "target": "app_server_mcp_overlay_server_changeoverlay",
       "weight": 1.0
     },
@@ -65601,7 +65601,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaywritetools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L202",
+      "source_location": "L205",
       "target": "app_server_mcp_overlay_server_layerchange",
       "weight": 1.0
     },
@@ -65613,7 +65613,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaywritetools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L202",
+      "source_location": "L205",
       "target": "app_server_mcp_tools_server_tool",
       "weight": 1.0
     },
@@ -65625,7 +65625,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaywritetools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L223",
+      "source_location": "L226",
       "target": "app_lib_assistant_assistantname_8139d11cf1bb",
       "weight": 1.0
     },
@@ -65637,7 +65637,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaywritetools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L225",
+      "source_location": "L228",
       "target": "app_server_overlay_layouts_server_nextlayoutstate",
       "weight": 1.0
     },
@@ -65649,7 +65649,7 @@
       "relation": "calls",
       "source": "app_server_mcp_overlay_server_registeroverlaywritetools",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L244",
+      "source_location": "L247",
       "target": "app_server_mcp_overlay_server_restorechange",
       "weight": 1.0
     },
@@ -81489,7 +81489,7 @@
       "relation": "calls",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L1150",
+      "source_location": "L1161",
       "target": "tests_assistant_test_rawmcp",
       "weight": 1.0
     },
@@ -100968,7 +100968,7 @@
       "relation": "references",
       "source": "app_server_mcp_overlay_server_selectlayoutargs",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L178",
+      "source_location": "L181",
       "target": "app_lib_overlay_layers_orientation",
       "weight": 1.0
     },
@@ -100980,7 +100980,7 @@
       "relation": "references",
       "source": "app_server_mcp_overlay_server_setlayerargs",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L171",
+      "source_location": "L174",
       "target": "app_lib_overlay_layers_gridlayer",
       "weight": 1.0
     },
@@ -308674,7 +308674,7 @@
       "relation": "contains",
       "source": "app_server_mcp_overlay_server",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L111",
+      "source_location": "L112",
       "target": "app_server_mcp_overlay_server_keeprestore",
       "weight": 1.0
     },
@@ -308685,7 +308685,7 @@
       "relation": "contains",
       "source": "app_server_mcp_overlay_server",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L130",
+      "source_location": "L133",
       "target": "app_server_mcp_overlay_server_overlaycall",
       "weight": 1.0
     },
@@ -308696,7 +308696,7 @@
       "relation": "contains",
       "source": "app_server_mcp_overlay_server",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L137",
+      "source_location": "L140",
       "target": "app_server_mcp_overlay_server_changeoverlay",
       "weight": 1.0
     },
@@ -308707,7 +308707,7 @@
       "relation": "contains",
       "source": "app_server_mcp_overlay_server",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L165",
+      "source_location": "L168",
       "target": "app_server_mcp_overlay_server_previewschema",
       "weight": 1.0
     },
@@ -308718,7 +308718,7 @@
       "relation": "contains",
       "source": "app_server_mcp_overlay_server",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L170",
+      "source_location": "L173",
       "target": "app_server_mcp_overlay_server_setlayerargs",
       "weight": 1.0
     },
@@ -308729,7 +308729,7 @@
       "relation": "contains",
       "source": "app_server_mcp_overlay_server",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L177",
+      "source_location": "L180",
       "target": "app_server_mcp_overlay_server_selectlayoutargs",
       "weight": 1.0
     },
@@ -308740,7 +308740,7 @@
       "relation": "contains",
       "source": "app_server_mcp_overlay_server",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L185",
+      "source_location": "L188",
       "target": "app_server_mcp_overlay_server_registeroverlaywritetools",
       "weight": 1.0
     },
@@ -308751,7 +308751,7 @@
       "relation": "contains",
       "source": "app_server_mcp_overlay_server",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L251",
+      "source_location": "L254",
       "target": "app_server_mcp_overlay_server_registeroverlaytools",
       "weight": 1.0
     },
@@ -324646,7 +324646,7 @@
       "relation": "contains",
       "source": "tests_assistant_test",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L1192",
+      "source_location": "L1203",
       "target": "tests_assistant_test_get",
       "weight": 1.0
     },
@@ -362386,7 +362386,7 @@
       "label": "OverlayCall",
       "norm_label": "overlaycall",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L130"
+      "source_location": "L133"
     },
     {
       "_callable": true,
@@ -362398,7 +362398,7 @@
       "label": "SelectLayoutArgs",
       "norm_label": "selectlayoutargs",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L177"
+      "source_location": "L180"
     },
     {
       "_callable": true,
@@ -362410,7 +362410,7 @@
       "label": "SetLayerArgs",
       "norm_label": "setlayerargs",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L170"
+      "source_location": "L173"
     },
     {
       "_callable": true,
@@ -397482,7 +397482,7 @@
       "label": "changeOverlay()",
       "norm_label": "changeoverlay()",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L137"
+      "source_location": "L140"
     },
     {
       "_callable": true,
@@ -397493,7 +397493,7 @@
       "label": "keepRestore()",
       "norm_label": "keeprestore()",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L111"
+      "source_location": "L112"
     },
     {
       "_callable": true,
@@ -397541,14 +397541,14 @@
             "callee": "registerTool",
             "file": "app/server/mcp-overlay.server.ts",
             "lang": "typescript",
-            "line": "L253",
+            "line": "L256",
             "receiver_type": "McpServer"
           }
         ]
       },
       "norm_label": "registeroverlaytools()",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L251"
+      "source_location": "L254"
     },
     {
       "_callable": true,
@@ -397563,14 +397563,14 @@
             "callee": "registerTool",
             "file": "app/server/mcp-overlay.server.ts",
             "lang": "typescript",
-            "line": "L186",
+            "line": "L189",
             "receiver_type": "McpServer"
           }
         ]
       },
       "norm_label": "registeroverlaywritetools()",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L185"
+      "source_location": "L188"
     },
     {
       "_callable": true,
@@ -405503,14 +405503,14 @@
             "callee": "prepare",
             "file": "tests/assistant.test.ts",
             "lang": "typescript",
-            "line": "L1196",
+            "line": "L1207",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "get()",
       "source_file": "tests/assistant.test.ts",
-      "source_location": "L1192"
+      "source_location": "L1203"
     },
     {
       "_callable": true,
@@ -431201,7 +431201,7 @@
       "label": "previewSchema",
       "norm_label": "previewschema",
       "source_file": "app/server/mcp-overlay.server.ts",
-      "source_location": "L165"
+      "source_location": "L168"
     },
     {
       "_origin": "ast",

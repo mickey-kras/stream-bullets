@@ -107,13 +107,16 @@ async function restoreChange({ env, grant }: ToolContext, streamer: Streamer): P
   };
 }
 
-// After a change, the state before it is the one to restore. After a restore, there is nothing more to restore.
+// After a change, the state before it is the one to restore. After a restore, there is nothing more to restore. A
+// change that ends after a later change of the same assistant keeps the row of the later change.
 async function keepRestore({ env, grant, now }: ToolContext, streamer: Streamer, update: LayoutUpdate): Promise<void> {
   await env.DB.prepare(
     `INSERT INTO assistant_overlay_restores (user_id,client_id,streamer_id,layers,layouts,revision,created_at)
       VALUES (?,?,?,?,?,?,?)
     ON CONFLICT(user_id,client_id) DO UPDATE SET streamer_id=excluded.streamer_id,layers=excluded.layers,
-      layouts=excluded.layouts,revision=excluded.revision,created_at=excluded.created_at`,
+      layouts=excluded.layouts,revision=excluded.revision,created_at=excluded.created_at
+    WHERE excluded.revision>assistant_overlay_restores.revision
+      OR excluded.streamer_id<>assistant_overlay_restores.streamer_id`,
   )
     .bind(
       grant.userId,

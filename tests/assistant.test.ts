@@ -1120,6 +1120,17 @@ describe("overlay tools", () => {
     expect(await saved()).toEqual(changed);
   });
 
+  it("keeps the restore of a later change when an earlier change of the same assistant ends after it", async () => {
+    const client: Client = await styler();
+    const goal: boolean = (await getOverlayState(env, page)).layers.goal.enabled;
+    await callTool(client, "set_layer", { layer: "goal", on: !goal, key: "key-00000047" });
+    // A later change of the assistant saved its row first.
+    await env.DB.prepare("UPDATE assistant_overlay_restores SET revision=revision+100").run();
+    await callTool(client, "set_layer", { layer: "goal", on: goal, key: "key-00000048" });
+    const row = await env.DB.prepare("SELECT revision FROM assistant_overlay_restores").first<{ revision: number }>();
+    expect(row?.revision).toBeGreaterThan((await getOverlayState(env, page)).revision);
+  });
+
   it("isolates streamers and assistants: each restores only its own change", async () => {
     const claude: Client = await styler();
     const chatgpt: Client = await styler("owner", CHATGPT);
