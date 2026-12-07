@@ -1131,6 +1131,39 @@ describe("overlay tools", () => {
     expect(row?.revision).toBeGreaterThan((await getOverlayState(env, page)).revision);
   });
 
+  it("keeps the restore of a later change when a restore of the same assistant ends after it", async () => {
+    const client: Client = await styler();
+    const goal: boolean = (await getOverlayState(env, page)).layers.goal.enabled;
+    await callTool(client, "set_layer", { layer: "goal", on: !goal, key: "key-00000049" });
+    const real: D1Database = env.DB;
+    // A later change of the assistant saves its row after the restore writes the overlay, before the restore ends.
+    env.DB = new Proxy(real, {
+      get(target: D1Database, key: string | symbol): unknown {
+        if (key === "prepare")
+          return (sql: string): D1PreparedStatement => {
+            if (sql.startsWith("DELETE FROM assistant_overlay_restores"))
+              return {
+                bind: (...values: unknown[]) => ({
+                  run: async (): Promise<D1Result> => {
+                    await target.prepare("UPDATE assistant_overlay_restores SET revision=revision+100").run();
+                    return target.prepare(sql).bind(...values).run();
+                  },
+                }),
+              } as unknown as D1PreparedStatement;
+            return target.prepare(sql);
+          };
+        const value: unknown = Reflect.get(target, key);
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+      },
+    });
+    try {
+      await callTool(client, "restore_overlay", { key: "key-00000050" });
+    } finally {
+      env.DB = real;
+    }
+    expect(await count("assistant_overlay_restores")).toBe(1);
+  });
+
   it("isolates streamers and assistants: each restores only its own change", async () => {
     const claude: Client = await styler();
     const chatgpt: Client = await styler("owner", CHATGPT);

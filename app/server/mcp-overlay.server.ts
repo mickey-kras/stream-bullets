@@ -153,9 +153,11 @@ async function changeOverlay(
   const { duplicate } = await once(context, name, key, async (record) => {
     const change: Change = await prepare(streamer);
     const update: LayoutUpdate = await ownerLayouts(env, streamer, change);
+    // A restore writes only over the revision of its row, so that row has the revision before the write. A row of a
+    // later change of the same assistant stays.
     if (name === "restore_overlay")
-      await env.DB.prepare("DELETE FROM assistant_overlay_restores WHERE user_id=? AND client_id=?")
-        .bind(grant.userId, grant.clientId)
+      await env.DB.prepare("DELETE FROM assistant_overlay_restores WHERE user_id=? AND client_id=? AND revision=?")
+        .bind(grant.userId, grant.clientId, update.overlay.revision - 1)
         .run();
     else if (update.changed) await keepRestore(context, streamer, update);
     await record(OVERLAY_CHANGE).run();
