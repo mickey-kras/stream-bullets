@@ -50565,7 +50565,7 @@
       "relation": "calls",
       "source": "app_routes_terms_terms",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L307",
+      "source_location": "L313",
       "target": "app_components_common_legaldocument",
       "weight": 1.0
     },
@@ -50577,7 +50577,7 @@
       "relation": "calls",
       "source": "app_routes_terms_terms",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L316",
+      "source_location": "L322",
       "target": "app_routes_terms_sections",
       "weight": 1.0
     },
@@ -299027,7 +299027,7 @@
       "relation": "contains",
       "source": "app_routes_terms",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L304",
+      "source_location": "L310",
       "target": "app_routes_terms_terms",
       "weight": 1.0
     },
@@ -389863,7 +389863,7 @@
       "label": "Terms()",
       "norm_label": "terms()",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L304"
+      "source_location": "L310"
     },
     {
       "_callable": true,

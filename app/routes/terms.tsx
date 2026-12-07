@@ -176,17 +176,23 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
         </p>
         <p>
           A connected assistant acts for you only with the permissions that you select on the consent page, and only
-          when you ask it in a conversation. Everything it publishes or changes is yours. You are responsible for it as
-          for your own posts and changes, and these terms apply to it. Read its text and its preview before you approve
-          an action. An assistant can make mistakes. It can misread what viewers wrote, and a viewer can write text that
-          tries to give it instructions. A closed poll cannot open again. It cannot vote or tap for you. You can
-          disconnect it at any time in Your profile.
+          when you ask it in a conversation. It cannot vote or tap for you. You can disconnect it at any time in Your
+          profile. The terms of Anthropic or OpenAI, or of your workspace, apply to your use of their assistant. We do
+          not control the assistant, and we are not responsible for its answers or for its availability. We may limit or
+          end an assistant connection that breaks these terms or harms the service.
         </p>
         <p>
-          The terms of Anthropic or OpenAI, or of your workspace, apply to your use of their assistant. We do not
-          control the assistant, and we are not responsible for its answers or for its availability. We may limit or end
-          an assistant connection that breaks these terms or harms the service.
+          Everything the assistant publishes or changes is yours. You are responsible for it as for your own posts and
+          changes, and these terms apply to it. Before you approve an action:
         </p>
+        <ul>
+          <li>Read its text and its preview.</li>
+          <li>
+            Remember that it can make mistakes. It can misread what viewers wrote, and a viewer can write text that
+            tries to give it instructions.
+          </li>
+          <li>Remember that a closed poll cannot open again.</li>
+        </ul>
       </>
     ),
   },
