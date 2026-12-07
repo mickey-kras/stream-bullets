@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { session, user } from "./auth-schema";
 
 // Tables of the Better Auth `jwt`, `@better-auth/oauth-provider` (through `@better-auth/mcp`) and `@better-auth/cimd`
@@ -214,11 +214,30 @@ export const assistantActions = sqliteTable(
     clientId: text("client_id").notNull(),
     tool: text("tool").notNull(),
     callKey: text("call_key").notNull(),
-    // The topic of the reply, or the suggestion that the call created.
-    entryId: text("entry_id").notNull(),
+    // The topic of the reply, or the suggestion that the call created. Null for a change of the overlay.
+    entryId: text("entry_id"),
     // The reply that the call created.
     commentId: text("comment_id"),
     createdAt: integer("created_at").notNull(),
   },
   (table) => [uniqueIndex("assistant_actions_call_idx").on(table.userId, table.clientId, table.callKey)],
+);
+
+// The overlay from before the last overlay change of each assistant of a streamer, for `restore_overlay`. The layers
+// and the layouts are the stored texts of `overlay_state`. `revision` is the revision that the change wrote: a restore
+// goes back only while the overlay still has it.
+export const assistantOverlayRestores = sqliteTable(
+  "assistant_overlay_restores",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    clientId: text("client_id").notNull(),
+    streamerId: text("streamer_id").notNull(),
+    layers: text("layers").notNull(),
+    layouts: text("layouts").notNull(),
+    revision: integer("revision").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.clientId] })],
 );
