@@ -1281,6 +1281,11 @@ describe("revocation", () => {
   it("lists the grant and ends its access token and refresh token at once", async () => {
     const tokens: Tokens = await connect("owner");
     const rivalTokens: Tokens = await connect("rival");
+    const restore = env.DB.prepare(
+      `INSERT INTO assistant_overlay_restores (user_id,client_id,streamer_id,layers,layouts,revision,created_at)
+       VALUES (?,?,'page','{}','{}',1,0)`,
+    );
+    await env.DB.batch([restore.bind("owner", CLAUDE), restore.bind("owner", CHATGPT), restore.bind("rival", CLAUDE)]);
     const { call } = apiCaller(() => env, origin, secret);
     const listed = await (
       await call("GET", "assistants", { user: "owner" })
@@ -1315,6 +1320,14 @@ describe("revocation", () => {
       client_id: CLAUDE,
     });
     expect(refresh.status).toBeGreaterThanOrEqual(400);
+    // The disconnect deletes the overlay restore of this assistant only.
+    const restores = await env.DB.prepare(
+      "SELECT user_id, client_id FROM assistant_overlay_restores ORDER BY user_id, client_id",
+    ).all<{ user_id: string; client_id: string }>();
+    expect(restores.results).toEqual([
+      { user_id: "owner", client_id: CHATGPT },
+      { user_id: "rival", client_id: CLAUDE },
+    ]);
     // The grant of another streamer to the same assistant stays.
     const rival: Client = await mcpClient(rivalTokens.access_token);
     expect(((await callTool(rival, "list_topics")) as { topics: unknown[] }).topics).toHaveLength(1);

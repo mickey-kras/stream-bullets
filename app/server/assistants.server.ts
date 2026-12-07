@@ -76,13 +76,15 @@ export async function listAssistantActions(env: AppEnv, userId: string, pageSize
   }
 }
 
-// The grant and every token of the pair go in one batch. The MCP endpoint checks the grant on each call, so access
-// tokens that were issued before stop working at once. Returns false when the grant did not exist.
+// The grant, every token of the pair and the overlay restore of the pair go in one batch. The MCP endpoint checks the
+// grant on each call, so access tokens that were issued before stop working at once. Returns false when the grant
+// did not exist.
 export async function revokeAssistant(env: AppEnv, userId: string, clientId: string): Promise<boolean> {
   const [consent] = await env.DB.batch([
     env.DB.prepare("DELETE FROM oauth_consent WHERE user_id=? AND client_id=? RETURNING id").bind(userId, clientId),
     env.DB.prepare("DELETE FROM oauth_access_token WHERE user_id=? AND client_id=?").bind(userId, clientId),
     env.DB.prepare("DELETE FROM oauth_refresh_token WHERE user_id=? AND client_id=?").bind(userId, clientId),
+    env.DB.prepare("DELETE FROM assistant_overlay_restores WHERE user_id=? AND client_id=?").bind(userId, clientId),
   ]);
   return (consent?.results.length ?? 0) > 0;
 }

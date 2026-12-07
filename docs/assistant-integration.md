@@ -269,6 +269,7 @@ Rules:
   `restore_overlay` works only while the overlay has this revision.
   A change from Live, from the OBS dock or from another tool stops the restore.
 - A restore deletes the row. Thus a second restore has nothing to restore.
+- A disconnect in the profile deletes the row of that assistant, in the batch of the grant and its tokens.
 - The rows go with the account. Another assistant of the same streamer has its own row.
 
 ### Limits of live help
