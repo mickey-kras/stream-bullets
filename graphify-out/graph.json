@@ -48069,7 +48069,7 @@
       "relation": "calls",
       "source": "app_routes_privacy_privacy",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L707",
+      "source_location": "L767",
       "target": "app_components_common_legaldocument",
       "weight": 1.0
     },
@@ -48081,7 +48081,7 @@
       "relation": "calls",
       "source": "app_routes_privacy_privacy",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L717",
+      "source_location": "L777",
       "target": "app_routes_privacy_sections",
       "weight": 1.0
     },
@@ -50565,7 +50565,7 @@
       "relation": "calls",
       "source": "app_routes_terms_terms",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L291",
+      "source_location": "L307",
       "target": "app_components_common_legaldocument",
       "weight": 1.0
     },
@@ -50577,7 +50577,7 @@
       "relation": "calls",
       "source": "app_routes_terms_terms",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L300",
+      "source_location": "L316",
       "target": "app_routes_terms_sections",
       "weight": 1.0
     },
@@ -298257,7 +298257,7 @@
       "relation": "contains",
       "source": "app_routes_privacy",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L704",
+      "source_location": "L764",
       "target": "app_routes_privacy_privacy",
       "weight": 1.0
     },
@@ -299016,8 +299016,8 @@
       "relation": "contains",
       "source": "app_routes_terms",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L288",
-      "target": "app_routes_terms_terms",
+      "source_location": "L29",
+      "target": "app_routes_terms_sections",
       "weight": 1.0
     },
     {
@@ -299027,8 +299027,8 @@
       "relation": "contains",
       "source": "app_routes_terms",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L29",
-      "target": "app_routes_terms_sections",
+      "source_location": "L304",
+      "target": "app_routes_terms_terms",
       "weight": 1.0
     },
     {
@@ -389181,7 +389181,7 @@
       "label": "Privacy()",
       "norm_label": "privacy()",
       "source_file": "app/routes/privacy.tsx",
-      "source_location": "L704"
+      "source_location": "L764"
     },
     {
       "_callable": true,
@@ -389863,7 +389863,7 @@
       "label": "Terms()",
       "norm_label": "terms()",
       "source_file": "app/routes/terms.tsx",
-      "source_location": "L288"
+      "source_location": "L304"
     },
     {
       "_callable": true,
