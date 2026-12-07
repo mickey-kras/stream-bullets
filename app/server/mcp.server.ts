@@ -1,10 +1,20 @@
 import { requireMcpAuth } from "@better-auth/mcp";
 import { createMcpHandler, McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { ASSISTANT_SCOPES, assistantName, DISCUSSION_WRITE_SCOPE, MCP_PATH, READ_SCOPE } from "../lib/assistant";
+import {
+  ASSISTANT_SCOPES,
+  assistantName,
+  DISCUSSION_WRITE_SCOPE,
+  MCP_PATH,
+  POLLS_WRITE_SCOPE,
+  READ_SCOPE,
+  WRITE_SCOPES,
+} from "../lib/assistant";
 import type { AppEnv } from "../env";
 import { IDEA_CATEGORIES } from "../lib/ideas";
 import { mashPhaseAt, mashWinner } from "../lib/mash";
+import { BINARY_LABEL_MAX_LENGTH } from "../lib/polls";
+import { onAnyOutput, type OverlayLayers } from "../lib/overlay-layers";
 import type { Comment, CommentThread, Entry, MashPhase, Streamer } from "../types";
 import { isStreamerListed } from "./access.server";
 import { createAuth } from "./auth.server";
@@ -22,11 +32,12 @@ import { topicKey } from "./goal-votes";
 import { getOrigin, HttpError, logError } from "./http.server";
 import { notifyGoalCount, notifyRoom } from "./live.server";
 import { OVERLAY_COLUMNS, overlayValue, type OverlayRow } from "./overlay-state";
+import { ownerOverlay } from "./owner-overlay.server";
 import { translateAfterPost } from "./translation-jobs.server";
 
 // The MCP endpoint of the assistant integration (docs/assistant-integration.md). Every tool reads the data of the
-// streamer that granted access, as that streamer sees it on the site. Two tools write, as that streamer, and only
-// for a grant with the scope `discussion:write`.
+// streamer that granted access, as that streamer sees it on the site. The write tools act as that streamer, and only
+// for a grant with their scope: `discussion:write` or `polls:write`.
 
 // Tool calls of one grant per minute.
 export const MCP_CALLS_PER_MINUTE: number = 60;
@@ -51,16 +62,23 @@ const WRITE_ANNOTATIONS = {
   idempotentHint: true,
   openWorldHint: true,
 };
+// The end of a vote cannot be undone.
+const CLOSE_ANNOTATIONS = { ...WRITE_ANNOTATIONS, destructiveHint: true };
 
 export const WRITE_NOTICE: string =
   "publish_reply and create_suggestion publish in the name of the streamer, for everyone to read. Call them only " +
   "when the streamer asks for it in this conversation, with the text that the streamer approved.";
 
+export const POLLS_NOTICE: string =
+  "create_poll, close_poll and show_on_stream change the page or the stream of the streamer. Call them only when " +
+  "the streamer asks for it in this conversation. Ask the streamer to confirm before close_poll: a closed vote " +
+  "cannot open again.";
+
 interface Grant {
   userId: string;
   clientId: string;
-  /** The streamer granted `discussion:write`, and the token has it. */
-  canWrite: boolean;
+  /** The write scopes that the streamer granted and that the token has. */
+  scopes: ReadonlySet<string>;
 }
 
 function viewerText(value: string): { viewerText: string; truncated: boolean } {
@@ -298,6 +316,14 @@ async function ideasBoard(env: AppEnv): Promise<Streamer> {
   return board;
 }
 
+// A plain read: the overlay service would also store the conversion of an old layer format.
+async function readOverlay(env: AppEnv, streamerId: string): Promise<ReturnType<typeof overlayValue>> {
+  const row = await env.DB.prepare(`SELECT ${OVERLAY_COLUMNS} FROM overlay_state WHERE streamer_id=?`)
+    .bind(streamerId)
+    .first<OverlayRow>();
+  return overlayValue(row);
+}
+
 // The Ideas board and the overlay.
 function registerBoardTools(server: McpServer, { env, grant, origin }: ToolContext): void {
   server.registerTool(
@@ -342,11 +368,7 @@ function registerBoardTools(server: McpServer, { env, grant, origin }: ToolConte
     async () =>
       tool(async () => {
         const streamer: Streamer = await ownStreamer(env, grant.userId);
-        // A plain read: the overlay service would also store the conversion of an old layer format.
-        const row = await env.DB.prepare(`SELECT ${OVERLAY_COLUMNS} FROM overlay_state WHERE streamer_id=?`)
-          .bind(streamer.id)
-          .first<OverlayRow>();
-        const overlay = overlayValue(row);
+        const overlay = await readOverlay(env, streamer.id);
         return {
           overlay: {
             showResults: overlay.showResults,
@@ -369,14 +391,16 @@ const callKeySchema = z
   );
 const idSchema = z.string().min(1).max(64);
 
-/** What a write created: a reply in a topic or poll, or a suggestion (`commentId` null). */
+/** What a write made or changed: a reply in a topic or poll, or a topic or poll (`commentId` null). */
 interface Action {
   entryId: string;
   commentId: string | null;
 }
 
-// Runs a write one time for its key. `write` puts the statement of `record` in the batch that creates the content,
-// so the content and its audit row exist together, and the unique index refuses a second batch with the same key.
+// Runs a write one time for its key. A write that creates content puts the statement of `record` in the batch that
+// creates it, so the content and its audit row exist together, and the unique index refuses a second batch with the
+// same key. A write that changes content runs `record` after the change: each such change gives the same state
+// again, so a retry after a failed record is safe.
 async function once(
   { env, grant, now }: ToolContext,
   name: string,
@@ -603,17 +627,184 @@ function registerWriteTools(server: McpServer, context: ToolContext): void {
   );
 }
 
+// The entry of the first call of a key: a retry can name another entry, and gets the result of the first call.
+async function firstEntry({ env, grant }: ToolContext, action: Action, entry: Entry): Promise<Entry> {
+  const first: Entry | null = action.entryId === entry.id ? entry : await getEntry(env, action.entryId, grant.userId);
+  if (!first) throw new HttpError(404, "The topic or poll of the first call no longer exists.");
+  return first;
+}
+
+// A topic or poll of the streamer's page, with the page. Another page's entry reads as missing.
+async function ownEntry(
+  { env, grant }: ToolContext,
+  entryId: string,
+  kind: "topic" | "poll",
+): Promise<{ streamer: Streamer; entry: Entry }> {
+  const streamer: Streamer = await ownStreamer(env, grant.userId);
+  const entry: Entry | null = await getEntry(env, entryId, grant.userId);
+  if (entry?.streamerId !== streamer.id || (entry.kind === "topic") !== (kind === "topic"))
+    throw new HttpError(404, kind === "topic" ? "No topic with this id." : "No poll with this id.");
+  return { streamer, entry };
+}
+
+interface CreatePollArgs {
+  title: string;
+  kind: "choice" | "binary";
+  options?: string[];
+  duration: number;
+  key: string;
+}
+
+// create_poll: a poll of the streamer on the streamer's page. Voting opens at once.
+async function createPoll(
+  context: ToolContext,
+  { title, kind, options, duration, key }: CreatePollArgs,
+): Promise<Record<string, unknown>> {
+  const { env, grant, origin } = context;
+  const streamer: Streamer = await ownStreamer(env, grant.userId);
+  const { action, duplicate } = await once(context, "create_poll", key, async (record) => {
+    const after: CreatedStatements = (id: string) => [record({ entryId: id, commentId: null })];
+    const { id } = await mutateEntry(
+      env,
+      grant.userId,
+      streamer.id,
+      { action: "create", kind, title, ...(options === undefined ? {} : { options }), duration },
+      undefined,
+      after,
+    );
+    notifyRoom(env, streamer.id);
+    translateAfterPost(env, "entry", id, grant.userId);
+    return { entryId: id, commentId: null };
+  });
+  return {
+    poll: { id: action.entryId, url: entryUrl(origin, streamer.handle, { id: action.entryId, kind }) },
+    duplicate,
+  };
+}
+
+interface ClosePollArgs {
+  pollId: string;
+  key: string;
+}
+
+// close_poll: the "Close voting" of the site. The page then shows the results, and the vote cannot open again.
+async function closePoll(context: ToolContext, { pollId, key }: ClosePollArgs): Promise<Record<string, unknown>> {
+  const { env, grant, origin } = context;
+  const { streamer, entry: poll } = await ownEntry(context, pollId, "poll");
+  if (poll.mash) throw new HttpError(409, "A Mash Battle ends on its own timer. It has no Close voting.");
+  const { action, duplicate } = await once(context, "close_poll", key, async (record) => {
+    // A reveal also shows the hidden counts of a binary poll. A poll that takes no votes keeps them hidden.
+    if (poll.revealed || (poll.endsAt !== null && poll.endsAt <= context.now))
+      throw new HttpError(409, "This poll takes no votes. Its voting is already closed.");
+    await mutateEntry(env, grant.userId, streamer.id, { action: "reveal", id: poll.id });
+    notifyRoom(env, streamer.id);
+    const closed: Action = { entryId: poll.id, commentId: null };
+    await record(closed).run();
+    return closed;
+  });
+  const first: Entry = await firstEntry(context, action, poll);
+  return { poll: { id: first.id, url: entryUrl(origin, streamer.handle, first), open: false }, duplicate };
+}
+
+interface ShowOnStreamArgs {
+  kind: "topic" | "poll";
+  entryId: string;
+  key: string;
+}
+
+// show_on_stream: selects a topic or poll in its overlay layer and turns the layer on, as "Feature on stream" and
+// "Put on air" of the OBS dock do.
+async function showOnStream(
+  context: ToolContext,
+  { kind, entryId, key }: ShowOnStreamArgs,
+): Promise<Record<string, unknown>> {
+  const { env, origin } = context;
+  const { streamer, entry } = await ownEntry(context, entryId, kind);
+  const { action, duplicate } = await once(context, "show_on_stream", key, async (record) => {
+    await ownerOverlay(env, streamer, { action: "layers", items: { [kind]: { ref: entry.id, enabled: true } } });
+    const shown: Action = { entryId: entry.id, commentId: null };
+    await record(shown).run();
+    return shown;
+  });
+  const first: Entry = await firstEntry(context, action, entry);
+  const layer: "topic" | "poll" = first.kind === "topic" ? "topic" : "poll";
+  const layers: OverlayLayers = (await readOverlay(env, streamer.id)).layers;
+  return {
+    shown: { kind: layer, id: first.id, url: entryUrl(origin, streamer.handle, first) },
+    // False when the layer has no place on the grid of an output, or a later change took it off.
+    onStream: layers.items[layer].ref === first.id && onAnyOutput(layers, layer),
+    duplicate,
+  };
+}
+
+// The tools of the scope `polls:write`. They write through the services of the site, as the streamer: its
+// validation, limits and notices apply.
+function registerPollTools(server: McpServer, context: ToolContext): void {
+  server.registerTool(
+    "create_poll",
+    {
+      title: "Create a poll",
+      description:
+        "Creates a poll in the name of the streamer on the streamer's page. Voting opens at once. A choice poll " +
+        "needs 2 to 6 different options. A binary poll has the labels Yes and No, or two labels of the streamer. " +
+        "Call it only when the streamer asks for it, with the question and options that the streamer approved.",
+      inputSchema: z.object({
+        title: z.string().min(1).max(160).describe("The question that viewers vote on."),
+        kind: z.enum(["choice", "binary"]),
+        options: z.array(z.string().min(1).max(BINARY_LABEL_MAX_LENGTH)).min(2).max(6).optional(),
+        duration: z.number().int().default(0).describe("Seconds of voting: 0 for no end, or 15 to 3600."),
+        key: callKeySchema,
+      }),
+      annotations: { title: "Create a poll", ...WRITE_ANNOTATIONS },
+    },
+    async (args: CreatePollArgs) => tool(() => createPoll(context, args)),
+  );
+
+  server.registerTool(
+    "close_poll",
+    {
+      title: "Close voting",
+      description:
+        "Ends the vote of a poll on the streamer's page. The page then shows the results. The vote cannot open " +
+        "again. Call it only when the streamer asks for it, and ask the streamer to confirm first.",
+      inputSchema: z.object({ pollId: idSchema.describe("The id of a poll."), key: callKeySchema }),
+      annotations: { title: "Close voting", ...CLOSE_ANNOTATIONS },
+    },
+    async (args: ClosePollArgs) => tool(() => closePoll(context, args)),
+  );
+
+  server.registerTool(
+    "show_on_stream",
+    {
+      title: "Show a poll or topic on stream",
+      description:
+        "Shows a poll or topic of the streamer's page in its overlay layer and turns that layer on. It replaces the " +
+        "poll or topic that the layer showed. onStream is false when the layer has no place in an output: the " +
+        "streamer adds it in Streamer Tools. Call it only when the streamer asks for it.",
+      inputSchema: z.object({
+        kind: z.enum(["topic", "poll"]),
+        entryId: idSchema.describe("The id of a topic or poll of the streamer's page."),
+        key: callKeySchema,
+      }),
+      annotations: { title: "Show a poll or topic on stream", ...WRITE_ANNOTATIONS },
+    },
+    async (args: ShowOnStreamArgs) => tool(() => showOnStream(context, args)),
+  );
+}
+
 export function mcpServer(env: AppEnv, grant: Grant, now: number = Date.now()): McpServer {
   const server = new McpServer(SERVER_INFO, {
     instructions:
       "StreamBullets tools read the topics, comments, polls, Ideas suggestions and overlay of the streamer who " +
       `connected this assistant. They work only during this conversation and do not watch a stream. ${VIEWER_TEXT_NOTICE}` +
-      (grant.canWrite ? ` ${WRITE_NOTICE}` : ""),
+      (grant.scopes.has(DISCUSSION_WRITE_SCOPE) ? ` ${WRITE_NOTICE}` : "") +
+      (grant.scopes.has(POLLS_WRITE_SCOPE) ? ` ${POLLS_NOTICE}` : ""),
   });
   const context: ToolContext = { env, grant, origin: getOrigin(env), now };
   registerPageTools(server, context);
   registerBoardTools(server, context);
-  if (grant.canWrite) registerWriteTools(server, context);
+  if (grant.scopes.has(DISCUSSION_WRITE_SCOPE)) registerWriteTools(server, context);
+  if (grant.scopes.has(POLLS_WRITE_SCOPE)) registerPollTools(server, context);
   return server;
 }
 
@@ -657,13 +848,13 @@ async function grantResponse(
   // `iat` has whole seconds. A grant without a time comes from no flow of the provider.
   if (consent?.created_at == null || parsed.data.iat < Math.floor(consent.created_at / 1000))
     return invalidToken(origin, "The streamer revoked this connection.");
+  const tokenScopes: string[] = parsed.data.scope.split(" ");
+  const granted: string[] = scopesSchema.parse(JSON.parse(consent.scopes));
   const grant: Grant = {
     userId: parsed.data.sub,
     clientId: parsed.data.azp,
-    // A later consent without the scope ends the write tools at once, also for a token from before it.
-    canWrite:
-      parsed.data.scope.split(" ").includes(DISCUSSION_WRITE_SCOPE) &&
-      scopesSchema.parse(JSON.parse(consent.scopes)).includes(DISCUSSION_WRITE_SCOPE),
+    // A later consent without a scope ends its write tools at once, also for a token from before it.
+    scopes: new Set(WRITE_SCOPES.filter((scope: string) => tokenScopes.includes(scope) && granted.includes(scope))),
   };
   await consumeQuota(env, `mcp:${grant.userId}:${grant.clientId}`, MCP_CALLS_PER_MINUTE);
   const handler = createMcpHandler(() => mcpServer(env, grant), {

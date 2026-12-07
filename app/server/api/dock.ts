@@ -7,23 +7,16 @@ import { ORIENTATIONS, type Orientation } from "../../lib/overlay-layers";
 import { deckActionSchema, type DeckAction, type DeckLayer, type DeckState } from "../../lib/stream-deck";
 import { isStreamerListed } from "../access.server";
 import { controlAlerts } from "../alert-control.server";
-import { followAnswerRanges } from "../answer-ranges.server";
 import { moderateLiveChat } from "../chat-moderation.server";
 import { activityAvailable } from "../channel-tokens.server";
 import { consumeMutationQuota, getOverlaySnapshot, getOwnStreamer, getStreamer, mutateEntry } from "../data.server";
 import { dockKeyMatches, regenerateDockKey } from "../dock-key.server";
 import { HttpError, getOrigin, json, readJson } from "../http.server";
 import { callIngest } from "../ingest-call.server";
-import { notifyDockKey, notifyOverlay, notifyRoom } from "../live.server";
-import {
-  getOverlayState,
-  overlayActionSchema,
-  updateOverlay,
-  type OverlayAction,
-  type OverlayUpdate,
-} from "../overlay.server";
+import { notifyDockKey, notifyRoom } from "../live.server";
+import { getOverlayState, overlayActionSchema, type OverlayAction, type OverlayUpdate } from "../overlay.server";
 import { notHeld } from "../poll-sql";
-import { notifyTopicCredit } from "../topic-credit.server";
+import { ownerOverlay } from "../owner-overlay.server";
 import { openWrite, write, type ApiRoute } from "./router";
 
 // The private OBS dock. The owner makes the dock link with a session. The dock page then has no session: its
@@ -83,18 +76,6 @@ export function dockAction(action: OverlayAction): OverlayAction {
     if (!DOCK_LAYERS.has(layer) || Object.keys(item).some((field: string): boolean => !DOCK_FIELDS.has(field)))
       throw refused;
   return action;
-}
-
-/** A change of the overlay for the owner, as from the dock: the write quota, the update, and the topic credit. */
-async function dockOverlay(env: AppEnv, streamer: Streamer, action: OverlayAction): Promise<OverlayUpdate> {
-  await consumeMutationQuota(env, streamer.ownerId);
-  const update: OverlayUpdate = await updateOverlay(env, streamer.ownerId, streamer.id, action);
-  // The time ranges of the replies follow the topic layer, as from Streamer tools.
-  if (update.changed && action.action === "layers") await followAnswerRanges(env, streamer.id, Date.now(), "change");
-  if (update.changed) notifyOverlay(env, streamer.id);
-  // A topic that the dock put on stream credits its author, as from Streamer tools.
-  notifyTopicCredit(env, streamer.id, update);
-  return update;
 }
 
 /** The topics that "next topic" reads: the newest topics of the page, as many as the overlay lists. */
@@ -159,12 +140,12 @@ async function runDeckAction(env: AppEnv, streamer: Streamer, action: DeckAction
         throw new HttpError(409, "Put the topic layer on a grid first.", "deck_topic_off_grid");
       const id: string | null = await nextTopic(env, streamer.id);
       if (id === null) throw new HttpError(409, "Each new topic was on stream.", "deck_no_topic");
-      await dockOverlay(env, streamer, { action: "layers", items: { topic: { enabled: true, ref: id } } });
+      await ownerOverlay(env, streamer, { action: "layers", items: { topic: { enabled: true, ref: id } } });
       return;
     }
     case "results": {
       const { showResults } = await getOverlayState(env, streamer.id);
-      await dockOverlay(env, streamer, { action: "showResults", on: !showResults });
+      await ownerOverlay(env, streamer, { action: "showResults", on: !showResults });
       return;
     }
     case "closePoll": {
@@ -175,7 +156,7 @@ async function runDeckAction(env: AppEnv, streamer: Streamer, action: DeckAction
       return;
     }
     case "offAir":
-      await dockOverlay(env, streamer, { action: "layers", items: offAirItems(action.layer) });
+      await ownerOverlay(env, streamer, { action: "layers", items: offAirItems(action.layer) });
       return;
     case "mute": {
       const { muted } = await controlAlerts(env, streamer.id, streamer.ownerId, { op: "status" });
@@ -210,7 +191,7 @@ export const dockRoutes: ApiRoute[] = [
     const streamer: Streamer = await dockPage(env, match[1], request);
     const action: OverlayAction = dockAction(await readJson(request, overlayActionSchema));
     // The dock acts for the owner: its changes use the write quota of the owner.
-    const update: OverlayUpdate = await dockOverlay(env, streamer, action);
+    const update: OverlayUpdate = await ownerOverlay(env, streamer, action);
     return json({ overlay: update.overlay });
   }),
   // POST /api/dock/:handle/alerts {op: status|test|mute|skip|replay, kind?, on?, id?} → {at, muted, current,

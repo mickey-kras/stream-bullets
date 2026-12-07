@@ -1,8 +1,8 @@
-# Assistant integration: decision record, step 1 and step 2
+# Assistant integration: decision record, steps 1 to 3
 
 Status: approved by the owner on 29 November 2026, with two revisions (below). Issue: #673.
-Step 1 (read tools) and step 2 (reply and suggestion tools) exist. The checks on the test deployment are open, so do
-not release them yet.
+Step 1 (read tools), step 2 (reply and suggestion tools) and step 3 (poll tools) exist. The checks on the test
+deployment are open, so do not release them yet.
 
 The test deployment serves `/mcp`, its OAuth metadata, and `/assistants/consent`.
 Another deployment serves them only with the variable `ASSISTANTS=on`.
@@ -20,8 +20,9 @@ It gives the facts from the vendor documents, the decision, and what the build o
 - Claude and ChatGPT identify with a metadata document for their client ID (CIMD). Dynamic client registration
   stays off.
 - ChatGPT: Business, Enterprise and Edu workspaces only. No public plugin.
-- Step 1 gives read tools. Step 2 gives two write tools with the scope `discussion:write`, which the streamer
-  selects on the consent page. More write tools come in later steps, each with its own scope.
+- Step 1 gives read tools. Step 2 gives two write tools with the scope `discussion:write`. Step 3 gives three poll
+  tools with the scope `polls:write`. The streamer selects each write scope on the consent page.
+  Step 4 gives the overlay tools with their own scope.
 
 ## Decisions of the owner
 
@@ -137,17 +138,17 @@ The token and revocation endpoints take requests without an `Origin`, because th
 2. The assistant opens `/api/auth/oauth2/authorize`. A streamer without a session signs in on `/sign-in` first.
 3. `/assistants/consent` names the assistant, lists what it can read, and says what it cannot do.
    A client ID that is not Claude or ChatGPT gets no consent page.
-   When the assistant asks for `discussion:write`, the page has a checkbox for it. The checkbox starts empty.
-   Without it, the grant has the other scopes only.
+   The page has a checkbox for each write scope that the assistant asks for: `discussion:write` and `polls:write`.
+   The checkboxes start empty. The grant has only the write scopes that the streamer selects.
 4. The access token is a JWT for `/mcp` with the granted scopes, for one hour. The refresh token rotates.
 5. The profile lists the connected assistants. The disconnect button deletes the grant and its tokens in one batch.
    `/mcp` checks the grant on each call, so an access token stops working at once.
    A token from before the grant does not work. Thus a new connection refuses the tokens of an old one.
 
 A second authorization of the same assistant by the same streamer skips the consent page in one case only.
-The grant must have each scope that the assistant asks for. Thus a streamer who did not select `discussion:write` sees the consent page again
-at the next authorization, and can select it then.
-The profile says which connected assistant can publish.
+The grant must have each scope that the assistant asks for. Thus a streamer who did not select a write scope sees the
+consent page again at the next authorization, and can select it then.
+The profile says which connected assistant can publish, and which one can control polls.
 The hourly job deletes expired refresh tokens, access tokens and client assertions.
 The data export of the streamer has the grants in `assistantGrants`, without tokens.
 
@@ -208,6 +209,35 @@ Rules:
   `list_suggestions` first. The link back from the source comment is a `publish_reply` call with the link of the
   suggestion.
 
+### Poll tools (step 3)
+
+A grant with the scope `polls:write` also has these tools. A grant without it does not list them.
+
+| Tool | Writes |
+| --- | --- |
+| `create_poll` | A poll by the streamer on the page of the streamer: a choice poll with 2 to 6 options, or a binary poll. Voting starts at once, with no end or for 15 to 3600 seconds. |
+| `close_poll` | **Close voting** of the site for a poll of the page that takes votes. The page then shows the results. A Mash Battle has no **Close voting**, so the tool refuses it. |
+| `show_on_stream` | Puts a poll or a topic of the page in its overlay layer and turns that layer on. This is `Put on air` and `Feature on stream` of the OBS dock. |
+
+Rules:
+
+- The tools write through the services of the site, as the streamer, as the tools of step 2 do.
+  `create_poll` has the validation and the limits of a poll from the page.
+  `show_on_stream` has the write quota, the time ranges of the replies and the topic credit of a change from the OBS dock.
+- The server instructions tell the assistant to use the tools only when the streamer asks for it.
+  They also tell the assistant to get a confirmation before `close_poll`. The server cannot check this.
+- A closed vote cannot open again. Thus `close_poll` has `destructiveHint: true`. The other two tools have
+  `destructiveHint: false`. Each tool has `idempotentHint: true` and `openWorldHint: true`.
+- Each call has a `key`, as in step 2. A retry with the same key returns the first result with `duplicate: true`.
+- `create_poll` puts its row in `assistant_actions` in the batch of the poll.
+  `close_poll` and `show_on_stream` write the row after their change of a poll or of the overlay.
+  The same change again gives the same state, so a retry after a failed row is safe.
+- `close_poll` refuses a poll that takes no votes. A closed binary poll thus keeps its counts hidden.
+- A topic or poll of another page reads as missing.
+- `show_on_stream` returns `onStream: false` when the layer has no place in an output.
+  The streamer then adds the layer in Streamer Tools. The tool does not change the layout.
+- The tool cannot take a layer off stream. That comes with the overlay tools of step 4.
+
 ### Limits of live help
 
 Live help works only in an active assistant conversation. The server does not watch a stream, keeps no state between
@@ -230,8 +260,8 @@ These points are not in the documents or need the real clients. They must pass b
 - ChatGPT uses the stable CIMD and redirect.
 - A workspace of ChatGPT can add the server and use the read tools.
 - Is there a limit on the number of tools in Claude or in ChatGPT, or on the size or time of a ChatGPT tool result?
-- Claude and ChatGPT each ask for `discussion:write` from `scopes_supported`, and each asks the streamer before it
-  calls a write tool.
+- Claude and ChatGPT each ask for `discussion:write` and `polls:write` from `scopes_supported`. Each asks the
+  streamer before it calls a write tool, and gets a confirmation before `close_poll`.
 - Privacy and Terms describe what an assistant can read and publish, before the release.
 - The rate limit of `better-auth` allows 60 requests a minute from one address, also for `/oauth2/token`.
   The servers of an assistant send the token requests of all streamers. Learn if this limit is too low.
@@ -240,7 +270,6 @@ These points are not in the documents or need the real clients. They must pass b
 
 | Step | Scope | Tools |
 | --- | --- | --- |
-| 3 | `polls:write` | Create, open and close a poll. Select the topic on show. |
 | 4 | `overlay:write` | Show or hide a layer. Change the layout. Restore the configuration from before the last change. |
 
 Each write tool takes a key for each call against duplicates and makes an audit record, as the tools of step 2 do.
