@@ -13,9 +13,10 @@ import { allContentSources, onAnyOutput } from "../../lib/overlay-layers";
 import { playgroundControlSchema, playgroundStatusSchema } from "../../lib/playground/protocol";
 import { overlayKeySchema, regenerateOverlayKey, showOverlayKey } from "../overlay-key.server";
 import { getOverlayData, getOverlayState, overlayActionSchema, sourceTopics, updateOverlay } from "../overlay.server";
-import { layoutActionSchema } from "../../lib/overlay-layouts";
+import { layoutActionSchema, type LayoutState } from "../../lib/overlay-layouts";
 import { requestLocale } from "../../i18n/resolve";
-import { getLayouts, updateLayouts, type LayoutUpdate } from "../overlay-layouts.server";
+import { getLayouts, nextLayoutState, type LayoutUpdate } from "../overlay-layouts.server";
+import { ownerLayouts } from "../owner-overlay.server";
 import { notifyTopicCredit } from "../topic-credit.server";
 import { get, requireViewer, write, type ApiRoute } from "./router";
 
@@ -100,17 +101,9 @@ export const liveRoutes: ApiRoute[] = [
     const action = await readJson(request, layoutActionSchema);
     const streamer = await getOwnStreamer(env, viewer.id);
     if (!streamer) throw new HttpError(404, "You do not have a streamer page.");
-    await consumeMutationQuota(env, viewer.id);
-    const update: LayoutUpdate = await updateLayouts(env, viewer.id, streamer.id, action);
-    const { overlay, layouts, layersChanged } = update;
-    // A layout can take the topic layer off stream, or put it there: the time ranges of the replies follow.
-    if (layersChanged) await followAnswerRanges(env, streamer.id, Date.now(), "change");
-    // Each layout action moves the revision. The other tabs of the owner load the layouts again from that message.
-    notifyOverlay(env, streamer.id);
-    // Only the layers configure the character playground.
-    if (layersChanged) notifyPlayground(env, streamer.id);
-    // A layout that puts a topic on stream credits its author, as a feature in Live does.
-    notifyTopicCredit(env, streamer.id, update);
+    const { overlay, layouts }: LayoutUpdate = await ownerLayouts(env, streamer, (state: LayoutState) =>
+      nextLayoutState(state, action),
+    );
     return json({ overlay, layouts });
   }),
   // POST /api/overlay/ranges {} → {ok: true}: compares the automatic time ranges of the replies with the stream of

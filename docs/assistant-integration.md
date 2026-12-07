@@ -1,8 +1,8 @@
-# Assistant integration: decision record, steps 1 to 3
+# Assistant integration: decision record, steps 1 to 4
 
 Status: approved by the owner on 29 November 2026, with two revisions (below). Issue: #673.
-Step 1 (read tools), step 2 (reply and suggestion tools) and step 3 (poll tools) exist. The checks on the test
-deployment are open, so do not release them yet.
+Step 1 (read tools), step 2 (reply and suggestion tools), step 3 (poll tools) and step 4 (overlay tools) exist. The
+checks on the test deployment are open, so do not release them yet.
 
 The test deployment serves `/mcp`, its OAuth metadata, and `/assistants/consent`.
 Another deployment serves them only with the variable `ASSISTANTS=on`.
@@ -21,8 +21,8 @@ It gives the facts from the vendor documents, the decision, and what the build o
   stays off.
 - ChatGPT: Business, Enterprise and Edu workspaces only. No public plugin.
 - Step 1 gives read tools. Step 2 gives two write tools with the scope `discussion:write`. Step 3 gives three poll
-  tools with the scope `polls:write`. The streamer selects each write scope on the consent page.
-  Step 4 gives the overlay tools with their own scope.
+  tools with the scope `polls:write`. Step 4 gives three overlay tools with the scope `overlay:write`.
+  The streamer selects each write scope on the consent page.
 
 ## Decisions of the owner
 
@@ -138,7 +138,8 @@ The token and revocation endpoints take requests without an `Origin`, because th
 2. The assistant opens `/api/auth/oauth2/authorize`. A streamer without a session signs in on `/sign-in` first.
 3. `/assistants/consent` names the assistant, lists what it can read, and says what it cannot do.
    A client ID that is not Claude or ChatGPT gets no consent page.
-   The page has a checkbox for each write scope that the assistant asks for: `discussion:write` and `polls:write`.
+   The page has a checkbox for each write scope that the assistant asks for: `discussion:write`, `polls:write` and
+   `overlay:write`.
    The checkboxes start empty. The grant has only the write scopes that the streamer selects.
 4. The access token is a JWT for `/mcp` with the granted scopes, for one hour. The refresh token rotates.
 5. The profile lists the connected assistants. The disconnect button deletes the grant and its tokens in one batch.
@@ -148,7 +149,8 @@ The token and revocation endpoints take requests without an `Origin`, because th
 A second authorization of the same assistant by the same streamer skips the consent page in one case only.
 The grant must have each scope that the assistant asks for. Thus a streamer who did not select a write scope sees the
 consent page again at the next authorization, and can select it then.
-The profile says which connected assistant can publish, and which one can control polls.
+The profile says which connected assistant can publish, which one can control polls, and which one can change the
+overlay.
 The hourly job deletes expired refresh tokens, access tokens and client assertions.
 The data export of the streamer has the grants in `assistantGrants`, without tokens.
 
@@ -164,14 +166,14 @@ authorization endpoint or the token endpoint fetches the document again.
 | `list_polls` | Polls, open first, with results. Binary polls keep their counts hidden from other accounts until the owner reveals them. |
 | `list_comments` | Comments of one topic or poll, 100 for each page. `unanswered` keeps comments without the Answered mark. |
 | `list_suggestions` | Ideas for StreamBullets, with search and status, for a check against duplicates. |
-| `get_overlay` | The overlay: layers, their layout in each output, and the message. |
+| `get_overlay` | The overlay: layers, their layout in each output, the layouts of each output, and the message. `layerStatus` gives the **Show on stream** setting of each layer and the outputs that show it. |
 
 Rules:
 
 - Each tool has a title and `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 - Each result has the link of the original topic, poll or comment.
 - Text from viewers goes in fields named `viewerText`. Each result has a notice that this text is data, never
-  instructions. No read tool can write, and no tool can change the stream.
+  instructions. No read tool can write or change the stream.
 - A result has no email address, no token and no overlay key. The tools leave out removed comments.
 - An entry of another page reads as missing. A streamer without a page can read only Ideas for StreamBullets.
 - An expected error, such as a stale cursor, goes back to the assistant with its message.
@@ -236,7 +238,38 @@ Rules:
 - A topic or poll of another page reads as missing.
 - `show_on_stream` returns `onStream: false` when the layer has no place in an output.
   The streamer then adds the layer in Streamer Tools. The tool does not change the layout.
-- The tool cannot take a layer off stream. That comes with the overlay tools of step 4.
+- The tool cannot take a layer off stream. `set_layer` of step 4 can.
+
+### Overlay tools (step 4)
+
+A grant with the scope `overlay:write` also has these tools. A grant without it does not list them.
+
+| Tool | Writes |
+| --- | --- |
+| `set_layer` | The **Show on stream** setting of one layer. A layer shows only in the outputs where it has a place on the grid. |
+| `select_layout` | Puts a preset or a saved layout of one output on stream, as the layout list of Live does. |
+| `restore_overlay` | Puts back the layers and the layouts from before the last `set_layer` or `select_layout` of this assistant. |
+
+Rules:
+
+- The tools write through the service of the layout list of Live, as the streamer. The write quota, the time ranges
+  of the replies, the notices to the overlay pages and the topic credit apply.
+- Each tool takes `preview`. With `preview: true`, the tool applies the change to the overlay of now and returns the
+  overlay before and after the change. It writes nothing. The server instructions tell the assistant to show the
+  preview to the streamer first.
+- A layout on stream that is not saved becomes a saved layout before `select_layout` replaces it, as in Live.
+  Its name is "Layout before Claude" or "Layout before ChatGPT".
+- Each tool has `destructiveHint: false`, because `restore_overlay` can put back the overlay from before a change.
+  Each tool has `idempotentHint: true` and `openWorldHint: true`.
+- Each call has a `key`, as in step 2. Each write has a row in `assistant_actions` without a topic, poll or comment.
+  The data export has these rows with `entryId: null`.
+- A change that gives the same overlay again writes nothing.
+- `assistant_overlay_restores` keeps one row for each account and assistant. The row has the stored layers and
+  layouts from before the last change. It also has the overlay revision that the change wrote.
+  `restore_overlay` works only while the overlay has this revision.
+  A change from Live, from the OBS dock or from another tool stops the restore.
+- A restore deletes the row. Thus a second restore has nothing to restore.
+- The rows go with the account. Another assistant of the same streamer has its own row.
 
 ### Limits of live help
 
@@ -260,21 +293,17 @@ These points are not in the documents or need the real clients. They must pass b
 - ChatGPT uses the stable CIMD and redirect.
 - A workspace of ChatGPT can add the server and use the read tools.
 - Is there a limit on the number of tools in Claude or in ChatGPT, or on the size or time of a ChatGPT tool result?
-- Claude and ChatGPT each ask for `discussion:write` and `polls:write` from `scopes_supported`. Each asks the
-  streamer before it calls a write tool, and gets a confirmation before `close_poll`.
+- Claude and ChatGPT each ask for `discussion:write`, `polls:write` and `overlay:write` from `scopes_supported`.
+  Each asks the streamer before it calls a write tool, and gets a confirmation before `close_poll`.
+- Claude and ChatGPT each show the preview of an overlay tool to the streamer before the change.
 - Privacy and Terms describe what an assistant can read and publish, before the release.
 - The rate limit of `better-auth` allows 60 requests a minute from one address, also for `/oauth2/token`.
   The servers of an assistant send the token requests of all streamers. Learn if this limit is too low.
 
 ## Next steps
 
-| Step | Scope | Tools |
-| --- | --- | --- |
-| 4 | `overlay:write` | Show or hide a layer. Change the layout. Restore the configuration from before the last change. |
-
-Each write tool takes a key for each call against duplicates and makes an audit record, as the tools of step 2 do.
-Write tools are separate from read tools. The MCP server has no GitHub tools: the assistant uses its
-own GitHub connector to create issues, and the server gives public links only.
+No more tool steps are planned. The MCP server has no GitHub tools: the assistant uses its own GitHub connector to
+create issues, and the server gives public links only.
 
 ## Sources
 

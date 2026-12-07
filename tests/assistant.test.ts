@@ -3,6 +3,7 @@ import type { AppEnv } from "../app/env";
 import { action as authAction } from "../app/routes/auth";
 import { createAuth } from "../app/server/auth.server";
 import { mcpResponse } from "../app/server/mcp.server";
+import { getLayouts } from "../app/server/overlay-layouts.server";
 import { getOverlayState, updateOverlay } from "../app/server/overlay.server";
 import { apiCaller } from "./helpers/api";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
@@ -143,6 +144,8 @@ const ALL = "read discussion:write offline_access";
 const WRITE: Scopes = { asked: ALL, granted: ALL };
 const POLLS_ONLY = "read polls:write offline_access";
 const POLLS: Scopes = { asked: POLLS_ONLY, granted: POLLS_ONLY };
+const OVERLAY_ONLY = "read overlay:write offline_access";
+const OVERLAY: Scopes = { asked: OVERLAY_ONLY, granted: OVERLAY_ONLY };
 
 interface Tokens {
   access_token: string;
@@ -320,7 +323,7 @@ describe("discovery", () => {
     expect(await response.json()).toMatchObject({
       resource: `${origin}/mcp`,
       authorization_servers: [`${origin}/api/auth`],
-      scopes_supported: ["read", "discussion:write", "polls:write"],
+      scopes_supported: ["read", "discussion:write", "polls:write", "overlay:write"],
     });
   });
 
@@ -987,6 +990,154 @@ describe("poll tools", () => {
 
   it("ends the poll tools at once when a later consent leaves the scope out", async () => {
     const tokens: Tokens = await connect("owner", CLAUDE, CLAUDE_REDIRECT, POLLS);
+    await env.DB.prepare("UPDATE oauth_consent SET scopes=? WHERE user_id='owner'")
+      .bind(JSON.stringify(["read", "offline_access"]))
+      .run();
+    expect((await (await mcpClient(tokens.access_token)).listTools()).tools).toHaveLength(5);
+  });
+});
+
+describe("overlay tools", () => {
+  const styler = async (user: string = "owner", client: string = CLAUDE): Promise<Client> =>
+    mcpClient((await connect(user, client, client === CLAUDE ? CLAUDE_REDIRECT : CHATGPT_REDIRECT, OVERLAY)).access_token);
+  const overlayTools = ["restore_overlay", "select_layout", "set_layer"];
+  type View = {
+    layerStatus: Record<string, { on: boolean; outputs: string[] }>;
+    layouts: Record<string, { id: string; name: string; active: boolean }[]>;
+  };
+  const saved = async () => ({ layers: (await getOverlayState(env, page)).layers, layouts: await getLayouts(env, page) });
+
+  it("offers them only to a grant with overlay:write, and the streamer selects that scope", async () => {
+    const asked: Scopes = { asked: "read overlay:write offline_access", granted: "read offline_access" };
+    const narrow: Tokens = await connect("rival", CLAUDE, CLAUDE_REDIRECT, asked);
+    expect(narrow.scope.split(" ")).not.toContain("overlay:write");
+    const names = (await (await mcpClient(narrow.access_token)).listTools()).tools.map((item) => item.name);
+    expect(names.filter((name) => overlayTools.includes(name))).toEqual([]);
+
+    const { tools } = await (await styler()).listTools();
+    expect(tools).toHaveLength(8);
+    for (const item of tools.filter((tool) => overlayTools.includes(tool.name)))
+      expect(item.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
+  });
+
+  it("previews a layer change without a write, then shows or hides the layer one time for its key", async () => {
+    const client: Client = await styler();
+    const before = await saved();
+    const on = !before.layers.goal.enabled;
+    const preview = (await callTool(client, "set_layer", { layer: "goal", on, preview: true, key: "key-00000031" })) as {
+      preview: boolean;
+      before: View;
+      after: View;
+    };
+    expect(preview.preview).toBe(true);
+    expect(preview.before.layerStatus.goal.on).toBe(!on);
+    expect(preview.after.layerStatus.goal.on).toBe(on);
+    expect(await saved()).toEqual(before);
+    expect(await count("assistant_actions")).toBe(0);
+
+    const args = { layer: "goal", on, key: "key-00000032" };
+    const changed = (await callTool(client, "set_layer", args)) as { overlay: View; duplicate: boolean };
+    expect(changed).toMatchObject({ overlay: { layerStatus: { goal: { on } } }, duplicate: false });
+    expect((await getOverlayState(env, page)).layers.goal.enabled).toBe(on);
+    expect(await env.DB.prepare("SELECT tool, entry_id, comment_id FROM assistant_actions").first()).toEqual({
+      tool: "set_layer",
+      entry_id: null,
+      comment_id: null,
+    });
+    const revision: number = (await getOverlayState(env, page)).revision;
+    expect(await callTool(client, "set_layer", { ...args, on: !on })).toMatchObject({ duplicate: true });
+    // The same setting again is no change: the overlay keeps its revision.
+    await callTool(client, "set_layer", { ...args, key: "key-00000033" });
+    expect((await getOverlayState(env, page)).revision).toBe(revision);
+  });
+
+  it("selects a layout and keeps the layout on stream that was not saved", async () => {
+    const client: Client = await styler();
+    const listed = (await callTool(client, "get_overlay")) as { overlay: View };
+    const vertical = listed.overlay.layouts.vertical;
+    expect(vertical.find((layout) => layout.active)?.id).toBe("unsaved");
+    const preview = (await callTool(client, "select_layout", {
+      output: "vertical",
+      layoutId: "preset:vertical",
+      preview: true,
+      key: "key-00000034",
+    })) as { after: View };
+    expect(preview.after.layouts.vertical.find((layout) => layout.active)?.id).toBe("preset:vertical");
+    expect((await getLayouts(env, page)).vertical.saved).toEqual([]);
+
+    const selected = (await callTool(client, "select_layout", {
+      output: "vertical",
+      layoutId: "preset:vertical",
+      key: "key-00000035",
+    })) as { overlay: View };
+    expect(selected.overlay.layouts.vertical).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: "preset:vertical", active: true }),
+        expect.objectContaining({ name: "Layout before Claude", active: false }),
+      ]),
+    );
+    for (const layoutId of ["unsaved", "preset:chatting", "missing"]) {
+      const refused = await client.callTool({
+        name: "select_layout",
+        arguments: { output: "vertical", layoutId, key: crypto.randomUUID() },
+      });
+      expect(errorText(refused)).toContain("That layout does not exist.");
+    }
+    expect(await count("assistant_actions")).toBe(1);
+  });
+
+  it("restores the overlay from before its last change one time, and only while nobody changed it", async () => {
+    const client: Client = await styler();
+    const nothing = await client.callTool({ name: "restore_overlay", arguments: { key: "key-00000036" } });
+    expect(errorText(nothing)).toContain("no overlay change to restore");
+
+    const before = await saved();
+    await callTool(client, "set_layer", { layer: "chat", on: !before.layers.chat.enabled, key: "key-00000037" });
+    await callTool(client, "select_layout", { output: "vertical", layoutId: "preset:vertical", key: "key-00000038" });
+    const middle = await saved();
+    const preview = (await callTool(client, "restore_overlay", { preview: true, key: "key-00000039" })) as {
+      after: View;
+    };
+    expect(preview.after.layouts.vertical.find((layout) => layout.active)?.id).toBe("unsaved");
+    expect(await saved()).toEqual(middle);
+
+    // The last change goes back: the layout. The layer change before it stays.
+    expect(await callTool(client, "restore_overlay", { key: "key-00000040" })).toMatchObject({ duplicate: false });
+    const restored = await saved();
+    expect(restored.layers.cells).toEqual(before.layers.cells);
+    expect(restored.layers.chat.enabled).toBe(!before.layers.chat.enabled);
+    expect(restored.layouts.vertical.active).toBeNull();
+    expect(await callTool(client, "restore_overlay", { key: "key-00000040" })).toMatchObject({ duplicate: true });
+    const twice = await client.callTool({ name: "restore_overlay", arguments: { key: "key-00000041" } });
+    expect(errorText(twice)).toContain("no overlay change to restore");
+
+    // A change of the streamer after the change of the assistant stops the restore.
+    await callTool(client, "set_layer", { layer: "camera", on: !restored.layers.camera.enabled, key: "key-00000042" });
+    await updateOverlay(env, "owner", page, { action: "message", text: "Back soon", style: "info" });
+    const changed = await saved();
+    const late = await client.callTool({ name: "restore_overlay", arguments: { key: "key-00000043" } });
+    expect(errorText(late)).toContain("The overlay changed after the last change of this assistant.");
+    expect(await saved()).toEqual(changed);
+  });
+
+  it("isolates streamers and assistants: each restores only its own change", async () => {
+    const claude: Client = await styler();
+    const chatgpt: Client = await styler("owner", CHATGPT);
+    const rival: Client = await styler("rival");
+    const before = await saved();
+    await callTool(claude, "set_layer", { layer: "goal", on: !before.layers.goal.enabled, key: "key-00000044" });
+    for (const client of [chatgpt, rival]) {
+      const refused = await client.callTool({ name: "restore_overlay", arguments: { key: crypto.randomUUID() } });
+      expect(errorText(refused)).toContain("no overlay change to restore");
+    }
+    await callTool(rival, "set_layer", { layer: "goal", on: true, key: "key-00000045" });
+    expect((await saved()).layers.goal.enabled).toBe(!before.layers.goal.enabled);
+    await callTool(claude, "restore_overlay", { key: "key-00000046" });
+    expect(await saved()).toMatchObject({ layers: { goal: { enabled: before.layers.goal.enabled } } });
+  });
+
+  it("ends the overlay tools at once when a later consent leaves the scope out", async () => {
+    const tokens: Tokens = await connect("owner", CLAUDE, CLAUDE_REDIRECT, OVERLAY);
     await env.DB.prepare("UPDATE oauth_consent SET scopes=? WHERE user_id='owner'")
       .bind(JSON.stringify(["read", "offline_access"]))
       .run();
