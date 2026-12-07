@@ -34,11 +34,12 @@ export async function listAssistantGrants(env: AppEnv, userId: string): Promise<
   });
 }
 
-/** What an assistant published for the account: the tool, and the topic, poll or comment that the call made. */
+/** What an assistant did for the account: the tool, and the topic, poll or comment that the call made or changed. */
 export interface AssistantAction {
   clientId: string;
   tool: string;
-  entryId: string;
+  /** Null for a change of the overlay. */
+  entryId: string | null;
   commentId: string | null;
   createdAt: string;
 }
@@ -57,7 +58,7 @@ export async function listAssistantActions(env: AppEnv, userId: string, pageSize
         row_cursor: number;
         client_id: string;
         tool: string;
-        entry_id: string;
+        entry_id: string | null;
         comment_id: string | null;
         created_at: number;
       }>();

@@ -344,6 +344,7 @@ describe("migrations 0006 onwards", (): void => {
       "0064",
       "0065",
       "0066",
+      "0067",
     ]);
   });
 
@@ -397,6 +398,29 @@ describe("migrations 0006 onwards", (): void => {
       await action("c", "chatgpt").run();
       await own.db.prepare("DELETE FROM user WHERE id='host'").run();
       expect(await own.db.prepare("SELECT count(*) AS n FROM assistant_actions").first<number>("n")).toBe(0);
+    } finally {
+      await own.dispose();
+    }
+  });
+
+  it("keeps the assistant actions with an overlay change, and the restores go with the account (0067)", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase();
+    try {
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','host','host@example.test',1,1,1)",
+        ),
+        own.db.prepare(`INSERT INTO assistant_actions (id,user_id,client_id,tool,call_key,entry_id,created_at)
+            VALUES ('a','host','claude','set_layer','key-00000001',NULL,1)`),
+        own.db.prepare(`INSERT INTO assistant_overlay_restores (user_id,client_id,streamer_id,layers,layouts,revision,created_at)
+            VALUES ('host','claude','s1','{}','{}',1,1)`),
+      ]);
+      const restore = own.db.prepare(`INSERT INTO assistant_overlay_restores
+          (user_id,client_id,streamer_id,layers,layouts,revision,created_at) VALUES ('host','claude','s1','{}','{}',2,2)`);
+      await expect(restore.run()).rejects.toThrow(/UNIQUE|PRIMARY/u);
+      await own.db.prepare("DELETE FROM user WHERE id='host'").run();
+      for (const table of ["assistant_actions", "assistant_overlay_restores"])
+        expect(await own.db.prepare(`SELECT count(*) AS n FROM ${table}`).first<number>("n")).toBe(0);
     } finally {
       await own.dispose();
     }
