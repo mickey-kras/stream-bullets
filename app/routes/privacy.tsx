@@ -493,8 +493,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           your account. A disconnect deletes the connection and its tokens, and the assistant loses access at once. An
           access token ends after one hour. A refresh token ends 30 days after it was issued, and each use replaces it.
           The hourly task deletes expired tokens. The records of the changes that an assistant made stay with your
-          account until you delete it. The copy of your overlay for a restore is deleted when you restore it, and the
-          next overlay change of the same assistant replaces it.
+          account until you delete it. The copy of your overlay for a restore is deleted when you restore it or
+          disconnect the assistant, and the next overlay change of the same assistant replaces it.
         </li>
         <li>
           <strong>AI interest votes</strong> are deleted after 30 days by the hourly task.

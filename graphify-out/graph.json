@@ -301579,7 +301579,7 @@
       "relation": "contains",
       "source": "app_server_assistants_server",
       "source_file": "app/server/assistants.server.ts",
-      "source_location": "L81",
+      "source_location": "L82",
       "target": "app_server_assistants_server_revokeassistant",
       "weight": 1.0
     },
@@ -319817,7 +319817,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_steps_1_to_4",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L286",
+      "source_location": "L287",
       "target": "docs_assistant_integration_checks_on_the_test_deployment",
       "weight": 1.0
     },
@@ -319828,7 +319828,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_steps_1_to_4",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L303",
+      "source_location": "L304",
       "target": "docs_assistant_integration_next_steps",
       "weight": 1.0
     },
@@ -319839,7 +319839,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_assistant_integration_decision_record_steps_1_to_4",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L308",
+      "source_location": "L309",
       "target": "docs_assistant_integration_sources",
       "weight": 1.0
     },
@@ -319982,7 +319982,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L274",
+      "source_location": "L275",
       "target": "docs_assistant_integration_limits_of_live_help",
       "weight": 1.0
     },
@@ -319993,7 +319993,7 @@
       "relation": "contains",
       "source": "docs_assistant_integration_step_1",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L279",
+      "source_location": "L280",
       "target": "docs_assistant_integration_test_deployment",
       "weight": 1.0
     },
@@ -346089,7 +346089,7 @@
       "relation": "references",
       "source": "docs_assistant_integration",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L282",
+      "source_location": "L283",
       "target": "docs_test_environment",
       "weight": 1.0
     },
@@ -391656,7 +391656,7 @@
       "label": "revokeAssistant()",
       "norm_label": "revokeassistant()",
       "source_file": "app/server/assistants.server.ts",
-      "source_location": "L81"
+      "source_location": "L82"
     },
     {
       "_callable": true,
@@ -442576,7 +442576,7 @@
       "node_kind": "heading",
       "norm_label": "checks on the test deployment",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L286"
+      "source_location": "L287"
     },
     {
       "_origin": "ast",
@@ -442642,7 +442642,7 @@
       "node_kind": "heading",
       "norm_label": "limits of live help",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L274"
+      "source_location": "L275"
     },
     {
       "_origin": "ast",
@@ -442664,7 +442664,7 @@
       "node_kind": "heading",
       "norm_label": "next steps",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L303"
+      "source_location": "L304"
     },
     {
       "_origin": "ast",
@@ -442719,7 +442719,7 @@
       "node_kind": "heading",
       "norm_label": "sources",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L308"
+      "source_location": "L309"
     },
     {
       "_origin": "ast",
@@ -442752,7 +442752,7 @@
       "node_kind": "heading",
       "norm_label": "test deployment",
       "source_file": "docs/assistant-integration.md",
-      "source_location": "L279"
+      "source_location": "L280"
     },
     {
       "_origin": "ast",
