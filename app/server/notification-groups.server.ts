@@ -18,9 +18,9 @@ export function view(entryKind: string | null): string {
 // The events of group `g` that still exist. Each kind of group has its own events; the account's own events never count.
 const groupEntries = `ge.streamer_id=g.streamer_id AND ge.created_at BETWEEN g.first_at AND g.last_at
   AND ge.author_id<>g.user_id AND (ge.kind='topic')=(g.kind='topic')`;
-// A comment that sent the account a reply or a mention notification is in that notification, not in the group.
-const groupComments = `gc.entry_id=g.entry_id AND gc.created_at BETWEEN g.first_at AND g.last_at AND gc.removed_at IS NULL
-  AND gc.author_id<>g.user_id AND NOT EXISTS(SELECT 1 FROM notifications gn WHERE gn.comment_id=gc.id AND gn.user_id=g.user_id)`;
+// The comments of group `g` that still exist. The group records them when they are posted.
+const groupComments = `gc.id IN (SELECT gm.comment_id FROM notification_group_comments gm WHERE gm.group_id=g.id)
+  AND gc.removed_at IS NULL`;
 export const groupCount = `CASE g.kind
   WHEN 'comment' THEN (SELECT count(*) FROM entry_comments gc WHERE ${groupComments})
   WHEN 'poll_closed' THEN 1
@@ -54,13 +54,18 @@ export function entryGroupStatements(env: AppEnv, entryId: string): D1PreparedSt
 
 /** A new comment of another account opens or adds to the group of the entry author. Run after its single notifications. */
 export function commentGroupStatements(env: AppEnv, commentId: string): D1PreparedStatement[] {
+  // A comment that sent the entry author a reply or a mention notification is in that notification, not in the group.
+  const grouped = (join = ""): string => `FROM entry_comments c JOIN entries e ON e.id=c.entry_id ${join}
+    LEFT JOIN notification_preferences p ON p.user_id=e.author_id
+    WHERE c.id=? AND c.removed_at IS NULL AND c.author_id<>e.author_id AND coalesce(p.comments,1)=1
+      AND NOT EXISTS(SELECT 1 FROM notifications n WHERE n.comment_id=c.id AND n.user_id=e.author_id)`;
   return [
     env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,entry_id,first_at,last_at)
       SELECT lower(hex(randomblob(16))),e.author_id,'comment',e.streamer_id,e.id,e.id,c.created_at,c.created_at
-      FROM entry_comments c JOIN entries e ON e.id=c.entry_id LEFT JOIN notification_preferences p ON p.user_id=e.author_id
-      WHERE c.id=? AND c.removed_at IS NULL AND c.author_id<>e.author_id AND coalesce(p.comments,1)=1
-        AND NOT EXISTS(SELECT 1 FROM notifications n WHERE n.comment_id=c.id AND n.user_id=e.author_id)
-      ${openGroup}`).bind(commentId),
+      ${grouped()} ${openGroup}`).bind(commentId),
+    env.DB.prepare(`INSERT INTO notification_group_comments (group_id,comment_id)
+      SELECT g.id,c.id ${grouped(`JOIN notification_groups g
+        ON g.user_id=e.author_id AND g.kind='comment' AND g.target_id=e.id AND g.closed=0`)}`).bind(commentId),
     pruneGroups(
       env,
       "SELECT e.author_id FROM entry_comments c JOIN entries e ON e.id=c.entry_id WHERE c.id=?",

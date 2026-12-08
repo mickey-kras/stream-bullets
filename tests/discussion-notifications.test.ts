@@ -340,6 +340,18 @@ describe("grouped notifications", (): void => {
     expect(await env.DB.prepare("SELECT count(*) AS n FROM notification_groups").first<number>("n")).toBe(0);
   });
 
+  it("keeps a comment that sent a mention out of the group after the mention is gone", async (): Promise<void> => {
+    const one = await post("fan", "One");
+    const mention = await post("fan", "@host hello", null, [{ userId: "host", start: 0, end: 5 }]);
+    const three = await post("other", "Three");
+    expect(await inbox()).toEqual(["comment 2 unread", "mention 1 unread"]);
+    await mutateComment(env, "fan", { action: "edit", id: mention, text: "No mention" });
+    expect(await inbox()).toEqual(["comment 2 unread"]);
+    await mutateComment(env, "fan", { action: "delete", id: one });
+    await mutateComment(env, "other", { action: "delete", id: three });
+    expect(await inbox()).toEqual([]);
+  });
+
   it("opens no group for a kind that the account switched off", async (): Promise<void> => {
     await saveNotificationPreferences(env, "host", {
       replies: true, mentions: true, topics: false, polls: false, comments: false, pollClosed: false,

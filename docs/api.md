@@ -484,7 +484,7 @@ These events go to a group, not to a single notification:
 | --- | --- | --- |
 | `topic` | The page owner | A new topic of another account on the page. |
 | `poll` | The page owner | A new poll of another account on the page. |
-| `comment` | The author of the topic or poll | A new comment of another account. A comment that sends the author a reply or a mention notification is not in the group. |
+| `comment` | The author of the topic or poll | A new comment of another account. A comment that sends the author a reply or a mention notification is not in the group. A later edit does not add it to the group. |
 | `poll_closed` | The author of the poll | The time of the poll ends. |
 
 A group collects the events of one kind and target. The target is the page for `topic` and `poll`, and the topic or poll for `comment` and `poll_closed`.

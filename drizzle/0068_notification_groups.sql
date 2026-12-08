@@ -26,6 +26,15 @@ CREATE INDEX `notification_groups_target_idx` ON `notification_groups` (`user_id
 CREATE INDEX `notification_groups_entry_idx` ON `notification_groups` (`entry_id`);--> statement-breakpoint
 CREATE INDEX `notification_groups_streamer_idx` ON `notification_groups` (`streamer_id`);--> statement-breakpoint
 CREATE INDEX `notification_groups_expiry_idx` ON `notification_groups` (`last_at`);--> statement-breakpoint
+CREATE TABLE `notification_group_comments` (
+	`group_id` text NOT NULL,
+	`comment_id` text NOT NULL,
+	PRIMARY KEY(`group_id`, `comment_id`),
+	FOREIGN KEY (`group_id`) REFERENCES `notification_groups`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`comment_id`) REFERENCES `entry_comments`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `notification_group_comments_comment_idx` ON `notification_group_comments` (`comment_id`);--> statement-breakpoint
 CREATE TABLE `__new_notification_preferences` (
 	`user_id` text PRIMARY KEY NOT NULL,
 	`replies` integer DEFAULT 1 NOT NULL,

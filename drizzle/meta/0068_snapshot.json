@@ -1982,6 +1982,73 @@
         }
       }
     },
+    "notification_group_comments": {
+      "name": "notification_group_comments",
+      "columns": {
+        "group_id": {
+          "name": "group_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "comment_id": {
+          "name": "comment_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "notification_group_comments_comment_idx": {
+          "name": "notification_group_comments_comment_idx",
+          "columns": [
+            "comment_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "notification_group_comments_group_id_notification_groups_id_fk": {
+          "name": "notification_group_comments_group_id_notification_groups_id_fk",
+          "tableFrom": "notification_group_comments",
+          "tableTo": "notification_groups",
+          "columnsFrom": [
+            "group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "notification_group_comments_comment_id_entry_comments_id_fk": {
+          "name": "notification_group_comments_comment_id_entry_comments_id_fk",
+          "tableFrom": "notification_group_comments",
+          "tableTo": "entry_comments",
+          "columnsFrom": [
+            "comment_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "notification_group_comments_group_id_comment_id_pk": {
+          "columns": [
+            "group_id",
+            "comment_id"
+          ],
+          "name": "notification_group_comments_group_id_comment_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "notification_groups": {
       "name": "notification_groups",
       "columns": {

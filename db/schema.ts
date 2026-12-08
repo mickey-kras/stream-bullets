@@ -430,6 +430,24 @@ export const notificationGroups = sqliteTable(
   ],
 );
 
+// The comments that a comment group got when they were posted. A later change to the single notifications of the
+// account does not add a comment to the group or remove one from it.
+export const notificationGroupComments = sqliteTable(
+  "notification_group_comments",
+  {
+    groupId: text("group_id")
+      .notNull()
+      .references(() => notificationGroups.id, { onDelete: "cascade" }),
+    commentId: text("comment_id")
+      .notNull()
+      .references(() => entryComments.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.groupId, table.commentId] }),
+    index("notification_group_comments_comment_idx").on(table.commentId),
+  ],
+);
+
 export const commentLikes = sqliteTable(
   "comment_likes",
   {
