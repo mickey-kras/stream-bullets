@@ -55,7 +55,13 @@
       "workers_dev": false,
       "preview_urls": false,
       "routes": [{ "pattern": "streambullets.com", "custom_domain": true }],
-      "vars": { "APP_ORIGIN": "https://streambullets.com", "APP_ENV": "production", "NOTIFY_FROM": "support@streambullets.com" },
+      "vars": {
+        "APP_ORIGIN": "https://streambullets.com",
+        "APP_ENV": "production",
+        "NOTIFY_FROM": "support@streambullets.com",
+        // Assistants create the GitHub issues of stream bugs here (docs/assistant-setup.md).
+        "ISSUE_REPOSITORY": "mickey-kras/stream-bullets"
+      },
       // Owner moderation notices and host approval emails (app/server/notify.server.ts). The sending domain is set up
       // in Cloudflare Email Service; sending to any address needs the Workers Paid plan.
       "send_email": [{ "name": "NOTIFY_EMAIL" }],
