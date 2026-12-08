@@ -818,6 +818,58 @@ describe("write tools", () => {
     expect(await count("assistant_actions")).toBe(0);
   });
 
+  it("links back on an Ideas suggestion of the streamer only", async () => {
+    const client: Client = await writer();
+    const linked = (await callTool(client, "publish_reply", {
+      entryId: idea,
+      text: "GitHub issue: https://github.com/example/app/issues/1",
+      key: "key-00000006",
+    })) as { reply: { id: string; url: string } };
+    expect(linked.reply.url).toBe(`${origin}/@streambullets?view=topics&entry=${idea}&comment=${linked.reply.id}`);
+    expect(
+      await env.DB.prepare("SELECT entry_id, author_id FROM entry_comments WHERE id=?").bind(linked.reply.id).first(),
+    ).toEqual({ entry_id: idea, author_id: "owner" });
+
+    // A suggestion of another account on the board reads as missing.
+    const foreign = "40000000-0000-4000-8000-000000000031";
+    await env.DB.prepare(
+      "INSERT INTO entries (id,streamer_id,author_id,kind,title,body,created_at) VALUES (?,?,'fan','topic','Dark mode','',5)",
+    )
+      .bind(foreign, ideasPage)
+      .run();
+    const refused = await client.callTool({
+      name: "publish_reply",
+      arguments: { entryId: foreign, text: "Hello", key: "key-00000007" },
+    });
+    expect(refused.isError).toBe(true);
+    expect(errorText(refused)).toContain("No topic or poll with this id.");
+    expect(await count("assistant_actions")).toBe(1);
+
+    // An account without a page can link back on its own suggestion.
+    await env.DB.prepare("UPDATE entries SET author_id='viewer' WHERE id=?").bind(foreign).run();
+    const viewer: Client = await writer("viewer");
+    expect(
+      await callTool(viewer, "publish_reply", { entryId: foreign, text: "Issue link", key: "key-00000008" }),
+    ).toMatchObject({ duplicate: false });
+  });
+
+  it("names the issue repository in the instructions only when the deployment sets one", async () => {
+    const { access_token } = await connect("owner");
+    const instructions = async (): Promise<unknown> =>
+      (await rpc(access_token, "server/discover")).result?.instructions;
+    expect(await instructions()).not.toContain("GitHub");
+    env.ISSUE_REPOSITORY = "example/app";
+    try {
+      const text = await instructions();
+      expect(text).toContain("public GitHub repository example/app");
+      expect(text).toContain("StreamBullets cannot create issues");
+      env.ISSUE_REPOSITORY = "not a repository";
+      await expect(rawMcp(access_token, { body: "{}" })).rejects.toThrow("ISSUE_REPOSITORY must be owner/name.");
+    } finally {
+      delete env.ISSUE_REPOSITORY;
+    }
+  });
+
   it("ends the write tools at once when a later consent leaves the scope out", async () => {
     const tokens: Tokens = await connect("owner", CLAUDE, CLAUDE_REDIRECT, WRITE);
     await env.DB.prepare("UPDATE oauth_consent SET scopes=? WHERE user_id='owner'")

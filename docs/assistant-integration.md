@@ -1,8 +1,9 @@
-# Assistant integration: decision record, steps 1 to 4
+# Assistant integration: decision record, steps 1 to 5
 
 Status: approved by the owner on 29 November 2026, with two revisions (below). Issue: #673.
-Step 1 (read tools), step 2 (reply and suggestion tools), step 3 (poll tools) and step 4 (overlay tools) exist. The
-checks on the test deployment are open, so do not release them yet.
+Step 1 (read tools), step 2 (reply and suggestion tools), step 3 (poll tools), step 4 (overlay tools) and step 5
+(GitHub issues) exist. The checks on the test deployment are open, so do not release them yet.
+The guide for streamers is [Connect Claude or ChatGPT](assistant-setup.md).
 
 The test deployment serves `/mcp`, its OAuth metadata, and `/assistants/consent`.
 Another deployment serves them only with the variable `ASSISTANTS=on`.
@@ -23,6 +24,7 @@ It gives the facts from the vendor documents, the decision, and what the build o
 - Step 1 gives read tools. Step 2 gives two write tools with the scope `discussion:write`. Step 3 gives three poll
   tools with the scope `polls:write`. Step 4 gives three overlay tools with the scope `overlay:write`.
   The streamer selects each write scope on the consent page.
+- Step 5 adds no tool. The assistant creates a GitHub issue with its own GitHub connector.
 
 ## Decisions of the owner
 
@@ -186,7 +188,7 @@ A grant with the scope `discussion:write` also has these tools. A grant without 
 
 | Tool | Writes |
 | --- | --- |
-| `publish_reply` | A comment by the streamer in a topic or poll of the page of the streamer. It answers a comment, or the topic or poll. |
+| `publish_reply` | A comment by the streamer in a topic or poll of the page of the streamer, or in an Ideas suggestion of the streamer. It answers a comment, or the topic or poll. |
 | `create_suggestion` | A suggestion by the streamer on Ideas for StreamBullets, with a category. It starts under review. With a source topic, poll or comment of the page of the streamer, the text ends with its link. |
 
 Rules:
@@ -272,6 +274,34 @@ Rules:
 - A disconnect in the profile deletes the row of that assistant, in the batch of the grant and its tokens.
 - The rows go with the account. Another assistant of the same streamer has its own row.
 
+### GitHub issues (step 5)
+
+The issue asks for a GitHub issue from a bug that a viewer reports during a stream. It also asks for no GitHub
+credentials in StreamBullets for this. Claude and ChatGPT each have a GitHub connector. Thus the assistant creates
+the issue with its own connector, and StreamBullets has no GitHub tool.
+
+| Step | Tool |
+| --- | --- |
+| Find the report in the comments of the page. | `list_comments` |
+| Search the Ideas board for a duplicate, then make a suggestion of the category `bug` with the source link. | `list_suggestions`, `create_suggestion` |
+| Search the issues of the repository for a duplicate, then create the issue. | GitHub connector of the assistant |
+| Put the link of the issue on the suggestion and on the source comment. | `publish_reply` |
+
+Rules:
+
+- The variable `ISSUE_REPOSITORY` names the repository as `owner/name`. Production sets
+  `mickey-kras/stream-bullets`. The test deployment and local development do not set it, so that a check creates no
+  issue in the real repository.
+- With the variable, the server instructions name the repository. They tell the assistant to create an issue only when
+  the streamer asks for it, and to search the open and closed issues first. They also tell it what goes in the issue:
+  the steps to reproduce, the expected and the actual behavior, and the links of the tools. Display names, email
+  addresses, tokens, overlay keys and other private data stay out of the issue, because it is public.
+- Without the variable, the instructions say nothing about GitHub.
+- A value that is not `owner/name` stops `/mcp` with `503` before the authorization, as a wrong origin does.
+- `publish_reply` also takes an Ideas suggestion that the streamer created. Thus the streamer can link the issue back.
+  A suggestion of another account reads as missing. An account without a streamer page can reply on its own
+  suggestion.
+
 ### Limits of live help
 
 Live help works only in an active assistant conversation. The server does not watch a stream, keeps no state between
@@ -297,7 +327,8 @@ These points are not in the documents or need the real clients. They must pass b
 - Claude and ChatGPT each ask for `discussion:write`, `polls:write` and `overlay:write` from `scopes_supported`.
   Each asks the streamer before it calls a write tool, and gets a confirmation before `close_poll`.
 - Claude and ChatGPT each show the preview of an overlay tool to the streamer before the change.
-- Privacy and Terms describe what an assistant can read and publish, before the release.
+- With `ISSUE_REPOSITORY` set for the check, Claude and ChatGPT each find a duplicate and create an issue with their
+  GitHub connector. Use a test repository.
 - The rate limit of `better-auth` allows 60 requests a minute from one address, also for `/oauth2/token`.
   The servers of an assistant send the token requests of all streamers. Learn if this limit is too low.
 
