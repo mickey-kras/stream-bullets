@@ -499,7 +499,7 @@ The unread count counts unread single notifications and unread groups.
 No API call ends a poll, so the inbox of its author adds the group at the next read.
 The first read of an inbox only records the time. Polls that ended before that time get no group.
 
-Each inbox keeps up to 200 notifications and up to 200 groups for up to 90 days.
+Each inbox keeps up to 200 notifications and up to 200 groups for up to 90 days. A group counts only its events of the last 90 days.
 The next delivery and the hourly cleanup delete expired records.
 Each sender can send up to 100 notifications per hour, with at most 10 per recipient.
 Existing content quotas also apply.

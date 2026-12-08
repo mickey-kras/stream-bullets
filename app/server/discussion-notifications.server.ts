@@ -238,13 +238,16 @@ export async function listNotifications(
   }
   await env.DB.batch(closedPollStatements(env, viewerId, now));
   const admin = await isAdmin(env, viewerId);
-  const scope: (string | number)[] = [viewerId, now - NOTIFICATION_RETENTION_MS, viewerId, admin ? 1 : 0];
+  const cutoff = now - NOTIFICATION_RETENTION_MS;
+  const visible: (string | number)[] = [viewerId, cutoff, viewerId, admin ? 1 : 0];
+  // The singles, then the groups: their count binds the cutoff twice.
+  const scope: (string | number)[] = [...visible, cutoff, cutoff, ...visible];
   const [page, count, preferences] = await Promise.all([
     env.DB.prepare(`${inbox}${after} ORDER BY at DESC,id DESC LIMIT ${PAGE_SIZE + 1}`)
-      .bind(...scope, ...scope, ...position)
+      .bind(...scope, ...position)
       .all<InboxRow>(),
     env.DB.prepare(`SELECT count(*) AS count FROM (${inbox}) WHERE read=0`)
-      .bind(...scope, ...scope)
+      .bind(...scope)
       .first<{ count: number }>(),
     env.DB.prepare(`SELECT ${PREFERENCE_COLUMNS} FROM notification_preferences WHERE user_id=?`)
       .bind(viewerId)

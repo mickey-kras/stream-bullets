@@ -44,6 +44,13 @@ export async function cleanExpiredData(env: AppEnv, now: number): Promise<void> 
     env.DB.prepare(
       "DELETE FROM notification_groups WHERE id IN (SELECT id FROM notification_groups WHERE last_at < ? LIMIT 5000)",
     ).bind(now - NOTIFICATION_RETENTION_MS),
+    // An open group can outlive its old events.
+    env.DB.prepare(
+      "DELETE FROM notification_group_entries WHERE rowid IN (SELECT rowid FROM notification_group_entries WHERE created_at < ? LIMIT 5000)",
+    ).bind(now - NOTIFICATION_RETENTION_MS),
+    env.DB.prepare(
+      "DELETE FROM notification_group_comments WHERE rowid IN (SELECT rowid FROM notification_group_comments WHERE created_at < ? LIMIT 5000)",
+    ).bind(now - NOTIFICATION_RETENTION_MS),
     // Earlier texts of edited comments stay for 90 days.
     env.DB.prepare(
       "DELETE FROM comment_revisions WHERE id IN (SELECT id FROM comment_revisions WHERE edited_at < ? LIMIT 5000)",

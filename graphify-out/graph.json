@@ -61773,7 +61773,7 @@
       "relation": "calls",
       "source": "app_server_cleanup_server_cleanexpireddata",
       "source_file": "app/server/cleanup.server.ts",
-      "source_location": "L70",
+      "source_location": "L77",
       "target": "app_server_ai_server_pruneaiinterest",
       "weight": 1.0
     },
@@ -61785,7 +61785,7 @@
       "relation": "calls",
       "source": "app_server_cleanup_server_cleanexpireddata",
       "source_file": "app/server/cleanup.server.ts",
-      "source_location": "L71",
+      "source_location": "L78",
       "target": "app_server_translation_server_prunetranslationattempts",
       "weight": 1.0
     },
@@ -61797,7 +61797,7 @@
       "relation": "calls",
       "source": "app_server_cleanup_server_cleanexpireddata",
       "source_file": "app/server/cleanup.server.ts",
-      "source_location": "L73",
+      "source_location": "L80",
       "target": "app_server_tip_ledger_server_prunetipmessages",
       "weight": 1.0
     },
@@ -63789,7 +63789,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_exportnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L355",
+      "source_location": "L358",
       "target": "app_server_discussion_notifications_server_preferencesfrom",
       "weight": 1.0
     },
@@ -63837,7 +63837,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L265",
+      "source_location": "L268",
       "target": "app_server_discussion_notifications_server_notificationhref",
       "weight": 1.0
     },
@@ -63849,7 +63849,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L273",
+      "source_location": "L276",
       "target": "app_server_discussion_notifications_server_preferencesfrom",
       "weight": 1.0
     },
@@ -63861,7 +63861,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_marknotification",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L325",
+      "source_location": "L328",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -67473,7 +67473,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_closedpollstatements",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L93",
+      "source_location": "L96",
       "target": "app_server_notification_groups_server_prunegroups",
       "weight": 1.0
     },
@@ -67485,7 +67485,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_commentgroupstatements",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L69",
+      "source_location": "L72",
       "target": "app_server_notification_groups_server_prunegroups",
       "weight": 1.0
     },
@@ -67497,7 +67497,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_entrygroupstatements",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L51",
+      "source_location": "L54",
       "target": "app_server_notification_groups_server_prunegroups",
       "weight": 1.0
     },
@@ -67509,7 +67509,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_listgroupitems",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L105",
+      "source_location": "L108",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -67521,7 +67521,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_listgroupitems",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L111",
+      "source_location": "L115",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -67533,7 +67533,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_listgroupitems",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L124",
+      "source_location": "L128",
       "target": "app_server_notification_groups_server_view",
       "weight": 1.0
     },
@@ -79761,7 +79761,7 @@
       "relation": "calls",
       "source": "db_notification_groups_schema_notificationgroups",
       "source_file": "db/notification-groups-schema.ts",
-      "source_location": "L38",
+      "source_location": "L40",
       "target": "db_schema_enumcheck",
       "weight": 1.0
     },
@@ -85569,7 +85569,7 @@
       "relation": "calls",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L131",
+      "source_location": "L132",
       "target": "tests_discussion_notifications_test_notificationcount",
       "weight": 1.0
     },
@@ -85581,7 +85581,7 @@
       "relation": "calls",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L143",
+      "source_location": "L144",
       "target": "tests_discussion_notifications_test_switches",
       "weight": 1.0
     },
@@ -85593,7 +85593,7 @@
       "relation": "calls",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L64",
+      "source_location": "L65",
       "target": "tests_discussion_notifications_test_seedcomment",
       "weight": 1.0
     },
@@ -85605,7 +85605,7 @@
       "relation": "calls",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L85",
+      "source_location": "L86",
       "target": "tests_discussion_notifications_test_post",
       "weight": 1.0
     },
@@ -85617,7 +85617,7 @@
       "relation": "calls",
       "source": "tests_discussion_notifications_test_post",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L48",
+      "source_location": "L49",
       "target": "app_server_data_server_mutateentry",
       "weight": 1.0
     },
@@ -101352,7 +101352,7 @@
       "relation": "references",
       "source": "app_server_discussion_notifications_server_notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L331",
+      "source_location": "L334",
       "target": "app_types_notificationpreferences",
       "weight": 1.0
     },
@@ -101364,7 +101364,7 @@
       "relation": "references",
       "source": "app_server_discussion_notifications_server_notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L333",
+      "source_location": "L336",
       "target": "app_types_notificationgroupkind",
       "weight": 1.0
     },
@@ -101448,7 +101448,7 @@
       "relation": "references",
       "source": "app_server_notification_groups_server_grouprow",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L98",
+      "source_location": "L101",
       "target": "app_types_notificationgroupkind",
       "weight": 1.0
     },
@@ -178791,6 +178791,18 @@
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
       "source_location": "L10",
+      "target": "app_server_cleanup_server_cleanexpireddata",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_discussion_notifications_test",
+      "source_file": "tests/discussion-notifications.test.ts",
+      "source_location": "L11",
       "target": "app_server_notification_groups_server_entrygroupstatements",
       "weight": 1.0
     },
@@ -178802,7 +178814,7 @@
       "relation": "imports",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "target": "app_server_notification_groups_server_listgroupitems",
       "weight": 1.0
     },
@@ -178814,7 +178826,7 @@
       "relation": "imports",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_server_validation_commentactionschema",
       "weight": 1.0
     },
@@ -178826,7 +178838,7 @@
       "relation": "imports",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_server_validation_entryactionschema",
       "weight": 1.0
     },
@@ -178838,7 +178850,7 @@
       "relation": "imports",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "tests_helpers_database_createtestdatabase",
       "weight": 1.0
     },
@@ -178850,7 +178862,7 @@
       "relation": "imports",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "tests_helpers_database_testdatabase",
       "weight": 1.0
     },
@@ -247095,7 +247107,7 @@
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
       "source_location": "L10",
-      "target": "app_server_notification_groups_server",
+      "target": "app_server_cleanup_server",
       "weight": 1.0
     },
     {
@@ -247107,7 +247119,7 @@
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
       "source_location": "L11",
-      "target": "app_server_validation",
+      "target": "app_server_notification_groups_server",
       "weight": 1.0
     },
     {
@@ -247119,6 +247131,18 @@
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
       "source_location": "L12",
+      "target": "app_server_validation",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_discussion_notifications_test",
+      "source_file": "tests/discussion-notifications.test.ts",
+      "source_location": "L13",
       "target": "tests_helpers_database",
       "weight": 1.0
     },
@@ -308345,7 +308369,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L277",
+      "source_location": "L280",
       "target": "app_server_discussion_notifications_server_savenotificationpreferences",
       "weight": 1.0
     },
@@ -308356,7 +308380,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L314",
+      "source_location": "L317",
       "target": "app_server_discussion_notifications_server_marknotification",
       "weight": 1.0
     },
@@ -308367,7 +308391,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L330",
+      "source_location": "L333",
       "target": "app_server_discussion_notifications_server_notificationexport",
       "weight": 1.0
     },
@@ -308378,7 +308402,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L344",
+      "source_location": "L347",
       "target": "app_server_discussion_notifications_server_exportnotifications",
       "weight": 1.0
     },
@@ -310897,7 +310921,18 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L104",
+      "source_location": "L100",
+      "target": "app_server_notification_groups_server_grouprow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_notification_groups_server",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L107",
       "target": "app_server_notification_groups_server_listgroupitems",
       "weight": 1.0
     },
@@ -310930,7 +310965,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L24",
+      "source_location": "L25",
       "target": "app_server_notification_groups_server_groupcount",
       "weight": 1.0
     },
@@ -310941,7 +310976,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L35",
+      "source_location": "L34",
       "target": "app_server_notification_groups_server_prunegroups",
       "weight": 1.0
     },
@@ -310952,7 +310987,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L42",
+      "source_location": "L41",
       "target": "app_server_notification_groups_server_entrygroupstatements",
       "weight": 1.0
     },
@@ -310963,7 +310998,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L56",
+      "source_location": "L59",
       "target": "app_server_notification_groups_server_commentgroupstatements",
       "weight": 1.0
     },
@@ -310985,17 +311020,6 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L79",
-      "target": "app_server_notification_groups_server_closedpollstatements",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_notification_groups_server",
-      "source_file": "app/server/notification-groups.server.ts",
       "source_location": "L8",
       "target": "app_server_notification_groups_server_inbox_limit",
       "weight": 1.0
@@ -311007,8 +311031,8 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L9",
-      "target": "app_server_notification_groups_server_page_size",
+      "source_location": "L82",
+      "target": "app_server_notification_groups_server_closedpollstatements",
       "weight": 1.0
     },
     {
@@ -311018,8 +311042,8 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L97",
-      "target": "app_server_notification_groups_server_grouprow",
+      "source_location": "L9",
+      "target": "app_server_notification_groups_server_page_size",
       "weight": 1.0
     },
     {
@@ -320181,8 +320205,8 @@
       "relation": "contains",
       "source": "db_notification_groups_schema",
       "source_file": "db/notification-groups-schema.ts",
-      "source_location": "L46",
-      "target": "db_notification_groups_schema_notificationgroupcomments",
+      "source_location": "L10",
+      "target": "db_notification_groups_schema_notificationgroups",
       "weight": 1.0
     },
     {
@@ -320192,8 +320216,19 @@
       "relation": "contains",
       "source": "db_notification_groups_schema",
       "source_file": "db/notification-groups-schema.ts",
-      "source_location": "L9",
-      "target": "db_notification_groups_schema_notificationgroups",
+      "source_location": "L47",
+      "target": "db_notification_groups_schema_notificationgroupentries",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "db_notification_groups_schema",
+      "source_file": "db/notification-groups-schema.ts",
+      "source_location": "L68",
+      "target": "db_notification_groups_schema_notificationgroupcomments",
       "weight": 1.0
     },
     {
@@ -328926,7 +328961,7 @@
       "relation": "contains",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L40",
+      "source_location": "L41",
       "target": "tests_discussion_notifications_test_seedcomment",
       "weight": 1.0
     },
@@ -328937,7 +328972,7 @@
       "relation": "contains",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L47",
+      "source_location": "L48",
       "target": "tests_discussion_notifications_test_post",
       "weight": 1.0
     },
@@ -328948,7 +328983,7 @@
       "relation": "contains",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L53",
+      "source_location": "L54",
       "target": "tests_discussion_notifications_test_switches",
       "weight": 1.0
     },
@@ -328959,7 +328994,7 @@
       "relation": "contains",
       "source": "tests_discussion_notifications_test",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L57",
+      "source_location": "L58",
       "target": "tests_discussion_notifications_test_notificationcount",
       "weight": 1.0
     },
@@ -363714,7 +363749,7 @@
       "label": "NotificationExport",
       "norm_label": "notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L330"
+      "source_location": "L333"
     },
     {
       "_callable": true,
@@ -364110,7 +364145,7 @@
       "label": "GroupRow",
       "norm_label": "grouprow",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L97"
+      "source_location": "L100"
     },
     {
       "_callable": true,
@@ -397780,7 +397815,7 @@
       "label": "exportNotifications()",
       "norm_label": "exportnotifications()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L344"
+      "source_location": "L347"
     },
     {
       "_callable": true,
@@ -397802,7 +397837,7 @@
       "label": "markNotification()",
       "norm_label": "marknotification()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L314"
+      "source_location": "L317"
     },
     {
       "_callable": true,
@@ -397868,7 +397903,7 @@
       "label": "saveNotificationPreferences()",
       "norm_label": "savenotificationpreferences()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L277"
+      "source_location": "L280"
     },
     {
       "_callable": true,
@@ -399808,7 +399843,7 @@
       "label": "closedPollStatements()",
       "norm_label": "closedpollstatements()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L79"
+      "source_location": "L82"
     },
     {
       "_callable": true,
@@ -399819,7 +399854,7 @@
       "label": "commentGroupStatements()",
       "norm_label": "commentgroupstatements()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L56"
+      "source_location": "L59"
     },
     {
       "_callable": true,
@@ -399830,7 +399865,7 @@
       "label": "entryGroupStatements()",
       "norm_label": "entrygroupstatements()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L42"
+      "source_location": "L41"
     },
     {
       "_callable": true,
@@ -399841,7 +399876,7 @@
       "label": "listGroupItems()",
       "norm_label": "listgroupitems()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L104"
+      "source_location": "L107"
     },
     {
       "_callable": true,
@@ -399852,7 +399887,7 @@
       "label": "pruneGroups()",
       "norm_label": "prunegroups()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L35"
+      "source_location": "L34"
     },
     {
       "_callable": true,
@@ -409420,7 +409455,7 @@
       "label": "notificationCount()",
       "norm_label": "notificationcount()",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L57"
+      "source_location": "L58"
     },
     {
       "_callable": true,
@@ -409431,7 +409466,7 @@
       "label": "post()",
       "norm_label": "post()",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L47"
+      "source_location": "L48"
     },
     {
       "_callable": true,
@@ -409442,7 +409477,7 @@
       "label": "seedComment()",
       "norm_label": "seedcomment()",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L40"
+      "source_location": "L41"
     },
     {
       "_callable": true,
@@ -409453,7 +409488,7 @@
       "label": "switches()",
       "norm_label": "switches()",
       "source_file": "tests/discussion-notifications.test.ts",
-      "source_location": "L53"
+      "source_location": "L54"
     },
     {
       "_callable": true,
@@ -433232,7 +433267,7 @@
       "label": "groupCount",
       "norm_label": "groupcount",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L24"
+      "source_location": "L25"
     },
     {
       "_origin": "ast",
@@ -436202,7 +436237,17 @@
       "label": "notificationGroupComments",
       "norm_label": "notificationgroupcomments",
       "source_file": "db/notification-groups-schema.ts",
-      "source_location": "L46"
+      "source_location": "L68"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "db_notification_groups_schema_notificationgroupentries",
+      "label": "notificationGroupEntries",
+      "norm_label": "notificationgroupentries",
+      "source_file": "db/notification-groups-schema.ts",
+      "source_location": "L47"
     },
     {
       "_origin": "ast",
@@ -436212,7 +436257,7 @@
       "label": "notificationGroups",
       "norm_label": "notificationgroups",
       "source_file": "db/notification-groups-schema.ts",
-      "source_location": "L9"
+      "source_location": "L10"
     },
     {
       "_origin": "ast",

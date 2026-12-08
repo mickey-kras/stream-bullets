@@ -7,6 +7,7 @@ import { createMash } from "../app/server/mash.server";
 import {
   listNotifications, markNotification, mentionCandidates, notificationStatements, saveNotificationPreferences,
 } from "../app/server/discussion-notifications.server";
+import { cleanExpiredData } from "../app/server/cleanup.server";
 import { entryGroupStatements, listGroupItems } from "../app/server/notification-groups.server";
 import { commentActionSchema, entryActionSchema } from "../app/server/validation";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
@@ -350,6 +351,37 @@ describe("grouped notifications", (): void => {
     await mutateComment(env, "fan", { action: "delete", id: one });
     await mutateComment(env, "other", { action: "delete", id: three });
     expect(await inbox()).toEqual([]);
+  });
+
+  it("keeps each topic in the group it arrived in, when topics commit out of time order", async (): Promise<void> => {
+    const base = Date.now();
+    const add = async (title: string, at: number): Promise<void> => {
+      const id = crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,'page','fan','topic',?,?)")
+        .bind(id, title, at).run();
+      await env.DB.batch(entryGroupStatements(env, id));
+    };
+    const titles = async (item: NotificationItem): Promise<(string | null)[]> =>
+      (await listGroupItems(env, "host", item.id)).map((value) => value.title);
+    await add("A", base - 400);
+    await add("B", base - 200);
+    await markNotification(env, "host", (await group("topic")).id, true);
+    await add("C", base - 300);
+    await add("D", base - 100);
+    const [newer, older] = (await listNotifications(env, "host")).notifications;
+    expect(await titles(newer)).toEqual(["D", "C"]);
+    expect(await titles(older)).toEqual(["B", "A"]);
+  });
+
+  it("drops events older than the retention time from an open group", async (): Promise<void> => {
+    const old = await post("fan", "Old");
+    await env.DB.prepare("UPDATE notification_group_comments SET created_at=? WHERE comment_id=?")
+      .bind(Date.now() - 91 * 86_400_000, old).run();
+    await post("other", "New");
+    expect(await inbox()).toEqual(["comment 1 unread"]);
+    expect((await listGroupItems(env, "host", (await group("comment")).id)).map((item) => item.actor)).toEqual(["other"]);
+    await cleanExpiredData(env, Date.now());
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM notification_group_comments").first<number>("n")).toBe(1);
   });
 
   it("opens no group for a kind that the account switched off", async (): Promise<void> => {

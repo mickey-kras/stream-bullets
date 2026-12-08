@@ -15,22 +15,21 @@ export function view(entryKind: string | null): string {
   return entryKind === "topic" ? "topics" : "polls";
 }
 
-// The events of group `g` that still exist. Each kind of group has its own events; the account's own events never count.
-const groupEntries = `ge.streamer_id=g.streamer_id AND ge.created_at BETWEEN g.first_at AND g.last_at
-  AND ge.author_id<>g.user_id AND (ge.kind='topic')=(g.kind='topic')`;
-// The comments of group `g` that still exist. The group records them when they are posted.
-const groupComments = `gc.id IN (SELECT gm.comment_id FROM notification_group_comments gm WHERE gm.group_id=g.id)
-  AND gc.removed_at IS NULL`;
+// The events of group `g` that still exist, as the group recorded them when they arrived. Each takes the bind of the
+// retention cutoff: older events leave the group.
+const groupEntries = `ge.id IN (SELECT gm.entry_id FROM notification_group_entries gm WHERE gm.group_id=g.id
+  AND gm.created_at>=?)`;
+const groupComments = `gc.id IN (SELECT gm.comment_id FROM notification_group_comments gm WHERE gm.group_id=g.id
+  AND gm.created_at>=?) AND gc.removed_at IS NULL`;
+/** Binds the retention cutoff twice. */
 export const groupCount = `CASE g.kind
   WHEN 'comment' THEN (SELECT count(*) FROM entry_comments gc WHERE ${groupComments})
   WHEN 'poll_closed' THEN 1
   ELSE (SELECT count(*) FROM entries ge WHERE ${groupEntries}) END`;
 
-// Adds the event to the open group of its kind and target, or opens a group. An event that commits after a newer one
-// still lands in the group. A group never reaches back more than the retention time.
+// Adds the event to the open group of its kind and target, or opens a group.
 const openGroup = `ON CONFLICT(user_id,kind,target_id) WHERE closed=0 DO UPDATE
-  SET last_at=max(last_at,excluded.last_at),
-    first_at=max(min(first_at,excluded.first_at),excluded.last_at-${NOTIFICATION_RETENTION_MS})`;
+  SET last_at=max(last_at,excluded.last_at),first_at=min(first_at,excluded.first_at)`;
 
 function pruneGroups(env: AppEnv, recipient: string, id: string): D1PreparedStatement {
   return env.DB.prepare(`DELETE FROM notification_groups WHERE user_id=(${recipient}) AND id NOT IN
@@ -40,14 +39,18 @@ function pruneGroups(env: AppEnv, recipient: string, id: string): D1PreparedStat
 
 /** A new topic or poll of another account opens or adds to the group of the page owner. */
 export function entryGroupStatements(env: AppEnv, entryId: string): D1PreparedStatement[] {
+  const kind = "CASE e.kind WHEN 'topic' THEN 'topic' ELSE 'poll' END";
+  const grouped = (join = ""): string => `FROM entries e JOIN streamers s ON s.id=e.streamer_id ${join}
+    LEFT JOIN notification_preferences p ON p.user_id=s.owner_id
+    WHERE e.id=? AND e.author_id<>s.owner_id
+      AND CASE e.kind WHEN 'topic' THEN coalesce(p.topics,1) ELSE coalesce(p.polls,1) END=1`;
   return [
     env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at)
-      SELECT lower(hex(randomblob(16))),s.owner_id,CASE e.kind WHEN 'topic' THEN 'topic' ELSE 'poll' END,s.id,s.id,
-        e.created_at,e.created_at
-      FROM entries e JOIN streamers s ON s.id=e.streamer_id LEFT JOIN notification_preferences p ON p.user_id=s.owner_id
-      WHERE e.id=? AND e.author_id<>s.owner_id
-        AND CASE e.kind WHEN 'topic' THEN coalesce(p.topics,1) ELSE coalesce(p.polls,1) END=1
-      ${openGroup}`).bind(entryId),
+      SELECT lower(hex(randomblob(16))),s.owner_id,${kind},s.id,s.id,e.created_at,e.created_at
+      ${grouped()} ${openGroup}`).bind(entryId),
+    env.DB.prepare(`INSERT INTO notification_group_entries (group_id,entry_id,created_at)
+      SELECT g.id,e.id,e.created_at ${grouped(`JOIN notification_groups g
+        ON g.user_id=s.owner_id AND g.kind=${kind} AND g.target_id=s.id AND g.closed=0`)}`).bind(entryId),
     pruneGroups(env, "SELECT s.owner_id FROM entries e JOIN streamers s ON s.id=e.streamer_id WHERE e.id=?", entryId),
   ];
 }
@@ -63,8 +66,8 @@ export function commentGroupStatements(env: AppEnv, commentId: string): D1Prepar
     env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,entry_id,first_at,last_at)
       SELECT lower(hex(randomblob(16))),e.author_id,'comment',e.streamer_id,e.id,e.id,c.created_at,c.created_at
       ${grouped()} ${openGroup}`).bind(commentId),
-    env.DB.prepare(`INSERT INTO notification_group_comments (group_id,comment_id)
-      SELECT g.id,c.id ${grouped(`JOIN notification_groups g
+    env.DB.prepare(`INSERT INTO notification_group_comments (group_id,comment_id,created_at)
+      SELECT g.id,c.id,c.created_at ${grouped(`JOIN notification_groups g
         ON g.user_id=e.author_id AND g.kind='comment' AND g.target_id=e.id AND g.closed=0`)}`).bind(commentId),
     pruneGroups(
       env,
@@ -103,10 +106,11 @@ interface GroupRow {
 /** The newest events of a group of the viewer, at most 50. A closed poll has no list: its row opens the poll. */
 export async function listGroupItems(env: AppEnv, viewerId: string, id: string): Promise<NotificationGroupItem[]> {
   const admin = await isAdmin(env, viewerId);
+  const cutoff = Date.now() - NOTIFICATION_RETENTION_MS;
   const group = await env.DB.prepare(`SELECT g.kind,s.handle,e.kind AS entry_kind
     FROM notification_groups g JOIN streamers s ON s.id=g.streamer_id LEFT JOIN entries e ON e.id=g.entry_id
     WHERE g.id=? AND g.user_id=? AND g.last_at>=? AND ${visiblePage}`)
-    .bind(id, viewerId, Date.now() - NOTIFICATION_RETENTION_MS, viewerId, admin ? 1 : 0)
+    .bind(id, viewerId, cutoff, viewerId, admin ? 1 : 0)
     .first<GroupRow>();
   if (!group) throw new HttpError(404, "Notification not found.");
   const page = `/@${group.handle}`;
@@ -114,7 +118,7 @@ export async function listGroupItems(env: AppEnv, viewerId: string, id: string):
     const { results } = await env.DB.prepare(`SELECT gc.id,gc.entry_id,u.name AS actor,gc.created_at
       FROM notification_groups g JOIN entry_comments gc ON ${groupComments} JOIN user u ON u.id=gc.author_id
       WHERE g.id=? ORDER BY gc.created_at DESC,gc.id DESC LIMIT ${PAGE_SIZE}`)
-      .bind(id)
+      .bind(cutoff, id)
       .all<{ id: string; entry_id: string; actor: string; created_at: number }>();
     return results.map(
       (row): NotificationGroupItem => ({
@@ -130,7 +134,7 @@ export async function listGroupItems(env: AppEnv, viewerId: string, id: string):
   const { results } = await env.DB.prepare(`SELECT ge.id,ge.kind,ge.title,u.name AS actor,ge.created_at
     FROM notification_groups g JOIN entries ge ON ${groupEntries} JOIN user u ON u.id=ge.author_id
     WHERE g.id=? ORDER BY ge.created_at DESC,ge.id DESC LIMIT ${PAGE_SIZE}`)
-    .bind(id)
+    .bind(cutoff, id)
     .all<{ id: string; kind: string; title: string; actor: string; created_at: number }>();
   return results.map(
     (row): NotificationGroupItem => ({
