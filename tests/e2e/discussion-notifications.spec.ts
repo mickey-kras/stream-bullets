@@ -5,9 +5,10 @@ import { accounts, commentBox, expectCommentText, runSql, signedIn } from "./fix
 import { clientIp } from "./client-ips";
 
 const mutationSchema = z.object({ id: z.string().uuid() });
+// A group has no comment, so the inbox of an account can hold rows with a null `commentId`.
 const inboxSchema = z.object({
   notifications: z.array(
-    z.object({ id: z.string(), commentId: z.string(), kind: z.enum(["reply", "mention"]), read: z.boolean() }),
+    z.object({ id: z.string(), commentId: z.string().nullable(), kind: z.string(), read: z.boolean() }),
   ),
 });
 
@@ -187,6 +188,44 @@ test("keyboard mentions, own comment edits, historical reply links and persisten
       `DELETE FROM entries WHERE id='${entryId}';`,
       `DELETE FROM notification_preferences WHERE user_id='${users.viewer.id}';`,
     ]);
+  }
+});
+
+test("groups the new topics of the page and opens the list of the group", async ({ browser }) => {
+  const viewer = await signedIn(browser, "viewer", clientIp("discussion-notifications", 167));
+  const owner = await signedIn(browser, "owner", clientIp("discussion-notifications", 168));
+  const titles: string[] = [0, 1].map((index: number) => `Grouped topic ${index} ${randomUUID().slice(0, 8)}`);
+  const ids: string[] = [];
+  try {
+    for (const title of titles) {
+      const response = await viewer.request.post("/api/streamers/test_host", {
+        data: { action: "create", kind: "topic", title, body: "A topic for the group.", category: "Just chatting" },
+      });
+      expect(response.ok()).toBe(true);
+      ids.push(mutationSchema.parse(await response.json()).id);
+    }
+    const page = await newPage(owner);
+    await page.goto("/notifications");
+    // The newest group is first: it has the topics of this test.
+    const toggle = page.getByRole("button", { name: /new topics? on your page/ }).first();
+    const row = page.locator(".notification-item").filter({ has: toggle });
+    await expect(row).toHaveAttribute("data-unread", "true");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(row).toHaveAttribute("data-unread", "false");
+    const items = row.locator(".notification-group");
+    await expect(items).toContainText(`“${titles[0]}” by viewer`);
+    await expect(items).toContainText(`“${titles[1]}” by viewer`);
+    await items.getByRole("link", { name: new RegExp(titles[1]) }).click();
+    await expect(page).toHaveURL(new RegExp(`entry=${ids[1]}`));
+  } finally {
+    await Promise.all([close(viewer), close(owner)]);
+    if (ids.length > 0)
+      await runSql(
+        "notifications-groups-cleanup",
+        ids.map((id: string) => `DELETE FROM entries WHERE id='${id}';`),
+      );
   }
 });
 

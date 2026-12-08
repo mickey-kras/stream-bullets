@@ -454,9 +454,10 @@ Streamer-page writes must call `assertStreamerWritable()`.
 | `GET /api/comments/:id/replies` | One of the `after`, `before` or `from` query parameters: a place `<createdAt>.<replyId>` | `{replies: Comment[], earlierReplies, laterReplies}`. Up to 50 replies of root comment `:id` after, before or from that place, oldest first. Without a parameter, the first 50. `earlierReplies` counts the replies before the first one and `laterReplies` the replies after the last one. Both are `null` for an empty page. The place stays valid after its reply goes. A reply or a hidden page gets `404`. Two parameters get `400`. |
 | `POST /api/comments/:id/translation` | `{locale, text}`. `text` is the comment text that the reader sees. The answer is `409` when the comment changed. | `{translation: {text, mentions} \| null}`. Signed-in accounts only. `null`: the comment needs no translation, or the translation failed a check. `503` when translation is off. |
 | `GET /api/entries/:id/mention-candidates` | `query`, at most 40 characters | `{users}`. At most 10 public profiles or participants in this community. Requires sign-in. |
-| `GET /api/notifications` | Optional opaque `cursor` | `NotificationSnapshot`: at most 50 notifications, unread count, preferences and next cursor. Requires sign-in. |
-| `POST /api/notifications` | `{action: "read", id, read}` | `{ok: true}`. Only the recipient can change read state. |
-| `POST /api/notifications` | `{action: "preferences", replies, mentions}` | `{ok: true}`. Saves in-app delivery preferences for new events. |
+| `GET /api/notifications` | Optional opaque `cursor` | `NotificationSnapshot`: at most 50 notifications and groups, the unread count, the preferences and the next cursor. Requires sign-in. |
+| `GET /api/notifications?group=<id>` | The ID of a group | `{items}`: at most 50 events of the group, newest first. Each item has `id`, `title`, `actor`, `href` and `createdAt`. `title` is null for a comment. A closed poll has no items. A group of another account gets `404`. |
+| `POST /api/notifications` | `{action: "read", id, read}` | `{ok: true}`. Only the recipient can change read state. The ID can be a notification or a group. |
+| `POST /api/notifications` | `{action: "preferences", replies, mentions, topics, polls, comments, pollClosed}` | `{ok: true}`. Saves in-app delivery preferences for new events. |
 
 Comments include `editedAt` and `mentions`. Each mention contains `{userId, start, end}`.
 Offsets use UTF-16 indices into the exact comment text. Do not trim the text before you send it.
@@ -475,8 +476,30 @@ The inbox and exact-comment lookup omit deleted comments and inaccessible pages.
 Notifications contain no comment excerpts. They link to the current comment.
 The service does not send email or push notifications.
 
-Each inbox keeps up to 200 notifications for up to 90 days.
-The next delivery deletes expired records.
+#### Notification groups
+
+These events go to a group, not to a single notification:
+
+| Kind | Recipient | Event |
+| --- | --- | --- |
+| `topic` | The page owner | A new topic of another account on the page. |
+| `poll` | The page owner | A new poll of another account on the page. |
+| `comment` | The author of the topic or poll | A new comment of another account. A comment that sends the author a reply or a mention notification is not in the group. |
+| `poll_closed` | The author of the poll | The time of the poll ends. |
+
+A group has one row for each kind and target. The target is the page for `topic` and `poll`, and the topic or poll for `comment` and `poll_closed`.
+New events go to the unread group of their kind and target. After you read a group, the next event starts a new group.
+If you mark a group unread while a newer unread group exists, the newer group takes its events.
+
+The list counts the events of each group when it reads the group. A removed topic, poll or comment leaves the count.
+A group without events leaves the list and the unread count.
+The unread count counts unread single notifications and unread groups.
+
+A poll ends without a request, so the inbox of its author adds the group at the next read.
+The first read of an inbox only records the time. Polls that ended before that time get no group.
+
+Each inbox keeps up to 200 notifications and up to 200 groups for up to 90 days.
+The next delivery and the hourly cleanup delete expired records.
 Each sender can send up to 100 notifications per hour, with at most 10 per recipient.
 Existing content quotas also apply.
 

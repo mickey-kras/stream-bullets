@@ -17,6 +17,7 @@ import {
   ENTRY_STATUSES,
   MASH_PHASES,
   MODERATION_TARGETS,
+  NOTIFICATION_GROUP_KINDS,
   OVERLAY_MESSAGE_STYLES,
   OVERLAY_POSITIONS,
   OVERLAY_SIZES,
@@ -347,10 +348,20 @@ export const notificationPreferences = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     replies: integer("replies").notNull().default(1),
     mentions: integer("mentions").notNull().default(1),
+    topics: integer("topics").notNull().default(1),
+    polls: integer("polls").notNull().default(1),
+    comments: integer("comments").notNull().default(1),
+    pollClosed: integer("poll_closed").notNull().default(1),
+    // Polls of the account that ended up to this time have their notification. NULL: not checked yet.
+    pollsCheckedAt: integer("polls_checked_at"),
   },
   (table) => [
     check("notification_preferences_replies_check", sql`${table.replies} IN (0,1)`),
     check("notification_preferences_mentions_check", sql`${table.mentions} IN (0,1)`),
+    check("notification_preferences_topics_check", sql`${table.topics} IN (0,1)`),
+    check("notification_preferences_polls_check", sql`${table.polls} IN (0,1)`),
+    check("notification_preferences_comments_check", sql`${table.comments} IN (0,1)`),
+    check("notification_preferences_poll_closed_check", sql`${table.pollClosed} IN (0,1)`),
   ],
 );
 
@@ -379,6 +390,40 @@ export const notifications = sqliteTable(
     index("notifications_expiry_idx").on(table.createdAt),
     check("notifications_kind_check", sql`${table.kind} IN ('reply','mention')`),
     check("notifications_read_check", sql`${table.read} IN (0,1)`),
+  ],
+);
+
+// One row for many events of one kind: the events from `first_at` to `last_at`. The list counts the events when it
+// reads the row, so removed content leaves the count. At most one unread row exists for each kind and target.
+export const notificationGroups = sqliteTable(
+  "notification_groups",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: NOTIFICATION_GROUP_KINDS }).notNull(),
+    streamerId: text("streamer_id")
+      .notNull()
+      .references(() => streamers.id, { onDelete: "cascade" }),
+    // The page for new topics and polls, else the entry.
+    targetId: text("target_id").notNull(),
+    entryId: text("entry_id").references(() => entries.id, { onDelete: "cascade" }),
+    firstAt: integer("first_at").notNull(),
+    lastAt: integer("last_at").notNull(),
+    read: integer("read").notNull().default(0),
+  },
+  (table) => [
+    uniqueIndex("notification_groups_open_idx")
+      .on(table.userId, table.kind, table.targetId)
+      .where(sql`${table.read} = 0`),
+    index("notification_groups_inbox_idx").on(table.userId, table.lastAt, table.id),
+    index("notification_groups_target_idx").on(table.userId, table.kind, table.targetId),
+    index("notification_groups_entry_idx").on(table.entryId),
+    index("notification_groups_streamer_idx").on(table.streamerId),
+    index("notification_groups_expiry_idx").on(table.lastAt),
+    enumCheck("notification_groups_kind_check", table.kind, NOTIFICATION_GROUP_KINDS),
+    check("notification_groups_read_check", sql`${table.read} IN (0,1)`),
   ],
 );
 

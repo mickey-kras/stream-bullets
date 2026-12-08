@@ -714,11 +714,18 @@ describe("account export", (): void => {
 
   it("exports the notification settings and the inbox, without the text of other people's comments", async (): Promise<void> => {
     expect((await exportAccount(env, "leaver")).notifications).toEqual({
-      preferences: { replies: true, mentions: true },
+      preferences: { replies: true, mentions: true, topics: true, polls: true, comments: true, pollClosed: true },
       items: [],
+      groups: [],
     });
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO notification_preferences (user_id,replies,mentions) VALUES ('leaver',0,1)"),
+      env.DB.prepare(
+        "INSERT INTO notification_preferences (user_id,replies,mentions,topics,poll_closed) VALUES ('leaver',0,1,0,0)",
+      ),
+      env.DB.prepare(
+        `INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at,read)
+          VALUES ('g-topics','leaver','topic',?1,?1,?2,?3,0)`,
+      ).bind(ids.leaverPage, now, now + 2),
       env.DB.prepare(
         `INSERT INTO notifications (id,user_id,actor_id,comment_id,kind,created_at,read) VALUES
           ('n-read','leaver','other','c-reply',?1,?2,1),('n-new','leaver','other','c-reply-2','mention',?3,0)`,
@@ -726,7 +733,18 @@ describe("account export", (): void => {
     ]);
     const data = await exportAccount(env, "leaver");
     expect(data.notifications).toEqual({
-      preferences: { replies: false, mentions: true },
+      preferences: { replies: false, mentions: true, topics: false, polls: true, comments: true, pollClosed: false },
+      groups: [
+        {
+          id: "g-topics",
+          kind: "topic",
+          streamerId: ids.leaverPage,
+          entryId: null,
+          firstAt: new Date(now).toISOString(),
+          lastAt: new Date(now + 2).toISOString(),
+          read: false,
+        },
+      ],
       items: [
         { id: "n-read", kind: "reply", commentId: "c-reply", createdAt: new Date(now).toISOString(), read: true },
         {
@@ -739,6 +757,7 @@ describe("account export", (): void => {
       ],
     });
     expect(JSON.stringify(data.notifications)).not.toContain("Other replies");
+    expect(JSON.stringify(data.notifications)).not.toContain("Other on leaver page");
   });
 
   it("exports likes and images stored without a content type", async (): Promise<void> => {

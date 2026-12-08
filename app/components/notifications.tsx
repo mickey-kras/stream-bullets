@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { intlLocale, t } from "../i18n";
-import type { NotificationItem, NotificationPreferences, NotificationSnapshot } from "../types";
+import { intlLocale, t, tn, type MessageId } from "../i18n";
+import type { NotificationGroupItem, NotificationItem, NotificationPreferences, NotificationSnapshot } from "../types";
 import { detached } from "../lib/detached";
 import { dialogHref, type DialogState } from "./account/dialog-route";
 import { errorMessage, postJson, requestJson } from "./api";
@@ -10,6 +10,47 @@ import { IconButton } from "./ui/icon-button";
 import { Sheet } from "./ui/sheet";
 
 const NOTIFICATIONS_CHANGED = "notifications-changed";
+
+const PREFERENCES: readonly (readonly [keyof NotificationPreferences, MessageId])[] = [
+  ["replies", "notifications.replies"],
+  ["mentions", "notifications.mentions"],
+  ["topics", "notifications.topics"],
+  ["polls", "notifications.polls"],
+  ["comments", "notifications.comments"],
+  ["pollClosed", "notifications.pollsClosed"],
+];
+
+function label(item: NotificationItem): string {
+  const name: string = item.actor ?? "";
+  const title: string = item.title ?? "";
+  switch (item.kind) {
+    case "reply":
+      return t("notifications.reply", { name });
+    case "mention":
+      return t("notifications.mention", { name });
+    case "topic":
+      return tn("notifications.group.topics", item.count);
+    case "poll":
+      return tn("notifications.group.polls", item.count);
+    case "comment":
+      return tn("notifications.group.comments", item.count, { title });
+    case "poll_closed":
+      return t("notifications.pollClosed", { title });
+  }
+}
+
+function Time({ value }: Readonly<{ value: number }>): ReactNode {
+  return (
+    <time dateTime={new Date(value).toISOString()}>
+      {new Intl.DateTimeFormat(intlLocale(), { dateStyle: "medium", timeStyle: "long", timeZone: "UTC" }).format(value)}
+    </time>
+  );
+}
+
+// A group with a list of events: new topics, new polls, or new comments. A closed poll opens the poll.
+function hasItems(item: NotificationItem): boolean {
+  return item.kind === "topic" || item.kind === "poll" || item.kind === "comment";
+}
 
 function changed(): void {
   globalThis.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
@@ -125,6 +166,7 @@ export function Notifications({
   const [busy, setBusy] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [status, setStatus] = useState<string>("");
+  const [expanded, setExpanded] = useState<Readonly<Record<string, NotificationGroupItem[]>>>({});
 
   async function load(append: boolean): Promise<void> {
     setBusy(true);
@@ -183,6 +225,27 @@ export function Notifications({
       .catch((error_: unknown) => setError(errorMessage(error_)));
   }
 
+  async function toggle(item: NotificationItem): Promise<void> {
+    if (expanded[item.id]) {
+      setExpanded(({ [item.id]: _closed, ...rest }) => rest);
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const { items } = await requestJson<{ items: NotificationGroupItem[] }>(
+        `/api/notifications?group=${encodeURIComponent(item.id)}`,
+      );
+      setExpanded((current) => ({ ...current, [item.id]: items }));
+    } catch (error_: unknown) {
+      setError(errorMessage(error_));
+      return;
+    } finally {
+      setBusy(false);
+    }
+    if (!item.read) await mark(item, true);
+  }
+
   async function save(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     setBusy(true);
@@ -217,30 +280,58 @@ export function Notifications({
         <output className="muted">{t("notifications.unread", { count: snapshot.unreadCount })}</output>
         {snapshot.notifications.length === 0 && <p className="empty">{t("notifications.empty")}</p>}
         <ul className="notification-list" aria-busy={busy}>
-          {snapshot.notifications.map((item: NotificationItem) => (
-            <li className="notification-item" data-unread={!item.read} key={item.id}>
-              <Link className="notification-link" to={item.href} onClick={(event) => open(event, item)}>
-                <strong>
-                  {t(item.kind === "reply" ? "notifications.reply" : "notifications.mention", { name: item.actor })}
-                </strong>
-                <time dateTime={new Date(item.createdAt).toISOString()}>
-                  {new Intl.DateTimeFormat(intlLocale(), {
-                    dateStyle: "medium",
-                    timeStyle: "long",
-                    timeZone: "UTC",
-                  }).format(item.createdAt)}
-                </time>
-              </Link>
-              <button
-                type="button"
-                className="small-button"
-                disabled={busy}
-                onClick={() => void mark(item, !item.read)}
-              >
-                {t(item.read ? "notifications.markUnread" : "notifications.markRead")}
-              </button>
-            </li>
-          ))}
+          {snapshot.notifications.map((item: NotificationItem) => {
+            const items: NotificationGroupItem[] | undefined = expanded[item.id];
+            return (
+              <li className="notification-item" data-unread={!item.read} key={item.id}>
+                {hasItems(item) ? (
+                  <button
+                    type="button"
+                    className="notification-link"
+                    aria-expanded={items !== undefined}
+                    disabled={busy}
+                    onClick={() => void toggle(item)}
+                  >
+                    <strong>{label(item)}</strong>
+                    <Time value={item.createdAt} />
+                  </button>
+                ) : (
+                  <Link className="notification-link" to={item.href} onClick={(event) => open(event, item)}>
+                    <strong>{label(item)}</strong>
+                    <Time value={item.createdAt} />
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  className="small-button"
+                  disabled={busy}
+                  onClick={() => void mark(item, !item.read)}
+                >
+                  {t(item.read ? "notifications.markUnread" : "notifications.markRead")}
+                </button>
+                {items && (
+                  <ul className="notification-group" aria-label={label(item)}>
+                    {items.length === 0 && <li className="muted">{t("notifications.groupEmpty")}</li>}
+                    {items.map((entry: NotificationGroupItem) => (
+                      <li key={entry.id}>
+                        <Link className="notification-link" to={entry.href}>
+                          <span>
+                            {entry.title === null
+                              ? t("notifications.item.comment", { name: entry.actor })
+                              : t("notifications.item.entry", { title: entry.title, name: entry.actor })}
+                          </span>
+                          <Time value={entry.createdAt} />
+                        </Link>
+                      </li>
+                    ))}
+                    <li>
+                      <Link to={item.href}>{t("notifications.openPage")}</Link>
+                    </li>
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ul>
         {snapshot.nextCursor && (
           <button type="button" className="load-more" disabled={busy} onClick={() => void load(true)}>
@@ -252,30 +343,20 @@ export function Notifications({
         <fieldset className="notification-preferences" disabled={busy}>
           <legend>{t("notifications.preferences")}</legend>
           <p className="muted">{t("notifications.delivery")}</p>
-          <label>
-            <input
-              type="checkbox"
-              checked={preferences.replies}
-              onChange={(event) => {
-                const replies: boolean = event.currentTarget.checked;
-                setPreferences((current: NotificationPreferences) => ({ ...current, replies }));
-                setStatus("");
-              }}
-            />
-            <span>{t("notifications.replies")}</span>
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={preferences.mentions}
-              onChange={(event) => {
-                const mentions: boolean = event.currentTarget.checked;
-                setPreferences((current: NotificationPreferences) => ({ ...current, mentions }));
-                setStatus("");
-              }}
-            />
-            <span>{t("notifications.mentions")}</span>
-          </label>
+          {PREFERENCES.map(([key, message]) => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                checked={preferences[key]}
+                onChange={(event) => {
+                  const checked: boolean = event.currentTarget.checked;
+                  setPreferences((current: NotificationPreferences) => ({ ...current, [key]: checked }));
+                  setStatus("");
+                }}
+              />
+              <span>{t(message)}</span>
+            </label>
+          ))}
           <button className="gold" type="submit">
             {t("common.save")}
           </button>

@@ -1,19 +1,35 @@
 import { z } from "zod";
 import { consumeMutationQuota } from "../data.server";
 import { listNotifications, markNotification, saveNotificationPreferences } from "../discussion-notifications.server";
-import { json, queryParams, readJson } from "../http.server";
+import { listGroupItems } from "../notification-groups.server";
+import { HttpError, json, queryParams, readJson } from "../http.server";
 import { get, requireViewer, write, type ApiRoute } from "./router";
 
+const ID = /^[a-f0-9]{32}$/u;
+
 const actionSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("read"), id: z.string().regex(/^[a-f0-9]{32}$/u), read: z.boolean() }).strict(),
-  z.object({ action: z.literal("preferences"), replies: z.boolean(), mentions: z.boolean() }).strict(),
+  z.object({ action: z.literal("read"), id: z.string().regex(ID), read: z.boolean() }).strict(),
+  z
+    .object({
+      action: z.literal("preferences"),
+      replies: z.boolean(),
+      mentions: z.boolean(),
+      topics: z.boolean(),
+      polls: z.boolean(),
+      comments: z.boolean(),
+      pollClosed: z.boolean(),
+    })
+    .strict(),
 ]);
 
 export const notificationRoutes: ApiRoute[] = [
   get(/notifications/, async ({ request, env, viewer }) => {
     const user = requireViewer(viewer);
-    const query = queryParams(request, ["cursor"]);
-    return json(await listNotifications(env, user.id, query.get("cursor")));
+    const query = queryParams(request, ["cursor", "group"]);
+    const group = query.get("group");
+    if (group === null) return json(await listNotifications(env, user.id, query.get("cursor")));
+    if (!ID.test(group)) throw new HttpError(400, "Invalid notification group.");
+    return json({ items: await listGroupItems(env, user.id, group) });
   }),
   write("POST", /notifications/, async ({ request, env, viewer }) => {
     const action = await readJson(request, actionSchema);

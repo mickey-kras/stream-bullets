@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0066", (): void => {
+  it("covers 0006 to 0068", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -345,6 +345,7 @@ describe("migrations 0006 onwards", (): void => {
       "0065",
       "0066",
       "0067",
+      "0068",
     ]);
   });
 
@@ -398,6 +399,54 @@ describe("migrations 0006 onwards", (): void => {
       await action("c", "chatgpt").run();
       await own.db.prepare("DELETE FROM user WHERE id='host'").run();
       expect(await own.db.prepare("SELECT count(*) AS n FROM assistant_actions").first<number>("n")).toBe(0);
+    } finally {
+      await own.dispose();
+    }
+  });
+
+  it("keeps the saved switches, starts the new kinds on, and keeps one open group for each target (0068)", async (): Promise<void> => {
+    // A database of its own: the preferences must exist before the migration runs.
+    const own: TestDatabase = await createTestDatabase({ migrate: false });
+    try {
+      const files: string[] = await migrationFiles();
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file < "0068"),
+      );
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)",
+        ),
+        own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
+        own.db.prepare("INSERT INTO notification_preferences (user_id,replies,mentions) VALUES ('host',0,1)"),
+      ]);
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file.startsWith("0068")),
+      );
+      expect(await own.db.prepare("SELECT * FROM notification_preferences").all().then((value) => value.results)).toEqual([
+        { user_id: "host", replies: 0, mentions: 1, topics: 1, polls: 1, comments: 1, poll_closed: 1, polls_checked_at: null },
+      ]);
+      const group = (id: string, read: number): D1PreparedStatement =>
+        own.db
+          .prepare(
+            `INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at,read)
+              VALUES (?,'host','topic','page','page',1,1,?)`,
+          )
+          .bind(id, read);
+      await group("read-1", 1).run();
+      await group("read-2", 1).run();
+      await group("open-1", 0).run();
+      await expect(group("open-2", 0).run()).rejects.toThrow(/UNIQUE/u);
+      await expect(
+        own.db
+          .prepare(
+            "INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at) VALUES ('x','host','like','page','page',1,1)",
+          )
+          .run(),
+      ).rejects.toThrow(/CHECK/u);
+      await own.db.prepare("DELETE FROM streamers WHERE id='page'").run();
+      expect(await own.db.prepare("SELECT count(*) AS n FROM notification_groups").first<number>("n")).toBe(0);
     } finally {
       await own.dispose();
     }

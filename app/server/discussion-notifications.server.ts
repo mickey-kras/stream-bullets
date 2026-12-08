@@ -2,16 +2,27 @@ import type { AppEnv } from "../env";
 import type {
   CommentMention,
   MentionCandidate,
+  NotificationGroupKind,
   NotificationItem,
+  NotificationKind,
   NotificationPreferences,
   NotificationSnapshot,
 } from "../types";
 import { isAdmin } from "./access.server";
 import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
+import {
+  closedPollStatements,
+  commentGroupStatements,
+  groupCount,
+  INBOX_LIMIT,
+  NOTIFICATION_RETENTION_MS,
+  PAGE_SIZE,
+  view,
+  visiblePage,
+} from "./notification-groups.server";
 
-export const NOTIFICATION_RETENTION_MS = 90 * 86_400_000;
-const INBOX_LIMIT = 200;
+export { NOTIFICATION_RETENTION_MS } from "./notification-groups.server";
 
 interface CandidateRow {
   id: string;
@@ -142,26 +153,74 @@ export function notificationStatements(env: AppEnv, id: string, actorId: string,
       (SELECT user_id FROM notifications WHERE comment_id=?) AND id NOT IN
       (SELECT keep.id FROM notifications keep WHERE keep.user_id=notifications.user_id
         ORDER BY keep.created_at DESC,keep.id DESC LIMIT ?)`).bind(id, INBOX_LIMIT),
+    ...commentGroupStatements(env, id),
   ];
 }
 
-interface NotificationRow {
+interface InboxRow {
   id: string;
-  kind: "reply" | "mention";
-  comment_id: string;
-  entry_id: string;
-  entry_kind: string;
+  kind: NotificationKind;
+  count: number;
+  comment_id: string | null;
+  entry_id: string | null;
+  entry_kind: string | null;
+  title: string | null;
   handle: string;
-  actor: string;
-  created_at: number;
+  actor: string | null;
+  at: number;
   read: number;
 }
 
-const notificationFrom = `FROM notifications n JOIN entry_comments c ON c.id=n.comment_id
-  JOIN entries e ON e.id=c.entry_id JOIN streamers s ON s.id=e.streamer_id JOIN user u ON u.id=n.actor_id`;
-const notificationWhere = `n.user_id=? AND n.created_at>=? AND c.removed_at IS NULL
-  AND (s.status<>'suspended' OR s.owner_id=? OR ?=1)
-  AND (n.kind='reply' OR EXISTS(SELECT 1 FROM comment_mentions m WHERE m.comment_id=c.id AND m.user_id=n.user_id))`;
+const singles = `SELECT n.id,n.kind,1 AS count,n.comment_id,c.entry_id,e.kind AS entry_kind,NULL AS title,s.handle,
+    u.name AS actor,n.created_at AS at,n.read
+  FROM notifications n JOIN entry_comments c ON c.id=n.comment_id
+    JOIN entries e ON e.id=c.entry_id JOIN streamers s ON s.id=e.streamer_id JOIN user u ON u.id=n.actor_id
+  WHERE n.user_id=? AND n.created_at>=? AND c.removed_at IS NULL AND ${visiblePage}
+    AND (n.kind='reply' OR EXISTS(SELECT 1 FROM comment_mentions m WHERE m.comment_id=c.id AND m.user_id=n.user_id))`;
+const groups = `SELECT * FROM (SELECT g.id,g.kind,${groupCount} AS count,NULL AS comment_id,g.entry_id,e.kind AS entry_kind,
+    e.title,s.handle,NULL AS actor,g.last_at AS at,g.read
+  FROM notification_groups g JOIN streamers s ON s.id=g.streamer_id LEFT JOIN entries e ON e.id=g.entry_id
+  WHERE g.user_id=? AND g.last_at>=? AND ${visiblePage}) WHERE count>0`;
+const inbox = `SELECT * FROM (${singles} UNION ALL ${groups})`;
+
+function notificationHref(row: InboxRow): string {
+  const page = `/@${row.handle}`;
+  switch (row.kind) {
+    case "reply":
+    case "mention":
+      return `${page}?view=${view(row.entry_kind)}&entry=${row.entry_id}&comment=${row.comment_id}`;
+    case "topic":
+      return `${page}?view=topics`;
+    case "poll":
+      return `${page}?view=polls`;
+    case "comment":
+    case "poll_closed":
+      return `${page}?view=${view(row.entry_kind)}&entry=${row.entry_id}`;
+  }
+}
+
+interface Preferences {
+  replies: number;
+  mentions: number;
+  topics: number;
+  polls: number;
+  comments: number;
+  poll_closed: number;
+}
+
+const PREFERENCE_COLUMNS = "replies,mentions,topics,polls,comments,poll_closed";
+
+// Without a stored row each kind is on.
+function preferencesFrom(row: Preferences | null | undefined): NotificationPreferences {
+  return {
+    replies: (row?.replies ?? 1) === 1,
+    mentions: (row?.mentions ?? 1) === 1,
+    topics: (row?.topics ?? 1) === 1,
+    polls: (row?.polls ?? 1) === 1,
+    comments: (row?.comments ?? 1) === 1,
+    pollClosed: (row?.poll_closed ?? 1) === 1,
+  };
+}
 
 export async function listNotifications(
   env: AppEnv,
@@ -169,47 +228,49 @@ export async function listNotifications(
   cursor: string | null = null,
 ): Promise<NotificationSnapshot> {
   const now = Date.now();
-  const admin = await isAdmin(env, viewerId);
-  const scope: (string | number)[] = [viewerId, now - NOTIFICATION_RETENTION_MS, viewerId, admin ? 1 : 0];
   let after = "";
-  const bindings = [...scope];
+  const position: (string | number)[] = [];
   if (cursor) {
     const match = /^(\d{1,15})\.([a-f0-9]{32})$/u.exec(cursor);
     if (!match) throw new HttpError(400, "Invalid notification cursor.");
-    after = " AND (n.created_at,n.id)<(?,?)";
-    bindings.push(Number(match[1]), match[2]);
+    after = " WHERE (at,id)<(?,?)";
+    position.push(Number(match[1]), match[2]);
   }
+  await env.DB.batch(closedPollStatements(env, viewerId, now));
+  const admin = await isAdmin(env, viewerId);
+  const scope: (string | number)[] = [viewerId, now - NOTIFICATION_RETENTION_MS, viewerId, admin ? 1 : 0];
   const [page, count, preferences] = await Promise.all([
-    env.DB.prepare(`SELECT n.*,c.entry_id,e.kind AS entry_kind,s.handle,u.name AS actor
-      ${notificationFrom} WHERE ${notificationWhere}${after} ORDER BY n.created_at DESC,n.id DESC LIMIT 51`)
-      .bind(...bindings)
-      .all<NotificationRow>(),
-    env.DB.prepare(`SELECT count(*) AS count ${notificationFrom} WHERE ${notificationWhere} AND n.read=0`)
-      .bind(...scope)
+    env.DB.prepare(`${inbox}${after} ORDER BY at DESC,id DESC LIMIT ${PAGE_SIZE + 1}`)
+      .bind(...scope, ...scope, ...position)
+      .all<InboxRow>(),
+    env.DB.prepare(`SELECT count(*) AS count FROM (${inbox}) WHERE read=0`)
+      .bind(...scope, ...scope)
       .first<{ count: number }>(),
-    env.DB.prepare("SELECT replies,mentions FROM notification_preferences WHERE user_id=?")
+    env.DB.prepare(`SELECT ${PREFERENCE_COLUMNS} FROM notification_preferences WHERE user_id=?`)
       .bind(viewerId)
-      .first<{ replies: number; mentions: number }>(),
+      .first<Preferences>(),
   ]);
-  const rows = page.results.slice(0, 50);
+  const rows = page.results.slice(0, PAGE_SIZE);
   const last = rows.at(-1);
   return {
     notifications: rows.map(
-      (row: NotificationRow): NotificationItem => ({
+      (row: InboxRow): NotificationItem => ({
         id: row.id,
         kind: row.kind,
+        count: row.count,
         commentId: row.comment_id,
         entryId: row.entry_id,
+        title: row.title,
         handle: row.handle,
-        href: `/@${row.handle}?view=${row.entry_kind === "topic" ? "topics" : "polls"}&entry=${row.entry_id}&comment=${row.comment_id}`,
+        href: notificationHref(row),
         actor: row.actor,
-        createdAt: row.created_at,
+        createdAt: row.at,
         read: row.read === 1,
       }),
     ),
-    nextCursor: page.results.length > 50 && last ? `${last.created_at}.${last.id}` : null,
+    nextCursor: page.results.length > PAGE_SIZE && last ? `${last.at}.${last.id}` : null,
     unreadCount: count?.count ?? 0,
-    preferences: { replies: (preferences?.replies ?? 1) === 1, mentions: (preferences?.mentions ?? 1) === 1 },
+    preferences: preferencesFrom(preferences),
   };
 }
 
@@ -218,37 +279,82 @@ export async function saveNotificationPreferences(
   viewerId: string,
   preferences: NotificationPreferences,
 ): Promise<void> {
-  await env.DB.prepare(`INSERT INTO notification_preferences (user_id,replies,mentions) VALUES (?,?,?)
-    ON CONFLICT(user_id) DO UPDATE SET replies=excluded.replies,mentions=excluded.mentions`)
-    .bind(viewerId, preferences.replies ? 1 : 0, preferences.mentions ? 1 : 0)
+  await env.DB.prepare(`INSERT INTO notification_preferences (user_id,${PREFERENCE_COLUMNS}) VALUES (?,?,?,?,?,?,?)
+    ON CONFLICT(user_id) DO UPDATE SET replies=excluded.replies,mentions=excluded.mentions,topics=excluded.topics,
+      polls=excluded.polls,comments=excluded.comments,poll_closed=excluded.poll_closed`)
+    .bind(
+      viewerId,
+      ...[
+        preferences.replies,
+        preferences.mentions,
+        preferences.topics,
+        preferences.polls,
+        preferences.comments,
+        preferences.pollClosed,
+      ].map((value: boolean): number => (value ? 1 : 0)),
+    )
     .run();
 }
 
 export async function markNotification(env: AppEnv, viewerId: string, id: string, read: boolean): Promise<void> {
-  const result = await env.DB.prepare("UPDATE notifications SET read=? WHERE id=? AND user_id=?")
+  const single = await env.DB.prepare("UPDATE notifications SET read=? WHERE id=? AND user_id=?")
     .bind(read ? 1 : 0, id, viewerId)
     .run();
-  if (!result.meta.changes) throw new HttpError(404, "Notification not found.");
+  if (single.meta.changes) return;
+  const group = await env.DB.prepare(
+    "SELECT kind,target_id,first_at,last_at FROM notification_groups WHERE id=? AND user_id=?",
+  )
+    .bind(id, viewerId)
+    .first<{ kind: string; target_id: string; first_at: number; last_at: number }>();
+  if (!group) throw new HttpError(404, "Notification not found.");
+  if (read) {
+    await env.DB.prepare("UPDATE notification_groups SET read=1 WHERE id=?").bind(id).run();
+    return;
+  }
+  // Only one group of a kind and target is unread. A newer unread group takes the events of this one.
+  const open = "user_id=? AND kind=? AND target_id=? AND read=0 AND id<>?";
+  const target = [viewerId, group.kind, group.target_id, id];
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE notification_groups SET first_at=min(first_at,?),last_at=max(last_at,?) WHERE ${open}`).bind(
+      group.first_at,
+      group.last_at,
+      ...target,
+    ),
+    env.DB.prepare(
+      `DELETE FROM notification_groups WHERE id=? AND EXISTS(SELECT 1 FROM notification_groups WHERE ${open})`,
+    ).bind(id, ...target),
+    env.DB.prepare("UPDATE notification_groups SET read=0 WHERE id=?").bind(id),
+  ]);
 }
 
-// The account's notification settings and its own inbox for the account export: which comment, when, and whether it
-// was read. The text and the author of the comment are other people's data.
+// The account's notification settings and its own inbox for the account export: which comment, page or entry, when,
+// and whether it was read. The text and the author of the content are other people's data.
 export interface NotificationExport {
-  preferences: { replies: boolean; mentions: boolean };
+  preferences: NotificationPreferences;
   items: { id: string; kind: "reply" | "mention"; commentId: string; createdAt: string; read: boolean }[];
+  groups: {
+    id: string;
+    kind: NotificationGroupKind;
+    streamerId: string;
+    entryId: string | null;
+    firstAt: string;
+    lastAt: string;
+    read: boolean;
+  }[];
 }
 
 export async function exportNotifications(env: AppEnv, userId: string): Promise<NotificationExport> {
-  const [preferences, items] = await env.DB.batch([
-    env.DB.prepare("SELECT replies,mentions FROM notification_preferences WHERE user_id=?").bind(userId),
+  const [preferences, items, groups] = await env.DB.batch([
+    env.DB.prepare(`SELECT ${PREFERENCE_COLUMNS} FROM notification_preferences WHERE user_id=?`).bind(userId),
     env.DB.prepare(
       "SELECT id,kind,comment_id,created_at,read FROM notifications WHERE user_id=? ORDER BY created_at,id",
     ).bind(userId),
+    env.DB.prepare(
+      "SELECT id,kind,streamer_id,entry_id,first_at,last_at,read FROM notification_groups WHERE user_id=? ORDER BY last_at,id",
+    ).bind(userId),
   ]);
-  const saved = preferences.results[0] as { replies: number; mentions: number } | undefined;
   return {
-    // Without a stored row both kinds are on.
-    preferences: { replies: (saved?.replies ?? 1) === 1, mentions: (saved?.mentions ?? 1) === 1 },
+    preferences: preferencesFrom(preferences.results[0] as Preferences | undefined),
     items: (
       items.results as { id: string; kind: "reply" | "mention"; comment_id: string; created_at: number; read: number }[]
     ).map((row) => ({
@@ -256,6 +362,25 @@ export async function exportNotifications(env: AppEnv, userId: string): Promise<
       kind: row.kind,
       commentId: row.comment_id,
       createdAt: new Date(row.created_at).toISOString(),
+      read: row.read === 1,
+    })),
+    groups: (
+      groups.results as {
+        id: string;
+        kind: NotificationGroupKind;
+        streamer_id: string;
+        entry_id: string | null;
+        first_at: number;
+        last_at: number;
+        read: number;
+      }[]
+    ).map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      streamerId: row.streamer_id,
+      entryId: row.entry_id,
+      firstAt: new Date(row.first_at).toISOString(),
+      lastAt: new Date(row.last_at).toISOString(),
       read: row.read === 1,
     })),
   };

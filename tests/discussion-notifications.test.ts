@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { AppEnv } from "../app/env";
-import type { CommentMention } from "../app/types";
+import type { CommentMention, NotificationItem, NotificationPreferences } from "../app/types";
 import { getCommentThread, listComments, mutateComment } from "../app/server/comments.server";
 import { mutateEntry } from "../app/server/data.server";
 import {
   listNotifications, markNotification, mentionCandidates, notificationStatements, saveNotificationPreferences,
 } from "../app/server/discussion-notifications.server";
+import { entryGroupStatements, listGroupItems } from "../app/server/notification-groups.server";
 import { commentActionSchema, entryActionSchema } from "../app/server/validation";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
@@ -45,6 +46,11 @@ async function seedComment(authorId = "fan", entry = entryId, parentId: string |
 async function post(authorId: string, text: string, parentId: string | null = null, mentions: CommentMention[] = []): Promise<string> {
   const result = await mutateEntry(env, authorId, "page", { action: "comment", id: entryId, text, parentId, mentions });
   return result.id;
+}
+
+// The reply and mention switches; the other kinds stay on.
+function switches(replies: boolean, mentions: boolean): NotificationPreferences {
+  return { replies, mentions, topics: true, polls: true, comments: true, pollClosed: true };
 }
 
 async function notificationCount(): Promise<number> {
@@ -133,12 +139,12 @@ describe("persistent discussion notifications", (): void => {
 
   it("delivers an explicit parent mention when reply delivery is disabled", async (): Promise<void> => {
     const parent = await seedComment("host");
-    await saveNotificationPreferences(env, "host", { replies: false, mentions: true });
+    await saveNotificationPreferences(env, "host", switches(false, true));
     const id = await post("fan", "@host reply", parent, [{ userId: "host", start: 0, end: 5 }]);
     const inbox = await listNotifications(env, "host");
     expect(inbox.notifications).toHaveLength(1);
     expect(inbox.notifications[0]).toMatchObject({ kind: "mention", commentId: id });
-    await saveNotificationPreferences(env, "host", { replies: true, mentions: false });
+    await saveNotificationPreferences(env, "host", switches(true, false));
     const second = await post("fan", "@host reply", parent, [{ userId: "host", start: 0, end: 5 }]);
     const next = await listNotifications(env, "host");
     expect(next.notifications.find((item) => item.commentId === second)?.kind).toBe("reply");
@@ -148,11 +154,11 @@ describe("persistent discussion notifications", (): void => {
     const parent = await seedComment("host");
     await post("host", "Self reply", parent);
     expect(await notificationCount()).toBe(0);
-    await saveNotificationPreferences(env, "host", { replies: false, mentions: false });
+    await saveNotificationPreferences(env, "host", switches(false, false));
     await post("fan", "@host reply", parent, [{ userId: "host", start: 0, end: 5 }]);
     expect(await notificationCount()).toBe(0);
-    expect((await listNotifications(env, "host")).preferences).toEqual({ replies: false, mentions: false });
-    await saveNotificationPreferences(env, "host", { replies: true, mentions: true });
+    expect((await listNotifications(env, "host")).preferences).toEqual(switches(false, false));
+    await saveNotificationPreferences(env, "host", switches(true, true));
     await post("fan", "@host hello", null, [{ userId: "host", start: 0, end: 5 }]);
     expect((await listNotifications(env, "host")).notifications[0].kind).toBe("mention");
   });
@@ -191,7 +197,14 @@ describe("persistent discussion notifications", (): void => {
       await env.DB.batch(notificationStatements(env, id, "fan", now));
     }
     expect(await notificationCount()).toBe(10);
-    await env.DB.prepare("UPDATE notifications SET created_at=?").bind(now - 91 * 86_400_000).run();
+    // The comments over the limit go to the one comment group of the topic author.
+    expect((await listNotifications(env, "host")).notifications.filter((item) => item.kind === "comment")).toMatchObject([
+      { count: 2 },
+    ]);
+    await env.DB.batch([
+      env.DB.prepare("UPDATE notifications SET created_at=?").bind(now - 91 * 86_400_000),
+      env.DB.prepare("UPDATE notification_groups SET first_at=?,last_at=?").bind(now - 91 * 86_400_000, now - 91 * 86_400_000),
+    ]);
     expect((await listNotifications(env, "host")).notifications).toEqual([]);
     await env.DB.batch(notificationStatements(env, ids[11], "fan", now + 3_600_000));
     expect(await notificationCount()).toBe(1);
@@ -236,5 +249,134 @@ describe("persistent discussion notifications", (): void => {
     expect(new Set([...first.notifications, ...second.notifications].map((item) => item.id)).size).toBe(100);
     await expect(listNotifications(env, "host", "bad")).rejects.toMatchObject({ status: 400 });
     expect((await listComments(env, entryId, "host", { sort: "newest", cursor: null, view: "flat" })).comments.length).toBe(100);
+  });
+});
+
+describe("grouped notifications", (): void => {
+  const topic = (author: string, title: string): Promise<{ id: string }> =>
+    mutateEntry(env, author, "page", { action: "create", kind: "topic", title, body: "Body", category: "Gaming" });
+  const poll = async (author: string, title: string): Promise<string> => {
+    const id = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at) VALUES (?,'page',?,'binary',?,'[\"Yes\",\"No\"]',?)")
+        .bind(id, author, title, Date.now()),
+      ...entryGroupStatements(env, id),
+    ]);
+    return id;
+  };
+  const inbox = async (user = "host"): Promise<string[]> =>
+    (await listNotifications(env, user)).notifications.map(
+      (item: NotificationItem): string => `${item.kind} ${item.count} ${item.read ? "read" : "unread"}`,
+    );
+  const group = async (kind: string, user = "host"): Promise<NotificationItem> => {
+    const item = (await listNotifications(env, user)).notifications.find((value) => value.kind === kind);
+    if (!item) throw new Error(`No ${kind} group`);
+    return item;
+  };
+
+  it("gives the page owner one row for new topics and one for new polls of other accounts", async (): Promise<void> => {
+    await topic("fan", "First");
+    await topic("other", "Second");
+    await topic("fan", "Third");
+    await topic("host", "Own");
+    await poll("fan", "Poll A");
+    await poll("other", "Poll B");
+    await poll("host", "Own poll");
+    expect(await inbox()).toEqual(["poll 2 unread", "topic 3 unread"]);
+    const snapshot = await listNotifications(env, "host");
+    expect(snapshot.unreadCount).toBe(2);
+    expect(snapshot.notifications.map((item) => item.href)).toEqual(["/@host?view=polls", "/@host?view=topics"]);
+    const topics = await listGroupItems(env, "host", (await group("topic")).id);
+    expect(topics.map((item) => `${item.title} ${item.actor}`)).toEqual(["Third fan", "Second other", "First fan"]);
+    expect(topics[0].href).toMatch(/^\/@host\?view=topics&entry=[0-9a-f-]{36}$/u);
+    // Another account cannot read the group, and has no rows of its own.
+    await expect(listGroupItems(env, "fan", (await group("topic")).id)).rejects.toMatchObject({ status: 404 });
+    expect(await inbox("fan")).toEqual([]);
+  });
+
+  it("starts a new group after a read one, and merges a group marked unread into the open one", async (): Promise<void> => {
+    await topic("fan", "First");
+    await topic("fan", "Second");
+    const first = await group("topic");
+    await markNotification(env, "host", first.id, true);
+    expect((await listNotifications(env, "host")).unreadCount).toBe(0);
+    await topic("other", "Third");
+    expect(await inbox()).toEqual(["topic 1 unread", "topic 2 read"]);
+    await markNotification(env, "host", first.id, false);
+    expect(await inbox()).toEqual(["topic 3 unread"]);
+    expect((await listNotifications(env, "host")).unreadCount).toBe(1);
+    await expect(markNotification(env, "fan", (await group("topic")).id, true)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("groups new comments for the entry author, without the comments that sent a reply or a mention", async (): Promise<void> => {
+    const one = await post("fan", "One");
+    await post("other", "Two");
+    await post("fan", "@host hello", null, [{ userId: "host", start: 0, end: 5 }]);
+    await post("host", "Own comment");
+    expect(await inbox()).toEqual(["mention 1 unread", "comment 2 unread"]);
+    const comments = await group("comment");
+    expect(comments).toMatchObject({ title: "Topic", href: `/@host?view=topics&entry=${entryId}`, entryId });
+    const items = await listGroupItems(env, "host", comments.id);
+    expect(items.map((item) => item.actor)).toEqual(["other", "fan"]);
+    expect(items[1].href).toBe(`/@host?view=topics&entry=${entryId}&comment=${one}`);
+    // A removed comment leaves the count; a group without events leaves the list and the unread count.
+    await mutateComment(env, "fan", { action: "delete", id: one });
+    expect(await inbox()).toEqual(["mention 1 unread", "comment 1 unread"]);
+    await env.DB.prepare("UPDATE entry_comments SET removed_at=1 WHERE author_id='other'").run();
+    expect(await inbox()).toEqual(["mention 1 unread"]);
+    expect((await listNotifications(env, "host")).unreadCount).toBe(1);
+    // A deleted entry takes its groups.
+    await env.DB.prepare("DELETE FROM entries WHERE id=?").bind(entryId).run();
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM notification_groups").first<number>("n")).toBe(0);
+  });
+
+  it("opens no group for a kind that the account switched off", async (): Promise<void> => {
+    await saveNotificationPreferences(env, "host", {
+      replies: true, mentions: true, topics: false, polls: false, comments: false, pollClosed: false,
+    });
+    await topic("fan", "Topic");
+    await poll("fan", "Poll");
+    await post("fan", "Comment");
+    expect(await inbox()).toEqual([]);
+    expect((await listNotifications(env, "host")).preferences).toMatchObject({ topics: false, pollClosed: false });
+  });
+
+  it("adds a closed poll once, and only for polls that end after the first check", async (): Promise<void> => {
+    const now = Date.now();
+    const ended = (id: string, endsAt: number): D1PreparedStatement =>
+      env.DB.prepare("INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at,ends_at) VALUES (?,'page','host','binary',?,'[\"Yes\",\"No\"]',1,?)")
+        .bind(id, `Poll ${id}`, endsAt);
+    const before = crypto.randomUUID();
+    await ended(before, now - 60_000).run();
+    // The first check records the time only.
+    expect(await inbox()).toEqual([]);
+    const after = crypto.randomUUID();
+    const open = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE notification_preferences SET polls_checked_at=? WHERE user_id='host'").bind(now - 30_000),
+      ended(after, now - 10_000),
+      ended(open, now + 3_600_000),
+    ]);
+    expect(await inbox()).toEqual(["poll_closed 1 unread"]);
+    expect(await inbox()).toEqual(["poll_closed 1 unread"]);
+    expect(await group("poll_closed")).toMatchObject({ title: `Poll ${after}`, href: `/@host?view=polls&entry=${after}` });
+    expect(await listGroupItems(env, "host", (await group("poll_closed")).id)).toEqual([]);
+    expect(await inbox("fan")).toEqual([]);
+  });
+
+  it("keeps up to 200 groups for each account", async (): Promise<void> => {
+    const statements: D1PreparedStatement[] = [];
+    for (let index = 0; index < 205; index += 1) {
+      const id = crypto.randomUUID();
+      statements.push(
+        env.DB.prepare("INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,'page','host','topic','T',?)").bind(id, index),
+        env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,entry_id,first_at,last_at,read)
+          VALUES (lower(hex(randomblob(16))),'host','comment','page',?,?,?,?,1)`).bind(id, id, index, index),
+      );
+    }
+    await env.DB.batch(statements);
+    await post("fan", "Comment");
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM notification_groups WHERE user_id='host'").first<number>("n")).toBe(200);
+    expect(await inbox()).toEqual(["comment 1 unread"]);
   });
 });

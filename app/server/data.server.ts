@@ -1,4 +1,5 @@
 import { mentionStatements, notificationStatements, validateMentions } from "./discussion-notifications.server";
+import { entryGroupStatements } from "./notification-groups.server";
 import { and, asc, count, desc, eq, getTableColumns, gt, ne, or, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { z } from "zod";
@@ -874,7 +875,7 @@ async function createEntry(
     403,
     "Each page can contain up to 1000 topics and polls.",
     false,
-    after(id),
+    [...entryGroupStatements(env, id), ...after(id)],
   );
   return { id };
 }
