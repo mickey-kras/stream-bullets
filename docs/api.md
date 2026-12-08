@@ -495,7 +495,7 @@ The list counts the events of each group when it reads the group. A removed topi
 A group without events leaves the list and the unread count.
 The unread count counts unread single notifications and unread groups.
 
-A poll ends without a request, so the inbox of its author adds the group at the next read.
+No API call ends a poll, so the inbox of its author adds the group at the next read.
 The first read of an inbox only records the time. Polls that ended before that time get no group.
 
 Each inbox keeps up to 200 notifications and up to 200 groups for up to 90 days.
