@@ -17,7 +17,6 @@ import {
   ENTRY_STATUSES,
   MASH_PHASES,
   MODERATION_TARGETS,
-  NOTIFICATION_GROUP_KINDS,
   OVERLAY_MESSAGE_STYLES,
   OVERLAY_POSITIONS,
   OVERLAY_SIZES,
@@ -37,6 +36,7 @@ export * from "./image-schema";
 export * from "./stream-sessions-schema";
 export * from "./channel-schema";
 export * from "./tip-schema";
+export * from "./notification-groups-schema";
 
 // Keep SQLite CHECK values aligned with the TypeScript enum.
 export function enumCheck(name: string, column: AnySQLiteColumn, values: readonly (string | number)[]) {
@@ -390,61 +390,6 @@ export const notifications = sqliteTable(
     index("notifications_expiry_idx").on(table.createdAt),
     check("notifications_kind_check", sql`${table.kind} IN ('reply','mention')`),
     check("notifications_read_check", sql`${table.read} IN (0,1)`),
-  ],
-);
-
-// One row for many events of one kind: the events from `first_at` to `last_at`. The list counts the events when it
-// reads the row, so removed content leaves the count. At most one unread row exists for each kind and target.
-export const notificationGroups = sqliteTable(
-  "notification_groups",
-  {
-    id: text("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: NOTIFICATION_GROUP_KINDS }).notNull(),
-    streamerId: text("streamer_id")
-      .notNull()
-      .references(() => streamers.id, { onDelete: "cascade" }),
-    // The page for new topics and polls, else the entry.
-    targetId: text("target_id").notNull(),
-    entryId: text("entry_id").references(() => entries.id, { onDelete: "cascade" }),
-    firstAt: integer("first_at").notNull(),
-    lastAt: integer("last_at").notNull(),
-    read: integer("read").notNull().default(0),
-    // A read group is closed: new events open a new group. Marking a closed group unread leaves it closed.
-    closed: integer("closed").notNull().default(0),
-  },
-  (table) => [
-    uniqueIndex("notification_groups_open_idx")
-      .on(table.userId, table.kind, table.targetId)
-      .where(sql`${table.closed} = 0`),
-    index("notification_groups_inbox_idx").on(table.userId, table.lastAt, table.id),
-    index("notification_groups_target_idx").on(table.userId, table.kind, table.targetId),
-    index("notification_groups_entry_idx").on(table.entryId),
-    index("notification_groups_streamer_idx").on(table.streamerId),
-    index("notification_groups_expiry_idx").on(table.lastAt),
-    enumCheck("notification_groups_kind_check", table.kind, NOTIFICATION_GROUP_KINDS),
-    check("notification_groups_read_check", sql`${table.read} IN (0,1)`),
-    check("notification_groups_closed_check", sql`${table.closed} IN (0,1)`),
-  ],
-);
-
-// The comments that a comment group got when they were posted. A later change to the single notifications of the
-// account does not add a comment to the group or remove one from it.
-export const notificationGroupComments = sqliteTable(
-  "notification_group_comments",
-  {
-    groupId: text("group_id")
-      .notNull()
-      .references(() => notificationGroups.id, { onDelete: "cascade" }),
-    commentId: text("comment_id")
-      .notNull()
-      .references(() => entryComments.id, { onDelete: "cascade" }),
-  },
-  (table) => [
-    primaryKey({ columns: [table.groupId, table.commentId] }),
-    index("notification_group_comments_comment_idx").on(table.commentId),
   ],
 );
 
