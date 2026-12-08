@@ -8,7 +8,7 @@ The design record is [Assistant integration](assistant-integration.md).
 The names of menus and buttons agree with these sources, read on 2026-12-08:
 
 - Claude Help Center, [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
-- OpenAI Help Center, [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+- OpenAI Help Center, [the page about MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 ## Before you start
 
@@ -28,22 +28,23 @@ gives the assistant its own access.
 On the Pro and Max plans:
 
 1. In Claude, open **Customize > Connectors**.
-2. Select **+ Add**, then **Add custom connector**.
-3. Enter the address of the server. Select **Continue**.
-4. Check the name. Select **Add**.
-5. Select **Connect**. Claude opens StreamBullets.
-6. Sign in to StreamBullets if StreamBullets asks you to.
-7. On the consent page, select the permissions that you want to give. Select **Allow**.
+2. Select **+ Add**.
+3. Select **Add custom connector**.
+4. Enter the address of the server. Select **Continue**.
+5. Check the name. Select **Add**.
+6. Select **Connect**. Claude opens StreamBullets.
+7. If StreamBullets asks you to sign in, sign in.
+8. On the consent page, select the permissions that you want to give. Select **Allow**.
 
 On the Team and Enterprise plans, an admin adds the server in **Organization settings > Connectors**.
-Then each member connects it in **Customize > Connectors**, and does steps 5 to 7.
+Then each member connects it in **Customize > Connectors**, and does steps 6 to 8.
 
 ## Connect ChatGPT
 
-1. A workspace admin or owner adds the address of the server as a custom MCP server in the workspace settings,
-   under **Plugins**.
+1. A workspace admin or owner opens **Plugins** in the workspace settings.
+   The admin or owner adds the address of the server as a custom MCP server.
 2. Each member opens **Settings > Plugins** in ChatGPT and connects StreamBullets.
-3. Sign in to StreamBullets if StreamBullets asks you to.
+3. If StreamBullets asks you to sign in, sign in.
 4. On the consent page, select the permissions that you want to give. Select **Allow**.
 
 ## Permissions
@@ -75,7 +76,7 @@ You talk to the assistant in your own words. The assistant selects these tools.
 | `publish_reply` | Publish | A reply in your name. |
 | `create_suggestion` | Publish | A suggestion on Ideas for StreamBullets, with the link of its source. |
 | `create_poll` | Polls | A new poll on your page. |
-| `close_poll` | Polls | Close voting. A closed vote cannot open again. |
+| `close_poll` | Polls | Close the vote of a poll. A closed vote cannot open again. |
 | `show_on_stream` | Polls | Put a poll or a topic on stream. |
 | `set_layer` | Overlay | Show or hide one layer. |
 | `select_layout` | Overlay | Put a layout of one output on stream. |
@@ -89,7 +90,8 @@ Examples of requests:
 - "Summarize the feedback on the last poll, with links."
 - "Write a reply to the question about the schedule. Show it to me first."
 - "Make a poll with three options for the next game, open for five minutes."
-- "Hide the chat layer, show me the preview, then do it."
+- "Show me the preview of the chat layer off."
+- "Hide the chat layer."
 - "Undo your last overlay change."
 
 ## Bugs to GitHub issues
@@ -135,5 +137,5 @@ Remove the connector in Claude or ChatGPT too.
 
 - Live help works only in an open conversation with the assistant.
 - The assistant cannot start or stop a broadcast, switch OBS scenes, or change your channel connections.
-- Claude Research can call tools without a question for each call. Turn off the write tools of StreamBullets there.
+- Claude Research can call tools without a question for each call. Disable the write tools of StreamBullets there.
 - ChatGPT has custom servers only in Business, Enterprise and Edu workspaces.

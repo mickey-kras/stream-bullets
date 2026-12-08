@@ -320132,7 +320132,7 @@
       "relation": "contains",
       "source": "docs_assistant_setup_connect_claude_or_chatgpt",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L112",
+      "source_location": "L114",
       "target": "docs_assistant_setup_safety",
       "weight": 1.0
     },
@@ -320143,7 +320143,7 @@
       "relation": "contains",
       "source": "docs_assistant_setup_connect_claude_or_chatgpt",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L124",
+      "source_location": "L126",
       "target": "docs_assistant_setup_disconnect",
       "weight": 1.0
     },
@@ -320165,7 +320165,7 @@
       "relation": "contains",
       "source": "docs_assistant_setup_connect_claude_or_chatgpt",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L134",
+      "source_location": "L136",
       "target": "docs_assistant_setup_limits",
       "weight": 1.0
     },
@@ -320187,7 +320187,7 @@
       "relation": "contains",
       "source": "docs_assistant_setup_connect_claude_or_chatgpt",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "docs_assistant_setup_connect_chatgpt",
       "weight": 1.0
     },
@@ -320198,7 +320198,7 @@
       "relation": "contains",
       "source": "docs_assistant_setup_connect_claude_or_chatgpt",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L49",
+      "source_location": "L50",
       "target": "docs_assistant_setup_permissions",
       "weight": 1.0
     },
@@ -320209,7 +320209,7 @@
       "relation": "contains",
       "source": "docs_assistant_setup_connect_claude_or_chatgpt",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L64",
+      "source_location": "L65",
       "target": "docs_assistant_setup_tools",
       "weight": 1.0
     },
@@ -320220,7 +320220,7 @@
       "relation": "contains",
       "source": "docs_assistant_setup_connect_claude_or_chatgpt",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L95",
+      "source_location": "L97",
       "target": "docs_assistant_setup_bugs_to_github_issues",
       "weight": 1.0
     },
@@ -443089,7 +443089,7 @@
       "node_kind": "heading",
       "norm_label": "bugs to github issues",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L95"
+      "source_location": "L97"
     },
     {
       "_origin": "ast",
@@ -443100,7 +443100,7 @@
       "node_kind": "heading",
       "norm_label": "connect chatgpt",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L41"
+      "source_location": "L42"
     },
     {
       "_origin": "ast",
@@ -443133,7 +443133,7 @@
       "node_kind": "heading",
       "norm_label": "disconnect",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L124"
+      "source_location": "L126"
     },
     {
       "_origin": "ast",
@@ -443144,7 +443144,7 @@
       "node_kind": "heading",
       "norm_label": "limits",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L134"
+      "source_location": "L136"
     },
     {
       "_origin": "ast",
@@ -443155,7 +443155,7 @@
       "node_kind": "heading",
       "norm_label": "permissions",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L49"
+      "source_location": "L50"
     },
     {
       "_origin": "ast",
@@ -443166,7 +443166,7 @@
       "node_kind": "heading",
       "norm_label": "safety",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L112"
+      "source_location": "L114"
     },
     {
       "_origin": "ast",
@@ -443177,7 +443177,7 @@
       "node_kind": "heading",
       "norm_label": "tools",
       "source_file": "docs/assistant-setup.md",
-      "source_location": "L64"
+      "source_location": "L65"
     },
     {
       "_origin": "ast",
