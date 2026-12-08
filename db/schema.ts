@@ -36,6 +36,7 @@ export * from "./image-schema";
 export * from "./stream-sessions-schema";
 export * from "./channel-schema";
 export * from "./tip-schema";
+export * from "./notification-groups-schema";
 
 // Keep SQLite CHECK values aligned with the TypeScript enum.
 export function enumCheck(name: string, column: AnySQLiteColumn, values: readonly (string | number)[]) {
@@ -347,10 +348,20 @@ export const notificationPreferences = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     replies: integer("replies").notNull().default(1),
     mentions: integer("mentions").notNull().default(1),
+    topics: integer("topics").notNull().default(1),
+    polls: integer("polls").notNull().default(1),
+    comments: integer("comments").notNull().default(1),
+    pollClosed: integer("poll_closed").notNull().default(1),
+    // Polls of the account that ended up to this time have their notification. NULL: not checked yet.
+    pollsCheckedAt: integer("polls_checked_at"),
   },
   (table) => [
     check("notification_preferences_replies_check", sql`${table.replies} IN (0,1)`),
     check("notification_preferences_mentions_check", sql`${table.mentions} IN (0,1)`),
+    check("notification_preferences_topics_check", sql`${table.topics} IN (0,1)`),
+    check("notification_preferences_polls_check", sql`${table.polls} IN (0,1)`),
+    check("notification_preferences_comments_check", sql`${table.comments} IN (0,1)`),
+    check("notification_preferences_poll_closed_check", sql`${table.pollClosed} IN (0,1)`),
   ],
 );
 

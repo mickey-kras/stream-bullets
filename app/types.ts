@@ -7,6 +7,7 @@ import type {
   ENTRY_STATUSES,
   MASH_PHASES,
   MODERATION_TARGETS,
+  NOTIFICATION_GROUP_KINDS,
   OVERLAY_MESSAGE_STYLES,
   OVERLAY_POSITIONS,
   OVERLAY_SIZES,
@@ -182,23 +183,51 @@ export interface MentionCandidate {
 export interface NotificationPreferences {
   replies: boolean;
   mentions: boolean;
+  topics: boolean;
+  polls: boolean;
+  comments: boolean;
+  pollClosed: boolean;
 }
 
+export type NotificationGroupKind = (typeof NOTIFICATION_GROUP_KINDS)[number];
+
+export type NotificationKind = "reply" | "mention" | NotificationGroupKind;
+
+// A single notification (a reply or a mention) or a group. A group has one row for many events of one kind on one
+// page or entry: new topics, new polls, new comments, or a closed poll.
 export interface NotificationItem {
   id: string;
-  kind: "reply" | "mention";
-  commentId: string;
-  entryId: string;
+  kind: NotificationKind;
+  // The events in a group that still exist. 1 for a single notification.
+  count: number;
+  // The comment of a single notification.
+  commentId: string | null;
+  entryId: string | null;
+  // The title of the entry of a comment group or a closed poll.
+  title: string | null;
   handle: string;
   href: string;
-  actor: string;
+  // The author of a single notification.
+  actor: string | null;
+  // The time of the newest event.
   createdAt: number;
   read: boolean;
+}
+
+// One event of a group: a new topic or poll, or a new comment.
+export interface NotificationGroupItem {
+  id: string;
+  // The title of a new topic or poll.
+  title: string | null;
+  actor: string;
+  href: string;
+  createdAt: number;
 }
 
 export interface NotificationSnapshot {
   notifications: NotificationItem[];
   nextCursor: string | null;
+  // Unread single notifications and unread groups.
   unreadCount: number;
   preferences: NotificationPreferences;
 }

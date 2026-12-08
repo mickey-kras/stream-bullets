@@ -12,6 +12,7 @@ import type { MashPhase } from "../types";
 import { assertStreamerWritable } from "./access.server";
 import { consumeMutationQuota, newPollStatus } from "./data.server";
 import { HttpError } from "./http.server";
+import { entryGroupStatements } from "./notification-groups.server";
 import { line } from "./validation";
 
 // Owner actions use HTTP; taps use the live WebSocket.
@@ -86,6 +87,7 @@ export async function createMash(
       id,
     ),
     env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(streamerId),
+    ...entryGroupStatements(env, id),
   ]);
   if (created.meta.changes === 0) throw new HttpError(403, "Each page can contain up to 1000 topics and polls.");
   return { id };

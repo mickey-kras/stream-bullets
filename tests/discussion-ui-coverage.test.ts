@@ -72,13 +72,40 @@ it("renders the empty inbox and saved opt-out preferences together", async () =>
     notifications: [],
     nextCursor: null,
     unreadCount: 0,
-    preferences: { replies: false, mentions: false },
+    preferences: { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false },
   };
   const markup: string = await render(createElement(Notifications, { initial }));
   expect(markup).toContain("No notifications yet.");
   expect(markup).toContain("Unread notifications: 0");
   expect(markup).not.toContain('checked=""');
   expect(markup).not.toContain("Load more notifications");
+});
+
+it("renders a group of each kind with its count, and a single notification with its author", async () => {
+  const base = { commentId: null, entryId: null, title: null, handle: "host", actor: null, createdAt: 0, read: false };
+  const initial: NotificationSnapshot = {
+    notifications: [
+      { ...base, id: "a", kind: "topic", count: 12, href: "/@host?view=topics" },
+      { ...base, id: "b", kind: "poll", count: 1, href: "/@host?view=polls" },
+      { ...base, id: "c", kind: "comment", count: 34, title: "Friday's stream", entryId: "e", href: "/@host?view=topics&entry=e" },
+      { ...base, id: "d", kind: "poll_closed", count: 1, title: "Best map", entryId: "p", href: "/@host?view=polls&entry=p", read: true },
+      { ...base, id: "f", kind: "reply", count: 1, actor: "fan", commentId: "x", entryId: "e", href: "/@host?view=topics&entry=e&comment=x" },
+    ],
+    nextCursor: null,
+    unreadCount: 4,
+    preferences: { replies: true, mentions: true, topics: true, polls: false, comments: true, pollClosed: true },
+  };
+  const markup: string = await render(createElement(Notifications, { initial }));
+  expect(markup).toContain("12 new topics on your page");
+  expect(markup).toContain("1 new poll on your page");
+  expect(markup).toContain("34 new comments on “Friday&#x27;s stream”");
+  expect(markup).toContain("Your poll “Best map” closed");
+  expect(markup).toContain("fan replied to your comment");
+  // Groups with events open their list; a closed poll and a single notification are links.
+  expect(markup.match(/aria-expanded="false"/gu)).toHaveLength(3);
+  expect(markup).toContain('href="/@host?view=polls&amp;entry=p"');
+  expect(markup.match(/checked=""/gu)).toHaveLength(5);
+  expect(markup).toContain("New polls on my page");
 });
 
 it("renders a disabled mention editor with the supplied draft and input boundary", () => {

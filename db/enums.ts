@@ -10,6 +10,9 @@ export const DEFAULT_AVATAR_PRESET = 14;
 export const STREAMER_STATUSES = ["active", "frozen", "suspended"] as const;
 
 // Ideas board status on the official page.
+// Grouped notifications: new topics and new polls on a page, new comments on an entry, and a closed poll.
+export const NOTIFICATION_GROUP_KINDS = ["topic", "poll", "comment", "poll_closed"] as const;
+
 export const ENTRY_STATUSES = ["review", "planned", "progress", "shipped", "declined"] as const;
 
 export const MODERATION_TARGETS = ["streamer", "report", "entry", "passkey", "admin_session"] as const;
