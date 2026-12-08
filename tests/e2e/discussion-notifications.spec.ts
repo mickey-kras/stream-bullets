@@ -192,13 +192,14 @@ test("keyboard mentions, own comment edits, historical reply links and persisten
 });
 
 test("groups the new topics of the page and opens the list of the group", async ({ browser }) => {
-  const viewer = await signedIn(browser, "viewer", clientIp("discussion-notifications", 167));
+  // The other tests of this file post as viewer. A second account keeps viewer under its content quota (6 a minute).
+  const poster = await signedIn(browser, "prefsviewer", clientIp("discussion-notifications", 167));
   const owner = await signedIn(browser, "owner", clientIp("discussion-notifications", 168));
   const titles: string[] = [0, 1].map((index: number) => `Grouped topic ${index} ${randomUUID().slice(0, 8)}`);
   const ids: string[] = [];
   try {
     for (const title of titles) {
-      const response = await viewer.request.post("/api/streamers/test_host", {
+      const response = await poster.request.post("/api/streamers/test_host", {
         data: { action: "create", kind: "topic", title, body: "A topic for the group.", category: "Just chatting" },
       });
       expect(response.ok()).toBe(true);
@@ -215,12 +216,12 @@ test("groups the new topics of the page and opens the list of the group", async 
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(row).toHaveAttribute("data-unread", "false");
     const items = row.locator(".notification-group");
-    await expect(items).toContainText(`“${titles[0]}” by viewer`);
-    await expect(items).toContainText(`“${titles[1]}” by viewer`);
+    await expect(items).toContainText(`“${titles[0]}” by prefsviewer`);
+    await expect(items).toContainText(`“${titles[1]}” by prefsviewer`);
     await items.getByRole("link", { name: new RegExp(titles[1]) }).click();
     await expect(page).toHaveURL(new RegExp(`entry=${ids[1]}`));
   } finally {
-    await Promise.all([close(viewer), close(owner)]);
+    await Promise.all([close(poster), close(owner)]);
     if (ids.length > 0)
       await runSql(
         "notifications-groups-cleanup",

@@ -438772,7 +438772,7 @@
             "callee": "setExtraHTTPHeaders",
             "file": "tests/e2e/discussion-notifications.spec.ts",
             "lang": "typescript",
-            "line": "L369",
+            "line": "L370",
             "receiver_type": "BrowserContext"
           }
         ]
