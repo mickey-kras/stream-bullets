@@ -494,7 +494,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/a11y 0.53.0
+## @lexical/a11y 0.54.0
 
 License: MIT
 
@@ -522,7 +522,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/clipboard 0.53.0
+## @lexical/clipboard 0.54.0
 
 License: MIT
 
@@ -550,7 +550,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/code-core 0.53.0
+## @lexical/code-core 0.54.0
 
 License: MIT
 
@@ -578,7 +578,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/dragon 0.53.0
+## @lexical/dragon 0.54.0
 
 License: MIT
 
@@ -606,7 +606,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/extension 0.53.0
+## @lexical/extension 0.54.0
 
 License: MIT
 
@@ -634,7 +634,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/history 0.53.0
+## @lexical/history 0.54.0
 
 License: MIT
 
@@ -662,7 +662,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/html 0.53.0
+## @lexical/html 0.54.0
 
 License: MIT
 
@@ -690,7 +690,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/internal 0.53.0
+## @lexical/internal 0.54.0
 
 License: MIT
 
@@ -718,7 +718,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/link 0.53.0
+## @lexical/link 0.54.0
 
 License: MIT
 
@@ -746,7 +746,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/list 0.53.0
+## @lexical/list 0.54.0
 
 License: MIT
 
@@ -774,7 +774,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/markdown 0.53.0
+## @lexical/markdown 0.54.0
 
 License: MIT
 
@@ -802,7 +802,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/rich-text 0.53.0
+## @lexical/rich-text 0.54.0
 
 License: MIT
 
@@ -830,7 +830,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/selection 0.53.0
+## @lexical/selection 0.54.0
 
 License: MIT
 
@@ -858,7 +858,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/text 0.53.0
+## @lexical/text 0.54.0
 
 License: MIT
 
@@ -886,7 +886,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @lexical/utils 0.53.0
+## @lexical/utils 0.54.0
 
 License: MIT
 
@@ -4213,7 +4213,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## lexical 0.53.0
+## lexical 0.54.0
 
 License: MIT
 

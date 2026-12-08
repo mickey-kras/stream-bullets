@@ -38,6 +38,8 @@ export interface AppEnv {
   CHANNELS_OFF?: string;
   /** `on` serves the MCP endpoint, its OAuth metadata, and the consent page (docs/assistant-integration.md). */
   ASSISTANTS?: string;
+  /** `owner/name` of the public GitHub repository for issues that an assistant creates (docs/assistant-setup.md). */
+  ISSUE_REPOSITORY?: string;
   ADMIN_EMAILS?: string;
   // Admin step-up: `off`, `report`, or `enforce` (default; the test environment reports when unset). See README.
   ADMIN_STEP_UP?: string;
