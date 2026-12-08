@@ -290,7 +290,9 @@ export async function saveNotificationPreferences(
   await env.DB.batch([
     env.DB.prepare(`INSERT INTO notification_preferences (user_id,${PREFERENCE_COLUMNS}) VALUES (?,?,?,?,?,?,?)
     ON CONFLICT(user_id) DO UPDATE SET replies=excluded.replies,mentions=excluded.mentions,topics=excluded.topics,
-      polls=excluded.polls,comments=excluded.comments,poll_closed=excluded.poll_closed`).bind(
+      polls=excluded.polls,comments=excluded.comments,poll_closed=excluded.poll_closed,
+      polls_checked_at=CASE WHEN notification_preferences.poll_closed=0 AND excluded.poll_closed=1 THEN ?
+        ELSE notification_preferences.polls_checked_at END`).bind(
       viewerId,
       ...[
         preferences.replies,
@@ -300,6 +302,8 @@ export async function saveNotificationPreferences(
         preferences.comments,
         preferences.pollClosed,
       ].map((value: boolean): number => (value ? 1 : 0)),
+      // Polls that ended while the switch was off send no notification.
+      Date.now(),
     ),
     env.DB.prepare(
       "UPDATE notification_groups SET closed=1 WHERE user_id=? AND closed=0 AND kind IN (SELECT value FROM json_each(?))",

@@ -402,6 +402,47 @@ describe("grouped notifications", (): void => {
     expect(await inbox("fan")).toEqual([]);
   });
 
+  it("adds a poll that commits after a newer one to the same group", async (): Promise<void> => {
+    const insert = (id: string, createdAt: number): D1PreparedStatement[] => [
+      env.DB.prepare("INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at) VALUES (?,'page','fan','binary',?,'[\"Yes\",\"No\"]',?)")
+        .bind(id, `Poll ${createdAt}`, createdAt),
+      ...entryGroupStatements(env, id),
+    ];
+    const now = Date.now();
+    await env.DB.batch(insert(crypto.randomUUID(), now));
+    await env.DB.batch(insert(crypto.randomUUID(), now - 5_000));
+    expect(await inbox()).toEqual(["poll 2 unread"]);
+  });
+
+  it("adds a Mash Battle that ended to the list of its author", async (): Promise<void> => {
+    const { id } = await createMash(env, "host", "page", {
+      action: "create",
+      kind: "mash",
+      title: "Cats or dogs",
+      options: ["Cats", "Dogs"],
+      durationS: 30,
+    });
+    expect(await inbox()).toEqual([]);
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE notification_preferences SET polls_checked_at=? WHERE user_id='host'").bind(now - 60_000),
+      env.DB.prepare("UPDATE entry_mash SET phase='finished',starts_at=?,ends_at=? WHERE entry_id=?").bind(now - 40_000, now - 10_000, id),
+    ]);
+    expect(await inbox()).toEqual(["poll_closed 1 unread"]);
+  });
+
+  it("sends no closed poll for a poll that ended while the switch was off", async (): Promise<void> => {
+    expect(await inbox()).toEqual([]);
+    const now = Date.now();
+    await env.DB.prepare("UPDATE notification_preferences SET polls_checked_at=? WHERE user_id='host'").bind(now - 60_000).run();
+    await saveNotificationPreferences(env, "host", { ...switches(true, true), pollClosed: false });
+    await env.DB.prepare("INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at,ends_at) VALUES (?,'page','host','binary','Off','[\"Yes\",\"No\"]',1,?)")
+      .bind(crypto.randomUUID(), now - 1_000)
+      .run();
+    await saveNotificationPreferences(env, "host", switches(true, true));
+    expect(await inbox()).toEqual([]);
+  });
+
   it("keeps up to 200 groups for each account", async (): Promise<void> => {
     const statements: D1PreparedStatement[] = [];
     for (let index = 0; index < 205; index += 1) {

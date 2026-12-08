@@ -26,10 +26,11 @@ export const groupCount = `CASE g.kind
   WHEN 'poll_closed' THEN 1
   ELSE (SELECT count(*) FROM entries ge WHERE ${groupEntries}) END`;
 
-// Adds the event to the open group of its kind and target, or opens a group. A group never reaches back more than the
-// retention time.
+// Adds the event to the open group of its kind and target, or opens a group. An event that commits after a newer one
+// still lands in the group. A group never reaches back more than the retention time.
 const openGroup = `ON CONFLICT(user_id,kind,target_id) WHERE closed=0 DO UPDATE
-  SET last_at=max(last_at,excluded.last_at),first_at=max(first_at,excluded.last_at-${NOTIFICATION_RETENTION_MS})`;
+  SET last_at=max(last_at,excluded.last_at),
+    first_at=max(min(first_at,excluded.first_at),excluded.last_at-${NOTIFICATION_RETENTION_MS})`;
 
 function pruneGroups(env: AppEnv, recipient: string, id: string): D1PreparedStatement {
   return env.DB.prepare(`DELETE FROM notification_groups WHERE user_id=(${recipient}) AND id NOT IN
@@ -71,10 +72,12 @@ export function commentGroupStatements(env: AppEnv, commentId: string): D1Prepar
 // A poll has no event when its time ends. The list of its author adds a group for each poll that ended since the last
 // check. The first check only records the time, so the account gets no notifications for polls from before it.
 export function closedPollStatements(env: AppEnv, userId: string, now: number): D1PreparedStatement[] {
-  const ended = `e.author_id=p.user_id AND e.kind<>'topic' AND e.ends_at>p.polls_checked_at AND e.ends_at<=?`;
+  // A Mash Battle keeps its end in `entry_mash`.
+  const endsAt = "coalesce(e.ends_at,(SELECT m.ends_at FROM entry_mash m WHERE m.entry_id=e.id))";
+  const ended = `e.author_id=p.user_id AND e.kind<>'topic' AND ${endsAt}>p.polls_checked_at AND ${endsAt}<=?`;
   return [
     env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,entry_id,first_at,last_at)
-      SELECT lower(hex(randomblob(16))),e.author_id,'poll_closed',e.streamer_id,e.id,e.id,e.ends_at,e.ends_at
+      SELECT lower(hex(randomblob(16))),e.author_id,'poll_closed',e.streamer_id,e.id,e.id,${endsAt},${endsAt}
       FROM notification_preferences p JOIN entries e ON ${ended}
       WHERE p.user_id=? AND p.poll_closed=1 ON CONFLICT DO NOTHING`).bind(now, userId),
     env.DB.prepare(`UPDATE notification_preferences AS p SET polls_checked_at=? WHERE p.user_id=?
