@@ -412,11 +412,13 @@ export const notificationGroups = sqliteTable(
     firstAt: integer("first_at").notNull(),
     lastAt: integer("last_at").notNull(),
     read: integer("read").notNull().default(0),
+    // A read group is closed: new events open a new group. Marking a closed group unread leaves it closed.
+    closed: integer("closed").notNull().default(0),
   },
   (table) => [
     uniqueIndex("notification_groups_open_idx")
       .on(table.userId, table.kind, table.targetId)
-      .where(sql`${table.read} = 0`),
+      .where(sql`${table.closed} = 0`),
     index("notification_groups_inbox_idx").on(table.userId, table.lastAt, table.id),
     index("notification_groups_target_idx").on(table.userId, table.kind, table.targetId),
     index("notification_groups_entry_idx").on(table.entryId),
@@ -424,6 +426,7 @@ export const notificationGroups = sqliteTable(
     index("notification_groups_expiry_idx").on(table.lastAt),
     enumCheck("notification_groups_kind_check", table.kind, NOTIFICATION_GROUP_KINDS),
     check("notification_groups_read_check", sql`${table.read} IN (0,1)`),
+    check("notification_groups_closed_check", sql`${table.closed} IN (0,1)`),
   ],
 );
 

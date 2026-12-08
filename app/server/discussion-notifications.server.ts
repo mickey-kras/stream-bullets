@@ -279,10 +279,18 @@ export async function saveNotificationPreferences(
   viewerId: string,
   preferences: NotificationPreferences,
 ): Promise<void> {
-  await env.DB.prepare(`INSERT INTO notification_preferences (user_id,${PREFERENCE_COLUMNS}) VALUES (?,?,?,?,?,?,?)
+  const off: NotificationGroupKind[] = (
+    [
+      ["topic", preferences.topics],
+      ["poll", preferences.polls],
+      ["comment", preferences.comments],
+    ] as const
+  ).flatMap(([kind, on]): NotificationGroupKind[] => (on ? [] : [kind]));
+  // A switch that is off closes the open groups of its kind: a group never spans events the account did not get.
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO notification_preferences (user_id,${PREFERENCE_COLUMNS}) VALUES (?,?,?,?,?,?,?)
     ON CONFLICT(user_id) DO UPDATE SET replies=excluded.replies,mentions=excluded.mentions,topics=excluded.topics,
-      polls=excluded.polls,comments=excluded.comments,poll_closed=excluded.poll_closed`)
-    .bind(
+      polls=excluded.polls,comments=excluded.comments,poll_closed=excluded.poll_closed`).bind(
       viewerId,
       ...[
         preferences.replies,
@@ -292,8 +300,11 @@ export async function saveNotificationPreferences(
         preferences.comments,
         preferences.pollClosed,
       ].map((value: boolean): number => (value ? 1 : 0)),
-    )
-    .run();
+    ),
+    env.DB.prepare(
+      "UPDATE notification_groups SET closed=1 WHERE user_id=? AND closed=0 AND kind IN (SELECT value FROM json_each(?))",
+    ).bind(viewerId, JSON.stringify(off)),
+  ]);
 }
 
 export async function markNotification(env: AppEnv, viewerId: string, id: string, read: boolean): Promise<void> {
@@ -301,30 +312,13 @@ export async function markNotification(env: AppEnv, viewerId: string, id: string
     .bind(read ? 1 : 0, id, viewerId)
     .run();
   if (single.meta.changes) return;
+  // Reading a group closes it, so the next event opens a new group. A closed group marked unread gets no new events.
   const group = await env.DB.prepare(
-    "SELECT kind,target_id,first_at,last_at FROM notification_groups WHERE id=? AND user_id=?",
+    `UPDATE notification_groups SET read=?1,closed=max(closed,?1) WHERE id=?2 AND user_id=?3`,
   )
-    .bind(id, viewerId)
-    .first<{ kind: string; target_id: string; first_at: number; last_at: number }>();
-  if (!group) throw new HttpError(404, "Notification not found.");
-  if (read) {
-    await env.DB.prepare("UPDATE notification_groups SET read=1 WHERE id=?").bind(id).run();
-    return;
-  }
-  // Only one group of a kind and target is unread. A newer unread group takes the events of this one.
-  const open = "user_id=? AND kind=? AND target_id=? AND read=0 AND id<>?";
-  const target = [viewerId, group.kind, group.target_id, id];
-  await env.DB.batch([
-    env.DB.prepare(`UPDATE notification_groups SET first_at=min(first_at,?),last_at=max(last_at,?) WHERE ${open}`).bind(
-      group.first_at,
-      group.last_at,
-      ...target,
-    ),
-    env.DB.prepare(
-      `DELETE FROM notification_groups WHERE id=? AND EXISTS(SELECT 1 FROM notification_groups WHERE ${open})`,
-    ).bind(id, ...target),
-    env.DB.prepare("UPDATE notification_groups SET read=0 WHERE id=?").bind(id),
-  ]);
+    .bind(read ? 1 : 0, id, viewerId)
+    .run();
+  if (!group.meta.changes) throw new HttpError(404, "Notification not found.");
 }
 
 // The account's notification settings and its own inbox for the account export: which comment, page or entry, when,

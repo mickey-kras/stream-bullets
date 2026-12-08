@@ -11,14 +11,16 @@ CREATE TABLE `notification_groups` (
 	`first_at` integer NOT NULL,
 	`last_at` integer NOT NULL,
 	`read` integer DEFAULT 0 NOT NULL,
+	`closed` integer DEFAULT 0 NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`streamer_id`) REFERENCES `streamers`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`entry_id`) REFERENCES `entries`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "notification_groups_kind_check" CHECK("notification_groups"."kind" IN ('topic', 'poll', 'comment', 'poll_closed')),
-	CONSTRAINT "notification_groups_read_check" CHECK("notification_groups"."read" IN (0,1))
+	CONSTRAINT "notification_groups_read_check" CHECK("notification_groups"."read" IN (0,1)),
+	CONSTRAINT "notification_groups_closed_check" CHECK("notification_groups"."closed" IN (0,1))
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `notification_groups_open_idx` ON `notification_groups` (`user_id`,`kind`,`target_id`) WHERE "notification_groups"."read" = 0;--> statement-breakpoint
+CREATE UNIQUE INDEX `notification_groups_open_idx` ON `notification_groups` (`user_id`,`kind`,`target_id`) WHERE "notification_groups"."closed" = 0;--> statement-breakpoint
 CREATE INDEX `notification_groups_inbox_idx` ON `notification_groups` (`user_id`,`last_at`,`id`);--> statement-breakpoint
 CREATE INDEX `notification_groups_target_idx` ON `notification_groups` (`user_id`,`kind`,`target_id`);--> statement-breakpoint
 CREATE INDEX `notification_groups_entry_idx` ON `notification_groups` (`entry_id`);--> statement-breakpoint

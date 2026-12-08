@@ -487,9 +487,10 @@ These events go to a group, not to a single notification:
 | `comment` | The author of the topic or poll | A new comment of another account. A comment that sends the author a reply or a mention notification is not in the group. |
 | `poll_closed` | The author of the poll | The time of the poll ends. |
 
-A group has one row for each kind and target. The target is the page for `topic` and `poll`, and the topic or poll for `comment` and `poll_closed`.
-New events go to the unread group of their kind and target. After you read a group, the next event starts a new group.
-If you mark a group unread while a newer unread group exists, the newer group takes its events.
+A group collects the events of one kind and target. The target is the page for `topic` and `poll`, and the topic or poll for `comment` and `poll_closed`.
+New events go to the open group of their kind and target. When you read a group, it closes, and the next event starts a new group.
+If you mark a read group unread, it keeps its events and gets no new events.
+If you turn off the switch of a kind, its open group closes.
 
 The list counts the events of each group when it reads the group. A removed topic, poll or comment leaves the count.
 A group without events leaves the list and the unread count.

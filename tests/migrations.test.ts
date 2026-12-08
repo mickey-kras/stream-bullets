@@ -427,17 +427,19 @@ describe("migrations 0006 onwards", (): void => {
       expect(await own.db.prepare("SELECT * FROM notification_preferences").all().then((value) => value.results)).toEqual([
         { user_id: "host", replies: 0, mentions: 1, topics: 1, polls: 1, comments: 1, poll_closed: 1, polls_checked_at: null },
       ]);
-      const group = (id: string, read: number): D1PreparedStatement =>
+      const group = (id: string, read: number, closed: number): D1PreparedStatement =>
         own.db
           .prepare(
-            `INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at,read)
-              VALUES (?,'host','topic','page','page',1,1,?)`,
+            `INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at,read,closed)
+              VALUES (?,'host','topic','page','page',1,1,?,?)`,
           )
-          .bind(id, read);
-      await group("read-1", 1).run();
-      await group("read-2", 1).run();
-      await group("open-1", 0).run();
-      await expect(group("open-2", 0).run()).rejects.toThrow(/UNIQUE/u);
+          .bind(id, read, closed);
+      // Only one group of a target is open. A closed group can be unread next to it.
+      await group("read", 1, 1).run();
+      await group("unread-closed", 0, 1).run();
+      await group("open-1", 0, 0).run();
+      await expect(group("open-2", 0, 0).run()).rejects.toThrow(/UNIQUE/u);
+      await expect(group("bad", 0, 2).run()).rejects.toThrow(/CHECK/u);
       await expect(
         own.db
           .prepare(

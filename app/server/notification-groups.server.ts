@@ -28,7 +28,7 @@ export const groupCount = `CASE g.kind
 
 // Adds the event to the open group of its kind and target, or opens a group. A group never reaches back more than the
 // retention time.
-const openGroup = `ON CONFLICT(user_id,kind,target_id) WHERE read=0 DO UPDATE
+const openGroup = `ON CONFLICT(user_id,kind,target_id) WHERE closed=0 DO UPDATE
   SET last_at=max(last_at,excluded.last_at),first_at=max(first_at,excluded.last_at-${NOTIFICATION_RETENTION_MS})`;
 
 function pruneGroups(env: AppEnv, recipient: string, id: string): D1PreparedStatement {

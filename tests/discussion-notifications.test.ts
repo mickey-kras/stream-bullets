@@ -3,6 +3,7 @@ import type { AppEnv } from "../app/env";
 import type { CommentMention, NotificationItem, NotificationPreferences } from "../app/types";
 import { getCommentThread, listComments, mutateComment } from "../app/server/comments.server";
 import { mutateEntry } from "../app/server/data.server";
+import { createMash } from "../app/server/mash.server";
 import {
   listNotifications, markNotification, mentionCandidates, notificationStatements, saveNotificationPreferences,
 } from "../app/server/discussion-notifications.server";
@@ -294,17 +295,26 @@ describe("grouped notifications", (): void => {
     expect(await inbox("fan")).toEqual([]);
   });
 
-  it("starts a new group after a read one, and merges a group marked unread into the open one", async (): Promise<void> => {
+  it("starts a new group after a read one, and keeps a group marked unread apart from the newer groups", async (): Promise<void> => {
     await topic("fan", "First");
     await topic("fan", "Second");
     const first = await group("topic");
     await markNotification(env, "host", first.id, true);
     expect((await listNotifications(env, "host")).unreadCount).toBe(0);
     await topic("other", "Third");
-    expect(await inbox()).toEqual(["topic 1 unread", "topic 2 read"]);
+    const second = await group("topic");
+    await markNotification(env, "host", second.id, true);
+    await topic("fan", "Fourth");
+    expect(await inbox()).toEqual(["topic 1 unread", "topic 1 read", "topic 2 read"]);
+    // The oldest group comes back unread with its own events. The next event goes to the open group.
     await markNotification(env, "host", first.id, false);
-    expect(await inbox()).toEqual(["topic 3 unread"]);
-    expect((await listNotifications(env, "host")).unreadCount).toBe(1);
+    await topic("other", "Fifth");
+    expect(await inbox()).toEqual(["topic 2 unread", "topic 1 read", "topic 2 unread"]);
+    expect((await listNotifications(env, "host")).unreadCount).toBe(2);
+    expect((await listGroupItems(env, "host", first.id)).map((item) => item.title)).toEqual(["Second", "First"]);
+    await markNotification(env, "host", first.id, true);
+    await topic("fan", "Sixth");
+    expect(await inbox()).toEqual(["topic 3 unread", "topic 1 read", "topic 2 read"]);
     await expect(markNotification(env, "fan", (await group("topic")).id, true)).rejects.toMatchObject({ status: 404 });
   });
 
@@ -339,6 +349,34 @@ describe("grouped notifications", (): void => {
     await post("fan", "Comment");
     expect(await inbox()).toEqual([]);
     expect((await listNotifications(env, "host")).preferences).toMatchObject({ topics: false, pollClosed: false });
+  });
+
+  it("starts a new group after a switch was off, so the group has no event the account did not get", async (): Promise<void> => {
+    const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 2));
+    await topic("fan", "Before");
+    await tick();
+    await saveNotificationPreferences(env, "host", { ...switches(true, true), topics: false });
+    await topic("fan", "Off");
+    await tick();
+    await saveNotificationPreferences(env, "host", switches(true, true));
+    await topic("fan", "After");
+    expect(await inbox()).toEqual(["topic 1 unread", "topic 1 unread"]);
+    const titles = async (item: NotificationItem): Promise<(string | null)[]> =>
+      (await listGroupItems(env, "host", item.id)).map((value) => value.title);
+    const [newer, older] = (await listNotifications(env, "host")).notifications;
+    expect(await titles(newer)).toEqual(["After"]);
+    expect(await titles(older)).toEqual(["Before"]);
+  });
+
+  it("adds a new Mash Battle of another account to the polls group", async (): Promise<void> => {
+    await createMash(env, "fan", "page", {
+      action: "create",
+      kind: "mash",
+      title: "Cats or dogs",
+      options: ["Cats", "Dogs"],
+      durationS: 30,
+    });
+    expect(await inbox()).toEqual(["poll 1 unread"]);
   });
 
   it("adds a closed poll once, and only for polls that end after the first check", async (): Promise<void> => {
