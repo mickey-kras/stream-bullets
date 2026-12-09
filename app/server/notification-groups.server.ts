@@ -44,13 +44,13 @@ export function entryGroupStatements(env: AppEnv, entryId: string): D1PreparedSt
     LEFT JOIN notification_preferences p ON p.user_id=s.owner_id
     WHERE e.id=? AND e.author_id<>s.owner_id
       AND CASE e.kind WHEN 'topic' THEN coalesce(p.topics,1) ELSE coalesce(p.polls,1) END=1`;
+  const groupJoin = `JOIN notification_groups g ON g.user_id=s.owner_id AND g.kind=${kind} AND g.target_id=s.id AND g.closed=0`;
   return [
     env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at)
       SELECT lower(hex(randomblob(16))),s.owner_id,${kind},s.id,s.id,e.created_at,e.created_at
       ${grouped()} ${openGroup}`).bind(entryId),
     env.DB.prepare(`INSERT INTO notification_group_entries (group_id,entry_id,created_at)
-      SELECT g.id,e.id,e.created_at ${grouped(`JOIN notification_groups g
-        ON g.user_id=s.owner_id AND g.kind=${kind} AND g.target_id=s.id AND g.closed=0`)}`).bind(entryId),
+      SELECT g.id,e.id,e.created_at ${grouped(groupJoin)}`).bind(entryId),
     pruneGroups(env, "SELECT s.owner_id FROM entries e JOIN streamers s ON s.id=e.streamer_id WHERE e.id=?", entryId),
   ];
 }
@@ -62,13 +62,13 @@ export function commentGroupStatements(env: AppEnv, commentId: string): D1Prepar
     LEFT JOIN notification_preferences p ON p.user_id=e.author_id
     WHERE c.id=? AND c.removed_at IS NULL AND c.author_id<>e.author_id AND coalesce(p.comments,1)=1
       AND NOT EXISTS(SELECT 1 FROM notifications n WHERE n.comment_id=c.id AND n.user_id=e.author_id)`;
+  const groupJoin = `JOIN notification_groups g ON g.user_id=e.author_id AND g.kind='comment' AND g.target_id=e.id AND g.closed=0`;
   return [
     env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,entry_id,first_at,last_at)
       SELECT lower(hex(randomblob(16))),e.author_id,'comment',e.streamer_id,e.id,e.id,c.created_at,c.created_at
       ${grouped()} ${openGroup}`).bind(commentId),
     env.DB.prepare(`INSERT INTO notification_group_comments (group_id,comment_id,created_at)
-      SELECT g.id,c.id,c.created_at ${grouped(`JOIN notification_groups g
-        ON g.user_id=e.author_id AND g.kind='comment' AND g.target_id=e.id AND g.closed=0`)}`).bind(commentId),
+      SELECT g.id,c.id,c.created_at ${grouped(groupJoin)}`).bind(commentId),
     pruneGroups(
       env,
       "SELECT e.author_id FROM entry_comments c JOIN entries e ON e.id=c.entry_id WHERE c.id=?",
