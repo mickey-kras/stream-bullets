@@ -29,7 +29,7 @@ import {
   streamerRole,
 } from "./access.server";
 import { IDEA_CATEGORIES, isUntouchedTemplate, NEW_IDEA_STATUS } from "../lib/ideas";
-import { BINARY_OPTIONS } from "../lib/polls";
+import { BINARY_OPTIONS, customBinaryLabels } from "../lib/polls";
 import { auditStatement, type AuditEntry } from "./audit.server";
 import { HttpError, validationError } from "./http.server";
 import { imageStorageKey, ownedImage } from "./images.server";
@@ -824,15 +824,6 @@ async function newEntryStatus(
   if (official && category === "bug" && isUntouchedTemplate(action.body ?? ""))
     throw new HttpError(400, "Describe the bug: fill in what happened and how to reproduce it.", "bug_template_empty");
   return official ? NEW_IDEA_STATUS : null;
-}
-
-/** The JSON for `binary_labels`. Only a Yes/No poll with labels that differ from the stored options has it. */
-function customBinaryLabels(action: Extract<EntryAction, { action: "create" }>): string | null {
-  if (action.kind !== "binary" || action.options === undefined) return null;
-  const custom: boolean = action.options.some(
-    (label: string, index: number): boolean => label !== BINARY_OPTIONS[index],
-  );
-  return custom ? JSON.stringify(action.options) : null;
 }
 
 /**

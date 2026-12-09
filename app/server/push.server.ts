@@ -123,7 +123,6 @@ interface PushMessage {
   body: string;
   // A path of this site.
   url: string;
-  // A newer message with the same tag replaces the older one.
   tag: string;
 }
 
