@@ -1532,11 +1532,18 @@ user access token with these permissions: `instagram_basic`, `instagram_manage_c
 2. `GET /me/permissions` gives the granted permissions. A login without each permission gets `scope_missing`.
 3. `GET /me/accounts` gives the Pages. The first Page with `instagram_business_account` gives the account. Its ID
    is the external ID, and its username is the display name. A login without such a Page gets `account_missing`.
+4. `GET /me?fields=id` gives the Meta user. The connection stores that ID as `grant_id`.
 
 The long-lived token lasts about 60 days, and Meta gives no refresh token. When it expires, the connection shows
-`needs_reauth`, and the owner connects Instagram again. A disconnect sends `DELETE /me/permissions`. That call ends
-each token of the Meta user for this app, as a Google revoke does. So a refused callback does not revoke a token
-while a connection of the same account uses the grant.
+`needs_reauth`, and the owner connects Instagram again.
+
+A disconnect sends `DELETE /me/permissions`. That call ends each token of the Meta user for this app, as a Google
+revoke does. One Meta user can connect two Instagram accounts, also to two pages. So no revoke happens while
+another connection has the same `grant_id`:
+
+- A refused callback keeps the new token. An example is a reconnect that gives another account of the same user.
+- A failed connect deletes its tokens, but it keeps the grant.
+- A disconnect deletes the tokens and answers `revoked: true`. The other connection keeps the grant.
 
 ### Poll
 
@@ -1559,7 +1566,8 @@ not read Instagram, so `stream_event_sources` keeps its own list of platforms.
 
 ### Migration
 
-Migration 0069 adds `instagram` to the CHECK of `channel_connections`. SQLite cannot change a CHECK in place.
+Migration 0069 adds `instagram` to the CHECK of `channel_connections` and adds the nullable `grant_id`. SQLite
+cannot change a CHECK in place.
 `channel_tokens` refers to the table with `ON DELETE CASCADE`, and D1 keeps foreign keys on in a migration, so a
 drop deletes the token rows. The migration copies both tables out, makes the table again, and copies the
 connections back before their tokens.

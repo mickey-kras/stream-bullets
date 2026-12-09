@@ -576,9 +576,9 @@ describe("the Instagram connection", (): void => {
       connection: { displayName: "insta_host", status: "active", code: null },
     });
     const row = await env.DB.prepare(
-      "SELECT id, external_id, scopes, support_events FROM channel_connections WHERE platform='instagram'",
-    ).first<{ id: string; external_id: string; scopes: string; support_events: number }>();
-    expect(row).toMatchObject({ external_id: "17841400000000001", support_events: 0 });
+      "SELECT id, external_id, scopes, support_events, grant_id FROM channel_connections WHERE platform='instagram'",
+    ).first<{ id: string; external_id: string; scopes: string; support_events: number; grant_id: string }>();
+    expect(row).toMatchObject({ external_id: "17841400000000001", support_events: 0, grant_id: "10200000000000001" });
     expect(row?.scopes.split(" ").sort()).toEqual([
       "instagram_basic",
       "instagram_manage_comments",
@@ -594,6 +594,7 @@ describe("the Instagram connection", (): void => {
       "GET /v27.0/oauth/access_token",
       "GET /v27.0/me/permissions",
       "GET /v27.0/me/accounts",
+      "GET /v27.0/me",
     ]);
     expect(Object.fromEntries(graph[0].url.searchParams)).toEqual({
       client_id: "3700000000000001",
@@ -623,6 +624,35 @@ describe("the Instagram connection", (): void => {
     const state = (await startConnect("instagram")).searchParams.get("state") ?? "";
     expect(await callback("instagram", { state, error: "access_denied", error_reason: "user_denied" })).toBe("denied");
     expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_connections").first("n")).toBe(0);
+  });
+
+  it("keeps a Meta grant that another connection uses", async (): Promise<void> => {
+    env.INSTAGRAM = "on";
+    const revokes = (): number => fake.calls.filter((item) => item.method === "DELETE").length;
+    expect(await connectChannel("instagram")).toBe("connected");
+    const first = await env.DB.prepare("SELECT id FROM channel_connections WHERE platform='instagram'").first("id");
+    // The same Meta user picks another account: the refused token shares the grant of the stored connection.
+    fake.identity.instagram = { id: "17841400000000002", name: "insta_second" };
+    fake.calls.length = 0;
+    expect(await connectChannel("instagram")).toBe("disconnect_first");
+    expect(revokes()).toBe(0);
+    expect(await loadTokens(env, String(first), "instagram")).toMatchObject({ accessToken: "instagram-access" });
+    // Another Meta user's refused grant is given back.
+    fake.identity.meta = "10200000000000002";
+    expect(await connectChannel("instagram")).toBe("disconnect_first");
+    expect(revokes()).toBe(1);
+    // One Meta user connects a second account to another page: a disconnect of either keeps the grant.
+    fake.identity.meta = "10200000000000001";
+    expect(await connectChannel("instagram", "rival")).toBe("connected");
+    fake.calls.length = 0;
+    const kept = await call("DELETE", "channels/instagram", { user: "owner" });
+    expect(await kept.json()).toEqual({ revoked: true });
+    expect(revokes()).toBe(0);
+    const second = await env.DB.prepare("SELECT id FROM channel_connections WHERE platform='instagram'").first("id");
+    expect(await loadTokens(env, String(second), "instagram")).toMatchObject({ accessToken: "instagram-access" });
+    const last = await call("DELETE", "channels/instagram", { user: "rival" });
+    expect(await last.json()).toEqual({ revoked: true });
+    expect(revokes()).toBe(1);
   });
 
   it("disconnects with a revoke of the Meta permissions", async (): Promise<void> => {

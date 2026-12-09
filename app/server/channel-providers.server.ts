@@ -276,12 +276,22 @@ export function youtubeReason(body: unknown): string | null {
 const nameSchema = z.string().trim().min(1).max(100);
 const externalIdSchema = z.union([z.string().regex(/^[\w-]{1,64}$/), z.number().int().nonnegative()]).transform(String);
 
+/**
+ * A channel and, where one revoke ends all of a user's tokens for the app (Instagram), the user who granted the
+ * token. `grantId` is null for the other platforms.
+ */
+export interface ChannelIdentity {
+  externalId: string;
+  displayName: string;
+  grantId: string | null;
+}
+
 /** The channel the token belongs to: the proof of ownership. Its id is the platform's stable id. */
 export async function channelIdentity(
   env: AppEnv,
   platform: ActivityPlatform,
   accessToken: string,
-): Promise<{ externalId: string; displayName: string }> {
+): Promise<ChannelIdentity> {
   if (platform === "instagram") return instagramIdentity(accessToken);
   const auth = { Authorization: `Bearer ${accessToken}` };
   if (platform === "twitch") {
@@ -290,18 +300,18 @@ export async function channelIdentity(
       .parse(
         await getJson("https://api.twitch.tv/helix/users", { ...auth, "Client-Id": providerClient(env, platform).id }),
       );
-    return { externalId: body.data[0].id, displayName: body.data[0].display_name };
+    return { externalId: body.data[0].id, displayName: body.data[0].display_name, grantId: null };
   }
   if (platform === "youtube") {
     const body = z
       .object({ items: z.array(z.object({ id: externalIdSchema, snippet: z.object({ title: nameSchema }) })).min(1) })
       .parse(await getJson("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", auth));
-    return { externalId: body.items[0].id, displayName: body.items[0].snippet.title };
+    return { externalId: body.items[0].id, displayName: body.items[0].snippet.title, grantId: null };
   }
   const body = z
     .object({ data: z.array(z.object({ user_id: externalIdSchema, name: nameSchema })).length(1) })
     .parse(await getJson("https://api.kick.com/public/v1/users", auth));
-  return { externalId: body.data[0].user_id, displayName: body.data[0].name };
+  return { externalId: body.data[0].user_id, displayName: body.data[0].name, grantId: null };
 }
 
 /** An app access token for Twitch EventSub webhooks (client credentials). It is never stored. */

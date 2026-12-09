@@ -93,3 +93,18 @@ export async function pageSuspended(db: D1Database, streamerId: string | undefin
   const row = await db.prepare("SELECT status FROM streamers WHERE id=?").bind(streamerId).first<{ status: string }>();
   return row?.status === "suspended";
 }
+
+/**
+ * Another connection uses the grant of this one (Instagram: the same Meta user). A revoke would end its tokens too,
+ * so a disconnect only deletes this connection's tokens.
+ */
+export async function grantShared(db: D1Database, connectionId: string): Promise<boolean> {
+  const row = await db
+    .prepare(
+      `SELECT 1 FROM channel_connections o JOIN channel_connections c
+        ON o.platform = c.platform AND o.grant_id = c.grant_id AND o.id <> c.id WHERE c.id=? LIMIT 1`,
+    )
+    .bind(connectionId)
+    .first();
+  return row !== null;
+}

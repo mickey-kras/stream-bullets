@@ -44,6 +44,8 @@ export interface FakeProviders {
   identity: Record<"twitch" | "youtube" | "kick", { id: string; name: string }> & {
     /** The Instagram professional account of the first Page, or null for a login without one. */
     instagram: { id: string; name: string } | null;
+    /** The Meta user who logs in to Instagram: the grant that one revoke ends. */
+    meta: string;
   };
   /** The comments of the Instagram live video, or null while the account is not live. */
   instagramComments: unknown[] | null;
@@ -154,7 +156,7 @@ export const INSTAGRAM_PERMISSIONS = [
   "pages_read_engagement",
 ];
 
-/** The Meta Graph API: the code and token exchanges, the permissions, the Pages and the live video. */
+/** The Meta Graph API: the code and token exchanges, the permissions, the user, the Pages and the live video. */
 function metaGraph(fake: FakeProviders, url: URL, method: string): Response {
   const path = url.pathname.replace(/^\/v27\.0/, "");
   if (path === "/oauth/access_token") {
@@ -179,6 +181,7 @@ function metaGraph(fake: FakeProviders, url: URL, method: string): Response {
       ],
     });
   }
+  if (path === "/me") return json({ id: fake.identity.meta });
   if (path.endsWith("/live_media")) {
     if (fake.instagramError !== null) return json({ error: { code: fake.instagramError, message: "nope" } }, 400);
     if (fake.instagramComments === null) return json({ data: [] });
@@ -219,6 +222,7 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
       youtube: { id: "UCchannel1", name: "Tube Host" },
       kick: { id: "333", name: "KickHost" },
       instagram: { id: "17841400000000001", name: "insta_host" },
+      meta: "10200000000000001",
     },
     instagramComments: null,
     instagramError: null,

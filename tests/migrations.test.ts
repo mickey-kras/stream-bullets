@@ -350,7 +350,7 @@ describe("migrations 0006 onwards", (): void => {
     ]);
   });
 
-  it("rebuilds channel_connections (0069) for Instagram and keeps every connection and its tokens", async (): Promise<void> => {
+  it("rebuilds channel_connections (0069) for Instagram and grant_id, and keeps every connection and its tokens", async (): Promise<void> => {
     // A database of its own: the connections and their tokens must exist before the migration runs.
     const own: TestDatabase = await createTestDatabase({ migrate: false });
     try {
@@ -399,10 +399,12 @@ describe("migrations 0006 onwards", (): void => {
         own.db,
         files.filter((file: string): boolean => file >= "0069"),
       );
-      // The columns come in another order; each value stays.
+      // The columns come in another order; each value stays, and the new `grant_id` starts null.
       const sorted = (rows: Record<string, unknown>[]): string =>
         JSON.stringify(rows.map((row) => Object.fromEntries(Object.entries(row).sort())));
-      expect(sorted(await read("SELECT * FROM channel_connections ORDER BY id"))).toBe(sorted(before.connections));
+      expect(sorted(await read("SELECT * FROM channel_connections ORDER BY id"))).toBe(
+        sorted(before.connections.map((row) => ({ ...row, grant_id: null }))),
+      );
       expect(await read("SELECT * FROM channel_tokens ORDER BY connection_id")).toEqual(before.tokens);
       expect(await read("SELECT name FROM sqlite_master WHERE name LIKE '%_0069'")).toEqual([]);
       expect(
@@ -417,6 +419,9 @@ describe("migrations 0006 onwards", (): void => {
       await connection("ig", "instagram").run();
       await expect(connection("tiktok", "tiktok").run()).rejects.toThrow(/CHECK constraint failed/);
       await expect(connection("ig2", "instagram").run()).rejects.toThrow(/UNIQUE constraint failed/);
+      await expect(own.db.prepare("UPDATE channel_connections SET grant_id='' WHERE id='ig'").run()).rejects.toThrow(
+        /CHECK constraint failed/,
+      );
       await token("ig").run();
       await own.db.prepare("DELETE FROM channel_connections WHERE id='ig'").run();
       expect(await read("SELECT connection_id FROM channel_tokens ORDER BY connection_id")).toEqual([

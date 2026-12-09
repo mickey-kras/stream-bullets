@@ -11,6 +11,7 @@ import {
 import { assertStreamerWritable, isAdmin } from "./access.server";
 import { auditStatement } from "./audit.server";
 import {
+  type ChannelIdentity,
   PROVIDERS,
   ProviderError,
   ReauthRequired,
@@ -376,7 +377,7 @@ async function finishConnect(
   if (streamer?.id !== state.streamerId) return "session_mismatch";
   await assertStreamerWritable(env, streamer.id, userId);
   let tokens: Awaited<ReturnType<typeof exchangeCode>>;
-  let identity: { externalId: string; displayName: string };
+  let identity: ChannelIdentity;
   try {
     tokens = await exchangeCode(env, platform, {
       code,
@@ -428,12 +429,12 @@ async function connectAuthorizedChannel(
   wanted: { userId: string; streamerId: string; channel: string | null },
   platform: ActivityPlatform,
   tokens: Awaited<ReturnType<typeof exchangeCode>>,
-  identity: { externalId: string; displayName: string },
+  identity: ChannelIdentity,
   now: number,
 ): Promise<ConnectResult> {
   const { userId, streamerId } = wanted;
   if (PROVIDERS[platform].scopes.some((scope: string) => !tokens.scopes.includes(scope))) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
+    await refuseTokens(env, platform, tokens, identity);
     return "scope_missing";
   }
   // Each connection reads support events. Their scopes are optional: without them the channel connects, reads
@@ -448,7 +449,7 @@ async function connectAuthorizedChannel(
   const existing: OwnerRow | undefined = owner.results[0];
   const refused: ConnectResult | null = refusedConnect(owner.results, wanted, identity.externalId);
   if (refused) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
+    await refuseTokens(env, platform, tokens, identity);
     return refused;
   }
   const connectionId = existing?.id ?? crypto.randomUUID();
@@ -459,11 +460,11 @@ async function connectAuthorizedChannel(
       env.DB.prepare(
         `INSERT INTO channel_connections
           (id, streamer_id, platform, external_id, display_name, scopes, status, status_code, created_at, updated_at,
-            data_read_at, support_events)
-          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'error', 'subscribe_failed', ?7, ?7, ?7, ?8)
+            data_read_at, support_events, grant_id)
+          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'error', 'subscribe_failed', ?7, ?7, ?7, ?8, ?9)
           ON CONFLICT(id) DO UPDATE SET display_name=excluded.display_name, scopes=excluded.scopes, status='error',
             status_code='subscribe_failed', updated_at=excluded.updated_at, data_read_at=excluded.data_read_at,
-            support_events=excluded.support_events
+            support_events=excluded.support_events, grant_id=excluded.grant_id
           WHERE channel_connections.status_code IS NOT 'disconnecting'`,
       ).bind(
         connectionId,
@@ -474,6 +475,7 @@ async function connectAuthorizedChannel(
         tokens.scopes.join(" "),
         now,
         support ? 1 : 0,
+        identity.grantId,
       ),
       auditStatement(
         env,
@@ -493,11 +495,11 @@ async function connectAuthorizedChannel(
     // No change: a disconnect marked the row after the check above. Its final delete removes the row and tokens.
     written = upsert.meta.changes > 0;
   } catch (error: unknown) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
+    await refuseTokens(env, platform, tokens, identity);
     return connectionWriteFailure(error);
   }
   if (!written) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
+    await refuseTokens(env, platform, tokens, identity);
     return "disconnect_first";
   }
   // This isolate may have cached the channel as unknown: deliveries start at once here.
@@ -523,7 +525,7 @@ async function connectAuthorizedChannel(
       env,
       platform,
       tokens,
-      { id: connectionId, writtenAt: now, reconnect: existing !== undefined },
+      { id: connectionId, writtenAt: now, reconnect: existing !== undefined, identity },
       error,
     );
   }
@@ -543,21 +545,33 @@ function connectionWriteFailure(error: unknown): ConnectResult {
 
 /**
  * Gives back an authorization the callback refused. Google and Meta revoke the user's whole grant for this app, so
- * such a token is not revoked while a stored connection of the same channel still uses that grant.
+ * such a token is not revoked while a stored connection still uses that grant: the same channel, or (Meta) another
+ * account of the same user.
  */
 async function refuseTokens(
   env: AppEnv,
   platform: ActivityPlatform,
   tokens: Awaited<ReturnType<typeof exchangeCode>>,
-  externalId: string,
+  identity: ChannelIdentity,
 ): Promise<void> {
-  if (wholeGrant(platform)) {
-    const shared = await env.DB.prepare("SELECT 1 FROM channel_connections WHERE platform=? AND external_id=?")
-      .bind(platform, externalId)
-      .first();
-    if (shared) return;
-  }
+  if (wholeGrant(platform) && (await grantInUse(env, platform, identity, null))) return;
   await revokeToken(env, platform, tokens);
+}
+
+/** Another stored connection than `exceptId` uses the grant of `identity`: its channel, or its grant id. */
+async function grantInUse(
+  env: AppEnv,
+  platform: ActivityPlatform,
+  identity: ChannelIdentity,
+  exceptId: string | null,
+): Promise<boolean> {
+  const row = await env.DB.prepare(
+    `SELECT 1 FROM channel_connections
+      WHERE platform=?1 AND id IS NOT ?2 AND (external_id=?3 OR grant_id=?4) LIMIT 1`,
+  )
+    .bind(platform, exceptId, identity.externalId, identity.grantId)
+    .first();
+  return row !== null;
 }
 
 /** A revoke of this platform ends every token of the user for this app, not only the one revoked. */
@@ -573,7 +587,7 @@ async function abandonConnect(
   env: AppEnv,
   platform: ActivityPlatform,
   tokens: Awaited<ReturnType<typeof exchangeCode>>,
-  connection: { id: string; writtenAt: number; reconnect: boolean },
+  connection: { id: string; writtenAt: number; reconnect: boolean; identity: ChannelIdentity },
   error: unknown,
 ): Promise<ConnectResult> {
   logError("channel_connect_failed", error);
@@ -610,7 +624,8 @@ async function abandonConnect(
     // The token is revoked, so what stays cannot read the channel. The owner sees an error and retries.
     logError("channel_connect_cleanup_failed", cleanupError);
   }
-  if (wholeGrant(platform) && owned) await revokeToken(env, platform, tokens);
+  if (wholeGrant(platform) && owned && !(await grantInUse(env, platform, connection.identity, connection.id)))
+    await revokeToken(env, platform, tokens);
   return "failed";
 }
 

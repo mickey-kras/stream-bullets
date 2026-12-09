@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AppEnv } from "../env";
-import { ProviderError, ReauthRequired } from "./channel-providers.server";
+import { type ChannelIdentity, ProviderError, ReauthRequired } from "./channel-providers.server";
 import type { ChannelTokens } from "./channel-tokens.server";
 import { EXTERNAL_TIMEOUT_MS, HttpError } from "./http.server";
 
@@ -136,11 +136,14 @@ const accountsSchema = z.object({
     .max(100),
 });
 
+const metaUserSchema = z.object({ id: z.string().regex(/^\d{1,64}$/) });
+
 /**
  * The Instagram professional account that the login gave: the first Page with a linked account. Its id is the
- * stable Instagram user id. A login without such an account cannot connect.
+ * stable Instagram user id. A login without such an account cannot connect. `grantId` is the Meta user who granted
+ * the token: one revoke ends every token of that user for the app.
  */
-export async function instagramIdentity(accessToken: string): Promise<{ externalId: string; displayName: string }> {
+export async function instagramIdentity(accessToken: string): Promise<ChannelIdentity> {
   const body = accountsSchema.parse(
     await graphGet("/me/accounts", {
       fields: "instagram_business_account{id,username}",
@@ -150,7 +153,8 @@ export async function instagramIdentity(accessToken: string): Promise<{ external
   );
   const account = body.data.find((page) => page.instagram_business_account)?.instagram_business_account;
   if (!account) throw new ProviderError(404, "no_instagram_account");
-  return { externalId: account.id, displayName: account.username };
+  const user = metaUserSchema.parse(await graphGet("/me", { fields: "id", access_token: accessToken }));
+  return { externalId: account.id, displayName: account.username, grantId: user.id };
 }
 
 /** Removes the app's permissions of the Meta user: Meta ends every token of this app for that user. */

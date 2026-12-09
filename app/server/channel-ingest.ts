@@ -33,7 +33,7 @@ import { chatModerationSchema } from "../lib/chat-moderation";
 import { type PublishDeps, publishRequestSchema, publishRequested } from "./schedule-publish-host";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
-import { pageSuspended, readConnection, type Connection } from "./channel-ingest-state";
+import { grantShared, pageSuspended, readConnection, type Connection } from "./channel-ingest-state";
 import {
   SNAPSHOT_SIZE,
   SNAPSHOT_MAX_AGE_MS,
@@ -832,7 +832,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       left = await unsubscribe(this.env, platform, known.ids, tokens?.accessToken ?? null);
       // Reported as done only when the provider's own list was read and every delete succeeded.
       unsubscribed = known.listed && left.length === 0;
-      if (tokens) revoked = await revokeToken(this.env, platform, tokens);
+      // A grant that another page's connection uses stays: this connection's tokens go with its row.
+      if (tokens)
+        revoked = (await grantShared(this.env.DB, connection.id)) || (await revokeToken(this.env, platform, tokens));
     }
     // A close (account deletion) during this disconnect already deleted all storage: write nothing back.
     if (this.generations.get(platform) !== generation) return { revoked, unsubscribed };

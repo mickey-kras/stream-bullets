@@ -7441,6 +7441,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -7502,6 +7509,10 @@
         "channel_connections_support_check": {
           "name": "channel_connections_support_check",
           "value": "\"channel_connections\".\"support_events\" IN (0, 1)"
+        },
+        "channel_connections_grant_check": {
+          "name": "channel_connections_grant_check",
+          "value": "\"channel_connections\".\"grant_id\" IS NULL OR length(\"channel_connections\".\"grant_id\") BETWEEN 1 AND 64"
         }
       }
     },
