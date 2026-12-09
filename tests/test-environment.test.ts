@@ -125,6 +125,8 @@ describe("test environment isolation", (): void => {
     { TWITCH_EVENTSUB_SECRET: "x" },
     { CHANNEL_TOKEN_KEYS: "x" },
     { NOTIFY_FROM: "x" },
+    { VAPID_PUBLIC_KEY: "x" },
+    { VAPID_PRIVATE_KEY: "x" },
     { NOTIFY_EMAIL: {} as SendEmail },
     { CRON_HEARTBEAT_URL: "https://example.com" },
   ])("fails closed for unsafe settings %j", (settings): void => {

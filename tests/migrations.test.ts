@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0069", (): void => {
+  it("covers 0006 to 0070", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -347,6 +347,7 @@ describe("migrations 0006 onwards", (): void => {
       "0067",
       "0068",
       "0069",
+      "0070",
     ]);
   });
 
@@ -486,6 +487,66 @@ describe("migrations 0006 onwards", (): void => {
       await action("c", "chatgpt").run();
       await own.db.prepare("DELETE FROM user WHERE id='host'").run();
       expect(await own.db.prepare("SELECT count(*) AS n FROM assistant_actions").first<number>("n")).toBe(0);
+    } finally {
+      await own.dispose();
+    }
+  });
+
+  it("keeps the saved switches, starts push off, and adds the push subscriptions of each account (0070)", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase({ migrate: false });
+    try {
+      const files: string[] = await migrationFiles();
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file < "0070"),
+      );
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)",
+        ),
+        own.db.prepare(
+          "INSERT INTO notification_preferences (user_id,replies,comments,polls_checked_at) VALUES ('host',0,0,5)",
+        ),
+      ]);
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file.startsWith("0070")),
+      );
+      expect(
+        await own.db
+          .prepare("SELECT * FROM notification_preferences")
+          .all()
+          .then((value) => value.results),
+      ).toEqual([
+        {
+          user_id: "host",
+          replies: 0,
+          mentions: 1,
+          topics: 1,
+          polls: 1,
+          comments: 0,
+          poll_closed: 1,
+          polls_checked_at: 5,
+          push_replies: 0,
+          push_mentions: 0,
+          push_topics: 0,
+          push_polls: 0,
+          push_comments: 0,
+          push_poll_closed: 0,
+        },
+      ]);
+      await expect(own.db.prepare("UPDATE notification_preferences SET push_polls=2").run()).rejects.toThrow(/CHECK/u);
+      const subscription = (id: string, endpoint: string, p256dh = "p".repeat(87)): D1PreparedStatement =>
+        own.db
+          .prepare(
+            "INSERT INTO push_subscriptions (id,user_id,endpoint,p256dh,auth,created_at) VALUES (?,'host',?,?,?,1)",
+          )
+          .bind(id, endpoint, p256dh, "a".repeat(22));
+      await subscription("one", "https://fcm.googleapis.com/fcm/send/one").run();
+      await expect(subscription("two", "https://fcm.googleapis.com/fcm/send/one").run()).rejects.toThrow(/UNIQUE/u);
+      await expect(subscription("three", "https://fcm.googleapis.com/x", "short").run()).rejects.toThrow(/CHECK/u);
+      await own.db.prepare("DELETE FROM user WHERE id='host'").run();
+      expect(await own.db.prepare("SELECT count(*) AS n FROM push_subscriptions").first<number>("n")).toBe(0);
     } finally {
       await own.dispose();
     }

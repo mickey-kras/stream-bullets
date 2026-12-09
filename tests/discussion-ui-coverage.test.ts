@@ -67,18 +67,23 @@ it.each<StreamerStatus>(["frozen", "suspended"])("renders a disabled composer on
   );
 });
 
+const off = { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false };
+
 it("renders the empty inbox and saved opt-out preferences together", async () => {
   const initial: NotificationSnapshot = {
     notifications: [],
     nextCursor: null,
     unreadCount: 0,
-    preferences: { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false },
+    preferences: { ...off, push: off },
+    pushKey: null,
   };
   const markup: string = await render(createElement(Notifications, { initial }));
   expect(markup).toContain("No notifications yet.");
   expect(markup).toContain("Unread notifications: 0");
   expect(markup).not.toContain('checked=""');
   expect(markup).not.toContain("Load more notifications");
+  // Without a push key the server sends no browser push: no push column.
+  expect(markup).not.toContain("Browser push");
 });
 
 it("renders a group of each kind with its count, and a single notification with its author", async () => {
@@ -93,7 +98,11 @@ it("renders a group of each kind with its count, and a single notification with 
     ],
     nextCursor: null,
     unreadCount: 4,
-    preferences: { replies: true, mentions: true, topics: true, polls: false, comments: true, pollClosed: true },
+    preferences: {
+      replies: true, mentions: true, topics: true, polls: false, comments: true, pollClosed: true,
+      push: { ...off, replies: true },
+    },
+    pushKey: "key",
   };
   const markup: string = await render(createElement(Notifications, { initial }));
   expect(markup).toContain("12 new topics on your page");
@@ -104,8 +113,12 @@ it("renders a group of each kind with its count, and a single notification with 
   // Groups with events open their list; a closed poll and a single notification are links.
   expect(markup.match(/aria-expanded="false"/gu)).toHaveLength(3);
   expect(markup).toContain('href="/@host?view=polls&amp;entry=p"');
-  expect(markup.match(/checked=""/gu)).toHaveLength(5);
+  expect(markup.match(/checked=""/gu)).toHaveLength(6);
   expect(markup).toContain("New polls on my page");
+  // A push switch needs the in-app switch of its kind. Each switch is named by its kind and its column.
+  expect(markup.match(/<input[^>]*disabled=""/gu)).toHaveLength(1);
+  expect(markup).toMatch(/<th scope="col" id="([^"]+)-push">Browser push<\/th>/u);
+  expect(markup).toMatch(/aria-labelledby="[^"]+-polls [^"]+-push" disabled=""/u);
 });
 
 it("renders a disabled mention editor with the supplied draft and input boundary", () => {

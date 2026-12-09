@@ -1,5 +1,7 @@
+import { waitUntil } from "cloudflare:workers";
 import { mentionStatements, notificationStatements, validateMentions } from "./discussion-notifications.server";
 import { entryGroupStatements } from "./notification-groups.server";
+import { pushComment, pushEntry } from "./push.server";
 import { and, asc, count, desc, eq, getTableColumns, gt, ne, or, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { z } from "zod";
@@ -877,6 +879,7 @@ async function createEntry(
     false,
     [...entryGroupStatements(env, id), ...after(id)],
   );
+  waitUntil(pushEntry(env, id));
   return { id };
 }
 
@@ -982,6 +985,7 @@ export async function mutateEntry(
           ...after(id),
         ],
       );
+      waitUntil(pushComment(env, id));
       return { id };
     }
   }

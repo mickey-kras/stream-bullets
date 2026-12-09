@@ -1,3 +1,4 @@
+import { waitUntil } from "cloudflare:workers";
 import { z } from "zod";
 import type { AppEnv } from "../env";
 import {
@@ -13,6 +14,7 @@ import { assertStreamerWritable } from "./access.server";
 import { consumeMutationQuota, newPollStatus } from "./data.server";
 import { HttpError } from "./http.server";
 import { entryGroupStatements } from "./notification-groups.server";
+import { pushEntry } from "./push.server";
 import { line } from "./validation";
 
 // Owner actions use HTTP; taps use the live WebSocket.
@@ -90,6 +92,7 @@ export async function createMash(
     ...entryGroupStatements(env, id),
   ]);
   if (created.meta.changes === 0) throw new HttpError(403, "Each page can contain up to 1000 topics and polls.");
+  waitUntil(pushEntry(env, id));
   return { id };
 }
 

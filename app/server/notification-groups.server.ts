@@ -79,17 +79,19 @@ export function commentGroupStatements(env: AppEnv, commentId: string): D1Prepar
 
 // A poll has no event when its time ends. The list of its author adds a group for each poll that ended since the last
 // check. The first check only records the time, so the account gets no notifications for polls from before it.
+// A Mash Battle keeps its end in `entry_mash`.
+const endsAt = "coalesce(e.ends_at,(SELECT m.ends_at FROM entry_mash m WHERE m.entry_id=e.id))";
+/** A poll `e` of the account of preferences `p` that ended after the last check. Binds the time now. */
+export const endedPoll = `e.author_id=p.user_id AND e.kind<>'topic' AND ${endsAt}>p.polls_checked_at AND ${endsAt}<=?`;
+
 export function closedPollStatements(env: AppEnv, userId: string, now: number): D1PreparedStatement[] {
-  // A Mash Battle keeps its end in `entry_mash`.
-  const endsAt = "coalesce(e.ends_at,(SELECT m.ends_at FROM entry_mash m WHERE m.entry_id=e.id))";
-  const ended = `e.author_id=p.user_id AND e.kind<>'topic' AND ${endsAt}>p.polls_checked_at AND ${endsAt}<=?`;
   return [
     env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,entry_id,first_at,last_at)
       SELECT lower(hex(randomblob(16))),e.author_id,'poll_closed',e.streamer_id,e.id,e.id,${endsAt},${endsAt}
-      FROM notification_preferences p JOIN entries e ON ${ended}
+      FROM notification_preferences p JOIN entries e ON ${endedPoll}
       WHERE p.user_id=? AND p.poll_closed=1 ON CONFLICT DO NOTHING`).bind(now, userId),
     env.DB.prepare(`UPDATE notification_preferences AS p SET polls_checked_at=? WHERE p.user_id=?
-      AND EXISTS(SELECT 1 FROM entries e WHERE ${ended})`).bind(now, userId, now),
+      AND EXISTS(SELECT 1 FROM entries e WHERE ${endedPoll})`).bind(now, userId, now),
     env.DB.prepare(`INSERT INTO notification_preferences (user_id,polls_checked_at) VALUES (?,?)
       ON CONFLICT(user_id) DO UPDATE SET polls_checked_at=excluded.polls_checked_at
       WHERE notification_preferences.polls_checked_at IS NULL`).bind(userId, now),
