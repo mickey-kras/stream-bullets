@@ -12,6 +12,7 @@ import {
   POST_SCOPES,
   TIMER_MESSAGES_MIN,
   VIEWER_COOLDOWN_MS,
+  botPlatform,
   builtinCommand,
   commandName,
   moderationGranted,
@@ -307,7 +308,13 @@ export class ChatBotHost {
   /** The owner turned posting on for the platform, and the authorization allows posting. */
   private canPost(config: Config | null, platform: ActivityPlatform): config is Config & { handle: string } {
     const scopes: string[] | undefined = config?.scopes[platform];
-    return Boolean(config?.handle && config.settings.platforms[platform] && scopes && postGranted(platform, scopes));
+    return Boolean(
+      config?.handle &&
+        botPlatform(platform) &&
+        config.settings.platforms[platform] &&
+        scopes &&
+        postGranted(platform, scopes),
+    );
   }
 
   /** The command of a name: a built-in command, or a custom command with this name. */
@@ -506,7 +513,7 @@ export class ChatBotHost {
   private async filter(event: ActivityChat, now: number): Promise<void> {
     const { platform } = event;
     const config: Config | null = await this.load(now);
-    if (!config?.settings.moderation[platform]) return;
+    if (!botPlatform(platform) || !config?.settings.moderation[platform]) return;
     const scopes: string[] | undefined = config.scopes[platform];
     if (!scopes || !moderationGranted(platform, scopes)) return;
     const { filters, blockedWords } = config.settings;
@@ -884,7 +891,7 @@ function moderationReady(
   filter: ChatFilter | null,
 ): ModerationResult | { config: Config; connection: Connection } {
   const { platform } = moderation;
-  if (!config?.settings.moderation[platform]) return "off";
+  if (!botPlatform(platform) || !config?.settings.moderation[platform]) return "off";
   // An automatic action also needs its filter still on.
   if (filter !== null && !config.settings.filters[filter].enabled) return "off";
   const scopes: string[] | undefined = config.scopes[platform];

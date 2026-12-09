@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { CHANNEL_PLATFORMS } from "../../db/enums";
 import { STREAM_TITLE_LENGTH, type ActivityPlatform, type ActivityStream, type ChannelStatus } from "./activity";
 
 /**
@@ -28,16 +27,20 @@ export const BUCKET_MS = 5 * MINUTE_MS;
 export const PROVIDER_START_WINDOW_MS = 15 * MINUTE_MS;
 /** The most live intervals that one channel keeps in one session. A further interval joins the newest one. */
 export const MAX_INTERVALS_PER_PLATFORM = 48;
-export const MAX_INTERVALS = MAX_INTERVALS_PER_PLATFORM * CHANNEL_PLATFORMS.length;
 /** The longest ID of a stream of the schedule. */
 export const MAX_EVENT_ID_LENGTH = 64;
 
+/** The platforms that send live signals. Instagram sends none: its live comments make no session (docs/stream-reports.md). */
+export const SESSION_PLATFORMS = ["twitch", "youtube", "kick"] as const satisfies readonly ActivityPlatform[];
+export type SessionPlatform = (typeof SESSION_PLATFORMS)[number];
+
+export function sessionPlatform(platform: ActivityPlatform): platform is SessionPlatform {
+  return platform !== "instagram";
+}
 /** What started a session: a channel that went live, or the schedule. */
-export const SESSION_STARTS = ["twitch", "youtube", "kick", "schedule"] as const satisfies readonly (
-  | ActivityPlatform
-  | "schedule"
-)[];
+export const SESSION_STARTS = [...SESSION_PLATFORMS, "schedule"] as const;
 export type SessionStart = (typeof SESSION_STARTS)[number];
+export const MAX_INTERVALS = MAX_INTERVALS_PER_PLATFORM * SESSION_PLATFORMS.length;
 
 /**
  * What ended a session. `provider`: the last channel went offline. `schedule`: the stream of the schedule ended.
@@ -69,7 +72,7 @@ export type Interruption = (typeof INTERRUPTIONS)[number];
 
 /** One time span when a channel was live in a session. */
 export interface LiveInterval {
-  platform: ActivityPlatform;
+  platform: SessionPlatform;
   from: number;
   to: number;
   endedBy: IntervalEnd;
@@ -112,9 +115,9 @@ export interface OpenSession {
   /** Only for a session that the schedule started: the schedule holds it open until this time. */
   scheduleEndsAt: number | null;
   /** The channels with an interval that did not end. */
-  platforms: Partial<Record<ActivityPlatform, PlatformLive>>;
+  platforms: Partial<Record<SessionPlatform, PlatformLive>>;
   /** The open gap of each live channel. */
-  gaps: Partial<Record<ActivityPlatform, OpenGap>>;
+  gaps: Partial<Record<SessionPlatform, OpenGap>>;
   /** The live intervals that ended, the oldest first. */
   intervals: LiveInterval[];
 }
@@ -126,7 +129,7 @@ export interface SessionState {
   /** The live stream of the schedule, as the server last read it. */
   schedule: ScheduleWindow | null;
   /** The channels whose connection stops the events now. */
-  interrupted: Partial<Record<ActivityPlatform, Interruption>>;
+  interrupted: Partial<Record<SessionPlatform, Interruption>>;
 }
 
 export const EMPTY_SESSION_STATE: SessionState = { v: 1, session: null, schedule: null, interrupted: {} };
@@ -137,12 +140,12 @@ export const EMPTY_SESSION_STATE: SessionState = { v: 1, session: null, schedule
  * `checked` is the answer to a `check` effect: null when the provider could not say. `tick` is the alarm.
  */
 export type SessionSignal =
-  | { type: "online"; platform: ActivityPlatform; startedAt?: number; title?: string }
-  | { type: "offline"; platform: ActivityPlatform }
-  | { type: "activity"; platform: ActivityPlatform }
-  | { type: "status"; platform: ActivityPlatform; interruption: Interruption | null }
+  | { type: "online"; platform: SessionPlatform; startedAt?: number; title?: string }
+  | { type: "offline"; platform: SessionPlatform }
+  | { type: "activity"; platform: SessionPlatform }
+  | { type: "status"; platform: SessionPlatform; interruption: Interruption | null }
   | { type: "scheduleLive"; window: ScheduleWindow | null }
-  | { type: "checked"; platform: ActivityPlatform; live: boolean | null }
+  | { type: "checked"; platform: SessionPlatform; live: boolean | null }
   | { type: "tick" };
 
 /** The start of a session, as the server records it. */
@@ -168,9 +171,9 @@ export interface SessionClosing extends SessionOpening {
 export type SessionEffect =
   | { type: "open"; session: SessionOpening }
   | { type: "close"; session: SessionClosing }
-  | { type: "gapStart"; platform: ActivityPlatform; reason: GapReason; at: number }
-  | { type: "gapEnd"; platform: ActivityPlatform; reason: GapReason; at: number }
-  | { type: "check"; platform: ActivityPlatform };
+  | { type: "gapStart"; platform: SessionPlatform; reason: GapReason; at: number }
+  | { type: "gapEnd"; platform: SessionPlatform; reason: GapReason; at: number }
+  | { type: "check"; platform: SessionPlatform };
 
 export interface SessionStepResult {
   state: SessionState;
@@ -190,7 +193,7 @@ export function channelInterruption(status: ChannelStatus | "disconnected"): Int
 }
 
 /** The signal of a live signal event. */
-export function streamSignal(event: ActivityStream): SessionSignal {
+export function streamSignal(event: ActivityStream & { platform: SessionPlatform }): SessionSignal {
   if (!event.live) return { type: "offline", platform: event.platform };
   return {
     type: "online",
@@ -202,7 +205,7 @@ export function streamSignal(event: ActivityStream): SessionSignal {
 
 // Schemas -----------------------------------------------------------------------------------------------------------
 
-const platformSchema = z.enum(CHANNEL_PLATFORMS);
+const platformSchema = z.enum(SESSION_PLATFORMS);
 const time = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const title = z.string().max(STREAM_TITLE_LENGTH).nullable();
 const eventId = z.string().min(1).max(MAX_EVENT_ID_LENGTH);
@@ -236,7 +239,7 @@ const openSessionSchema: z.ZodType<OpenSession> = z
   })
   // A gap belongs to a live channel, and a session has something that holds it open or that ended.
   .refine((session: OpenSession): boolean =>
-    CHANNEL_PLATFORMS.every((name: ActivityPlatform): boolean => !session.gaps[name] || !!session.platforms[name]),
+    SESSION_PLATFORMS.every((name: SessionPlatform): boolean => !session.gaps[name] || !!session.platforms[name]),
   )
   .refine(
     (session: OpenSession): boolean =>
@@ -252,10 +255,10 @@ export const sessionStateSchema: z.ZodType<SessionState> = z.object({
 
 // Queries -----------------------------------------------------------------------------------------------------------
 
-/** The channels of the open session in the order of CHANNEL_PLATFORMS. */
-function livePlatforms(session: OpenSession): [ActivityPlatform, PlatformLive][] {
-  const result: [ActivityPlatform, PlatformLive][] = [];
-  for (const name of CHANNEL_PLATFORMS) {
+/** The channels of the open session in the order of SESSION_PLATFORMS. */
+function livePlatforms(session: OpenSession): [SessionPlatform, PlatformLive][] {
+  const result: [SessionPlatform, PlatformLive][] = [];
+  for (const name of SESSION_PLATFORMS) {
     const live: PlatformLive | undefined = session.platforms[name];
     if (live) result.push([name, live]);
   }
@@ -263,7 +266,7 @@ function livePlatforms(session: OpenSession): [ActivityPlatform, PlatformLive][]
 }
 
 /** True while the connection of a live channel has an outage or nothing reads it: it has an open gap of that reason. */
-function isInterrupted(session: OpenSession, name: ActivityPlatform): boolean {
+function isInterrupted(session: OpenSession, name: SessionPlatform): boolean {
   const reason: GapReason | undefined = session.gaps[name]?.reason;
   return reason === "outage" || reason === "unwatched";
 }
@@ -355,7 +358,7 @@ function freshPlatform(since: number, now: number): PlatformLive {
 
 function startGap(
   session: OpenSession,
-  name: ActivityPlatform,
+  name: SessionPlatform,
   reason: GapReason,
   at: number,
   out: SessionEffect[],
@@ -365,7 +368,7 @@ function startGap(
 }
 
 /** Ends the open gap of a channel at `at`, or at its start when `at` is earlier. */
-function endGap(session: OpenSession, name: ActivityPlatform, at: number, out: SessionEffect[]): void {
+function endGap(session: OpenSession, name: SessionPlatform, at: number, out: SessionEffect[]): void {
   const gap: OpenGap | undefined = session.gaps[name];
   if (!gap) return;
   delete session.gaps[name];
@@ -376,7 +379,7 @@ function endGap(session: OpenSession, name: ActivityPlatform, at: number, out: S
 function addPlatform(
   state: SessionState,
   session: OpenSession,
-  name: ActivityPlatform,
+  name: SessionPlatform,
   since: number,
   now: number,
   out: SessionEffect[],
@@ -389,7 +392,7 @@ function addPlatform(
 /** Ends the live interval of a channel. A channel at its limit of intervals extends its newest interval. */
 function endInterval(
   session: OpenSession,
-  [name, live]: [ActivityPlatform, PlatformLive],
+  [name, live]: [SessionPlatform, PlatformLive],
   to: number,
   by: IntervalEnd,
   out: SessionEffect[],
@@ -422,9 +425,9 @@ function expirePlatforms(session: OpenSession, now: number, out: SessionEffect[]
   }
 }
 
-/** The order of intervals in a report: by start, then in the order of CHANNEL_PLATFORMS. */
+/** The order of intervals in a report: by start, then in the order of SESSION_PLATFORMS. */
 function byStart(a: LiveInterval, b: LiveInterval): number {
-  return a.from - b.from || CHANNEL_PLATFORMS.indexOf(a.platform) - CHANNEL_PLATFORMS.indexOf(b.platform);
+  return a.from - b.from || SESSION_PLATFORMS.indexOf(a.platform) - SESSION_PLATFORMS.indexOf(b.platform);
 }
 
 /** Closes the session at `endedAt`. Its channels ended before: a close never ends a live channel. */
@@ -448,7 +451,7 @@ function closeSession(
 }
 
 /** A channel that continues in the next session, with its open gap. */
-type Carried = [ActivityPlatform, PlatformLive, OpenGap | undefined];
+type Carried = [SessionPlatform, PlatformLive, OpenGap | undefined];
 
 /**
  * R10: the session ends at its limit. The channels that are still live, and the schedule that still holds it,
@@ -457,12 +460,12 @@ type Carried = [ActivityPlatform, PlatformLive, OpenGap | undefined];
  * start a new session each day.
  */
 function capSession(state: SessionState, session: OpenSession, capAt: number, out: SessionEffect[]): void {
-  const continues = ([name, live]: [ActivityPlatform, PlatformLive]): boolean =>
+  const continues = ([name, live]: [SessionPlatform, PlatformLive]): boolean =>
     (live.offlineAt === null || live.offlineAt > capAt) &&
     (!isInterrupted(session, name) || capAt - live.confirmedAt < MAX_SILENCE_MS);
   const carried: Carried[] = livePlatforms(session)
     .filter(continues)
-    .map(([name, live]: [ActivityPlatform, PlatformLive]): Carried => [name, live, session.gaps[name]]);
+    .map(([name, live]: [SessionPlatform, PlatformLive]): Carried => [name, live, session.gaps[name]]);
   // A channel that went offline before the limit ends at its offline time. Each other channel ends at the limit.
   for (const entry of livePlatforms(session)) {
     const offlineAt: number | null = entry[1].offlineAt;
@@ -507,7 +510,7 @@ function watchSilence(session: OpenSession, now: number, out: SessionEffect[]): 
 /** The deadlines that passed: the end of channels and of the session, the limit, silence gaps and checks. */
 function advance(state: SessionState, now: number, out: SessionEffect[]): void {
   // Each round of the loop ends one session at its limit. An alarm that is a day late needs a second round.
-  for (let round = 0; round <= CHANNEL_PLATFORMS.length; round++) {
+  for (let round = 0; round <= SESSION_PLATFORMS.length; round++) {
     const session: OpenSession | null = state.session;
     if (session === null) return;
     expirePlatforms(session, now, out);
@@ -580,7 +583,7 @@ function online(
 }
 
 /** R3: a channel went offline. The grace time starts. Its silence gap ends. */
-function offline(session: OpenSession, name: ActivityPlatform, at: number, out: SessionEffect[]): void {
+function offline(session: OpenSession, name: SessionPlatform, at: number, out: SessionEffect[]): void {
   const live: PlatformLive | undefined = session.platforms[name];
   if (live?.offlineAt !== null) return;
   live.offlineAt = Math.max(live.since, at);
@@ -588,7 +591,7 @@ function offline(session: OpenSession, name: ActivityPlatform, at: number, out: 
 }
 
 /** R6: chat or support during a live stream of the schedule starts a session at the start of the stream. */
-function activity(state: SessionState, name: ActivityPlatform, now: number, out: SessionEffect[]): void {
+function activity(state: SessionState, name: SessionPlatform, now: number, out: SessionEffect[]): void {
   const session: OpenSession | null = state.session;
   const schedule: ScheduleWindow | null = state.schedule;
   if (session === null) {
@@ -617,7 +620,7 @@ function activity(state: SessionState, name: ActivityPlatform, now: number, out:
 /** R11: an outage or an unwatched channel is a gap. Its end restarts the silence count. */
 function status(
   state: SessionState,
-  name: ActivityPlatform,
+  name: SessionPlatform,
   interruption: Interruption | null,
   now: number,
   out: SessionEffect[],
@@ -658,7 +661,7 @@ function scheduleLive(state: SessionState, window: ScheduleWindow | null, now: n
 /** R9: the answer to a check. Offline: the channel went offline at its last activity. */
 function checked(
   session: OpenSession,
-  name: ActivityPlatform,
+  name: SessionPlatform,
   live: boolean | null,
   now: number,
   out: SessionEffect[],

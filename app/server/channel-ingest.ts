@@ -17,7 +17,8 @@ import {
 import { banKey, eventForBroadcast, snapshotEvents, snapshotMessage, withoutSupport } from "./channel-ingest-events";
 import { ReauthRequired, refreshTokens, revokeToken, unsubscribe } from "./channel-providers.server";
 import { ChannelSubscriptions } from "./channel-ingest-subscriptions";
-import { YoutubePoller } from "./channel-ingest-youtube";
+import { InstagramPoller } from "./channel-ingest-instagram";
+import { YoutubePoller, type YoutubeHost } from "./channel-ingest-youtube";
 import { channelsOff, loadTokens, replaceTokens, type StoredTokens, TokensUnreadable } from "./channel-tokens.server";
 import { sampleChatAt, sampleSupportAt } from "../lib/chat-feed";
 import { validateTestEnvironment } from "./test-environment-config";
@@ -99,6 +100,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   private readonly subscriptions: ChannelSubscriptions;
   /** The YouTube live chat poll, with the title refresh and the schedule read. */
   private readonly youtube: YoutubePoller;
+  /** The poll of the comments of an Instagram live video. */
+  private readonly instagram: InstagramPoller;
   /** Rows in `seen` and `deleted`, so the count limit runs only when a table is over it. */
   private readonly counts = new Map<IdTable, number>();
   /** Connections read from D1, with when they were read. The handlers that change a connection clear it. */
@@ -135,7 +138,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       schedule: this.scheduleAlarm.bind(this),
       acceptedAt: (platform: ActivityPlatform) => this.healthAt.get(platform) ?? 0,
     });
-    this.youtube = new YoutubePoller({
+    const pollHost: YoutubeHost = {
       env,
       storage: ctx.storage,
       streamerId: () => this.streamerId,
@@ -148,7 +151,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       touch: this.touch.bind(this),
       alertsReady: (since: number) => this.alerts.ready(since),
       ingest: (events: readonly IngestEvent[], now: number): void => this.ingest(this.admitEvents(events, now), now),
-    });
+    };
+    this.youtube = new YoutubePoller(pollHost);
+    this.instagram = new InstagramPoller(pollHost);
     this.chatBot = new ChatBotHost({
       env,
       streamerId: () => this.streamerId,
@@ -335,6 +340,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     // The watchdog measures silence from here, so a page without a consumer is never reported.
     if (first) await this.ctx.storage.put("listeningSince", now);
     await this.youtube.listeningStarted(now);
+    await this.instagram.start(now);
     await this.subscriptions.listeningStarted(now);
   }
 
@@ -342,8 +348,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   private async pageStatusChanged(): Promise<Response> {
     if (await pageSuspended(this.env.DB, this.streamerId)) {
       this.suspensions += 1;
-      // A YouTube poll in flight is superseded: its messages are not stored for a later snapshot.
+      // A poll in flight is superseded: its messages are not stored for a later snapshot.
       this.bump("youtube");
+      this.bump("instagram");
       this.closeSockets("Page suspended");
     }
     return new Response(null, { status: 204 });
@@ -788,6 +795,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
 
   /** A connect succeeded: YouTube polling starts, and the next subscription check waits one interval. */
   private async connectionStarted(platform: ActivityPlatform, now: number): Promise<void> {
+    if (platform === "instagram") return this.instagram.start(now);
     if (platform !== "youtube") return this.subscriptions.connected(platform, now);
     await this.youtube.connected(now);
   }
@@ -831,7 +839,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     // Ids that could not be deleted stay stored: a later connect deletes them first.
     if (left.length > 0) await this.ctx.storage.put(key, left);
     else await this.ctx.storage.delete(key);
-    if (platform === "youtube") await this.ctx.storage.delete("youtube");
+    if (platform === "youtube" || platform === "instagram") await this.ctx.storage.delete(platform);
     await this.ctx.storage.delete(`repair:${platform}`);
     EVENTS.dropPlatform(this.ctx.storage.sql, platform);
     SUPPORT.dropPlatform(this.ctx.storage.sql, platform);
@@ -891,15 +899,19 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       }
     };
     await step("alerts", () => this.alerts.alarm());
-    let wait: number | null;
-    try {
-      wait = await this.youtube.poll(now);
-    } catch (error: unknown) {
-      console.error("channel_poll_failed", {
-        platform: "youtube",
-        cause: error instanceof Error ? error.name : "unknown",
-      });
-      wait = CLEANUP_INTERVAL_MS;
+    let wait: number | null = null;
+    for (const [platform, poller] of [
+      ["youtube", this.youtube],
+      ["instagram", this.instagram],
+    ] as const) {
+      let next: number | null;
+      try {
+        next = await poller.poll(now);
+      } catch (error: unknown) {
+        console.error("channel_poll_failed", { platform, cause: error instanceof Error ? error.name : "unknown" });
+        next = CLEANUP_INTERVAL_MS;
+      }
+      if (next !== null) wait = Math.min(wait ?? Infinity, next);
     }
     await step("subscriptions", async (): Promise<void> => {
       const repair = await this.subscriptions.due(now);

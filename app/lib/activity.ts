@@ -156,6 +156,8 @@ export const CONNECT_RESULTS = [
   "support_denied",
   // The channel is connected, but the provider did not give the permission to post that the chatbot needs.
   "chat_denied",
+  // The login gave no Instagram professional account that is linked to a Facebook Page.
+  "account_missing",
   "failed",
 ] as const;
 export type ConnectResult = (typeof CONNECT_RESULTS)[number];
@@ -188,6 +190,8 @@ export const PLATFORM_CAPABILITIES: Readonly<
   twitch: { delete: true, clear: true, clearUser: true, ban: true, unban: true, emotes: true },
   youtube: { delete: true, clear: false, clearUser: false, ban: true, unban: false, emotes: false },
   kick: { delete: false, clear: false, clearUser: false, ban: true, unban: false, emotes: false },
+  // The poll reads the comments of the live video only.
+  instagram: { delete: false, clear: false, clearUser: false, ban: false, unban: false, emotes: false },
 };
 
 /** The only hosts emote images may come from. URLs are built from emote ids, never taken from a payload. */

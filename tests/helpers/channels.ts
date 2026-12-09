@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
 /**
- * Stands in for the Twitch, Google and Kick endpoints the channel code calls (app/server/channel-providers.server.ts).
+ * Stands in for the Twitch, Google, Kick and Meta endpoints the channel code calls (app/server/channel-providers.server.ts).
  * Each response follows the documented shape. Tests change `fake` to make a provider refuse or fail.
  */
 
@@ -41,7 +41,14 @@ export interface FakeProviders {
   supportStatus: number | null;
   /** Status for creating a subscription of the live signals, when set. The other subscriptions go on. */
   liveStatus: number | null;
-  identity: Record<"twitch" | "youtube" | "kick", { id: string; name: string }>;
+  identity: Record<"twitch" | "youtube" | "kick", { id: string; name: string }> & {
+    /** The Instagram professional account of the first Page, or null for a login without one. */
+    instagram: { id: string; name: string } | null;
+  };
+  /** The comments of the Instagram live video, or null while the account is not live. */
+  instagramComments: unknown[] | null;
+  /** A Graph API error code for each live_media request, when set. */
+  instagramError: number | null;
   /** Scopes the provider says it granted; null grants the scopes of chat, without the scopes of support events. */
   grantedScopes: string[] | null;
   /** Seconds an access token lives. */
@@ -139,6 +146,47 @@ function platformOfToken(url: URL): "twitch" | "youtube" | "kick" {
   return "kick";
 }
 
+/** The permissions that the configuration of the Meta app gives. */
+export const INSTAGRAM_PERMISSIONS = [
+  "instagram_basic",
+  "instagram_manage_comments",
+  "pages_show_list",
+  "pages_read_engagement",
+];
+
+/** The Meta Graph API: the code and token exchanges, the permissions, the Pages and the live video. */
+function metaGraph(fake: FakeProviders, url: URL, method: string): Response {
+  const path = url.pathname.replace(/^\/v27\.0/, "");
+  if (path === "/oauth/access_token") {
+    if (url.searchParams.get("grant_type") === "fb_exchange_token")
+      return json({ access_token: "instagram-access", token_type: "bearer", expires_in: fake.expiresIn });
+    if (fake.tokenStatus !== 200) return json({ error: { code: 100, message: "code" } }, fake.tokenStatus);
+    return json({ access_token: "instagram-short", token_type: "bearer", expires_in: 3600 });
+  }
+  if (path === "/me/permissions") {
+    if (method === "DELETE") return json({ success: fake.revokeStatus === 200 }, fake.revokeStatus);
+    const granted = fake.grantedScopes ?? INSTAGRAM_PERMISSIONS;
+    return json({ data: granted.map((permission: string) => ({ permission, status: "granted" })) });
+  }
+  if (path === "/me/accounts") {
+    const account = fake.identity.instagram;
+    return json({
+      data: [
+        {
+          id: "page-1",
+          ...(account ? { instagram_business_account: { id: account.id, username: account.name } } : {}),
+        },
+      ],
+    });
+  }
+  if (path.endsWith("/live_media")) {
+    if (fake.instagramError !== null) return json({ error: { code: fake.instagramError, message: "nope" } }, 400);
+    if (fake.instagramComments === null) return json({ data: [] });
+    return json({ data: [{ id: "18000000000000001", comments: { data: fake.instagramComments } }] });
+  }
+  return json({ error: { code: 100, message: "unknown" } }, 404);
+}
+
 /** The answer of the fake providers to one request. */
 export type ProviderFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
@@ -170,7 +218,10 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
       twitch: { id: "111", name: "TwitchHost" },
       youtube: { id: "UCchannel1", name: "Tube Host" },
       kick: { id: "333", name: "KickHost" },
+      instagram: { id: "17841400000000001", name: "insta_host" },
     },
+    instagramComments: null,
+    instagramError: null,
     grantedScopes: null,
     expiresIn: 3600,
     liveChatId: "chat-1",
@@ -238,6 +289,7 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
         scope: platform === "twitch" ? scopes : scopes.join(" "),
       });
     }
+    if (url.hostname === "graph.facebook.com") return metaGraph(fake, url, request.method);
     if (path === "api.twitch.tv/helix/users")
       return json({
         data: [{ id: fake.identity.twitch.id, login: "twitchhost", display_name: fake.identity.twitch.name }],

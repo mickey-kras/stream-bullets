@@ -39,6 +39,7 @@ export const PLATFORM_NAMES: Readonly<Record<ActivityPlatform, string>> = {
   youtube: "YouTube",
   twitch: "Twitch",
   kick: "Kick",
+  instagram: "Instagram",
 };
 
 /** The theme as CSS custom properties, set on the root of a themed layer. wasteland.css reads only these. */

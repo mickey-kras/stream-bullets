@@ -26,15 +26,17 @@ import { NEW_YOUTUBE_STATE, type Connection, type YoutubeState } from "./channel
 import { youtubeEvents } from "./channel-normalize";
 import {
   channelIdentity,
-  IMPORT_HORIZON_MS,
-  type ImportedStream,
   ProviderError,
   ReauthRequired,
-  twitchSchedule,
   youtubeChatPage,
   youtubeLiveChat,
-  youtubeUpcoming,
 } from "./channel-providers.server";
+import {
+  IMPORT_HORIZON_MS,
+  type ImportedStream,
+  twitchSchedule,
+  youtubeUpcoming,
+} from "./channel-schedule-read.server";
 import { youtubeSupport } from "./channel-support";
 import { channelsOff, type StoredTokens } from "./channel-tokens.server";
 

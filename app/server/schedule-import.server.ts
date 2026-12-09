@@ -1,7 +1,7 @@
 import { waitUntil } from "cloudflare:workers";
 import { z } from "zod";
 import type { AppEnv } from "../env";
-import { IMPORT_HORIZON_MS, importedStreamSchema, type ImportedStream } from "./channel-providers.server";
+import { IMPORT_HORIZON_MS, importedStreamSchema, type ImportedStream } from "./channel-schedule-read.server";
 import { activityAvailable } from "./channel-tokens.server";
 import { logError } from "./http.server";
 import { callIngest } from "./ingest-call.server";

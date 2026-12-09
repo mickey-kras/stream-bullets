@@ -70,7 +70,11 @@ describe("Twitch live signals", (): void => {
   });
 
   it("makes a stop signal for stream.offline", (): void => {
-    const offline = { broadcaster_user_id: "111", broadcaster_user_login: "twitchhost", broadcaster_user_name: "TwitchHost" };
+    const offline = {
+      broadcaster_user_id: "111",
+      broadcaster_user_login: "twitchhost",
+      broadcaster_user_name: "TwitchHost",
+    };
     expect(valid(twitchLiveSignal("stream.offline", offline, receivedAt))).toEqual([
       { kind: "stream", platform: "twitch", live: false, receivedAt },
     ]);
@@ -97,16 +101,32 @@ describe("Twitch live signals", (): void => {
 describe("Kick live signals", (): void => {
   it("makes a start and a stop signal from is_live, with the start time and the title", (): void => {
     expect(valid(kickLiveSignal("livestream.status.updated", kickBody(), receivedAt))).toEqual([
-      { kind: "stream", platform: "kick", live: true, startedAt: Date.parse("2026-11-28T09:30:00Z"), title: "Evening build", receivedAt },
+      {
+        kind: "stream",
+        platform: "kick",
+        live: true,
+        startedAt: Date.parse("2026-11-28T09:30:00Z"),
+        title: "Evening build",
+        receivedAt,
+      },
     ]);
     const ended = kickBody({ is_live: false, ended_at: "2026-11-28T11:00:00+00:00" });
     expect(valid(kickLiveSignal("livestream.status.updated", ended, receivedAt))).toEqual([
-      { kind: "stream", platform: "kick", live: false, startedAt: Date.parse("2026-11-28T09:30:00Z"), title: "Evening build", receivedAt },
+      {
+        kind: "stream",
+        platform: "kick",
+        live: false,
+        startedAt: Date.parse("2026-11-28T09:30:00Z"),
+        title: "Evening build",
+        receivedAt,
+      },
     ]);
   });
 
   it("cuts the title to the contract length without control characters, and leaves out an empty title", (): void => {
-    const [long] = valid(kickLiveSignal("livestream.status.updated", kickBody({ title: `\u202E${"a".repeat(300)}` }), receivedAt));
+    const [long] = valid(
+      kickLiveSignal("livestream.status.updated", kickBody({ title: `\u202E${"a".repeat(300)}` }), receivedAt),
+    );
     expect(long.title).toBe("a".repeat(STREAM_TITLE_LENGTH));
     const [empty] = valid(kickLiveSignal("livestream.status.updated", kickBody({ title: "" }), receivedAt));
     expect(empty).not.toHaveProperty("title");
@@ -163,7 +183,12 @@ describe("live subscriptions", (): void => {
       { type: "stream.online", version: "1", condition: { broadcaster_user_id: "111" } },
       { type: "stream.offline", version: "1", condition: { broadcaster_user_id: "111" } },
     ]);
-    expect(LIVE_SUBSCRIPTIONS).toEqual({ twitch: TWITCH_LIVE_TYPES, youtube: [], kick: KICK_LIVE_EVENTS });
+    expect(LIVE_SUBSCRIPTIONS).toEqual({
+      twitch: TWITCH_LIVE_TYPES,
+      youtube: [],
+      kick: KICK_LIVE_EVENTS,
+      instagram: [],
+    });
     expect(KICK_LIVE_EVENTS).toEqual(["livestream.status.updated"]);
   });
 
@@ -180,7 +205,10 @@ describe("live subscriptions", (): void => {
     fake.liveStatus = 403;
     const created: string[] = [];
     const scope = { only: null, support: true };
-    expect(await subscribe(env, "twitch", "111", null, env.APP_ORIGIN, created, scope)).toEqual({ conflicts: [], refused: false });
+    expect(await subscribe(env, "twitch", "111", null, env.APP_ORIGIN, created, scope)).toEqual({
+      conflicts: [],
+      refused: false,
+    });
     expect(created).toHaveLength(11);
     expect(types("twitch").filter((type: string) => TWITCH_LIVE_TYPES.includes(type))).toEqual([]);
     expect(refusals()).toEqual([
@@ -197,7 +225,10 @@ describe("live subscriptions", (): void => {
       fake.liveStatus = status;
       const created: string[] = [];
       const scope = { only: null, support: true };
-      expect(await subscribe(env, "kick", "333", "kick-token", env.APP_ORIGIN, created, scope)).toEqual({ conflicts: [], refused: false });
+      expect(await subscribe(env, "kick", "333", "kick-token", env.APP_ORIGIN, created, scope)).toEqual({
+        conflicts: [],
+        refused: false,
+      });
       expect(created).toHaveLength(7);
       expect(types("kick")).not.toContain("livestream.status.updated");
       expect(refusals()).toEqual([["channel_live_refused", { platform: "kick", type: "livestream.status.updated" }]]);
@@ -207,13 +238,22 @@ describe("live subscriptions", (): void => {
 
   it("asks a repair for a missing live type again, and a refusal of it is no failure", async (): Promise<void> => {
     for (const [index, type] of requiredSubscriptions("twitch", false).entries())
-      fake.subscriptions.push({ platform: "twitch", id: `sub-${index}`, broadcaster: "111", callback: `${env.APP_ORIGIN}/hooks/twitch`, type });
+      fake.subscriptions.push({
+        platform: "twitch",
+        id: `sub-${index}`,
+        broadcaster: "111",
+        callback: `${env.APP_ORIGIN}/hooks/twitch`,
+        type,
+      });
     fake.liveStatus = 403;
     const refused = await reconcileSubscriptions(env, "twitch", "111", null, false);
     expect(refused).toMatchObject({ changed: false, failure: null, supportRefused: false });
     expect(refused.ids).toHaveLength(5);
     const asked = fake.calls.filter((call) => call.method === "POST" && call.url.pathname.endsWith("/subscriptions"));
-    expect(asked.map((call) => (JSON.parse(call.body) as { type: string }).type)).toEqual(["stream.online", "stream.offline"]);
+    expect(asked.map((call) => (JSON.parse(call.body) as { type: string }).type)).toEqual([
+      "stream.online",
+      "stream.offline",
+    ]);
     expect(refusals()).toHaveLength(2);
     // The provider takes the live types later: the next check makes them.
     fake.liveStatus = null;
@@ -234,7 +274,9 @@ describe("YouTube live signals", (): void => {
     support: false,
   };
   /** The quota rows: each spend succeeds. */
-  const quotaDb = { prepare: () => ({ bind: () => ({ first: () => Promise.resolve({ count: 1 }) }) }) } as unknown as D1Database;
+  const quotaDb = {
+    prepare: () => ({ bind: () => ({ first: () => Promise.resolve({ count: 1 }) }) }),
+  } as unknown as D1Database;
   let fake: FakeProviders;
   let signals: ActivityStream[];
   let youtube: YoutubePoller;
@@ -258,7 +300,14 @@ describe("YouTube live signals", (): void => {
       listening: () => true,
       connection: () => Promise.resolve(connection),
       setStatus: () => Promise.resolve(),
-      freshTokens: () => Promise.resolve({ accessToken: "youtube-access", refreshToken: null, expiresAt: null, keyId: "k1", updatedAt: 1 }),
+      freshTokens: () =>
+        Promise.resolve({
+          accessToken: "youtube-access",
+          refreshToken: null,
+          expiresAt: null,
+          keyId: "k1",
+          updatedAt: 1,
+        }),
       generation: () => 1,
       schedule: () => Promise.resolve(),
       touch: () => Promise.resolve(),

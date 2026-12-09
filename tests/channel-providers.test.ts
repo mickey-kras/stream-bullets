@@ -56,9 +56,15 @@ describe("channel provider clients", (): void => {
 
   it("keeps the old refresh token when a refresh returns none, and rejects malformed token bodies", async (): Promise<void> => {
     answers(() => Response.json({ access_token: "a2" }));
-    expect(await refreshTokens(env, "youtube", "r1", 5)).toEqual({ accessToken: "a2", refreshToken: "r1", expiresAt: null });
+    expect(await refreshTokens(env, "youtube", "r1", 5)).toEqual({
+      accessToken: "a2",
+      refreshToken: "r1",
+      expiresAt: null,
+    });
     answers(() => Response.json({ token: "x" }));
-    await expect(exchangeCode(env, "kick", { code: "c", redirectUri: "r", codeVerifier: "v" })).rejects.toBeInstanceOf(ProviderError);
+    await expect(exchangeCode(env, "kick", { code: "c", redirectUri: "r", codeVerifier: "v" })).rejects.toBeInstanceOf(
+      ProviderError,
+    );
     answers(() => new Response("oops", { status: 200 }));
     await expect(refreshTokens(env, "kick", "r")).rejects.toBeInstanceOf(ProviderError);
     answers(() => new Response(null, { status: 401 }));
@@ -68,7 +74,10 @@ describe("channel provider clients", (): void => {
   it("revokes the refresh token where there is one, else the access token, and never throws", async (): Promise<void> => {
     let requests = answers(() => new Response(null, { status: 200 }));
     expect(await revokeToken(env, "kick", { accessToken: "a", refreshToken: null, expiresAt: null })).toBe(true);
-    expect(Object.fromEntries(new URLSearchParams(await requests[0].text()))).toEqual({ token: "a", token_hint_type: "access_token" });
+    expect(Object.fromEntries(new URLSearchParams(await requests[0].text()))).toEqual({
+      token: "a",
+      token_hint_type: "access_token",
+    });
     requests = answers(() => new Response(null, { status: 200 }));
     await revokeToken(env, "youtube", { accessToken: "a", refreshToken: null, expiresAt: null });
     expect(new URLSearchParams(await requests[0].text()).get("token")).toBe("a");
@@ -117,22 +126,29 @@ describe("channel provider clients", (): void => {
       () => new Response(null, { status: 500 }),
     );
     const partial: string[] = [];
-    await expect(subscribe(env, "twitch", "111", "t", "https://app.test", partial)).rejects.toBeInstanceOf(ProviderError);
+    await expect(subscribe(env, "twitch", "111", "t", "https://app.test", partial)).rejects.toBeInstanceOf(
+      ProviderError,
+    );
     expect(partial).toEqual(["first"]);
     answers(() => new Response(null, { status: 500 }));
     await expect(subscribe(env, "twitch", "111", "t", "https://app.test", [])).rejects.toBeInstanceOf(ProviderError);
     const kick: string[] = [];
-    answers(() => Response.json({ data: [{ subscription_id: "k1" }, { subscription_id: null, error: "not allowed" }] }));
+    answers(() =>
+      Response.json({ data: [{ subscription_id: "k1" }, { subscription_id: null, error: "not allowed" }] }),
+    );
     await expect(subscribe(env, "kick", "333", "t", "https://app.test", kick)).rejects.toBeInstanceOf(ProviderError);
     expect(kick).toEqual(["k1"]);
     answers(() => new Response(null, { status: 401 }));
     await expect(subscribe(env, "kick", "333", "t", "https://app.test", [])).rejects.toBeInstanceOf(ReauthRequired);
     answers(() => new Response(null, { status: 500 }));
     await expect(subscribe(env, "kick", "333", "t", "https://app.test", [])).rejects.toBeInstanceOf(ProviderError);
-    expect(await subscribe(env, "youtube", "UC", "t", "https://app.test", [])).toEqual({ conflicts: [], refused: false });
+    expect(await subscribe(env, "youtube", "UC", "t", "https://app.test", [])).toEqual({
+      conflicts: [],
+      refused: false,
+    });
   });
 
-  it("asks for the support scopes at each authorization: three more for Twitch, none for YouTube and Kick", (): void => {
+  it("asks for the support scopes at each authorization: three more for Twitch, none for YouTube, Kick and Instagram", (): void => {
     const input = { state: "s", redirectUri: "https://app.test/cb", codeChallenge: "c" };
     const scopes = (platform: "twitch" | "youtube" | "kick"): string[] =>
       new URL(authorizationUrl(env, platform, input)).searchParams.get("scope")?.split(" ") ?? [];
@@ -140,6 +156,7 @@ describe("channel provider clients", (): void => {
       twitch: ["moderator:read:followers", "channel:read:subscriptions", "bits:read"],
       youtube: [],
       kick: [],
+      instagram: [],
     });
     expect(scopes("twitch")).toEqual([
       ...PROVIDERS.twitch.scopes,
@@ -160,7 +177,9 @@ describe("channel provider clients", (): void => {
       () => Response.json({ data: [{ id: `s${++made}` }] }, { status: 202 }),
     );
     const created: string[] = [];
-    expect(await subscribe(env, "twitch", "111", null, "https://app.test", created, { only: null, support: true })).toEqual({
+    expect(
+      await subscribe(env, "twitch", "111", null, "https://app.test", created, { only: null, support: true }),
+    ).toEqual({
       conflicts: [],
       refused: false,
     });
@@ -202,11 +221,17 @@ describe("channel provider clients", (): void => {
     let made = 0;
     const requests = answers(
       () => Response.json({ access_token: "app" }),
-      ...Array.from({ length: 6 }, () => (): Response => Response.json({ data: [{ id: `s${++made}` }] }, { status: 202 })),
+      ...Array.from(
+        { length: 6 },
+        () => (): Response => Response.json({ data: [{ id: `s${++made}` }] }, { status: 202 }),
+      ),
       () => new Response(null, { status: 403 }),
     );
     const created: string[] = [];
-    const result = await subscribe(env, "twitch", "111", null, "https://app.test", created, { only: null, support: true });
+    const result = await subscribe(env, "twitch", "111", null, "https://app.test", created, {
+      only: null,
+      support: true,
+    });
     expect(result).toEqual({ conflicts: [], refused: true });
     // The five chat types and the follow type exist; the refused type ended the support types.
     expect(created).toEqual(["s1", "s2", "s3", "s4", "s5", "s6"]);
@@ -222,7 +247,9 @@ describe("channel provider clients", (): void => {
       () => new Response(null, { status: 403 }),
     );
     const scope = { only: null, support: true };
-    await expect(subscribe(env, "twitch", "111", null, "https://app.test", [], scope)).rejects.toBeInstanceOf(ReauthRequired);
+    await expect(subscribe(env, "twitch", "111", null, "https://app.test", [], scope)).rejects.toBeInstanceOf(
+      ReauthRequired,
+    );
   });
 
   it("asks Kick for the chat events first, and takes a refusal of the support events without an error", async (): Promise<void> => {
@@ -233,9 +260,14 @@ describe("channel provider clients", (): void => {
         () => new Response(null, { status: refusal }),
       );
       const created: string[] = [];
-      expect(await subscribe(env, "kick", "333", "t", "https://app.test", created, scope)).toEqual({ conflicts: [], refused: true });
+      expect(await subscribe(env, "kick", "333", "t", "https://app.test", created, scope)).toEqual({
+        conflicts: [],
+        refused: true,
+      });
       expect(created).toEqual(["k1", "k2"]);
-      expect(await requests[0].json()).toMatchObject({ events: [{ name: "chat.message.sent" }, { name: "moderation.banned" }] });
+      expect(await requests[0].json()).toMatchObject({
+        events: [{ name: "chat.message.sent" }, { name: "moderation.banned" }],
+      });
       expect((await requests[1].json<{ events: { name: string }[] }>()).events.map((event) => event.name)).toEqual([
         "channel.followed",
         "channel.subscription.new",
@@ -251,17 +283,24 @@ describe("channel provider clients", (): void => {
       () => Response.json({ data: [{ subscription_id: "k4" }] }),
     );
     const partial: string[] = [];
-    expect(await subscribe(env, "kick", "333", "t", "https://app.test", partial, scope)).toEqual({ conflicts: [], refused: true });
+    expect(await subscribe(env, "kick", "333", "t", "https://app.test", partial, scope)).toEqual({
+      conflicts: [],
+      refused: true,
+    });
     expect(partial).toEqual(["k1", "k2", "k3", "k4"]);
     // An outage is no refusal: the repair tries again, and the support events stay on.
     answers(
       () => Response.json({ data: [{ subscription_id: "k1" }, { subscription_id: "k2" }] }),
       () => new Response(null, { status: 500 }),
     );
-    await expect(subscribe(env, "kick", "333", "t", "https://app.test", [], scope)).rejects.toBeInstanceOf(ProviderError);
+    await expect(subscribe(env, "kick", "333", "t", "https://app.test", [], scope)).rejects.toBeInstanceOf(
+      ProviderError,
+    );
     // A refusal of the chat events still needs a new authorization, and no support event is asked for.
     const refused = answers(() => new Response(null, { status: 403 }));
-    await expect(subscribe(env, "kick", "333", "t", "https://app.test", [], scope)).rejects.toBeInstanceOf(ReauthRequired);
+    await expect(subscribe(env, "kick", "333", "t", "https://app.test", [], scope)).rejects.toBeInstanceOf(
+      ReauthRequired,
+    );
     expect(refused).toHaveLength(1);
     // A repair that misses only support events asks for those alone.
     const repair = answers(() => Response.json({ data: [{ subscription_id: "k9" }] }));
@@ -308,7 +347,9 @@ describe("channel provider clients", (): void => {
           pagination: {},
         }),
     );
-    expect(await listSubscriptions(env, "twitch", "111", null, origin)).toEqual([{ id: "to-me", type: "channel.raid", health: "enabled" }]);
+    expect(await listSubscriptions(env, "twitch", "111", null, origin)).toEqual([
+      { id: "to-me", type: "channel.raid", health: "enabled" },
+    ]);
   });
 
   it("lists only this app's webhook subscriptions for the channel and callback", async (): Promise<void> => {
@@ -323,16 +364,24 @@ describe("channel provider clients", (): void => {
       () => Response.json({ access_token: "app" }),
       () =>
         Response.json({
-          data: [item("mine", "111", `${origin}/hooks/twitch`), item("other-deploy", "111", "https://other.test/hooks/twitch")],
+          data: [
+            item("mine", "111", `${origin}/hooks/twitch`),
+            item("other-deploy", "111", "https://other.test/hooks/twitch"),
+          ],
           pagination: { cursor: "next" },
         }),
       () =>
         Response.json({
-          data: [item("raid", "999", `${origin}/hooks/twitch`), item("socket", "111", `${origin}/hooks/twitch`, "websocket")],
+          data: [
+            item("raid", "999", `${origin}/hooks/twitch`),
+            item("socket", "111", `${origin}/hooks/twitch`, "websocket"),
+          ],
           pagination: {},
         }),
     );
-    expect(await listSubscriptions(env, "twitch", "111", null, origin)).toEqual([{ id: "mine", type: "channel.chat.message", health: "enabled" }]);
+    expect(await listSubscriptions(env, "twitch", "111", null, origin)).toEqual([
+      { id: "mine", type: "channel.chat.message", health: "enabled" },
+    ]);
     expect(new URL(requests[1].url).searchParams.get("user_id")).toBe("111");
     expect(new URL(requests[2].url).searchParams.get("after")).toBe("next");
     answers(() =>
@@ -343,7 +392,9 @@ describe("channel provider clients", (): void => {
         ],
       }),
     );
-    expect(await listSubscriptions(env, "kick", "333", "t", origin)).toEqual([{ id: "k1", type: "chat.message.sent", health: "enabled" }]);
+    expect(await listSubscriptions(env, "kick", "333", "t", origin)).toEqual([
+      { id: "k1", type: "chat.message.sent", health: "enabled" },
+    ]);
     expect(await listSubscriptions(env, "kick", "333", null, origin)).toBeNull();
     answers(() => new Response(null, { status: 500 }));
     expect(await listSubscriptions(env, "kick", "333", "t", origin)).toBeNull();
@@ -380,7 +431,9 @@ describe("channel provider clients", (): void => {
           ],
         }),
     );
-    expect((await listSubscriptions(env, "twitch", "111", null, origin))?.map((entry) => [entry.id, entry.health])).toEqual([
+    expect(
+      (await listSubscriptions(env, "twitch", "111", null, origin))?.map((entry) => [entry.id, entry.health]),
+    ).toEqual([
       ["on", "enabled"],
       ["pending", "pending"],
       ["failed", "unhealthy"],
@@ -423,7 +476,9 @@ describe("channel provider clients", (): void => {
   });
 
   it("skips malformed live chat items and fills the documented defaults", async (): Promise<void> => {
-    const requests = answers(() => Response.json({ items: [{ id: "x" }, { id: "y", snippet: { type: "textMessageEvent" } }] }));
+    const requests = answers(() =>
+      Response.json({ items: [{ id: "x" }, { id: "y", snippet: { type: "textMessageEvent" } }] }),
+    );
     expect(await youtubeChatPage("t", "chat", null)).toEqual({
       items: [{ id: "y", snippet: { type: "textMessageEvent" } }],
       nextPageToken: null,

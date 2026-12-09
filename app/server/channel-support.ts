@@ -242,6 +242,7 @@ export const SUPPORT_SUBSCRIPTIONS: Readonly<Record<ActivityPlatform, readonly s
   twitch: TWITCH_SUPPORT_TYPES,
   youtube: [],
   kick: KICK_SUPPORT_EVENTS,
+  instagram: [],
 };
 
 /**

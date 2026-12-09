@@ -33,23 +33,27 @@ export const channelRoutes: ApiRoute[] = [
     queryParams(request, []);
     const owner = requireViewer(viewer);
     const streamer = await ownStreamer(env, owner.id);
-    return json({ channels: await listConnections(env, streamer.id) });
+    return json({ channels: await listConnections(env, streamer.id, owner.id) });
   }),
   // POST /api/channels/:platform/connect | /reconnect {} → {authorizeUrl}
-  write("POST", /channels\/(twitch|youtube|kick)\/(?:connect|reconnect)/, async ({ request, env, match, viewer }) => {
-    await readJson(request, emptySchema);
-    const streamer = await ownStreamer(env, viewer.id);
-    await assertStreamerWritable(env, streamer.id, viewer.id);
-    const platform = platformOf(match);
-    // A reconnect needs no recent sign-in: its callback takes back only the connected channel, so it needs the
-    // owner's own login at the platform. A new connection does need one.
-    const channel: string | null = await connectedChannel(env, streamer.id, platform);
-    if (channel === null) await requireRecentSignIn(request, env, Date.now(), RECENT_SIGN_IN);
-    await consumeMutationQuota(env, viewer.id, true);
-    return json({ authorizeUrl: await startConnect(env, viewer.id, streamer.id, platform, channel) });
-  }),
+  write(
+    "POST",
+    /channels\/(twitch|youtube|kick|instagram)\/(?:connect|reconnect)/,
+    async ({ request, env, match, viewer }) => {
+      await readJson(request, emptySchema);
+      const streamer = await ownStreamer(env, viewer.id);
+      await assertStreamerWritable(env, streamer.id, viewer.id);
+      const platform = platformOf(match);
+      // A reconnect needs no recent sign-in: its callback takes back only the connected channel, so it needs the
+      // owner's own login at the platform. A new connection does need one.
+      const channel: string | null = await connectedChannel(env, streamer.id, platform);
+      if (channel === null) await requireRecentSignIn(request, env, Date.now(), RECENT_SIGN_IN);
+      await consumeMutationQuota(env, viewer.id, true);
+      return json({ authorizeUrl: await startConnect(env, viewer.id, streamer.id, platform, channel) });
+    },
+  ),
   // DELETE /api/channels/:platform → {revoked}. A frozen page may still disconnect: it only removes access.
-  write("DELETE", /channels\/(twitch|youtube|kick)/, async ({ request, env, match, viewer }) => {
+  write("DELETE", /channels\/(twitch|youtube|kick|instagram)/, async ({ request, env, match, viewer }) => {
     // Like DELETE /api/events/:id: no body, or an empty JSON object.
     if (request.headers.get("Content-Type")) await readJson(request, emptySchema);
     const streamer = await ownStreamer(env, viewer.id);

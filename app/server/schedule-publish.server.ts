@@ -55,7 +55,7 @@ export async function readPublishSettings(db: D1Database, streamerId: string): P
 
 /** The scopes that a connect asks for so the platform can publish: none while publishing is off there. */
 export function scheduleScopes(settings: PublishSettings, platform: ActivityPlatform): readonly string[] {
-  return platform !== "kick" && settings[platform] ? SCHEDULE_SCOPES[platform] : [];
+  return platform !== "kick" && platform !== "instagram" && settings[platform] ? SCHEDULE_SCOPES[platform] : [];
 }
 
 interface ConnectionRow {

@@ -32,11 +32,13 @@ import {
   MAX_EVENT_ID_LENGTH,
   MAX_INTERVALS,
   SESSION_ENDS,
+  SESSION_PLATFORMS,
   SESSION_STARTS,
   channelInterruption,
   liveIntervalSchema,
   nextWakeAt,
   sessionCounts,
+  sessionPlatform,
   sessionStateSchema,
   sessionStep,
   streamSignal,
@@ -48,6 +50,7 @@ import {
   type SessionClosing,
   type SessionEffect,
   type SessionOpening,
+  type SessionPlatform,
   type SessionSignal,
   type SessionState,
 } from "../lib/stream-session";
@@ -100,17 +103,17 @@ interface Stored {
   /** The last report of the open session in the outbox. */
   checkpointAt: number;
   /** The channels that wait for a check. */
-  checks: ActivityPlatform[];
+  checks: SessionPlatform[];
 }
 
-const platformSchema = z.enum(CHANNEL_PLATFORMS);
+const platformSchema = z.enum(SESSION_PLATFORMS);
 const time = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 
 const storedSchema: z.ZodType<Stored> = z.object({
   state: sessionStateSchema,
   sessionId: z.uuid().nullable(),
   checkpointAt: time,
-  checks: z.array(platformSchema).max(CHANNEL_PLATFORMS.length),
+  checks: z.array(platformSchema).max(SESSION_PLATFORMS.length),
 });
 
 const openingFields = {
@@ -259,7 +262,7 @@ export class SessionHost {
 
   /** A live signal of a channel. */
   signal(event: ActivityStream, now: number): void {
-    this.step(streamSignal(event), now);
+    if (sessionPlatform(event.platform)) this.step(streamSignal({ ...event, platform: event.platform }), now);
   }
 
   /**
@@ -269,6 +272,7 @@ export class SessionHost {
    * before the session.
    */
   receive(event: ActivityEvent, now: number): void {
+    if (event.platform === "instagram") return;
     if (event.kind === "status") {
       this.interrupt(event.platform, channelInterruption(event.status) ?? this.idle(event.platform), now);
       return;
@@ -338,13 +342,13 @@ export class SessionHost {
   }
 
   /** The interruption of each channel: an outage from its status, or no consumer for YouTube. */
-  private interrupt(platform: ActivityPlatform, interruption: Interruption | null, now: number): void {
+  private interrupt(platform: SessionPlatform, interruption: Interruption | null, now: number): void {
     if ((this.stored.state.interrupted[platform] ?? null) === interruption) return;
     this.step({ type: "status", platform, interruption }, now);
   }
 
   /** A channel without an outage: YouTube is unwatched while no consumer listens. */
-  private idle(platform: ActivityPlatform): Interruption | null {
+  private idle(platform: SessionPlatform): Interruption | null {
     return platform === "youtube" && !this.options.listening() ? "unwatched" : null;
   }
 
@@ -354,7 +358,7 @@ export class SessionHost {
   }
 
   /** Activity of a channel: a step, and then the count while the session counts. */
-  private counted(platform: ActivityPlatform, now: number, count: (bucket: number) => void): void {
+  private counted(platform: SessionPlatform, now: number, count: (bucket: number) => void): void {
     this.watch(now);
     this.step({ type: "activity", platform }, now);
     const session: OpenSession | null = this.stored.state.session;
@@ -622,7 +626,7 @@ export class SessionHost {
     const session: OpenSession | null = this.stored.state.session;
     if (session === null) return [];
     const intervals: LiveInterval[] = [...session.intervals];
-    for (const name of CHANNEL_PLATFORMS) {
+    for (const name of SESSION_PLATFORMS) {
       const live = session.platforms[name];
       if (live)
         intervals.push({
@@ -724,7 +728,7 @@ export class SessionHost {
         live = null;
       }
       if (wipes !== this.wipes) return;
-      this.stored.checks = this.stored.checks.filter((name: ActivityPlatform): boolean => name !== platform);
+      this.stored.checks = this.stored.checks.filter((name: SessionPlatform): boolean => name !== platform);
       this.step({ type: "checked", platform, live }, Date.now());
     }
   }

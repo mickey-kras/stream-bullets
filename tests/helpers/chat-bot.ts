@@ -33,6 +33,7 @@ export const READ_SCOPES: Record<ActivityPlatform, string[]> = {
   twitch: [...TWITCH_SCOPES, ...TWITCH_SUPPORT_SCOPES],
   youtube: ["https://www.googleapis.com/auth/youtube.readonly"],
   kick: ["user:read", "channel:read", "events:subscribe"],
+  instagram: ["instagram_basic", "instagram_manage_comments", "pages_show_list", "pages_read_engagement"],
 };
 
 /** Settings as the API takes them: each missing field takes its default. */

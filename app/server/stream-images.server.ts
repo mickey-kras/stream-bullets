@@ -1,5 +1,5 @@
 import type { AppEnv } from "../env";
-import { STREAM_IMAGE_URL } from "./channel-providers.server";
+import { STREAM_IMAGE_URL } from "./channel-schedule-read.server";
 import { HttpError, logError, readBody } from "./http.server";
 
 /**

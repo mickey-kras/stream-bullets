@@ -117,7 +117,11 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 - A connect and a reconnect answer `423` for a frozen or suspended page. A disconnect works on a frozen page too.
 - A platform without credentials answers `503` with the code `platform_unavailable`.
 - The callback result is `connected`, `denied`, `state_invalid`, `session_mismatch`, `channel_taken`,
-  `disconnect_first`, `scope_missing`, `support_denied`, `chat_denied` or `failed`.
+  `disconnect_first`, `scope_missing`, `support_denied`, `chat_denied`, `account_missing` or `failed`.
+- `account_missing` means that the Meta login gave no Instagram professional account with a linked Facebook Page.
+- `instagram` is a platform of these routes only for an administrator, or when `INSTAGRAM` is `on`. For any other
+  account, the list has no Instagram card without a connection, and a connect answers `503` with
+  `platform_unavailable`.
 - `support_denied` means that the channel reads chat. The provider did not give the permissions for
   support events, or it refused their subscriptions. A reconnect tries again.
 - `chat_denied` means that the channel reads chat, but the provider did not give the permission to post or to

@@ -8,6 +8,7 @@ import {
   type ActivityEvent,
   type ActivityFragment,
 } from "../lib/activity";
+import type { InstagramComment } from "./channel-instagram.server";
 import type { YoutubeMessage } from "./channel-providers.server";
 
 /**
@@ -364,6 +365,39 @@ export function youtubeEvents(
         bannedAt: parseTime(snippet.publishedAt),
       });
     }
+  }
+  return events;
+}
+
+/** Chat events from the comments of an Instagram live video. A comment without its author is left out. */
+export function instagramEvents(
+  comments: readonly InstagramComment[],
+  accountId: string,
+  receivedAt: number,
+): ActivityEvent[] {
+  const events: ActivityEvent[] = [];
+  for (const comment of comments) {
+    if (!comment.from) continue;
+    const { text, fragments } = boundFragments([{ type: "text", text: comment.text }]);
+    const sentAt: number | null = parseTime(comment.timestamp);
+    events.push({
+      kind: "chat",
+      id: `instagram:${comment.id}`,
+      platform: "instagram",
+      channelId: accountId,
+      messageId: comment.id,
+      user: {
+        id: comment.from.id,
+        login: cleanText(comment.from.username, 100),
+        displayName: cleanText(comment.from.username, 100),
+      },
+      text,
+      fragments,
+      badges: [],
+      sentAt,
+      receivedAt,
+      live: isLiveMessage(sentAt, receivedAt),
+    });
   }
   return events;
 }

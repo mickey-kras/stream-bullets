@@ -26,6 +26,7 @@ export const PLATFORM_NAMES: Readonly<Record<ActivityPlatform, string>> = {
   twitch: "Twitch",
   youtube: "YouTube",
   kick: "Kick",
+  instagram: "Instagram",
 };
 
 /** The callback's result codes and their messages. */
@@ -39,6 +40,7 @@ const RESULT_MESSAGES: Readonly<Record<ConnectResult, MessageId>> = {
   scope_missing: "channels.result.scopeMissing",
   support_denied: "channels.result.supportDenied",
   chat_denied: "channels.result.chatDenied",
+  account_missing: "channels.result.accountMissing",
   failed: "channels.result.failed",
 };
 
@@ -80,6 +82,12 @@ const NOTES: Readonly<Record<ActivityPlatform, readonly MessageId[]>> = {
     "channels.emotes.kick",
     "channels.gaps.kick",
   ],
+  instagram: [
+    "channels.starts.overlay",
+    "channels.reads.instagram",
+    "channels.limits.instagram",
+    "channels.gaps.instagram",
+  ],
 };
 
 /**
@@ -90,6 +98,7 @@ const SUPPORT_MISSING: Readonly<Record<ActivityPlatform, MessageId>> = {
   twitch: "channels.supportMissing.twitch",
   youtube: "channels.supportMissing.other",
   kick: "channels.supportMissing.other",
+  instagram: "channels.supportMissing.other",
 };
 
 /** The icon of each card state: never colour alone. Its tooltip and its text for screen readers hold the words. */

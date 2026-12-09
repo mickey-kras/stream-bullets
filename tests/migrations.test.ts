@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0068", (): void => {
+  it("covers 0006 to 0069", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -346,8 +346,90 @@ describe("migrations 0006 onwards", (): void => {
       "0066",
       "0067",
       "0068",
+      "0069",
     ]);
   });
+
+  it("rebuilds channel_connections (0069) for Instagram and keeps every connection and its tokens", async (): Promise<void> => {
+    // A database of its own: the connections and their tokens must exist before the migration runs.
+    const own: TestDatabase = await createTestDatabase({ migrate: false });
+    try {
+      const files: string[] = await migrationFiles();
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file < "0069"),
+      );
+      const connection = (id: string, platform: string): D1PreparedStatement =>
+        own.db
+          .prepare(
+            `INSERT INTO channel_connections
+              (id,streamer_id,platform,external_id,display_name,scopes,status,status_code,created_at,updated_at,
+                data_read_at,last_event_at,support_events)
+              VALUES (?1,'page',?2,?1,'Host','s',?3,?4,1,2,3,?5,1)`,
+          )
+          .bind(
+            id,
+            platform,
+            id === "kick" ? "error" : "active",
+            id === "kick" ? "delivery_failed" : null,
+            id === "kick" ? null : 4,
+          );
+      const token = (id: string): D1PreparedStatement =>
+        own.db
+          .prepare(
+            "INSERT INTO channel_tokens (connection_id,key_id,access_token,refresh_token,expires_at,updated_at) VALUES (?,'k1','sealed','r',9,5)",
+          )
+          .bind(id);
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)",
+        ),
+        own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
+        connection("twitch", "twitch"),
+        connection("kick", "kick"),
+        token("twitch"),
+        token("kick"),
+      ]);
+      const read = async (sql: string): Promise<Record<string, unknown>[]> => (await own.db.prepare(sql).all()).results;
+      const before = {
+        connections: await read("SELECT * FROM channel_connections ORDER BY id"),
+        tokens: await read("SELECT * FROM channel_tokens ORDER BY connection_id"),
+      };
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file >= "0069"),
+      );
+      // The columns come in another order; each value stays.
+      const sorted = (rows: Record<string, unknown>[]): string =>
+        JSON.stringify(rows.map((row) => Object.fromEntries(Object.entries(row).sort())));
+      expect(sorted(await read("SELECT * FROM channel_connections ORDER BY id"))).toBe(sorted(before.connections));
+      expect(await read("SELECT * FROM channel_tokens ORDER BY connection_id")).toEqual(before.tokens);
+      expect(await read("SELECT name FROM sqlite_master WHERE name LIKE '%_0069'")).toEqual([]);
+      expect(
+        await read(
+          "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='channel_connections' AND sql IS NOT NULL ORDER BY name",
+        ),
+      ).toEqual([
+        { name: "channel_connections_platform_external_idx" },
+        { name: "channel_connections_streamer_platform_idx" },
+      ]);
+      // Instagram connects; the other checks and the unique index stay; tokens still go with their connection.
+      await connection("ig", "instagram").run();
+      await expect(connection("tiktok", "tiktok").run()).rejects.toThrow(/CHECK constraint failed/);
+      await expect(connection("ig2", "instagram").run()).rejects.toThrow(/UNIQUE constraint failed/);
+      await token("ig").run();
+      await own.db.prepare("DELETE FROM channel_connections WHERE id='ig'").run();
+      expect(await read("SELECT connection_id FROM channel_tokens ORDER BY connection_id")).toEqual([
+        { connection_id: "kick" },
+        { connection_id: "twitch" },
+      ]);
+      await own.db.prepare("DELETE FROM streamers WHERE id='page'").run();
+      expect(await read("SELECT count(*) AS n FROM channel_connections")).toEqual([{ n: 0 }]);
+      expect(await read("SELECT count(*) AS n FROM channel_tokens")).toEqual([{ n: 0 }]);
+    } finally {
+      await own.dispose();
+    }
+  }, 60_000);
 
   it("removes the game and the platform states of a stream with it, and checks their values (0065)", async (): Promise<void> => {
     const own: TestDatabase = await createTestDatabase();
@@ -424,8 +506,22 @@ describe("migrations 0006 onwards", (): void => {
         own.db,
         files.filter((file: string): boolean => file.startsWith("0068")),
       );
-      expect(await own.db.prepare("SELECT * FROM notification_preferences").all().then((value) => value.results)).toEqual([
-        { user_id: "host", replies: 0, mentions: 1, topics: 1, polls: 1, comments: 1, poll_closed: 1, polls_checked_at: null },
+      expect(
+        await own.db
+          .prepare("SELECT * FROM notification_preferences")
+          .all()
+          .then((value) => value.results),
+      ).toEqual([
+        {
+          user_id: "host",
+          replies: 0,
+          mentions: 1,
+          topics: 1,
+          polls: 1,
+          comments: 1,
+          poll_closed: 1,
+          polls_checked_at: null,
+        },
       ]);
       const group = (id: string, read: number, closed: number): D1PreparedStatement =>
         own.db
@@ -504,7 +600,9 @@ describe("migrations 0006 onwards", (): void => {
 
   it("marks each old YouTube source as unlisted until the next read, and keeps the others listed (0058)", async (): Promise<void> => {
     const { results } = await db
-      .prepare("SELECT platform, MIN(unlisted) AS low, MAX(unlisted) AS high FROM stream_event_sources GROUP BY platform")
+      .prepare(
+        "SELECT platform, MIN(unlisted) AS low, MAX(unlisted) AS high FROM stream_event_sources GROUP BY platform",
+      )
       .all<{ platform: string; low: number; high: number }>();
     expect(results).toEqual(
       expect.arrayContaining([
@@ -524,7 +622,9 @@ describe("migrations 0006 onwards", (): void => {
         files.filter((file: string): boolean => file < "0062"),
       );
       await own.db.batch([
-        own.db.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)"),
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)",
+        ),
         own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
         own.db.prepare(
           "INSERT INTO entries (id,streamer_id,author_id,kind,title,body,category,options,created_at) VALUES ('topic','page','host','topic','T','','','[]',1)",
@@ -554,13 +654,68 @@ describe("migrations 0006 onwards", (): void => {
             FROM answer_ranges ORDER BY started_at`,
         ),
       ).toEqual([
-        { id: "live", streamer_id: "page", entry_id: "topic", comment_id: "live", source: "manual", started_at: 50, ended_at: 90, ended_by: "manual", session_id: null, event_id: "event", title: "Show", started_by: "host" },
-        { id: "plain", streamer_id: "page", entry_id: "topic", comment_id: "plain", source: "manual", started_at: 70, ended_at: 70, ended_by: "manual", session_id: null, event_id: null, title: null, started_by: null },
-        { id: "open", streamer_id: "page", entry_id: "topic", comment_id: "open", source: "manual", started_at: 80, ended_at: null, ended_by: null, session_id: null, event_id: null, title: "Live", started_by: "host" },
+        {
+          id: "live",
+          streamer_id: "page",
+          entry_id: "topic",
+          comment_id: "live",
+          source: "manual",
+          started_at: 50,
+          ended_at: 90,
+          ended_by: "manual",
+          session_id: null,
+          event_id: "event",
+          title: "Show",
+          started_by: "host",
+        },
+        {
+          id: "plain",
+          streamer_id: "page",
+          entry_id: "topic",
+          comment_id: "plain",
+          source: "manual",
+          started_at: 70,
+          ended_at: 70,
+          ended_by: "manual",
+          session_id: null,
+          event_id: null,
+          title: null,
+          started_by: null,
+        },
+        {
+          id: "open",
+          streamer_id: "page",
+          entry_id: "topic",
+          comment_id: "open",
+          source: "manual",
+          started_at: 80,
+          ended_at: null,
+          ended_by: null,
+          session_id: null,
+          event_id: null,
+          title: "Live",
+          started_by: "host",
+        },
       ]);
       expect(await rows("SELECT * FROM answer_range_links ORDER BY range_id")).toEqual([
-        { range_id: "live", platform: "twitch", url: "https://www.twitch.tv/videos/1", stream_started_at: 20, offset_s: 30, end_offset_s: 70, external_id: null },
-        { range_id: "open", platform: "youtube", url: "https://www.youtube.com/watch?v=a", stream_started_at: 10, offset_s: 5, end_offset_s: null, external_id: null },
+        {
+          range_id: "live",
+          platform: "twitch",
+          url: "https://www.twitch.tv/videos/1",
+          stream_started_at: 20,
+          offset_s: 30,
+          end_offset_s: 70,
+          external_id: null,
+        },
+        {
+          range_id: "open",
+          platform: "youtube",
+          url: "https://www.youtube.com/watch?v=a",
+          stream_started_at: 10,
+          offset_s: 5,
+          end_offset_s: null,
+          external_id: null,
+        },
       ]);
       // The marks stay in their table until a later migration drops it.
       expect(await rows("SELECT count(*) AS n FROM comment_answers")).toEqual([{ n: 3 }]);
@@ -571,7 +726,9 @@ describe("migrations 0006 onwards", (): void => {
 
   it("keeps the ranges of a reply (0062) whole: checks, one open range, and cascades", async (): Promise<void> => {
     await db.batch([
-      db.prepare("INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES ('c59','topic','fan','Q',1),('c59b','topic','fan','Q',1)"),
+      db.prepare(
+        "INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES ('c59','topic','fan','Q',1),('c59b','topic','fan','Q',1)",
+      ),
       db.prepare(
         `INSERT INTO stream_events (id,streamer_id,title,starts_at,duration_min,platform,url,tz,created_at,updated_at)
           VALUES ('e59','page','Show',0,60,'twitch','https://www.twitch.tv/host','UTC',1,1)`,
@@ -583,7 +740,13 @@ describe("migrations 0006 onwards", (): void => {
     ]);
     const range = (
       id: string,
-      values: { comment?: string | null; source?: string; endedAt?: number | null; endedBy?: string | null; title?: string | null },
+      values: {
+        comment?: string | null;
+        source?: string;
+        endedAt?: number | null;
+        endedBy?: string | null;
+        title?: string | null;
+      },
     ): Promise<unknown> =>
       db
         .prepare(
@@ -623,7 +786,14 @@ describe("migrations 0006 onwards", (): void => {
     await expect(range("a4", { comment: "c59b", source: "auto" })).rejects.toThrow(/UNIQUE constraint failed/);
     await range("a5", { comment: "c59b", source: "auto", endedAt: 100, endedBy: "next" });
 
-    const link = (rangeId: string, platform: string, url: string, offset: number, end: number | null, external: string | null = null): Promise<unknown> =>
+    const link = (
+      rangeId: string,
+      platform: string,
+      url: string,
+      offset: number,
+      end: number | null,
+      external: string | null = null,
+    ): Promise<unknown> =>
       db
         .prepare(
           "INSERT INTO answer_range_links (range_id,platform,url,stream_started_at,offset_s,end_offset_s,external_id) VALUES (?,?,?,0,?,?,?)",
@@ -1190,7 +1360,9 @@ describe("migrations 0006 onwards", (): void => {
         files.filter((file: string): boolean => file < "0055"),
       );
       await own.db.batch([
-        own.db.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)"),
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('host','Host','host@example.test',1,1,1)",
+        ),
         own.db.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('page','host','host_page','Host')"),
         own.db.prepare("INSERT INTO answer_settings (streamer_id,lead_s) VALUES ('page',600)"),
         own.db.prepare(
@@ -1209,8 +1381,11 @@ describe("migrations 0006 onwards", (): void => {
         files.filter((file: string): boolean => file.startsWith("0055")),
       );
       expect(
-        (await own.db.prepare("SELECT comment_id, ended_at, offset_s, end_offset_s FROM comment_answers ORDER BY comment_id").all())
-          .results,
+        (
+          await own.db
+            .prepare("SELECT comment_id, ended_at, offset_s, end_offset_s FROM comment_answers ORDER BY comment_id")
+            .all()
+        ).results,
       ).toEqual([
         { comment_id: "live", ended_at: 50, offset_s: 30, end_offset_s: null },
         { comment_id: "plain", ended_at: 70, offset_s: null, end_offset_s: null },

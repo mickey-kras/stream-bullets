@@ -30,6 +30,12 @@ export interface AppEnv {
   INSTAGRAM_CLIENT_SECRET?: string;
   KICK_CLIENT_ID?: string;
   KICK_CLIENT_SECRET?: string;
+  /** The Meta app of the Instagram connection, and its Facebook Login for Business configuration (docs/channel-connections.md#instagram-connection). */
+  META_APP_ID?: string;
+  META_APP_SECRET?: string;
+  META_LOGIN_CONFIG_ID?: string;
+  /** `on` offers the Instagram connection to every page. Without it only administrators see it. */
+  INSTAGRAM?: string;
   /** Twitch EventSub webhook secret, 32 to 100 ASCII characters. Without it Twitch channels cannot connect. */
   TWITCH_EVENTSUB_SECRET?: string;
   /** AES-256 keys for stored channel tokens: `id:base64[,id:base64...]`, the first encrypts. See docs/channel-connections.md. */

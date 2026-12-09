@@ -73,7 +73,7 @@ describe("the current values of the open decisions", (): void => {
     expect(STREAM_REPORT_RETENTION_DAYS).toBe(365);
     expect(STREAM_REPORT_RETENTION_MS).toBe(365 * DAY);
     expect(ESTIMATE_METHOD).toBe("page_hmac_keys");
-    expect(PEOPLE_LOOKBACK_DAYS).toEqual({ twitch: 90, youtube: 30, kick: 90 });
+    expect(PEOPLE_LOOKBACK_DAYS).toEqual({ twitch: 90, youtube: 30, kick: 90, instagram: 30 });
     expect(REPORT_FORMATS).toEqual(["csv", "pdf"]);
     expect(SCHEDULE_ONLY_REPORTS).toBe("with_activity");
     expect(MAX_BUCKETS).toBe(MAX_SESSION_MS / BUCKET_MS);

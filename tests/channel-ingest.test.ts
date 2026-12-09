@@ -45,6 +45,11 @@ import {
   YOUTUBE_NAME_RETRY_MS,
   YOUTUBE_PAGE_DAILY_BUDGET,
 } from "../app/server/channel-ingest-limits";
+import {
+  INSTAGRAM_IDLE_POLL_MS,
+  INSTAGRAM_LIVE_POLL_MS,
+  INSTAGRAM_RATE_WAIT_MS,
+} from "../app/server/channel-ingest-instagram";
 import { PlaygroundHost } from "../app/server/playground-host";
 import { loadTokens, tokenStatement } from "../app/server/channel-tokens.server";
 import { recordRejectedWebhook, resetRoutes, WebhookRejected } from "../app/server/channel-webhooks.server";
@@ -79,7 +84,12 @@ function post(path: string, platform: string, body?: unknown): Promise<Response>
   });
 }
 
-function chat(messageId: string, userId = "u1", platform: "twitch" | "kick" | "youtube" = "twitch", receivedAt = Date.now()): ActivityChat {
+function chat(
+  messageId: string,
+  userId = "u1",
+  platform: "twitch" | "kick" | "youtube" = "twitch",
+  receivedAt = Date.now(),
+): ActivityChat {
   return {
     kind: "chat",
     id: `${platform}:${messageId}`,
@@ -97,7 +107,11 @@ function chat(messageId: string, userId = "u1", platform: "twitch" | "kick" | "y
 }
 
 /** A follow as the Worker normalizes it. `deliveryId` is the id that the provider gave the delivery. */
-function follow(deliveryId: string, platform: "twitch" | "kick" | "youtube" = "twitch", receivedAt = Date.now()): ActivitySupport {
+function follow(
+  deliveryId: string,
+  platform: "twitch" | "kick" | "youtube" = "twitch",
+  receivedAt = Date.now(),
+): ActivitySupport {
   return {
     kind: "follow",
     id: `${platform}:${deliveryId}`,
@@ -153,7 +167,7 @@ async function snapshot(): Promise<ActivityChat[]> {
 }
 
 async function addConnection(
-  platform: "twitch" | "youtube" | "kick",
+  platform: "twitch" | "youtube" | "kick" | "instagram",
   options: { status?: string; expiresAt?: number | null; externalId?: string; support?: boolean } = {},
 ): Promise<string> {
   const id = `conn-${platform}`;
@@ -161,18 +175,35 @@ async function addConnection(
     env.DB.prepare(
       `INSERT INTO channel_connections (id,streamer_id,platform,external_id,display_name,scopes,status,created_at,updated_at,support_events)
         VALUES (?,?,?,?,'Host','',?,1,1,?)`,
-    ).bind(id, page, platform, options.externalId ?? (platform === "youtube" ? "UCchannel1" : "111"), options.status ?? "active", options.support ? 1 : 0),
-    await tokenStatement(env, id, platform, {
-      accessToken: `${platform}-stored-access`,
-      refreshToken: `${platform}-stored-refresh`,
-      expiresAt: options.expiresAt === undefined ? Date.now() + 3_600_000 : options.expiresAt,
-    }, 100),
+    ).bind(
+      id,
+      page,
+      platform,
+      options.externalId ?? { youtube: "UCchannel1", instagram: "17841400000000001" }[platform as string] ?? "111",
+      options.status ?? "active",
+      options.support ? 1 : 0,
+    ),
+    await tokenStatement(
+      env,
+      id,
+      platform,
+      {
+        accessToken: `${platform}-stored-access`,
+        refreshToken: platform === "instagram" ? null : `${platform}-stored-refresh`,
+        expiresAt: options.expiresAt === undefined ? Date.now() + 3_600_000 : options.expiresAt,
+      },
+      100,
+    ),
   ]);
   return id;
 }
 
-async function connectionRow(platform: string): Promise<{ status: string; status_code: string | null; last_event_at: number | null }> {
-  const row = await env.DB.prepare("SELECT status, status_code, last_event_at FROM channel_connections WHERE platform=?")
+async function connectionRow(
+  platform: string,
+): Promise<{ status: string; status_code: string | null; last_event_at: number | null }> {
+  const row = await env.DB.prepare(
+    "SELECT status, status_code, last_event_at FROM channel_connections WHERE platform=?",
+  )
     .bind(platform)
     .first<{ status: string; status_code: string | null; last_event_at: number | null }>();
   if (!row) throw new Error("no row");
@@ -205,12 +236,16 @@ beforeEach(async (): Promise<void> => {
     KICK_CLIENT_SECRET: "kick-secret",
     CHANNEL_TOKEN_KEYS: tokenKeys,
   };
-  ingest = new RoomNamespace((roomState: RoomState) => new ChannelIngest(roomState as unknown as DurableObjectState, env));
+  ingest = new RoomNamespace(
+    (roomState: RoomState) => new ChannelIngest(roomState as unknown as DurableObjectState, env),
+  );
   env.CHANNEL_INGEST = ingest as unknown as DurableObjectNamespace;
   await env.DB.batch([
     env.DB.prepare("DELETE FROM user"),
     env.DB.prepare("DELETE FROM app_rate_limits"),
-    env.DB.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('owner','O','o@x.test',1,1,1)"),
+    env.DB.prepare(
+      "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('owner','O','o@x.test',1,1,1)",
+    ),
     env.DB.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES (?,'owner','host_page','Host')").bind(page),
   ]);
 });
@@ -225,7 +260,12 @@ describe("snapshotMessage", (): void => {
   function emoteChat(index: number): ActivityChat {
     const fragments = Array.from({ length: 64 }, (_, n) =>
       n % 2 === 0
-        ? { type: "emote" as const, id: `emotesv2_${"a".repeat(32)}`, name: "E", url: `https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_${"a".repeat(32)}/default/dark/1.0` }
+        ? {
+            type: "emote" as const,
+            id: `emotesv2_${"a".repeat(32)}`,
+            name: "E",
+            url: `https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_${"a".repeat(32)}/default/dark/1.0`,
+          }
         : { type: "text" as const, text: " " },
     );
     return {
@@ -246,7 +286,9 @@ describe("snapshotMessage", (): void => {
 
   it("keeps a full snapshot of large messages inside the consumer limit, newest first", (): void => {
     const events = Array.from({ length: 100 }, (_, index) => emoteChat(index));
-    expect(JSON.stringify({ type: "snapshot", events, replay: true }).length).toBeGreaterThan(MAX_ACTIVITY_MESSAGE_LENGTH);
+    expect(JSON.stringify({ type: "snapshot", events, replay: true }).length).toBeGreaterThan(
+      MAX_ACTIVITY_MESSAGE_LENGTH,
+    );
     const message = snapshotMessage(events, 0);
     expect(message.length).toBeLessThanOrEqual(MAX_ACTIVITY_MESSAGE_LENGTH);
     const parsed = parseActivityMessage(message);
@@ -265,10 +307,24 @@ describe("snapshotMessage", (): void => {
 
   it("puts each support event before the first message that the server received after it", (): void => {
     const chats = [emoteChat(10), emoteChat(30), emoteChat(20), emoteChat(40)];
-    const support = [follow("a", "twitch", 5), follow("b", "twitch", 25), follow("c", "twitch", 25), follow("d", "twitch", 99)];
+    const support = [
+      follow("a", "twitch", 5),
+      follow("b", "twitch", 25),
+      follow("c", "twitch", 25),
+      follow("d", "twitch", 99),
+    ];
     const order = snapshotEvents(chats, support).map((event) => ("id" in event ? event.id : ""));
     // Each list keeps its own order: the message of time 20 stays after the one of time 30.
-    expect(order).toEqual(["twitch:a", "twitch:m10", "twitch:b", "twitch:c", "twitch:m30", "twitch:m20", "twitch:m40", "twitch:d"]);
+    expect(order).toEqual([
+      "twitch:a",
+      "twitch:m10",
+      "twitch:b",
+      "twitch:c",
+      "twitch:m30",
+      "twitch:m20",
+      "twitch:m40",
+      "twitch:d",
+    ]);
     expect(snapshotEvents([], support)).toEqual(support);
     expect(snapshotEvents(chats, [])).toEqual(chats);
   });
@@ -302,7 +358,10 @@ describe("ChannelIngest requests", (): void => {
     // Once bound to a page, the object refuses any other.
     const other = ingest.entry(otherPage);
     const notice = { method: "POST", body: JSON.stringify({ output: "horizontal" }) };
-    expect((await ingest.get(ingest.idFromName(otherPage)).fetch(url("overlay-key").replace(page, otherPage), notice)).status).toBe(204);
+    expect(
+      (await ingest.get(ingest.idFromName(otherPage)).fetch(url("overlay-key").replace(page, otherPage), notice))
+        .status,
+    ).toBe(204);
     expect((await other.room.fetch(new Request(url("overlay-key"), notice))).status).toBe(400);
   });
 
@@ -347,7 +406,9 @@ describe("ChannelIngest requests", (): void => {
     expect(state().tagsOf(overlay)).toEqual(["activity", "overlay-key", "output:horizontal"]);
     // A header that names no output is not the word of the Worker for a key.
     for (const value of ["1", "diagonal"])
-      expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Overlay": value } })).status).toBe(403);
+      expect(
+        (await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Overlay": value } })).status,
+      ).toBe(403);
     const [first, ...rest] = overlay.messages<{ since?: number }>();
     expect(first).toMatchObject({ type: "snapshot", events: [], replay: true });
     expect(first.since).toBeLessThanOrEqual(Date.now() - SNAPSHOT_MAX_AGE_MS);
@@ -355,10 +416,14 @@ describe("ChannelIngest requests", (): void => {
     expect(rest).toHaveLength(1);
     expect(rest[0]).toMatchObject({ type: "alerts", muted: false, current: null, waiting: 0, goal: null });
     for (let index = 1; index < MAX_SOCKETS; index++) await listen();
-    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(429);
+    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(
+      429,
+    );
     // The runtime still lists a closing socket; it holds no seat.
     state().getWebSockets("activity")[1].close(1000, "Gone");
-    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(101);
+    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(
+      101,
+    );
   });
 
   it("serves the two outputs from one ingestion: a second output makes no provider call", async (): Promise<void> => {
@@ -480,7 +545,10 @@ describe("ChannelIngest deliveries", (): void => {
     const start = Date.now();
     vi.spyOn(Date, "now").mockReturnValue(start);
     for (let batch = 0; batch < 3; batch++)
-      await deliver(`d${batch}`, Array.from({ length: 50 }, (_, index) => chat(`m${batch * 50 + index}`, "u", "twitch", start)));
+      await deliver(
+        `d${batch}`,
+        Array.from({ length: 50 }, (_, index) => chat(`m${batch * 50 + index}`, "u", "twitch", start)),
+      );
     const events = await snapshot();
     expect(events).toHaveLength(SNAPSHOT_SIZE);
     expect(events[0].id).toBe("twitch:m50");
@@ -525,7 +593,10 @@ describe("ChannelIngest deliveries", (): void => {
     vi.spyOn(Date, "now").mockReturnValue(start + SNAPSHOT_MAX_AGE_MS + 1);
     await room().alarm();
     const stored = (): string[] =>
-      state().storage.sql.exec<{ message_id: string }>("SELECT message_id FROM events").toArray().map((row) => row.message_id);
+      state()
+        .storage.sql.exec<{ message_id: string }>("SELECT message_id FROM events")
+        .toArray()
+        .map((row) => row.message_id);
     expect(stored()).toEqual(["m2"]);
     expect(state().storage.alarm).toBe(start + 60_000 + SNAPSHOT_MAX_AGE_MS + 1);
     vi.spyOn(Date, "now").mockReturnValue(start + 60_000 + SNAPSHOT_MAX_AGE_MS + 1);
@@ -575,9 +646,14 @@ describe("ChannelIngest deliveries", (): void => {
     sql.db.exec("BEGIN");
     // Three ids are stored already: the two deliveries and the first message.
     for (let index = 0; index < SEEN_MAX - 3; index++)
-      sql.exec("INSERT INTO seen (key, at) VALUES (?, ?)", `filler-${index}`, start + 1 + Math.floor(index / 100) * 1000);
+      sql.exec(
+        "INSERT INTO seen (key, at) VALUES (?, ?)",
+        `filler-${index}`,
+        start + 1 + Math.floor(index / 100) * 1000,
+      );
     // Five older ids put the table over its limit.
-    for (let index = 0; index < 5; index++) sql.exec("INSERT INTO seen (key, at) VALUES (?, ?)", `old-${index}`, start - 1);
+    for (let index = 0; index < 5; index++)
+      sql.exec("INSERT INTO seen (key, at) VALUES (?, ?)", `old-${index}`, start - 1);
     sql.db.exec("COMMIT");
     // A restart counts the stored ids again.
     ingest.restart(page);
@@ -602,7 +678,10 @@ describe("ChannelIngest deliveries", (): void => {
     vi.spyOn(Date, "now").mockReturnValue(now);
     const socket = await listen();
     for (let batch = 0; batch < 6; batch++)
-      await deliver(`d${batch}`, Array.from({ length: 60 }, (_, index) => chat(`m${batch}-${index}`)));
+      await deliver(
+        `d${batch}`,
+        Array.from({ length: 60 }, (_, index) => chat(`m${batch}-${index}`)),
+      );
     expect(socket.ofType("event")).toHaveLength(ADMISSION_BURST);
     expect(warn).toHaveBeenCalledWith("channel_ingest_dropped", { chat: 50, moderation: 0, support: 0 });
     // The bucket refills over time.
@@ -632,12 +711,17 @@ describe("ChannelIngest support events", (): void => {
    * events (`reads`) and tells the object.
    */
   async function reconnect(platform: string, reads: boolean): Promise<void> {
-    await env.DB.prepare("UPDATE channel_connections SET support_events=? WHERE platform=?").bind(reads ? 1 : 0, platform).run();
+    await env.DB.prepare("UPDATE channel_connections SET support_events=? WHERE platform=?")
+      .bind(reads ? 1 : 0, platform)
+      .run();
     expect(await (await post("connect", platform)).json()).toEqual({ status: "active", code: null });
   }
 
   function stored(): string[] {
-    return state().storage.sql.exec<{ id: string }>("SELECT id FROM support ORDER BY seq").toArray().map((row) => row.id);
+    return state()
+      .storage.sql.exec<{ id: string }>("SELECT id FROM support ORDER BY seq")
+      .toArray()
+      .map((row) => row.id);
   }
 
   it("accepts a support event only for a connection that reads support events, and the chat of the delivery goes on", async (): Promise<void> => {
@@ -671,7 +755,13 @@ describe("ChannelIngest support events", (): void => {
     expect(received().map((event) => event.kind)).toEqual(["chat", "chat", "follow", "chat"]);
     // A direct tip and an event of another platform never come in a provider delivery.
     await reconnect("twitch", true);
-    const tip = { ...cheer("t1", 5_000_000), kind: "tip", platform: "direct", id: "direct:t1", currency: "USD" } as ActivityEvent;
+    const tip = {
+      ...cheer("t1", 5_000_000),
+      kind: "tip",
+      platform: "direct",
+      id: "direct:t1",
+      currency: "USD",
+    } as ActivityEvent;
     await deliver("d5", [tip, follow("f5", "kick")]);
     expect(received()).toHaveLength(4);
   });
@@ -727,12 +817,17 @@ describe("ChannelIngest support events", (): void => {
     ]);
     // The object keeps the newest 50 support events. The ones that go do not move the boundary of chat.
     for (let batch = 0; batch < 2; batch++)
-      await deliver(`more${batch}`, Array.from({ length: 30 }, (_, index) => follow(`n${batch * 30 + index}`, "twitch", start)));
+      await deliver(
+        `more${batch}`,
+        Array.from({ length: 30 }, (_, index) => follow(`n${batch * 30 + index}`, "twitch", start)),
+      );
     const full = await fullSnapshot();
     const support = full.events.filter(isSupport);
     expect(support).toHaveLength(SUPPORT_SNAPSHOT_SIZE);
     expect(support[0].id).toBe("twitch:n10");
-    expect(full.events.filter((event) => event.kind === "chat").map((event) => ("id" in event ? event.id : ""))).toEqual(["twitch:m1"]);
+    expect(
+      full.events.filter((event) => event.kind === "chat").map((event) => ("id" in event ? event.id : "")),
+    ).toEqual(["twitch:m1"]);
     expect(full.since).toBe(start - SNAPSHOT_MAX_AGE_MS);
     // A disconnect removes the support events of its platform.
     await deliver("k2", [follow("kf2", "kick", start)], "kick");
@@ -772,11 +867,18 @@ describe("ChannelIngest support events", (): void => {
     const socket = await listen();
     await deliver("d0", [chat("m0")]);
     for (let batch = 0; batch < 3; batch++)
-      await deliver(`f${batch}`, Array.from({ length: 50 }, (_, index) => follow(`f${batch}-${index}`)));
+      await deliver(
+        `f${batch}`,
+        Array.from({ length: 50 }, (_, index) => follow(`f${batch}-${index}`)),
+      );
     expect(sent(socket).filter(isSupport)).toHaveLength(SUPPORT_BURST);
     expect(warn).toHaveBeenCalledWith("channel_ingest_dropped", { chat: 0, moderation: 0, support: 50 });
     await deliver("del", [{ kind: "delete", platform: "twitch", messageId: "m0", receivedAt: now }, chat("m1")]);
-    expect(sent(socket).slice(-2).map((event) => event.kind)).toEqual(["delete", "chat"]);
+    expect(
+      sent(socket)
+        .slice(-2)
+        .map((event) => event.kind),
+    ).toEqual(["delete", "chat"]);
     // A refused event was not counted: it passes when the provider sends it again later.
     vi.spyOn(Date, "now").mockReturnValue(now + 1000);
     await deliver("retry", [follow("f2-49")]);
@@ -790,7 +892,10 @@ describe("ChannelIngest status and disconnect", (): void => {
     const socket = await listen();
     expect((await post("status", "twitch", { code: "Bad Code" })).status).toBe(400);
     expect((await post("status", "twitch", { code: "authorization_revoked" })).status).toBe(204);
-    expect(await connectionRow("twitch")).toMatchObject({ status: "needs_reauth", status_code: "authorization_revoked" });
+    expect(await connectionRow("twitch")).toMatchObject({
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+    });
     expect(socket.ofType<{ event: unknown }>("event").map((message) => message.event)).toEqual([
       { kind: "status", platform: "twitch", status: "needs_reauth", code: "authorization_revoked" },
     ]);
@@ -819,7 +924,9 @@ describe("ChannelIngest status and disconnect", (): void => {
       alerts: { ...DEFAULT_LAYERS.alerts, enabled: true },
       cells: { ...DEFAULT_LAYERS.cells, horizontal: { ...emptyCells(), alerts: { c: 0, r: 0, w: 16, h: 3 } } },
     };
-    await env.DB.prepare("INSERT INTO overlay_state (streamer_id,position,revision,updated_at,layers) VALUES (?,'lower',1,1,?)")
+    await env.DB.prepare(
+      "INSERT INTO overlay_state (streamer_id,position,revision,updated_at,layers) VALUES (?,'lower',1,1,?)",
+    )
       .bind(page, storedLayersText(layers))
       .run();
     const socket = await listen();
@@ -929,7 +1036,9 @@ describe("ChannelIngest load and robustness", (): void => {
     // Lifted again: a later subscribe trusts its own fresh read.
     await real.prepare("UPDATE streamers SET status='active' WHERE id=?").bind(page).run();
     env.DB = real;
-    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(101);
+    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(
+      101,
+    );
   });
 
   it("refuses an overlay socket whose key changed while its check waited", async (): Promise<void> => {
@@ -967,7 +1076,9 @@ describe("ChannelIngest load and robustness", (): void => {
     expect(state().getWebSockets("overlay-key")).toHaveLength(0);
     env.DB = real;
     // A request with the new key afterwards connects.
-    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Overlay": "horizontal" } })).status).toBe(101);
+    expect(
+      (await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Overlay": "horizontal" } })).status,
+    ).toBe(101);
   });
 
   it("keeps a reconnect when the hourly refresh of the old authorization is refused", async (): Promise<void> => {
@@ -1023,13 +1134,17 @@ describe("ChannelIngest load and robustness", (): void => {
     expect(sql.exec("SELECT key FROM seen WHERE key LIKE 'delivery:%'").toArray()).toEqual([]);
     // A chat flood empties the chat bucket; the excess is dropped and counted.
     for (let index = 0; index <= ADMISSION_BURST; index++) await deliver(`chat-${index}`, [chat(`m${index}`)]);
-    expect(sql.exec("SELECT key FROM seen WHERE key = ?", `delivery:twitch:chat-${ADMISSION_BURST}`).toArray()).toEqual([]);
+    expect(sql.exec("SELECT key FROM seen WHERE key = ?", `delivery:twitch:chat-${ADMISSION_BURST}`).toArray()).toEqual(
+      [],
+    );
     expect(warn).toHaveBeenCalledWith("channel_ingest_dropped", { chat: 1, moderation: 0, support: 0 });
     // A delete inside a delivery of more chat still goes through at once and leaves the snapshot.
     const socket = await listen();
     const flood = Array.from({ length: 10 }, (_, index) => chat(`late-${index}`));
     await deliver("mixed", [{ kind: "delete", platform: "twitch", messageId: "m0", receivedAt: now }, ...flood]);
-    expect(socket.ofType<{ event: { kind: string } }>("event").map((message) => message.event.kind)).toEqual(["delete"]);
+    expect(socket.ofType<{ event: { kind: string } }>("event").map((message) => message.event.kind)).toEqual([
+      "delete",
+    ]);
     expect((await snapshot()).map((event) => event.id)).not.toContain("twitch:m0");
   });
 
@@ -1073,7 +1188,9 @@ describe("ChannelIngest load and robustness", (): void => {
     await deliver("ended", [{ kind: "ban", platform: "kick", userId: "v", until: now - 1, receivedAt: now }], "kick");
     // A ban of the same user with another end is a new ban.
     await deliver("longer", [{ kind: "ban", platform: "kick", userId: "u", until: null, receivedAt: now }], "kick");
-    expect(socket.ofType<{ event: { userId: string; until: number | null } }>("event").map((message) => message.event)).toMatchObject([
+    expect(
+      socket.ofType<{ event: { userId: string; until: number | null } }>("event").map((message) => message.event),
+    ).toMatchObject([
       { kind: "ban", userId: "u", until },
       { kind: "clear_user", userId: "v" },
       { kind: "ban", userId: "u", until: null },
@@ -1084,21 +1201,29 @@ describe("ChannelIngest load and robustness", (): void => {
     await addConnection("kick");
     const now = Date.now();
     const socket = await listen();
-    const ban = (bannedAt: number) => ({ kind: "ban", platform: "kick", userId: "u", until: null, receivedAt: now, bannedAt }) as const;
+    const ban = (bannedAt: number) =>
+      ({ kind: "ban", platform: "kick", userId: "u", until: null, receivedAt: now, bannedAt }) as const;
     await deliver("ban-1", [ban(now - 60_000)], "kick");
     // Unbanned (Kick does not report it), the user writes again, and a moderator bans again.
     await deliver("chat-1", [chat("after", "u", "kick")], "kick");
     await deliver("ban-2", [ban(now)], "kick");
     expect((await snapshot()).map((event) => event.id)).toEqual([]);
-    expect(socket.ofType<{ event: { kind: string } }>("event").map((message) => message.event.kind)).toEqual(["ban", "chat", "ban"]);
+    expect(socket.ofType<{ event: { kind: string } }>("event").map((message) => message.event.kind)).toEqual([
+      "ban",
+      "chat",
+      "ban",
+    ]);
     // A late timeout that already ended removes the user's messages; consumers remove them too, but see no ban.
     await deliver("chat-2", [chat("later", "v", "kick")], "kick");
     const before = socket.ofType("event").length;
     await deliver("ended", [{ kind: "ban", platform: "kick", userId: "v", until: now - 1, receivedAt: now }], "kick");
     expect((await snapshot()).map((event) => event.id)).toEqual([]);
-    expect(socket.ofType<{ event: unknown }>("event").slice(before).map((message) => message.event)).toEqual([
-      { kind: "clear_user", platform: "kick", userId: "v", receivedAt: now },
-    ]);
+    expect(
+      socket
+        .ofType<{ event: unknown }>("event")
+        .slice(before)
+        .map((message) => message.event),
+    ).toEqual([{ kind: "clear_user", platform: "kick", userId: "v", receivedAt: now }]);
   });
 
   it("bounds replayed or flooding moderation with its own bucket", async (): Promise<void> => {
@@ -1112,7 +1237,8 @@ describe("ChannelIngest load and robustness", (): void => {
     for (let index = 0; index < 5; index++) await deliver("replayed", [ban("u")], "kick");
     expect(socket.ofType("event")).toHaveLength(1);
     // Distinct deliveries stop at the moderation burst.
-    for (let index = 0; index < MODERATION_BURST + 20; index++) await deliver(`ban-${index}`, [ban(`u${index}`)], "kick");
+    for (let index = 0; index < MODERATION_BURST + 20; index++)
+      await deliver(`ban-${index}`, [ban(`u${index}`)], "kick");
     expect(socket.ofType("event")).toHaveLength(MODERATION_BURST);
     expect(warn).toHaveBeenCalledWith("channel_ingest_dropped", { chat: 0, moderation: 1, support: 0 });
     // Status events are never taken from a delivery.
@@ -1149,7 +1275,7 @@ describe("ChannelIngest load and robustness", (): void => {
         bind: (...values: unknown[]) => {
           const bound = statement.bind(...values);
           return {
-            first: async <T,>(): Promise<T | null> => {
+            first: async <T>(): Promise<T | null> => {
               const row = await bound.first<T>();
               reached();
               await held;
@@ -1168,7 +1294,9 @@ describe("ChannelIngest load and robustness", (): void => {
     release();
     expect((await delivery).status).toBe(204);
     await deliver("next", [chat("next")]);
-    expect(socket.ofType<{ event: { kind: string } }>("event").map((message) => message.event.kind)).toEqual(["status"]);
+    expect(socket.ofType<{ event: { kind: string } }>("event").map((message) => message.event.kind)).toEqual([
+      "status",
+    ]);
   });
 
   it("does not cache an active status that a disconnect overtook while it was written", async (): Promise<void> => {
@@ -1212,7 +1340,9 @@ describe("ChannelIngest load and robustness", (): void => {
     env.DB = db;
     expect(await connectionRow("twitch")).toMatchObject({ status: "needs_reauth", status_code: "disconnecting" });
     await deliver("after", [chat("after")]);
-    expect(socket.ofType<{ event: { kind: string } }>("event").some((message) => message.event.kind === "chat")).toBe(false);
+    expect(socket.ofType<{ event: { kind: string } }>("event").some((message) => message.event.kind === "chat")).toBe(
+      false,
+    );
   });
 
   it("drops a delivery for another channel than the page's connection", async (): Promise<void> => {
@@ -1310,7 +1440,9 @@ describe("ChannelIngest load and robustness", (): void => {
     await state().ready;
     await room().alarm();
     const { resetAt } = quotaDay(Date.now());
-    const rows = await env.DB.prepare("SELECT window_start FROM app_rate_limits WHERE key LIKE 'youtube-quota:%'").all();
+    const rows = await env.DB.prepare(
+      "SELECT window_start FROM app_rate_limits WHERE key LIKE 'youtube-quota:%'",
+    ).all();
     expect(rows.results).toEqual([{ window_start: resetAt }, { window_start: resetAt }]);
   });
 });
@@ -1345,7 +1477,14 @@ describe("ChannelIngest races with close", (): void => {
     const playground = vi.spyOn(PlaygroundHost.prototype, "receive");
     const before = socket.messages().length;
     const now = Date.now();
-    const signal: ActivityStream = { kind: "stream", platform: "twitch", live: true, startedAt: now - 1000, title: "Build", receivedAt: now };
+    const signal: ActivityStream = {
+      kind: "stream",
+      platform: "twitch",
+      live: true,
+      startedAt: now - 1000,
+      title: "Build",
+      receivedAt: now,
+    };
     expect((await deliver("live-only", [signal])).status).toBe(204);
     // The signal got through the checks: the delivery is remembered and proves that the channel works.
     expect(state().storage.sql.exec("SELECT key FROM seen").toArray()).toEqual([{ key: "delivery:twitch:live-only" }]);
@@ -1362,7 +1501,9 @@ describe("ChannelIngest races with close", (): void => {
 
   it("takes no status event from a delivery, also as the first request of a new object", async (): Promise<void> => {
     await addConnection("kick");
-    expect((await deliver("only-status", [{ kind: "status", platform: "kick", status: "active" }], "kick")).status).toBe(204);
+    expect(
+      (await deliver("only-status", [{ kind: "status", platform: "kick", status: "active" }], "kick")).status,
+    ).toBe(204);
     expect(state().storage.sql.exec("SELECT key FROM seen").toArray()).toEqual([]);
   });
 });
@@ -1376,7 +1517,8 @@ describe("ChannelIngest status writes", (): void => {
     await post("status", "twitch", { code: "delivery_failed" });
     vi.spyOn(Date, "now").mockReturnValue(now + 5000);
     await post("status", "twitch", { code: "delivery_failed" });
-    const time = (): Promise<unknown> => env.DB.prepare("SELECT updated_at FROM channel_connections").first("updated_at");
+    const time = (): Promise<unknown> =>
+      env.DB.prepare("SELECT updated_at FROM channel_connections").first("updated_at");
     expect(await time()).toBe(now);
     await post("status", "twitch", { code: "subscription_removed" });
     expect(await time()).toBe(now + 5000);
@@ -1401,7 +1543,9 @@ describe("ChannelIngest on a suspended page", (): void => {
     expect(socket.ofType("unavailable")).toHaveLength(1);
     expect(socket.closeCode).toBe(1001);
     const stub = ingest.get(ingest.idFromName(page));
-    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(404);
+    expect((await stub.fetch(url("subscribe"), { headers: { Upgrade: "websocket", "X-SB-Owner": "1" } })).status).toBe(
+      404,
+    );
     await deliver("d1", [chat("m1")]);
     expect(state().storage.sql.exec("SELECT seq FROM events").toArray()).toEqual([]);
     await env.DB.prepare("UPDATE streamers SET status='active' WHERE id=?").bind(page).run();
@@ -1448,7 +1592,13 @@ describe("ChannelIngest provider subscriptions", (): void => {
 
   function stuck(callbackUrl: string = callback): void {
     for (const [index, type] of TWITCH_TYPES.entries())
-      fake.subscriptions.push({ platform: "twitch", id: `stuck-${index}`, broadcaster: "111", callback: callbackUrl, type });
+      fake.subscriptions.push({
+        platform: "twitch",
+        id: `stuck-${index}`,
+        broadcaster: "111",
+        callback: callbackUrl,
+        type,
+      });
   }
 
   it("adopts existing subscriptions of every conflicting type and keeps ids it could not delete", async (): Promise<void> => {
@@ -1456,7 +1606,15 @@ describe("ChannelIngest provider subscriptions", (): void => {
     stuck();
     fake.deleteStatus = 500;
     expect(await (await post("connect", "twitch")).json()).toEqual({ status: "active", code: null });
-    expect(await state().storage.get("subs:twitch")).toEqual(["stuck-0", "stuck-1", "stuck-2", "stuck-3", "stuck-4", "stuck-5", "stuck-6"]);
+    expect(await state().storage.get("subs:twitch")).toEqual([
+      "stuck-0",
+      "stuck-1",
+      "stuck-2",
+      "stuck-3",
+      "stuck-4",
+      "stuck-5",
+      "stuck-6",
+    ]);
   });
 
   it("adopts on a conflict when only the first list failed", async (): Promise<void> => {
@@ -1466,7 +1624,15 @@ describe("ChannelIngest provider subscriptions", (): void => {
     // The list before the deletes fails, so the stuck ids are unknown until the conflict lists again.
     fake.listFailures = 1;
     expect(await (await post("connect", "twitch")).json()).toEqual({ status: "active", code: null });
-    expect(await state().storage.get("subs:twitch")).toEqual(["stuck-0", "stuck-1", "stuck-2", "stuck-3", "stuck-4", "stuck-5", "stuck-6"]);
+    expect(await state().storage.get("subs:twitch")).toEqual([
+      "stuck-0",
+      "stuck-1",
+      "stuck-2",
+      "stuck-3",
+      "stuck-4",
+      "stuck-5",
+      "stuck-6",
+    ]);
   });
 
   it("fails the connect when a conflicting subscription belongs to another callback", async (): Promise<void> => {
@@ -1482,7 +1648,13 @@ describe("ChannelIngest provider subscriptions", (): void => {
     vi.spyOn(console, "error").mockImplementation((): void => undefined);
     fake.subscriptions.push(
       { platform: "twitch", id: "mine", broadcaster: "111", callback, type: "channel.chat.message" },
-      { platform: "twitch", id: "theirs", broadcaster: "111", callback: "https://staging.example.test/hooks/twitch", type: "channel.chat.clear" },
+      {
+        platform: "twitch",
+        id: "theirs",
+        broadcaster: "111",
+        callback: "https://staging.example.test/hooks/twitch",
+        type: "channel.chat.clear",
+      },
     );
     fake.deleteStatus = 500;
     expect(await (await post("connect", "twitch")).json()).toEqual({ status: "error", code: "subscribe_failed" });
@@ -1507,7 +1679,9 @@ describe("ChannelIngest provider subscriptions", (): void => {
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> => {
       const response = await real(input, init);
       if (init?.method === "POST" && new URL(input).hostname === "api.kick.com")
-        return Response.json({ data: [{ subscription_id: fake.subscriptions[0].id }, { subscription_id: null, error: "no" }] });
+        return Response.json({
+          data: [{ subscription_id: fake.subscriptions[0].id }, { subscription_id: null, error: "no" }],
+        });
       return response;
     });
     expect(await (await post("connect", "kick")).json()).toEqual({ status: "error", code: "subscribe_failed" });
@@ -1536,13 +1710,18 @@ describe("ChannelIngest tokens", (): void => {
     expect(fake.refreshes).toBe(1);
     const refresh = fake.calls.find((item) => item.body.includes("grant_type=refresh_token"));
     expect(new URLSearchParams(refresh?.body).get("refresh_token")).toBe("kick-stored-refresh");
-    expect(await loadTokens(env, id, "kick")).toMatchObject({ accessToken: "kick-access-1", refreshToken: "kick-refresh-1" });
+    expect(await loadTokens(env, id, "kick")).toMatchObject({
+      accessToken: "kick-access-1",
+      refreshToken: "kick-refresh-1",
+    });
   });
 
   it("uses each rotated refresh token for the next refresh, over two expiry cycles", async (): Promise<void> => {
     const id = await addConnection("kick", { expiresAt: Date.now() + 1000 });
     const expire = (): Promise<D1Result> =>
-      env.DB.prepare("UPDATE channel_tokens SET expires_at=? WHERE connection_id=?").bind(Date.now() - 1, id).run();
+      env.DB.prepare("UPDATE channel_tokens SET expires_at=? WHERE connection_id=?")
+        .bind(Date.now() - 1, id)
+        .run();
     const sent = (): (string | null)[] =>
       fake.calls
         .filter((item) => item.body.includes("grant_type=refresh_token"))
@@ -1551,7 +1730,10 @@ describe("ChannelIngest tokens", (): void => {
     await expire();
     await post("connect", "kick");
     expect(sent()).toEqual(["kick-stored-refresh", "kick-refresh-1"]);
-    expect(await loadTokens(env, id, "kick")).toMatchObject({ accessToken: "kick-access-2", refreshToken: "kick-refresh-2" });
+    expect(await loadTokens(env, id, "kick")).toMatchObject({
+      accessToken: "kick-access-2",
+      refreshToken: "kick-refresh-2",
+    });
     // The provider no longer takes a token it rotated away.
     const stale = await fetch("https://id.kick.com/oauth/token", {
       method: "POST",
@@ -1565,10 +1747,21 @@ describe("ChannelIngest tokens", (): void => {
     const id = await addConnection("kick", { expiresAt: Date.now() - 1 });
     fake.duringRefresh = async (): Promise<void> => {
       // A reconnect stores new tokens while this refresh is in flight.
-      await (await tokenStatement(env, id, "kick", { accessToken: "reconnect-access", refreshToken: "reconnect-refresh", expiresAt: Date.now() + 3_600_000 }, 500)).run();
+      await (
+        await tokenStatement(
+          env,
+          id,
+          "kick",
+          { accessToken: "reconnect-access", refreshToken: "reconnect-refresh", expiresAt: Date.now() + 3_600_000 },
+          500,
+        )
+      ).run();
     };
     expect(await (await post("connect", "kick")).json()).toEqual({ status: "active", code: null });
-    expect(await loadTokens(env, id, "kick")).toMatchObject({ accessToken: "reconnect-access", refreshToken: "reconnect-refresh" });
+    expect(await loadTokens(env, id, "kick")).toMatchObject({
+      accessToken: "reconnect-access",
+      refreshToken: "reconnect-refresh",
+    });
     const subscribe = fake.calls.find((item) => item.method === "POST" && item.url.hostname === "api.kick.com");
     expect(subscribe?.headers.get("Authorization")).toBe("Bearer reconnect-access");
   });
@@ -1578,7 +1771,15 @@ describe("ChannelIngest tokens", (): void => {
     fake.refreshStatus = 400;
     fake.duringRefresh = async (): Promise<void> => {
       // A reconnect stores new tokens while the old, revoked refresh token is in flight.
-      await (await tokenStatement(env, id, "kick", { accessToken: "reconnect-access", refreshToken: "reconnect-refresh", expiresAt: Date.now() + 3_600_000 }, 500)).run();
+      await (
+        await tokenStatement(
+          env,
+          id,
+          "kick",
+          { accessToken: "reconnect-access", refreshToken: "reconnect-refresh", expiresAt: Date.now() + 3_600_000 },
+          500,
+        )
+      ).run();
     };
     expect(await (await post("connect", "kick")).json()).toEqual({ status: "active", code: null });
     const subscribe = fake.calls.find((item) => item.method === "POST" && item.url.hostname === "api.kick.com");
@@ -1604,9 +1805,15 @@ describe("ChannelIngest tokens", (): void => {
     await addConnection("kick");
     vi.spyOn(console, "warn").mockImplementation((): void => undefined);
     await env.DB.prepare("UPDATE channel_tokens SET key_id='gone'").run();
-    expect(await (await post("connect", "kick")).json()).toEqual({ status: "needs_reauth", code: "authorization_revoked" });
+    expect(await (await post("connect", "kick")).json()).toEqual({
+      status: "needs_reauth",
+      code: "authorization_revoked",
+    });
     await env.DB.prepare("UPDATE channel_tokens SET key_id='k1', access_token='broken.value'").run();
-    expect(await (await post("connect", "kick")).json()).toEqual({ status: "needs_reauth", code: "authorization_revoked" });
+    expect(await (await post("connect", "kick")).json()).toEqual({
+      status: "needs_reauth",
+      code: "authorization_revoked",
+    });
   });
 
   it("keeps the authorization when the token read fails in the database", async (): Promise<void> => {
@@ -1625,7 +1832,10 @@ describe("ChannelIngest tokens", (): void => {
     await addConnection("kick", { expiresAt: Date.now() - 1 });
     fake.refreshStatus = 400;
     const warn = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
-    expect(await (await post("connect", "kick")).json()).toEqual({ status: "needs_reauth", code: "authorization_revoked" });
+    expect(await (await post("connect", "kick")).json()).toEqual({
+      status: "needs_reauth",
+      code: "authorization_revoked",
+    });
     expect(await connectionRow("kick")).toMatchObject({ status: "needs_reauth" });
     expect(warn).toHaveBeenCalledWith("channel_status_changed", {
       platform: "kick",
@@ -1647,7 +1857,10 @@ describe("ChannelIngest tokens", (): void => {
     fake.tokenStatus = 503;
     await listen();
     await room().alarm();
-    await deliver("d", Array.from({ length: 50 }, (_, index) => chat(`secret-${index}`)));
+    await deliver(
+      "d",
+      Array.from({ length: 50 }, (_, index) => chat(`secret-${index}`)),
+    );
     expect(logged.length).toBeGreaterThan(0);
     expect(JSON.stringify(logged)).not.toMatch(/stored-access|stored-refresh|secret-|hello|twitch-app-token/);
   });
@@ -1715,9 +1928,13 @@ describe("ChannelIngest YouTube polling", (): void => {
   it("waits for pending subscription creation before completing a disconnect", async (): Promise<void> => {
     await addConnection("twitch");
     let release = (): void => undefined;
-    const held = new Promise<void>((resolve) => { release = resolve; });
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     let reached = (): void => undefined;
-    const waiting = new Promise<void>((resolve) => { reached = resolve; });
+    const waiting = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
     const real = globalThis.fetch;
     let hold = true;
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> => {
@@ -1733,7 +1950,9 @@ describe("ChannelIngest YouTube polling", (): void => {
     await env.DB.prepare("UPDATE channel_connections SET status_code='disconnecting'").run();
     const disconnect = post("disconnect", "twitch");
     // Give cleanup a turn while the provider has not yet created the subscription.
-    await new Promise<void>((resolve) => { setTimeout(resolve, 100); });
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 100);
+    });
     release();
     await reconnect;
     expect(await (await disconnect).json()).toEqual({ revoked: true, unsubscribed: true });
@@ -1744,9 +1963,13 @@ describe("ChannelIngest YouTube polling", (): void => {
   it("serializes reconnects while an older subscription lookup is pending", async (): Promise<void> => {
     await addConnection("twitch");
     let release = (): void => undefined;
-    const held = new Promise<void>((resolve) => { release = resolve; });
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     let reached = (): void => undefined;
-    const waiting = new Promise<void>((resolve) => { reached = resolve; });
+    const waiting = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
     const real = globalThis.fetch;
     let hold = true;
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> => {
@@ -1762,7 +1985,10 @@ describe("ChannelIngest YouTube polling", (): void => {
     // Let the newer request finish its connection and token reads before checking provider calls.
     const db = env.DB;
     const load = vi.fn((sql: string): D1PreparedStatement => db.prepare(sql));
-    env.DB = { prepare: load, batch: (statements: D1PreparedStatement[]) => db.batch(statements) } as unknown as D1Database;
+    env.DB = {
+      prepare: load,
+      batch: (statements: D1PreparedStatement[]) => db.batch(statements),
+    } as unknown as D1Database;
     const newer = post("connect", "twitch");
     await vi.waitFor((): void => {
       expect(load.mock.calls.some(([sql]) => sql.includes("FROM channel_tokens"))).toBe(true);
@@ -1772,7 +1998,9 @@ describe("ChannelIngest YouTube polling", (): void => {
     expect(await (await newer).json()).toEqual({ status: "active", code: null });
     const ids = fake.subscriptions.map((item) => item.id);
     expect(ids).toHaveLength(7);
-    expect(fake.calls.filter((call) => call.method === "POST" && call.url.pathname.endsWith("/eventsub/subscriptions"))).toHaveLength(7);
+    expect(
+      fake.calls.filter((call) => call.method === "POST" && call.url.pathname.endsWith("/eventsub/subscriptions")),
+    ).toHaveLength(7);
     expect(state().storage.values.get("subs:twitch")).toEqual(ids);
     expect(await connectionRow("twitch")).toMatchObject({ status: "active", status_code: null });
   });
@@ -1791,7 +2019,8 @@ describe("ChannelIngest YouTube polling", (): void => {
     let hold = true;
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> => {
       const url = new URL(input);
-      if (!hold || init?.method !== "POST" || !url.pathname.endsWith("/eventsub/subscriptions")) return real(input, init);
+      if (!hold || init?.method !== "POST" || !url.pathname.endsWith("/eventsub/subscriptions"))
+        return real(input, init);
       hold = false;
       reached();
       await held;
@@ -1830,7 +2059,10 @@ describe("ChannelIngest YouTube polling", (): void => {
     const iso = (time: number): string => new Date(time).toISOString();
     fake.chatPages = [
       {
-        items: [youtubeText("old", "UCa", "!old command", {}, iso(clock - 120_000)), youtubeText("recent", "UCa", "yo", {}, iso(clock))],
+        items: [
+          youtubeText("old", "UCa", "!old command", {}, iso(clock - 120_000)),
+          youtubeText("recent", "UCa", "yo", {}, iso(clock)),
+        ],
         nextPageToken: "p1",
         pollingIntervalMillis: 100,
       },
@@ -1860,9 +2092,11 @@ describe("ChannelIngest YouTube polling", (): void => {
     // 1 for the broadcast check, 5 for each chat page, and 1 for the daily title refresh.
     expect(await quota(`youtube-quota:${day}`)).toBe(12);
     expect(await quota(`youtube-quota:${day}:${page}`)).toBe(12);
-    expect(await env.DB.prepare("SELECT display_name FROM channel_connections WHERE platform='youtube'").first("display_name")).toBe(
-      "Tube Host",
-    );
+    expect(
+      await env.DB.prepare("SELECT display_name FROM channel_connections WHERE platform='youtube'").first(
+        "display_name",
+      ),
+    ).toBe("Tube Host");
   });
 
   it("never polls early for a new consumer or a cleanup alarm", async (): Promise<void> => {
@@ -1929,7 +2163,10 @@ describe("ChannelIngest YouTube polling", (): void => {
   });
 
   it("follows Google's quota day: midnight Pacific Time, also across summer time", (): void => {
-    expect(quotaDay(Date.parse("2026-07-01T06:59:59Z"))).toEqual({ day: "2026-06-30", resetAt: Date.parse("2026-07-01T07:00:00Z") });
+    expect(quotaDay(Date.parse("2026-07-01T06:59:59Z"))).toEqual({
+      day: "2026-06-30",
+      resetAt: Date.parse("2026-07-01T07:00:00Z"),
+    });
     expect(quotaDay(Date.parse("2026-07-01T07:00:00Z")).day).toBe("2026-07-01");
     // Summer time ends on 1 November 2026: that day has 25 hours.
     expect(quotaDay(Date.parse("2026-11-01T08:00:00Z")).resetAt).toBe(Date.parse("2026-11-02T08:00:00Z"));
@@ -1968,7 +2205,9 @@ describe("ChannelIngest YouTube polling", (): void => {
     await addConnection("youtube");
     await listen();
     const busy = (): void => {
-      fake.chatPages = [{ items: [youtubeText(`m${clock}`, "UCa", "hi", {}, new Date(clock).toISOString())], nextPageToken: "p" }];
+      fake.chatPages = [
+        { items: [youtubeText(`m${clock}`, "UCa", "hi", {}, new Date(clock).toISOString())], nextPageToken: "p" },
+      ];
     };
     await poll();
     busy();
@@ -1997,9 +2236,16 @@ describe("ChannelIngest YouTube polling", (): void => {
     vi.spyOn(console, "warn").mockImplementation((): void => undefined);
     const iso = new Date(clock).toISOString();
     const items: unknown[] = [];
-    for (let index = 0; index < ADMISSION_BURST + 50; index++) items.push(youtubeText(`c${index}`, "UCa", "hi", {}, iso));
+    for (let index = 0; index < ADMISSION_BURST + 50; index++)
+      items.push(youtubeText(`c${index}`, "UCa", "hi", {}, iso));
     items.push({ id: "gone", snippet: { type: "tombstone" } });
-    items.push({ id: "b", snippet: { type: "userBannedEvent", userBannedDetails: { bannedUserDetails: { channelId: "UCx" }, banType: "permanent" } } });
+    items.push({
+      id: "b",
+      snippet: {
+        type: "userBannedEvent",
+        userBannedDetails: { bannedUserDetails: { channelId: "UCx" }, banType: "permanent" },
+      },
+    });
     fake.chatPages = [{ items, nextPageToken: "p1", pollingIntervalMillis: 100 }];
     await poll();
     await poll();
@@ -2028,7 +2274,9 @@ describe("ChannelIngest YouTube polling", (): void => {
       },
       batch: real.batch.bind(real),
     } as unknown as D1Database;
-    fake.chatPages = [{ items: [youtubeText("x", "UCa", "hi", {}, new Date(clock).toISOString())], nextPageToken: "p" }];
+    fake.chatPages = [
+      { items: [youtubeText("x", "UCa", "hi", {}, new Date(clock).toISOString())], nextPageToken: "p" },
+    ];
     await poll();
     expect(await state().storage.get("youtube")).toBeUndefined();
     env.DB = real;
@@ -2068,7 +2316,9 @@ describe("ChannelIngest YouTube polling", (): void => {
     fake.identity.youtube = { id: "UCchannel1", name: "Renamed Tube" };
     await poll();
     const titles = (): Promise<unknown> =>
-      env.DB.prepare("SELECT display_name, data_read_at, updated_at FROM channel_connections WHERE platform='youtube'").first();
+      env.DB.prepare(
+        "SELECT display_name, data_read_at, updated_at FROM channel_connections WHERE platform='youtube'",
+      ).first();
     // The status time stays: only the data time moves.
     expect(await titles()).toEqual({ display_name: "Renamed Tube", data_read_at: clock, updated_at: 1 });
     const first = clock;
@@ -2083,7 +2333,9 @@ describe("ChannelIngest YouTube polling", (): void => {
     fake.identity.youtube = { id: "UCother", name: "Other" };
     vi.spyOn(console, "warn").mockImplementation((): void => undefined);
     const used = (): Promise<unknown> =>
-      env.DB.prepare("SELECT count FROM app_rate_limits WHERE key=?").bind(`youtube-quota:${quotaDay(clock).day}:${page}`).first("count");
+      env.DB.prepare("SELECT count FROM app_rate_limits WHERE key=?")
+        .bind(`youtube-quota:${quotaDay(clock).day}:${page}`)
+        .first("count");
     const reads = (): number => fake.calls.filter((item) => item.url.pathname.endsWith("/youtube/v3/channels")).length;
     clock += YOUTUBE_NAME_REFRESH_MS;
     await state().storage.setAlarm(clock);
@@ -2107,17 +2359,24 @@ describe("ChannelIngest YouTube polling", (): void => {
     const real = globalThis.fetch;
     let channelsDown = true;
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> => {
-      if (channelsDown && new URL(input).pathname.endsWith("/youtube/v3/channels")) return new Response("down", { status: 500 });
+      if (channelsDown && new URL(input).pathname.endsWith("/youtube/v3/channels"))
+        return new Response("down", { status: 500 });
       return real(input, init);
     });
     const iso = new Date(clock).toISOString();
-    fake.chatPages = [{ items: [youtubeText("c1", "UCa", "hi", {}, iso)], nextPageToken: "p1", pollingIntervalMillis: 100 }];
+    fake.chatPages = [
+      { items: [youtubeText("c1", "UCa", "hi", {}, iso)], nextPageToken: "p1", pollingIntervalMillis: 100 },
+    ];
     await poll();
     await poll();
     expect(socket.ofType("event")).toHaveLength(1);
     expect(warn).toHaveBeenCalledWith("channel_name_refresh_failed", { platform: "youtube", cause: "Error" });
     // The failed read spent no quota: 1 for the broadcast check and 5 for the chat page.
-    expect(await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key=?").bind(`youtube-quota:${quotaDay(clock).day}`).first("count")).toBe(6);
+    expect(
+      await env.DB.prepare("SELECT count FROM app_rate_limits WHERE key=?")
+        .bind(`youtube-quota:${quotaDay(clock).day}`)
+        .first("count"),
+    ).toBe(6);
     const reads = (): number => fake.calls.filter((item) => item.url.pathname.endsWith("/youtube/v3/channels")).length;
     const before = reads();
     await poll();
@@ -2139,40 +2398,55 @@ describe("ChannelIngest YouTube polling", (): void => {
     expect(await connectionRow("youtube")).toMatchObject({ status: "error", status_code: "quota_exhausted" });
   });
 
-  it.each(["minimum", "maximum"] as const)("backs off at the %s jitter bound and stops when access is revoked", async (bound): Promise<void> => {
-    await addConnection("youtube");
-    await listen();
-    vi.spyOn(console, "error").mockImplementation((): void => undefined);
-    vi.spyOn(nodeCrypto, "randomInt").mockImplementation((min, max): number => bound === "minimum" ? Number(min) : Number(max) - 1);
-    await poll();
-    fake.chatError = "backendError";
-    const waits: number[] = [];
-    for (let index = 0; index < 12; index++) {
+  it.each(["minimum", "maximum"] as const)(
+    "backs off at the %s jitter bound and stops when access is revoked",
+    async (bound): Promise<void> => {
+      await addConnection("youtube");
+      await listen();
+      vi.spyOn(console, "error").mockImplementation((): void => undefined);
+      vi.spyOn(nodeCrypto, "randomInt").mockImplementation((min, max): number =>
+        bound === "minimum" ? Number(min) : Number(max) - 1,
+      );
       await poll();
-      waits.push((await pollAt()) - clock);
-    }
-    expect(waits.slice(0, 4)).toEqual(bound === "minimum" ? [500, 1000, 2000, 4000] : [1000, 2000, 4000, 8000]);
-    expect(Math.max(...waits)).toBe(bound === "minimum" ? 150_000 : 300_000);
-    fake.chatError = null;
-    await poll();
-    expect(await state().storage.get("youtube")).toMatchObject({ backoffMs: 0 });
-    await env.DB.prepare("UPDATE channel_tokens SET expires_at=1").run();
-    fake.refreshStatus = 400;
-    await poll();
-    expect(await connectionRow("youtube")).toMatchObject({ status: "needs_reauth", status_code: "authorization_revoked" });
-    // The poll stops: no request goes to Google. The alarm stays for the session that YouTube opened.
-    const calls = pollCalls();
-    clock += BACKOFF_MAX_MS;
-    await room().alarm();
-    expect(pollCalls()).toBe(calls);
-  });
+      fake.chatError = "backendError";
+      const waits: number[] = [];
+      for (let index = 0; index < 12; index++) {
+        await poll();
+        waits.push((await pollAt()) - clock);
+      }
+      expect(waits.slice(0, 4)).toEqual(bound === "minimum" ? [500, 1000, 2000, 4000] : [1000, 2000, 4000, 8000]);
+      expect(Math.max(...waits)).toBe(bound === "minimum" ? 150_000 : 300_000);
+      fake.chatError = null;
+      await poll();
+      expect(await state().storage.get("youtube")).toMatchObject({ backoffMs: 0 });
+      await env.DB.prepare("UPDATE channel_tokens SET expires_at=1").run();
+      fake.refreshStatus = 400;
+      await poll();
+      expect(await connectionRow("youtube")).toMatchObject({
+        status: "needs_reauth",
+        status_code: "authorization_revoked",
+      });
+      // The poll stops: no request goes to Google. The alarm stays for the session that YouTube opened.
+      const calls = pollCalls();
+      clock += BACKOFF_MAX_MS;
+      await room().alarm();
+      expect(pollCalls()).toBe(calls);
+    },
+  );
 
   it("reads YouTube support events from the chat page only for a connection that reads them, with the same requests and quota", async (): Promise<void> => {
     /** One run of a new object: the broadcast check, the page of the fixture, and the same page again. */
-    async function run(support: boolean): Promise<{ events: ActivityEvent[]; calls: string[]; units: unknown; replays: ActivityEvent[] }> {
-      await env.DB.batch([env.DB.prepare("DELETE FROM channel_connections"), env.DB.prepare("DELETE FROM app_rate_limits")]);
+    async function run(
+      support: boolean,
+    ): Promise<{ events: ActivityEvent[]; calls: string[]; units: unknown; replays: ActivityEvent[] }> {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM channel_connections"),
+        env.DB.prepare("DELETE FROM app_rate_limits"),
+      ]);
       fake = installFakeProviders();
-      ingest = new RoomNamespace((roomState: RoomState) => new ChannelIngest(roomState as unknown as DurableObjectState, env));
+      ingest = new RoomNamespace(
+        (roomState: RoomState) => new ChannelIngest(roomState as unknown as DurableObjectState, env),
+      );
       env.CHANNEL_INGEST = ingest as unknown as DurableObjectNamespace;
       await addConnection("youtube", { support });
       const socket = await listen();
@@ -2201,14 +2475,21 @@ describe("ChannelIngest YouTube polling", (): void => {
     ]);
     const support = on.events.filter(isSupport);
     expect(support.every((event) => !event.replay && activityEventSchema.safeParse(event).success)).toBe(true);
-    expect(support[0]).toMatchObject({ amount: 5_000_000, currency: "USD", text: "Great stream", sender: { displayName: "Viewer One" } });
+    expect(support[0]).toMatchObject({
+      amount: 5_000_000,
+      currency: "USD",
+      text: "Great stream",
+      sender: { displayName: "Viewer One" },
+    });
     // No further request and no further quota: the support events come from the page of the chat.
     expect(off.calls.filter((entry) => entry.includes("/liveChat/messages"))).toHaveLength(2);
     expect(on.calls).toEqual(off.calls);
     expect(on.units).toBe(off.units);
     expect(on.units).toBe(12);
     expect(off.replays.filter(isSupport)).toEqual([]);
-    expect(on.replays.filter(isSupport).map((event) => [event.id, event.replay])).toEqual(support.map((event) => [event.id, true]));
+    expect(on.replays.filter(isSupport).map((event) => [event.id, event.replay])).toEqual(
+      support.map((event) => [event.id, true]),
+    );
   });
 
   it("starts polling on connect and keeps a pending wait across a reconnect", async (): Promise<void> => {
@@ -2223,7 +2504,12 @@ describe("ChannelIngest YouTube polling", (): void => {
       nameAt: clock,
       live: false,
     });
-    await state().storage.put("youtube", { liveChatId: "c", pageToken: "p", backoffMs: 4000, nextPollAt: clock + 50_000 });
+    await state().storage.put("youtube", {
+      liveChatId: "c",
+      pageToken: "p",
+      backoffMs: 4000,
+      nextPollAt: clock + 50_000,
+    });
     await state().storage.deleteAlarm();
     await post("connect", "youtube");
     expect(await state().storage.get("youtube")).toEqual({
@@ -2235,6 +2521,102 @@ describe("ChannelIngest YouTube polling", (): void => {
       live: false,
     });
     expect(state().storage.alarm).toBe(clock + 50_000);
+  });
+});
+
+describe("ChannelIngest Instagram polling", (): void => {
+  let clock: number;
+
+  beforeEach((): void => {
+    clock = Date.now();
+    vi.spyOn(Date, "now").mockImplementation((): number => clock);
+    env.META_APP_ID = "3700000000000001";
+    env.META_APP_SECRET = "meta-secret";
+    env.META_LOGIN_CONFIG_ID = "990000000000001";
+  });
+
+  async function pollAt(): Promise<number> {
+    return (await state().storage.get<{ nextPollAt?: number }>("instagram"))?.nextPollAt ?? 0;
+  }
+
+  async function poll(): Promise<void> {
+    await state().ready;
+    clock = Math.max(clock, (await pollAt()) || (state().storage.alarm ?? clock));
+    await room().alarm();
+  }
+
+  const comment = (id: string, at: number, from: boolean = true): unknown => ({
+    id,
+    text: `comment ${id}`,
+    timestamp: new Date(at).toISOString().replace(".000Z", "+0000"),
+    ...(from ? { from: { id: `9${id}`, username: `fan_${id}` } } : {}),
+  });
+
+  function liveCalls(): ProviderCall[] {
+    return fake.calls.filter((item) => item.url.pathname.endsWith("/live_media"));
+  }
+
+  it("polls the live comments only while a consumer listens, and shows each comment one time", async (): Promise<void> => {
+    await addConnection("instagram");
+    await poll();
+    expect(liveCalls()).toHaveLength(0);
+    const socket = await listen();
+    const start = clock;
+    await poll();
+    expect(liveCalls()).toHaveLength(1);
+    expect(liveCalls()[0].url.pathname).toBe("/v27.0/17841400000000001/live_media");
+    expect(liveCalls()[0].url.searchParams.get("access_token")).toBe("instagram-stored-access");
+    // Not live: the next poll waits longer.
+    expect(await pollAt()).toBe(start + INSTAGRAM_IDLE_POLL_MS);
+    const live = await pollAt();
+    fake.instagramComments = [comment("2", live), comment("1", live - 120_000), comment("3", live, false)];
+    await poll();
+    expect(await pollAt()).toBe(live + INSTAGRAM_LIVE_POLL_MS);
+    fake.instagramComments = [comment("4", live + 5_000), ...fake.instagramComments];
+    await poll();
+    // Long after the ingest object forgot the ids, the same comments do not come again.
+    clock += 20 * 60_000;
+    await poll();
+    const events = socket.ofType<{ event: ActivityChat }>("event").map((message) => message.event);
+    // A comment without its author is left out. An old comment shows, but it is not live.
+    expect(events.map((event) => [event.id, event.live, event.user.displayName, event.text])).toEqual([
+      ["instagram:2", true, "fan_2", "comment 2"],
+      ["instagram:1", false, "fan_1", "comment 1"],
+      ["instagram:4", true, "fan_4", "comment 4"],
+    ]);
+    // The channel works: last_event_at is written at most each 30 seconds.
+    expect((await connectionRow("instagram")).last_event_at).toBe(live);
+  });
+
+  it("waits after a rate limit and stops at a refused token", async (): Promise<void> => {
+    await addConnection("instagram");
+    await listen();
+    fake.instagramError = 4;
+    const warnings = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
+    await poll();
+    expect(await pollAt()).toBe(clock + INSTAGRAM_RATE_WAIT_MS);
+    expect(warnings).toHaveBeenCalledWith("channel_rate_limited", { platform: "instagram" });
+    fake.instagramError = 190;
+    await poll();
+    expect(await connectionRow("instagram")).toMatchObject({
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+    });
+    const calls = liveCalls().length;
+    clock += INSTAGRAM_IDLE_POLL_MS;
+    await room().alarm();
+    expect(liveCalls()).toHaveLength(calls);
+  });
+
+  it("asks for a new authorization when the long-lived token expires: Meta gives no refresh token", async (): Promise<void> => {
+    await addConnection("instagram", { expiresAt: clock + 1_000 });
+    await listen();
+    await poll();
+    expect(liveCalls()).toHaveLength(0);
+    expect(await connectionRow("instagram")).toMatchObject({
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+    });
   });
 });
 
@@ -2262,7 +2644,14 @@ describe("ChannelIngest subscription repair", (): void => {
     for (const [index, type] of TYPES.entries()) {
       const status = statuses[type];
       if (status === null) continue;
-      fake.subscriptions.push({ platform: "twitch", id: `sub-${index}`, broadcaster: "111", callback, type, ...(status ? { status } : {}) });
+      fake.subscriptions.push({
+        platform: "twitch",
+        id: `sub-${index}`,
+        broadcaster: "111",
+        callback,
+        type,
+        ...(status ? { status } : {}),
+      });
     }
   }
 
@@ -2287,7 +2676,12 @@ describe("ChannelIngest subscription repair", (): void => {
   async function signedMinutes(minutes: number): Promise<void> {
     for (let minute = 0; minute < minutes; minute++) {
       clock += 60_000;
-      await recordRejectedWebhook(env, "twitch", new WebhookRejected(400, "Invalid payload.", "payload", false, "111"), clock);
+      await recordRejectedWebhook(
+        env,
+        "twitch",
+        new WebhookRejected(400, "Invalid payload.", "payload", false, "111"),
+        clock,
+      );
     }
   }
 
@@ -2299,7 +2693,12 @@ describe("ChannelIngest subscription repair", (): void => {
   async function forgedMinutes(minutes: number): Promise<void> {
     for (let minute = 0; minute < minutes; minute++) {
       clock += 60_000;
-      await recordRejectedWebhook(env, "twitch", new WebhookRejected(403, "Invalid signature.", "signature", true), clock);
+      await recordRejectedWebhook(
+        env,
+        "twitch",
+        new WebhookRejected(403, "Invalid signature.", "signature", true),
+        clock,
+      );
     }
   }
 
@@ -2361,9 +2760,11 @@ describe("ChannelIngest subscription repair", (): void => {
     expect(await state().storage.get("subs:twitch")).toEqual(mine.map((item) => item.id));
     expect(await connectionRow("twitch")).toMatchObject({ status: "active", status_code: null });
     // Twitch is repaired with the app token alone: the broadcaster's tokens are never read or refreshed.
-    expect(fake.calls.filter((item) => item.url.pathname.endsWith("/subscriptions")).map((item) => item.headers.get("Authorization"))).toEqual(
-      Array.from({ length: 4 }, (): string => "Bearer twitch-app-token"),
-    );
+    expect(
+      fake.calls
+        .filter((item) => item.url.pathname.endsWith("/subscriptions"))
+        .map((item) => item.headers.get("Authorization")),
+    ).toEqual(Array.from({ length: 4 }, (): string => "Bearer twitch-app-token"));
     expect(fake.refreshes).toBe(0);
     expect(warn).toHaveBeenCalledWith("channel_subscriptions_repaired", { platform: "twitch" });
     // A check inside the interval stands: the job adds no second one.
@@ -2377,9 +2778,19 @@ describe("ChannelIngest subscription repair", (): void => {
     expect(await reconcile()).toBe("ok");
     expect(subscriptionCalls("DELETE")).toEqual([]);
     expect(subscriptionCalls("POST")).toEqual([]);
-    expect(await state().storage.get("subs:twitch")).toEqual(["sub-0", "sub-1", "sub-2", "sub-3", "sub-4", "sub-5", "sub-6"]);
+    expect(await state().storage.get("subs:twitch")).toEqual([
+      "sub-0",
+      "sub-1",
+      "sub-2",
+      "sub-3",
+      "sub-4",
+      "sub-5",
+      "sub-6",
+    ]);
     expect(await reconcile("youtube")).toBe("skipped");
-    await env.DB.prepare("UPDATE channel_connections SET status='needs_reauth', status_code='authorization_revoked'").run();
+    await env.DB.prepare(
+      "UPDATE channel_connections SET status='needs_reauth', status_code='authorization_revoked'",
+    ).run();
     clock += RECONCILE_INTERVAL_MS;
     expect(await reconcile()).toBe("skipped");
     expect(subscriptionCalls("GET")).toHaveLength(1);
@@ -2407,14 +2818,31 @@ describe("ChannelIngest subscription repair", (): void => {
       return real(input, init);
     });
     expect(await reconcile()).toBe("ok");
-    expect(await state().storage.get("subs:twitch")).toEqual(["sub-0", "sub-1", "sub-2", "sub-3", "sub-5", "sub-6", "raced"]);
+    expect(await state().storage.get("subs:twitch")).toEqual([
+      "sub-0",
+      "sub-1",
+      "sub-2",
+      "sub-3",
+      "sub-5",
+      "sub-6",
+      "raced",
+    ]);
     expect(await connectionRow("twitch")).toMatchObject({ status: "active", status_code: null });
     // The conflicting subscription now belongs to another callback: nothing can be adopted.
-    for (const item of fake.subscriptions) if (item.id === "raced") item.callback = "https://staging.example.test/hooks/twitch";
+    for (const item of fake.subscriptions)
+      if (item.id === "raced") item.callback = "https://staging.example.test/hooks/twitch";
     clock += RECONCILE_INTERVAL_MS;
     expect(await reconcile()).toBe("failed");
     expect(await connectionRow("twitch")).toMatchObject({ status: "error", status_code: "subscribe_failed" });
-    expect(fake.subscriptions.map((item) => item.id)).toEqual(["sub-0", "sub-1", "sub-2", "sub-3", "sub-5", "sub-6", "raced"]);
+    expect(fake.subscriptions.map((item) => item.id)).toEqual([
+      "sub-0",
+      "sub-1",
+      "sub-2",
+      "sub-3",
+      "sub-5",
+      "sub-6",
+      "raced",
+    ]);
   });
 
   it("marks a failed provider call, retries it with backoff, and leaves it to the hourly job at the longest one", async (): Promise<void> => {
@@ -2468,7 +2896,8 @@ describe("ChannelIngest subscription repair", (): void => {
     const real = globalThis.fetch;
     let creates = 0;
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> => {
-      if (init?.method === "POST" && input.includes("/eventsub/") && ++creates === 2) return new Response(null, { status: 500 });
+      if (init?.method === "POST" && input.includes("/eventsub/") && ++creates === 2)
+        return new Response(null, { status: 500 });
       return real(input, init);
     });
     expect(await reconcile()).toBe("failed");
@@ -2481,7 +2910,13 @@ describe("ChannelIngest subscription repair", (): void => {
     await addConnection("kick", { expiresAt: Date.now() - 1 });
     vi.spyOn(console, "warn").mockImplementation((): void => undefined);
     // Kick has no status field: a subscription that Kick ended is missing from its list.
-    fake.subscriptions.push({ platform: "kick", id: "k-chat", broadcaster: "111", callback: "", type: "chat.message.sent" });
+    fake.subscriptions.push({
+      platform: "kick",
+      id: "k-chat",
+      broadcaster: "111",
+      callback: "",
+      type: "chat.message.sent",
+    });
     expect(await reconcile("kick")).toBe("repaired");
     expect(fake.refreshes).toBe(1);
     const [create] = subscriptionCalls("POST");
@@ -2552,14 +2987,20 @@ describe("ChannelIngest subscription repair", (): void => {
     await post("status", "twitch", { code: "authorization_revoked" });
     release();
     await pending;
-    expect(await connectionRow("twitch")).toMatchObject({ status: "needs_reauth", status_code: "authorization_revoked" });
+    expect(await connectionRow("twitch")).toMatchObject({
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+    });
   });
 
   it("waits for the owner after a revoked authorization", async (): Promise<void> => {
     await addConnection("twitch");
     vi.spyOn(console, "warn").mockImplementation((): void => undefined);
     await post("status", "twitch", { code: "authorization_revoked" });
-    expect(await connectionRow("twitch")).toMatchObject({ status: "needs_reauth", status_code: "authorization_revoked" });
+    expect(await connectionRow("twitch")).toMatchObject({
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+    });
     expect(await repairState()).toBeUndefined();
     expect(state().storage.alarm).toBeNull();
     await listen();
@@ -2616,7 +3057,10 @@ describe("ChannelIngest subscription repair", (): void => {
     ]);
     await post("status", "twitch", { code: "authorization_revoked" });
     await deliver("d2", [chat("m2")]);
-    expect(await connectionRow("twitch")).toMatchObject({ status: "needs_reauth", status_code: "authorization_revoked" });
+    expect(await connectionRow("twitch")).toMatchObject({
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+    });
   });
 
   it("keeps a revoked authorization that arrives while an accepted delivery writes its time", async (): Promise<void> => {
@@ -2658,7 +3102,10 @@ describe("ChannelIngest subscription repair", (): void => {
     release();
     expect((await delivery).status).toBe(204);
     env.DB = db;
-    expect(await connectionRow("twitch")).toMatchObject({ status: "needs_reauth", status_code: "authorization_revoked" });
+    expect(await connectionRow("twitch")).toMatchObject({
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+    });
   });
 
   it("ignores forged deliveries for a channel that accepts deliveries", async (): Promise<void> => {
@@ -2679,7 +3126,9 @@ describe("ChannelIngest subscription repair", (): void => {
     expect(subscriptionCalls("DELETE")).toEqual([]);
     expect(subscriptionCalls("POST")).toEqual([]);
     // Forged deliveries are not counted at all.
-    expect((await env.DB.prepare("SELECT key FROM app_rate_limits WHERE key LIKE 'webhook-%'").all()).results).toEqual([]);
+    expect((await env.DB.prepare("SELECT key FROM app_rate_limits WHERE key LIKE 'webhook-%'").all()).results).toEqual(
+      [],
+    );
   });
 
   it("ignores forged deliveries for a quiet channel, with or without a consumer", async (): Promise<void> => {
@@ -2746,7 +3195,12 @@ describe("ChannelIngest subscription repair", (): void => {
     for (let minute = 0; minute < 9; minute++) {
       clock += 60_000;
       // Only a valid signature names a channel.
-      await recordRejectedWebhook(env, "twitch", new WebhookRejected(400, "Invalid payload.", "payload", false, "111"), clock);
+      await recordRejectedWebhook(
+        env,
+        "twitch",
+        new WebhookRejected(400, "Invalid payload.", "payload", false, "111"),
+        clock,
+      );
     }
     await alarm();
     expect(rejectedLogs(warn)).toHaveLength(1);

@@ -33,6 +33,9 @@ export function validateTestEnvironment(env: AppEnv): void {
     env.INSTAGRAM_CLIENT_SECRET ||
     env.KICK_CLIENT_ID ||
     env.KICK_CLIENT_SECRET ||
+    env.META_APP_ID ||
+    env.META_APP_SECRET ||
+    env.META_LOGIN_CONFIG_ID ||
     env.TWITCH_EVENTSUB_SECRET ||
     env.CHANNEL_TOKEN_KEYS
   )

@@ -16,7 +16,7 @@ export type TimeoutSeconds = (typeof TIMEOUT_CHOICES)[number];
 
 /** A message ID or a user ID as the activity feed has it (`id` in channel-normalize.ts). */
 const FEED_ID = /^[\w:.-]{1,128}$/;
-/** Twitch and Kick user IDs are numbers. */
+/** Twitch, Kick and Instagram user IDs are numbers. */
 const NUMERIC_ID = /^\d{1,20}$/;
 /** A YouTube channel ID: `UC` and 22 characters. */
 const YOUTUBE_CHANNEL_ID = /^UC[\w-]{22}$/;
@@ -25,6 +25,7 @@ const USER_IDS: Readonly<Record<ActivityPlatform, RegExp>> = {
   twitch: NUMERIC_ID,
   youtube: YOUTUBE_CHANNEL_ID,
   kick: NUMERIC_ID,
+  instagram: NUMERIC_ID,
 };
 
 const base = {

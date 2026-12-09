@@ -83,7 +83,8 @@ export function channelCardState(channel: ChannelView): ChannelCardState | null 
     const { status, code } = channel.connection;
     return status === "error" && code !== null && ENDS_WITHOUT_OWNER.has(code) ? "repairing" : "problem";
   }
-  return channel.support ? "healthy" : "support_missing";
+  // Instagram sends no events for alerts and goals: nothing is missing.
+  return channel.support || channel.platform === "instagram" ? "healthy" : "support_missing";
 }
 
 /** True when at least one connected platform delivers chat. */

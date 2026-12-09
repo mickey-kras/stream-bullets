@@ -62,7 +62,9 @@ export const OVERLAY_SIZES = ["s", "m", "l"] as const;
 export const OVERLAY_MESSAGE_STYLES = ["info", "hype"] as const;
 
 /** Streaming platforms a page can connect for its activity feed (docs/channel-connections.md). */
-export const CHANNEL_PLATFORMS = ["twitch", "youtube", "kick"] as const;
+export const CHANNEL_PLATFORMS = ["twitch", "youtube", "kick", "instagram"] as const;
+/** The platforms whose scheduled streams the import reads (docs/schedule-import.md). Instagram has no schedule. */
+export const SOURCE_PLATFORMS = ["twitch", "youtube", "kick"] as const;
 /** `needs_reauth`: the provider revoked access or the refresh failed; the owner must reconnect. */
 export const CHANNEL_STATUSES = ["active", "needs_reauth", "error"] as const;
 

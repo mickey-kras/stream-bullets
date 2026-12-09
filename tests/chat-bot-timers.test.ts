@@ -31,6 +31,7 @@ const POST_SCOPE: Record<ActivityPlatform, string[]> = {
   twitch: [...READ_SCOPES.twitch, ...POST_SCOPES.twitch],
   youtube: [...READ_SCOPES.youtube, ...POST_SCOPES.youtube],
   kick: [...READ_SCOPES.kick, ...POST_SCOPES.kick],
+  instagram: READ_SCOPES.instagram,
 };
 
 /** Posting on the platforms, with one timer every 5 minutes. */
