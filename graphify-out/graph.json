@@ -323599,7 +323599,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1592",
+      "source_location": "L1593",
       "target": "docs_channel_connections_facts_not_checked",
       "weight": 1.0
     },
@@ -323885,7 +323885,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_instagram_connection",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1569",
+      "source_location": "L1570",
       "target": "docs_channel_connections_migration",
       "weight": 1.0
     },
@@ -323896,8 +323896,8 @@
       "relation": "contains",
       "source": "docs_channel_connections_instagram_connection",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1577",
-      "target": "docs_channel_connections_setup_1577",
+      "source_location": "L1578",
+      "target": "docs_channel_connections_setup_1578",
       "weight": 1.0
     },
     {
@@ -447631,7 +447631,7 @@
       "node_kind": "heading",
       "norm_label": "facts not checked",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1592"
+      "source_location": "L1593"
     },
     {
       "_origin": "ast",
@@ -447719,7 +447719,7 @@
       "node_kind": "heading",
       "norm_label": "migration",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1569"
+      "source_location": "L1570"
     },
     {
       "_origin": "ast",
@@ -447890,12 +447890,12 @@
       "_origin": "ast",
       "community": null,
       "file_type": "document",
-      "id": "docs_channel_connections_setup_1577",
+      "id": "docs_channel_connections_setup_1578",
       "label": "Setup",
       "node_kind": "heading",
       "norm_label": "setup",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1577"
+      "source_location": "L1578"
     },
     {
       "_origin": "ast",
