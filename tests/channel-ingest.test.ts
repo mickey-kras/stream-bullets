@@ -2578,10 +2578,11 @@ describe("ChannelIngest Instagram polling", (): void => {
     clock += 20 * 60_000;
     await poll();
     const events = socket.ofType<{ event: ActivityChat }>("event").map((message) => message.event);
-    // A comment without its author is left out. An old comment shows, but it is not live.
+    // Each batch comes oldest first. A comment without its author is left out. An old comment shows, but it is not
+    // live.
     expect(events.map((event) => [event.id, event.live, event.user.displayName, event.text])).toEqual([
-      ["instagram:2", true, "fan_2", "comment 2"],
       ["instagram:1", false, "fan_1", "comment 1"],
+      ["instagram:2", true, "fan_2", "comment 2"],
       ["instagram:4", true, "fan_4", "comment 4"],
     ]);
     // The channel works: last_event_at is written at most each 30 seconds.

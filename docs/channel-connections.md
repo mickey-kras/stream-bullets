@@ -1558,7 +1558,9 @@ while a consumer listens, as it polls YouTube. Each poll reads the newest 50 com
 
 A comment is new when the last poll did not read it. It must also be at most 60 seconds older than the newest
 comment that a poll read. Thus an old comment never comes in again after the ingest object forgets its ID. The poll
-ignores a comment without its author. The Graph API error codes 102 and 190 mark the connection `needs_reauth`.
+ignores a comment without its author. Meta does not document the order of the list, so the poll sorts each batch
+oldest first by its time. The feed shows comments in arrival order. The Graph API error codes 102 and 190 mark the
+connection `needs_reauth`.
 
 Instagram sends no support events, no deletions and no bans. The chatbot does not post or moderate on Instagram.
 Instagram gives no live signals, so it makes no stream session ([Stream reports](stream-reports.md)). The schedule import does
@@ -1583,7 +1585,8 @@ connections back before their tokens.
 
 These facts need a check with the real API in development mode:
 
-- The order of the comments that `live_media` gives. The poll expects the newest comments first.
+- The order of the comments that `live_media` gives. The poll sorts each batch, but `comments.limit(50)` must give
+  the newest 50 comments, not the oldest.
 - If the comments of a broadcast from Live Producer come through `live_media`.
 
 ## Facts not checked

@@ -369,7 +369,10 @@ export function youtubeEvents(
   return events;
 }
 
-/** Chat events from the comments of an Instagram live video. A comment without its author is left out. */
+/**
+ * Chat events from the comments of an Instagram live video, oldest first: the feed shows them in arrival order,
+ * and Meta does not document the order of the list. A comment without its author is left out.
+ */
 export function instagramEvents(
   comments: readonly InstagramComment[],
   accountId: string,
@@ -399,5 +402,13 @@ export function instagramEvents(
       live: isLiveMessage(sentAt, receivedAt),
     });
   }
-  return events;
+  return events.sort(byTimeSent);
+}
+
+/** Oldest first; a comment without its time keeps its place after the timed ones. */
+function byTimeSent(a: ActivityEvent, b: ActivityEvent): number {
+  const at = (event: ActivityEvent): number =>
+    event.kind === "chat" && event.sentAt !== null ? event.sentAt : Infinity;
+  if (at(a) === at(b)) return 0;
+  return at(a) < at(b) ? -1 : 1;
 }

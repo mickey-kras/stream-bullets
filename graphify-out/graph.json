@@ -57429,7 +57429,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_instagramevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L381",
+      "source_location": "L384",
       "target": "app_server_channel_normalize_boundfragments",
       "weight": 1.0
     },
@@ -57441,7 +57441,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_instagramevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L382",
+      "source_location": "L385",
       "target": "app_server_channel_normalize_parsetime",
       "weight": 1.0
     },
@@ -57453,7 +57453,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_instagramevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L391",
+      "source_location": "L394",
       "target": "app_server_channel_normalize_cleantext",
       "weight": 1.0
     },
@@ -57465,7 +57465,7 @@
       "relation": "calls",
       "source": "app_server_channel_normalize_instagramevents",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L399",
+      "source_location": "L402",
       "target": "app_lib_activity_islivemessage",
       "weight": 1.0
     },
@@ -83337,7 +83337,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2723",
+      "source_location": "L2724",
       "target": "tests_channel_ingest_test_reconcile",
       "weight": 1.0
     },
@@ -83349,7 +83349,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2736",
+      "source_location": "L2737",
       "target": "tests_channel_ingest_test_provider",
       "weight": 1.0
     },
@@ -83361,7 +83361,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2751",
+      "source_location": "L2752",
       "target": "tests_channel_ingest_test_subscriptioncalls",
       "weight": 1.0
     },
@@ -83373,7 +83373,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2862",
+      "source_location": "L2863",
       "target": "tests_channel_ingest_test_repairstate",
       "weight": 1.0
     },
@@ -83385,7 +83385,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2863",
+      "source_location": "L2864",
       "target": "tests_channel_ingest_test_alarm",
       "weight": 1.0
     },
@@ -83421,7 +83421,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L3119",
+      "source_location": "L3120",
       "target": "tests_channel_ingest_test_forgedminutes",
       "weight": 1.0
     },
@@ -83433,7 +83433,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L3124",
+      "source_location": "L3125",
       "target": "tests_channel_ingest_test_rejectedlogs",
       "weight": 1.0
     },
@@ -83445,7 +83445,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L3161",
+      "source_location": "L3162",
       "target": "tests_channel_ingest_test_signedminutes",
       "weight": 1.0
     },
@@ -83673,7 +83673,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test_alarm",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2669",
+      "source_location": "L2670",
       "target": "tests_channel_ingest_test_state",
       "weight": 1.0
     },
@@ -83685,7 +83685,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test_alarm",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2672",
+      "source_location": "L2673",
       "target": "tests_channel_ingest_test_room",
       "weight": 1.0
     },
@@ -83721,7 +83721,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test_forgedminutes",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2696",
+      "source_location": "L2697",
       "target": "app_server_channel_webhooks_server_recordrejectedwebhook",
       "weight": 1.0
     },
@@ -83733,7 +83733,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test_forgedminutes",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2699",
+      "source_location": "L2700",
       "target": "app_server_channel_webhooks_server_webhookrejected",
       "weight": 1.0
     },
@@ -83853,7 +83853,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test_reconcile",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2664",
+      "source_location": "L2665",
       "target": "tests_channel_ingest_test_post",
       "weight": 1.0
     },
@@ -83877,7 +83877,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test_repairstate",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2689",
+      "source_location": "L2690",
       "target": "tests_channel_ingest_test_state",
       "weight": 1.0
     },
@@ -83997,7 +83997,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test_signedminutes",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2679",
+      "source_location": "L2680",
       "target": "app_server_channel_webhooks_server_recordrejectedwebhook",
       "weight": 1.0
     },
@@ -84009,7 +84009,7 @@
       "relation": "calls",
       "source": "tests_channel_ingest_test_signedminutes",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2682",
+      "source_location": "L2683",
       "target": "app_server_channel_webhooks_server_webhookrejected",
       "weight": 1.0
     },
@@ -305955,8 +305955,19 @@
       "relation": "contains",
       "source": "app_server_channel_normalize",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L373",
+      "source_location": "L376",
       "target": "app_server_channel_normalize_instagramevents",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_channel_normalize",
+      "source_file": "app/server/channel-normalize.ts",
+      "source_location": "L409",
+      "target": "app_server_channel_normalize_bytimesent",
       "weight": 1.0
     },
     {
@@ -323588,7 +323599,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_channel_connections_and_activity",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1589",
+      "source_location": "L1592",
       "target": "docs_channel_connections_facts_not_checked",
       "weight": 1.0
     },
@@ -323874,7 +323885,7 @@
       "relation": "contains",
       "source": "docs_channel_connections_instagram_connection",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1567",
+      "source_location": "L1569",
       "target": "docs_channel_connections_migration",
       "weight": 1.0
     },
@@ -323885,8 +323896,8 @@
       "relation": "contains",
       "source": "docs_channel_connections_instagram_connection",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1575",
-      "target": "docs_channel_connections_setup_1575",
+      "source_location": "L1577",
+      "target": "docs_channel_connections_setup_1577",
       "weight": 1.0
     },
     {
@@ -328989,7 +329000,7 @@
       "relation": "contains",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2643",
+      "source_location": "L2644",
       "target": "tests_channel_ingest_test_provider",
       "weight": 1.0
     },
@@ -329000,7 +329011,7 @@
       "relation": "contains",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2658",
+      "source_location": "L2659",
       "target": "tests_channel_ingest_test_subscriptioncalls",
       "weight": 1.0
     },
@@ -329011,7 +329022,7 @@
       "relation": "contains",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2663",
+      "source_location": "L2664",
       "target": "tests_channel_ingest_test_reconcile",
       "weight": 1.0
     },
@@ -329022,7 +329033,7 @@
       "relation": "contains",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2668",
+      "source_location": "L2669",
       "target": "tests_channel_ingest_test_alarm",
       "weight": 1.0
     },
@@ -329033,7 +329044,7 @@
       "relation": "contains",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2676",
+      "source_location": "L2677",
       "target": "tests_channel_ingest_test_signedminutes",
       "weight": 1.0
     },
@@ -329044,7 +329055,7 @@
       "relation": "contains",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2688",
+      "source_location": "L2689",
       "target": "tests_channel_ingest_test_repairstate",
       "weight": 1.0
     },
@@ -329055,7 +329066,7 @@
       "relation": "contains",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2693",
+      "source_location": "L2694",
       "target": "tests_channel_ingest_test_forgedminutes",
       "weight": 1.0
     },
@@ -329066,7 +329077,7 @@
       "relation": "contains",
       "source": "tests_channel_ingest_test",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2705",
+      "source_location": "L2706",
       "target": "tests_channel_ingest_test_rejectedlogs",
       "weight": 1.0
     },
@@ -351204,6 +351215,18 @@
       "confidence_score": 0.85,
       "context": "argument",
       "relation": "indirect_call",
+      "source": "app_server_channel_normalize_instagramevents",
+      "source_file": "app/server/channel-normalize.ts",
+      "source_location": "L405",
+      "target": "app_server_channel_normalize_bytimesent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "relation": "indirect_call",
       "source": "app_server_comment_answers_server_movetimecodes",
       "source_file": "app/server/comment-answers.server.ts",
       "source_location": "L141",
@@ -351590,7 +351613,7 @@
       "relation": "indirect_call",
       "source": "tests_channel_ingest_test_alarm",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2670",
+      "source_location": "L2671",
       "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
@@ -351602,7 +351625,7 @@
       "relation": "indirect_call",
       "source": "tests_channel_ingest_test_forgedminutes",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2700",
+      "source_location": "L2701",
       "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
@@ -351638,7 +351661,7 @@
       "relation": "indirect_call",
       "source": "tests_channel_ingest_test_signedminutes",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2683",
+      "source_location": "L2684",
       "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
@@ -356006,7 +356029,7 @@
       "relation": "indirect_call",
       "source": "tests_channel_ingest_test_provider",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2651",
+      "source_location": "L2652",
       "target": "tests_channels_test_callback",
       "weight": 1.0
     },
@@ -397103,6 +397126,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_channel_normalize_bytimesent",
+      "label": "byTimeSent()",
+      "norm_label": "bytimesent()",
+      "source_file": "app/server/channel-normalize.ts",
+      "source_location": "L409"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_channel_normalize_cleantext",
       "label": "cleanText()",
       "norm_label": "cleantext()",
@@ -397118,7 +397152,7 @@
       "label": "instagramEvents()",
       "norm_label": "instagramevents()",
       "source_file": "app/server/channel-normalize.ts",
-      "source_location": "L373"
+      "source_location": "L376"
     },
     {
       "_callable": true,
@@ -410034,7 +410068,7 @@
       "label": "alarm()",
       "norm_label": "alarm()",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2668"
+      "source_location": "L2669"
     },
     {
       "_callable": true,
@@ -410122,7 +410156,7 @@
       "label": "forgedMinutes()",
       "norm_label": "forgedminutes()",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2693"
+      "source_location": "L2694"
     },
     {
       "_callable": true,
@@ -410210,7 +410244,7 @@
       "label": "provider()",
       "norm_label": "provider()",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2643"
+      "source_location": "L2644"
     },
     {
       "_callable": true,
@@ -410232,7 +410266,7 @@
       "label": "reconcile()",
       "norm_label": "reconcile()",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2663"
+      "source_location": "L2664"
     },
     {
       "_callable": true,
@@ -410254,7 +410288,7 @@
       "label": "rejectedLogs()",
       "norm_label": "rejectedlogs()",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2705"
+      "source_location": "L2706"
     },
     {
       "_callable": true,
@@ -410265,7 +410299,7 @@
       "label": "repairState()",
       "norm_label": "repairstate()",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2688"
+      "source_location": "L2689"
     },
     {
       "_callable": true,
@@ -410309,7 +410343,7 @@
       "label": "signedMinutes()",
       "norm_label": "signedminutes()",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2676"
+      "source_location": "L2677"
     },
     {
       "_callable": true,
@@ -410375,7 +410409,7 @@
       "label": "subscriptionCalls()",
       "norm_label": "subscriptioncalls()",
       "source_file": "tests/channel-ingest.test.ts",
-      "source_location": "L2658"
+      "source_location": "L2659"
     },
     {
       "_callable": true,
@@ -447597,7 +447631,7 @@
       "node_kind": "heading",
       "norm_label": "facts not checked",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1589"
+      "source_location": "L1592"
     },
     {
       "_origin": "ast",
@@ -447685,7 +447719,7 @@
       "node_kind": "heading",
       "norm_label": "migration",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1567"
+      "source_location": "L1569"
     },
     {
       "_origin": "ast",
@@ -447856,12 +447890,12 @@
       "_origin": "ast",
       "community": null,
       "file_type": "document",
-      "id": "docs_channel_connections_setup_1575",
+      "id": "docs_channel_connections_setup_1577",
       "label": "Setup",
       "node_kind": "heading",
       "norm_label": "setup",
       "source_file": "docs/channel-connections.md",
-      "source_location": "L1575"
+      "source_location": "L1577"
     },
     {
       "_origin": "ast",
