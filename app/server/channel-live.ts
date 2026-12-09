@@ -31,6 +31,7 @@ export const LIVE_SUBSCRIPTIONS: Readonly<Record<ActivityPlatform, readonly stri
   twitch: TWITCH_LIVE_TYPES,
   youtube: [],
   kick: KICK_LIVE_EVENTS,
+  instagram: [],
 };
 
 /**

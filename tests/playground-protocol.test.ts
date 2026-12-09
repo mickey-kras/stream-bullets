@@ -105,7 +105,7 @@ describe("playground protocol", () => {
     expect(parseFrame(bad({ chars: [[1, 0, 0, 1, 0, 0, 0]] }))).toBeNull();
     expect(parseFrame(bad({ chars: [[1, 0.5, 0, 1, 0, 1, 0]] }))).toBeNull();
     expect(parseFrame(bad({ chars: [[1, 0, 0, 1, 0, 1, 8]] }))).toBeNull();
-    expect(parseFrame(bad({ roster: [{ id: 1, platform: "instagram", name: "x" }] }))).toBeNull();
+    expect(parseFrame(bad({ roster: [{ id: 1, platform: "tiktok", name: "x" }] }))).toBeNull();
     expect(parseFrame(bad({ roster: [{ id: 1, platform: "twitch", name: `a${RLO}b` }] }))).toBeNull();
     expect(parseFrame(bad({ bubbles: [{ id: 1, text: "line\nbreak" }] }))).toBeNull();
     expect(parseFrame(bad({ bubbles: [{ id: 1, text: "x".repeat(BUBBLE_MAX_UNITS + 1) }] }))).toBeNull();

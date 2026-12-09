@@ -49,6 +49,7 @@ export const POST_SCOPES: Readonly<Record<ActivityPlatform, readonly string[]>> 
   twitch: ["user:write:chat"],
   youtube: ["https://www.googleapis.com/auth/youtube.force-ssl"],
   kick: ["chat:write"],
+  instagram: [],
 };
 
 /**
@@ -59,7 +60,15 @@ export const MODERATION_SCOPES: Readonly<Record<ActivityPlatform, readonly strin
   twitch: ["moderator:manage:chat_messages", "moderator:manage:banned_users"],
   youtube: ["https://www.googleapis.com/auth/youtube.force-ssl"],
   kick: ["moderation:chat_message:manage", "moderation:ban"],
+  instagram: [],
 };
+
+/** The platforms of the chatbot. Instagram has no API to post in or moderate a live chat: the chatbot is off there. */
+export type ChatBotPlatform = Exclude<ActivityPlatform, "instagram">;
+
+export function botPlatform(platform: ActivityPlatform): platform is ChatBotPlatform {
+  return platform !== "instagram";
+}
 
 /**
  * The posting state of a platform, as GET /api/channels gives it. `off`: posting is off. `ready`: on, and the

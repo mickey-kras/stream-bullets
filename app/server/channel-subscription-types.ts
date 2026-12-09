@@ -25,11 +25,11 @@ export function twitchSubscriptions(broadcaster: string, support: boolean): Twit
 export const KICK_EVENTS: readonly string[] = ["chat.message.sent", "moderation.banned"];
 
 /**
- * The types a healthy channel has at its provider. YouTube has none: its chat, with the support, is polled. The live
+ * The types a healthy channel has at its provider. YouTube and Instagram have none: their chat is polled. The live
  * types are not part of it: a channel without them is healthy (`wantedSubscriptions`).
  */
 export function requiredSubscriptions(platform: ActivityPlatform, support: boolean): readonly string[] {
-  if (platform === "youtube") return [];
+  if (platform === "youtube" || platform === "instagram") return [];
   if (platform === "kick") return support ? [...KICK_EVENTS, ...KICK_SUPPORT_EVENTS] : KICK_EVENTS;
   return twitchSubscriptions("", support)
     .map((subscription: TwitchSubscription): string => subscription.type)

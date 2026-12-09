@@ -8,6 +8,7 @@ import {
   type ActivityEvent,
   type ActivityFragment,
 } from "../lib/activity";
+import type { InstagramComment } from "./channel-instagram.server";
 import type { YoutubeMessage } from "./channel-providers.server";
 
 /**
@@ -366,4 +367,48 @@ export function youtubeEvents(
     }
   }
   return events;
+}
+
+/**
+ * Chat events from the comments of an Instagram live video, oldest first: the feed shows them in arrival order,
+ * and Meta does not document the order of the list. A comment without its author is left out.
+ */
+export function instagramEvents(
+  comments: readonly InstagramComment[],
+  accountId: string,
+  receivedAt: number,
+): ActivityEvent[] {
+  const events: ActivityEvent[] = [];
+  for (const comment of comments) {
+    if (!comment.from) continue;
+    const { text, fragments } = boundFragments([{ type: "text", text: comment.text }]);
+    const sentAt: number | null = parseTime(comment.timestamp);
+    events.push({
+      kind: "chat",
+      id: `instagram:${comment.id}`,
+      platform: "instagram",
+      channelId: accountId,
+      messageId: comment.id,
+      user: {
+        id: comment.from.id,
+        login: cleanText(comment.from.username, 100),
+        displayName: cleanText(comment.from.username, 100),
+      },
+      text,
+      fragments,
+      badges: [],
+      sentAt,
+      receivedAt,
+      live: isLiveMessage(sentAt, receivedAt),
+    });
+  }
+  return events.sort(byTimeSent);
+}
+
+/** Oldest first; a comment without its time keeps its place after the timed ones. */
+function byTimeSent(a: ActivityEvent, b: ActivityEvent): number {
+  const at = (event: ActivityEvent): number =>
+    event.kind === "chat" && event.sentAt !== null ? event.sentAt : Infinity;
+  if (at(a) === at(b)) return 0;
+  return at(a) < at(b) ? -1 : 1;
 }

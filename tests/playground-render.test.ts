@@ -127,7 +127,7 @@ describe("playground labels", () => {
     expect(glyphOf("twitch")).toBe(PLATFORM_GLYPHS.twitch);
     expect(glyphOf("youtube")).toBe(PLATFORM_GLYPHS.youtube);
     expect(glyphOf("kick")).toBe(PLATFORM_GLYPHS.kick);
-    for (const platform of ["instagram", "tiktok", "toString", ""]) expect(glyphOf(platform)).toBe(GENERIC_GLYPH);
+    for (const platform of ["facebook", "tiktok", "toString", ""]) expect(glyphOf(platform)).toBe(GENERIC_GLYPH);
     const shapes = [...Object.values(PLATFORM_GLYPHS), GENERIC_GLYPH].map((glyph) => glyph.map((shape) => shape.d));
     expect(new Set(shapes.map((d) => d.join("|"))).size).toBe(shapes.length);
   });
@@ -379,7 +379,11 @@ describe("playground canvas rendering", () => {
 
   it("shows one shared highest badge and global block count, dropping Blocks first on small layers", () => {
     const { canvas } = renderer();
-    const moment: PlaygroundView = { ...view([character({ y: 14 })]), crown: 1, blocks: [{ c: 8, r: 0, kind: "dirt", dir: 1, stage: 0 }] };
+    const moment: PlaygroundView = {
+      ...view([character({ y: 14 })]),
+      crown: 1,
+      blocks: [{ c: 8, r: 0, kind: "dirt", dir: 1, stage: 0 }],
+    };
     const labels: DrawOptions["badges"] = { test: "Test", paused: "Paused", highest: "Highest", blocks: "Blocks" };
     canvas.width = 1000;
     canvas.height = 300;
@@ -392,13 +396,19 @@ describe("playground canvas rendering", () => {
     expect(badgesOf(canvas.context, moment, theme, labels)).toEqual([]);
     canvas.height = 300;
     canvas.width = 1000;
-    expect(badgesOf(canvas.context, { ...moment, crown: null }, theme, labels).map((badge) => badge.label)).toEqual(["Blocks 1 / 38"]);
+    expect(badgesOf(canvas.context, { ...moment, crown: null }, theme, labels).map((badge) => badge.label)).toEqual([
+      "Blocks 1 / 38",
+    ]);
   });
 
   it("shows the badge of a bridge round first, also on a small layer", () => {
     const { canvas } = renderer();
     const round = { laid: 7, need: 13, seconds: 42, result: null };
-    const moment: PlaygroundView = { ...view([character({ y: 14 })]), crown: 1, mode: { test: true, paused: false, round } };
+    const moment: PlaygroundView = {
+      ...view([character({ y: 14 })]),
+      crown: 1,
+      mode: { test: true, paused: false, round },
+    };
     const labels: DrawOptions["badges"] = {
       test: "Test",
       paused: "Paused",
@@ -413,7 +423,10 @@ describe("playground canvas rendering", () => {
       "Highest: Misha · 3",
     ]);
     canvas.height = 170;
-    expect(badgesOf(canvas.context, moment, theme, labels).map((badge) => badge.label)).toEqual(["Bridge 7/13 · 42s", "Test"]);
+    expect(badgesOf(canvas.context, moment, theme, labels).map((badge) => badge.label)).toEqual([
+      "Bridge 7/13 · 42s",
+      "Test",
+    ]);
   });
 
   it("draws the planks of a bridge round over the holes of its gap, with end caps beside the open gap", () => {

@@ -10,11 +10,11 @@ import {
 import {
   ProviderError,
   ReauthRequired,
-  STREAM_IMAGE_URL,
   providerClient,
   twitchAppToken,
   youtubeReason,
 } from "./channel-providers.server";
+import { STREAM_IMAGE_URL } from "./channel-schedule-read.server";
 import { EXTERNAL_TIMEOUT_MS } from "./http.server";
 
 /**

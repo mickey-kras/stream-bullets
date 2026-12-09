@@ -26,6 +26,12 @@ export const PLATFORM_GLYPHS: Readonly<Record<ActivityPlatform, readonly GlyphSh
     { d: "M11 7v6m5-6v6", paint: "stroke" },
   ],
   kick: [{ d: "M3 3h5v7h3V7h3V3h7v6h-4v3h-3v2h3v3h4v4h-7v-3h-3v-3H8v6H3z", paint: "fill" }],
+  // A camera: a rounded square with a lens and a dot.
+  instagram: [
+    { d: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z", paint: "stroke" },
+    { d: "M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0z", paint: "stroke" },
+    { d: "M16.5 6h1.5v1.5h-1.5z", paint: "fill" },
+  ],
 };
 
 /** The glyph of a platform without its own: a ring with three dots. */

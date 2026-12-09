@@ -33,6 +33,11 @@ export const channelConnections = sqliteTable(
      * The ingest object clears it when the provider refuses their subscriptions (docs/channel-connections.md).
      */
     supportEvents: integer("support_events", { mode: "boolean" }).notNull().default(false),
+    /**
+     * The provider user whose grant the tokens come from, where one revoke ends all of that user's tokens for the
+     * app (Instagram: the Meta user). A revoke waits while another connection uses the same grant. Null elsewhere.
+     */
+    grantId: text("grant_id"),
   },
   (table) => [
     uniqueIndex("channel_connections_streamer_platform_idx").on(table.streamerId, table.platform),
@@ -43,6 +48,10 @@ export const channelConnections = sqliteTable(
     check("channel_connections_name_check", sql`length(${table.displayName}) BETWEEN 1 AND 100`),
     check("channel_connections_code_check", sql`${table.statusCode} IS NULL OR length(${table.statusCode}) <= 40`),
     check("channel_connections_support_check", sql`${table.supportEvents} IN (0, 1)`),
+    check(
+      "channel_connections_grant_check",
+      sql`${table.grantId} IS NULL OR length(${table.grantId}) BETWEEN 1 AND 64`,
+    ),
   ],
 );
 

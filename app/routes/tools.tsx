@@ -101,7 +101,7 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
     hasOverlayKey: await overlayKeyOutputs(app.env, streamer.id),
     hasDockKey: await hasDockKey(app.env, streamer.id),
     layouts: await getLayouts(app.env, streamer.id),
-    channels: await listConnections(app.env, streamer.id),
+    channels: await listConnections(app.env, streamer.id, viewer.id),
     tips: await listTipConnections(app.env, streamer.id),
     chatBot: await readChatBotSettings(app.env.DB, streamer.id),
     providers: configuredProviders(app.env),

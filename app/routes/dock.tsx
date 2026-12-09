@@ -64,7 +64,7 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
   for (const snapshot of snapshots)
     for (const item of snapshot.polls) if (!polls.some((other) => other.id === item.id)) polls.push(item);
   const origin: URL = new URL(app.env.APP_ORIGIN);
-  const channels = await listConnections(app.env, streamer.id);
+  const channels = await listConnections(app.env, streamer.id, null);
   return {
     handle: streamer.handle,
     name: streamer.name,

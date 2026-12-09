@@ -4,9 +4,16 @@ import type { ActivityPlatform } from "../lib/activity";
 import { KICK_SUPPORT_EVENTS, TWITCH_SUPPORT_TYPES, type TwitchSubscription } from "./channel-support";
 import { KICK_EVENTS, twitchSubscriptions } from "./channel-subscription-types";
 import { KICK_LIVE_EVENTS, TWITCH_LIVE_TYPES, liveRefused } from "./channel-live";
+import {
+  INSTAGRAM_SCOPES,
+  instagramAuthorizationUrl,
+  instagramExchange,
+  instagramIdentity,
+  instagramRevoke,
+  metaClient,
+} from "./channel-instagram.server";
 import type { ChannelTokens } from "./channel-tokens.server";
 import { EXTERNAL_TIMEOUT_MS, HttpError } from "./http.server";
-import { unread } from "./schedule-read-log";
 
 /**
  * The official OAuth and API calls for channel connections. Endpoints, scopes and fields follow each provider's
@@ -74,6 +81,14 @@ export const PROVIDERS: Readonly<Record<ActivityPlatform, Provider>> = {
     pkce: true,
     extra: {},
   },
+  // Facebook Login for Business (app/server/channel-instagram.server.ts): a configuration names the permissions.
+  instagram: {
+    authorizeUrl: "https://www.facebook.com/v27.0/dialog/oauth",
+    tokenUrl: "https://graph.facebook.com/v27.0/oauth/access_token",
+    scopes: INSTAGRAM_SCOPES,
+    pkce: false,
+    extra: {},
+  },
 };
 
 /** The scopes that only support events need. Each connect asks for them: without them a connection reads chat only. */
@@ -81,11 +96,13 @@ export const SUPPORT_SCOPES: Readonly<Record<ActivityPlatform, readonly string[]
   twitch: ["moderator:read:followers", "channel:read:subscriptions", "bits:read"],
   youtube: [],
   kick: [],
+  instagram: [],
 };
 
 /** The OAuth client of a platform. The YouTube connection uses the Google sign-in client with its own redirect. */
 export function providerClient(env: AppEnv, platform: ActivityPlatform): { id: string; secret: string } {
-  const pairs: Record<ActivityPlatform, [string | undefined, string | undefined]> = {
+  if (platform === "instagram") return metaClient(env);
+  const pairs: Record<Exclude<ActivityPlatform, "instagram">, [string | undefined, string | undefined]> = {
     twitch: [env.TWITCH_CLIENT_ID, env.TWITCH_CLIENT_SECRET],
     youtube: [env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET],
     kick: [env.KICK_CLIENT_ID, env.KICK_CLIENT_SECRET],
@@ -111,6 +128,7 @@ export function authorizationUrl(
   platform: ActivityPlatform,
   input: { state: string; redirectUri: string; codeChallenge: string; extraScopes?: readonly string[] },
 ): string {
+  if (platform === "instagram") return instagramAuthorizationUrl(env, input);
   const provider = PROVIDERS[platform];
   const scopes: readonly string[] = [...provider.scopes, ...SUPPORT_SCOPES[platform], ...(input.extraScopes ?? [])];
   const url = new URL(provider.authorizeUrl);
@@ -170,6 +188,7 @@ export async function exchangeCode(
   input: { code: string; redirectUri: string; codeVerifier: string },
   now: number = Date.now(),
 ): Promise<ChannelTokens & { scopes: string[] }> {
+  if (platform === "instagram") return instagramExchange(env, input, now);
   const client = providerClient(env, platform);
   return tokenRequest(
     platform,
@@ -212,6 +231,8 @@ export async function revokeToken(env: AppEnv, platform: ActivityPlatform, token
         client_id: client.id,
         token: tokens.accessToken,
       });
+    } else if (platform === "instagram") {
+      response = await instagramRevoke(tokens.accessToken);
     } else if (platform === "youtube") {
       // Revoking the refresh token also ends its access tokens.
       response = await postForm("https://oauth2.googleapis.com/revoke", {
@@ -231,7 +252,7 @@ export async function revokeToken(env: AppEnv, platform: ActivityPlatform, token
   }
 }
 
-async function getJson(url: string, headers: Record<string, string>): Promise<unknown> {
+export async function getJson(url: string, headers: Record<string, string>): Promise<unknown> {
   const response = await fetch(url, {
     headers: { Accept: "application/json", ...headers },
     signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
@@ -255,12 +276,23 @@ export function youtubeReason(body: unknown): string | null {
 const nameSchema = z.string().trim().min(1).max(100);
 const externalIdSchema = z.union([z.string().regex(/^[\w-]{1,64}$/), z.number().int().nonnegative()]).transform(String);
 
+/**
+ * A channel and, where one revoke ends all of a user's tokens for the app (Instagram), the user who granted the
+ * token. `grantId` is null for the other platforms.
+ */
+export interface ChannelIdentity {
+  externalId: string;
+  displayName: string;
+  grantId: string | null;
+}
+
 /** The channel the token belongs to: the proof of ownership. Its id is the platform's stable id. */
 export async function channelIdentity(
   env: AppEnv,
   platform: ActivityPlatform,
   accessToken: string,
-): Promise<{ externalId: string; displayName: string }> {
+): Promise<ChannelIdentity> {
+  if (platform === "instagram") return instagramIdentity(accessToken);
   const auth = { Authorization: `Bearer ${accessToken}` };
   if (platform === "twitch") {
     const body = z
@@ -268,18 +300,18 @@ export async function channelIdentity(
       .parse(
         await getJson("https://api.twitch.tv/helix/users", { ...auth, "Client-Id": providerClient(env, platform).id }),
       );
-    return { externalId: body.data[0].id, displayName: body.data[0].display_name };
+    return { externalId: body.data[0].id, displayName: body.data[0].display_name, grantId: null };
   }
   if (platform === "youtube") {
     const body = z
       .object({ items: z.array(z.object({ id: externalIdSchema, snippet: z.object({ title: nameSchema }) })).min(1) })
       .parse(await getJson("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", auth));
-    return { externalId: body.items[0].id, displayName: body.items[0].snippet.title };
+    return { externalId: body.items[0].id, displayName: body.items[0].snippet.title, grantId: null };
   }
   const body = z
     .object({ data: z.array(z.object({ user_id: externalIdSchema, name: nameSchema })).length(1) })
     .parse(await getJson("https://api.kick.com/public/v1/users", auth));
-  return { externalId: body.data[0].user_id, displayName: body.data[0].name };
+  return { externalId: body.data[0].user_id, displayName: body.data[0].name, grantId: null };
 }
 
 /** An app access token for Twitch EventSub webhooks (client credentials). It is never stored. */
@@ -387,7 +419,8 @@ export async function listSubscriptions(
   accessToken: string | null,
   callbackOrigin: string,
 ): Promise<ProviderSubscription[] | null> {
-  if (platform === "youtube") return [];
+  // YouTube and Instagram have no push API: the ingest object polls them.
+  if (platform === "youtube" || platform === "instagram") return [];
   try {
     if (platform === "kick") {
       if (!accessToken) return null;
@@ -530,7 +563,7 @@ export async function subscribe(
   created: string[],
   scope: SubscribeScope = CHAT_ONLY,
 ): Promise<Subscribed> {
-  if (platform === "youtube") return { conflicts: [], refused: false };
+  if (platform === "youtube" || platform === "instagram") return { conflicts: [], refused: false };
   if (platform === "twitch") return subscribeTwitch(env, externalId, callbackOrigin, created, scope);
   if (!accessToken) throw new ReauthRequired();
   const wanted = (name: string): boolean => scope.only?.includes(name) ?? true;
@@ -681,259 +714,9 @@ export async function youtubeChatPage(
   };
 }
 
-/**
- * The only image hosts a scheduled stream links to: the Twitch image CDN and the YouTube thumbnail hosts. A custom
- * thumbnail of a planned broadcast comes from `i9.ytimg.com` with a signed query.
- */
-export const STREAM_IMAGE_URL =
-  /^https:\/\/(static-cdn\.jtvnw\.net|i\d?\.ytimg\.com)\/[\w./-]{1,300}(\?[\w=&%.~-]{1,600})?$/;
-
-/** A scheduled stream as a channel's platform lists it (app/server/schedule-import.server.ts). */
-export const importedStreamSchema = z.object({
-  // Twitch segment IDs are Base64 (about 108 characters, with `+`, `/` and `=`); YouTube video IDs are shorter.
-  externalId: z.string().regex(/^[\w+/=-]{1,256}$/),
-  title: z.string().trim().min(1).max(100),
-  startsAt: z.number().int().nonnegative(),
-  durationMin: z.number().int().min(15).max(1440),
-  url: z.string().regex(/^https:\/\/[\w.-]+\/\S{0,450}$/),
-  // The Twitch category, and the Twitch category cover or the YouTube thumbnail (served by the stream image route).
-  category: z.string().trim().min(1).max(100).nullable().optional(),
-  imageUrl: z.string().regex(STREAM_IMAGE_URL).nullable().optional(),
-  unlisted: z.boolean().optional(),
-});
-export type ImportedStream = z.infer<typeof importedStreamSchema>;
-
-/** How far ahead the import reads scheduled streams: 4 weeks. */
-export const IMPORT_HORIZON_MS = 28 * 86_400_000;
-
-/** The length of a stream without a planned end, as the schedule form proposes it. */
-export const DEFAULT_STREAM_MIN = 120;
-
-function streamLength(start: number, end: number | null): number {
-  if (end === null || end <= start) return DEFAULT_STREAM_MIN;
-  return Math.min(1440, Math.max(15, Math.round((end - start) / 60_000)));
-}
-
-function streamTitle(...names: (string | null | undefined)[]): string {
+export function streamTitle(...names: (string | null | undefined)[]): string {
   const name = names.map((value): string => value?.trim() ?? "").find((value: string): boolean => value.length > 0);
   return (name ?? "Stream").slice(0, 100);
-}
-
-const twitchScheduleSchema = z.object({
-  data: z.object({
-    broadcaster_login: z.string().regex(/^\w{1,64}$/),
-    broadcaster_name: z.string().max(100),
-    // Vacation mode keeps the segments; the streams in this interval do not take place.
-    vacation: z
-      .object({ start_time: z.iso.datetime({ offset: true }), end_time: z.iso.datetime({ offset: true }) })
-      .nullish(),
-    segments: z
-      .array(
-        z.object({
-          id: z.string().regex(/^[\w+/=-]{1,256}$/),
-          start_time: z.iso.datetime({ offset: true }),
-          end_time: z.iso.datetime({ offset: true }).nullable(),
-          title: z.string().max(1000),
-          canceled_until: z.string().nullable(),
-          category: z.object({ id: z.string().regex(/^\d{1,32}$/), name: z.string().max(200) }).nullable(),
-        }),
-      )
-      .nullable(),
-  }),
-  pagination: z.object({ cursor: z.string().max(512).optional() }).optional(),
-});
-
-/** Pages of 25 segments the import reads at most: a stream each day for 4 weeks fits in 2. */
-const TWITCH_SCHEDULE_PAGES = 4;
-
-/** A Twitch stream with the ID of its category, which the cover lookup needs. */
-interface TwitchStream {
-  stream: ImportedStream;
-  categoryId: string | null;
-}
-
-/** The segments of one page that start before `until`, without cancelled ones; `past` once a segment is later. */
-function twitchStreams(
-  body: z.infer<typeof twitchScheduleSchema>,
-  until: number,
-): { streams: TwitchStream[]; past: boolean } {
-  const streams: TwitchStream[] = [];
-  const vacation = body.data.vacation;
-  const away = (start: number): boolean =>
-    !!vacation && start >= Date.parse(vacation.start_time) && start < Date.parse(vacation.end_time);
-  for (const segment of body.data.segments ?? []) {
-    const start = Date.parse(segment.start_time);
-    if (start >= until) return { streams, past: true };
-    if (segment.canceled_until !== null || away(start)) continue;
-    streams.push({
-      stream: {
-        externalId: segment.id,
-        title: streamTitle(segment.title, segment.category?.name, body.data.broadcaster_name),
-        startsAt: start,
-        durationMin: streamLength(start, segment.end_time === null ? null : Date.parse(segment.end_time)),
-        url: `https://www.twitch.tv/${body.data.broadcaster_login.toLowerCase()}`,
-        category: segment.category?.name.trim().slice(0, 100) || null,
-        imageUrl: null,
-      },
-      categoryId: segment.category?.id ?? null,
-    });
-  }
-  return { streams, past: false };
-}
-
-const twitchGamesSchema = z.object({
-  data: z.array(z.object({ id: z.string().regex(/^\d{1,32}$/), box_art_url: z.string().max(500) })),
-});
-
-/** The size of a stored category cover: Twitch covers are 3:4, and the "Up next" card shows them about 270 px high. */
-const BOX_ART_SIZE = "360x480";
-
-/**
- * The streams with the cover of their category (Get Games, up to 100 IDs). A failed lookup leaves the streams
- * without a cover: a cover is never a reason to fail a read.
- */
-async function withCovers(headers: Record<string, string>, read: TwitchStream[]): Promise<ImportedStream[]> {
-  const ids = [...new Set(read.map((item: TwitchStream): string | null => item.categoryId))].filter(
-    (id: string | null): id is string => id !== null,
-  );
-  const covers = new Map<string, string>();
-  if (ids.length > 0) {
-    const url = new URL("https://api.twitch.tv/helix/games");
-    for (const id of ids.slice(0, 100)) url.searchParams.append("id", id);
-    try {
-      for (const game of twitchGamesSchema.parse(await getJson(url.toString(), headers)).data) {
-        const cover = game.box_art_url.replace("{width}x{height}", BOX_ART_SIZE);
-        if (STREAM_IMAGE_URL.test(cover)) covers.set(game.id, cover);
-      }
-    } catch (error: unknown) {
-      console.warn("twitch_covers_failed", error instanceof ProviderError ? error.status : "parse");
-    }
-  }
-  return read.map(
-    (item: TwitchStream): ImportedStream => ({
-      ...item.stream,
-      imageUrl: (item.categoryId && covers.get(item.categoryId)) || null,
-    }),
-  );
-}
-
-/**
- * The Twitch schedule segments that end after `from` and start before `until`, with an app token (Get Channel
- * Stream Schedule needs no scope). Cancelled segments and segments in the vacation are left out. A channel without
- * a schedule answers 404: that is an empty schedule. Returns null when more pages than `TWITCH_SCHEDULE_PAGES`
- * start before `until`: the read is not complete, so the import removes nothing. A log names the cause.
- */
-export async function twitchSchedule(
-  env: AppEnv,
-  broadcasterId: string,
-  from: number,
-  until: number,
-): Promise<ImportedStream[] | null> {
-  const headers = {
-    Authorization: `Bearer ${await twitchAppToken(env)}`,
-    "Client-Id": providerClient(env, "twitch").id,
-  };
-  const streams: TwitchStream[] = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < TWITCH_SCHEDULE_PAGES; page++) {
-    const url = new URL("https://api.twitch.tv/helix/schedule");
-    url.search = new URLSearchParams({
-      broadcaster_id: broadcasterId,
-      start_time: new Date(from).toISOString(),
-      first: "25",
-      ...(cursor ? { after: cursor } : {}),
-    }).toString();
-    let body: z.infer<typeof twitchScheduleSchema>;
-    try {
-      body = twitchScheduleSchema.parse(await getJson(url.toString(), headers));
-    } catch (error: unknown) {
-      if (error instanceof ProviderError && error.status === 404) return await withCovers(headers, streams);
-      throw error;
-    }
-    const read = twitchStreams(body, until);
-    streams.push(...read.streams);
-    cursor = body.pagination?.cursor;
-    if (read.past || !cursor) return await withCovers(headers, streams);
-  }
-  return unread("twitch", "pages");
-}
-
-const youtubeUpcomingSchema = z.object({
-  items: z.array(
-    z.object({
-      id: z.string().regex(/^[\w-]{1,64}$/),
-      snippet: z.object({
-        title: z.string().max(1000),
-        scheduledStartTime: z.iso.datetime({ offset: true }).optional(),
-        scheduledEndTime: z.iso.datetime({ offset: true }).optional(),
-        thumbnails: z.record(z.string(), z.object({ url: z.string().max(500) })).optional(),
-      }),
-      status: z.object({ privacyStatus: z.string().max(32) }),
-    }),
-  ),
-  nextPageToken: z.string().max(512).optional(),
-});
-
-// A streamer sets a planned broadcast to unlisted to keep it off the channel page, but still schedules it.
-const LISTED_PRIVACY: ReadonlySet<string> = new Set(["public", "unlisted"]);
-
-/** The widest 16:9 thumbnail of a broadcast: `maxres` (1280×720) when the channel has one, else `medium` (320×180). */
-function youtubeThumbnail(thumbnails: Record<string, { url: string }> | undefined): string | null {
-  const url = thumbnails?.maxres?.url ?? thumbnails?.medium?.url;
-  return url && STREAM_IMAGE_URL.test(url) ? url : null;
-}
-
-/** The public and unlisted broadcasts of one page with a planned start before `until`. */
-function youtubeStreams(items: z.infer<typeof youtubeUpcomingSchema>["items"], until: number): ImportedStream[] {
-  const streams: ImportedStream[] = [];
-  for (const item of items) {
-    const start = item.snippet.scheduledStartTime ? Date.parse(item.snippet.scheduledStartTime) : 0;
-    if (start <= 0 || start >= until || !LISTED_PRIVACY.has(item.status.privacyStatus)) continue;
-    const end = item.snippet.scheduledEndTime ? Date.parse(item.snippet.scheduledEndTime) : null;
-    streams.push({
-      externalId: item.id,
-      title: streamTitle(item.snippet.title),
-      startsAt: start,
-      durationMin: streamLength(start, end),
-      url: `https://www.youtube.com/watch?v=${item.id}`,
-      category: null,
-      imageUrl: youtubeThumbnail(item.snippet.thumbnails),
-      unlisted: item.status.privacyStatus === "unlisted",
-    });
-  }
-  return streams;
-}
-
-export const YOUTUBE_UPCOMING_PAGES = 4; // Pages of 50 broadcasts the import reads at most, 1 quota unit each.
-
-/**
- * The upcoming broadcasts of the token's channel that start before `until` (liveBroadcasts.list, upcoming, pages of
- * 50). `spend` takes the quota unit of each page (null: no quota). Private ones and ones without a planned start are
- * left out. Unlisted ones stay, marked `unlisted` (not machine translated). Null, with a log, when the read stops.
- */
-export async function youtubeUpcoming(
-  accessToken: string,
-  until: number,
-  spend: () => Promise<number | null>,
-): Promise<ImportedStream[] | null> {
-  const streams: ImportedStream[] = [];
-  let pageToken: string | undefined;
-  for (let page = 0; page < YOUTUBE_UPCOMING_PAGES; page += 1) {
-    if ((await spend()) === null) return unread("youtube", "quota");
-    const url = new URL("https://www.googleapis.com/youtube/v3/liveBroadcasts");
-    url.search = new URLSearchParams({
-      part: "id,snippet,status",
-      broadcastStatus: "upcoming",
-      broadcastType: "all",
-      maxResults: "50",
-      ...(pageToken ? { pageToken } : {}),
-    }).toString();
-    const body = youtubeUpcomingSchema.parse(await getJson(url.toString(), { Authorization: `Bearer ${accessToken}` }));
-    streams.push(...youtubeStreams(body.items, until));
-    pageToken = body.nextPageToken;
-    if (!pageToken) return streams;
-  }
-  return unread("youtube", "pages");
 }
 
 /** A stream that runs now on a channel: where to watch it, and when it started. */

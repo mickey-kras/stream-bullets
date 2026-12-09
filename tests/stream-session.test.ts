@@ -7,7 +7,6 @@ import {
   parseActivityMessage,
   STREAM_TITLE_LENGTH,
   type ActivityEvent,
-  type ActivityPlatform,
   type ActivityStream,
   type IngestEvent,
 } from "../app/lib/activity";
@@ -33,6 +32,7 @@ import {
   type SessionClosing,
   type SessionEffect,
   type SessionOpening,
+  type SessionPlatform,
   type SessionSignal,
   type SessionState,
 } from "../app/lib/stream-session";
@@ -63,13 +63,13 @@ function run(steps: readonly Step[], start: SessionState = EMPTY_SESSION_STATE):
   return { state, effects };
 }
 
-const online = (platform: ActivityPlatform, extra: { startedAt?: number; title?: string } = {}): SessionSignal => ({
+const online = (platform: SessionPlatform, extra: { startedAt?: number; title?: string } = {}): SessionSignal => ({
   type: "online",
   platform,
   ...extra,
 });
-const offline = (platform: ActivityPlatform): SessionSignal => ({ type: "offline", platform });
-const chat = (platform: ActivityPlatform): SessionSignal => ({ type: "activity", platform });
+const offline = (platform: SessionPlatform): SessionSignal => ({ type: "offline", platform });
+const chat = (platform: SessionPlatform): SessionSignal => ({ type: "activity", platform });
 const tick: SessionSignal = { type: "tick" };
 const ticks = (from: number, to: number, every: number = 5): Step[] => {
   const steps: Step[] = [];
@@ -81,11 +81,11 @@ const opens = (effects: readonly SessionEffect[]): SessionOpening[] =>
   effects.flatMap((effect: SessionEffect): SessionOpening[] => (effect.type === "open" ? [effect.session] : []));
 const closes = (effects: readonly SessionEffect[]): SessionClosing[] =>
   effects.flatMap((effect: SessionEffect): SessionClosing[] => (effect.type === "close" ? [effect.session] : []));
-const checks = (effects: readonly SessionEffect[]): ActivityPlatform[] =>
-  effects.flatMap((effect: SessionEffect): ActivityPlatform[] => (effect.type === "check" ? [effect.platform] : []));
+const checks = (effects: readonly SessionEffect[]): SessionPlatform[] =>
+  effects.flatMap((effect: SessionEffect): SessionPlatform[] => (effect.type === "check" ? [effect.platform] : []));
 
 interface Gap {
-  platform: ActivityPlatform;
+  platform: SessionPlatform;
   reason: GapReason;
   from: number;
   to: number | null;
@@ -117,7 +117,7 @@ const window = (change: Partial<ScheduleWindow> = {}): ScheduleWindow => ({
 });
 
 describe("the live signal kind", (): void => {
-  const signal: ActivityStream = {
+  const signal: ActivityStream & { platform: SessionPlatform } = {
     kind: "stream",
     platform: "twitch",
     live: true,
@@ -740,7 +740,7 @@ describe("the wake time", (): void => {
     };
   }
 
-  const platforms: readonly ActivityPlatform[] = ["twitch", "youtube", "kick"];
+  const platforms: readonly SessionPlatform[] = ["twitch", "youtube", "kick"];
 
   /** Small steps near the limit. Else mostly steps of some minutes, and sometimes some hours. */
   function minutesOf(random: () => number, near: boolean): number {
@@ -749,7 +749,7 @@ describe("the wake time", (): void => {
   }
 
   function signalOf(random: () => number, minute: number): SessionSignal {
-    const platform: ActivityPlatform = platforms[Math.floor(random() * platforms.length)];
+    const platform: SessionPlatform = platforms[Math.floor(random() * platforms.length)];
     const pick: number = random();
     if (pick < 0.15) return online(platform);
     if (pick < 0.25) return offline(platform);
@@ -786,7 +786,7 @@ describe("a session with a provider outage", (): void => {
     const error: ActivityEvent = { kind: "status", platform: "twitch", status: "error", code: "delivery_failed" };
     const active: ActivityEvent = { kind: "status", platform: "twitch", status: "active" };
     const status = (event: ActivityEvent): SessionSignal => {
-      if (event.kind !== "status") throw new Error("A status event is necessary");
+      if (event.kind !== "status" || event.platform === "instagram") throw new Error("A status event is necessary");
       return { type: "status", platform: event.platform, interruption: channelInterruption(event.status) };
     };
     const { effects, state } = run([

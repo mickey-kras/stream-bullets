@@ -626,17 +626,17 @@ See [Settings of the selected layer](overlay-composition.md#settings-of-the-sele
 
 ## Capability matrix
 
-| Capability | Twitch | YouTube | Kick |
-| --- | --- | --- | --- |
-| Chat messages | Yes | Yes, by poll | Yes |
-| Message deletion | Yes | Yes (see note 1) | No |
-| Chat clear | Yes | No | No |
-| Clear the messages of one user | Yes | No | No |
-| Ban and timeout | Yes | Yes | Yes |
-| Unban | Not used | No | No |
-| Emote images | Yes | No | No (name as text) |
-| Badges | Badge set IDs | Owner, moderator, member, verified | Badge type and text |
-| Source time | Message timestamp header | `publishedAt` | `created_at` |
+| Capability | Twitch | YouTube | Kick | Instagram |
+| --- | --- | --- | --- | --- |
+| Chat messages | Yes | Yes, by poll | Yes | Live comments, by poll |
+| Message deletion | Yes | Yes (see note 1) | No | No |
+| Chat clear | Yes | No | No | No |
+| Clear the messages of one user | Yes | No | No | No |
+| Ban and timeout | Yes | Yes | Yes | No |
+| Unban | Not used | No | No | No |
+| Emote images | Yes | No | No (name as text) | No |
+| Badges | Badge set IDs | Owner, moderator, member, verified | Badge type and text | None |
+| Source time | Message timestamp header | `publishedAt` | `created_at` | `timestamp` |
 
 The constant `PLATFORM_CAPABILITIES` in `app/lib/activity.ts` holds this matrix.
 A closed `details` element at the bottom of each card tells when chat starts for that platform.
@@ -1199,6 +1199,7 @@ Use these Worker secrets together with the sign-in secrets:
 | `CHANNEL_TOKEN_KEYS` | Token encryption keys |
 | `TWITCH_EVENTSUB_SECRET` | Twitch webhook secret, 32 to 100 printable ASCII characters |
 | `KICK_CLIENT_ID`, `KICK_CLIENT_SECRET` | Kick app credentials |
+| `META_APP_ID`, `META_APP_SECRET`, `META_LOGIN_CONFIG_ID` | The Meta app of the Instagram connection, and its configuration of Facebook Login for Business |
 
 The Twitch and YouTube connections use the sign-in clients (`TWITCH_CLIENT_*`, `GOOGLE_CLIENT_*`).
 A platform without its credentials shows as not available in the controls.
@@ -1398,7 +1399,8 @@ Service. The privacy policy links the Google Privacy Policy and the Google secur
 ## Research for Instagram, Facebook Live, and TikTok
 
 This section records what the official documentation of each provider says about live comments.
-It is the research step of #1038, #1039, and #1040. No code reads these providers.
+It is the research step of #1038, #1039, and #1040. The [Instagram connection](#instagram-connection) uses the pull.
+No code reads Facebook Live or TikTok.
 We read the documentation on November 26, 2026.
 
 Each row has one of these states:
@@ -1511,6 +1513,82 @@ Read the TikTok pages for developers again before that decision, from a network 
 - **App Review:** send each working connection to App Review before its release.
 - **TikTok:** keep #1039 open until TikTok has an official API, or decide in writing to use an unofficial connector.
 - Privacy and Terms must describe each new source of data before its release.
+
+## Instagram connection
+
+The Instagram connection (#1038) is in development. Only administrators get it until the Worker variable
+`INSTAGRAM` is `on`. Do not set `INSTAGRAM` before Meta approves the app in App Review. The terms and the privacy
+policy must also include Instagram first. In development mode, the Meta app lets only the accounts with a role on the app
+connect.
+
+### Login
+
+The connection uses Facebook Login for Business with a configuration of the Meta app. The configuration gives a
+user access token with these permissions: `instagram_basic`, `instagram_manage_comments`, `pages_show_list` and
+`pages_read_engagement`. The login dialog gets `config_id`, not `scope`.
+
+1. The callback exchanges the code for a short-lived token. It exchanges that token for a long-lived token
+   (`fb_exchange_token`).
+2. `GET /me/permissions` gives the granted permissions. A login without each permission gets `scope_missing`.
+3. `GET /me/accounts` gives the Pages. The first Page with `instagram_business_account` gives the account. Its ID
+   is the external ID, and its username is the display name. A login without such a Page gets `account_missing`.
+4. `GET /me?fields=id` gives the Meta user. The connection stores that ID as `grant_id`.
+
+The long-lived token lasts about 60 days, and Meta gives no refresh token. When it expires, the connection shows
+`needs_reauth`, and the owner connects Instagram again.
+
+A disconnect sends `DELETE /me/permissions`. That call ends each token of the Meta user for this app, as a Google
+revoke does. One Meta user can connect two Instagram accounts, also to two pages. So no revoke happens while
+another connection has the same `grant_id`:
+
+- A refused callback keeps the new token. An example is a reconnect that gives another account of the same user.
+- A failed connect deletes its tokens, but it keeps the grant.
+- A disconnect deletes the tokens and answers `revoked: true`. The other connection keeps the grant.
+
+### Poll
+
+Instagram has no webhook here. The ingest object polls `GET /{ig-user-id}/live_media` with the comments field
+while a consumer listens, as it polls YouTube. Each poll reads the newest 50 comments.
+
+| Constant | Value | Use |
+| --- | --- | --- |
+| `INSTAGRAM_LIVE_POLL_MS` | 10 seconds | The wait while the account is live |
+| `INSTAGRAM_IDLE_POLL_MS` | 60 seconds | The wait while the account is not live |
+| `INSTAGRAM_RATE_WAIT_MS` | 5 minutes | The wait after a rate limit (Graph API error codes 4, 17, 32 and 613) |
+
+A comment is new when the last poll did not read it. It must also be at most 60 seconds older than the newest
+comment that a poll read. Thus an old comment never comes in again after the ingest object forgets its ID. The poll
+ignores a comment without its author.
+
+Meta does not document the order of the list, so the poll sorts each batch oldest first by its time. The feed shows
+comments in arrival order. The Graph API error codes 102 and 190 mark the connection `needs_reauth`.
+
+Instagram sends no support events, no deletions and no bans. The chatbot does not post or moderate on Instagram.
+Instagram gives no live signals, so it makes no stream session ([Stream reports](stream-reports.md)). The schedule import does
+not read Instagram, so `stream_event_sources` keeps its own list of platforms.
+
+### Migration
+
+Migration 0069 adds `instagram` to the CHECK of `channel_connections` and adds the nullable `grant_id`. SQLite
+cannot change a CHECK in place.
+`channel_tokens` refers to the table with `ON DELETE CASCADE`, and D1 keeps foreign keys on in a migration, so a
+drop deletes the token rows. The migration copies both tables out, makes the table again, and copies the
+connections back before their tokens.
+
+### Setup
+
+1. In the Meta app, add the use case for Instagram with Facebook Login for Business.
+2. Make a configuration with the user access token type and the four permissions above. Its ID is
+   `META_LOGIN_CONFIG_ID`.
+3. Add `https://streambullets.com/channels/callback/instagram` as a valid OAuth redirect URI.
+4. Store `META_APP_ID`, `META_APP_SECRET` and `META_LOGIN_CONFIG_ID` as Worker secrets of production. Do not
+   store them on the test Worker: its isolation check refuses each provider credential.
+
+These facts need a check with the real API in development mode:
+
+- The order of the comments that `live_media` gives. The poll sorts each batch, but `comments.limit(50)` must give
+  the newest 50 comments, not the oldest.
+- If the comments of a broadcast from Live Producer come through `live_media`.
 
 ## Facts not checked
 

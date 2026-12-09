@@ -43,7 +43,12 @@ export const STREAM_REPORT_RETENTION_MS = STREAM_REPORT_RETENTION_DAYS * DAY_MS;
 export const ESTIMATE_METHOD = "page_hmac_keys" as const;
 
 /** How long a person key stays after the person's last session, in days, for each platform. The current values. */
-export const PEOPLE_LOOKBACK_DAYS: Readonly<Record<ActivityPlatform, number>> = { twitch: 90, youtube: 30, kick: 90 };
+export const PEOPLE_LOOKBACK_DAYS: Readonly<Record<ActivityPlatform, number>> = {
+  twitch: 90,
+  youtube: 30,
+  kick: 90,
+  instagram: 30,
+};
 
 /**
  * The download formats of a report. The current value: CSV, and PDF from the print page of the report, which the
@@ -78,6 +83,7 @@ export const PLATFORM_SUPPORT: Readonly<Record<ActivityPlatform, readonly Suppor
   twitch: ["follow", "subscription", "gift", "bits", "raid"],
   youtube: ["membership", "gift", "super_chat", "super_sticker"],
   kick: ["follow", "subscription", "gift", "kicks"],
+  instagram: [],
 };
 
 /** The metrics of one platform in a report, in the order of the report. */
@@ -168,6 +174,7 @@ export const REPORT_CAPABILITIES: Readonly<Record<ActivityPlatform, Readonly<Rec
   twitch: capabilitiesOf("twitch"),
   youtube: capabilitiesOf("youtube"),
   kick: capabilitiesOf("kick"),
+  instagram: capabilitiesOf("instagram"),
 };
 
 /** The names of the platforms in the report and the CSV. */
@@ -175,6 +182,7 @@ export const REPORT_PLATFORM_NAMES: Readonly<Record<ActivityPlatform, string>> =
   twitch: "Twitch",
   youtube: "YouTube",
   kick: "Kick",
+  instagram: "Instagram",
 };
 
 // The stored summary and timeline -----------------------------------------------------------------------------------

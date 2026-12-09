@@ -484,6 +484,13 @@
       "when": 1796710981019,
       "tag": "0068_notification_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "6",
+      "when": 1796791197600,
+      "tag": "0069_instagram_connections",
+      "breakpoints": true
     }
   ]
 }

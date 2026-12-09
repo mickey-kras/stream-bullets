@@ -8,10 +8,12 @@ import {
   type ChannelStatus,
   type ConnectResult,
 } from "../lib/activity";
-import { assertStreamerWritable } from "./access.server";
+import { assertStreamerWritable, isAdmin } from "./access.server";
 import { auditStatement } from "./audit.server";
 import {
+  type ChannelIdentity,
   PROVIDERS,
+  ProviderError,
   ReauthRequired,
   SUPPORT_SCOPES,
   authorizationUrl,
@@ -24,6 +26,7 @@ import { channelsOff, tokenKeysConfigured, tokenStatement } from "./channel-toke
 import {
   MODERATION_SCOPES,
   POST_SCOPES,
+  botPlatform,
   moderationGranted,
   postGranted,
   type ChatBotSettings,
@@ -79,6 +82,7 @@ export interface ChannelConnectionView {
  * those of moderation when moderation is on. A scope that both need is asked for one time.
  */
 export function writeScopes(settings: ChatBotSettings, platform: ActivityPlatform): string[] {
+  if (!botPlatform(platform)) return [];
   return [
     ...new Set<string>([
       ...(settings.platforms[platform] ? POST_SCOPES[platform] : []),
@@ -89,6 +93,7 @@ export function writeScopes(settings: ChatBotSettings, platform: ActivityPlatfor
 
 /** True when the chatbot asks for posting or moderation on the platform, and the scopes do not allow it. */
 function writeDenied(settings: ChatBotSettings, platform: ActivityPlatform, scopes: readonly string[]): boolean {
+  if (!botPlatform(platform)) return false;
   if (settings.platforms[platform] && !postGranted(platform, scopes)) return true;
   return settings.moderation[platform] && !moderationGranted(platform, scopes);
 }
@@ -109,11 +114,21 @@ export function redirectUri(env: AppEnv, platform: ActivityPlatform): string {
   return `${getOrigin(env)}/channels/callback/${platform}`;
 }
 
+/** Instagram is in development: only administrators get it until INSTAGRAM is `on` (docs/channel-connections.md). */
+async function instagramOffered(env: AppEnv, userId: string | null): Promise<boolean> {
+  return env.INSTAGRAM === "on" || (userId !== null && (await isAdmin(env, userId)));
+}
+
 /**
  * Every platform with its connection state. Never includes tokens or the scopes that a connection has. `support`
- * tells only whether the connection reads support events (`support_events`).
+ * tells only whether the connection reads support events (`support_events`). Instagram without a connection is
+ * there only when it is offered to the viewer (null: no signed-in viewer).
  */
-export async function listConnections(env: AppEnv, streamerId: string): Promise<ChannelConnectionView[]> {
+export async function listConnections(
+  env: AppEnv,
+  streamerId: string,
+  viewerId: string | null,
+): Promise<ChannelConnectionView[]> {
   const { results } = await env.DB.prepare(
     `SELECT platform, display_name, status, status_code, created_at, updated_at, last_event_at, support_events, scopes
       FROM channel_connections WHERE streamer_id=?`,
@@ -134,7 +149,12 @@ export async function listConnections(env: AppEnv, streamerId: string): Promise<
   const settings = await readChatBotSettings(env.DB, streamerId);
   const youtubeWrites: boolean = settings.platforms.youtube || settings.moderation.youtube;
   const paused: boolean = youtubeWrites && (await youtubePostPaused(env.DB, streamerId, Date.now()));
-  return CHANNEL_PLATFORMS.map((platform: ActivityPlatform): ChannelConnectionView => {
+  const instagram: boolean =
+    results.some((item) => item.platform === "instagram") || (await instagramOffered(env, viewerId));
+  const platforms = CHANNEL_PLATFORMS.filter(
+    (platform: ActivityPlatform): boolean => platform !== "instagram" || instagram,
+  );
+  return platforms.map((platform: ActivityPlatform): ChannelConnectionView => {
     const row = results.find((item) => item.platform === platform);
     const scopes: string[] | null = row ? row.scopes.split(" ") : null;
     return {
@@ -186,7 +206,7 @@ export async function startConnect(
   channel: string | null,
   now: number = Date.now(),
 ): Promise<string> {
-  if (!tokenKeysConfigured(env))
+  if (!tokenKeysConfigured(env) || (platform === "instagram" && !(await instagramOffered(env, userId))))
     throw new HttpError(503, "Channel connections are not configured.", "platform_unavailable");
   const state = randomToken();
   const codeVerifier = randomToken();
@@ -357,7 +377,7 @@ async function finishConnect(
   if (streamer?.id !== state.streamerId) return "session_mismatch";
   await assertStreamerWritable(env, streamer.id, userId);
   let tokens: Awaited<ReturnType<typeof exchangeCode>>;
-  let identity: { externalId: string; displayName: string };
+  let identity: ChannelIdentity;
   try {
     tokens = await exchangeCode(env, platform, {
       code,
@@ -366,6 +386,7 @@ async function finishConnect(
     });
     identity = await channelIdentity(env, platform, tokens.accessToken);
   } catch (error: unknown) {
+    if (error instanceof ProviderError && error.reason === "no_instagram_account") return "account_missing";
     if (!(error instanceof ReauthRequired)) logError("channel_callback_failed", error);
     return error instanceof ReauthRequired ? "denied" : "failed";
   }
@@ -408,17 +429,17 @@ async function connectAuthorizedChannel(
   wanted: { userId: string; streamerId: string; channel: string | null },
   platform: ActivityPlatform,
   tokens: Awaited<ReturnType<typeof exchangeCode>>,
-  identity: { externalId: string; displayName: string },
+  identity: ChannelIdentity,
   now: number,
 ): Promise<ConnectResult> {
   const { userId, streamerId } = wanted;
   if (PROVIDERS[platform].scopes.some((scope: string) => !tokens.scopes.includes(scope))) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
+    await refuseTokens(env, platform, tokens, identity);
     return "scope_missing";
   }
   // Each connection reads support events. Their scopes are optional: without them the channel connects, reads
-  // chat only, and its card asks the owner to reconnect.
-  const support: boolean = supportGranted(platform, tokens.scopes);
+  // chat only, and its card asks the owner to reconnect. Instagram sends none.
+  const support: boolean = platform !== "instagram" && supportGranted(platform, tokens.scopes);
   const owner = await env.DB.prepare(
     `SELECT id, streamer_id, external_id, status_code FROM channel_connections
       WHERE platform=? AND (external_id=? OR streamer_id=?)`,
@@ -428,7 +449,7 @@ async function connectAuthorizedChannel(
   const existing: OwnerRow | undefined = owner.results[0];
   const refused: ConnectResult | null = refusedConnect(owner.results, wanted, identity.externalId);
   if (refused) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
+    await refuseTokens(env, platform, tokens, identity);
     return refused;
   }
   const connectionId = existing?.id ?? crypto.randomUUID();
@@ -439,11 +460,11 @@ async function connectAuthorizedChannel(
       env.DB.prepare(
         `INSERT INTO channel_connections
           (id, streamer_id, platform, external_id, display_name, scopes, status, status_code, created_at, updated_at,
-            data_read_at, support_events)
-          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'error', 'subscribe_failed', ?7, ?7, ?7, ?8)
+            data_read_at, support_events, grant_id)
+          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'error', 'subscribe_failed', ?7, ?7, ?7, ?8, ?9)
           ON CONFLICT(id) DO UPDATE SET display_name=excluded.display_name, scopes=excluded.scopes, status='error',
             status_code='subscribe_failed', updated_at=excluded.updated_at, data_read_at=excluded.data_read_at,
-            support_events=excluded.support_events
+            support_events=excluded.support_events, grant_id=excluded.grant_id
           WHERE channel_connections.status_code IS NOT 'disconnecting'`,
       ).bind(
         connectionId,
@@ -454,6 +475,7 @@ async function connectAuthorizedChannel(
         tokens.scopes.join(" "),
         now,
         support ? 1 : 0,
+        identity.grantId,
       ),
       auditStatement(
         env,
@@ -473,11 +495,11 @@ async function connectAuthorizedChannel(
     // No change: a disconnect marked the row after the check above. Its final delete removes the row and tokens.
     written = upsert.meta.changes > 0;
   } catch (error: unknown) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
+    await refuseTokens(env, platform, tokens, identity);
     return connectionWriteFailure(error);
   }
   if (!written) {
-    await refuseTokens(env, platform, tokens, identity.externalId);
+    await refuseTokens(env, platform, tokens, identity);
     return "disconnect_first";
   }
   // This isolate may have cached the channel as unknown: deliveries start at once here.
@@ -493,7 +515,7 @@ async function connectAuthorizedChannel(
     if (result.status !== "active") return "failed";
     // The provider can also refuse the subscriptions of support events: the object then cleared `support_events`.
     const reads: boolean = support && (await readsSupport(env, streamerId, platform));
-    if (!reads) return "support_denied";
+    if (!reads && platform !== "instagram") return "support_denied";
     // The chatbot asked for posting or moderation, but the provider did not give it: the channel reads chat, and
     // does not post or moderate.
     const settings: ChatBotSettings = await readChatBotSettings(env.DB, streamerId);
@@ -503,7 +525,7 @@ async function connectAuthorizedChannel(
       env,
       platform,
       tokens,
-      { id: connectionId, writtenAt: now, reconnect: existing !== undefined },
+      { id: connectionId, writtenAt: now, reconnect: existing !== undefined, identity },
       error,
     );
   }
@@ -522,22 +544,39 @@ function connectionWriteFailure(error: unknown): ConnectResult {
 }
 
 /**
- * Gives back an authorization the callback refused. Google revokes the user's whole grant for this app, so a
- * YouTube token is not revoked while a stored connection of the same channel still uses that grant.
+ * Gives back an authorization the callback refused. Google and Meta revoke the user's whole grant for this app, so
+ * such a token is not revoked while a stored connection still uses that grant: the same channel, or (Meta) another
+ * account of the same user.
  */
 async function refuseTokens(
   env: AppEnv,
   platform: ActivityPlatform,
   tokens: Awaited<ReturnType<typeof exchangeCode>>,
-  externalId: string,
+  identity: ChannelIdentity,
 ): Promise<void> {
-  if (platform === "youtube") {
-    const shared = await env.DB.prepare("SELECT 1 FROM channel_connections WHERE platform='youtube' AND external_id=?")
-      .bind(externalId)
-      .first();
-    if (shared) return;
-  }
+  if (wholeGrant(platform) && (await grantInUse(env, platform, identity, null))) return;
   await revokeToken(env, platform, tokens);
+}
+
+/** Another stored connection than `exceptId` uses the grant of `identity`: its channel, or its grant id. */
+async function grantInUse(
+  env: AppEnv,
+  platform: ActivityPlatform,
+  identity: ChannelIdentity,
+  exceptId: string | null,
+): Promise<boolean> {
+  const row = await env.DB.prepare(
+    `SELECT 1 FROM channel_connections
+      WHERE platform=?1 AND id IS NOT ?2 AND (external_id=?3 OR grant_id=?4) LIMIT 1`,
+  )
+    .bind(platform, exceptId, identity.externalId, identity.grantId)
+    .first();
+  return row !== null;
+}
+
+/** A revoke of this platform ends every token of the user for this app, not only the one revoked. */
+function wholeGrant(platform: ActivityPlatform): boolean {
+  return platform === "youtube" || platform === "instagram";
 }
 
 /**
@@ -548,13 +587,13 @@ async function abandonConnect(
   env: AppEnv,
   platform: ActivityPlatform,
   tokens: Awaited<ReturnType<typeof exchangeCode>>,
-  connection: { id: string; writtenAt: number; reconnect: boolean },
+  connection: { id: string; writtenAt: number; reconnect: boolean; identity: ChannelIdentity },
   error: unknown,
 ): Promise<ConnectResult> {
   logError("channel_connect_failed", error);
-  // Google revokes the user's whole grant, which a newer reconnect of the channel can use: a YouTube token is
+  // Google and Meta revoke the user's whole grant, which a newer reconnect of the channel can use: such a token is
   // revoked only after the cleanup found the row still this callback's own.
-  if (platform !== "youtube") await revokeToken(env, platform, tokens);
+  if (!wholeGrant(platform)) await revokeToken(env, platform, tokens);
   let owned = true;
   // Only the tokens this callback wrote are its own. A newer callback, or a disconnect that marked the row
   // meanwhile, owns the row: it stays as it is.
@@ -585,7 +624,8 @@ async function abandonConnect(
     // The token is revoked, so what stays cannot read the channel. The owner sees an error and retries.
     logError("channel_connect_cleanup_failed", cleanupError);
   }
-  if (platform === "youtube" && owned) await revokeToken(env, platform, tokens);
+  if (wholeGrant(platform) && owned && !(await grantInUse(env, platform, connection.identity, connection.id)))
+    await revokeToken(env, platform, tokens);
   return "failed";
 }
 

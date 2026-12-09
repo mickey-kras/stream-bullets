@@ -8,6 +8,7 @@ import {
   COMMAND_COOLDOWN_MAX_SEC,
   COMMAND_COOLDOWN_MIN_SEC,
   TIMER_MESSAGES_MIN,
+  botPlatform,
   patchedSettings,
   type ChatBotCommand,
   type ChatBotPatch,
@@ -103,7 +104,9 @@ export function ChatBotPanel({
     if (!saving && behind === 0) setSettings(initial);
   }
   const titleId: string = useId();
-  const connected: ChannelView[] = channels.filter((channel: ChannelView): boolean => channel.connection !== null);
+  const connected: ChannelView[] = channels.filter(
+    (channel: ChannelView): boolean => channel.connection !== null && botPlatform(channel.platform),
+  );
 
   /** Saves one change. The body names only the changed fields, so it cannot turn back a change of another tab. */
   async function save(patch: ChatBotPatch): Promise<boolean> {
@@ -181,6 +184,7 @@ export function ChatBotPanel({
             </tr>
           </thead>
           {connected.map((channel: ChannelView) => {
+            if (!botPlatform(channel.platform)) return null;
             const name: string = names[channel.platform];
             const reconnect: MessageId | null = reconnectText(channel);
             const paused: boolean = channel.posting === "paused" || channel.moderation === "paused";

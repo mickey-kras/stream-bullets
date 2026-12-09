@@ -76,6 +76,9 @@ The poll runs only while a consumer listens. At other times, YouTube gives no li
 
 A provider can send a signal again, for example a copy from another Kick app. The recorder must accept a repeated signal.
 
+Instagram gives no live signals, and the recorder ignores its comments. An Instagram live video makes no session
+and no report. `SESSION_PLATFORMS` in `app/lib/stream-session.ts` lists the platforms of a session.
+
 ### Signals in the ingest object
 
 The `ChannelIngest` object parses each signal with the event contract. Then `ingest` removes the live signals first.

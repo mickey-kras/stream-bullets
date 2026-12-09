@@ -83,7 +83,11 @@ async function startConnect(platform: string, user = "owner"): Promise<URL> {
 }
 
 /** The provider redirects the browser back to the callback. Returns the result code of the redirect. */
-async function callback(platform: string, query: Record<string, string>, user: string | null = "owner"): Promise<string | null> {
+async function callback(
+  platform: string,
+  query: Record<string, string>,
+  user: string | null = "owner",
+): Promise<string | null> {
   const url = `${origin}/channels/callback/${platform}?${new URLSearchParams(query)}`;
   const request = new Request(url, { headers: user ? { cookie: await cookie(user) } : {} });
   const response = await callbackLoader({
@@ -217,7 +221,10 @@ describe("POST /api/channels/:platform/connect", (): void => {
     expect(youtube.searchParams.get("scope")).toBe("https://www.googleapis.com/auth/youtube.readonly");
     expect(youtube.searchParams.get("access_type")).toBe("offline");
     expect(youtube.searchParams.has("include_granted_scopes")).toBe(false);
-    const { results } = await env.DB.prepare("SELECT identifier, value FROM verification").all<{ identifier: string; value: string }>();
+    const { results } = await env.DB.prepare("SELECT identifier, value FROM verification").all<{
+      identifier: string;
+      value: string;
+    }>();
     expect(results).toHaveLength(4);
     const state = youtube.searchParams.get("state") ?? "";
     for (const row of results) {
@@ -231,7 +238,10 @@ describe("POST /api/channels/:platform/connect", (): void => {
     await staleSession("owner");
     const stale = await call("POST", "channels/twitch/connect", { user: "owner", body: {} });
     expect(stale.status).toBe(403);
-    expect(await stale.json()).toEqual({ error: "Sign in again to change channel connections.", code: "reauth_required" });
+    expect(await stale.json()).toEqual({
+      error: "Sign in again to change channel connections.",
+      code: "reauth_required",
+    });
     expect((await call("POST", "channels/twitch/connect", { user: "viewer", body: {} })).status).toBe(404);
     expect((await call("POST", "channels/twitch/connect", { user: "frozen", body: {} })).status).toBe(423);
     expect((await call("POST", "channels/twitch/connect", { body: {} })).status).toBe(401);
@@ -255,9 +265,12 @@ describe("POST /api/channels/:platform/connect", (): void => {
     await staleSession("owner");
     for (const identity of [{ id: "999", name: "Other" }, undefined]) {
       const reconnect = await call("POST", "channels/twitch/reconnect", { user: "owner", body: {} });
-      const state = new URL((await reconnect.json<{ authorizeUrl: string }>()).authorizeUrl).searchParams.get("state") ?? "";
+      const state =
+        new URL((await reconnect.json<{ authorizeUrl: string }>()).authorizeUrl).searchParams.get("state") ?? "";
       // A disconnect in another tab, or the retention job, removes the connection meanwhile.
-      const removed = await env.DB.prepare("DELETE FROM channel_connections WHERE platform='twitch' RETURNING external_id").first<string>("external_id");
+      const removed = await env.DB.prepare(
+        "DELETE FROM channel_connections WHERE platform='twitch' RETURNING external_id",
+      ).first<string>("external_id");
       if (identity) fake.identity.twitch = identity;
       fake.calls.length = 0;
       expect(await callback("twitch", { state, code: "c" })).toBe("state_invalid");
@@ -267,7 +280,9 @@ describe("POST /api/channels/:platform/connect", (): void => {
       await env.DB.prepare(
         `INSERT INTO channel_connections (id, streamer_id, platform, external_id, display_name, scopes, status, created_at, updated_at, data_read_at, support_events)
           VALUES ('restored', ?, 'twitch', ?, 'Host', '', 'active', 1, 1, 1, 1)`,
-      ).bind(page, removed).run();
+      )
+        .bind(page, removed)
+        .run();
       fake.identity.twitch = { id: removed ?? "", name: "Host" };
     }
   });
@@ -297,7 +312,9 @@ describe("the channel callback", (): void => {
       expect(stored).not.toContain(secretValue);
     }
     // PKCE: the verifier goes to Google and Kick, never to Twitch, which does not document it.
-    const exchanges = fake.calls.filter((item) => item.url.pathname.endsWith("/token") && item.body.includes("authorization_code"));
+    const exchanges = fake.calls.filter(
+      (item) => item.url.pathname.endsWith("/token") && item.body.includes("authorization_code"),
+    );
     expect(exchanges.map((item) => new URLSearchParams(item.body).has("code_verifier"))).toEqual([false, true, true]);
     // Twitch EventSub webhooks with an app token; Kick with the broadcaster's token.
     const twitchSubs = fake.calls.filter((item) => item.url.hostname === "api.twitch.tv" && item.method === "POST");
@@ -376,7 +393,14 @@ describe("the channel callback", (): void => {
     expect(await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions").first("n")).toBe(1);
     // Only the result stays with the used state, not the PKCE verifier.
     const used = await env.DB.prepare("SELECT value FROM verification").first<string>("value");
-    expect(JSON.parse(used ?? "{}")).toEqual({ userId: "owner", streamerId: page, platform: "kick", channel: null, claimed: 1, result: "connected" });
+    expect(JSON.parse(used ?? "{}")).toEqual({
+      userId: "owner",
+      streamerId: page,
+      platform: "kick",
+      channel: null,
+      claimed: 1,
+      result: "connected",
+    });
     const late = (await startConnect("youtube")).searchParams.get("state") ?? "";
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + STATE_TTL_MS + 1);
     expect(await callback("youtube", { state: late, code: "c" })).toBe("state_invalid");
@@ -384,7 +408,10 @@ describe("the channel callback", (): void => {
 
   it("runs one connect for two callbacks at once, and both show its result", async (): Promise<void> => {
     const state = (await startConnect("twitch")).searchParams.get("state") ?? "";
-    const results = await Promise.all([callback("twitch", { state, code: "first" }), callback("twitch", { state, code: "second" })]);
+    const results = await Promise.all([
+      callback("twitch", { state, code: "first" }),
+      callback("twitch", { state, code: "second" }),
+    ]);
     expect(results).toEqual(["connected", "connected"]);
     const exchanges = fake.calls.filter((item) => item.body.includes("grant_type=authorization_code"));
     expect(exchanges).toHaveLength(1);
@@ -447,11 +474,14 @@ describe("the channel callback", (): void => {
     const before = await env.DB.prepare("SELECT id FROM channel_connections WHERE platform='twitch'").first("id");
     await env.DB.prepare("UPDATE channel_connections SET data_read_at=1").run();
     const reconnect = await call("POST", "channels/twitch/reconnect", { user: "owner", body: {} });
-    const state = new URL((await reconnect.json<{ authorizeUrl: string }>()).authorizeUrl).searchParams.get("state") ?? "";
+    const state =
+      new URL((await reconnect.json<{ authorizeUrl: string }>()).authorizeUrl).searchParams.get("state") ?? "";
     expect(await callback("twitch", { state, code: "c" })).toBe("connected");
     expect(await env.DB.prepare("SELECT id FROM channel_connections WHERE platform='twitch'").first("id")).toBe(before);
     // The reconnect read the channel again, so its data clock starts again.
-    expect(await env.DB.prepare("SELECT data_read_at FROM channel_connections").first("data_read_at")).toBeGreaterThan(1);
+    expect(await env.DB.prepare("SELECT data_read_at FROM channel_connections").first("data_read_at")).toBeGreaterThan(
+      1,
+    );
     fake.identity.twitch = { id: "999", name: "Other" };
     expect(await connectChannel("twitch")).toBe("disconnect_first");
     const actions = await env.DB.prepare("SELECT action FROM moderation_actions ORDER BY created_at").all();
@@ -498,6 +528,143 @@ describe("the channel callback", (): void => {
     ).rejects.toMatchObject({ status: 404 });
     await env.DB.prepare("UPDATE streamers SET status='frozen' WHERE id=?").bind(page).run();
     expect(await callback("kick", { state, code: "c" })).toBe("failed");
+  });
+});
+
+describe("the Instagram connection", (): void => {
+  beforeEach((): void => {
+    env.META_APP_ID = "3700000000000001";
+    env.META_APP_SECRET = "meta-secret";
+    env.META_LOGIN_CONFIG_ID = "990000000000001";
+  });
+
+  it("is offered only to administrators until INSTAGRAM is on, and only with the Meta app", async (): Promise<void> => {
+    expect((await channels()).map((item) => item.platform)).toEqual(["twitch", "youtube", "kick"]);
+    const refused = await call("POST", "channels/instagram/connect", { user: "owner", body: {} });
+    expect(refused.status).toBe(503);
+    expect(await refused.json()).toMatchObject({ code: "platform_unavailable" });
+    env.ADMIN_EMAILS = "owner@example.test";
+    expect((await channels()).map((item) => [item.platform, item.available])).toContainEqual(["instagram", true]);
+    env.ADMIN_EMAILS = undefined;
+    env.INSTAGRAM = "on";
+    expect((await channels())[3]).toMatchObject({ platform: "instagram", available: true, connection: null });
+    env.META_LOGIN_CONFIG_ID = undefined;
+    expect((await channels())[3]).toMatchObject({ platform: "instagram", available: false });
+  });
+
+  it("connects through Facebook Login for Business with the configuration and a long-lived token", async (): Promise<void> => {
+    env.INSTAGRAM = "on";
+    const authorize = await startConnect("instagram");
+    expect(`${authorize.origin}${authorize.pathname}`).toBe("https://www.facebook.com/v27.0/dialog/oauth");
+    const { state: issued, ...query } = Object.fromEntries(authorize.searchParams);
+    expect(query).toEqual({
+      client_id: "3700000000000001",
+      redirect_uri: `${origin}/channels/callback/instagram`,
+      response_type: "code",
+      config_id: "990000000000001",
+    });
+    expect(issued).toMatch(/^[\w-]{43}$/);
+    const before = Date.now();
+    fake.expiresIn = 5_184_000;
+    const state = authorize.searchParams.get("state") ?? "";
+    expect(await callback("instagram", { state, code: "instagram-code" })).toBe("connected");
+    expect((await channels())[3]).toMatchObject({
+      platform: "instagram",
+      support: false,
+      posting: "off",
+      moderation: "off",
+      connection: { displayName: "insta_host", status: "active", code: null },
+    });
+    const row = await env.DB.prepare(
+      "SELECT id, external_id, scopes, support_events, grant_id FROM channel_connections WHERE platform='instagram'",
+    ).first<{ id: string; external_id: string; scopes: string; support_events: number; grant_id: string }>();
+    expect(row).toMatchObject({ external_id: "17841400000000001", support_events: 0, grant_id: "10200000000000001" });
+    expect(row?.scopes.split(" ").sort()).toEqual([
+      "instagram_basic",
+      "instagram_manage_comments",
+      "pages_read_engagement",
+      "pages_show_list",
+    ]);
+    const tokens = await loadTokens(env, row?.id ?? "", "instagram");
+    expect(tokens).toMatchObject({ accessToken: "instagram-access", refreshToken: null });
+    expect(tokens?.expiresAt).toBeGreaterThanOrEqual(before + 5_184_000_000);
+    const graph = fake.calls.filter((item) => item.url.hostname === "graph.facebook.com");
+    expect(graph.map((item) => `${item.method} ${item.url.pathname}`)).toEqual([
+      "GET /v27.0/oauth/access_token",
+      "GET /v27.0/oauth/access_token",
+      "GET /v27.0/me/permissions",
+      "GET /v27.0/me/accounts",
+      "GET /v27.0/me",
+    ]);
+    expect(Object.fromEntries(graph[0].url.searchParams)).toEqual({
+      client_id: "3700000000000001",
+      client_secret: "meta-secret",
+      redirect_uri: `${origin}/channels/callback/instagram`,
+      code: "instagram-code",
+    });
+    expect(graph[1].url.searchParams.get("fb_exchange_token")).toBe("instagram-short");
+    // No webhooks: the ingest object polls the live video.
+    expect(fake.calls.some((item) => item.method === "POST")).toBe(false);
+  });
+
+  it("answers account_missing, scope_missing and denied, and gives a refused grant back", async (): Promise<void> => {
+    env.INSTAGRAM = "on";
+    fake.identity.instagram = null;
+    expect(await connectChannel("instagram")).toBe("account_missing");
+    fake.identity.instagram = { id: "17841400000000001", name: "insta_host" };
+    fake.grantedScopes = ["instagram_basic", "pages_show_list"];
+    fake.calls.length = 0;
+    expect(await connectChannel("instagram")).toBe("scope_missing");
+    expect(fake.calls.filter((item) => item.method === "DELETE").map((item) => item.url.pathname)).toEqual([
+      "/v27.0/me/permissions",
+    ]);
+    fake.grantedScopes = null;
+    fake.tokenStatus = 400;
+    expect(await connectChannel("instagram")).toBe("denied");
+    const state = (await startConnect("instagram")).searchParams.get("state") ?? "";
+    expect(await callback("instagram", { state, error: "access_denied", error_reason: "user_denied" })).toBe("denied");
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_connections").first("n")).toBe(0);
+  });
+
+  it("keeps a Meta grant that another connection uses", async (): Promise<void> => {
+    env.INSTAGRAM = "on";
+    const revokes = (): number => fake.calls.filter((item) => item.method === "DELETE").length;
+    expect(await connectChannel("instagram")).toBe("connected");
+    const first = await env.DB.prepare("SELECT id FROM channel_connections WHERE platform='instagram'").first("id");
+    // The same Meta user picks another account: the refused token shares the grant of the stored connection.
+    fake.identity.instagram = { id: "17841400000000002", name: "insta_second" };
+    fake.calls.length = 0;
+    expect(await connectChannel("instagram")).toBe("disconnect_first");
+    expect(revokes()).toBe(0);
+    expect(await loadTokens(env, String(first), "instagram")).toMatchObject({ accessToken: "instagram-access" });
+    // Another Meta user's refused grant is given back.
+    fake.identity.meta = "10200000000000002";
+    expect(await connectChannel("instagram")).toBe("disconnect_first");
+    expect(revokes()).toBe(1);
+    // One Meta user connects a second account to another page: a disconnect of either keeps the grant.
+    fake.identity.meta = "10200000000000001";
+    expect(await connectChannel("instagram", "rival")).toBe("connected");
+    fake.calls.length = 0;
+    const kept = await call("DELETE", "channels/instagram", { user: "owner" });
+    expect(await kept.json()).toEqual({ revoked: true });
+    expect(revokes()).toBe(0);
+    const second = await env.DB.prepare("SELECT id FROM channel_connections WHERE platform='instagram'").first("id");
+    expect(await loadTokens(env, String(second), "instagram")).toMatchObject({ accessToken: "instagram-access" });
+    const last = await call("DELETE", "channels/instagram", { user: "rival" });
+    expect(await last.json()).toEqual({ revoked: true });
+    expect(revokes()).toBe(1);
+  });
+
+  it("disconnects with a revoke of the Meta permissions", async (): Promise<void> => {
+    env.INSTAGRAM = "on";
+    expect(await connectChannel("instagram")).toBe("connected");
+    fake.calls.length = 0;
+    const response = await call("DELETE", "channels/instagram", { user: "owner" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ revoked: true });
+    expect(fake.calls.map((item) => `${item.method} ${item.url.pathname}`)).toEqual(["DELETE /v27.0/me/permissions"]);
+    expect(fake.calls[0].url.searchParams.get("access_token")).toBe("instagram-access");
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_tokens").first("n")).toBe(0);
   });
 });
 
@@ -628,7 +795,11 @@ describe("callback failures", (): void => {
       get: () => ({
         fetch: (): Promise<Response> => {
           // The database goes away as the ingest call fails.
-          env.DB = { ...real, prepare: real.prepare.bind(real), batch: () => Promise.reject(new Error("D1 down")) } as unknown as D1Database;
+          env.DB = {
+            ...real,
+            prepare: real.prepare.bind(real),
+            batch: () => Promise.reject(new Error("D1 down")),
+          } as unknown as D1Database;
           return Promise.resolve(new Response(null, { status: 503 }));
         },
       }),
@@ -651,10 +822,16 @@ describe("callback failures", (): void => {
     } as unknown as D1Database;
     expect(await connectChannel("kick")).toBe("disconnect_first");
     env.DB = real;
-    expect(await env.DB.prepare("SELECT status_code FROM channel_connections").first("status_code")).toBe("disconnecting");
+    expect(await env.DB.prepare("SELECT status_code FROM channel_connections").first("status_code")).toBe(
+      "disconnecting",
+    );
     // The new tokens were not written over the old ones either.
     expect((await env.DB.prepare("SELECT * FROM channel_tokens").all()).results).toEqual(tokensBefore.results);
-    expect(await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions WHERE action='channel_reconnected'").first("n")).toBe(0);
+    expect(
+      await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions WHERE action='channel_reconnected'").first(
+        "n",
+      ),
+    ).toBe(0);
     expect(fake.calls.filter((item) => item.url.pathname === "/oauth/revoke")).toHaveLength(1);
   });
 
@@ -673,14 +850,18 @@ describe("callback failures", (): void => {
       get: () => ({
         fetch: async (): Promise<Response> => {
           // A disconnect marks the row while the ingest call is out.
-          await env.DB.prepare("UPDATE channel_connections SET status='needs_reauth', status_code='disconnecting'").run();
+          await env.DB.prepare(
+            "UPDATE channel_connections SET status='needs_reauth', status_code='disconnecting'",
+          ).run();
           tokens = (await env.DB.prepare("SELECT * FROM channel_tokens").all()).results;
           return new Response(null, { status: 503 });
         },
       }),
     } as unknown as DurableObjectNamespace;
     expect(await connectChannel("kick")).toBe("failed");
-    expect(await env.DB.prepare("SELECT status_code FROM channel_connections").first("status_code")).toBe("disconnecting");
+    expect(await env.DB.prepare("SELECT status_code FROM channel_connections").first("status_code")).toBe(
+      "disconnecting",
+    );
     expect((await env.DB.prepare("SELECT * FROM channel_tokens").all()).results).toEqual(tokens);
     expect(tokens).toHaveLength(1);
   });
@@ -716,7 +897,9 @@ describe("DELETE /api/channels/:platform", (): void => {
     expect(await loadTokens(env, connectionId, "kick")).toBeNull();
     expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_connections").first("n")).toBe(0);
     expect(await ingestState().storage.get("subs:kick")).toBeUndefined();
-    const audit = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_disconnected'").first("metadata");
+    const audit = await env.DB.prepare(
+      "SELECT metadata FROM moderation_actions WHERE action='channel_disconnected'",
+    ).first("metadata");
     expect(JSON.parse(audit as string)).toEqual({ platform: "kick", revoked: true, unsubscribed: true });
   });
 
@@ -749,7 +932,9 @@ describe("DELETE /api/channels/:platform", (): void => {
     } as unknown as DurableObjectNamespace;
     expect(await (await call("DELETE", "channels/kick", { user: "owner" })).json()).toEqual({ revoked: false });
     expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_connections").first("n")).toBe(0);
-    const audit = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_disconnected'").first("metadata");
+    const audit = await env.DB.prepare(
+      "SELECT metadata FROM moderation_actions WHERE action='channel_disconnected'",
+    ).first("metadata");
     expect(JSON.parse(audit as string)).toEqual({ platform: "kick", revoked: false, unsubscribed: false });
   });
 
@@ -770,7 +955,11 @@ describe("DELETE /api/channels/:platform", (): void => {
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ code: "channel_conflict" });
     expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_connections").first("n")).toBe(1);
-    expect(await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions WHERE action='channel_disconnected'").first("n")).toBe(0);
+    expect(
+      await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions WHERE action='channel_disconnected'").first(
+        "n",
+      ),
+    ).toBe(0);
   });
 
   it("accepts no body or an empty object, and refuses other bodies", async (): Promise<void> => {
@@ -864,8 +1053,12 @@ describe("account deletion", (): void => {
     await deleteAccount(env, "owner");
     expect(await env.DB.prepare("SELECT count(*) AS n FROM user WHERE id='owner'").first("n")).toBe(0);
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('hang','H','h@x.test',1,1,1)"),
-      env.DB.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES ('40000000-0000-4000-8000-000000000009','hang','hang_page','H')"),
+      env.DB.prepare(
+        "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('hang','H','h@x.test',1,1,1)",
+      ),
+      env.DB.prepare(
+        "INSERT INTO streamers (id,owner_id,handle,name) VALUES ('40000000-0000-4000-8000-000000000009','hang','hang_page','H')",
+      ),
       env.DB.prepare(
         `INSERT INTO channel_connections (id,streamer_id,platform,external_id,display_name,scopes,created_at,updated_at)
           VALUES ('h1','40000000-0000-4000-8000-000000000009','kick','777','H','',1,1)`,
@@ -885,7 +1078,9 @@ describe("YouTube data retention", (): void => {
   const day = 86_400_000;
 
   async function setRow(platform: string, values: Record<string, unknown>): Promise<void> {
-    const assignments = Object.keys(values).map((key) => `${key}=?`).join(", ");
+    const assignments = Object.keys(values)
+      .map((key) => `${key}=?`)
+      .join(", ");
     await env.DB.prepare(`UPDATE channel_connections SET ${assignments} WHERE platform=?`)
       .bind(...Object.values(values), platform)
       .run();
@@ -904,7 +1099,9 @@ describe("YouTube data retention", (): void => {
   }
 
   async function platforms(): Promise<string[]> {
-    const { results } = await env.DB.prepare("SELECT platform FROM channel_connections ORDER BY platform").all<{ platform: string }>();
+    const { results } = await env.DB.prepare("SELECT platform FROM channel_connections ORDER BY platform").all<{
+      platform: string;
+    }>();
     return results.map((row) => row.platform);
   }
 
@@ -926,7 +1123,11 @@ describe("YouTube data retention", (): void => {
     await setRow("youtube", { data_read_at: now - 26 * day });
     fake.identity.youtube = { id: "UCchannel1", name: "Refreshed" };
     await expireYoutubeConnections(env, now);
-    expect(await env.DB.prepare("SELECT display_name, data_read_at > ? AS fresh FROM channel_connections").bind(now - day).first()).toEqual({
+    expect(
+      await env.DB.prepare("SELECT display_name, data_read_at > ? AS fresh FROM channel_connections")
+        .bind(now - day)
+        .first(),
+    ).toEqual({
       display_name: "Refreshed",
       fresh: 1,
     });
@@ -936,12 +1137,18 @@ describe("YouTube data retention", (): void => {
     expect(await connectChannel("youtube")).toBe("connected");
     const warn = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
     const now = Date.now();
-    await setRow("youtube", { status: "needs_reauth", status_code: "authorization_revoked", updated_at: now - 8 * day });
+    await setRow("youtube", {
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+      updated_at: now - 8 * day,
+    });
     fake.calls.length = 0;
     await expireYoutubeConnections(env, now);
     expect(await platforms()).toEqual([]);
     expect(fake.calls.some((item) => item.url.pathname === "/revoke")).toBe(true);
-    const audit = await env.DB.prepare("SELECT actor_id, metadata FROM moderation_actions WHERE action='channel_expired'").first();
+    const audit = await env.DB.prepare(
+      "SELECT actor_id, metadata FROM moderation_actions WHERE action='channel_expired'",
+    ).first();
     expect(audit).toEqual({ actor_id: null, metadata: '{"platform":"youtube","reason":"reauth"}' });
     expect(warn).toHaveBeenCalledWith("channel_youtube_expired", { count: 1, reason: "reauth" });
   });
@@ -962,13 +1169,22 @@ describe("YouTube data retention", (): void => {
     vi.spyOn(Date, "now").mockReturnValue(later);
     await setRow("youtube", { data_read_at: later - 31 * day });
     const real = globalThis.fetch;
-    vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> =>
-      new URL(input).pathname.endsWith("/youtube/v3/channels") ? new Response("down", { status: 500 }) : real(input, init),
+    vi.stubGlobal(
+      "fetch",
+      async (input: string, init?: RequestInit): Promise<Response> =>
+        new URL(input).pathname.endsWith("/youtube/v3/channels")
+          ? new Response("down", { status: 500 })
+          : real(input, init),
     );
     await expireYoutubeConnections(env, later);
     expect(await platforms()).toEqual([]);
-    const reasons = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_expired' ORDER BY rowid").all();
-    expect(reasons.results.map((row) => (JSON.parse(row.metadata as string) as { reason: string }).reason)).toEqual(["reauth", "stale"]);
+    const reasons = await env.DB.prepare(
+      "SELECT metadata FROM moderation_actions WHERE action='channel_expired' ORDER BY rowid",
+    ).all();
+    expect(reasons.results.map((row) => (JSON.parse(row.metadata as string) as { reason: string }).reason)).toEqual([
+      "reauth",
+      "stale",
+    ]);
   });
 
   it("keeps a connection that was reconnected after its refresh found the access revoked", async (): Promise<void> => {
@@ -985,7 +1201,8 @@ describe("YouTube data retention", (): void => {
         fetch: async (input: string, init?: RequestInit): Promise<Response> => {
           const response = await working.get(id).fetch(input, init);
           // The owner reconnects after the refresh answered, before the job marks its rows.
-          if (new URL(input).pathname.endsWith("/refresh")) await setRow("youtube", { status: "active", data_read_at: now });
+          if (new URL(input).pathname.endsWith("/refresh"))
+            await setRow("youtube", { status: "active", data_read_at: now });
           return response;
         },
       }),
@@ -993,17 +1210,28 @@ describe("YouTube data retention", (): void => {
     await expireYoutubeConnections(env, now);
     env.CHANNEL_INGEST = working;
     expect(await platforms()).toEqual(["youtube"]);
-    expect(await env.DB.prepare("SELECT status_code FROM channel_connections").first("status_code")).not.toBe("disconnecting");
+    expect(await env.DB.prepare("SELECT status_code FROM channel_connections").first("status_code")).not.toBe(
+      "disconnecting",
+    );
   });
 
   it("never takes a row that a disconnect is marking now, and does nothing while channels are off", async (): Promise<void> => {
     expect(await connectChannel("youtube")).toBe("connected");
     const now = Date.now();
     // A disconnect marks the row now, with old data: neither the 7-day nor the data rule takes it while it runs.
-    await setRow("youtube", { status: "needs_reauth", status_code: "disconnecting", updated_at: now, data_read_at: now - 40 * day });
+    await setRow("youtube", {
+      status: "needs_reauth",
+      status_code: "disconnecting",
+      updated_at: now,
+      data_read_at: now - 40 * day,
+    });
     await expireYoutubeConnections(env, now + 30 * 60_000);
     expect(await platforms()).toEqual(["youtube"]);
-    await setRow("youtube", { status: "needs_reauth", status_code: "authorization_revoked", updated_at: now - 8 * day });
+    await setRow("youtube", {
+      status: "needs_reauth",
+      status_code: "authorization_revoked",
+      updated_at: now - 8 * day,
+    });
     env.CHANNELS_OFF = "1";
     await expireYoutubeConnections(env, now);
     expect(await platforms()).toEqual(["youtube"]);
@@ -1020,7 +1248,9 @@ describe("YouTube data retention", (): void => {
     expect(await platforms()).toEqual([]);
     expect(fake.calls.some((item) => item.url.pathname === "/oauth/revoke")).toBe(true);
     expect(warn).toHaveBeenCalledWith("channel_youtube_expired", { count: 1, reason: "stuck" });
-    const audit = await env.DB.prepare("SELECT actor_id, metadata FROM moderation_actions WHERE action='channel_expired'").first();
+    const audit = await env.DB.prepare(
+      "SELECT actor_id, metadata FROM moderation_actions WHERE action='channel_expired'",
+    ).first();
     expect(audit).toEqual({ actor_id: null, metadata: '{"platform":"kick","reason":"stuck"}' });
   });
 
@@ -1035,7 +1265,9 @@ describe("YouTube data retention", (): void => {
     env.CHANNELS_OFF = undefined;
     expect(await platforms()).toEqual([]);
     expect(fake.calls).toEqual([]);
-    const audit = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_expired'").first("metadata");
+    const audit = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_expired'").first(
+      "metadata",
+    );
     expect(JSON.parse(audit as string)).toEqual({ platform: "kick", reason: "stuck" });
   });
 
@@ -1047,12 +1279,15 @@ describe("YouTube data retention", (): void => {
     for (let index = 0; index < 25; index++) {
       const id = `50000000-0000-4000-8000-0000000000${String(index).padStart(2, "0")}`;
       statements.push(
-        env.DB.prepare("INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES (?,?,?,1,1,1)").bind(
+        env.DB.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES (?,?,?,1,1,1)",
+        ).bind(`u${index}`, `U${index}`, `u${index}@x.test`),
+        env.DB.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES (?,?,?,?)").bind(
+          id,
           `u${index}`,
-          `U${index}`,
-          `u${index}@x.test`,
+          `p_${index}`,
+          "P",
         ),
-        env.DB.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES (?,?,?,?)").bind(id, `u${index}`, `p_${index}`, "P"),
         env.DB.prepare(
           `INSERT INTO channel_connections (id,streamer_id,platform,external_id,display_name,scopes,created_at,updated_at,data_read_at)
             VALUES (?,?,'youtube',?,'Old','',1,1,?)`,
@@ -1063,8 +1298,12 @@ describe("YouTube data retention", (): void => {
     await env.DB.batch(statements);
     // YouTube is down for title reads: every refresh fails. The first run removes only the 20 it tried.
     const real = globalThis.fetch;
-    vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> =>
-      new URL(input).pathname.endsWith("/youtube/v3/channels") ? new Response("down", { status: 500 }) : real(input, init),
+    vi.stubGlobal(
+      "fetch",
+      async (input: string, init?: RequestInit): Promise<Response> =>
+        new URL(input).pathname.endsWith("/youtube/v3/channels")
+          ? new Response("down", { status: 500 })
+          : real(input, init),
     );
     await expireYoutubeConnections(env, now);
     const left = await env.DB.prepare("SELECT id FROM channel_connections WHERE platform='youtube' ORDER BY id").all();
@@ -1074,7 +1313,9 @@ describe("YouTube data retention", (): void => {
     expect(warn).toHaveBeenCalledWith("channel_youtube_refresh_failed", { count: 20 });
     // The next run reaches the other 5.
     await expireYoutubeConnections(env, now);
-    expect(await env.DB.prepare("SELECT count(*) AS n FROM channel_connections WHERE platform='youtube'").first("n")).toBe(0);
+    expect(
+      await env.DB.prepare("SELECT count(*) AS n FROM channel_connections WHERE platform='youtube'").first("n"),
+    ).toBe(0);
   });
 
   it("does not remove an old connection that this run did not try to refresh, until the 32-day backstop", async (): Promise<void> => {
@@ -1095,7 +1336,9 @@ describe("YouTube data retention", (): void => {
     await expireYoutubeConnections(env, now);
     expect(await platforms()).toEqual([]);
     expect(reads()).toBe(0);
-    const audit = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_expired'").first("metadata");
+    const audit = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_expired'").first(
+      "metadata",
+    );
     expect(JSON.parse(audit as string)).toEqual({ platform: "youtube", reason: "stale_backstop" });
   });
 
@@ -1154,7 +1397,9 @@ describe("YouTube data retention", (): void => {
     fake.identity.youtube = { id: "UCsomeoneElse", name: "Other" };
     await expireYoutubeConnections(env, now);
     expect(await platforms()).toEqual([]);
-    const audit = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_expired'").first("metadata");
+    const audit = await env.DB.prepare("SELECT metadata FROM moderation_actions WHERE action='channel_expired'").first(
+      "metadata",
+    );
     expect(JSON.parse(audit as string)).toEqual({ platform: "youtube", reason: "stale" });
   });
 
@@ -1174,16 +1419,37 @@ describe("YouTube data retention", (): void => {
 
 describe("support events of a connection", (): void => {
   const SUPPORTED = [...TWITCH_SCOPES, ...TWITCH_SUPPORT_SCOPES];
-  const TWITCH_CHAT_TYPES = ["channel.chat.clear", "channel.chat.clear_user_messages", "channel.chat.message", "channel.chat.message_delete", "channel.moderate"];
-  const TWITCH_SUPPORT_TYPES = ["channel.cheer", "channel.follow", "channel.raid", "channel.subscribe", "channel.subscription.gift", "channel.subscription.message"];
+  const TWITCH_CHAT_TYPES = [
+    "channel.chat.clear",
+    "channel.chat.clear_user_messages",
+    "channel.chat.message",
+    "channel.chat.message_delete",
+    "channel.moderate",
+  ];
+  const TWITCH_SUPPORT_TYPES = [
+    "channel.cheer",
+    "channel.follow",
+    "channel.raid",
+    "channel.subscribe",
+    "channel.subscription.gift",
+    "channel.subscription.message",
+  ];
   const KICK_CHAT_EVENTS = ["chat.message.sent", "moderation.banned"];
-  const KICK_SUPPORT_EVENTS = ["channel.followed", "channel.subscription.gifts", "channel.subscription.new", "channel.subscription.renewal", "kicks.gifted"];
+  const KICK_SUPPORT_EVENTS = [
+    "channel.followed",
+    "channel.subscription.gifts",
+    "channel.subscription.new",
+    "channel.subscription.renewal",
+    "kicks.gifted",
+  ];
   // The optional live types: each connection asks for them, with or without support events.
   const TWITCH_LIVE_TYPES = ["stream.offline", "stream.online"];
   const KICK_LIVE_EVENTS = ["livestream.status.updated"];
 
   function flag(platform: string): Promise<number | null> {
-    return env.DB.prepare("SELECT support_events FROM channel_connections WHERE platform=?").bind(platform).first<number>("support_events");
+    return env.DB.prepare("SELECT support_events FROM channel_connections WHERE platform=?")
+      .bind(platform)
+      .first<number>("support_events");
   }
 
   /** The subscription types that the provider holds for the platform, in alphabetical order. */
@@ -1195,7 +1461,9 @@ describe("support events of a connection", (): void => {
   }
 
   function ids(platform: "twitch" | "kick", wanted: readonly string[]): string[] {
-    return fake.subscriptions.filter((item) => item.platform === platform && wanted.includes(item.type ?? "")).map((item) => item.id);
+    return fake.subscriptions
+      .filter((item) => item.platform === platform && wanted.includes(item.type ?? ""))
+      .map((item) => item.id);
   }
 
   /** The owner selects Reconnect: the address of the provider page. */
@@ -1211,7 +1479,9 @@ describe("support events of a connection", (): void => {
   }
 
   async function status(platform: string): Promise<unknown> {
-    return env.DB.prepare("SELECT status, status_code FROM channel_connections WHERE platform=?").bind(platform).first();
+    return env.DB.prepare("SELECT status, status_code FROM channel_connections WHERE platform=?")
+      .bind(platform)
+      .first();
   }
 
   /** The list as the Channels section reads it. */
@@ -1244,13 +1514,21 @@ describe("support events of a connection", (): void => {
     expect((await call("DELETE", "channels/twitch", { user: "owner" })).status).toBe(200);
     expect(fake.subscriptions).toEqual([]);
     // Nothing recorded a choice: the support events are no setting.
-    const audit = await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions WHERE action LIKE 'channel_support_%'").first("n");
+    const audit = await env.DB.prepare(
+      "SELECT count(*) AS n FROM moderation_actions WHERE action LIKE 'channel_support_%'",
+    ).first("n");
     expect(audit).toBe(0);
   });
 
   it("reads the support events of each new YouTube and Kick connection without a new permission", async (): Promise<void> => {
-    expect((await startConnect("youtube")).searchParams.get("scope")).toBe("https://www.googleapis.com/auth/youtube.readonly");
-    expect((await startConnect("kick")).searchParams.get("scope")?.split(" ")).toEqual(["user:read", "channel:read", "events:subscribe"]);
+    expect((await startConnect("youtube")).searchParams.get("scope")).toBe(
+      "https://www.googleapis.com/auth/youtube.readonly",
+    );
+    expect((await startConnect("kick")).searchParams.get("scope")?.split(" ")).toEqual([
+      "user:read",
+      "channel:read",
+      "events:subscribe",
+    ]);
     expect(await connectChannel("kick")).toBe("connected");
     expect(await flag("kick")).toBe(1);
     expect(types("kick")).toEqual([...KICK_SUPPORT_EVENTS, ...KICK_CHAT_EVENTS, ...KICK_LIVE_EVENTS].sort());
@@ -1282,8 +1560,32 @@ describe("support events of a connection", (): void => {
     // Chat still reaches the page. The support event of the same delivery leaves nothing.
     const stub = ingest.get(ingest.idFromName(page));
     const now = Date.now();
-    const chat = { kind: "chat", id: "twitch:m1", platform: "twitch", channelId: "111", messageId: "m1", user: { id: "u", displayName: "U" }, text: "hi", fragments: [{ type: "text", text: "hi" }], badges: [], sentAt: null, receivedAt: now, live: true };
-    const follow = { kind: "follow", id: "twitch:f1", platform: "twitch", deliveryId: "f1", sender: { id: "u", displayName: "U" }, anonymous: false, amount: null, currency: null, receivedAt: now, replay: false };
+    const chat = {
+      kind: "chat",
+      id: "twitch:m1",
+      platform: "twitch",
+      channelId: "111",
+      messageId: "m1",
+      user: { id: "u", displayName: "U" },
+      text: "hi",
+      fragments: [{ type: "text", text: "hi" }],
+      badges: [],
+      sentAt: null,
+      receivedAt: now,
+      live: true,
+    };
+    const follow = {
+      kind: "follow",
+      id: "twitch:f1",
+      platform: "twitch",
+      deliveryId: "f1",
+      sender: { id: "u", displayName: "U" },
+      anonymous: false,
+      amount: null,
+      currency: null,
+      receivedAt: now,
+      replay: false,
+    };
     await stub.fetch(`https://channel-ingest.internal/event?streamerId=${page}&platform=twitch`, {
       method: "POST",
       body: JSON.stringify({ deliveryId: "d1", channelId: "111", events: [chat, follow] }),
@@ -1297,13 +1599,17 @@ describe("support events of a connection", (): void => {
     fake.grantedScopes = TWITCH_SCOPES;
     expect(await connectChannel("twitch")).toBe("support_denied");
     fake.grantedScopes = null;
-    expect(await env.DB.prepare("SELECT scopes FROM channel_connections WHERE platform='twitch'").first("scopes")).toBe(TWITCH_SCOPES.join(" "));
+    expect(await env.DB.prepare("SELECT scopes FROM channel_connections WHERE platform='twitch'").first("scopes")).toBe(
+      TWITCH_SCOPES.join(" "),
+    );
     const before: ChannelView[] = await views();
     // The card asks for a reconnect. The connection is healthy for everything else: no news, and Live shows it as connected.
     expect(channelCardState(before[0])).toBe("support_missing");
     expect(channelHealth(before[0])).toBe("healthy");
     expect(deliversChat(before)).toBe(true);
-    const healthy: ChannelView[] = before.map((view: ChannelView): ChannelView => ({ ...view, support: view.connection !== null }));
+    const healthy: ChannelView[] = before.map(
+      (view: ChannelView): ChannelView => ({ ...view, support: view.connection !== null }),
+    );
     expect(healthChanges(healthy, before)).toEqual([]);
     expect(healthChanges(before, healthy)).toEqual([]);
     // The repair job does not ask Twitch for subscriptions that the authorization does not allow.
@@ -1399,7 +1705,11 @@ describe("support events of a connection", (): void => {
     expect(await flag("kick")).toBe(1);
     expect(types("kick")).toEqual([...KICK_SUPPORT_EVENTS, ...KICK_CHAT_EVENTS, ...KICK_LIVE_EVENTS].sort());
     // No new authorization started: only the used state of the connect is there.
-    expect(await env.DB.prepare("SELECT count(*) AS n FROM verification WHERE json_extract(value,'$.claimed') IS NULL").first("n")).toBe(0);
+    expect(
+      await env.DB.prepare(
+        "SELECT count(*) AS n FROM verification WHERE json_extract(value,'$.claimed') IS NULL",
+      ).first("n"),
+    ).toBe(0);
     expect(await env.DB.prepare("SELECT count(*) AS n FROM moderation_actions").first("n")).toBe(0);
   });
 });
@@ -1409,7 +1719,9 @@ describe("subscription repair job", (): void => {
 
   /** Adds pages with one Twitch connection each. */
   async function addChannels(count: number): Promise<void> {
-    const ids = JSON.stringify(Array.from({ length: count }, (_: unknown, index: number): string => String(index).padStart(2, "0")));
+    const ids = JSON.stringify(
+      Array.from({ length: count }, (_: unknown, index: number): string => String(index).padStart(2, "0")),
+    );
     await env.DB.batch([
       env.DB.prepare(
         `INSERT INTO user (id,name,email,email_verified,created_at,updated_at)
@@ -1452,7 +1764,9 @@ describe("subscription repair job", (): void => {
     const warn = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
     await repairChannelSubscriptions(env, 6 * hour);
     expect(calls).toHaveLength(REPAIR_BATCH);
-    expect(new Set(calls.map((url) => `${url.pathname}?${url.searchParams.get("platform")}`))).toEqual(new Set(["/reconcile?twitch"]));
+    expect(new Set(calls.map((url) => `${url.pathname}?${url.searchParams.get("platform")}`))).toEqual(
+      new Set(["/reconcile?twitch"]),
+    );
     expect(error.mock.calls.map((call: unknown[]) => call[0])).toEqual(["channel_repair_failed"]);
     // Only counts are logged.
     expect(warn.mock.calls).toEqual([["channel_repair_run", { ok: REPAIR_BATCH - 2, failed: 1, repaired: 1 }]]);
@@ -1482,7 +1796,11 @@ describe("subscription repair job", (): void => {
     later += RECONCILE_INTERVAL_MS;
     clock.mockReturnValue(later);
     await repairChannelSubscriptions(env, later);
-    expect(fake.subscriptions.map((item) => item.type).sort()).toEqual(["chat.message.sent", "livestream.status.updated", "moderation.banned"]);
+    expect(fake.subscriptions.map((item) => item.type).sort()).toEqual([
+      "chat.message.sent",
+      "livestream.status.updated",
+      "moderation.banned",
+    ]);
     expect(await ingestState().storage.get("subs:kick")).toEqual(fake.subscriptions.map((item) => item.id));
     expect(await env.DB.prepare("SELECT status, status_code FROM channel_connections").first()).toEqual({
       status: "active",
@@ -1503,7 +1821,9 @@ describe("subscription repair job", (): void => {
     vi.spyOn(Date, "now").mockReturnValue(later);
     await repairChannelSubscriptions(env, later);
     expect(fake.subscriptions).not.toContain(revoked);
-    expect(fake.subscriptions.filter((item) => item.type === revoked.type && item.status === undefined)).toHaveLength(1);
+    expect(fake.subscriptions.filter((item) => item.type === revoked.type && item.status === undefined)).toHaveLength(
+      1,
+    );
     expect(await env.DB.prepare("SELECT status, status_code FROM channel_connections").first()).toEqual({
       status: "active",
       status_code: null,

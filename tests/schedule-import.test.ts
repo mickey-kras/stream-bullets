@@ -3,7 +3,7 @@ import type { AppEnv } from "../app/env";
 import { quotaDay } from "../app/lib/activity";
 import { ChannelIngest } from "../app/server/channel-ingest";
 import { YOUTUBE_DAILY_BUDGET } from "../app/server/channel-ingest-limits";
-import { IMPORT_HORIZON_MS, YOUTUBE_UPCOMING_PAGES } from "../app/server/channel-providers.server";
+import { IMPORT_HORIZON_MS, YOUTUBE_UPCOMING_PAGES } from "../app/server/channel-schedule-read.server";
 import { tokenStatement } from "../app/server/channel-tokens.server";
 import { deleteEvent, listEvents, MAX_UPCOMING_EVENTS, patchEvent } from "../app/server/schedule.server";
 import {
@@ -275,7 +275,10 @@ describe("reading the platforms", (): void => {
         ).results.map((row) => [row.external_id, row.unlisted]),
       );
     expect(await marks()).toEqual({ "vid-1": 0, "vid-3": 1 });
-    fake.upcoming = [broadcast("vid-1", "Q&A", now + day, "unlisted"), broadcast("vid-3", "Unlisted", now + day + hour)];
+    fake.upcoming = [
+      broadcast("vid-1", "Q&A", now + day, "unlisted"),
+      broadcast("vid-3", "Unlisted", now + day + hour),
+    ];
     await importPageSchedule(env, page, now + 1);
     expect(await marks()).toEqual({ "vid-1": 1, "vid-3": 0 });
   });
@@ -795,7 +798,9 @@ describe("pictures and categories", (): void => {
             return chain;
           },
           output: () =>
-            Promise.resolve({ response: () => new Response(new Uint8Array([9]), { headers: { "Content-Type": "image/webp" } }) }),
+            Promise.resolve({
+              response: () => new Response(new Uint8Array([9]), { headers: { "Content-Type": "image/webp" } }),
+            }),
         };
         return chain;
       },
@@ -889,7 +894,9 @@ describe("pictures and categories", (): void => {
     expect(new Uint8Array(await large.arrayBuffer())).toEqual(new Uint8Array([9]));
     expect((await serveStreamImage(env, `${event.id}/youtube/small`, "GET")).status).toBe(200);
     // A cover has one size; `small` serves it too.
-    expect((await serveStreamImage(env, `${event.id}/twitch/small`, "GET")).headers.get("Content-Type")).toBe("image/jpeg");
+    expect((await serveStreamImage(env, `${event.id}/twitch/small`, "GET")).headers.get("Content-Type")).toBe(
+      "image/jpeg",
+    );
     expect((await serveStreamImage(env, `${event.id}/twitch`, "HEAD")).body).toBeNull();
     await expect(serveStreamImage(env, "../avatar/x", "GET")).rejects.toMatchObject({ status: 404 });
     // A new read with the same pictures loads nothing; a changed thumbnail is loaded again.
@@ -943,7 +950,9 @@ describe("pictures and categories", (): void => {
   it("loads a thumbnail again when one of its copies is missing", async (): Promise<void> => {
     fake.upcoming = [broadcast("vid-1", "Show", now + 2 * day, "public", undefined, { maxres: { url: thumbnail } })];
     await importPageSchedule(env, page, now);
-    const small = (await env.IMAGES.list({ prefix: "schedule/" })).objects.find((object) => object.key.endsWith("-small"));
+    const small = (await env.IMAGES.list({ prefix: "schedule/" })).objects.find((object) =>
+      object.key.endsWith("-small"),
+    );
     await env.IMAGES.delete(small?.key ?? "");
     await importPageSchedule(env, page, now + 60_000);
     expect(imageCalls()).toBe(2);

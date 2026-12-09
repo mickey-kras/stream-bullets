@@ -4,6 +4,7 @@ import type { ActivityPlatform } from "../lib/activity";
 import {
   DEFAULT_CHAT_BOT,
   SETTINGS_TEXT_MAX,
+  botPlatform,
   chatBotPatchSchema,
   chatBotSettingsSchema,
   mergePatch,
@@ -124,7 +125,7 @@ export function postingState(
   scopes: readonly string[] | null,
   paused: boolean,
 ): PostingState {
-  if (!settings.platforms[platform]) return "off";
+  if (!botPlatform(platform) || !settings.platforms[platform]) return "off";
   if (scopes === null || !postGranted(platform, scopes)) return "reconnect";
   return paused ? "paused" : "ready";
 }
@@ -136,7 +137,7 @@ export function moderationState(
   scopes: readonly string[] | null,
   paused: boolean,
 ): PostingState {
-  if (!settings.moderation[platform]) return "off";
+  if (!botPlatform(platform) || !settings.moderation[platform]) return "off";
   if (scopes === null || !moderationGranted(platform, scopes)) return "reconnect";
   return paused ? "paused" : "ready";
 }

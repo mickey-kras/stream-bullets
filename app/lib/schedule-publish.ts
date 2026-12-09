@@ -15,6 +15,7 @@ export const SCHEDULE_SCOPES: Readonly<Record<ActivityPlatform, readonly string[
   twitch: ["channel:manage:schedule"],
   youtube: ["https://www.googleapis.com/auth/youtube.force-ssl"],
   kick: [],
+  instagram: [],
 };
 
 export function publishGranted(platform: PublishPlatform, scopes: readonly string[]): boolean {
