@@ -334,6 +334,27 @@ describe("push delivery", (): void => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+  it("sends one push for the events that open a group together, for the oldest", async (): Promise<void> => {
+    const host = await subscribe("host");
+    await saveNotificationPreferences(env, "host", { ...on, push: { ...off, topics: true } });
+    // Both events are in the group before either push reads it.
+    const [older, newer] = [crypto.randomUUID(), crypto.randomUUID()];
+    await env.DB.batch(
+      [
+        [newer, "fan", "Newer", 3],
+        [older, "other", "Older", 2],
+      ].flatMap(([id, author, title, at]): D1PreparedStatement[] => [
+        env.DB.prepare(
+          "INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,'page',?,'topic',?,?)",
+        ).bind(id, author, title, at),
+        ...entryGroupStatements(env, String(id)),
+      ]),
+    );
+    await Promise.all([pushEntry(env, newer), pushEntry(env, older)]);
+    expect(sentTo()).toEqual([host.endpoint]);
+    expect(messages()).toEqual([expect.objectContaining({ body: "Older", url: `/@host?view=topics&entry=${older}` })]);
+  });
+
   it("forgets a browser that left its push service, and keeps one after another failure", async (): Promise<void> => {
     await subscribe("host");
     await saveNotificationPreferences(env, "host", { ...on, push: on });
@@ -400,6 +421,26 @@ describe("push delivery", (): void => {
       }),
     ]);
     expect((await listNotifications(env, "host")).notifications.map((item) => item.kind)).toEqual(["poll_closed"]);
+  });
+  it("sends a closed poll on a suspended page only to the page owner", async (): Promise<void> => {
+    const host = await subscribe("host");
+    await subscribe("fan");
+    for (const user of ["host", "fan"]) {
+      await saveNotificationPreferences(env, user, { ...on, push: { ...off, pollClosed: true } });
+      await listNotifications(env, user);
+    }
+    const now = Date.now() + 1000;
+    await env.DB.batch([
+      ...["host", "fan"].map(
+        (author: string): D1PreparedStatement =>
+          env.DB.prepare(
+            "INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at,ends_at) VALUES (?,'page',?,'binary','Poll','[\"Yes\",\"No\"]',1,?)",
+          ).bind(crypto.randomUUID(), author, now - 10),
+      ),
+      env.DB.prepare("UPDATE streamers SET status='suspended' WHERE id='page'"),
+    ]);
+    await pushClosedPolls(env, now);
+    expect(sentTo()).toEqual([host.endpoint]);
   });
 });
 

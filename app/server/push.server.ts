@@ -204,7 +204,12 @@ async function run(env: AppEnv, targets: () => Promise<PushTarget[]>): Promise<v
 const targetColumns = (comment: string): string =>
   `SELECT g.user_id,g.id,g.kind,s.handle,e.id AS entry_id,e.kind AS entry_kind,${comment} AS comment_id,e.title,
     a.name AS actor,u.locale`;
-const recipient = "JOIN user u ON u.id=g.user_id JOIN notification_preferences p ON p.user_id=g.user_id";
+// The recipient of `g`, while page `s` is visible to it: a suspended page only to its owner, as in the inbox.
+const recipient = `JOIN user u ON u.id=g.user_id AND (s.status<>'suspended' OR s.owner_id=g.user_id)
+  JOIN notification_preferences p ON p.user_id=g.user_id`;
+// Member `gm` opened its group: no member is older. Of members that arrive together, the oldest gets the push.
+const opened = (table: string, column: string): string => `NOT EXISTS(SELECT 1 FROM ${table} o WHERE o.group_id=g.id
+  AND (o.created_at<gm.created_at OR o.created_at=gm.created_at AND o.${column}<gm.${column}))`;
 
 /** The push of a new comment: its reply and mention notifications, and a comment group that it opened. */
 export async function pushComment(env: AppEnv, commentId: string): Promise<void> {
@@ -220,7 +225,7 @@ export async function pushComment(env: AppEnv, commentId: string): Promise<void>
         JOIN entry_comments c ON c.id=gm.comment_id JOIN entries e ON e.id=c.entry_id
         JOIN streamers s ON s.id=e.streamer_id JOIN user a ON a.id=c.author_id ${recipient}
       WHERE gm.comment_id=?1 AND p.push_comments=1
-        AND NOT EXISTS(SELECT 1 FROM notification_group_comments o WHERE o.group_id=g.id AND o.comment_id<>?1)`)
+        AND ${opened("notification_group_comments", "comment_id")}`)
       .bind(commentId)
       .all<PushTarget>();
     return results;
@@ -235,7 +240,7 @@ export async function pushEntry(env: AppEnv, entryId: string): Promise<void> {
       FROM notification_group_entries gm JOIN notification_groups g ON g.id=gm.group_id JOIN entries e ON e.id=gm.entry_id
         JOIN streamers s ON s.id=e.streamer_id JOIN user a ON a.id=e.author_id ${recipient}
       WHERE gm.entry_id=?1 AND CASE g.kind WHEN 'topic' THEN p.push_topics ELSE p.push_polls END=1
-        AND NOT EXISTS(SELECT 1 FROM notification_group_entries o WHERE o.group_id=g.id AND o.entry_id<>?1)`)
+        AND ${opened("notification_group_entries", "entry_id")}`)
       .bind(entryId)
       .all<PushTarget>();
     return results;
