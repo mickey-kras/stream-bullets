@@ -179,13 +179,14 @@ function FlaggedItem({ row, moderated }: Readonly<{ row: LiveChatRow; moderated:
         >
           {t("tools.live.flagged.release")}
         </button>
-        {moderated && !open && (
+        {moderated && !row.removed && !open && (
           <button type="button" className="small-button" onClick={() => setOpen(true)}>
             {t("tools.live.mod.open", { name: row.name })}
           </button>
         )}
       </div>
-      {moderated && open && <ModerationBar row={row} onClose={() => setOpen(false)} />}
+      {row.removed && <p className="muted">{t("overlay.chat.removed")}</p>}
+      {moderated && !row.removed && open && <ModerationBar row={row} onClose={() => setOpen(false)} />}
       {problem !== null && (
         <p className="tl-mod-problem" role="alert">
           {problem}

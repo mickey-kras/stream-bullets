@@ -233,7 +233,9 @@ When the model flags a message, the object stores the flag on the message and se
 2. A message that already shows leaves at once, without the text of a removed message. This occurs when the model answered after the hold.
 3. The overlay keeps the message for a release.
 
-A reconnect snapshot has the flag on the message, so a flagged message does not show after a reconnect.
+A reconnect snapshot has the flag on the message, so a flagged message does not show after a reconnect. For a flagged message of a snapshot, the age of the message sets the limit of a release.
+A released command stays off the overlay while the chat layer hides commands.
+
 The characters of the overlay show no bubble for a flagged message. A bubble can show for a short time before the flag.
 This design fits the chat layer, because the chat layer already has a queue for new messages. A hold of the server would delay Live and the dock too.
 
@@ -243,6 +245,9 @@ The **Flagged by the AI check** list in Live shows each flagged message with its
 
 - **Not a problem** releases the message. The object takes the flag off and sends a `release` event, and the overlay shows the message. A message with a flag older than 2 minutes stays off the overlay. The violation record becomes `released`.
 - **Delete message**, **Time out**, and **Ban**, as for a message in the chat log. **Ban** asks one time. These show only on a platform where moderation is on.
+
+A message that a delete removed stays on the list with its text, for example after an automatic delete. Thus the owner can still release it. The text stays in the open Live panel only.
+A reconnect snapshot sets the flags of the messages in the log again: a flag or a release can come while the panel is away.
 
 ### Care flag
 
@@ -290,7 +295,7 @@ The object refuses a ban of an automatic origin (a filter or the AI check) befor
 
 An automatic timeout writes a `chat_timeout` audit row. The source is `ai`, and the metadata has the category, the step of the ladder (`level`), and the length.
 
-Each flagged message with a violation category writes one row in `chat_violations`. A message with the care flag writes no row:
+Each flagged message with a violation category writes one row in `chat_violations`, before the `flag` event. Thus a release always finds the row. A message with the care flag writes no row:
 
 | Column | Content |
 | --- | --- |
@@ -300,6 +305,10 @@ Each flagged message with a violation category writes one row in `chat_violation
 | `decision` | `hidden`, `timeout`, `released`, or `banned` |
 | `duration_sec` | The length of the automatic timeout, or null |
 | `created_at` | The time |
+
+The row has the time of the message, not the time of the answer of the model.
+The check reads the settings again when the answer comes. When the owner turned the check or the category off in the meantime, the message gets no flag and no row.
+When a permanent ban of the viewer comes while the model reads a message, the message gets no row and no action. Thus the viewer stays off the naughty list.
 
 The row never has the message text. The hourly cleanup deletes rows older than 90 days. The deletion of the page deletes its rows.
 An administrator who deletes the person key of a viewer (`POST /api/admin/stream-reports/forget`) also deletes the rows of that viewer.

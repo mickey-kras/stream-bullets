@@ -69,7 +69,8 @@ export async function classifyChat(
 }
 
 /**
- * The violations of a viewer on the page from `since` (the start of the current stream, `ladderStart`), without the
+ * The violations of a viewer on the page from `since`, without the record `except` (the violation that the count is
+ * for) (the start of the current stream, `ladderStart`), without the
  * ones that the owner released. Only these set the length of the next automatic timeout: the 90 days of the naughty
  * list never do.
  */
@@ -79,14 +80,15 @@ export async function priorViolations(
   platform: ActivityPlatform,
   userId: string,
   since: number,
+  except: string | null = null,
 ): Promise<number> {
   const row = await db
     .prepare(
       `SELECT count(*) AS n FROM chat_violations
         WHERE streamer_id=?1 AND platform=?2 AND platform_user_id=?3 AND decision IN ('hidden', 'timeout')
-          AND created_at >= ?4`,
+          AND created_at >= ?4 AND id IS NOT ?5`,
     )
-    .bind(streamerId, platform, userId, since)
+    .bind(streamerId, platform, userId, since, except)
     .first<{ n: number }>();
   return row?.n ?? 0;
 }
@@ -101,10 +103,12 @@ export interface NewViolation {
   category: AiCategory;
   decision: "hidden" | "timeout";
   durationSec: number | null;
+  /** The time of the message, not the time of the answer: a ban after the message comes after its record. */
   createdAt: number;
 }
 
-export async function recordViolation(db: D1Database, violation: NewViolation): Promise<void> {
+export async function recordViolation(db: D1Database, violation: NewViolation): Promise<string> {
+  const id: string = crypto.randomUUID();
   await db
     .prepare(
       `INSERT INTO chat_violations
@@ -112,7 +116,7 @@ export async function recordViolation(db: D1Database, violation: NewViolation): 
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
-      crypto.randomUUID(),
+      id,
       violation.streamerId,
       violation.platform,
       violation.userId,
@@ -123,6 +127,27 @@ export async function recordViolation(db: D1Database, violation: NewViolation): 
       violation.durationSec,
       violation.createdAt,
     )
+    .run();
+  return id;
+}
+
+/** True while the record is still `hidden`: the owner did not release it, and no action changed it. */
+export async function stillHidden(db: D1Database, id: string): Promise<boolean> {
+  const row = await db
+    .prepare("SELECT decision FROM chat_violations WHERE id=?")
+    .bind(id)
+    .first<{ decision: string }>();
+  return row?.decision === "hidden";
+}
+
+/**
+ * The automatic timeout of a hidden record went out. A record that the owner released in the meantime stays
+ * `released`: the release wins.
+ */
+export async function markTimedOut(db: D1Database, id: string, durationSec: number): Promise<void> {
+  await db
+    .prepare("UPDATE chat_violations SET decision='timeout', duration_sec=? WHERE id=? AND decision='hidden'")
+    .bind(durationSec, id)
     .run();
 }
 

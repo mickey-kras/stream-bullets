@@ -111,6 +111,55 @@ describe("the overlay hold", (): void => {
     expect(state.flagged.map((item) => item.row.id)).toEqual(["twitch:b"]);
   });
 
+  it("bounds the release of a flag that came in a snapshot by the age of the message", (): void => {
+    const snapshot = (now: number): ChatState =>
+      chatReducer(
+        initialChatState(),
+        {
+          type: "message",
+          message: {
+            type: "snapshot",
+            replay: true,
+            events: [chat("old", { flag: "spam", live: false }), chat("new", { flag: "spam", live: false, receivedAt: now })],
+          },
+          now,
+        },
+        options,
+      );
+    // Five minutes later, the old message is past the lifetime of a row: a release keeps it off.
+    let state = snapshot(T + 5 * 60_000);
+    state = event(state, release("old"), T + 5 * 60_000);
+    state = event(state, release("new"), T + 5 * 60_000);
+    state = tick(state, T + 5 * 60_000 + 100);
+    expect(shown(state)).toEqual(["twitch:new"]);
+    expect(state.flagged).toEqual([]);
+  });
+
+  it("keeps a released command off while the layer hides commands", (): void => {
+    const hide = { hideCommands: true };
+    let state = chatReducer(
+      initialChatState(),
+      { type: "message", message: { type: "event", event: chat("a", { text: "!jump you", hold: 1_000 }) }, now: T },
+      { hideCommands: false },
+    );
+    state = chatReducer(state, { type: "message", message: { type: "event", event: flag("a") }, now: T + 100 }, hide);
+    expect(state.flagged).toHaveLength(1);
+    state = chatReducer(state, { type: "message", message: { type: "event", event: release("a") }, now: T + 200 }, hide);
+    state = chatReducer(state, { type: "tick", now: T + 2_000 }, hide);
+    expect(shown(state)).toEqual([]);
+    // A snapshot does not keep a hidden command for a release either.
+    const snapped = chatReducer(
+      initialChatState(),
+      {
+        type: "message",
+        message: { type: "snapshot", replay: true, events: [chat("b", { text: "!jump", flag: "spam", live: false })] },
+        now: T,
+      },
+      hide,
+    );
+    expect(snapped.flagged).toEqual([]);
+  });
+
   it("removes a held message at a delete", (): void => {
     let state = event(initialChatState(), chat("a", { hold: 1_500 }), T);
     state = event(state, { kind: "delete", platform: "twitch", messageId: "a", receivedAt: T }, T + 100);
@@ -143,6 +192,37 @@ describe("the Live panel and the history", (): void => {
     feed = tick(feed, T + 5_000);
     expect(shown(feed)).toEqual([]);
     expect(feed.flagged.map((item) => item.row.id)).toEqual(["twitch:b"]);
+  });
+
+  it("keeps an automatically deleted message on the flagged list for review, until a release", (): void => {
+    let state = liveChatReducer(initialLiveChat(), { type: "message", message: { type: "event", event: chat("a") } });
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: flag("a") } });
+    const deleted: ActivityEvent = { kind: "delete", platform: "twitch", messageId: "a", receivedAt: T };
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: deleted } });
+    const [row] = flaggedRows(state.rows);
+    expect(row).toMatchObject({ id: "twitch:a", removed: true, flag: "harassment" });
+    expect(row.fragments).not.toEqual([]);
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: release("a") } });
+    expect(flaggedRows(state.rows)).toEqual([]);
+    // A delete of a message without a flag still drops its text.
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: chat("b") } });
+    state = liveChatReducer(state, {
+      type: "message",
+      message: { type: "event", event: { ...deleted, messageId: "b" } },
+    });
+    expect(state.rows.find((item) => item.id === "twitch:b")).toMatchObject({ removed: true, fragments: [] });
+  });
+
+  it("takes the flags of known rows from a reconnect snapshot", (): void => {
+    let state = liveChatReducer(initialLiveChat(), { type: "message", message: { type: "event", event: chat("a") } });
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: chat("b") } });
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: flag("b") } });
+    // While the page was away, the AI check flagged a, and the owner released b.
+    state = liveChatReducer(state, {
+      type: "message",
+      message: { type: "snapshot", replay: true, events: [chat("a", { flag: "spam" }), chat("b")] },
+    });
+    expect(flaggedRows(state.rows).map((row) => [row.id, row.flag])).toEqual([["twitch:a", "spam"]]);
   });
 
   it("keeps the flag for a late reader of the feed", (): void => {

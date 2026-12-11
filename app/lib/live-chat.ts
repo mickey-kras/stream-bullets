@@ -9,7 +9,7 @@ import {
   type SupportKind,
   type SupportSource,
 } from "./activity";
-import { CARE_FLAG, type AiFlag } from "./chat-ai-check";
+import { CARE_FLAG, isViolation, type AiFlag } from "./chat-ai-check";
 import { MAX_REMOVED_IDS, displayFragments, isChatCommand } from "./chat-feed";
 
 /**
@@ -177,6 +177,9 @@ function moderate(state: LiveChatState, match: (row: LiveChatRow) => boolean, id
     if (row.kind !== "chat" || row.removed || !match(row)) return row;
     changed = true;
     if (row.id !== id) ids.push(row.id);
+    // A message with a violation flag keeps its text in this log only, so the owner can still review it in the
+    // flagged list after a delete (an automatic delete of the AI check, too).
+    if (row.flag !== null && isViolation(row.flag)) return { ...row, removed: true };
     return { ...row, removed: true, fragments: [], badges: [], truncated: false };
   });
   const removed: ReadonlySet<string> = remember(state.removed, ids);
@@ -184,23 +187,26 @@ function moderate(state: LiveChatState, match: (row: LiveChatRow) => boolean, id
   return { ...state, rows: changed ? rows : state.rows, removed };
 }
 
-/** Sets the flag of one chat row. A row that the log no longer has, or a removed row, stays as it is. */
+/**
+ * Sets the flag of one chat row. A row that the log no longer has stays as it is. A removed row takes a release, but
+ * no new flag: its text is gone.
+ */
 function flagRow(state: LiveChatState, id: string, flag: AiFlag | null): LiveChatState {
   const index: number = state.rows.findIndex((row: LiveRow): boolean => row.kind === "chat" && row.id === id);
   const row: LiveRow | undefined = state.rows[index];
-  if (row?.kind !== "chat" || row.removed || row.flag === flag) return state;
+  if (row?.kind !== "chat" || (row.removed && flag !== null) || row.flag === flag) return state;
   const rows: LiveRow[] = [...state.rows];
   rows[index] = { ...row, flag };
   return { ...state, rows };
 }
 
-/** The flagged messages that are still in the log and not removed, the newest first: the list of the Live panel. */
+/**
+ * The messages with a violation flag that are still in the log, the newest first: the list of the Live panel. A
+ * message that a delete removed stays on it, so the owner can still say "Not a problem".
+ */
 export function flaggedRows(rows: readonly LiveRow[]): LiveChatRow[] {
   return rows
-    .filter(
-      (row: LiveRow): row is LiveChatRow =>
-        row.kind === "chat" && row.flag !== null && row.flag !== CARE_FLAG && !row.removed,
-    )
+    .filter((row: LiveRow): row is LiveChatRow => row.kind === "chat" && row.flag !== null && isViolation(row.flag))
     .reverse();
 }
 
@@ -265,6 +271,8 @@ function receiveSnapshot(state: LiveChatState, events: readonly ActivityEvent[],
     (a: ActivityChat | ActivitySupport, b: ActivityChat | ActivitySupport): number => a.receivedAt - b.receivedAt,
   );
   for (const event of added) next = event.kind === "chat" ? receiveChat(next, event) : receiveSupport(next, event);
+  // The snapshot is the truth for the flags of its messages: a flag or a release that came while this page was away.
+  for (const chat of chats) next = flagRow(next, chat.id, chat.flag ?? null);
   return next;
 }
 

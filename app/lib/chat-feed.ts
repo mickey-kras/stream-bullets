@@ -105,10 +105,13 @@ export interface HeldRow {
   until: number;
 }
 
-/** A flagged message, with the local time of its flag (null: the flag came in a snapshot). */
+/**
+ * A flagged message, with a local time for its release limit: the time of its flag, or for a message that came
+ * flagged (a snapshot), the local time of the message.
+ */
 export interface FlaggedRow {
   row: MessageRow;
-  at: number | null;
+  at: number;
 }
 
 export interface ChatState {
@@ -431,7 +434,7 @@ function receiveChat(state: ChatState, chat: ActivityChat, options: ChatOptions,
   if (knownChat(state, chat.id) || hidden(chat, options)) return state;
   const seq: number = state.seq + 1;
   const row: MessageRow = toRow(chat, seq, limits);
-  if (chat.flag !== undefined) return { ...state, seq, flagged: addFlagged(state.flagged, [{ row, at: null }]) };
+  if (chat.flag !== undefined) return { ...state, seq, flagged: addFlagged(state.flagged, [{ row, at: now }]) };
   // A live message that the AI check reads waits for its answer. A message of a snapshot never waits.
   if (chat.live && chat.hold !== undefined && chat.hold > 0)
     return { ...state, seq, held: [...state.held, { row, until: now + chat.hold }] };
@@ -467,14 +470,16 @@ function flagChat(state: ChatState, id: string, now: number): ChatState {
 
 /**
  * The owner released a flagged message: it enters through the queue, as a new message. A message that was flagged
- * longer ago than the lifetime of a row stays off: the chat moved on.
+ * longer ago than the lifetime of a row stays off: the chat moved on. A command stays off while the layer hides
+ * commands.
  */
-function releaseChat(state: ChatState, id: string, now: number, limits: ChatLimits): ChatState {
+function releaseChat(state: ChatState, id: string, now: number, options: ChatOptions): ChatState {
+  const limits: ChatLimits = limitsOf(options);
   const item: FlaggedRow | undefined = state.flagged.find((entry: FlaggedRow): boolean => entry.row.id === id);
   if (item === undefined) return state;
   const flagged: FlaggedRow[] = state.flagged.filter((entry: FlaggedRow): boolean => entry !== item);
-  const fresh: boolean = item.at === null || now - item.at < limits.lifetimeMs;
-  if (!fresh) return { ...state, flagged };
+  const fresh: boolean = now - item.at < limits.lifetimeMs;
+  if (!fresh || (options.hideCommands && item.row.command)) return { ...state, flagged };
   return { ...state, flagged, pending: queue(state.pending, [item.row], limits) };
 }
 
@@ -559,7 +564,7 @@ function receiveEvent(state: ChatState, event: ActivityEvent, now: number, optio
     case "flag":
       return flagChat(state, `${event.platform}:${event.messageId}`, now);
     case "release":
-      return releaseChat(state, `${event.platform}:${event.messageId}`, now, limitsOf(options));
+      return releaseChat(state, `${event.platform}:${event.messageId}`, now, options);
     case "delete": {
       const id = `${event.platform}:${event.messageId}`;
       return moderate(state, (row: MessageRow): boolean => row.id === id, "removed", id, now);
@@ -579,6 +584,21 @@ function receiveEvent(state: ChatState, event: ActivityEvent, now: number, optio
       // `status` changes nothing on screen.
       return state;
   }
+}
+
+/**
+ * A flagged message of a snapshot joins the flagged list, unless the list has it or the layer hides it as a command.
+ * `at` is the local time of the message: its age bounds the release, as for a flag that came live.
+ */
+function snapshotFlag(
+  flagged: FlaggedRow[],
+  chat: ActivityChat,
+  row: MessageRow,
+  at: number,
+  options: ChatOptions,
+): FlaggedRow[] {
+  if (hidden(chat, options) || flagged.some((item: FlaggedRow): boolean => item.row.id === chat.id)) return flagged;
+  return addFlagged(flagged, [{ row, at }]);
 }
 
 /**
@@ -629,8 +649,13 @@ function receiveSnapshot(
   let seq: number = state.seq;
   for (const chat of chats) {
     if (chat.flag !== undefined) {
-      if (!flagged.some((item: FlaggedRow): boolean => item.row.id === chat.id))
-        flagged = addFlagged(flagged, [{ row: toRow(chat, seq, limits), at: null }]);
+      flagged = snapshotFlag(
+        flagged,
+        chat,
+        toRow(chat, seq, limits),
+        Math.min(now, chat.receivedAt - serverOffset),
+        options,
+      );
       continue;
     }
     if (chat.receivedAt < newest || known.has(chat.id) || state.removed.has(chat.id) || hidden(chat, options)) continue;

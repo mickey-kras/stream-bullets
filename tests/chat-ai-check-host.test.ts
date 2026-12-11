@@ -3,7 +3,11 @@ import type { ActivityChat, ActivityPlatform } from "../app/lib/activity";
 import { MODERATION_SCOPES } from "../app/lib/chat-bot";
 import { AI_CHECKS_PER_WINDOW, STREAM_FALLBACK_MS } from "../app/lib/chat-ai-check";
 import { cleanExpiredData } from "../app/server/cleanup.server";
-import { ChatBotHost, moderationReady, type Config } from "../app/server/chat-bot-host";
+import { ChatBotHost, moderationReady, type ChatBotDeps, type Config } from "../app/server/chat-bot-host";
+import { ChatAiHost, type AiHostLink } from "../app/server/chat-ai-host";
+import { releaseViolation } from "../app/server/chat-ai-check.server";
+import { chatBotSettingsSchema } from "../app/lib/chat-bot";
+import type { ModerationResult } from "../app/lib/chat-moderation";
 import type { AppEnv } from "../app/env";
 import type { StoredTokens } from "../app/server/channel-tokens.server";
 import type { ProviderCall } from "./helpers/channels";
@@ -246,6 +250,91 @@ describe("the characters game", (): void => {
     expect(await violations()).toEqual([{ category: "harassment", decision: "hidden", duration_sec: null }]);
     for (let index = 0; index < 3; index += 1) await h.deliver([message("buy cheap followers")]);
     expect(calls().filter((item: ProviderCall): boolean => item.method === "DELETE")).toHaveLength(1);
+  });
+});
+
+describe("an answer that comes late (review findings)", (): void => {
+  const settings = (patch: Record<string, unknown>): Config["settings"] =>
+    chatBotSettingsSchema.parse({ moderation: { twitch: true }, aiCheck: { enabled: true, ...patch } });
+  const config = (value: Config["settings"]): Config => ({
+    streamerId: page,
+    settings: value,
+    handle: "host_page",
+    ownerId: null,
+    scopes: { twitch: [...READ_SCOPES.twitch, ...MODERATION_SCOPES.twitch] },
+    at: 0,
+  });
+
+  /** An AI check with the copies of the settings that each read gives, in order (the last one stays). */
+  function aiHost(configs: Config[], moderate: AiHostLink["moderate"] = (): Promise<ModerationResult> => Promise.resolve("done")) {
+    let reads = 0;
+    const flagged = vi.fn();
+    const host = new ChatAiHost({
+      deps: { env: h.env, streamerId: () => page, flagged, streamStart: () => null } as unknown as ChatBotDeps,
+      load: (): Promise<Config | null> => Promise.resolve(configs[Math.min(reads++, configs.length - 1)]),
+      moderate,
+      autoActionAllowed: (): boolean => true,
+      dropped: (): void => undefined,
+      track: (): void => undefined,
+    });
+    return { host, flagged };
+  }
+
+  it("uses the settings of the moment of the answer: a check or a category turned off flags nothing", async (): Promise<void> => {
+    verdicts.set("you are vile", "unsafe\nS10");
+    const off = aiHost([config(settings({})), config(settings({ enabled: false }))]);
+    await off.host.check(message("you are vile"), Date.now());
+    const noHate = aiHost([config(settings({})), config(settings({ categories: { harassment: false } }))]);
+    await noHate.host.check(message("you are vile"), Date.now());
+    expect(off.flagged).not.toHaveBeenCalled();
+    expect(noHate.flagged).not.toHaveBeenCalled();
+    expect(await violations()).toEqual([]);
+  });
+
+  it("stores the record before the flag, so a release during the automatic action wins", async (): Promise<void> => {
+    verdicts.set("you are vile", "unsafe\nS10");
+    const first = message("you are vile");
+    const calls: string[] = [];
+    const { host, flagged } = aiHost(
+      [config(settings({ mode: "timeout" }))],
+      async (moderation): Promise<ModerationResult> => {
+        calls.push(moderation.action);
+        // The owner clicks "Not a problem" while the delete is still on its way.
+        if (moderation.action === "delete") await releaseViolation(h.env.DB, page, "twitch", first.messageId);
+        return "done";
+      },
+    );
+    const recorded: Promise<unknown>[] = [];
+    flagged.mockImplementation((): void => {
+      recorded.push(h.env.DB.prepare("SELECT count(*) AS n FROM chat_violations").first<{ n: number }>());
+    });
+    await host.check(first, Date.now());
+    expect(await Promise.all(recorded)).toEqual([{ n: 1 }]);
+    expect(calls).toEqual(["delete", "timeout"]);
+    expect(await violations()).toEqual([{ category: "harassment", decision: "released", duration_sec: null }]);
+    // The released violation does not count: the next one is the first step again.
+    const lengths: number[] = [];
+    const next = aiHost([config(settings({ mode: "timeout" }))], (moderation): Promise<ModerationResult> => {
+      if (moderation.action === "timeout") lengths.push(moderation.durationSec);
+      return Promise.resolve("done");
+    });
+    await next.host.check(message("you are vile"), Date.now());
+    expect(lengths).toEqual([1_800]);
+  });
+
+  it("records nothing for a message of a viewer banned while the model read it", async (): Promise<void> => {
+    const { host, flagged } = aiHost([config(settings({ mode: "timeout" }))]);
+    h.env.AI = {
+      run: async (): Promise<unknown> => {
+        await host.banned("twitch", "222", Date.now() + 1);
+        return { response: "unsafe\nS10" };
+      },
+    } as unknown as Ai;
+    await host.check(message("you are vile"), Date.now());
+    expect(flagged).toHaveBeenCalledTimes(1);
+    expect(await violations()).toEqual([]);
+    const list = await h.call("GET", "chat-bot/naughty-list", { user: "owner" });
+    expect((await list.json<{ chatters: unknown[] }>()).chatters).toEqual([]);
   });
 });
 

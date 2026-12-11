@@ -288,9 +288,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       platform,
       messageId,
     ).rowsWritten;
-    if (changed === 0) return Response.json({ result: "gone" });
+    // A message that left storage (an automatic delete) still gets the event: Live takes it off its flagged list.
     this.broadcast({ kind: "release", platform, messageId, receivedAt: Date.now() });
-    return Response.json({ result: "done" });
+    return Response.json({ result: changed === 0 ? "gone" : "done" });
   }
 
   /**
