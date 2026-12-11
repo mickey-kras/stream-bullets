@@ -207,9 +207,6 @@ const targetColumns = (comment: string): string =>
 // The recipient of `g`, while page `s` is visible to it: a suspended page only to its owner, as in the inbox.
 const recipient = `JOIN user u ON u.id=g.user_id AND (s.status<>'suspended' OR s.owner_id=g.user_id)
   JOIN notification_preferences p ON p.user_id=g.user_id`;
-// Member `gm` opened its group: it was stored first. A new row gets a higher rowid than every row in the table.
-const opened = (table: string): string =>
-  `NOT EXISTS(SELECT 1 FROM ${table} o WHERE o.group_id=g.id AND o.rowid<gm.rowid)`;
 
 /** The push of a new comment: its reply and mention notifications, and a comment group that it opened. */
 export async function pushComment(env: AppEnv, commentId: string): Promise<void> {
@@ -224,8 +221,7 @@ export async function pushComment(env: AppEnv, commentId: string): Promise<void>
       FROM notification_group_comments gm JOIN notification_groups g ON g.id=gm.group_id
         JOIN entry_comments c ON c.id=gm.comment_id JOIN entries e ON e.id=c.entry_id
         JOIN streamers s ON s.id=e.streamer_id JOIN user a ON a.id=c.author_id ${recipient}
-      WHERE gm.comment_id=?1 AND c.removed_at IS NULL AND p.push_comments=1
-        AND ${opened("notification_group_comments")}`)
+      WHERE gm.comment_id=?1 AND c.removed_at IS NULL AND p.push_comments=1 AND g.opener_id=?1`)
       .bind(commentId)
       .all<PushTarget>();
     return results;
@@ -239,8 +235,7 @@ export async function pushEntry(env: AppEnv, entryId: string): Promise<void> {
       ${targetColumns("NULL")}
       FROM notification_group_entries gm JOIN notification_groups g ON g.id=gm.group_id JOIN entries e ON e.id=gm.entry_id
         JOIN streamers s ON s.id=e.streamer_id JOIN user a ON a.id=e.author_id ${recipient}
-      WHERE gm.entry_id=?1 AND CASE g.kind WHEN 'topic' THEN p.push_topics ELSE p.push_polls END=1
-        AND ${opened("notification_group_entries")}`)
+      WHERE gm.entry_id=?1 AND CASE g.kind WHEN 'topic' THEN p.push_topics ELSE p.push_polls END=1 AND g.opener_id=?1`)
       .bind(entryId)
       .all<PushTarget>();
     return results;

@@ -334,7 +334,7 @@ describe("push delivery", (): void => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
-  it("sends one push for the events that open a group together, for the first stored", async (): Promise<void> => {
+  it("sends one push for a group, for the event that opened it", async (): Promise<void> => {
     const host = await subscribe("host");
     await saveNotificationPreferences(env, "host", { ...on, push: { ...off, topics: true } });
     const add = (id: string, author: string, title: string, at: number): D1PreparedStatement[] => [
@@ -349,9 +349,12 @@ describe("push delivery", (): void => {
     await Promise.all([pushEntry(env, second), pushEntry(env, first)]);
     expect(sentTo()).toEqual([host.endpoint]);
     expect(messages()).toEqual([expect.objectContaining({ body: "First", url: `/@host?view=topics&entry=${first}` })]);
-    // An event that was created earlier but stored later does not open the group again.
+    // An event that was created earlier but stored later does not open the group again, nor does the next event
+    // once the opener is deleted.
     await env.DB.batch(add(late, "fan", "Late", 1));
     await pushEntry(env, late);
+    await env.DB.prepare("DELETE FROM entries WHERE id=?").bind(first).run();
+    await Promise.all([pushEntry(env, second), pushEntry(env, late)]);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 

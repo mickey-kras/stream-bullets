@@ -498,6 +498,13 @@
       "when": 1796836650642,
       "tag": "0070_notification_push",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1796973264534,
+      "tag": "0071_notification_group_opener",
+      "breakpoints": true
     }
   ]
 }
