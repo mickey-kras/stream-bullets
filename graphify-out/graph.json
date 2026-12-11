@@ -61881,7 +61881,7 @@
       "relation": "calls",
       "source": "app_server_chat_ai_check_server_readnaughtylist",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L223",
+      "source_location": "L224",
       "target": "app_lib_chat_ai_check_windowstart",
       "weight": 1.0
     },
@@ -61893,7 +61893,7 @@
       "relation": "calls",
       "source": "app_server_chat_ai_check_server_readnaughtylist",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L225",
+      "source_location": "L226",
       "target": "app_lib_chat_ai_check_naughtylist",
       "weight": 1.0
     },
@@ -61965,7 +61965,7 @@
       "relation": "calls",
       "source": "app_server_chat_ai_host_chataihost_action",
       "source_file": "app/server/chat-ai-host.ts",
-      "source_location": "L197",
+      "source_location": "L200",
       "target": "app_lib_chat_ai_check_escalationtimeout",
       "weight": 1.0
     },
@@ -61977,7 +61977,7 @@
       "relation": "calls",
       "source": "app_server_chat_ai_host_chataihost_action",
       "source_file": "app/server/chat-ai-host.ts",
-      "source_location": "L204",
+      "source_location": "L207",
       "target": "app_server_chat_ai_check_server_marktimedout",
       "weight": 1.0
     },
@@ -61989,7 +61989,7 @@
       "relation": "calls",
       "source": "app_server_chat_ai_host_chataihost_action",
       "source_file": "app/server/chat-ai-host.ts",
-      "source_location": "L206",
+      "source_location": "L209",
       "target": "app_server_audit_server_recordaudit",
       "weight": 1.0
     },
@@ -62001,7 +62001,7 @@
       "relation": "calls",
       "source": "app_server_chat_ai_host_chataihost_action",
       "source_file": "app/server/chat-ai-host.ts",
-      "source_location": "L208",
+      "source_location": "L211",
       "target": "app_server_chat_moderation_server_chatauditentry",
       "weight": 1.0
     },
@@ -62025,7 +62025,7 @@
       "relation": "calls",
       "source": "app_server_chat_ai_host_chataihost_banned",
       "source_file": "app/server/chat-ai-host.ts",
-      "source_location": "L221",
+      "source_location": "L224",
       "target": "app_server_chat_ai_check_server_banmarkstatement",
       "weight": 1.0
     },
@@ -86889,7 +86889,7 @@
       "relation": "calls",
       "source": "tests_chat_ai_check_host_test",
       "source_file": "tests/chat-ai-check-host.test.ts",
-      "source_location": "L353",
+      "source_location": "L371",
       "target": "tests_helpers_chat_bot_usechatbotharness_savesettings",
       "weight": 1.0
     },
@@ -104292,8 +104292,8 @@
       "relation": "references",
       "source": "app_server_chat_ai_check_server_newviolation",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L103",
-      "target": "app_lib_chat_ai_check_aicategory",
+      "source_location": "L100",
+      "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
     {
@@ -104304,8 +104304,8 @@
       "relation": "references",
       "source": "app_server_chat_ai_check_server_newviolation",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L99",
-      "target": "app_lib_activity_activityplatform",
+      "source_location": "L104",
+      "target": "app_lib_chat_ai_check_aicategory",
       "weight": 1.0
     },
     {
@@ -271643,7 +271643,7 @@
       "relation": "references",
       "source": "app_server_chat_ai_host_chataihost_banned",
       "source_file": "app/server/chat-ai-host.ts",
-      "source_location": "L216",
+      "source_location": "L219",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -316872,7 +316872,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L110",
+      "source_location": "L111",
       "target": "app_server_chat_ai_check_server_recordviolation",
       "weight": 1.0
     },
@@ -316883,7 +316883,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L135",
+      "source_location": "L136",
       "target": "app_server_chat_ai_check_server_stillhidden",
       "weight": 1.0
     },
@@ -316894,7 +316894,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L147",
+      "source_location": "L148",
       "target": "app_server_chat_ai_check_server_marktimedout",
       "weight": 1.0
     },
@@ -316905,7 +316905,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L158",
+      "source_location": "L159",
       "target": "app_server_chat_ai_check_server_banmarkstatement",
       "weight": 1.0
     },
@@ -316916,7 +316916,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L181",
+      "source_location": "L182",
       "target": "app_server_chat_ai_check_server_releaseviolation",
       "weight": 1.0
     },
@@ -316927,7 +316927,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L196",
+      "source_location": "L197",
       "target": "app_server_chat_ai_check_server_recordrow",
       "weight": 1.0
     },
@@ -316938,7 +316938,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L206",
+      "source_location": "L207",
       "target": "app_server_chat_ai_check_server_record",
       "weight": 1.0
     },
@@ -316949,7 +316949,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L218",
+      "source_location": "L219",
       "target": "app_server_chat_ai_check_server_readnaughtylist",
       "weight": 1.0
     },
@@ -316960,7 +316960,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L229",
+      "source_location": "L230",
       "target": "app_server_chat_ai_check_server_report_violations_max",
       "weight": 1.0
     },
@@ -316971,7 +316971,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L232",
+      "source_location": "L233",
       "target": "app_server_chat_ai_check_server_reportviolationsstatement",
       "weight": 1.0
     },
@@ -316982,7 +316982,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L247",
+      "source_location": "L248",
       "target": "app_server_chat_ai_check_server_reportviolations",
       "weight": 1.0
     },
@@ -317026,7 +317026,7 @@
       "relation": "contains",
       "source": "app_server_chat_ai_check_server",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L97",
+      "source_location": "L98",
       "target": "app_server_chat_ai_check_server_newviolation",
       "weight": 1.0
     },
@@ -356355,7 +356355,7 @@
       "relation": "method",
       "source": "app_server_chat_ai_host_chataihost",
       "source_file": "app/server/chat-ai-host.ts",
-      "source_location": "L216",
+      "source_location": "L219",
       "target": "app_server_chat_ai_host_chataihost_banned",
       "weight": 1.0
     },
@@ -361101,7 +361101,7 @@
       "relation": "indirect_call",
       "source": "app_server_chat_ai_check_server_readnaughtylist",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L225",
+      "source_location": "L226",
       "target": "app_server_chat_ai_check_server_record",
       "weight": 1.0
     },
@@ -375872,7 +375872,7 @@
       "label": "NewViolation",
       "norm_label": "newviolation",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L97"
+      "source_location": "L98"
     },
     {
       "_callable": true,
@@ -409856,14 +409856,14 @@
             "callee": "prepare",
             "file": "app/server/chat-ai-check.server.ts",
             "lang": "typescript",
-            "line": "L165",
+            "line": "L166",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "banmarkstatement()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L158"
+      "source_location": "L159"
     },
     {
       "_callable": true,
@@ -409889,14 +409889,14 @@
             "callee": "prepare",
             "file": "app/server/chat-ai-check.server.ts",
             "lang": "typescript",
-            "line": "L148",
+            "line": "L149",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "marktimedout()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L147"
+      "source_location": "L148"
     },
     {
       "_callable": true,
@@ -409929,7 +409929,7 @@
       "label": "readNaughtyList()",
       "norm_label": "readnaughtylist()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L218"
+      "source_location": "L219"
     },
     {
       "_callable": true,
@@ -409940,7 +409940,7 @@
       "label": "record()",
       "norm_label": "record()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L206"
+      "source_location": "L207"
     },
     {
       "_callable": true,
@@ -409955,14 +409955,14 @@
             "callee": "prepare",
             "file": "app/server/chat-ai-check.server.ts",
             "lang": "typescript",
-            "line": "L112",
+            "line": "L113",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "recordviolation()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L110"
+      "source_location": "L111"
     },
     {
       "_callable": true,
@@ -409977,14 +409977,14 @@
             "callee": "prepare",
             "file": "app/server/chat-ai-check.server.ts",
             "lang": "typescript",
-            "line": "L187",
+            "line": "L188",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "releaseviolation()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L181"
+      "source_location": "L182"
     },
     {
       "_callable": true,
@@ -409995,7 +409995,7 @@
       "label": "reportViolations()",
       "norm_label": "reportviolations()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L247"
+      "source_location": "L248"
     },
     {
       "_callable": true,
@@ -410010,14 +410010,14 @@
             "callee": "prepare",
             "file": "app/server/chat-ai-check.server.ts",
             "lang": "typescript",
-            "line": "L238",
+            "line": "L239",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "reportviolationsstatement()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L232"
+      "source_location": "L233"
     },
     {
       "_callable": true,
@@ -410032,14 +410032,14 @@
             "callee": "prepare",
             "file": "app/server/chat-ai-check.server.ts",
             "lang": "typescript",
-            "line": "L136",
+            "line": "L137",
             "receiver_type": "D1Database"
           }
         ]
       },
       "norm_label": "stillhidden()",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L135"
+      "source_location": "L136"
     },
     {
       "_callable": true,
@@ -410072,7 +410072,7 @@
       "label": ".banned()",
       "norm_label": ".banned()",
       "source_file": "app/server/chat-ai-host.ts",
-      "source_location": "L216"
+      "source_location": "L219"
     },
     {
       "_callable": true,
@@ -447125,7 +447125,7 @@
       "label": "recordRow",
       "norm_label": "recordrow",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L196"
+      "source_location": "L197"
     },
     {
       "_origin": "ast",
@@ -447135,7 +447135,7 @@
       "label": "REPORT_VIOLATIONS_MAX",
       "norm_label": "report_violations_max",
       "source_file": "app/server/chat-ai-check.server.ts",
-      "source_location": "L229"
+      "source_location": "L230"
     },
     {
       "_origin": "ast",

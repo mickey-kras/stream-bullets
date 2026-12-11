@@ -193,7 +193,10 @@ export class ChatAiHost {
     if (this.host.autoActionAllowed(platform, now)) {
       // Only the current stream counts: a new stream starts again at the first step.
       const since: number = ladderStart(this.host.deps.streamStart(now), now);
-      const prior: number = await priorViolations(db, streamerId, platform, event.user.id, since, id);
+      const prior: number = await priorViolations(db, streamerId, platform, event.user.id, since, {
+        id,
+        createdAt: event.receivedAt,
+      });
       const length = escalationTimeout(prior);
       const target = { platform, messageId: event.messageId, userId: event.user.id };
       const removal = chatModerationSchema.safeParse({ ...target, action: "delete" });

@@ -69,10 +69,10 @@ export async function classifyChat(
 }
 
 /**
- * The violations of a viewer on the page from `since`, without the record `except` (the violation that the count is
- * for) (the start of the current stream, `ladderStart`), without the
- * ones that the owner released. Only these set the length of the next automatic timeout: the 90 days of the naughty
- * list never do.
+ * The violations of a viewer on the page from `since` (the start of the current stream, `ladderStart`) that came
+ * before the record `current`, without the ones that the owner released. The order is the time of the message, then
+ * the order of the insert: a later message that the model answered first never counts for an earlier one. Only these
+ * set the length of the next automatic timeout: the 90 days of the naughty list never do.
  */
 export async function priorViolations(
   db: D1Database,
@@ -80,15 +80,16 @@ export async function priorViolations(
   platform: ActivityPlatform,
   userId: string,
   since: number,
-  except: string | null = null,
+  current: { id: string; createdAt: number },
 ): Promise<number> {
   const row = await db
     .prepare(
       `SELECT count(*) AS n FROM chat_violations
         WHERE streamer_id=?1 AND platform=?2 AND platform_user_id=?3 AND decision IN ('hidden', 'timeout')
-          AND created_at >= ?4 AND id IS NOT ?5`,
+          AND created_at >= ?4 AND id <> ?5
+          AND (created_at < ?6 OR (created_at = ?6 AND rowid < (SELECT rowid FROM chat_violations WHERE id = ?5)))`,
     )
-    .bind(streamerId, platform, userId, since, except)
+    .bind(streamerId, platform, userId, since, current.id, current.createdAt)
     .first<{ n: number }>();
   return row?.n ?? 0;
 }

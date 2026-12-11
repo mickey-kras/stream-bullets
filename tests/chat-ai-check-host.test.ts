@@ -322,6 +322,24 @@ describe("an answer that comes late (review findings)", (): void => {
     expect(lengths).toEqual([1_800]);
   });
 
+  it("keeps the ladder in the order of the messages when two answers of one viewer come at once", async (): Promise<void> => {
+    verdicts.set("you are vile", "unsafe\nS10");
+    verdicts.set("you are awful", "unsafe\nS10");
+    const lengths = new Map<string, number>();
+    const { host } = aiHost([config(settings({ mode: "timeout" }))], (moderation): Promise<ModerationResult> => {
+      if (moderation.action === "timeout" && moderation.messageId !== undefined)
+        lengths.set(moderation.messageId, moderation.durationSec);
+      return Promise.resolve("done");
+    });
+    const now = Date.now();
+    const earlier = message("you are vile", "twitch", { receivedAt: now - 2_000 });
+    const later = message("you are awful", "twitch", { receivedAt: now - 1_000 });
+    // The answer for the later message comes first.
+    await Promise.all([host.check(later, now), host.check(earlier, now)]);
+    expect(lengths.get(earlier.messageId)).toBe(1_800);
+    expect(lengths.get(later.messageId)).toBe(7_200);
+  });
+
   it("records nothing for a message of a viewer banned while the model read it", async (): Promise<void> => {
     const { host, flagged } = aiHost([config(settings({ mode: "timeout" }))]);
     h.env.AI = {
