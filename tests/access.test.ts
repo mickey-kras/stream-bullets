@@ -7,6 +7,7 @@ import {
   assertStreamerWritable,
   canCreateStreamer,
   canViewStreamer,
+  countApplications,
   getApplication,
   getStreamerAccess,
   isAdmin,
@@ -142,6 +143,14 @@ describe("streamer applications", (): void => {
       .bind(created.id)
       .first<{ reviewed_by: string | null }>();
     expect(row?.reviewed_by).toBeNull();
+  });
+
+  it("counts the applications in each status for the filter of the review queue", async (): Promise<void> => {
+    expect(await countApplications(env)).toEqual({ pending: 0, approved: 0, rejected: 0 });
+    const created = await submit("applicant", { links: [link] });
+    expect(await countApplications(env)).toEqual({ pending: 1, approved: 0, rejected: 0 });
+    await reviewApplication(env, "admin", { id: created.id, decision: "rejected" });
+    expect(await countApplications(env)).toEqual({ pending: 0, approved: 0, rejected: 1 });
   });
 
   it("decides only the version of the application that the admin saw", async (): Promise<void> => {

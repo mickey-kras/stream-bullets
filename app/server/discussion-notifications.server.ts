@@ -2,6 +2,7 @@ import type { AppEnv } from "../env";
 import type {
   CommentMention,
   MentionCandidate,
+  NotificationFilter,
   NotificationGroupKind,
   NotificationItem,
   NotificationKind,
@@ -173,7 +174,7 @@ interface InboxRow {
   read: number;
 }
 
-const singles = `SELECT n.id,n.kind,1 AS count,n.comment_id,c.entry_id,e.kind AS entry_kind,NULL AS title,s.handle,
+const singles = `SELECT n.id,n.kind,1 AS count,n.comment_id,c.entry_id,e.kind AS entry_kind,e.title,s.handle,
     u.name AS actor,n.created_at AS at,n.read
   FROM notifications n JOIN entry_comments c ON c.id=n.comment_id
     JOIN entries e ON e.id=c.entry_id JOIN streamers s ON s.id=e.streamer_id JOIN user u ON u.id=n.actor_id
@@ -239,20 +240,31 @@ function preferencesFrom(row: Preferences | null | undefined): NotificationPrefe
   };
 }
 
+// The rows of each list filter: every row, the unread rows, or the single mention notifications.
+const FILTERS: Readonly<Record<NotificationFilter, string | null>> = {
+  all: null,
+  unread: "read=0",
+  mentions: "kind='mention'",
+};
+
 export async function listNotifications(
   env: AppEnv,
   viewerId: string,
   cursor: string | null = null,
+  filter: NotificationFilter = "all",
 ): Promise<NotificationSnapshot> {
   const now = Date.now();
-  let after = "";
+  const conditions: string[] = [];
   const position: (string | number)[] = [];
+  const filterCondition = FILTERS[filter];
+  if (filterCondition) conditions.push(filterCondition);
   if (cursor) {
     const match = /^(\d{1,15})\.([a-f0-9]{32})$/u.exec(cursor);
     if (!match) throw new HttpError(400, "Invalid notification cursor.");
-    after = " WHERE (at,id)<(?,?)";
+    conditions.push("(at,id)<(?,?)");
     position.push(Number(match[1]), match[2]);
   }
+  const after = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
   await env.DB.batch(closedPollStatements(env, viewerId, now));
   const admin = await isAdmin(env, viewerId);
   const cutoff = now - NOTIFICATION_RETENTION_MS;
@@ -323,6 +335,14 @@ export async function saveNotificationPreferences(
     env.DB.prepare(
       "UPDATE notification_groups SET closed=1 WHERE user_id=? AND closed=0 AND kind IN (SELECT value FROM json_each(?))",
     ).bind(viewerId, JSON.stringify(off)),
+  ]);
+}
+
+// Marks each single notification and each group of the account read. A read group closes, as with markNotification.
+export async function markAllNotifications(env: AppEnv, viewerId: string): Promise<void> {
+  await env.DB.batch([
+    env.DB.prepare("UPDATE notifications SET read=1 WHERE user_id=? AND read=0").bind(viewerId),
+    env.DB.prepare("UPDATE notification_groups SET read=1,closed=1 WHERE user_id=? AND read=0").bind(viewerId),
   ]);
 }
 

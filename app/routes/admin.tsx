@@ -4,17 +4,18 @@ import { useState, type ReactNode } from "react";
 import { Link, useLoaderData, useRevalidator, type LoaderFunctionArgs } from "react-router";
 import type { ApplicationQueue, ApplicationReviewItem, ApplicationStatus, ReportGroupFilter } from "../types";
 import { appContext } from "../env";
-import { t, type MessageId } from "../i18n";
+import { intlLocale, t, type MessageId } from "../i18n";
+import { formatChannelLink, type ChannelPlatform } from "../lib/channel-link";
+import { absoluteTime, relativeTime } from "../lib/relative-time";
 import { configuredProviders } from "../server/auth.server";
 import { requestSession } from "../lib/shell.server";
-import { isAdmin, listApplications } from "../server/access.server";
+import { countApplications, isAdmin, listApplications } from "../server/access.server";
 import { listModerationPages, pageQuerySchema } from "../server/moderation.server";
 import { listReportGroups, reportGroupQuerySchema } from "../server/report-groups.server";
 import { getStepUpStatus, listKeys, requireAdminSession } from "../server/stepup.server";
 import { SignIn, SiteHeader, EmptyState } from "../components/common";
 import { BackLink } from "../components/shell/back-link";
 import { errorMessage, postJson, requestJson } from "../components/api";
-import { DateTime } from "../components/waitlist";
 import { KeyConfirm } from "../components/admin/key-confirm";
 import { KeySetup, SecurityKeys } from "../components/admin/security-keys";
 import { ReportGroups } from "../components/admin/report-groups";
@@ -90,6 +91,7 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
     pageQuery: "",
     reportQuery: "",
     queue: null as ApplicationQueue | null,
+    counts: null as Record<ApplicationStatus, number> | null,
     groups: null as Awaited<ReturnType<typeof listReportGroups>> | null,
     pages: null as Awaited<ReturnType<typeof listModerationPages>> | null,
   };
@@ -128,19 +130,76 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
     };
   }
   if (view === "keys") return ready;
-  return { ...ready, queue: await listApplications(app.env, { status: ready.status, cursor: null }) };
+  const [queue, counts] = await Promise.all([
+    listApplications(app.env, { status: ready.status, cursor: null }),
+    countApplications(app.env),
+  ]);
+  return { ...ready, queue, counts };
 });
 
 type LoaderData = ReturnType<typeof useLoaderData<typeof loader>>;
 
-function linkParts(link: string): { host: string; rest: string } {
-  try {
-    const url = new URL(link);
-    const rest = `${url.pathname === "/" ? "" : url.pathname}${url.search}`;
-    return { host: url.hostname.replace(/^www\./u, ""), rest };
-  } catch {
-    return { host: link, rest: "" };
-  }
+const platformIcons: Record<ChannelPlatform, IconName> = {
+  youtube: "youtube",
+  twitch: "twitch",
+  kick: "kick",
+  instagram: "instagram",
+  tiktok: "tiktok",
+  other: "globe",
+};
+
+// A request date: the relative time, then the full date and time.
+function RequestDate({ time }: Readonly<{ time: number }>): ReactNode {
+  const locale: string = intlLocale();
+  const absolute: string = absoluteTime(time, locale);
+  return (
+    <>
+      <time dateTime={new Date(time).toISOString()} title={absolute} suppressHydrationWarning>
+        {relativeTime(time, locale)}
+      </time>
+      <span className="application-absolute" suppressHydrationWarning>
+        {absolute}
+      </span>
+    </>
+  );
+}
+
+// One channel: the platform icon and name, and the handle without percent-encoding. The full address is the
+// tooltip and the link target.
+function ChannelRow({ link }: Readonly<{ link: string }>): ReactNode {
+  const channel = formatChannelLink(link);
+  const content: ReactNode = (
+    <>
+      <span className="channel-platform">
+        <Icon name={platformIcons[channel.platform]} size={18} />
+        <span>{channel.platform === "other" ? t("admin.requests.website") : channel.platformName}</span>
+      </span>
+      <span className="channel-handle" dir="auto">
+        {channel.handle}
+      </span>
+    </>
+  );
+  return (
+    <li>
+      {channel.href ? (
+        <a
+          className="channel-row"
+          href={channel.href}
+          title={channel.title}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+        >
+          {content}
+          <Icon name="external" size={16} className="channel-external" />
+          <span className="sr-only"> {t("common.newTab")}</span>
+        </a>
+      ) : (
+        <span className="channel-row" title={channel.title}>
+          {content}
+        </span>
+      )}
+    </li>
+  );
 }
 
 function ApplicationCard({
@@ -158,24 +217,27 @@ function ApplicationCard({
     <li>
       <article className="info-card application-card" aria-labelledby={headingId}>
         <div className="application-head">
-          <div>
+          <div className="application-who">
             <h2 id={headingId}>{application.name}</h2>
-            <a className="text-link" href={`mailto:${application.email}`}>
-              {application.email}
-            </a>
+            {application.email && (
+              <a className="application-email" href={`mailto:${application.email}`}>
+                <Icon name="mail" size={16} />
+                <span>{application.email}</span>
+              </a>
+            )}
           </div>
           <dl className="application-dates">
             <div>
               <dt>{t("admin.requests.requested")}</dt>
               <dd>
-                <DateTime time={application.createdAt} />
+                <RequestDate time={application.createdAt} />
               </dd>
             </div>
             {resubmitted && application.status === "pending" && (
               <div>
                 <dt>{t("admin.requests.updated")}</dt>
                 <dd>
-                  <DateTime time={application.updatedAt} />
+                  <RequestDate time={application.updatedAt} />
                 </dd>
               </div>
             )}
@@ -183,31 +245,24 @@ function ApplicationCard({
               <div>
                 <dt>{t("admin.requests.reviewed")}</dt>
                 <dd>
-                  <DateTime time={application.reviewedAt} />
+                  <RequestDate time={application.reviewedAt} />
                 </dd>
               </div>
             )}
           </dl>
         </div>
         <h3 className="eyebrow">{t("admin.requests.channels")}</h3>
-        <ul className="application-links">
-          {application.links.map((link: string) => {
-            const { host, rest } = linkParts(link);
-            return (
-              <li key={link}>
-                <a href={link} target="_blank" rel="noopener noreferrer nofollow">
-                  <strong>{host}</strong>
-                  {rest && <span className="muted">{rest}</span>}
-                  <span className="sr-only"> {t("common.newTab")}</span>
-                </a>
-              </li>
-            );
-          })}
+        <ul className="application-channels">
+          {application.links.map((link: string) => (
+            <ChannelRow key={link} link={link} />
+          ))}
         </ul>
         {application.note && (
           <>
             <h3 className="eyebrow">{t("admin.requests.note")}</h3>
-            <p className="application-note">{application.note}</p>
+            <p className="application-note" dir="auto">
+              {application.note}
+            </p>
           </>
         )}
         {application.status !== "approved" && (
@@ -339,7 +394,15 @@ function ReviewQueue({ status, queue }: Readonly<{ status: ApplicationStatus; qu
   );
 }
 
-function RequestsView({ status, queue }: Readonly<{ status: ApplicationStatus; queue: ApplicationQueue }>): ReactNode {
+function RequestsView({
+  status,
+  queue,
+  counts,
+}: Readonly<{
+  status: ApplicationStatus;
+  queue: ApplicationQueue;
+  counts: Record<ApplicationStatus, number> | null;
+}>): ReactNode {
   return (
     <>
       <p>{t("admin.requests.intro")}</p>
@@ -353,6 +416,7 @@ function RequestsView({ status, queue }: Readonly<{ status: ApplicationStatus; q
             preventScrollReset
           >
             {t(item.label)}
+            {counts && <span className="status-count">{counts[item.value]}</span>}
           </Link>
         ))}
       </nav>
@@ -403,7 +467,7 @@ function AdminContent({ data }: Readonly<{ data: LoaderData }>): ReactNode {
         list={data.pages}
       />
     );
-  if (data.queue) return <RequestsView status={data.status} queue={data.queue} />;
+  if (data.queue) return <RequestsView status={data.status} queue={data.queue} counts={data.counts} />;
   return null;
 }
 

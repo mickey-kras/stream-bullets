@@ -249,6 +249,16 @@ export async function listApplications(env: AppEnv, query: ApplicationQuery): Pr
   };
 }
 
+// The number of applications in each status, for the counts on the status filter of the review queue.
+export async function countApplications(env: AppEnv): Promise<Record<ApplicationStatus, number>> {
+  const { results } = await env.DB.prepare(
+    "SELECT status, count(*) AS count FROM streamer_applications GROUP BY status",
+  ).all<{ status: ApplicationStatus; count: number }>();
+  const counts: Record<ApplicationStatus, number> = { pending: 0, approved: 0, rejected: 0 };
+  for (const row of results) if (row.status in counts) counts[row.status] = row.count;
+  return counts;
+}
+
 // Records an admin decision. Approval lets the applicant create one streamer profile. With `updatedAt`, the
 // decision applies only to the version the admin saw. The first approval emails the applicant; the account menu
 // shows the approval in any case (app/lib/shell.server.ts).
