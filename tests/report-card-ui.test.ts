@@ -2,10 +2,10 @@ import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { AuthorSheet } from "../app/components/admin/author-sheet";
+import { afterAuthorFailure, AuthorSheet } from "../app/components/admin/author-sheet";
 import { ModerateSheet, moderationRetry } from "../app/components/admin/moderate-sheet";
 import { ApiError } from "../app/components/api";
-import { authorActions, ItemRow, ReportGroups } from "../app/components/admin/report-groups";
+import { authorActions, ItemRow, ReportGroups, shownTranslation } from "../app/components/admin/report-groups";
 import { ParticipationNotice, participationPlaceholder } from "../app/components/block-author";
 import type { ReportGroup, ReportItem } from "../app/types";
 
@@ -177,6 +177,27 @@ describe("report card actions", (): void => {
     expect(moderationRetry(new ApiError("Confirm", 409, "own_page_confirmation"))).toBe("own-page");
     expect(moderationRetry(new ApiError("Changed", 409, "status_changed"))).toBe("none");
     expect(moderationRetry(new Error("network"))).toBe("none");
+  });
+
+  it("shows a loaded translation only for the snapshot it was loaded for, and trusts a null from the list", (): void => {
+    const loaded = { key: `r1\n${item().snapshot}`, value: { text: "Old translation", from: "ru" as const } };
+    expect(shownTranslation(item({ translation: undefined }), loaded)).toEqual(loaded.value);
+    // The same item, edited and reported again: the old translation does not show.
+    expect(shownTranslation(item({ translation: undefined, snapshot: "Edited text" }), loaded)).toBeNull();
+    // The list says that the new snapshot needs no translation.
+    expect(shownTranslation(item({ translation: null }), loaded)).toBeNull();
+    expect(shownTranslation(item(), undefined)).toEqual({ text: "Awful topic", from: "ru" });
+  });
+
+  it("leaves the key prompt for the form when an author action fails after a step-up", (): void => {
+    const call = { url: "/api/admin/users/troll/restriction", body: { action: "restrict" } };
+    expect(afterAuthorFailure(new ApiError("Step-up", 403, "step_up_required"), call)).toEqual({
+      pending: call,
+      error: "",
+    });
+    const failed = afterAuthorFailure(new ApiError("Changed", 409, "status_changed"), call);
+    expect(failed.pending).toBeNull();
+    expect(failed.error).not.toBe("");
   });
 
   it("names the author and the page in the author confirmation", async (): Promise<void> => {

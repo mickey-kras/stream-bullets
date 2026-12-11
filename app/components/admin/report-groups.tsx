@@ -97,15 +97,35 @@ const pageActionLabels: Record<PageAction, MessageId> = {
   unsuspend: "admin.reports.unsuspendPage",
 };
 
+interface LoadedTranslation {
+  key: string;
+  value: ReportTranslation | null;
+}
+
+// The snapshot that the card shows: the first listed report and its text.
+function snapshotKey(item: ReportItem): string {
+  return `${item.reports.at(0)?.id ?? ""}\n${item.snapshot}`;
+}
+
+/**
+ * The translation to show. A translation from the list wins, also an explicit null. A loaded translation counts only
+ * for the snapshot it was loaded for.
+ */
+export function shownTranslation(item: ReportItem, loaded: LoadedTranslation | undefined): ReportTranslation | null {
+  if (item.translation !== undefined) return item.translation;
+  return loaded?.key === snapshotKey(item) ? loaded.value : null;
+}
+
 /**
  * The snapshot in the language of the admin. The list gives a stored translation. Without one, the card asks the
  * server one time; the server uses the stored translation of the content or translates the snapshot.
  */
 function useReportTranslation(item: ReportItem): ReportTranslation | null {
-  const [loaded, setLoaded] = useState<ReportTranslation | null | undefined>(undefined);
+  const [loaded, setLoaded] = useState<LoadedTranslation | undefined>(undefined);
   const missing: boolean = item.translation === undefined && item.author !== null;
   // The card shows the snapshot of the first listed report; translate that exact text.
   const reportId: string | undefined = item.reports.at(0)?.id;
+  const key: string = snapshotKey(item);
   useEffect((): (() => void) | undefined => {
     if (!missing) return undefined;
     let current = true;
@@ -116,18 +136,18 @@ function useReportTranslation(item: ReportItem): ReportTranslation | null {
       locale: getLocale(),
     }).then(
       (result): void => {
-        if (current) setLoaded(result.translation);
+        if (current) setLoaded({ key, value: result.translation });
       },
       // Without a translation, the card shows the original text.
       (): void => {
-        if (current) setLoaded(null);
+        if (current) setLoaded({ key, value: null });
       },
     );
     return (): void => {
       current = false;
     };
-  }, [missing, item.targetKind, item.targetId, reportId]);
-  return item.translation ?? loaded ?? null;
+  }, [missing, item.targetKind, item.targetId, reportId, key]);
+  return shownTranslation(item, loaded);
 }
 
 /** The reported text, translated when a translation exists, with "Translated from X · Show original". */

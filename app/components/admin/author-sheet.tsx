@@ -80,6 +80,16 @@ function request(action: AuthorAction, target: AuthorTarget, data: FormData): { 
     : { url, body: { action, note: text("note") } };
 }
 
+export interface AuthorCall {
+  url: string;
+  body: unknown;
+}
+
+/** After a failed author action: a step-up keeps the call for the key prompt; any other error goes back to the form. */
+export function afterAuthorFailure(error: unknown, call: AuthorCall): { pending: AuthorCall | null; error: string } {
+  return needsStepUp(error) ? { pending: call, error: "" } : { pending: null, error: errorText(error) };
+}
+
 /** The confirmation of one author action. It names the account and, for a block, the page. */
 export function AuthorSheet({
   action,
@@ -94,20 +104,21 @@ export function AuthorSheet({
 }>): ReactNode {
   const [busy, setBusy] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
-  const [pending, setPending] = useState<{ url: string; body: unknown } | null>(null);
+  const [pending, setPending] = useState<AuthorCall | null>(null);
   const formId = `author-${action}-${target.person.id}`;
   const vars = { name: target.person.name, page: target.page.name };
   const danger: boolean = action === "block" || action === "restrict";
 
-  async function send(call: { url: string; body: unknown }): Promise<void> {
+  async function send(call: AuthorCall): Promise<void> {
     setBusy(true);
     setError("");
     try {
       await adminRequest<unknown>(call.url, "POST", call.body);
       await onDone(t(copy[action].done, vars));
     } catch (error_: unknown) {
-      if (needsStepUp(error_)) setPending(call);
-      else setError(errorText(error_));
+      const next = afterAuthorFailure(error_, call);
+      setPending(next.pending);
+      setError(next.error);
       setBusy(false);
     }
   }
