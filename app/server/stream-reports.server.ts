@@ -6,13 +6,15 @@ import { directTipTotals, ledgerSumsSchema, type DirectTipTotals, type LedgerSum
 import { sessionReportSchema, type SessionReport } from "../lib/stream-report";
 import { SESSION_ENDS, SESSION_STARTS, SESSION_STATUSES } from "../lib/stream-session";
 import type { ReportDetail, ReportListItem } from "../lib/stream-report-view";
+import { reportViolations, reportViolationsStatement } from "./chat-ai-check.server";
 import { HttpError } from "./http.server";
 import { callIngest } from "./ingest-call.server";
 
 /**
  * The stream reports of a page for its owner (docs/stream-reports.md): the list, one report with its polls and
  * topics, the deletion of one report, the data export, and the deletion of the key of one viewer. A report has
- * counts only: no names, no platform user IDs, and no person keys.
+ * counts only: no names, no platform user IDs, and no person keys. The one exception is the part "Violations this
+ * stream": it reads the violation records of the AI check, with their display names (docs/chat-bot.md#ai-check).
  */
 
 /** The most reports of one page in one list. */
@@ -150,7 +152,15 @@ export async function readStreamReport(
     .parse(row.results)
     .at(0);
   if (!found) throw new HttpError(404, "Report not found.");
+  // The violations of the AI check from the start of the report to its end, or to now while it is live.
+  const violations = await reportViolationsStatement(
+    env.DB,
+    streamerId,
+    found.started_at,
+    found.ended_at ?? now + 1,
+  ).all();
   return {
+    violations: reportViolations(violations.results),
     ...listItem(found),
     report: storedReport(found.summary, found.timeline),
     polls: pollRows
@@ -300,5 +310,12 @@ export async function forgetViewer(
     init: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId }) },
   });
   if (!response.ok) throw new HttpError(502, "The page did not answer.");
-  return z.object({ forgotten: z.boolean() }).parse(await response.json()).forgotten;
+  const forgotten: boolean = z.object({ forgotten: z.boolean() }).parse(await response.json()).forgotten;
+  // The violation records of the AI check name the viewer too: they go with the key.
+  const records = await env.DB.prepare(
+    "DELETE FROM chat_violations WHERE streamer_id=? AND platform=? AND platform_user_id=?",
+  )
+    .bind(streamerId, platform, userId)
+    .run();
+  return forgotten || records.meta.changes > 0;
 }

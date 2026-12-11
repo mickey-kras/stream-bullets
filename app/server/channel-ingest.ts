@@ -29,7 +29,8 @@ import { type SessionHost, sessionsOf } from "./session-host";
 import { followAnswerRanges } from "./answer-ranges.server";
 import { tipEventSchema } from "../lib/tips";
 import { ChatBotHost } from "./chat-bot-host";
-import { chatModerationSchema } from "../lib/chat-moderation";
+import { chatModerationSchema, chatReleaseSchema } from "../lib/chat-moderation";
+import type { AiFlag } from "../lib/chat-ai-check";
 import { type PublishDeps, publishRequestSchema, publishRequested } from "./schedule-publish-host";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
@@ -83,6 +84,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/session-forget": "POST",
   "/chat-bot-config": "POST",
   "/chat-moderate": "POST",
+  "/chat-release": "POST",
   "/publish": "POST",
 };
 
@@ -169,6 +171,9 @@ export class ChannelIngest extends DurableObject<AppEnv> {
         const now: number = Date.now();
         this.ingest([{ kind: "delete", platform, messageId, receivedAt: now }], now);
       },
+      flagged: this.flagged.bind(this),
+      // The ladder of automatic timeouts counts in the current stream session (docs/chat-bot.md#escalation).
+      streamStart: (now: number): number | null => this.sessions.currentStart(now),
     });
     this.sessions = sessionsOf(
       ctx,
@@ -188,6 +193,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
         this.alerts.load();
         this.sessions.load();
         await this.playground.load();
+        await this.chatBot.loadBudget();
       }),
     );
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
@@ -230,7 +236,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (url.pathname === "/page-status") return this.pageStatusChanged();
     if (url.pathname === "/close") return this.closeAll();
     if (url.pathname === "/refresh") return Response.json(await this.youtube.refreshRequested());
-    if (url.pathname === "/chat-moderate") return this.chatModerate(request);
+    if (url.pathname.startsWith("/chat-")) return this.chatRequest(url.pathname, request);
     if (/^\/(alert|goal-count|playground|tip$|publish$)/.test(url.pathname))
       return this.hostRequest(url.pathname, request);
     return this.platformRequest(url.pathname, platform, request);
@@ -256,11 +262,50 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     return this.statusChanged(platform, request);
   }
 
+  /** A moderation or a release of the owner in Live chat. */
+  private chatRequest(pathname: string, request: Request): Promise<Response> {
+    if (pathname === "/chat-release") return this.chatRelease(request);
+    return this.chatModerate(request);
+  }
+
   /** A moderation of the owner in Live chat (docs/chat-bot.md#moderation). The Worker checked the owner. */
   private async chatModerate(request: Request): Promise<Response> {
     const parsed = chatModerationSchema.safeParse(await request.json().catch((): null => null));
     if (!parsed.success) return reply("Invalid moderation", 400);
     return Response.json({ result: await this.chatBot.moderate(parsed.data) });
+  }
+
+  /**
+   * The owner released a message that the AI check flagged ("Not a problem", docs/chat-bot.md#ai-check). The stored
+   * message loses its flag, and the `release` event lets the overlays show it. `gone`: the object no longer has it.
+   */
+  private async chatRelease(request: Request): Promise<Response> {
+    const parsed = chatReleaseSchema.safeParse(await request.json().catch((): null => null));
+    if (!parsed.success) return reply("Invalid release", 400);
+    const { platform, messageId } = parsed.data;
+    const changed: number = this.ctx.storage.sql.exec(
+      "UPDATE events SET body=json_remove(body, '$.flag') WHERE platform=? AND message_id=? AND json_extract(body, '$.flag') IS NOT NULL",
+      platform,
+      messageId,
+    ).rowsWritten;
+    // A message that left storage (an automatic delete) still gets the event: Live takes it off its flagged list.
+    this.broadcast({ kind: "release", platform, messageId, receivedAt: Date.now() });
+    return Response.json({ result: changed === 0 ? "gone" : "done" });
+  }
+
+  /**
+   * The AI check flagged a message: the stored message gets the flag, so a reconnect snapshot keeps it off the overlay,
+   * and the `flag` event takes it off the overlays and lists it in Live. A message that left storage (deleted, or
+   * older than the snapshot) gets no event.
+   */
+  private flagged(platform: ActivityPlatform, messageId: string, category: AiFlag): void {
+    const changed: number = this.ctx.storage.sql.exec(
+      "UPDATE events SET body=json_set(body, '$.flag', ?) WHERE platform=? AND message_id=?",
+      category,
+      platform,
+      messageId,
+    ).rowsWritten;
+    if (changed > 0) this.broadcast({ kind: "flag", platform, messageId, category, receivedAt: Date.now() });
   }
 
   /** A publish of a scheduled stream (docs/schedule-publishing.md). The Worker checked the owner and the scope. */
@@ -428,12 +473,15 @@ export class ChannelIngest extends DurableObject<AppEnv> {
   }
 
   private broadcast(event: ActivityEvent): void {
-    const message = JSON.stringify({ type: "event", event });
+    // A live message that the AI check reads waits on the overlay for its answer (docs/chat-bot.md#overlay-hold).
+    const { check, hold } = this.chatBot.screening(event);
+    const sent: ActivityEvent = hold > 0 && event.kind === "chat" ? { ...event, hold } : event;
+    const message = JSON.stringify({ type: "event", event: sent });
     for (const socket of this.openSockets()) this.send(socket, message);
     this.playground.receive(event);
     this.alerts.receive(event);
     this.sessions.receive(event, Date.now());
-    this.chatBot.receive(event);
+    this.chatBot.receive(event, check);
   }
 
   // Ingestion -----------------------------------------------------------------------------------------------------

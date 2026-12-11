@@ -84,6 +84,10 @@ export const TIP_ENTRY_KINDS = ["tip", "refund"] as const;
 
 export const MASH_PHASES = ["setup", "countdown", "live", "finished"] as const;
 
+/** The AI check of live chat (docs/chat-bot.md#ai-check): the categories and the decisions of a violation record. */
+export const CHAT_VIOLATION_CATEGORIES = ["violence", "sexual", "harassment", "spam"] as const;
+export const CHAT_VIOLATION_DECISIONS = ["hidden", "timeout", "released", "banned"] as const;
+
 // SQL `IN (...)` values must be constants, never user input.
 export function sqlList(values: readonly (string | number)[]): string {
   return values

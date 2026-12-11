@@ -2,12 +2,12 @@ import { z } from "zod";
 import type { AppEnv } from "../../env";
 import type { LiveSnapshot, Streamer } from "../../types";
 import { alertControlSchema, type AlertsReply } from "../../lib/alert-control";
-import { chatModerationSchema } from "../../lib/chat-moderation";
+import { chatModerationSchema, chatReleaseSchema } from "../../lib/chat-moderation";
 import { ORIENTATIONS, type Orientation } from "../../lib/overlay-layers";
 import { deckActionSchema, type DeckAction, type DeckLayer, type DeckState } from "../../lib/stream-deck";
 import { isStreamerListed } from "../access.server";
 import { controlAlerts } from "../alert-control.server";
-import { moderateLiveChat } from "../chat-moderation.server";
+import { moderateLiveChat, releaseLiveChat } from "../chat-moderation.server";
 import { activityAvailable } from "../channel-tokens.server";
 import { consumeMutationQuota, getOverlaySnapshot, getOwnStreamer, getStreamer, mutateEntry } from "../data.server";
 import { dockKeyMatches, regenerateDockKey } from "../dock-key.server";
@@ -217,6 +217,13 @@ export const dockRoutes: ApiRoute[] = [
   openWrite("POST", /dock\/([a-z0-9_]{3,30})\/moderate/, async ({ request, env, match }) => {
     const streamer: Streamer = await dockPage(env, match[1], request);
     await moderateLiveChat(env, streamer, await readJson(request, chatModerationSchema), "dock");
+    return json({ result: "done" });
+  }),
+  // POST /api/dock/:handle/release {platform, messageId} → {result}: "Not a problem" for a message that the AI check
+  // flagged, in the chat of the dock, with the dock key in the header.
+  openWrite("POST", /dock\/([a-z0-9_]{3,30})\/release/, async ({ request, env, match }) => {
+    const streamer: Streamer = await dockPage(env, match[1], request);
+    await releaseLiveChat(env, streamer, await readJson(request, chatReleaseSchema));
     return json({ result: "done" });
   }),
   // POST /api/dock/:handle/poll {id} → {id}: closes the voting of a poll of the page.

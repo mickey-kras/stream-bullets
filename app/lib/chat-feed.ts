@@ -19,6 +19,8 @@ import { alertShownOn, type AlertView } from "./alerts";
  * - A reconnect snapshot is authoritative for its window. It never animates and never replays.
  * - Live messages wait in a short queue. A burst favours the newest messages over animation.
  * - Moderation removes rows and queued messages. Nothing here ever runs a chat command.
+ * - A live message that the AI check reads (`hold`) waits that long before its queue. A `flag` event keeps it off, or
+ *   takes it off the screen when the check answered late. A `release` of the owner lets it enter after all.
  * - An alert with the mark in chat is one row in the same flow (issue #1043). It has no text of the supporter, and
  *   moderation of chat does not remove it.
  */
@@ -44,6 +46,9 @@ export type ChatLimits = { readonly [K in keyof typeof CHAT_LIMITS]: number };
 
 /** Ids of moderated messages that the state remembers, so a late duplicate never shows a removed message again. */
 export const MAX_REMOVED_IDS = 1_000;
+
+/** Flagged messages that the state keeps for a release of the owner. The oldest go first. */
+export const MAX_FLAGGED = 50;
 
 /** IDs of marked alerts that the state remembers, so the state of the alerts that comes again makes no second row. */
 export const MAX_MARKED_IDS = 50;
@@ -94,6 +99,21 @@ export interface AlertRow extends RowBase {
 /** A row of the chat: a message, or the mark of an alert. `alert` tells them apart. */
 export type ChatRow = MessageRow | AlertRow;
 
+/** A message that waits for the AI check until the local time `until`. */
+export interface HeldRow {
+  row: MessageRow;
+  until: number;
+}
+
+/**
+ * A flagged message, with a local time for its release limit: the time of its flag, or for a message that came
+ * flagged (a snapshot), the local time of the message.
+ */
+export interface FlaggedRow {
+  row: MessageRow;
+  at: number;
+}
+
 export interface ChatState {
   /** Goes up at each reset (a `reset` action or an `unavailable` message). Rows from an earlier epoch never fade. */
   epoch: number;
@@ -104,6 +124,10 @@ export interface ChatState {
   rows: ChatRow[];
   /** Live messages waiting to enter, oldest first. */
   pending: ChatRow[];
+  /** Live messages that wait for the AI check (`hold`), oldest first. Each enters the queue at its `until`. */
+  held: HeldRow[];
+  /** Messages that the AI check flagged, oldest first (bounded by MAX_FLAGGED). A release lets one enter. */
+  flagged: FlaggedRow[];
   /** Ids of moderated messages (bounded by MAX_REMOVED_IDS, oldest forgotten first). */
   removed: ReadonlySet<string>;
   /** IDs of the alerts that got a mark, the oldest first (bounded by MAX_MARKED_IDS). */
@@ -134,7 +158,17 @@ export type ChatAction =
   | { type: "reset" };
 
 export function initialChatState(): ChatState {
-  return { epoch: 0, at: 0, seq: 0, rows: [], pending: [], removed: new Set<string>(), marked: [] };
+  return {
+    epoch: 0,
+    at: 0,
+    seq: 0,
+    rows: [],
+    pending: [],
+    held: [],
+    flagged: [],
+    removed: new Set<string>(),
+    marked: [],
+  };
 }
 
 // Leading white space and invisible format characters (ZWJ, BOM, bidi marks) are skipped. "！" is the full-width "!".
@@ -253,7 +287,9 @@ function dismiss(state: ChatState, gone: (row: ChatRow) => boolean, now: number)
   });
   const pending: ChatRow[] = state.pending.filter((row: ChatRow): boolean => !gone(row));
   if (pending.length !== state.pending.length) changed = true;
-  return changed ? { ...state, rows, pending } : state;
+  const held: HeldRow[] = state.held.filter((item: HeldRow): boolean => !gone(item.row));
+  if (held.length !== state.held.length) changed = true;
+  return changed ? { ...state, rows, pending, held } : state;
 }
 
 /** Removes the shown and queued command rows when hideCommands turns on (see ChatAction `filter`). */
@@ -310,6 +346,16 @@ function advance(state: ChatState, now: number, limits: ChatLimits): ChatState {
     if (next !== null) rows.push(next);
   }
   let pending: ChatRow[] = state.pending;
+  let held: HeldRow[] = state.held;
+  if (held.some((item: HeldRow): boolean => item.until <= now)) {
+    changed = true;
+    pending = queue(
+      pending,
+      held.filter((item: HeldRow): boolean => item.until <= now).map((item: HeldRow): ChatRow => item.row),
+      limits,
+    );
+    held = held.filter((item: HeldRow): boolean => item.until > now);
+  }
   if (pending.length > 0 && now - lastPromotion(rows) >= limits.enterIntervalMs) {
     changed = true;
     if (pending.length > limits.burstThreshold) {
@@ -327,7 +373,13 @@ function advance(state: ChatState, now: number, limits: ChatLimits): ChatState {
     changed = true;
     rows = bounded;
   }
-  return changed ? { ...state, rows, pending } : state;
+  return changed ? { ...state, rows, pending, held } : state;
+}
+
+/** The queue with `rows` at its end. A full queue drops its oldest message: fresh chat matters more than complete chat. */
+function queue(pending: readonly ChatRow[], rows: readonly ChatRow[], limits: ChatLimits): ChatRow[] {
+  const next: ChatRow[] = [...pending, ...rows];
+  return next.length > limits.maxPending ? next.slice(next.length - limits.maxPending) : next;
 }
 
 /**
@@ -359,16 +411,76 @@ function bound(rows: ChatRow[], now: number, limits: ChatLimits, animate: boolea
   });
 }
 
-function receiveChat(state: ChatState, chat: ActivityChat, options: ChatOptions): ChatState {
+/** True when the state has the message: on screen, queued, held or flagged. */
+function knownChat(state: ChatState, id: string): boolean {
+  const known = (row: ChatRow): boolean => row.id === id;
+  return (
+    state.removed.has(id) ||
+    state.rows.some(known) ||
+    state.pending.some(known) ||
+    state.held.some((item: HeldRow): boolean => item.row.id === id) ||
+    state.flagged.some((item: FlaggedRow): boolean => item.row.id === id)
+  );
+}
+
+/** The flagged list with more messages, without its oldest past MAX_FLAGGED. */
+function addFlagged(flagged: readonly FlaggedRow[], items: readonly FlaggedRow[]): FlaggedRow[] {
+  const next: FlaggedRow[] = [...flagged, ...items];
+  return next.length > MAX_FLAGGED ? next.slice(next.length - MAX_FLAGGED) : next;
+}
+
+function receiveChat(state: ChatState, chat: ActivityChat, options: ChatOptions, now: number): ChatState {
   const limits: ChatLimits = limitsOf(options);
-  const known = (row: ChatRow): boolean => row.id === chat.id;
-  if (state.removed.has(chat.id) || state.rows.some(known) || state.pending.some(known)) return state;
-  if (hidden(chat, options)) return state;
+  if (knownChat(state, chat.id) || hidden(chat, options)) return state;
   const seq: number = state.seq + 1;
-  let pending: ChatRow[] = [...state.pending, toRow(chat, seq, limits)];
-  // A full queue drops its oldest message: fresh chat matters more than complete chat.
-  if (pending.length > limits.maxPending) pending = pending.slice(pending.length - limits.maxPending);
-  return { ...state, seq, pending };
+  const row: MessageRow = toRow(chat, seq, limits);
+  if (chat.flag !== undefined) return { ...state, seq, flagged: addFlagged(state.flagged, [{ row, at: now }]) };
+  // A live message that the AI check reads waits for its answer. A message of a snapshot never waits.
+  if (chat.live && chat.hold !== undefined && chat.hold > 0)
+    return { ...state, seq, held: [...state.held, { row, until: now + chat.hold }] };
+  return { ...state, seq, pending: queue(state.pending, [row], limits) };
+}
+
+/**
+ * The AI check flagged a message. A held or queued message never enters. A message on screen (the check answered
+ * after the hold) leaves at once, without the text of a removed row. The state keeps the message for a release.
+ */
+function flagChat(state: ChatState, id: string, now: number): ChatState {
+  if (state.flagged.some((item: FlaggedRow): boolean => item.row.id === id)) return state;
+  const found: MessageRow[] = [];
+  const held: HeldRow[] = state.held.filter((item: HeldRow): boolean => {
+    if (item.row.id !== id) return true;
+    found.push(item.row);
+    return false;
+  });
+  const pending: ChatRow[] = state.pending.filter((row: ChatRow): boolean => {
+    if (row.alert !== undefined || row.id !== id) return true;
+    found.push(row);
+    return false;
+  });
+  const rows: ChatRow[] = state.rows.map((row: ChatRow): ChatRow => {
+    if (row.alert !== undefined || row.id !== id || !active(row)) return row;
+    found.push(row);
+    return { ...row, phase: "leaving", phaseAt: now, animate: false };
+  });
+  if (found.length === 0) return state;
+  const kept: MessageRow = { ...found[0], phase: "shown", animate: false, shownAt: 0, phaseAt: 0 };
+  return { ...state, rows, pending, held, flagged: addFlagged(state.flagged, [{ row: kept, at: now }]) };
+}
+
+/**
+ * The owner released a flagged message: it enters through the queue, as a new message. A message that was flagged
+ * longer ago than the lifetime of a row stays off: the chat moved on. A command stays off while the layer hides
+ * commands.
+ */
+function releaseChat(state: ChatState, id: string, now: number, options: ChatOptions): ChatState {
+  const limits: ChatLimits = limitsOf(options);
+  const item: FlaggedRow | undefined = state.flagged.find((entry: FlaggedRow): boolean => entry.row.id === id);
+  if (item === undefined) return state;
+  const flagged: FlaggedRow[] = state.flagged.filter((entry: FlaggedRow): boolean => entry !== item);
+  const fresh: boolean = now - item.at < limits.lifetimeMs;
+  if (!fresh || (options.hideCommands && item.row.command)) return { ...state, flagged };
+  return { ...state, flagged, pending: queue(state.pending, [item.row], limits) };
 }
 
 /** Moderation names chat messages only: the mark of an alert stays. */
@@ -400,9 +512,22 @@ function moderate(
     changed = true;
     return false;
   });
+  const held: HeldRow[] = state.held.filter((item: HeldRow): boolean => {
+    if (!match(item.row)) return true;
+    ids.push(item.row.id);
+    changed = true;
+    return false;
+  });
+  const flagged: FlaggedRow[] = state.flagged.filter((item: FlaggedRow): boolean => {
+    if (!match(item.row)) return true;
+    ids.push(item.row.id);
+    changed = true;
+    return false;
+  });
   const removed: ReadonlySet<string> = remember(state.removed, ids);
   if (!changed && removed === state.removed) return state;
-  return { ...state, rows: changed ? rows : state.rows, pending: changed ? pending : state.pending, removed };
+  if (!changed) return { ...state, removed };
+  return { ...state, rows, pending, held, flagged, removed };
 }
 
 /** The ID of the row that marks an alert. A chat message can have the ID of a support event. */
@@ -435,7 +560,11 @@ function receiveAlert(state: ChatState, alert: AlertView, limits: ChatLimits): C
 function receiveEvent(state: ChatState, event: ActivityEvent, now: number, options: ChatOptions): ChatState {
   switch (event.kind) {
     case "chat":
-      return receiveChat(state, event, options);
+      return receiveChat(state, event, options, now);
+    case "flag":
+      return flagChat(state, `${event.platform}:${event.messageId}`, now);
+    case "release":
+      return releaseChat(state, `${event.platform}:${event.messageId}`, now, options);
     case "delete": {
       const id = `${event.platform}:${event.messageId}`;
       return moderate(state, (row: MessageRow): boolean => row.id === id, "removed", id, now);
@@ -455,6 +584,42 @@ function receiveEvent(state: ChatState, event: ActivityEvent, now: number, optio
       // `status` changes nothing on screen.
       return state;
   }
+}
+
+/**
+ * The flagged messages that the owner released while this page was away: the snapshot has them without a flag. They
+ * enter at once, before the cutoff of newer rows, with the limits of a release: the lifetime and the command filter.
+ */
+function releasedAway(
+  flagged: readonly FlaggedRow[],
+  ids: ReadonlySet<string>,
+  flags: ReadonlySet<string>,
+  now: number,
+  options: ChatOptions,
+): MessageRow[] {
+  const limits: ChatLimits = limitsOf(options);
+  return flagged
+    .filter((item: FlaggedRow): boolean => ids.has(item.row.id) && !flags.has(item.row.id))
+    .filter((item: FlaggedRow): boolean => now - item.at < limits.lifetimeMs)
+    .filter((item: FlaggedRow): boolean => !(options.hideCommands && item.row.command))
+    .map(
+      (item: FlaggedRow): MessageRow => ({ ...item.row, phase: "shown", shownAt: now, phaseAt: now, animate: false }),
+    );
+}
+
+/**
+ * A flagged message of a snapshot joins the flagged list, unless the list has it or the layer hides it as a command.
+ * `at` is the local time of the message: its age bounds the release, as for a flag that came live.
+ */
+function snapshotFlag(
+  flagged: FlaggedRow[],
+  chat: ActivityChat,
+  row: MessageRow,
+  at: number,
+  options: ChatOptions,
+): FlaggedRow[] {
+  if (hidden(chat, options) || flagged.some((item: FlaggedRow): boolean => item.row.id === chat.id)) return flagged;
+  return addFlagged(flagged, [{ row, at }]);
 }
 
 /**
@@ -484,17 +649,40 @@ function receiveSnapshot(
   // A snapshot has chat only: it tells nothing about the mark of an alert, so the mark stays.
   const confirmed = (row: ChatRow): boolean =>
     row.alert !== undefined || !active(row) || ids.has(row.id) || outside(row);
-  // Queued messages enter at once: the snapshot already holds anything newer.
-  const flushed: ChatRow[] = state.pending
+  // A message that the snapshot has as flagged never enters. A release that this page missed lets it enter.
+  const flags = new Set<string>(
+    chats.filter((chat: ActivityChat): boolean => chat.flag !== undefined).map((chat: ActivityChat): string => chat.id),
+  );
+  const unflagged = (row: ChatRow): boolean => row.alert !== undefined || !flags.has(row.id);
+  // Queued and held messages enter at once: the snapshot already holds anything newer.
+  const flushed: ChatRow[] = [...state.pending, ...state.held.map((item: HeldRow): ChatRow => item.row)]
     .filter(confirmed)
+    .filter(unflagged)
     .map((row: ChatRow): ChatRow => ({ ...row, phase: "shown", shownAt: now, phaseAt: now, animate: false }));
-  let rows: ChatRow[] = [...state.rows.filter(confirmed), ...flushed];
+  let rows: ChatRow[] = [
+    ...state.rows.filter(confirmed).filter(unflagged),
+    ...flushed,
+    ...releasedAway(state.flagged, ids, flags, now, options),
+  ];
   const known = new Set<string>(rows.map((row: ChatRow): string => row.id));
+  let flagged: FlaggedRow[] = state.flagged.filter(
+    (item: FlaggedRow): boolean => flags.has(item.row.id) || outside(item.row),
+  );
   // The newest chat message on screen. The mark of an alert has the time of its alert, which is not a chat time.
   let newest: number = Number.NEGATIVE_INFINITY;
   for (const row of rows) if (row.alert === undefined && row.receivedAt > newest) newest = row.receivedAt;
   let seq: number = state.seq;
   for (const chat of chats) {
+    if (chat.flag !== undefined) {
+      flagged = snapshotFlag(
+        flagged,
+        chat,
+        toRow(chat, seq, limits),
+        Math.min(now, chat.receivedAt - serverOffset),
+        options,
+      );
+      continue;
+    }
     if (chat.receivedAt < newest || known.has(chat.id) || state.removed.has(chat.id) || hidden(chat, options)) continue;
     const shownAt: number = Math.min(now, chat.receivedAt - serverOffset);
     if (now - shownAt >= limits.lifetimeMs) continue;
@@ -503,7 +691,7 @@ function receiveSnapshot(
     rows.push({ ...toRow(chat, seq, limits), shownAt, phaseAt: now });
   }
   rows = bound(rows, now, limits, false);
-  return { ...state, seq, rows, pending: [] };
+  return { ...state, seq, rows, pending: [], held: [], flagged };
 }
 
 /**
@@ -555,6 +743,7 @@ export function nextWakeAt(state: ChatState, options: ChatOptions): number | nul
     const due: number = lastPromotion(state.rows) + limits.enterIntervalMs;
     wake = Math.min(wake, Number.isFinite(due) ? due : 0);
   }
+  for (const item of state.held) wake = Math.min(wake, item.until);
   return Number.isFinite(wake) ? wake : null;
 }
 

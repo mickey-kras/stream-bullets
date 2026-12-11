@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActivityPlatform } from "./activity";
+import { aiCheckPatchSchema, aiCheckSchema } from "./chat-ai-check";
 import { BLOCKED_WORDS_MAX, blockedWordKeySchema, filtersPatchSchema, filtersSchema } from "./chat-filters";
 import { COMMAND_ALIASES, COMMANDS } from "./playground/crowd";
 
@@ -8,7 +9,8 @@ import { COMMAND_ALIASES, COMMANDS } from "./playground/crowd";
  * on a platform where the owner turns posting on. Each part has its own switch. A later part adds fields with
  * defaults, so a stored value of an earlier version stays valid. Moderation in Live chat (`moderation`) is such a
  * part: it acts as the streamer's account too, and only on a platform where the owner turns it on. The automatic
- * filters (`filters`, `blockedWords`) use the same moderation, so they act only where moderation is on.
+ * filters (`filters`, `blockedWords`) use the same moderation, so they act only where moderation is on. The AI check
+ * (`aiCheck`) keeps flagged messages off the overlay; its automatic timeout also acts only where moderation is on.
  */
 
 /** The commands that the chatbot answers without setup. */
@@ -34,7 +36,7 @@ export const TIMER_INTERVAL_DEFAULT = 15;
 export const TIMER_MESSAGES_MIN = 10;
 /**
  * The longest stored settings text. 20 commands and 5 timers at their longest, with each `"` or `\` of a text
- * escaped, the filters, and 50 blocked words of 40 characters take about 15,600 characters (docs/chat-bot.md#storage).
+ * escaped, the filters, 50 blocked words of 40 characters and the AI check take about 15,750 characters (docs/chat-bot.md#storage).
  * A blocked word has only letters, digits, marks and spaces, so JSON escapes none of it. The table checks the same
  * limit.
  */
@@ -196,6 +198,8 @@ export const chatBotSettingsSchema = z
     filters: filtersSchema.prefault({}),
     /** The blocked words and phrases, each under its own stored form, so a merge patch adds or removes one. */
     blockedWords: z.record(blockedWordKeySchema, z.literal(true)).prefault({}),
+    /** The AI check of live chat (chat-ai-check.ts). Off by default. */
+    aiCheck: aiCheckSchema.prefault({}),
   })
   .strict()
   .superRefine((settings, context): void => {
@@ -274,6 +278,7 @@ export const chatBotPatchSchema = z
     filters: filtersPatchSchema.optional(),
     /** `true` adds a blocked word under its stored form (`blockedWordKey`), and `null` removes it. */
     blockedWords: z.record(blockedWordKeySchema, z.literal(true).nullable()).optional(),
+    aiCheck: aiCheckPatchSchema.optional(),
   })
   .strict();
 export type ChatBotPatch = z.infer<typeof chatBotPatchSchema>;

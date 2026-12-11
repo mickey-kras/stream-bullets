@@ -517,6 +517,7 @@ The owner of a page reads and deletes the reports of that page. [API reference](
 - The list has a maximum of 50 reports, the newest first. `next` continues the list.
 - One report has its summary, its timeline, the titles of its polls and topics, and its direct tips (`directTips`).
   `directTips` is null when the report has no **Direct tips** part.
+- One report also has `violations`: the [violations this stream](#violations-this-stream). The CSV does not have them.
 - The CSV endpoint gives the file of [CSV](#csv).
 - The owner can delete one ended report, but not a live report: its recorder writes it again.
   The time of a deleted report stays in `stream_report_deletions` (migration `0053`), without its counts.
@@ -546,6 +547,7 @@ The owner picks the stream in a list, the newest first. A live stream shows its 
 | Direct tips | A table with one row for each currency: the tips, the fees, the refunds, and the net amount. See [Direct tips](#direct-tips). |
 | Support | The support of each platform, its money in each currency, and the anonymous count |
 | Polls and Topics | The polls with their votes, and the topics with the number of times on stream |
+| Violations this stream | The messages that the AI check flagged in the time of the report. See [Violations this stream](#violations-this-stream). |
 | Timeline | The start, each channel that goes live or stops, each gap, each topic on stream, and the end |
 
 - Each action has an icon. The labels follow the width of the row, with container queries in `app/components/tools/reports.css`:
@@ -558,7 +560,20 @@ The owner picks the stream in a list, the newest first. A live stream shows its 
 - The section marks the first-time and the returning contributors as an estimate.
   While the history does not cover the look-back time, the section says "History starts" and the date.
 - A metric without a value says why, for example that the connection does not read support events.
-- The section has no names of people and no peak viewers.
+- The section has no peak viewers. Only **Violations this stream** and the naughty list have names of people.
+
+Below the report, the section has the [naughty list](chat-bot.md#naughty-list) of the page.
+
+### Violations this stream
+
+This part lists the records of the [AI check](chat-bot.md#ai-check) from the start of the report to its end, or to now for a live report. It lists at most 500 records, the oldest first (`REPORT_VIOLATIONS_MAX`).
+Each row has the time in the stream, the display name and the platform of the viewer, the category, and the action:
+
+- **Hidden from the overlay**: the check kept the message off the overlay.
+- **Timed out for** a length: the chatbot also deleted the message and timed out the viewer.
+- **Not a problem**: the owner released the message.
+
+The part has no message text. The records come from `chat_violations`, which the hourly cleanup deletes after 90 days. Thus an older report shows no violations.
 
 `app/lib/stream-report-view.ts` makes the tiles, the support, and the timeline from a report. It is pure.
 
@@ -573,14 +588,15 @@ The browser writes the PDF. Thus each script and right-to-left text shows as on 
 - The page uses the language of the owner. Times show in the time zone of the computer, with the name of the zone.
 - The page reads the report with `GET /api/stream-reports/:id`, the API of the section. Thus the access rule of the CSV applies.
   Only the owner of the page reads it, and a deleted report gives no page.
-- The PDF has the same counts as the section and the CSV. The anonymous support is a count only. The PDF has no names of people and no user IDs.
+- The PDF has the same counts as the section and the CSV. The anonymous support is a count only. The PDF has no user IDs. Only **Violations this stream** has names of people.
 - A live report has no PDF: its counts can still change. **Download PDF** is unavailable, and the page says that the PDF comes after the stream.
 - On paper, the page has dark text on white. The buttons do not print. A panel, a tile, or a row of the timeline stays on one page.
 - A title, a poll, or a topic in a right-to-left script shows from right to left (`dir="auto"`).
 
 ## Privacy
 
-A report has counts only. It has no names, no platform user IDs, and no person keys.
+A report has counts only. It has no platform user IDs and no person keys. Only **Violations this stream** has names: the display names of the violation records, for 90 days.
+
 Anonymous support is one count for each platform. No row names a supporter.
 The input types of the CSV have no names and no IDs of people. Thus the CSV cannot have them.
 

@@ -25,6 +25,7 @@ export type IngestPath =
   | "session-forget"
   | "chat-bot-config"
   | "chat-moderate"
+  | "chat-release"
   | "publish";
 
 /**

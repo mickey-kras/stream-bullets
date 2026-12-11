@@ -14,6 +14,7 @@ import {
 import { TIMEOUT_CHOICES, type TimeoutSeconds } from "../../lib/chat-moderation";
 import { detached } from "../../lib/detached";
 import { lengthText } from "../timeout-length";
+import { AiCheck } from "./chat-bot-ai-check";
 import { DeleteItem, ItemRows, Section, type ChatBotEditor } from "./chat-bot-lists";
 
 /**
@@ -157,7 +158,9 @@ function BlockedWords({ editor }: Readonly<{ editor: ChatBotEditor }>): ReactNod
  */
 export function ChatFilters({ editor }: Readonly<{ editor: ChatBotEditor }>): ReactNode {
   const { filters, blockedWords } = editor.settings;
-  const on: number = CHAT_FILTERS.filter((filter: ChatFilter): boolean => filters[filter].enabled).length;
+  const on: number =
+    CHAT_FILTERS.filter((filter: ChatFilter): boolean => filters[filter].enabled).length +
+    (editor.settings.aiCheck.enabled ? 1 : 0);
   return (
     <Section data="filters" title={t("chatBot.filters.title")} status={t("chatBot.active", { count: on })}>
       <p className="muted">{t("chatBot.filters.intro")}</p>
@@ -165,6 +168,7 @@ export function ChatFilters({ editor }: Readonly<{ editor: ChatBotEditor }>): Re
         <FilterRow key={filter} editor={editor} filter={filter} />
       ))}
       {(filters.words.enabled || Object.keys(blockedWords).length > 0) && <BlockedWords editor={editor} />}
+      <AiCheck editor={editor} />
     </Section>
   );
 }

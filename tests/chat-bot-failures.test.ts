@@ -50,6 +50,8 @@ describe("a failed background task of the chatbot", (): void => {
       } as unknown as DurableObjectStorage,
       schedule: () => Promise.resolve(),
       deleted: (): void => undefined,
+      flagged: (): void => undefined,
+      streamStart: (): null => null,
     });
     const unhandled = vi.fn();
     process.on("unhandledRejection", unhandled);

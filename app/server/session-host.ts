@@ -217,6 +217,15 @@ export class SessionHost {
     this.people = countOf(sql, "SELECT count(*) AS n FROM session_people");
   }
 
+  /**
+   * The start of the stream session that counts now, or null when none counts. The AI check counts the violations of a
+   * viewer from here (docs/chat-bot.md#escalation): each new stream starts the ladder again.
+   */
+  currentStart(now: number): number | null {
+    const session = this.stored.state.session;
+    return session !== null && sessionCounts(this.stored.state, now) ? session.startedAt : null;
+  }
+
   /** The page is going away, and the caller deleted the storage: the recorder starts again with empty tables. */
   wipe(): void {
     this.wipes += 1;

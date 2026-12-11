@@ -14,6 +14,10 @@ import {
   type TimelineEvent,
 } from "../../lib/stream-report-view";
 import { intlLocale, t, tn, type MessageId } from "../../i18n";
+import type { ReportViolation } from "../../lib/chat-ai-check";
+import type { TimeoutSeconds } from "../../lib/chat-moderation";
+import { CATEGORY_TEXT } from "../channels/chat-bot-ai-check";
+import { lengthText } from "../timeout-length";
 import { Icon, type IconName } from "../ui/icon";
 import "./reports.css";
 
@@ -250,6 +254,66 @@ const EVENT_ICONS: Readonly<Record<TimelineEvent["kind"], IconName>> = {
   end: "stop",
 };
 
+/** What happened to a flagged message, in words. */
+function violationAction(violation: ReportViolation): string {
+  if (violation.decision === "timeout" && violation.durationSec !== null)
+    return t("tools.reports.violations.timeout", { length: lengthText(violation.durationSec as TimeoutSeconds) });
+  if (violation.decision === "released") return t("tools.reports.violations.released");
+  return t("tools.reports.violations.hidden");
+}
+
+/**
+ * The violations of the AI check in the time of the report (docs/stream-reports.md#violations-this-stream): who, the
+ * platform, the category, the time and the action. It has no message text.
+ */
+function ViolationsView({ detail }: Readonly<{ detail: ReportDetail }>): ReactNode {
+  return (
+    <section aria-labelledby="report-violations" className="report-part report-panel" data-report-violations="">
+      <h2 id="report-violations" className="report-h2">
+        {t("tools.reports.violations.title")}
+      </h2>
+      {detail.violations.length > 0 ? (
+        <div className="report-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{t("tools.reports.violations.time")}</th>
+                <th scope="col">{t("tools.reports.violations.who")}</th>
+                <th scope="col">{t("tools.reports.violations.category")}</th>
+                <th scope="col">{t("tools.reports.violations.action")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {detail.violations.map((violation: ReportViolation, index: number) => (
+                <tr key={`${violation.createdAt}-${violation.userId}-${index}`}>
+                  <td>
+                    <StackLabel id="tools.reports.violations.time" />
+                    <span className="report-clock">{streamClock(violation.createdAt, detail.startedAt)}</span>
+                  </td>
+                  <th scope="row">
+                    <bdi>{violation.name}</bdi>
+                    <span className="report-meta">{REPORT_PLATFORM_NAMES[violation.platform]}</span>
+                  </th>
+                  <td>
+                    <StackLabel id="tools.reports.violations.category" />
+                    {t(CATEGORY_TEXT[violation.category])}
+                  </td>
+                  <td>
+                    <StackLabel id="tools.reports.violations.action" />
+                    {violationAction(violation)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p>{t("tools.reports.violations.empty")}</p>
+      )}
+    </section>
+  );
+}
+
 /** The parts of a report, with its notes for a live or a lost session. */
 export function ReportBody({ detail }: Readonly<{ detail: ReportDetail }>): ReactNode {
   const tiles: Tile[] = audienceTiles(detail.report);
@@ -321,6 +385,7 @@ export function ReportBody({ detail }: Readonly<{ detail: ReportDetail }>): Reac
           )}
         </div>
       )}
+      <ViolationsView detail={detail} />
       <section aria-labelledby="report-timeline" className="report-part report-panel">
         <h2 id="report-timeline" className="report-h2">
           {t("tools.reports.timeline")}
