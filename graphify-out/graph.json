@@ -5217,7 +5217,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L100",
+      "source_location": "L105",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -5229,7 +5229,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L103",
+      "source_location": "L108",
       "target": "app_lib_post_review_reviewtext",
       "weight": 1.0
     },
@@ -5241,7 +5241,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L109",
+      "source_location": "L114",
       "target": "app_components_awaiting_review_awaitingreview_withdraw",
       "weight": 1.0
     },
@@ -5253,7 +5253,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L124",
+      "source_location": "L129",
       "target": "app_components_awaiting_review_awaitingreview_loadmore",
       "weight": 1.0
     },
@@ -5265,7 +5265,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L44",
+      "source_location": "L49",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -5277,7 +5277,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L44",
+      "source_location": "L49",
       "target": "app_components_awaiting_review_heldurl",
       "weight": 1.0
     },
@@ -5289,7 +5289,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L69",
+      "source_location": "L74",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -5301,7 +5301,19 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L92",
+      "source_location": "L93",
+      "target": "app_components_awaiting_review_showsawaiting",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_awaiting_review_awaitingreview",
+      "source_file": "app/components/awaiting-review.tsx",
+      "source_location": "L97",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5313,7 +5325,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview_loadmore",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L62",
+      "source_location": "L67",
       "target": "app_components_awaiting_review_heldurl",
       "weight": 1.0
     },
@@ -5325,7 +5337,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview_loadmore",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L69",
+      "source_location": "L74",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -5337,7 +5349,7 @@
       "relation": "calls",
       "source": "app_components_awaiting_review_awaitingreview_withdraw",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L82",
+      "source_location": "L87",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -214144,6 +214156,18 @@
       "relation": "imports",
       "source": "tests_review_queue_ui_test",
       "source_file": "tests/review-queue-ui.test.ts",
+      "source_location": "L5",
+      "target": "app_components_awaiting_review_showsawaiting",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_review_queue_ui_test",
+      "source_file": "tests/review-queue-ui.test.ts",
       "source_location": "L6",
       "target": "app_components_tools_review_card_reviewcard",
       "weight": 1.0
@@ -288997,6 +289021,17 @@
       "source": "app_components_awaiting_review",
       "source_file": "app/components/awaiting-review.tsx",
       "source_location": "L23",
+      "target": "app_components_awaiting_review_showsawaiting",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_awaiting_review",
+      "source_file": "app/components/awaiting-review.tsx",
+      "source_location": "L28",
       "target": "app_components_awaiting_review_boardshowsheld",
       "weight": 1.0
     },
@@ -289007,7 +289042,7 @@
       "relation": "contains",
       "source": "app_components_awaiting_review",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L32",
+      "source_location": "L37",
       "target": "app_components_awaiting_review_awaitingreview",
       "weight": 1.0
     },
@@ -289029,7 +289064,7 @@
       "relation": "contains",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L58",
+      "source_location": "L63",
       "target": "app_components_awaiting_review_awaitingreview_loadmore",
       "weight": 1.0
     },
@@ -289040,7 +289075,7 @@
       "relation": "contains",
       "source": "app_components_awaiting_review_awaitingreview",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L75",
+      "source_location": "L80",
       "target": "app_components_awaiting_review_awaitingreview_withdraw",
       "weight": 1.0
     },
@@ -375430,7 +375465,7 @@
       "relation": "indirect_call",
       "source": "app_components_awaiting_review_awaitingreview_loadmore",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L62",
+      "source_location": "L67",
       "target": "app_server_tip_webhooks_server_handle",
       "weight": 1.0
     },
@@ -398417,7 +398452,7 @@
       "label": "AwaitingReview()",
       "norm_label": "awaitingreview()",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L32"
+      "source_location": "L37"
     },
     {
       "_callable": true,
@@ -398428,7 +398463,7 @@
       "label": "loadMore()",
       "norm_label": "loadmore()",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L58"
+      "source_location": "L63"
     },
     {
       "_callable": true,
@@ -398439,7 +398474,7 @@
       "label": "withdraw()",
       "norm_label": "withdraw()",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L75"
+      "source_location": "L80"
     },
     {
       "_callable": true,
@@ -398450,7 +398485,7 @@
       "label": "boardShowsHeld()",
       "norm_label": "boardshowsheld()",
       "source_file": "app/components/awaiting-review.tsx",
-      "source_location": "L23"
+      "source_location": "L28"
     },
     {
       "_callable": true,
@@ -398462,6 +398497,17 @@
       "norm_label": "heldurl()",
       "source_file": "app/components/awaiting-review.tsx",
       "source_location": "L14"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_awaiting_review_showsawaiting",
+      "label": "showsAwaiting()",
+      "norm_label": "showsawaiting()",
+      "source_file": "app/components/awaiting-review.tsx",
+      "source_location": "L23"
     },
     {
       "_callable": true,

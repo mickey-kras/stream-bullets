@@ -19,6 +19,11 @@ export function heldUrl(handle: string, entryId: string | null, cursor: string |
   return `/api/streamers/${encodeURIComponent(handle)}/held${search ? `?${search}` : ""}`;
 }
 
+/** The list shows while it has posts, or older posts to load after the author deleted the loaded ones. */
+export function showsAwaiting(items: readonly OwnHeldPost[], next: string | null): boolean {
+  return items.length > 0 || next !== null;
+}
+
 /** The topic and poll lists show the own held topics and polls of a signed-in viewer. */
 export function boardShowsHeld(viewer: unknown, view: string): boolean {
   return Boolean(viewer) && (view === "topics" || view === "polls");
@@ -85,7 +90,7 @@ export function AwaitingReview({
     }
   }
 
-  if (items.length === 0) return null;
+  if (!showsAwaiting(items, next)) return null;
   return (
     <section
       className="awaiting-review"
