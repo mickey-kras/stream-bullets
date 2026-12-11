@@ -3,7 +3,8 @@ import type { AppEnv } from "../app/env";
 import { MASH_FLUSH_MS, MASH_TICK_MS } from "../app/lib/mash";
 import { DEFAULT_LAYERS, emptyCells, type Orientation } from "../app/lib/overlay-layers";
 import { MAX_PENDING_MESSAGES } from "../app/server/message-gate";
-import { IDLE_RESYNC_MS, PollRoom, RESYNC_INTERVAL_MS, SIDE_RECHECK_MS } from "../app/server/poll-room";
+import { SIDE_RECHECK_MS } from "../app/server/mash-sql";
+import { IDLE_RESYNC_MS, PollRoom, RESYNC_INTERVAL_MS } from "../app/server/poll-room";
 import type { LiveSnapshot } from "../app/types";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 import {

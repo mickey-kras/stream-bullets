@@ -18,7 +18,7 @@ import { OVERLAY_COLUMNS, overlayPublic, overlayValue, type OverlayRow } from ".
 import { validateTestEnvironment } from "./test-environment-config";
 import { detached } from "../lib/detached";
 import { MessageGate } from "./message-gate";
-import { SIDE_SQL, type BattleRow, type JournalRow, type TapRow } from "./mash-sql";
+import { SIDE_RECHECK_MS, SIDE_SQL, type BattleRow, type JournalRow, type TapRow } from "./mash-sql";
 import { ENTRY_ID, tapMessage, type TapMessage } from "./tap-message";
 import {
   leaseOf,
@@ -50,8 +50,6 @@ const USER_ID = /^[\w-]{1,100}$/;
 export const RESYNC_INTERVAL_MS = 15_000;
 export const IDLE_RESYNC_MS = 60_000;
 const STREAMER_ID = ENTRY_ID;
-// Read the side of a player again after this interval: the page block or the restriction of the account can change.
-export const SIDE_RECHECK_MS = 5_000;
 // Cache non-live battle lookups for this interval.
 const NOT_LIVE_CACHE_MS = 2_000;
 const ROOM_PATHS: Readonly<Record<string, "GET" | "POST">> = {
@@ -86,8 +84,7 @@ interface Battle {
   players: Set<string>;
   assistedPlayers: Set<string>;
   sideOf: Map<string, Promise<number | null>>;
-  // When each cached side was last read from D1. A side older than SIDE_RECHECK_MS is read again, so a block or a
-  // restriction stops the taps of a player during a battle. Sides from stored taps have no time yet.
+  // When D1 last gave each side (none for sides from stored taps): blocks and restrictions apply after a recheck.
   sideAt: Map<string, number>;
   // Players pending a D1 flush.
   pending: Set<string>;
@@ -508,20 +505,13 @@ export class PollRoom extends DurableObject<AppEnv> {
     return { type: "mash-ack", id: battle.id, mine: battle.mine.get(userId) ?? 0, accepted };
   }
 
-  // Cache player sides per battle for SIDE_RECHECK_MS, but never cache lookup failures. A failed recheck keeps the
-  // side it had.
+  // Cache player sides per battle for SIDE_RECHECK_MS. Never cache a failed lookup; a failed recheck keeps the side.
   private async sideFor(battle: Battle, userId: string): Promise<number | null | undefined> {
     const now = Date.now();
-    let side = battle.sideOf.get(userId);
+    const previous = battle.sideOf.get(userId);
+    let side = previous;
     if (!side || (battle.sideAt.get(userId) ?? 0) + SIDE_RECHECK_MS <= now) {
-      const previous = side;
-      const lookup = this.lookupSide(battle.id, userId);
-      side = previous
-        ? lookup.catch((): Promise<number | null> => {
-            console.error("mash_side_lookup_failed");
-            return previous;
-          })
-        : lookup;
+      side = previous ? this.lookupSide(battle.id, userId).catch(() => previous) : this.lookupSide(battle.id, userId);
       battle.sideOf.set(userId, side);
       battle.sideAt.set(userId, now);
     }

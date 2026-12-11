@@ -71,3 +71,5 @@ export async function assertBattle(db: D1Database, entryId: string): Promise<voi
 export const SIDE_SQL = `SELECT choice FROM entry_votes v WHERE v.entry_id=?1 AND v.user_id=?2
   AND NOT EXISTS(SELECT 1 FROM account_restrictions r WHERE r.user_id=?2)
   AND NOT EXISTS(SELECT 1 FROM page_blocks b JOIN entries e ON e.streamer_id=b.streamer_id WHERE e.id=?1 AND b.user_id=?2)`;
+// Read the side of a player again after this interval: a page block or a restriction can start during a battle.
+export const SIDE_RECHECK_MS = 5_000;
