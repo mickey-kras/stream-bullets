@@ -1,5 +1,5 @@
--- AI review of posts (docs/moderation.md#ai-review): the posts that the check held for the page owner, and the
--- newest held post that the owner saw in the notifications. New table and a new nullable column: no rows change.
+-- AI review of posts (docs/moderation.md#ai-review): the posts that the check held for review, and for each
+-- reviewer and page the newest held post that the reviewer saw in the notifications. New tables: no rows change.
 CREATE TABLE `held_posts` (
 	`id` text PRIMARY KEY NOT NULL,
 	`streamer_id` text NOT NULL,
@@ -27,4 +27,13 @@ CREATE INDEX `held_posts_author_idx` ON `held_posts` (`author_id`,`streamer_id`)
 CREATE INDEX `held_posts_entry_idx` ON `held_posts` (`entry_id`);--> statement-breakpoint
 CREATE INDEX `held_posts_comment_idx` ON `held_posts` (`comment_id`);--> statement-breakpoint
 CREATE INDEX `held_posts_expiry_idx` ON `held_posts` (`created_at`);--> statement-breakpoint
-ALTER TABLE `notification_preferences` ADD `held_read_at` integer;
+CREATE TABLE `held_reads` (
+	`user_id` text NOT NULL,
+	`streamer_id` text NOT NULL,
+	`read_at` integer NOT NULL,
+	PRIMARY KEY(`user_id`, `streamer_id`),
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`streamer_id`) REFERENCES `streamers`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `held_reads_streamer_idx` ON `held_reads` (`streamer_id`);

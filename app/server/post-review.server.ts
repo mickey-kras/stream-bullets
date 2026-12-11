@@ -10,6 +10,7 @@ import {
   type HeldText,
 } from "../lib/post-review";
 import { HttpError } from "./http.server";
+import { assertCanParticipate } from "./page-blocks.server";
 import { consumeMutationQuota } from "./quota.server";
 import { classifySafety } from "./safety-check.server";
 import type { CommentAction, EntryAction } from "./validation";
@@ -76,6 +77,8 @@ export async function reviewPost(
     timeoutMs: POST_REVIEW_TIMEOUT_MS,
     log: "post_review_failed",
   });
+  // A block or a restriction can arrive while the model reads the post.
+  await assertCanParticipate(env, streamerId, authorId);
   return verdict === "failed" ? null : verdict;
 }
 
@@ -111,7 +114,9 @@ async function holdIfFlagged(env: AppEnv, post: NewHeld, options: PostOptions): 
       SELECT ?1,s.id,?2,?3,?4,?5,?6,?7,?8 FROM streamers s WHERE s.id=?9
         AND (?4 IS NULL OR EXISTS(SELECT 1 FROM entries e WHERE e.id=?4 AND e.streamer_id=s.id))
         AND (?10 IS NULL OR EXISTS(SELECT 1 FROM entry_comments c WHERE c.id=?10 AND c.entry_id=?4 AND c.removed_at IS NULL))
-        AND (SELECT count(*) FROM held_posts h WHERE h.streamer_id=s.id) < ?11`,
+        AND (SELECT count(*) FROM held_posts h WHERE h.streamer_id=s.id) < ?11
+        AND NOT EXISTS(SELECT 1 FROM page_blocks b WHERE b.streamer_id=s.id AND b.user_id=?2)
+        AND NOT EXISTS(SELECT 1 FROM account_restrictions r WHERE r.user_id=?2)`,
   ).bind(
     post.id,
     post.authorId,

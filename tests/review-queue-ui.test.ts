@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { boardShowsHeld, heldUrl, showsAwaiting } from "../app/components/awaiting-review";
+import { resolvedBy } from "../app/components/tools/review-section";
 import { ReviewCard } from "../app/components/tools/review-card";
 import { NOTIFICATION_KINDS, notificationLabel } from "../app/lib/notification-kinds";
 import type { HeldPost, NotificationItem } from "../app/types";
@@ -60,6 +61,19 @@ describe("the review queue card", (): void => {
     expect(html).toContain("Do not publish");
     expect(html).not.toContain("Block author");
     expect(html).toContain('data-care="true"');
+  });
+
+  it("takes a blocked author's cards from the same page only", (): void => {
+    const own = held();
+    const other = held({ id: "60000000-0000-4000-8000-000000000002" });
+    const ideas = held({
+      id: "60000000-0000-4000-8000-000000000003",
+      page: { handle: "streambullets", name: "StreamBullets", official: true },
+    });
+    expect(resolvedBy(own, own, "remove")).toBe(true);
+    expect(resolvedBy(other, own, "remove")).toBe(false);
+    expect(resolvedBy(other, own, "block")).toBe(true);
+    expect(resolvedBy(ideas, own, "block")).toBe(false);
   });
 
   it("names the Ideas board for an administrator, links into it, and has no Block author there", async (): Promise<void> => {

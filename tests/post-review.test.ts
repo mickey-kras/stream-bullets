@@ -396,9 +396,41 @@ describe("the review queue", (): void => {
     expect(inbox.notifications).toEqual([expect.objectContaining({ kind: "held", count: 1, read: false })]);
     await expect(resolveHeld(env, "admin", { action: "block", id })).rejects.toMatchObject({ status: 400 });
     await expect(resolveHeld(env, "owner", { action: "approve", id })).rejects.toMatchObject({ status: 404 });
+    // The administrator's own page keeps its own read state.
+    await env.DB.prepare("UPDATE streamers SET owner_id='admin' WHERE id=?").bind(PAGE).run();
+    await mutateEntry(env, "troll", PAGE, topic);
+    expect((await listNotifications(env, "admin")).notifications).toHaveLength(2);
+    await markNotification(env, "admin", board.replaceAll("-", ""), true);
+    const after = (await listNotifications(env, "admin")).notifications;
+    const states = Object.fromEntries(after.map((row) => [row.id, row.read]));
+    expect(states).toEqual({ [board.replaceAll("-", "")]: true, [PAGE.replaceAll("-", "")]: false });
     await resolveHeld(env, "admin", { action: "approve", id });
     const published = await env.DB.prepare("SELECT streamer_id FROM entries WHERE id=?").bind(id).first();
     expect(published).toEqual({ streamer_id: board });
+  });
+
+  it("stops a post when the owner blocks its author while the model reads it", async (): Promise<void> => {
+    answer = async (): Promise<unknown> => {
+      await env.DB.prepare(
+        "INSERT INTO page_blocks (streamer_id,user_id,created_at,created_by,reason,source) VALUES (?,'troll',1,'owner','','page')",
+      )
+        .bind(PAGE)
+        .run();
+      return { response: "unsafe\nS10" };
+    };
+    await expect(mutateEntry(env, "troll", PAGE, topic)).rejects.toMatchObject({ code: "blocked_on_page" });
+    expect((await listHeldQueue(env, "owner", "en", [])).items).toEqual([]);
+    await env.DB.prepare("DELETE FROM page_blocks").run();
+    answer = async (): Promise<unknown> => {
+      await env.DB.prepare(
+        "INSERT INTO page_blocks (streamer_id,user_id,created_at,created_by,reason,source) VALUES (?,'troll',1,'owner','','page')",
+      )
+        .bind(PAGE)
+        .run();
+      return { response: "safe" };
+    };
+    await expect(mutateEntry(env, "troll", PAGE, topic)).rejects.toMatchObject({ code: "blocked_on_page" });
+    expect(await publicTitles()).not.toContain("Hello");
   });
 
   it("tells the owner in the notifications, and marks the row read and unread", async (): Promise<void> => {

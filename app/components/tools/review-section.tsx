@@ -17,6 +17,12 @@ const DONE: Readonly<Record<ReviewAction, "review.approved" | "review.removed" |
   block: "review.blocked",
 };
 
+/** Whether an action on `item` removes `value`: the post, and for a block the author's posts on its page. */
+export function resolvedBy(value: HeldPost, item: HeldPost, action: ReviewAction): boolean {
+  if (value.id === item.id) return true;
+  return action === "block" && value.author.id === item.author.id && value.page.handle === item.page.handle;
+}
+
 /**
  * The review queue of Streamer tools (docs/moderation.md#ai-review): the posts on the own page that the AI review
  * held. Only the owner and each author see them. The owner approves, removes, or blocks the author. Nothing happens
@@ -66,12 +72,7 @@ export function ReviewSection(): ReactNode {
     setError("");
     try {
       await postJson<unknown>("/api/held", { action, id: item.id });
-      // A block also removes the other held posts of the author.
-      setItems((current) =>
-        (current ?? []).filter(
-          (value: HeldPost) => value.id !== item.id && (action !== "block" || value.author.id !== item.author.id),
-        ),
-      );
+      setItems((current) => (current ?? []).filter((value: HeldPost) => !resolvedBy(value, item, action)));
       toast(t(DONE[action], { name: item.author.name }));
     } catch (error_: unknown) {
       setError(errorMessage(error_));

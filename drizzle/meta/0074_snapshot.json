@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "4311488a-6059-4a84-83ad-e5d3cab41273",
+  "id": "817c1468-324e-45b3-bbc5-1642ab5c6fda",
   "prevId": "8727fc5d-bacc-421b-ae19-e621b45c590b",
   "tables": {
     "ai_interest": {
@@ -2094,13 +2094,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": 0
-        },
-        "held_read_at": {
-          "name": "held_read_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {},
@@ -8603,6 +8596,80 @@
           "value": "json_valid(\"held_posts\".\"payload\") AND json_type(\"held_posts\".\"payload\") = 'object' AND length(\"held_posts\".\"payload\") <= 16384"
         }
       }
+    },
+    "held_reads": {
+      "name": "held_reads",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "streamer_id": {
+          "name": "streamer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "read_at": {
+          "name": "read_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "held_reads_streamer_idx": {
+          "name": "held_reads_streamer_idx",
+          "columns": [
+            "streamer_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "held_reads_user_id_user_id_fk": {
+          "name": "held_reads_user_id_user_id_fk",
+          "tableFrom": "held_reads",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "held_reads_streamer_id_streamers_id_fk": {
+          "name": "held_reads_streamer_id_streamers_id_fk",
+          "tableFrom": "held_reads",
+          "tableTo": "streamers",
+          "columnsFrom": [
+            "streamer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "held_reads_user_id_streamer_id_pk": {
+          "columns": [
+            "user_id",
+            "streamer_id"
+          ],
+          "name": "held_reads_user_id_streamer_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "account_restrictions": {
       "name": "account_restrictions",

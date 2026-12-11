@@ -452,9 +452,9 @@ describe("migrations 0006 onwards", (): void => {
     await expect(insert("h8", "edit", "spam", "topic", null).run()).rejects.toThrow(/CHECK constraint failed/);
     await expect(insert("h9", "topic", "spam", null, null, "[1]").run()).rejects.toThrow(/CHECK constraint failed/);
     const columns = (
-      await db.prepare("SELECT name FROM pragma_table_info('notification_preferences')").all<{ name: string }>()
+      await db.prepare("SELECT name FROM pragma_table_info('held_reads')").all<{ name: string }>()
     ).results.map((row) => row.name);
-    expect(columns).toContain("held_read_at");
+    expect(columns).toEqual(["user_id", "streamer_id", "read_at"]);
     await db.prepare("DELETE FROM held_posts").run();
   });
 

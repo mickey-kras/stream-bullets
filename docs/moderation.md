@@ -184,9 +184,10 @@ The translations share the cache `report_translations` and the daily limits.
 ### Notification
 
 The notification panel of the owner has one row for the held posts of the page (kind `held`).
+An administrator also gets a row for the official Ideas board.
 The row shows the number of held posts and opens the **Review** section.
-The row is unread while a held post is newer than the last held post that the owner read.
-The column `notification_preferences.held_read_at` keeps that time.
+The row is unread while a held post is newer than the last held post that the account read on that page.
+The table `held_reads` keeps that time for each account and page.
 The row has no switch, and it sends no browser push.
 
 ### Retention

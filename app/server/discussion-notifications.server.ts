@@ -190,7 +190,7 @@ const groups = `SELECT * FROM (SELECT g.id,g.kind,${groupCount} AS count,NULL AS
 // that the account read. Binds the account two times, then 1 for an administrator.
 const held = `SELECT lower(replace(s.id,'-','')) AS id,'held' AS kind,count(*) AS count,NULL AS comment_id,
     NULL AS entry_id,NULL AS entry_kind,NULL AS title,s.handle,NULL AS actor,max(h.created_at) AS at,
-    CASE WHEN max(h.created_at)<=coalesce((SELECT p.held_read_at FROM notification_preferences p WHERE p.user_id=?),0)
+    CASE WHEN max(h.created_at)<=coalesce((SELECT r.read_at FROM held_reads r WHERE r.user_id=? AND r.streamer_id=s.id),0)
       THEN 1 ELSE 0 END AS read
   FROM held_posts h JOIN streamers s ON s.id=h.streamer_id WHERE (s.owner_id=? OR (?=1 AND s.is_official=1))
   GROUP BY s.id`;
@@ -370,11 +370,11 @@ function heldReadStatement(
   id: string | null,
   read: boolean,
 ): D1PreparedStatement {
-  return env.DB.prepare(`INSERT INTO notification_preferences (user_id,held_read_at)
-    SELECT ?1,CASE WHEN ?3=1 THEN max(h.created_at) ELSE 0 END FROM held_posts h JOIN streamers s ON s.id=h.streamer_id
+  return env.DB.prepare(`INSERT INTO held_reads (user_id,streamer_id,read_at)
+    SELECT ?1,s.id,CASE WHEN ?3=1 THEN max(h.created_at) ELSE 0 END FROM held_posts h JOIN streamers s ON s.id=h.streamer_id
       WHERE (s.owner_id=?1 OR (?4=1 AND s.is_official=1)) AND (?2 IS NULL OR lower(replace(s.id,'-',''))=?2)
-      HAVING count(*)>0
-    ON CONFLICT(user_id) DO UPDATE SET held_read_at=excluded.held_read_at`).bind(
+      GROUP BY s.id
+    ON CONFLICT(user_id,streamer_id) DO UPDATE SET read_at=excluded.read_at`).bind(
     reader.viewerId,
     id,
     read ? 1 : 0,

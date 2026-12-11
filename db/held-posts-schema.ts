@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { user } from "./auth-schema";
 import { HELD_POST_FLAGS, HELD_POST_KINDS } from "./enums";
 import { entries, entryComments, enumCheck, streamers } from "./schema";
@@ -47,5 +47,26 @@ export const heldPosts = sqliteTable(
       "held_posts_payload_check",
       sql`json_valid(${table.payload}) AND json_type(${table.payload}) = 'object' AND length(${table.payload}) <= 16384`,
     ),
+  ],
+);
+
+/**
+ * For each account and each page that it reviews, the newest held post that the account saw in the notifications.
+ * A row of its own for each page keeps the own page and the official Ideas board apart for an administrator.
+ */
+export const heldReads = sqliteTable(
+  "held_reads",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    streamerId: text("streamer_id")
+      .notNull()
+      .references(() => streamers.id, { onDelete: "cascade" }),
+    readAt: integer("read_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.streamerId] }),
+    index("held_reads_streamer_idx").on(table.streamerId),
   ],
 );
