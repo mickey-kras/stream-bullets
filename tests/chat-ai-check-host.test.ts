@@ -1,0 +1,279 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ActivityChat, ActivityPlatform } from "../app/lib/activity";
+import { MODERATION_SCOPES } from "../app/lib/chat-bot";
+import { AI_CHECKS_PER_WINDOW, STREAM_FALLBACK_MS } from "../app/lib/chat-ai-check";
+import { cleanExpiredData } from "../app/server/cleanup.server";
+import { ChatBotHost, moderationReady, type Config } from "../app/server/chat-bot-host";
+import type { AppEnv } from "../app/env";
+import type { StoredTokens } from "../app/server/channel-tokens.server";
+import type { ProviderCall } from "./helpers/channels";
+import { READ_SCOPES, day, page, useChatBotHarness, type SettingsInput } from "./helpers/chat-bot";
+
+vi.mock("cloudflare:workers", () => import("./helpers/room"));
+
+/** The AI check in the ingest object (docs/chat-bot.md#ai-check): flags, the ladder, the never-ban rule. */
+
+const h = useChatBotHarness();
+const { addConnection, saveSettings, state } = h;
+
+/** The fake model: it answers each text with the answer that `verdicts` names, else `safe`. */
+let verdicts: Map<string, unknown>;
+let run: ReturnType<typeof vi.fn>;
+
+beforeEach(async (): Promise<void> => {
+  verdicts = new Map();
+  run = vi.fn((_model: string, input: { messages: { content: string }[] }): Promise<unknown> => {
+    const answer: unknown = verdicts.get(input.messages[0].content) ?? "safe";
+    if (answer instanceof Error) return Promise.reject(answer);
+    return Promise.resolve({ response: answer });
+  });
+  h.env.AI = { run } as unknown as Ai;
+  await h.env.DB.batch([
+    h.env.DB.prepare("DELETE FROM moderation_actions"),
+    h.env.DB.prepare("DELETE FROM chat_violations"),
+  ]);
+});
+
+let next = 0;
+function message(text: string, platform: ActivityPlatform = "twitch", more: Partial<ActivityChat> = {}): ActivityChat {
+  next += 1;
+  const id = `9d9d7a10-0000-4000-8000-${String(next).padStart(12, "0")}`;
+  return { ...h.chat(text, { id, user: "222", platform }), ...more };
+}
+
+function calls(): ProviderCall[] {
+  return h.fake.calls.filter(
+    (item: ProviderCall): boolean =>
+      /helix\/moderation|public\/v1\/chat\/|public\/v1\/moderation|liveChat\/bans/.test(item.url.pathname) ||
+      (item.method === "DELETE" && item.url.pathname.endsWith("liveChat/messages")),
+  );
+}
+
+async function checking(platform: ActivityPlatform, settings: SettingsInput, moderation = true): Promise<void> {
+  await addConnection(platform, [...READ_SCOPES[platform], ...MODERATION_SCOPES[platform]]);
+  expect((await saveSettings({ moderation: { [platform]: moderation }, ...settings })).status).toBe(200);
+  await state().drain();
+  // The first message loads the copy of the settings.
+  await h.deliver([message("warm up", platform)], platform);
+  run.mockClear();
+}
+
+async function violations(): Promise<{ category: string | null; decision: string; duration_sec: number | null }[]> {
+  const { results } = await h.env.DB.prepare(
+    "SELECT category, decision, duration_sec FROM chat_violations WHERE streamer_id=? ORDER BY created_at, rowid",
+  )
+    .bind(page)
+    .all<{ category: string | null; decision: string; duration_sec: number | null }>();
+  return results;
+}
+
+function timeouts(): number[] {
+  return calls()
+    .filter((item: ProviderCall): boolean => item.method === "POST")
+    .map((item: ProviderCall): number => (JSON.parse(item.body) as { data: { duration: number } }).data.duration);
+}
+
+describe("the AI check", (): void => {
+  it("flags a message, keeps it in a record without its text, and does nothing on the platform in the mode hide", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true } });
+    verdicts.set("you are vile", "unsafe\nS10");
+    await h.deliver([message("you are vile"), message("hello there")]);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(await violations()).toEqual([{ category: "harassment", decision: "hidden", duration_sec: null }]);
+    const stored = await h.env.DB.prepare("SELECT * FROM chat_violations").first<Record<string, unknown>>();
+    expect(JSON.stringify(stored)).not.toContain("vile");
+    expect(calls()).toEqual([]);
+  });
+
+  it("is off by default and costs nothing", async (): Promise<void> => {
+    await checking("twitch", {});
+    await h.deliver([message("you are vile")]);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("leaves the streamer, the moderators and the other exempt badges", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true } });
+    await h.deliver([
+      message("hello host", "twitch", { user: { id: "111", displayName: "Host" } }),
+      message("hello mod", "twitch", { badges: [{ id: "moderator", label: "moderator" }] }),
+      message("hello lead", "twitch", { badges: [{ id: "lead_moderator", label: "lead" }] }),
+      message("hello owner", "twitch", { badges: [{ id: "broadcaster", label: "broadcaster" }] }),
+    ]);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("fails open when the model fails: no flag, no record, no action", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true, mode: "timeout" } });
+    verdicts.set("you are vile", new Error("model down"));
+    verdicts.set("strange answer", "I am not sure");
+    const warn = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
+    await h.deliver([message("you are vile"), message("strange answer")]);
+    expect(await violations()).toEqual([]);
+    expect(calls()).toEqual([]);
+    expect(warn).toHaveBeenCalledWith("chat_ai_check_failed", { cause: "Error" });
+    expect(warn).toHaveBeenCalledWith("chat_ai_check_failed", { cause: "answer" });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("vile");
+  });
+
+  it(`checks at most ${AI_CHECKS_PER_WINDOW} messages of a page each minute`, async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true } });
+    await h.deliver(Array.from({ length: AI_CHECKS_PER_WINDOW + 5 }, (_, index) => message(`message ${index}`)));
+    // The warm-up message took one check of the minute.
+    expect(run).toHaveBeenCalledTimes(AI_CHECKS_PER_WINDOW - 1);
+  });
+
+  it("times out on the ladder within one stream: 30 minutes, 2 hours, then 24 hours, and deletes each message", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true, mode: "timeout" } });
+    verdicts.set("you are vile", "unsafe\nS10");
+    for (let index = 0; index < 4; index += 1) await h.deliver([message("you are vile")]);
+    expect(timeouts()).toEqual([1_800, 7_200, 86_400, 86_400]);
+    expect(calls().filter((item: ProviderCall): boolean => item.method === "DELETE")).toHaveLength(4);
+    expect((await violations()).map((row) => row.duration_sec)).toEqual([1_800, 7_200, 86_400, 86_400]);
+    const audit = await h.env.DB.prepare(
+      "SELECT metadata FROM moderation_actions WHERE action='chat_timeout' ORDER BY created_at, rowid LIMIT 1",
+    ).first<{ metadata: string }>();
+    expect(JSON.parse(audit?.metadata ?? "{}")).toEqual({
+      platform: "twitch",
+      source: "ai",
+      category: "harassment",
+      level: 1,
+      durationSec: 1_800,
+    });
+  });
+
+  it("starts the ladder again for a new stream: older violations in the 90 days never set the length", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true, mode: "timeout" } });
+    // Many violations of the same viewer in earlier streams, inside the 90 days of the naughty list.
+    const old = Date.now() - STREAM_FALLBACK_MS - 60_000;
+    for (const at of [old, old - day, old - 30 * day])
+      await h.env.DB.prepare(
+        `INSERT INTO chat_violations (id, streamer_id, platform, platform_user_id, display_name, category, decision, duration_sec, created_at)
+          VALUES (?, ?, 'twitch', '222', 'Viewer', 'harassment', 'timeout', 86400, ?)`,
+      )
+        .bind(crypto.randomUUID(), page, at)
+        .run();
+    verdicts.set("you are vile", "unsafe\nS10");
+    await h.deliver([message("you are vile")]);
+    expect(timeouts()).toEqual([1_800]);
+  });
+
+  it("does not count a violation that the owner released", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true, mode: "timeout" } });
+    verdicts.set("you are vile", "unsafe\nS10");
+    const first = message("you are vile");
+    await h.deliver([first]);
+    const released = await h.call("POST", "chat-bot/release", {
+      user: "owner",
+      body: { platform: "twitch", messageId: first.messageId },
+    });
+    expect(released.status).toBe(200);
+    await h.deliver([message("you are vile")]);
+    expect(timeouts()).toEqual([1_800, 1_800]);
+    expect((await violations()).map((row) => row.decision)).toEqual(["released", "timeout"]);
+  });
+
+  it("only hides on a platform where moderation is off", async (): Promise<void> => {
+    await checking("kick", { aiCheck: { enabled: true, mode: "timeout" } }, false);
+    verdicts.set("you are vile", "unsafe\nS10");
+    await h.deliver([message("you are vile", "kick")], "kick");
+    expect(calls()).toEqual([]);
+    expect((await violations()).map((row) => row.decision)).toEqual(["hidden"]);
+  });
+
+  it("times out on Kick in minutes", async (): Promise<void> => {
+    await checking("kick", { aiCheck: { enabled: true, mode: "timeout" } });
+    verdicts.set("you are vile", "unsafe\nS10");
+    await h.deliver([message("you are vile", "kick")], "kick");
+    const ban = calls().find((item: ProviderCall): boolean => item.url.pathname.endsWith("/moderation/bans"));
+    expect(JSON.parse(ban?.body ?? "{}")).toEqual({ broadcaster_user_id: 111, user_id: 222, duration: 30 });
+  });
+});
+
+describe("the never-ban rule", (): void => {
+  it("never sends a permanent ban from the AI check, whatever the history of the viewer", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true, mode: "timeout" } });
+    verdicts.set("you are vile", "unsafe\nS10");
+    for (let index = 0; index < 6; index += 1) await h.deliver([message("you are vile")]);
+    const bans = calls().filter((item: ProviderCall): boolean => item.method === "POST");
+    expect(bans.length).toBe(6);
+    for (const item of bans) expect((JSON.parse(item.body) as { data: { duration?: number } }).data.duration).toBeGreaterThan(0);
+  });
+
+  it("refuses a ban of an automatic origin before any check or call", async (): Promise<void> => {
+    const settings = await (await saveSettings({ moderation: { twitch: true } })).json<Config["settings"]>();
+    const config: Config = { streamerId: page, settings, handle: "host_page", ownerId: "owner", scopes: {}, at: 0 };
+    const ban = { platform: "twitch" as const, userId: "222", action: "ban" as const };
+    expect(moderationReady(config, null, ban, "ai")).toBe("refused");
+    expect(moderationReady(config, null, ban, "links")).toBe("refused");
+    const host = new ChatBotHost({
+      env: { DB: h.env.DB, APP_ORIGIN: "https://x.test" } as AppEnv,
+      streamerId: (): string => page,
+      connection: () => Promise.resolve(null),
+      freshTokens: (): Promise<StoredTokens> => Promise.reject(new Error("unused")),
+      setStatus: () => Promise.resolve(),
+      liveChatId: () => Promise.resolve(null),
+      waitUntil: (): void => undefined,
+      storage: {} as DurableObjectStorage,
+      schedule: () => Promise.resolve(),
+      deleted: (): void => undefined,
+      flagged: (): void => undefined,
+      streamStart: (): null => null,
+    });
+    expect(await host.moderate(ban, "ai")).toBe("refused");
+  });
+});
+
+describe("the naughty list", (): void => {
+  it("lists a viewer with violations, drops the viewer after a ban of the owner, and keeps 90 days", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true } });
+    verdicts.set("you are vile", "unsafe\nS10");
+    verdicts.set("buy cheap coins", "unsafe\nS2");
+    await h.deliver([message("you are vile"), message("buy cheap coins"), message("you are vile")]);
+    const list = await h.call("GET", "chat-bot/naughty-list", { user: "owner" });
+    expect(list.status).toBe(200);
+    const { chatters } = await list.json<{ chatters: { userId: string; total: number; recommendBan: boolean }[] }>();
+    expect(chatters).toEqual([
+      expect.objectContaining({ userId: "222", total: 3, recommendBan: true, counts: { harassment: 2, spam: 1 } }),
+    ]);
+    expect(calls()).toEqual([]);
+    const ban = await h.call("POST", "chat-bot/moderate", {
+      user: "owner",
+      body: { platform: "twitch", action: "ban", userId: "222" },
+    });
+    expect(ban.status).toBe(200);
+    const after = await (await h.call("GET", "chat-bot/naughty-list", { user: "owner" })).json<{ chatters: unknown[] }>();
+    expect(after.chatters).toEqual([]);
+  });
+
+  it("drops a viewer that the platform banned, and the hourly cleanup deletes records older than 90 days", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true } });
+    verdicts.set("you are vile", "unsafe\nS10");
+    await h.deliver([message("you are vile")]);
+    await h.env.DB.prepare(
+      `INSERT INTO chat_violations (id, streamer_id, platform, platform_user_id, display_name, category, decision, created_at)
+        VALUES (?, ?, 'twitch', '333', 'Old', 'spam', 'hidden', ?)`,
+    )
+      .bind(crypto.randomUUID(), page, Date.now() - 91 * day)
+      .run();
+    await cleanExpiredData(h.env, Date.now());
+    expect(
+      (await h.env.DB.prepare("SELECT count(*) AS n FROM chat_violations WHERE platform_user_id='333'").first<{ n: number }>())
+        ?.n,
+    ).toBe(0);
+    const response = await h.ingest
+      .get(h.ingest.idFromName(page))
+      .fetch(`https://channel-ingest.internal/event?${new URLSearchParams({ streamerId: page, platform: "twitch" })}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          deliveryId: crypto.randomUUID(),
+          channelId: "111",
+          events: [{ kind: "ban", platform: "twitch", userId: "222", until: null, receivedAt: Date.now() }],
+        }),
+      });
+    expect(response.status).toBeLessThan(300);
+    await state().drain();
+    const list = await (await h.call("GET", "chat-bot/naughty-list", { user: "owner" })).json<{ chatters: unknown[] }>();
+    expect(list.chatters).toEqual([]);
+  });
+});

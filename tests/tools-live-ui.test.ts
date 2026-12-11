@@ -487,6 +487,7 @@ describe("full-screen chat", (): void => {
     receivedAt: 1,
     removed: false,
     command: false,
+    flag: null,
   };
   const nothing = (): void => undefined;
 

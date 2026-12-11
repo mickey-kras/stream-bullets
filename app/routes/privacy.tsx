@@ -94,6 +94,19 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             ID. To find repeated text, we keep the last messages of each viewer in memory for one minute, and never
             store them.
           </li>
+          <li>
+            The AI check of live chat is also off until you turn it on. When it is on, Cloudflare Workers AI reads the
+            text of each new chat message of a viewer, also of a viewer without a StreamBullets account, and says whether
+            it breaks a safety category: violence and threats, sexual content, harassment and hate, self-harm, or spam
+            and scams. Messages of the streamer and of moderators are not checked. A flagged message does not show on
+            the overlay, and Live lists it for the streamer. If the streamer chose it, we also delete the message and
+            time out its sender as the streamer’s account: 30 minutes, then 2 hours, then 24 hours for repeated
+            violations in the same stream. Automation never bans. We do not store the message text. For each flagged
+            message we keep a violation record with the sender’s platform user ID and display name, the category, the
+            decision and the time, for 90 days. The streamer sees these records in the stream report and in a list of
+            repeat violators. We do not use chat messages to train AI models, and Cloudflare does not keep the text
+            for this model.
+          </li>
         </ul>
         <p>
           While a channel is connected, its chat passes through the service to the streamer’s overlay: each message’s
@@ -391,7 +404,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             Cloudflare Workers AI processes text to translate comments, topics, polls, page descriptions, community
             cards and stream listings. Translation can start automatically after publication, in a scheduled job, or
             when a reader requests it. We store translations with the corresponding content. The titles of unlisted
-            YouTube broadcasts are not sent for translation.
+            YouTube broadcasts are not sent for translation. When a streamer turns on the AI check of live chat, Workers
+            AI also classifies new chat messages for safety, with no storage of the text.
           </li>
           <li>
             <strong>Google</strong>, <strong>Twitch</strong>, <strong>TikTok</strong> and <strong>Instagram</strong>{" "}
@@ -508,6 +522,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           can delete a report earlier. The hashes of viewers that a report counts are deleted 90 days after the viewer’s
           last stream on that page (30 days on YouTube), when the streamer disconnects that channel, or when the
           streamer deletes the account. The record of a topic put on stream is deleted after 3 days.
+        </li>
+        <li>
+          <strong>AI check records</strong> of live chat (platform user ID, display name, category, decision and time)
+          are deleted 90 days after the message by the hourly task. A record leaves the list of repeat violators at
+          once when the streamer bans the viewer. Deleting the page deletes its records.
         </li>
         <li>
           <strong>Earlier texts of an edited comment</strong> are deleted 90 days after the edit by the hourly task.

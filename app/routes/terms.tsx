@@ -158,7 +158,10 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
         streamer is responsible for these posts as for their own messages, and can turn the chatbot off at any time. A
         streamer can also turn on moderation in Live chat and its automatic filters. A delete, a timeout or a ban, also
         one of a filter, then acts as the streamer’s own account on the platform, and the streamer is responsible for it
-        as for their own moderation.
+        as for their own moderation. A streamer can also turn on the AI check of live chat. It keeps flagged messages
+        off the overlay and, if the streamer chooses, deletes them and times out their senders. It never bans. The AI
+        can make mistakes, and it cannot stop a message in the platform’s own chat. The streamer reviews its flags and
+        stays responsible for the moderation of their chat.
       </p>
     ),
   },

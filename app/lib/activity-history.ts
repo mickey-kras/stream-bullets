@@ -64,6 +64,21 @@ function keepEvent(history: ActivityHistory, event: ActivityEvent): ActivityHist
       );
     case "clear":
       return without(history, (chat: ActivityChat): boolean => chat.platform === event.platform);
+    case "flag":
+    case "release": {
+      // A late reader gets the flag as a new socket would: on the message of the snapshot.
+      const id = `${event.platform}:${event.messageId}`;
+      return {
+        ...history,
+        chats: history.chats.map((chat: ActivityChat): ActivityChat => {
+          if (chat.id !== id) return chat;
+          const rest: ActivityChat = { ...chat };
+          delete rest.flag;
+          delete rest.hold;
+          return event.kind === "flag" ? { ...rest, flag: event.category } : rest;
+        }),
+      };
+    }
     default:
       return history;
   }

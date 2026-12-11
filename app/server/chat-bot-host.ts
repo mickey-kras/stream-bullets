@@ -23,11 +23,21 @@ import {
   type ChatBotTimer,
 } from "../lib/chat-bot";
 import {
+  AI_CHECK_TIMEOUT_MS,
+  AiCheckBudget,
+  escalationTimeout,
+  ladderStart,
+  worthChecking,
+  type AiCategory,
+  type AiCheckDay,
+} from "../lib/chat-ai-check";
+import {
   AUTO_ACTIONS_MAX,
   AUTO_ACTION_WINDOW_MS,
   RepeatTracker,
   brokenFilter,
   exempt,
+  messageText,
   type ChatFilter,
 } from "../lib/chat-filters";
 import { chatModerationSchema, type ChatModeration, type ModerationResult } from "../lib/chat-moderation";
@@ -35,6 +45,7 @@ import { recordAudit } from "./audit.server";
 import { commandAnswer } from "./chat-bot-answers.server";
 import { moderateChat, postChat } from "./chat-bot-send.server";
 import { readChatBotSettings } from "./chat-bot.server";
+import { banMarkStatement, classifyChat, priorViolations, recordViolation } from "./chat-ai-check.server";
 import { chatAuditEntry } from "./chat-moderation.server";
 import {
   YOUTUBE_BAN_UNITS,
@@ -79,6 +90,14 @@ const VIEWERS_MAX = 5_000;
 const DROP_LOG_MS = 60_000;
 /** The storage key of the time of the last post of each timer on each platform (`<timer id>:<platform>`). */
 export const TIMER_MARKS_KEY = "chatBotTimers";
+/** The storage key of the count of AI checks of the UTC day. */
+export const AI_CHECKS_KEY = "chatAiChecks";
+
+/**
+ * What started an automatic moderation: a filter, or the AI check. Null: the owner. An automatic moderation never
+ * bans: only the owner bans (docs/chat-bot.md#ai-check).
+ */
+export type ModerationOrigin = ChatFilter | "ai" | null;
 
 /** What the chatbot needs from the page's ChannelIngest object. */
 export interface ChatBotDeps {
@@ -102,6 +121,10 @@ export interface ChatBotDeps {
   schedule: (at: number) => Promise<void>;
   /** Removes a message from the feed of the object, for a platform that sends no event for a delete. */
   deleted: (platform: ActivityPlatform, messageId: string) => void;
+  /** The AI check flagged a message: the object marks it and sends the `flag` event (docs/chat-bot.md#ai-check). */
+  flagged: (platform: ActivityPlatform, messageId: string, category: AiCategory) => void;
+  /** The start of the stream session that counts now, or null: the ladder of automatic timeouts counts from it. */
+  streamStart: (now: number) => number | null;
 }
 
 /** What a chat message asks for: a built-in command, or a custom command with its id and name. */
@@ -146,7 +169,7 @@ interface TimerStep {
   now: number;
 }
 
-interface Config {
+export interface Config {
   streamerId: string;
   settings: ChatBotSettings;
   handle: string | null;
@@ -157,7 +180,7 @@ interface Config {
   at: number;
 }
 
-type DropReason = "rate" | "quota" | "failed" | "filter_cap";
+type DropReason = "rate" | "quota" | "failed" | "filter_cap" | "ai_cap";
 
 export class ChatBotHost {
   private config: Config | null = null;
@@ -189,24 +212,64 @@ export class ChatBotHost {
   private readonly repeats = new RepeatTracker();
   /** When each platform had its automatic actions in the last AUTO_ACTION_WINDOW_MS. */
   private readonly autoActions = new Map<ActivityPlatform, number[]>();
+  /** The budget of AI checks of the page: per minute and per UTC day. */
+  private readonly budget = new AiCheckBudget();
+  /** The last AI action of each viewer: the next one waits for it, so the count of earlier violations is right. */
+  private readonly chatterTurns = new Map<string, Promise<void>>();
 
   constructor(private readonly deps: ChatBotDeps) {}
+
+  /** Reads the count of AI checks of the day from storage. The object calls it once, before its first event. */
+  async loadBudget(): Promise<void> {
+    this.budget.restore(await this.deps.storage.get<AiCheckDay>(AI_CHECKS_KEY));
+  }
+
+  /**
+   * The AI check of a new live message (docs/chat-bot.md#overlay-hold): whether the check reads it, and the hold of the
+   * overlay in milliseconds. The check reads a live message of a viewer (no exempt badge, not the channel) with letters,
+   * on a platform of the chatbot, while the budget of the page has a check left; it takes one check of the budget.
+   * With the copy of the settings loaded, the check runs only while it is on, and the hold is its delay. Without the
+   * copy (a start of the object, or a save just now), the check runs with no hold: it reads the settings first and
+   * gives the check back when it is off. A late flag then takes the message off the overlay. Synchronous: the hold goes
+   * out with the message.
+   */
+  screening(event: ActivityEvent, now: number = Date.now()): { check: boolean; hold: number } {
+    const none = { check: false, hold: 0 };
+    if (event.kind !== "chat" || !event.live || !this.aiAvailable()) return none;
+    const config: Config | null = this.config;
+    if (config !== null && !config.settings.aiCheck.enabled) return none;
+    if (!botPlatform(event.platform) || exempt(event) || !worthChecking(messageText(event))) return none;
+    if (!this.budget.take(now)) {
+      this.dropped(event.platform, "ai_cap", now);
+      return none;
+    }
+    this.track(this.deps.storage.put(AI_CHECKS_KEY, this.budget.day));
+    return { check: true, hold: config === null ? 0 : config.settings.aiCheck.holdMs };
+  }
+
+  /** Workers AI is bound, and the deployment runs the chatbot. */
+  private aiAvailable(): boolean {
+    return this.deps.env.AI !== undefined && this.deps.env.APP_ENV !== "test" && !channelsOff(this.deps.env);
+  }
 
   /**
    * A live chat message counts for the timers of its platform, unless the streamer sent it (the posts of the bot are
    * the streamer's messages). A command in it starts its answer. Everything else does nothing.
    */
-  receive(event: ActivityEvent, now: number = Date.now()): void {
-    if (event.kind !== "chat" || !event.live) return;
+  receive(event: ActivityEvent, checked = false, now: number = Date.now()): void {
     // The test deployment and a feed that is off post nothing (docs/test-environment.md).
     if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return;
+    // A permanent ban, from StreamBullets or from the platform's own tools: the viewer leaves the naughty list.
+    if (event.kind === "ban" && event.until === null) this.track(this.banned(event.platform, event.userId, now));
+    if (event.kind !== "chat" || !event.live) return;
     if (event.user.id !== event.channelId) {
       this.heard.set(event.platform, (this.heard.get(event.platform) ?? 0) + 1);
       if (this.nextDueAt === null || this.waiting || now >= this.nextDueAt || this.configStale(now))
         this.track(this.runTimers());
     }
-    // A filter acts on the messages of viewers only: never on the streamer, a moderator, or the channel owner.
-    if (!exempt(event)) this.track(this.filter(event, now));
+    // A filter and the AI check act on the messages of viewers only: never on the streamer, a moderator, or the
+    // channel owner.
+    if (!exempt(event)) this.track(this.screen(event, checked, now));
     const name: string | null = commandName(event.text);
     if (name !== null) this.track(this.answer(event, name, now));
   }
@@ -273,6 +336,8 @@ export class ChatBotHost {
     this.heard.clear();
     this.repeats.clear();
     this.autoActions.clear();
+    this.budget.clear();
+    this.chatterTurns.clear();
     this.marks = null;
     this.waiting = false;
   }
@@ -460,15 +525,17 @@ export class ChatBotHost {
    * switch that the owner just turned off stops it. Just before the call it checks the connection again, as a post
    * does. YouTube units go only for a call that goes out. The answer names why nothing happened.
    */
-  async moderate(moderation: ChatModeration, filter: ChatFilter | null = null): Promise<ModerationResult> {
+  async moderate(moderation: ChatModeration, origin: ModerationOrigin = null): Promise<ModerationResult> {
     if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return "unavailable";
+    // Automation never bans: only the owner bans, by hand. A filter and the AI check delete and time out only.
+    if (origin !== null && moderation.action === "ban") return "refused";
     const { platform } = moderation;
     const config: Config | null = await this.load(Date.now(), true);
     const ready: ModerationResult | { config: Config; connection: Connection } = moderationReady(
       config,
       await this.deps.connection(platform),
       moderation,
-      filter,
+      origin,
     );
     if (typeof ready === "string") return ready;
     const { connection } = ready;
@@ -486,7 +553,7 @@ export class ChatBotHost {
         await this.deps.connection(platform),
       );
       if (changed !== null) return changed;
-      if (platform === "youtube" && !(await this.spendModeration(ready.config.streamerId, moderation, filter)))
+      if (platform === "youtube" && !(await this.spendModeration(ready.config.streamerId, moderation, origin)))
         return "paused";
       await moderateChat(this.deps.env, {
         moderation,
@@ -510,18 +577,31 @@ export class ChatBotHost {
    * it. Each platform takes at most AUTO_ACTIONS_MAX actions in AUTO_ACTION_WINDOW_MS. An action that the platform
    * took gets an audit row with the platform, the filter and the length, never the text or the viewer.
    */
-  private async filter(event: ActivityChat, now: number): Promise<void> {
+  /**
+   * The automatic filters first: they cost nothing. A message that a filter acts on needs no AI check, and gives its
+   * check back to the budget. Then the AI check, for a message that got a hold (`checked`).
+   */
+  private async screen(event: ActivityChat, checked: boolean, now: number): Promise<void> {
+    if (await this.filter(event, now)) {
+      if (checked) this.budget.give(now);
+      return;
+    }
+    if (checked) await this.aiCheck(event, now);
+  }
+
+  /** True when a filter that is on found the message: the filter acted on it (or its cap stopped it). */
+  private async filter(event: ActivityChat, now: number): Promise<boolean> {
     const { platform } = event;
     const config: Config | null = await this.load(now);
-    if (!botPlatform(platform) || !config?.settings.moderation[platform]) return;
+    if (!botPlatform(platform) || !config?.settings.moderation[platform]) return false;
     const scopes: string[] | undefined = config.scopes[platform];
-    if (!scopes || !moderationGranted(platform, scopes)) return;
+    if (!scopes || !moderationGranted(platform, scopes)) return false;
     const { filters, blockedWords } = config.settings;
     const filter: ChatFilter | null = brokenFilter(event, filters, Object.keys(blockedWords), this.repeats, now);
-    if (filter === null) return;
+    if (filter === null) return false;
     if (!this.autoActionAllowed(platform, now)) {
       this.dropped(platform, "filter_cap", now);
-      return;
+      return true;
     }
     const { action, durationSec } = filters[filter];
     const parsed = chatModerationSchema.safeParse({
@@ -530,10 +610,102 @@ export class ChatBotHost {
       userId: event.user.id,
       ...(action === "timeout" ? { action, durationSec } : { action }),
     });
-    if (!parsed.success) return;
+    if (!parsed.success) return true;
     const result: ModerationResult = await this.moderate(parsed.data, filter);
-    if (result !== "done" || config.ownerId === null) return;
+    if (result !== "done" || config.ownerId === null) return true;
     await recordAudit(this.deps.env, chatAuditEntry(config.streamerId, config.ownerId, parsed.data, "filter", filter));
+    return true;
+  }
+
+  /**
+   * The AI check of one message (docs/chat-bot.md#ai-check). The model reads the text. A failure or a timeout fails
+   * open: the message shows, and the log has a fixed code. A flag marks the message, so the overlay does not show it
+   * and the Live panel lists it, and stores a violation record. With the mode `timeout`, on a platform where
+   * moderation is on, the chatbot also deletes the message and times out the sender on the ladder. It never bans.
+   */
+  private async aiCheck(event: ActivityChat, now: number): Promise<void> {
+    const config: Config | null = await this.load(now);
+    if (!config?.settings.aiCheck.enabled) {
+      // The copy of the settings was not loaded when the message came, and the check is off: nothing was spent.
+      this.budget.give(now);
+      return;
+    }
+    const settings = config.settings.aiCheck;
+    const category = await classifyChat(this.deps.env.AI, messageText(event), settings, AI_CHECK_TIMEOUT_MS);
+    if (category === null || category === "failed") return;
+    this.deps.flagged(event.platform, event.messageId, category);
+    await this.inChatterTurn(`${event.platform}:${event.user.id}`, () => this.aiAction(event, category, Date.now()));
+  }
+
+  /** Runs the work of one viewer after the work of the viewer before it. */
+  private inChatterTurn(key: string, work: () => Promise<void>): Promise<void> {
+    const before: Promise<void> = this.chatterTurns.get(key) ?? Promise.resolve();
+    const turn: Promise<void> = before.then(work, work);
+    const settled: Promise<void> = turn.then(
+      (): void => undefined,
+      (): void => undefined,
+    );
+    this.chatterTurns.set(key, settled);
+    void settled.then((): void => {
+      if (this.chatterTurns.get(key) === settled) this.chatterTurns.delete(key);
+    });
+    return turn;
+  }
+
+  /** The action on a flagged message, and its violation record. */
+  private async aiAction(event: ActivityChat, category: AiCategory, now: number): Promise<void> {
+    const config: Config | null = await this.load(now);
+    if (!config) return;
+    const { platform } = event;
+    const { streamerId, ownerId } = config;
+    let decision: "hidden" | "timeout" = "hidden";
+    let durationSec: number | null = null;
+    const scopes: string[] | undefined = config.scopes[platform];
+    const automatic: boolean =
+      config.settings.aiCheck.mode === "timeout" &&
+      botPlatform(platform) &&
+      config.settings.moderation[platform] &&
+      scopes !== undefined &&
+      moderationGranted(platform, scopes);
+    if (automatic && this.autoActionAllowed(platform, now)) {
+      // Only the current stream counts: a new stream starts again at the first step.
+      const since: number = ladderStart(this.deps.streamStart(now), now);
+      const prior: number = await priorViolations(this.deps.env.DB, streamerId, platform, event.user.id, since);
+      const length = escalationTimeout(prior);
+      const target = { platform, messageId: event.messageId, userId: event.user.id };
+      const removal = chatModerationSchema.safeParse({ ...target, action: "delete" });
+      const timeout = chatModerationSchema.safeParse({ ...target, action: "timeout", durationSec: length });
+      if (removal.success && timeout.success) {
+        await this.moderate(removal.data, "ai");
+        if ((await this.moderate(timeout.data, "ai")) === "done") {
+          decision = "timeout";
+          durationSec = length;
+          if (ownerId !== null)
+            await recordAudit(
+              this.deps.env,
+              chatAuditEntry(streamerId, ownerId, timeout.data, "ai", null, { category, prior }),
+            );
+        }
+      }
+    } else if (automatic) this.dropped(platform, "filter_cap", now);
+    await recordViolation(this.deps.env.DB, {
+      streamerId,
+      platform,
+      userId: event.user.id,
+      displayName: event.user.displayName || event.user.login || "",
+      messageId: event.messageId,
+      category,
+      decision,
+      durationSec,
+      createdAt: now,
+    });
+  }
+
+  /** The mark of a permanent ban: the viewer leaves the naughty list. Nothing is written for a viewer without one. */
+  private async banned(platform: ActivityPlatform, userId: string, now: number): Promise<void> {
+    const streamerId: string | undefined = this.deps.streamerId();
+    if (streamerId === undefined) return;
+    await banMarkStatement(this.deps.env.DB, streamerId, platform, userId, now).run();
   }
 
   /** Counts an automatic action on the platform, or false when the platform had AUTO_ACTIONS_MAX of them just now. */
@@ -565,10 +737,10 @@ export class ChatBotHost {
   private async spendModeration(
     streamerId: string,
     moderation: ChatModeration,
-    filter: ChatFilter | null,
+    origin: ModerationOrigin,
   ): Promise<boolean> {
     const units: number = moderation.action === "delete" ? YOUTUBE_DELETE_UNITS : YOUTUBE_BAN_UNITS;
-    const pool = filter === null ? null : YOUTUBE_FILTER_POOL;
+    const pool = origin === null ? null : YOUTUBE_FILTER_POOL;
     const spent = await spendYoutubeQuota(
       this.deps.env.DB,
       streamerId,
@@ -881,19 +1053,22 @@ export class ChatBotHost {
 /**
  * The settings and the connection of a moderation that can start, or why it stops: moderation off, an authorization
  * without its scopes, a connection that needs a new authorization, a suspended page, or a message of the streamer. An
- * automatic action also stops when the owner turned its filter off.
+ * automatic action also stops when the owner turned its filter off, or the AI check or its automatic timeout.
  * The platforms refuse the last one too, but a click on it must not cost YouTube units.
  */
-function moderationReady(
+export function moderationReady(
   config: Config | null,
   connection: Connection | null,
   moderation: ChatModeration,
-  filter: ChatFilter | null,
+  origin: ModerationOrigin,
 ): ModerationResult | { config: Config; connection: Connection } {
   const { platform } = moderation;
+  // Automation never bans.
+  if (origin !== null && moderation.action === "ban") return "refused";
   if (!botPlatform(platform) || !config?.settings.moderation[platform]) return "off";
-  // An automatic action also needs its filter still on.
-  if (filter !== null && !config.settings.filters[filter].enabled) return "off";
+  // An automatic action also needs its filter, or the AI check with its automatic timeout, still on.
+  if (origin === "ai" && !(config.settings.aiCheck.enabled && config.settings.aiCheck.mode === "timeout")) return "off";
+  if (origin !== null && origin !== "ai" && !config.settings.filters[origin].enabled) return "off";
   const scopes: string[] | undefined = config.scopes[platform];
   if (!scopes || !moderationGranted(platform, scopes)) return "reconnect";
   if (!connection || connection.status === "needs_reauth") return "reconnect";

@@ -9,6 +9,7 @@ import {
   type SupportKind,
   type SupportSource,
 } from "./activity";
+import type { AiCategory } from "./chat-ai-check";
 import { MAX_REMOVED_IDS, displayFragments, isChatCommand } from "./chat-feed";
 
 /**
@@ -54,6 +55,11 @@ export interface LiveChatRow extends RowBase {
   removed: boolean;
   /** The message is a chat command (`isChatCommand`). A removed row keeps this value. */
   command: boolean;
+  /**
+   * The AI check flagged the message with this category (docs/chat-bot.md#ai-check): the overlay does not show it,
+   * and the owner can act on it or release it. Null: not flagged, or released.
+   */
+  flag: AiCategory | null;
 }
 
 /** A support event in the log. The log has one row for each event ID. */
@@ -115,6 +121,7 @@ function toRow(chat: ActivityChat, seq: number): LiveChatRow {
     receivedAt: chat.receivedAt,
     removed: false,
     command: isChatCommand(chat.text),
+    flag: chat.flag ?? null,
   };
 }
 
@@ -177,6 +184,23 @@ function moderate(state: LiveChatState, match: (row: LiveChatRow) => boolean, id
   return { ...state, rows: changed ? rows : state.rows, removed };
 }
 
+/** Sets the flag of one chat row. A row that the log no longer has, or a removed row, stays as it is. */
+function flagRow(state: LiveChatState, id: string, flag: AiCategory | null): LiveChatState {
+  const index: number = state.rows.findIndex((row: LiveRow): boolean => row.kind === "chat" && row.id === id);
+  const row: LiveRow | undefined = state.rows[index];
+  if (row?.kind !== "chat" || row.removed || row.flag === flag) return state;
+  const rows: LiveRow[] = [...state.rows];
+  rows[index] = { ...row, flag };
+  return { ...state, rows };
+}
+
+/** The flagged messages that are still in the log and not removed, the newest first: the list of the Live panel. */
+export function flaggedRows(rows: readonly LiveRow[]): LiveChatRow[] {
+  return rows
+    .filter((row: LiveRow): row is LiveChatRow => row.kind === "chat" && row.flag !== null && !row.removed)
+    .reverse();
+}
+
 function receiveEvent(state: LiveChatState, event: ActivityEvent): LiveChatState {
   switch (event.kind) {
     case "chat":
@@ -194,6 +218,12 @@ function receiveEvent(state: LiveChatState, event: ActivityEvent): LiveChatState
       );
     case "clear":
       return moderate(state, (row: LiveChatRow): boolean => row.platform === event.platform, null);
+    case "flag":
+    case "release": {
+      const id = `${event.platform}:${event.messageId}`;
+      const flag: AiCategory | null = event.kind === "flag" ? event.category : null;
+      return flagRow(state, id, flag);
+    }
     case "status":
       return state;
     default:

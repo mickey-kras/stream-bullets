@@ -2,7 +2,9 @@ import { useContext, useId, useState, type ReactNode } from "react";
 import { t, type MessageId } from "../../i18n";
 import { TIMEOUT_CHOICES, type ChatModeration, type TimeoutSeconds } from "../../lib/chat-moderation";
 import { lengthText } from "../timeout-length";
-import type { LiveChatRow } from "../../lib/live-chat";
+import type { ActivityPlatform } from "../../lib/activity";
+import { flaggedRows, type LiveChatRow, type LiveRow } from "../../lib/live-chat";
+import { CATEGORY_TEXT } from "../channels/chat-bot-ai-check";
 import { detached } from "../../lib/detached";
 import { ApiError, errorMessage } from "../api";
 import { ControlApiContext, type ControlApi } from "../overlay/control-api";
@@ -126,5 +128,91 @@ export function ModerationBar({ row, onClose }: Readonly<{ row: LiveChatRow; onC
         </p>
       )}
     </fieldset>
+  );
+}
+
+/**
+ * One flagged message in the list of the Live panel: its category, its text, "Not a problem", and the moderation bar
+ * when the owner can moderate its platform. The AI check never bans: Ban here is the owner's own click.
+ */
+function FlaggedItem({ row, moderated }: Readonly<{ row: LiveChatRow; moderated: boolean }>): ReactNode {
+  const api: ControlApi = useContext(ControlApiContext);
+  const [busy, setBusy] = useState<boolean>(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [open, setOpen] = useState<boolean>(false);
+  const category: string = row.flag === null ? "" : t(CATEGORY_TEXT[row.flag]);
+
+  async function release(): Promise<void> {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await api.release({ platform: row.platform, messageId: row.messageId });
+    } catch (error: unknown) {
+      setProblem(problemText(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className="tl-flagged-item" data-flagged={row.id}>
+      <p>
+        <strong>
+          <bdi>{row.name}</bdi>
+        </strong>{" "}
+        <span className="muted">
+          {PLATFORM_NAMES[row.platform]} · {category}
+        </span>
+      </p>
+      <p className="tl-flagged-text" dir="auto">
+        {row.fragments.map((fragment) => (fragment.type === "text" ? fragment.text : fragment.name)).join("")}
+        {row.truncated && "…"}
+      </p>
+      <div className="tl-actions">
+        <button
+          type="button"
+          className="small-button"
+          disabled={busy}
+          data-flagged-release
+          onClick={() => detached(release())}
+        >
+          {t("tools.live.flagged.release")}
+        </button>
+        {moderated && !open && (
+          <button type="button" className="small-button" onClick={() => setOpen(true)}>
+            {t("tools.live.mod.open", { name: row.name })}
+          </button>
+        )}
+      </div>
+      {moderated && open && <ModerationBar row={row} onClose={() => setOpen(false)} />}
+      {problem !== null && (
+        <p className="tl-mod-problem" role="alert">
+          {problem}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/**
+ * The messages that the AI check flagged (docs/chat-bot.md#ai-check), the newest first. They do not show on the
+ * overlay. The note says that the platform's own chat can still show them. Nothing shows without a flagged message.
+ */
+export function FlaggedList({
+  rows,
+  moderated,
+}: Readonly<{ rows: readonly LiveRow[]; moderated: ReadonlySet<ActivityPlatform> }>): ReactNode {
+  const flagged: LiveChatRow[] = flaggedRows(rows);
+  if (flagged.length === 0) return null;
+  return (
+    <section className="tl-flagged" aria-label={t("tools.live.flagged.title")} data-flagged-list>
+      <h3 className="tl-flagged-title">{t("tools.live.flagged.title")}</h3>
+      <p className="muted">{t("tools.live.flagged.note")}</p>
+      <ul className="tl-flagged-items">
+        {flagged.map((row: LiveChatRow) => (
+          <FlaggedItem key={row.id} row={row} moderated={moderated.has(row.platform)} />
+        ))}
+      </ul>
+    </section>
   );
 }

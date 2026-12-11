@@ -996,3 +996,32 @@ body:has(.dock-page) {
   background: linear-gradient(110deg, var(--c-0a2025ed), var(--live-glow));
   color: var(--cream);
 }
+/* A message that the AI check flagged: a mark in the log, and the list of flagged messages above it. */
+.tl-chat-flag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--error);
+}
+.tl-flagged {
+  margin-block: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid var(--error);
+}
+.tl-flagged-title {
+  margin: 0;
+  font-size: 1rem;
+}
+.tl-flagged-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tl-flagged-item {
+  padding-block: 0.5rem;
+}
+.tl-flagged-item p {
+  margin: 0 0 0.25rem;
+}
+.tl-flagged-text {
+  overflow-wrap: anywhere;
+}

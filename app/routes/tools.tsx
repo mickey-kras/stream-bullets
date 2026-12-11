@@ -35,6 +35,7 @@ import { onAnyOutput, type TopicItem } from "../lib/overlay-layers";
 import { LiveSection } from "../components/tools/live-section";
 import { replyState } from "../components/tools/live-topic-card";
 import { ReportsSection } from "../components/tools/reports-section";
+import { NaughtyList } from "../components/tools/naughty-list";
 import { ToolsHead } from "../components/tools/tools-head";
 import type { OverlayPoll, OverlayScene } from "../components/overlay/overlay-stage";
 import { StreamerHeader, streamerHeaderAppearance, type StreamerView } from "../components/shell/streamer-header";
@@ -241,7 +242,12 @@ export default function ToolsPage(): ReactNode {
               tips={loaded.tips}
             />
           )}
-          {view === "reports" && <ReportsSection />}
+          {view === "reports" && (
+            <>
+              <ReportsSection />
+              <NaughtyList />
+            </>
+          )}
         </ChatDeliveryContext.Provider>
       </main>
     </>

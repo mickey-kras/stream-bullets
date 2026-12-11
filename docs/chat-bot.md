@@ -78,8 +78,21 @@ The platform then needs one reconnect, because the reconnect asks for the permis
 5. The object makes the call to the platform. The platform then sends its moderation event, and the feed removes the message from each view. Kick sends no event for a delete. After a Kick delete, the object removes the message from the feed itself.
 6. A refusal gives a code, and the bar shows its reason.
 
-The timeout lengths are 1 minute, 10 minutes, 1 hour, and 24 hours (`TIMEOUT_CHOICES`). Kick takes minutes, so each length is a whole number of minutes.
+The timeout lengths are 1 minute, 10 minutes, 30 minutes, 1 hour, 2 hours, and 24 hours (`TIMEOUT_CHOICES`). The [AI check](#escalation) uses 30 minutes, 2 hours, and 24 hours.
 No call sends a reason. The platforms keep their own moderation log.
+
+### Timeout lengths
+
+`platformTimeout` changes a length to the unit of the platform. It refuses a length that the platform does not take, so no call goes out with a wrong length.
+
+| Platform | Unit | Range | Source |
+| --- | --- | --- | --- |
+| Twitch | seconds | 1 to 1,209,600 (2 weeks) | `duration` of Ban User |
+| Kick | minutes | 1 to 10,080 (7 days) | `duration` of `POST /public/v1/moderation/bans` |
+| YouTube | seconds | 1 and more, no maximum in the documentation | `banDurationSeconds` of a `temporary` live chat ban |
+
+Each length of `TIMEOUT_CHOICES` is a whole number of minutes and at most 24 hours. Thus each platform takes each length.
+A timeout and a ban of the naughty list have no message, so `messageId` is optional for a timeout and a ban.
 
 | Platform | Action | Call to the platform |
 | --- | --- | --- |
@@ -117,7 +130,7 @@ A 401 marks the connection `needs_reauth`, unless a reconnect or a refresh store
 ### Audit
 
 Each moderation that the platform took writes a row in `moderation_actions`: `chat_delete`, `chat_timeout`, or `chat_ban`.
-The owner is the actor, and the page is the target. The metadata has the platform, the source (`tools` or `dock`), and the length of a timeout.
+The owner is the actor, and the page is the target. The metadata has the platform, the source (`tools`, `dock`, `filter`, or `ai`), and the length of a timeout.
 The row has no message text, no message ID, no viewer ID, and no token. The data export lists the rows with the actions of the owner, not with the moderation of the page.
 
 ## Automatic filters
@@ -157,6 +170,139 @@ An action that the platform took writes an audit row, as a moderation does. The 
 
 The repeat filter keeps the recent messages of each viewer in memory only. It keeps at most 5 messages of each viewer, for at most 60 seconds, and at most 5,000 viewers. A timer forgets a viewer 60 seconds after the last message, also when the chat is quiet. When the platform evicts the object, the memory starts again.
 
+## AI check
+
+The AI check reads new chat messages with a safety model. It works on Twitch, YouTube, and Kick.
+It is off by default. The owner turns it on in the **AI check** part of **Automatic filters** in the Chatbot panel.
+
+StreamBullets cannot stop a message in the chat of the platform itself. The check can only keep a message off the StreamBullets overlay, and act on the platform a short time after the message.
+
+### Model
+
+The model is Llama Guard 3 on Workers AI (`@cf/meta/llama-guard-3-8b`, `AI_CHECK_MODEL`). It is a safety classifier. It answers `safe`, or `unsafe` with hazard codes from S1 to S14.
+Cloudflare lists zero data retention for this model. The text stays in the Cloudflare account of the site, and no other provider gets it.
+The server sends the text of the message without emotes, at most 500 characters, with `temperature: 0` and `max_tokens: 16`.
+
+| Category | Hazard codes |
+| --- | --- |
+| Violence and threats (`violence`) | S1 violent crimes, S9 indiscriminate weapons |
+| Sexual content (`sexual`) | S3 sex-related crimes, S4 child sexual exploitation, S12 sexual content |
+| Harassment and hate (`harassment`) | S5 defamation, S7 privacy, S10 hate |
+| Self-harm (`self_harm`) | S11 suicide and self-harm |
+| Spam and scams (`spam`) | S2 non-violent crimes, which include fraud and scams |
+
+The codes S6, S8, S13, and S14 flag nothing. When the model gives more than one category, the first category in the order of the table counts. The owner can turn each category off.
+Llama Guard has no category for plain spam, such as one word many times. The [automatic filters](#automatic-filters) find repeats, links, and capitals.
+
+### Which messages it reads
+
+The check reads a live message of a viewer when all of these are true:
+
+- The check is on, and the Worker has the Workers AI binding (`AI`).
+- The sender is not the streamer, and has no exempt badge (`EXEMPT_BADGES`).
+- The text without emotes has at least 2 letters (`worthChecking`).
+- The page has a check left in its budget (see [Limits](#limits)).
+
+The automatic filters go first, because they cost nothing. When a filter acts on a message, the check does not read it, and the check goes back to the budget.
+
+### Failures
+
+The check fails open. A failure of the model, an answer later than 2.5 seconds (`AI_CHECK_TIMEOUT_MS`), or an answer that does not parse shows the message.
+The log gets `chat_ai_check_failed` with a fixed cause. It never has the message or the viewer.
+
+### Overlay hold
+
+The ingest object sends each live message to each socket at once. When the check reads a message, the message has `hold`: the delay in milliseconds that the owner picked.
+The delay is 1.5 seconds by default (`AI_HOLD_DEFAULT_MS`). The owner can pick 1, 1.5, 2, or 3 seconds. Only the overlay waits. Live and the dock show the message at once.
+
+When the model flags a message, the object stores the flag on the message and sends a `flag` event. The overlay then does these steps:
+
+1. A held message never shows.
+2. A message that already shows leaves at once, without the text of a removed message. This occurs when the model answered after the hold.
+3. The overlay keeps the message for a release.
+
+A reconnect snapshot has the flag on the message, so a flagged message does not show after a reconnect.
+The characters of the overlay show no bubble for a flagged message. A bubble can show for a short time before the flag.
+This design fits the chat layer, because the chat layer already has a queue for new messages. A hold of the server would delay Live and the dock too.
+
+### Live panel
+
+The **Flagged by the AI check** list in Live shows each flagged message with its category and its text, the newest first. Each message has these actions:
+
+- **Not a problem** releases the message. The object takes the flag off and sends a `release` event, and the overlay shows the message. A message with a flag older than 2 minutes stays off the overlay. The violation record becomes `released`.
+- **Delete message**, **Time out**, and **Ban**, as for a message in the chat log. **Ban** asks one time. These show only on a platform where moderation is on.
+
+### Automatic timeout
+
+The owner picks what occurs to a flagged message:
+
+- **Hide it from the overlay only** (`hide`, the default).
+- **Hide it, delete it and time out the sender** (`timeout`).
+
+The automatic timeout acts only on a platform where moderation is on and the authorization has the moderation scopes. On another platform, the check only hides.
+It deletes the message, then times out the sender, through the path of a moderation from Live chat. The object reads the settings from D1 again just before each call.
+Each platform takes at most 20 automatic actions each minute (`AUTO_ACTIONS_MAX`), together with the filters.
+
+### Escalation
+
+The length of an automatic timeout counts the violations of the same viewer on the page in the current stream (`ladderStart`, `escalationTimeout`). A viewer is a platform and a platform user ID.
+
+| Violation in the stream | Timeout |
+| --- | --- |
+| First | 30 minutes |
+| Second | 2 hours |
+| Third and each later one | 24 hours |
+
+The current stream is the open stream session of the page, as [stream reports](stream-reports.md) record it. Each new stream starts again at 30 minutes.
+Without an open session, the ladder counts the last 12 hours (`STREAM_FALLBACK_MS`). It also never counts more than the last 12 hours.
+A released violation does not count. The 90 days of the [naughty list](#naughty-list) never change the length of a timeout.
+
+### Never a ban
+
+Automation never bans. Only the owner bans, with a click.
+The object refuses a ban of an automatic origin (a filter or the AI check) before any check or call (`moderationReady`). The AI check only sends a delete and a timeout.
+
+### Audit and records
+
+An automatic timeout writes a `chat_timeout` audit row. The source is `ai`, and the metadata has the category, the step of the ladder (`level`), and the length.
+
+Each flagged message writes one row in `chat_violations`:
+
+| Column | Content |
+| --- | --- |
+| `platform`, `platform_user_id`, `display_name` | The viewer |
+| `message_id` | The message on the platform, for a release |
+| `category` | The category |
+| `decision` | `hidden`, `timeout`, `released`, or `banned` |
+| `duration_sec` | The length of the automatic timeout, or null |
+| `created_at` | The time |
+
+The row never has the message text. The hourly cleanup deletes rows older than 90 days. The deletion of the page deletes its rows.
+An administrator who deletes the person key of a viewer (`POST /api/admin/stream-reports/forget`) also deletes the rows of that viewer.
+
+## Naughty list
+
+The naughty list is in **Streamer tools → Reports**, below the report (`GET /api/chat-bot/naughty-list`).
+It is information only. It never starts or changes an automatic action.
+
+It lists each viewer with a violation in the last 90 days that the owner did not release. For each viewer, it shows:
+
+- The newest display name and the platform.
+- The count of violations, and the count of each category.
+- The count of automatic timeouts.
+- The time of the last violation of the viewer.
+- **Recommended: consider a ban** from 3 violations (`BAN_RECOMMEND_AT`).
+
+Each viewer has **Time out** with a length and **Ban**. These are the owner's own moderation. **Ban** asks one time.
+The list has at most 200 viewers (`NAUGHTY_LIST_MAX`). The most violations come first, then the newest.
+
+A permanent ban writes a `banned` mark, and the viewer leaves the list with each violation before the mark. These bans write the mark:
+
+- A ban of the owner in Streamer tools, the dock, or the naughty list. The mark goes with the `chat_ban` audit row.
+- A permanent ban that the platform reports in the feed, for example a ban in the tools of the platform.
+
+The viewer shows again only for a new violation after the ban. StreamBullets has no block list of its own: a permanent ban on the platform is the block.
+
 ## Limits
 
 | Limit | Value | Constant |
@@ -173,6 +319,9 @@ The repeat filter keeps the recent messages of each viewer in memory only. It ke
 | Settings refresh in the object | 60 seconds, or at once after a save | `CONFIG_TTL_MS` |
 | Blocked words | 50, each 1 to 40 characters | `BLOCKED_WORDS_MAX`, `BLOCKED_WORD_MAX` |
 | Automatic actions on one platform | 20 each minute | `AUTO_ACTIONS_MAX` |
+| AI checks of one page | 40 each minute, and 3,000 each UTC day | `AI_CHECKS_PER_WINDOW`, `AI_CHECKS_PER_DAY` |
+| Wait for the model | 2.5 seconds | `AI_CHECK_TIMEOUT_MS` |
+| Overlay hold | 1.5 seconds by default, 0.5 to 3 seconds | `AI_HOLD_DEFAULT_MS`, `AI_HOLD_MIN_MS`, `AI_HOLD_MAX_MS` |
 
 One post each second gives a maximum of 30 posts in 30 seconds on one platform.
 The sender is the broadcaster, and Twitch allows 100 posts in 30 seconds for the broadcaster.
@@ -180,6 +329,9 @@ The sender is the broadcaster, and Twitch allows 100 posts in 30 seconds for the
 A long title gets shorter, so that the link stays whole. An answer is one line.
 
 The waits of the commands are in the memory of the object. When the platform evicts the object, the waits start again.
+
+A message past a limit of the AI check shows without a check, and the log gets `ai_cap` one time each minute. The object keeps the count of the day in its storage, so an eviction does not reset it.
+A check takes about 300 input tokens. Thus 3,000 checks take about 0.9 million input tokens a day for one page. At the listed price of the model, this is about US$0.44.
 
 ## Storage
 
@@ -195,7 +347,7 @@ The data export of the owner has the stored settings in `streamerPage.chatBot`.
 
 The table keeps up to 16,000 characters of settings (`SETTINGS_TEXT_MAX`).
 Migration 0056 makes the table again for this limit, because SQLite cannot change a CHECK.
-The longest settings take about 15,600 characters:
+The longest settings take about 15,750 characters:
 
 | Part | Characters |
 | --- | ---: |
@@ -204,6 +356,7 @@ The longest settings take about 15,600 characters:
 | Platforms, moderation, built-in commands, and the YouTube switch | 360 |
 | 4 filters, each with a timeout of 86,400 seconds | 268 |
 | 50 blocked words of 40 characters, with their keys | 2,416 |
+| The AI check | 140 |
 
 A blocked word has only letters, digits, marks, and spaces. Thus JSON escapes none of its characters.
 
@@ -290,6 +443,7 @@ The [load model](live-room-capacity.md#load-model) has the effect on the targets
 - The logs have the platform, a fixed code, the action of a moderation, and an HTTP status. They never have a message, a user ID, a title, or a token.
 - The viewer waits hold the platform user ID of a viewer who used a command, for one minute, in memory only. They hold no message text.
 - The repeat filter holds the platform user ID and the recent text of a viewer, for 60 seconds, in memory only. Nothing of it goes to storage or to a log.
+- The AI check sends the text of a message to Workers AI only, and stores no text. Its records have the platform user ID, the display name, the category, the decision, and the time, for 90 days.
 - A blocked word is not a pattern. The filter compares words, so an entry cannot run as a regular expression.
 - The chatbot posts and moderates nothing in the test deployment (`APP_ENV=test`) and nothing while `CHANNELS_OFF` turns the feed off.
 - The body of a moderation takes only the fixed actions and timeout lengths. The ids have the form of each platform: a number for Twitch and Kick users, and a channel ID for YouTube users. Other fields give 400.
@@ -311,6 +465,9 @@ The official documentation does not give these facts. Check them before a change
 | --- | --- |
 | Settings, scopes, and safe answers | `app/lib/chat-bot.ts` |
 | Automatic filters | `app/lib/chat-filters.ts` |
+| AI check, ladder, budget, and naughty list | `app/lib/chat-ai-check.ts`, `app/server/chat-ai-check.server.ts`, `db/chat-violations-schema.ts` |
+| AI check panel, flagged list, and naughty list | `app/components/channels/chat-bot-ai-check.tsx`, `app/components/tools/live-moderation.tsx`, `app/components/tools/naughty-list.tsx` |
+| Overlay hold | `app/lib/chat-feed.ts` |
 | Settings storage and API | `db/channel-schema.ts`, `app/server/chat-bot.server.ts`, `app/server/api/chat-bot.ts` |
 | The chatbot in the ingest object | `app/server/chat-bot-host.ts` |
 | Answers | `app/server/chat-bot-answers.server.ts` |

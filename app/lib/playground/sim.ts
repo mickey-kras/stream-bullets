@@ -232,8 +232,12 @@ export class PlaygroundSim implements SimHost {
       case "chat":
         this.chat(event);
         return;
+      // A message that the AI check flagged leaves as a deleted one: its bubble goes.
       case "delete":
+      case "flag":
         this.forget((key: string): boolean => key === siteKey(event.platform, event.messageId));
+        return;
+      case "release":
         return;
       case "ban":
         this.restrict(siteKey(event.platform, event.userId), event.until, event.receivedAt);

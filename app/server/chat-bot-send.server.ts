@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { AppEnv } from "../env";
 import type { ActivityPlatform } from "../lib/activity";
-import type { ChatModeration } from "../lib/chat-moderation";
+import { platformTimeout, type ChatModeration } from "../lib/chat-moderation";
 import { ProviderError, ReauthRequired, providerClient } from "./channel-providers.server";
 import { EXTERNAL_TIMEOUT_MS } from "./http.server";
 
@@ -117,7 +117,7 @@ export async function moderateChat(env: AppEnv, call: ModerationCall): Promise<v
       return send("DELETE", `https://api.twitch.tv/helix/moderation/chat?${query}`, twitch);
     }
     return send("POST", `https://api.twitch.tv/helix/moderation/bans?${query}`, twitch, {
-      data: { user_id: moderation.userId, ...(duration === null ? {} : { duration }) },
+      data: { user_id: moderation.userId, ...(duration === null ? {} : { duration: platformTimeout("twitch", duration) }) },
     });
   }
   if (moderation.platform === "kick") {
@@ -127,7 +127,7 @@ export async function moderateChat(env: AppEnv, call: ModerationCall): Promise<v
       broadcaster_user_id: Number(call.channelId),
       user_id: Number(moderation.userId),
       // Kick takes minutes. Each timeout choice is a whole number of minutes.
-      ...(duration === null ? {} : { duration: duration / 60 }),
+      ...(duration === null ? {} : { duration: platformTimeout("kick", duration) }),
     });
   }
   if (moderation.action === "delete")
@@ -142,7 +142,7 @@ export async function moderateChat(env: AppEnv, call: ModerationCall): Promise<v
       liveChatId: call.liveChatId,
       type: duration === null ? "permanent" : "temporary",
       bannedUserDetails: { channelId: moderation.userId },
-      ...(duration === null ? {} : { banDurationSeconds: duration }),
+      ...(duration === null ? {} : { banDurationSeconds: platformTimeout("youtube", duration) }),
     },
   });
 }
