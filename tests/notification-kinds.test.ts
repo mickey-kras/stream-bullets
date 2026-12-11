@@ -100,6 +100,13 @@ describe("notification state", () => {
     expect(all.unreadCount).toBe(0);
   });
 
+  it("keeps the rows of the All list read, when Mark all as read ends after a switch from Unread to All", () => {
+    const all = withAllRead({ ...snapshot(items, 2), nextCursor: "1.c" }, "all");
+    expect(all.notifications).toHaveLength(3);
+    expect(all.nextCursor).toBe("1.c");
+    expect(withRead(snapshot(items, 2), "a", true, "all").notifications).toHaveLength(3);
+  });
+
   it("does not start a row change during Mark all as read, nor the bulk change during a row change", () => {
     const gate = new ReadGate();
     expect(gate.startRow()).toBe(true);

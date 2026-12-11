@@ -1,4 +1,6 @@
 import {
+  type Dispatch,
+  type SetStateAction,
   useCallback,
   useEffect,
   useId,
@@ -250,6 +252,65 @@ function usePreferenceSaver(initial: NotificationPreferences | null): Preference
   return { preferences, saveState, saveError, setPreference, receive };
 }
 
+type SetSnapshot = Dispatch<SetStateAction<NotificationSnapshot | null>>;
+
+interface ReadChanges {
+  mark: (item: NotificationItem, read: boolean, keepRow?: boolean) => Promise<boolean>;
+  markAll: () => void;
+  readLocked: boolean;
+  rowsBusy: boolean;
+}
+
+// The read changes of rows and "Mark all as read". A ReadGate keeps them apart, so the final state matches the server.
+function useReadChanges(
+  setSnapshot: SetSnapshot,
+  setError: (error: string) => void,
+  listFilter: RefObject<NotificationFilter>,
+): ReadChanges {
+  const gate = useRef<ReadGate>(new ReadGate());
+  const [bulk, setBulk] = useState<boolean>(false);
+  const [rowsBusy, setRowsBusy] = useState<number>(0);
+
+  // `keepRow`: an opened group stays in the Unread list. During "Mark all as read" a row change does not start;
+  // the bulk change reads the row anyway.
+  async function mark(item: NotificationItem, read: boolean, keepRow = false): Promise<boolean> {
+    if (!gate.current.startRow()) return read;
+    setRowsBusy((count) => count + 1);
+    setError("");
+    try {
+      await postJson("/api/notifications", { action: "read", id: item.id, read });
+      const of: NotificationFilter = keepRow ? "all" : listFilter.current;
+      setSnapshot((current) => (current ? withRead(current, item.id, read, of) : current));
+      changed();
+      return true;
+    } catch (error_: unknown) {
+      setError(errorMessage(error_));
+      return false;
+    } finally {
+      gate.current.endRow();
+      setRowsBusy((count) => count - 1);
+    }
+  }
+
+  function markAll(): void {
+    if (!gate.current.startBulk()) return;
+    setBulk(true);
+    setError("");
+    postJson("/api/notifications", { action: "readAll" })
+      .then(() => {
+        setSnapshot((current) => (current ? withAllRead(current, listFilter.current) : current));
+        changed();
+      })
+      .catch((error_: unknown) => setError(errorMessage(error_)))
+      .finally(() => {
+        gate.current.endBulk();
+        setBulk(false);
+      });
+  }
+
+  return { mark, markAll, readLocked: bulk, rowsBusy: rowsBusy > 0 };
+}
+
 /** The state of the notification panel. Without `initial`, it loads the list at once. */
 export function useNotificationCenter(initial: NotificationSnapshot | null): NotificationCenter {
   const [snapshot, setSnapshot] = useState<NotificationSnapshot | null>(initial);
@@ -263,15 +324,19 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
   const saver = usePreferenceSaver(initial?.preferences ?? null);
   const receivePreferences = saver.receive;
   const request = useRef<AbortController | null>(null);
-  const gate = useRef<ReadGate>(new ReadGate());
-  const [bulk, setBulk] = useState<boolean>(false);
-  const [rowsBusy, setRowsBusy] = useState<number>(0);
+  // The filter of the rows on screen. A read change that ends after a filter change updates the list it finds.
+  const listFilter = useRef<NotificationFilter>("all");
+  const reads = useReadChanges(setSnapshot, setError, listFilter);
+  const { mark } = reads;
 
   const receive = useCallback(
-    (controller: AbortController, page: NotificationSnapshot, cursor: string | null): void => {
+    (controller: AbortController, page: NotificationSnapshot, cursor: string | null, of: NotificationFilter): void => {
       if (controller.signal.aborted) return;
       setSnapshot((current) => (cursor && current ? appendPage(current, page) : page));
-      if (!cursor) setExpanded({});
+      if (!cursor) {
+        listFilter.current = of;
+        setExpanded({});
+      }
       setState("ready");
       receivePreferences(page.preferences);
       changed();
@@ -302,7 +367,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     const controller = new AbortController();
     request.current = controller;
     requestJson<NotificationSnapshot>(notificationsUrl("all", null), { signal: controller.signal })
-      .then((page) => receive(controller, page, null))
+      .then((page) => receive(controller, page, null, "all"))
       .catch((error_: unknown) => reject(controller, error_, false))
       .finally(() => finish(controller));
     return () => controller.abort();
@@ -316,7 +381,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     setError("");
     if (!cursor) setLoadError("");
     requestJson<NotificationSnapshot>(notificationsUrl(next, cursor), { signal: controller.signal })
-      .then((page) => receive(controller, page, cursor))
+      .then((page) => receive(controller, page, cursor, next))
       .catch((error_: unknown) => reject(controller, error_, Boolean(cursor) || keep))
       .finally(() => finish(controller));
   }
@@ -336,42 +401,6 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
 
   function loadMore(): void {
     if (snapshot?.nextCursor) load(filter, snapshot.nextCursor);
-  }
-
-  // `keepRow`: an opened group stays in the Unread list. During "Mark all as read" a row change does not start;
-  // the bulk change reads the row anyway.
-  async function mark(item: NotificationItem, read: boolean, keepRow = false): Promise<boolean> {
-    if (!gate.current.startRow()) return read;
-    setRowsBusy((count) => count + 1);
-    setError("");
-    try {
-      await postJson("/api/notifications", { action: "read", id: item.id, read });
-      setSnapshot((current) => (current ? withRead(current, item.id, read, keepRow ? "all" : filter) : current));
-      changed();
-      return true;
-    } catch (error_: unknown) {
-      setError(errorMessage(error_));
-      return false;
-    } finally {
-      gate.current.endRow();
-      setRowsBusy((count) => count - 1);
-    }
-  }
-
-  function markAll(): void {
-    if (!gate.current.startBulk()) return;
-    setBulk(true);
-    setError("");
-    postJson("/api/notifications", { action: "readAll" })
-      .then(() => {
-        setSnapshot((current) => (current ? withAllRead(current, filter) : current));
-        changed();
-      })
-      .catch((error_: unknown) => setError(errorMessage(error_)))
-      .finally(() => {
-        gate.current.endBulk();
-        setBulk(false);
-      });
   }
 
   function toggle(item: NotificationItem): void {
@@ -397,8 +426,8 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     busy,
     spin,
     expanded,
-    readLocked: bulk,
-    rowsBusy: rowsBusy > 0,
+    readLocked: reads.readLocked,
+    rowsBusy: reads.rowsBusy,
     preferences: saver.preferences,
     pushKey: snapshot?.pushKey ?? null,
     saveState: saver.saveState,
@@ -407,7 +436,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     refresh,
     loadMore,
     mark,
-    markAll,
+    markAll: reads.markAll,
     toggle,
     setPreference: saver.setPreference,
   };
