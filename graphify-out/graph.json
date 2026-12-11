@@ -4821,7 +4821,7 @@
       "relation": "calls",
       "source": "app_components_browser_push_disablebrowserpush",
       "source_file": "app/components/browser-push.ts",
-      "source_location": "L73",
+      "source_location": "L75",
       "target": "app_components_browser_push_supported",
       "weight": 1.0
     },
@@ -4833,7 +4833,7 @@
       "relation": "calls",
       "source": "app_components_browser_push_disablebrowserpush",
       "source_file": "app/components/browser-push.ts",
-      "source_location": "L74",
+      "source_location": "L76",
       "target": "app_components_browser_push_current",
       "weight": 1.0
     },
@@ -4845,7 +4845,7 @@
       "relation": "calls",
       "source": "app_components_browser_push_disablebrowserpush",
       "source_file": "app/components/browser-push.ts",
-      "source_location": "L78",
+      "source_location": "L80",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -4869,7 +4869,7 @@
       "relation": "calls",
       "source": "app_components_browser_push_enablebrowserpush",
       "source_file": "app/components/browser-push.ts",
-      "source_location": "L65",
+      "source_location": "L67",
       "target": "app_components_browser_push_keybytes",
       "weight": 1.0
     },
@@ -4881,7 +4881,7 @@
       "relation": "calls",
       "source": "app_components_browser_push_enablebrowserpush",
       "source_file": "app/components/browser-push.ts",
-      "source_location": "L67",
+      "source_location": "L69",
       "target": "app_components_browser_push_save",
       "weight": 1.0
     },
@@ -174120,6 +174120,18 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports",
+      "source": "tests_browser_push_test",
+      "source_file": "tests/browser-push.test.ts",
+      "source_location": "L2",
+      "target": "app_components_browser_push_enablebrowserpush",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
       "source": "tests_calendar_feed_test",
       "source_file": "tests/calendar-feed.test.ts",
       "source_location": "L13",
@@ -246921,6 +246933,30 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_browser_push_test",
+      "source_file": "tests/browser-push.test.ts",
+      "source_location": "L1",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_browser_push_test",
+      "source_file": "tests/browser-push.test.ts",
+      "source_location": "L2",
+      "target": "app_components_browser_push",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_calendar_feed_test",
       "source_file": "tests/calendar-feed.test.ts",
       "source_location": "L1",
@@ -271076,7 +271112,7 @@
       "relation": "contains",
       "source": "app_components_browser_push",
       "source_file": "app/components/browser-push.ts",
-      "source_location": "L72",
+      "source_location": "L74",
       "target": "app_components_browser_push_disablebrowserpush",
       "weight": 1.0
     },
@@ -374098,14 +374134,14 @@
             "callee": "unsubscribe",
             "file": "app/components/browser-push.ts",
             "lang": "typescript",
-            "line": "L77",
+            "line": "L79",
             "receiver_type": "PushSubscription"
           }
         ]
       },
       "norm_label": "disablebrowserpush()",
       "source_file": "app/components/browser-push.ts",
-      "source_location": "L72"
+      "source_location": "L74"
     },
     {
       "_callable": true,
@@ -443231,6 +443267,16 @@
       "norm_label": "now",
       "source_file": "tests/board-states.test.ts",
       "source_location": "L9"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_browser_push_test",
+      "label": "browser-push.test.ts",
+      "norm_label": "browser-push.test.ts",
+      "source_file": "tests/browser-push.test.ts",
+      "source_location": "L1"
     },
     {
       "_origin": "ast",

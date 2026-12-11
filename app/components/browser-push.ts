@@ -57,7 +57,9 @@ export async function browserPushState(key: string): Promise<BrowserPushState> {
 
 export async function enableBrowserPush(key: string): Promise<BrowserPushState> {
   if (!supported()) return "unsupported";
-  if ((await Notification.requestPermission()) !== "granted") return "denied";
+  const permission = await Notification.requestPermission();
+  // A dismissed prompt leaves the permission open: the account can ask again.
+  if (permission !== "granted") return permission === "denied" ? "denied" : "off";
   const registration = await navigator.serviceWorker.register(WORKER);
   await navigator.serviceWorker.ready;
   const subscription = await registration.pushManager.subscribe({
