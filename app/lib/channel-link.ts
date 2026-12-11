@@ -64,6 +64,13 @@ function platformHandle(platform: ChannelPlatform, segments: readonly string[]):
   }
 }
 
+// The handle when the path names no channel: the address without its scheme for another site, else the path.
+function fallbackHandle(platform: ChannelPlatform, host: string, path: string, query: string): string {
+  if (platform !== "other") return `${path}${query}` || host;
+  if (path === "") return `${host}${query}`;
+  return `${host}/${path}${query}`;
+}
+
 /** Formats a channel link for display. It never throws. */
 export function formatChannelLink(link: string): ChannelLink {
   const raw: string = link.trim();
@@ -84,8 +91,6 @@ export function formatChannelLink(link: string): ChannelLink {
   const path: string = segments.join("/");
   const query: string = safeDecode(url.search);
   const title: string = safeDecode(url.href);
-  const handle: string =
-    platformHandle(platform, segments) ??
-    (platform === "other" ? `${host}${path ? `/${path}` : ""}${query}` : `${path}${query}` || host);
+  const handle: string = platformHandle(platform, segments) ?? fallbackHandle(platform, host, path, query);
   return { platform, platformName, host, handle, title, href: web ? url.href : null };
 }
