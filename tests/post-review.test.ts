@@ -393,7 +393,9 @@ describe("the review queue", (): void => {
       expect.objectContaining({ id, page: { handle: "streambullets", name: "StreamBullets", official: true } }),
     ]);
     const inbox = await listNotifications(env, "admin");
-    expect(inbox.notifications).toEqual([expect.objectContaining({ kind: "held", count: 1, read: false })]);
+    expect(inbox.notifications).toEqual([
+      expect.objectContaining({ kind: "held", count: 1, read: false, href: "/admin?view=review" }),
+    ]);
     await expect(resolveHeld(env, "admin", { action: "block", id })).rejects.toMatchObject({ status: 400 });
     await expect(resolveHeld(env, "owner", { action: "approve", id })).rejects.toMatchObject({ status: 404 });
     // The administrator's own page keeps its own read state.
@@ -403,6 +405,7 @@ describe("the review queue", (): void => {
     await markNotification(env, "admin", board.replaceAll("-", ""), true);
     const after = (await listNotifications(env, "admin")).notifications;
     const states = Object.fromEntries(after.map((row) => [row.id, row.read]));
+    expect(after.find((row) => row.id === PAGE.replaceAll("-", ""))?.href).toBe("/tools?view=review");
     expect(states).toEqual({ [board.replaceAll("-", "")]: true, [PAGE.replaceAll("-", "")]: false });
     await resolveHeld(env, "admin", { action: "approve", id });
     const published = await env.DB.prepare("SELECT streamer_id FROM entries WHERE id=?").bind(id).first();

@@ -102,3 +102,27 @@ test("a held post is visible only to its author and the owner, who approves it o
   await expect(authorPage.getByRole("region", { name: "Your posts awaiting review" })).toHaveCount(0);
   await Promise.all([close(author), close(owner)]);
 });
+
+test("an administrator reviews the held posts of the official Ideas board in the admin area", async ({ browser }) => {
+  const id = randomUUID();
+  const viewer = (await accounts()).viewer.id;
+  const idea = JSON.stringify({ action: "create", kind: "topic", title: "Held idea for admins", category: "feature" });
+  await runSql("post-review", [
+    `INSERT INTO held_posts (id,streamer_id,author_id,kind,entry_id,comment_id,payload,flag,created_at)
+      SELECT ${sqlText(id)},id,${sqlText(viewer)},'topic',NULL,NULL,${sqlText(idea)},'spam',${Date.now()}
+      FROM streamers WHERE handle='streambullets';`,
+  ]);
+  const admin = await signedIn(browser, "admin", clientIp("post-review", 114));
+  const inbox = (await (await admin.request.get("/api/notifications")).json()) as {
+    notifications: { kind: string; href: string }[];
+  };
+  expect(inbox.notifications.some((item) => item.kind === "held" && item.href === "/admin?view=review")).toBe(true);
+  const page = await newPage(admin);
+  await page.goto("/admin?view=review");
+  const card = page.locator(".review-card").filter({ hasText: "Held idea for admins" });
+  await expect(card).toContainText("StreamBullets");
+  await expect(card.getByRole("button", { name: "Block author" })).toHaveCount(0);
+  await card.getByRole("button", { name: "Remove" }).click();
+  await expect(card).toHaveCount(0);
+  await close(admin);
+});

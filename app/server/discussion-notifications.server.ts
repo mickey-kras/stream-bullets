@@ -13,7 +13,8 @@ import type {
 import { isAdmin } from "./access.server";
 import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
-import { toolsPath } from "../lib/shell";
+import { adminReviewPath, toolsPath } from "../lib/shell";
+import { OFFICIAL_BOARD_ID } from "../lib/system";
 import {
   closedPollStatements,
   commentGroupStatements,
@@ -196,6 +197,9 @@ const held = `SELECT lower(replace(s.id,'-','')) AS id,'held' AS kind,count(*) A
   GROUP BY s.id`;
 const inbox = `SELECT * FROM (${singles} UNION ALL ${groups} UNION ALL ${held})`;
 
+// The held posts row of the official Ideas board: administrators review it in the admin area.
+const OFFICIAL_ROW_ID: string = OFFICIAL_BOARD_ID.replaceAll("-", "");
+
 function notificationHref(row: InboxRow): string {
   const page = `/@${row.handle}`;
   switch (row.kind) {
@@ -210,7 +214,7 @@ function notificationHref(row: InboxRow): string {
     case "poll_closed":
       return `${page}?view=${view(row.entry_kind)}&entry=${row.entry_id}`;
     case "held":
-      return toolsPath("review");
+      return row.id === OFFICIAL_ROW_ID ? adminReviewPath : toolsPath("review");
   }
 }
 

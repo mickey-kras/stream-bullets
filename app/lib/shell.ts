@@ -90,6 +90,8 @@ export function reportPrintPath(id: string): string {
 }
 
 /** The channel cards of Streamer tools, for links from the overlay studio. */
+/** The admin review of the held posts of the official Ideas board. */
+export const adminReviewPath = "/admin?view=review";
 export const channelsSectionPath: string = `${toolsPath("channels")}#channels-title`;
 
 // Validate ?next= as a same-origin path. Reject external URLs, backslashes, control characters, and absent values.
