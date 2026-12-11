@@ -241,7 +241,7 @@ export function ItemRow({
       )}
       <div className="report-item-actions">
         {item.status === "open" ? (
-          <div className="action-row" role="group" aria-label={t("admin.reports.itemActions", { kind })}>
+          <fieldset className="action-row" aria-label={t("admin.reports.itemActions", { kind })}>
             <span className="action-row-label">{t("admin.reports.thisItem")}</span>
             <button type="button" disabled={busy} onClick={() => onResolve({ item, action: "remove" })}>
               <Icon name="trash" size={18} />
@@ -256,7 +256,7 @@ export function ItemRow({
               <Icon name="check" size={18} />
               {t("admin.reports.dismiss")}
             </button>
-          </div>
+          </fieldset>
         ) : (
           <p className="resolved-line">
             <Icon name={item.status === "actioned" ? "trash" : "check"} size={16} />
@@ -269,10 +269,9 @@ export function ItemRow({
             )}
           </p>
         )}
-        {author.length > 0 && (
-          <div
+        {item.status === "open" && author.length > 0 && (
+          <fieldset
             className="action-row"
-            role="group"
             aria-label={t("admin.reports.authorActions", { name: personName(item.author) })}
           >
             <span className="action-row-label">{t("admin.reports.theAuthor")}</span>
@@ -289,7 +288,7 @@ export function ItemRow({
                 {authorActionLabel(action)}
               </button>
             ))}
-          </div>
+          </fieldset>
         )}
       </div>
     </li>

@@ -7,6 +7,7 @@ import type {
   NotificationKind,
   NotificationPreferences,
   NotificationSnapshot,
+  NotificationSwitches,
 } from "../types";
 import { isAdmin } from "./access.server";
 import { publicAvatar } from "./data.server";
@@ -21,6 +22,7 @@ import {
   view,
   visiblePage,
 } from "./notification-groups.server";
+import { exportPushSubscriptions, pushKey, type PushSubscriptionExport } from "./push.server";
 
 export { NOTIFICATION_RETENTION_MS } from "./notification-groups.server";
 
@@ -206,19 +208,34 @@ interface Preferences {
   polls: number;
   comments: number;
   poll_closed: number;
+  push_replies: number;
+  push_mentions: number;
+  push_topics: number;
+  push_polls: number;
+  push_comments: number;
+  push_poll_closed: number;
 }
 
-const PREFERENCE_COLUMNS = "replies,mentions,topics,polls,comments,poll_closed";
+const SWITCH_COLUMNS = ["replies", "mentions", "topics", "polls", "comments", "poll_closed"] as const;
+const PUSH_COLUMNS = SWITCH_COLUMNS.map((column) => `push_${column}` as const);
+const PREFERENCE_COLUMNS = [...SWITCH_COLUMNS, ...PUSH_COLUMNS].join(",");
 
-// Without a stored row each kind is on.
+function switches(values: readonly number[]): NotificationSwitches {
+  const [replies, mentions, topics, polls, comments, pollClosed] = values.map((value: number): boolean => value === 1);
+  return { replies, mentions, topics, polls, comments, pollClosed };
+}
+
+function switchValues(value: NotificationSwitches): number[] {
+  return [value.replies, value.mentions, value.topics, value.polls, value.comments, value.pollClosed].map(
+    (on: boolean): number => (on ? 1 : 0),
+  );
+}
+
+// Without a stored row each in-app kind is on and each push kind is off.
 function preferencesFrom(row: Preferences | null | undefined): NotificationPreferences {
   return {
-    replies: (row?.replies ?? 1) === 1,
-    mentions: (row?.mentions ?? 1) === 1,
-    topics: (row?.topics ?? 1) === 1,
-    polls: (row?.polls ?? 1) === 1,
-    comments: (row?.comments ?? 1) === 1,
-    pollClosed: (row?.poll_closed ?? 1) === 1,
+    ...switches(SWITCH_COLUMNS.map((column): number => row?.[column] ?? 1)),
+    push: switches(PUSH_COLUMNS.map((column): number => row?.[column] ?? 0)),
   };
 }
 
@@ -274,6 +291,7 @@ export async function listNotifications(
     nextCursor: page.results.length > PAGE_SIZE && last ? `${last.at}.${last.id}` : null,
     unreadCount: count?.count ?? 0,
     preferences: preferencesFrom(preferences),
+    pushKey: pushKey(env),
   };
 }
 
@@ -291,20 +309,14 @@ export async function saveNotificationPreferences(
   ).flatMap(([kind, on]): NotificationGroupKind[] => (on ? [] : [kind]));
   // A switch that is off closes the open groups of its kind: a group never spans events the account did not get.
   await env.DB.batch([
-    env.DB.prepare(`INSERT INTO notification_preferences (user_id,${PREFERENCE_COLUMNS}) VALUES (?,?,?,?,?,?,?)
-    ON CONFLICT(user_id) DO UPDATE SET replies=excluded.replies,mentions=excluded.mentions,topics=excluded.topics,
-      polls=excluded.polls,comments=excluded.comments,poll_closed=excluded.poll_closed,
+    env.DB.prepare(`INSERT INTO notification_preferences (user_id,${PREFERENCE_COLUMNS})
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(user_id) DO UPDATE SET ${[...SWITCH_COLUMNS, ...PUSH_COLUMNS].map((column) => `${column}=excluded.${column}`).join(",")},
       polls_checked_at=CASE WHEN notification_preferences.poll_closed=0 AND excluded.poll_closed=1 THEN ?
         ELSE notification_preferences.polls_checked_at END`).bind(
       viewerId,
-      ...[
-        preferences.replies,
-        preferences.mentions,
-        preferences.topics,
-        preferences.polls,
-        preferences.comments,
-        preferences.pollClosed,
-      ].map((value: boolean): number => (value ? 1 : 0)),
+      ...switchValues(preferences),
+      ...switchValues(preferences.push),
       // Polls that ended while the switch was off send no notification.
       Date.now(),
     ),
@@ -332,6 +344,7 @@ export async function markNotification(env: AppEnv, viewerId: string, id: string
 // and whether it was read. The text and the author of the content are other people's data.
 export interface NotificationExport {
   preferences: NotificationPreferences;
+  pushSubscriptions: PushSubscriptionExport[];
   items: { id: string; kind: "reply" | "mention"; commentId: string; createdAt: string; read: boolean }[];
   groups: {
     id: string;
@@ -356,6 +369,7 @@ export async function exportNotifications(env: AppEnv, userId: string): Promise<
   ]);
   return {
     preferences: preferencesFrom(preferences.results[0] as Preferences | undefined),
+    pushSubscriptions: await exportPushSubscriptions(env, userId),
     items: (
       items.results as { id: string; kind: "reply" | "mention"; comment_id: string; created_at: number; read: number }[]
     ).map((row) => ({

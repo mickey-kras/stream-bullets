@@ -858,7 +858,7 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .report-text { display: grid; gap: 6px; }
 .report-text .comment-translation { margin: 0; }
 .report-item-actions { display: grid; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
-.action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .action-row-label { min-width: 72px; color: var(--muted); font: 600 12px/1.2 var(--body); letter-spacing: 1px; text-transform: uppercase; }
 button.danger-outline { border-color: var(--danger-border); color: var(--danger-text); }
 button.danger-outline:hover { background: var(--danger-bg); }
@@ -1896,6 +1896,12 @@ html[data-reduced="true"] .ch-turn { animation: none; }
 .notification-link time { font-size: var(--text-meta); color: var(--muted); }
 .notification-preferences { display: grid; gap: 8px; }
 .notification-preferences label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.notification-switches { border-collapse: collapse; width: 100%; }
+.notification-switches th { font-weight: 400; text-align: start; }
+.notification-switches thead th { font-weight: 700; }
+.notification-switches :is(thead th, td):not(:first-child) { width: 7em; text-align: center; }
+.notification-switches label { justify-content: center; }
+.notification-push { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .notification-badge { display: inline-grid; place-items: center; min-width: 1.5em; min-height: 1.5em; padding: 1px 4px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-size: .75rem; font-weight: 700; line-height: 1; }
 
 @media (max-width: 43.75em) {

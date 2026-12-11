@@ -9,7 +9,7 @@ It also describes the admin report card. For page states (active, frozen, suspen
 | Report translations | `app/server/report-translation.server.ts` |
 | Report cards | `app/components/admin/report-groups.tsx`, `app/components/admin/author-sheet.tsx` |
 | Page owner controls | `app/components/block-author.tsx`, `app/components/tools/blocked-section.tsx` |
-| Tables | `db/moderation-schema.ts`. Migration `drizzle/0070_page_blocks.sql` |
+| Tables | `db/moderation-schema.ts`. Migration `drizzle/0072_page_blocks.sql` |
 
 ## Page blocks
 
@@ -18,7 +18,7 @@ A page block applies to one account on one page.
 - The blocked account can read the page.
 - The blocked account cannot create topics or polls. It cannot comment, vote, react, or like comments on that page.
 - The blocked account cannot send reports with the reasons `harassment`, `spam`, `privacy`, or `other` about content of that page.
-  It can send `illegal` reports, because the EU Digital Services Act (Article 16) requires a notice channel for illegal content.
+  It can send `illegal` reports, because Article 16 of the Digital Services Act of the EU requires a notice channel for illegal content.
 - The blocked account can delete its own topics, polls, and comments.
 - The content of the account stays on the page. The owner or an administrator can remove it.
 - A blocked account in a Mash Battle has no side. Its taps do not count.
@@ -88,7 +88,8 @@ The admin report card shows each reported item with its author and three groups 
 
 - **Content**: **Remove content** and **Dismiss** act on the reported item.
 - **Author**: **Block on this page** (or **Unblock**) and **Restrict account** (or **Lift restriction**) act on the author.
-  The card hides block actions for the page owner. It hides author actions for administrators and deleted accounts.
+  The card shows author actions only on open items. It hides block actions for the page owner.
+  It hides author actions for administrators and deleted accounts.
 - **Page**: a separate area with the title "Page: name — actions on the whole page". It holds **Dismiss all open**, **Freeze page**, and **Suspend page**.
 
 The confirmation of a page action names the page and says that the action does not act on one author.
@@ -102,7 +103,7 @@ The report card shows the reported text in the language of the administrator, wi
 1. The list of items attaches a stored translation when one exists. It starts no model.
 2. For an item without one, the card sends `POST /api/admin/reports/translation`.
 3. The topic, poll, or comment can still have the text of the snapshot. Then the server uses the translation of that content. When necessary, it translates and stores that content.
-4. When the content changed or is gone, the server translates the snapshot and keeps the result in `report_translations`.
+4. When the content changed or does not exist, the server translates the snapshot and keeps the result in `report_translations`.
 
 A model start counts toward the daily limit of the administrator and the daily limit of the site, as other translations do.
 A row of `report_translations` goes after 30 days, or with the account of the author.

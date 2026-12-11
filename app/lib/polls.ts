@@ -6,6 +6,13 @@ export const BINARY_OPTIONS: readonly [string, string] = ["Yes", "No"];
 
 export const BINARY_LABEL_MAX_LENGTH: number = 80;
 
+/** The JSON for `binary_labels`. Only a Yes/No poll with labels that differ from the stored options has it. */
+export function customBinaryLabels(poll: { kind: string; options?: readonly string[] }): string | null {
+  if (poll.kind !== "binary" || poll.options === undefined) return null;
+  const custom: boolean = poll.options.some((label: string, index: number): boolean => label !== BINARY_OPTIONS[index]);
+  return custom ? JSON.stringify(poll.options) : null;
+}
+
 const labels: Readonly<Record<Locale, readonly [string, string]>> = {
   en: ["Yes", "No"],
   es: ["Sí", "No"],

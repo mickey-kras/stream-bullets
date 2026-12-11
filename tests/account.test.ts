@@ -714,14 +714,28 @@ describe("account export", (): void => {
 
   it("exports the notification settings and the inbox, without the text of other people's comments", async (): Promise<void> => {
     expect((await exportAccount(env, "leaver")).notifications).toEqual({
-      preferences: { replies: true, mentions: true, topics: true, polls: true, comments: true, pollClosed: true },
+      preferences: {
+        replies: true,
+        mentions: true,
+        topics: true,
+        polls: true,
+        comments: true,
+        pollClosed: true,
+        push: { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false },
+      },
+      pushSubscriptions: [],
       items: [],
       groups: [],
     });
     await env.DB.batch([
       env.DB.prepare(
-        "INSERT INTO notification_preferences (user_id,replies,mentions,topics,poll_closed) VALUES ('leaver',0,1,0,0)",
+        "INSERT INTO notification_preferences (user_id,replies,mentions,topics,poll_closed,push_mentions) VALUES ('leaver',0,1,0,0,1)",
       ),
+      // The export names the push service of a browser, not its secret address or its keys.
+      env.DB.prepare(
+        `INSERT INTO push_subscriptions (id,user_id,endpoint,p256dh,auth,created_at)
+          VALUES ('s-1','leaver','https://fcm.googleapis.com/fcm/send/secret-token',?,?,?)`,
+      ).bind("p".repeat(87), "a".repeat(22), now),
       env.DB.prepare(
         `INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at,read)
           VALUES ('g-topics','leaver','topic',?1,?1,?2,?3,0)`,
@@ -733,7 +747,16 @@ describe("account export", (): void => {
     ]);
     const data = await exportAccount(env, "leaver");
     expect(data.notifications).toEqual({
-      preferences: { replies: false, mentions: true, topics: false, polls: true, comments: true, pollClosed: false },
+      preferences: {
+        replies: false,
+        mentions: true,
+        topics: false,
+        polls: true,
+        comments: true,
+        pollClosed: false,
+        push: { replies: false, mentions: true, topics: false, polls: false, comments: false, pollClosed: false },
+      },
+      pushSubscriptions: [{ host: "fcm.googleapis.com", createdAt: new Date(now).toISOString() }],
       groups: [
         {
           id: "g-topics",
@@ -756,6 +779,7 @@ describe("account export", (): void => {
         },
       ],
     });
+    expect(JSON.stringify(data.notifications)).not.toContain("secret-token");
     expect(JSON.stringify(data.notifications)).not.toContain("Other replies");
     expect(JSON.stringify(data.notifications)).not.toContain("Other on leaver page");
   });

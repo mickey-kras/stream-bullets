@@ -94,14 +94,11 @@ export function BlockAuthorButton({
   );
 }
 
-/**
- * The notice for a signed-in account that cannot post on this page. It replaces the composer prompts: the account can
- * still read everything.
- */
+/** Tells a signed-in account that it can read this page but cannot post on it. */
 export function ParticipationNotice({ participation }: Readonly<{ participation: Participation }>): ReactNode {
   if (participation === "ok") return null;
   return (
-    <p className="participation-notice" role="status">
+    <p className="participation-notice">
       <Icon name="lock" size={18} />
       <span>{t(participation === "blocked" ? "participation.blocked" : "participation.restricted")}</span>
     </p>

@@ -25,6 +25,7 @@ import { KEY_REFUSED_CLOSE } from "../app/lib/activity-socket";
 import type { Orientation } from "../app/lib/overlay-layers";
 import { visitorPrefix } from "../app/server/ip-prefix";
 import { closeLostRanges } from "../app/server/answer-ranges.server";
+import { pushClosedPolls } from "../app/server/push.server";
 import { cleanExpiredData } from "../app/server/cleanup.server";
 import { runStreamReportJobs } from "../app/server/stream-report-jobs.server";
 import { TRANSLATION_CRON, translatePending } from "../app/server/translation-jobs.server";
@@ -368,6 +369,8 @@ export default {
       stream_reports: runStreamReportJobs,
       // Time ranges of replies on stream that no stream session ended.
       answer_ranges: closeLostRanges,
+      // Browser push of the polls that closed.
+      push_closed_polls: pushClosedPolls,
     };
     const names: string[] = Object.keys(jobs);
     const results = await Promise.allSettled(names.map((name: string) => jobs[name](env, controller.scheduledTime)));

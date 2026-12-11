@@ -21,7 +21,10 @@ export interface AuthorTarget {
   page: { id: string; name: string };
 }
 
-const copy: Record<AuthorAction, { title: MessageId; body: MessageId; verb: MessageId; done: MessageId; icon: IconName }> = {
+const copy: Record<
+  AuthorAction,
+  { title: MessageId; body: MessageId; verb: MessageId; done: MessageId; icon: IconName }
+> = {
   block: {
     title: "admin.author.blockTitle",
     body: "admin.author.blockBody",

@@ -52,7 +52,9 @@ interface Snapshot {
 }
 
 // The reported content when it still has the text of the snapshot. Null when it changed or is gone.
-type Live = { kind: "entry"; entry: Entry } | { kind: "comment"; comment: Pick<Comment, "id" | "text" | "mentions" | "translation"> };
+type Live =
+  | { kind: "entry"; entry: Entry }
+  | { kind: "comment"; comment: Pick<Comment, "id" | "text" | "mentions" | "translation"> };
 
 async function liveContent(env: AppEnv, snapshot: Snapshot): Promise<Live | null> {
   if (snapshot.kind === "entry") {
@@ -171,8 +173,7 @@ export async function translateReport(
   // The content still has the text of the snapshot: its own stored translation serves the readers of the page too.
   const live: Live | null = await liveContent(env, snapshot);
   if (live?.kind === "entry") return fromEntry(live.entry, await translateEntry(env, targetId, adminId, locale, now));
-  if (live?.kind === "comment")
-    return fromComment(await translateComment(env, targetId, adminId, locale, now));
+  if (live?.kind === "comment") return fromComment(await translateComment(env, targetId, adminId, locale, now));
   const hash: string = await sha256(snapshot.text);
   await reserveStart(env, adminId, `report:${hash}`, locale, hash, now);
   // If the model fails, the reservation stays in the daily count and opens again after one minute.

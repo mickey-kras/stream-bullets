@@ -180,13 +180,19 @@ export interface MentionCandidate {
   handle: string | null;
 }
 
-export interface NotificationPreferences {
+// One switch for each kind of notification.
+export interface NotificationSwitches {
   replies: boolean;
   mentions: boolean;
   topics: boolean;
   polls: boolean;
   comments: boolean;
   pollClosed: boolean;
+}
+
+// The in-app switches, and the browser push switches. A push copies an in-app notification, so it needs both.
+export interface NotificationPreferences extends NotificationSwitches {
+  push: NotificationSwitches;
 }
 
 export type NotificationGroupKind = (typeof NOTIFICATION_GROUP_KINDS)[number];
@@ -230,6 +236,8 @@ export interface NotificationSnapshot {
   // Unread single notifications and unread groups.
   unreadCount: number;
   preferences: NotificationPreferences;
+  // The public key that a browser subscribes with (VAPID). Null when the server sends no browser push.
+  pushKey: string | null;
 }
 
 // The text of a comment before one edit. Only the page owner and admins can read it.
@@ -722,7 +730,9 @@ export type ReportGroupFilter = "open" | "resolved" | "all";
 export interface ReportGroup {
   // `own`: the admin who reads the list owns this page.
   streamer:
-    | (Pick<AdminPage, "id" | "handle" | "name" | "logo" | "avatar" | "ownerAvatarPreset" | "status"> & { own: boolean })
+    | (Pick<AdminPage, "id" | "handle" | "name" | "logo" | "avatar" | "ownerAvatarPreset" | "status"> & {
+        own: boolean;
+      })
     | null;
   streamerId: string;
 

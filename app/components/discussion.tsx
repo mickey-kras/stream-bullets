@@ -19,7 +19,15 @@ import {
   withPage,
   type ReplyPage,
 } from "../lib/threads";
-import type { Comment, CommentThread, Participation, SortOrder, StreamerStatus, ThreadSnapshot, Viewer } from "../types";
+import type {
+  Comment,
+  CommentThread,
+  Participation,
+  SortOrder,
+  StreamerStatus,
+  ThreadSnapshot,
+  Viewer,
+} from "../types";
 import { BlockAuthorButton, ParticipationNotice, participationPlaceholder } from "./block-author";
 import { KeyConfirm } from "./admin/key-confirm";
 import { errorMessage, needsStepUp, postJson, requestJson } from "./api";
@@ -249,7 +257,8 @@ function CommentActions({
     />
   );
   // The page owner can block the author of a comment on the own page.
-  const canBlock: boolean = viewer?.id === rules.ownerId && comment.authorId !== "" && comment.authorId !== rules.ownerId;
+  const canBlock: boolean =
+    viewer?.id === rules.ownerId && comment.authorId !== "" && comment.authorId !== rules.ownerId;
   const block = canBlock && <BlockAuthorButton userId={comment.authorId} name={comment.author} />;
   const actions: number = [report, remove, block].filter(Boolean).length;
   return (

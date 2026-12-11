@@ -12,6 +12,7 @@ import {
   changeRestriction,
   listPageBlocks,
   moderationStates,
+  exportModeration,
   ownerBlock,
   participation,
 } from "../app/server/page-blocks.server";
@@ -113,7 +114,9 @@ beforeEach(async (): Promise<void> => {
   await seed();
 });
 
-async function audit(): Promise<{ action: string; target_kind: string; target_id: string; streamer_id: string | null }[]> {
+async function audit(): Promise<
+  { action: string; target_kind: string; target_id: string; streamer_id: string | null }[]
+> {
   const { results } = await env.DB.prepare(
     "SELECT action, target_kind, target_id, streamer_id FROM moderation_actions ORDER BY created_at, rowid",
   ).all<{ action: string; target_kind: string; target_id: string; streamer_id: string | null }>();
@@ -235,7 +238,13 @@ describe("participation writes", (): void => {
       mutateEntry(env, "troll", PAGE, { action: "comment", id: TOPIC, text: "Again", mentions: [] }),
     ).rejects.toMatchObject(refused);
     await expect(
-      createMash(env, "troll", PAGE, { action: "create", kind: "mash", title: "Battle", options: ["A", "B"], durationS: 30 }),
+      createMash(env, "troll", PAGE, {
+        action: "create",
+        kind: "mash",
+        title: "Battle",
+        options: ["A", "B"],
+        durationS: 30,
+      }),
     ).rejects.toMatchObject(refused);
     await expect(
       mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Edited", mentions: [] }),
@@ -286,6 +295,17 @@ describe("participation writes", (): void => {
     expect(await side()).toBeNull();
   });
 
+  it("lists the block and the restriction of an account for its data export", async (): Promise<void> => {
+    expect(await exportModeration(env, "troll")).toEqual({ restriction: null, pageBlocks: [] });
+    await blockTroll();
+    await changeRestriction(env, admin(), "troll", { action: "restrict", reason: "spam" });
+    const data = await exportModeration(env, "troll");
+    expect(data.restriction?.reason).toBe("spam");
+    expect(Date.parse(data.restriction?.createdAt ?? "")).not.toBeNaN();
+    expect(data.pageBlocks).toHaveLength(1);
+    expect(data.pageBlocks[0].streamerHandle).toMatch(/\S/);
+  });
+
   it("returns the code over the API", async (): Promise<void> => {
     await blockTroll();
     const response = await call("POST", "streamers/owner_page", { user: "troll", body: topic });
@@ -296,14 +316,16 @@ describe("participation writes", (): void => {
 
 describe("account restrictions", (): void => {
   it("refuses participation on every page, the own page too, and lifts it again", async (): Promise<void> => {
-    await expect(changeRestriction(env, admin(), "owner", { action: "restrict", reason: "harassment" })).resolves.toEqual({
+    await expect(
+      changeRestriction(env, admin(), "owner", { action: "restrict", reason: "harassment" }),
+    ).resolves.toEqual({
       restricted: true,
     });
     expect(await participation(env, OTHER, "owner")).toBe("restricted");
     const refused = { status: 403, code: "account_restricted" };
-    await expect(mutateEntry(env, "owner", OTHER, { action: "react", id: OTHER_TOPIC, value: 1 })).rejects.toMatchObject(
-      refused,
-    );
+    await expect(
+      mutateEntry(env, "owner", OTHER, { action: "react", id: OTHER_TOPIC, value: 1 }),
+    ).rejects.toMatchObject(refused);
     await expect(
       mutateEntry(env, "owner", PAGE, { action: "comment", id: TOPIC, text: "Mine", mentions: [] }),
     ).rejects.toMatchObject(refused);
@@ -315,7 +337,9 @@ describe("account restrictions", (): void => {
     // A restriction wins over a block.
     await adminBlock(env, admin(), OTHER, { action: "block", userId: "owner" });
     await expect(assertCanParticipate(env, OTHER, "owner")).rejects.toMatchObject(refused);
-    await expect(changeRestriction(env, admin(), "owner", { action: "restrict", reason: "spam" })).rejects.toMatchObject({
+    await expect(
+      changeRestriction(env, admin(), "owner", { action: "restrict", reason: "spam" }),
+    ).rejects.toMatchObject({
       status: 409,
       code: "status_changed",
     });
@@ -332,10 +356,14 @@ describe("account restrictions", (): void => {
   });
 
   it("refuses admins, the own account, a bad id, and callers that are not admins", async (): Promise<void> => {
-    await expect(changeRestriction(env, admin(), "admin", { action: "restrict", reason: "spam" })).rejects.toMatchObject({
+    await expect(
+      changeRestriction(env, admin(), "admin", { action: "restrict", reason: "spam" }),
+    ).rejects.toMatchObject({
       code: "cannot_block_self",
     });
-    await expect(changeRestriction(env, admin(), "bad id!", { action: "restrict", reason: "spam" })).rejects.toMatchObject({
+    await expect(
+      changeRestriction(env, admin(), "bad id!", { action: "restrict", reason: "spam" }),
+    ).rejects.toMatchObject({
       status: 400,
     });
     await expect(
@@ -407,9 +435,11 @@ describe("admin report card targets", (): void => {
       moderatePage(env, admin(), ADMIN_PAGE, { action: "freeze", reason: "spam", confirmOwnPage: true }),
     ).resolves.toMatchObject({ status: "frozen" });
     // Lifting needs no extra confirmation, and other pages never do.
-    await expect(moderatePage(env, admin(), ADMIN_PAGE, { action: "unfreeze", reason: "spam" })).resolves.toMatchObject({
-      status: "active",
-    });
+    await expect(moderatePage(env, admin(), ADMIN_PAGE, { action: "unfreeze", reason: "spam" })).resolves.toMatchObject(
+      {
+        status: "active",
+      },
+    );
     await expect(moderatePage(env, admin(), PAGE, { action: "freeze", reason: "spam" })).resolves.toMatchObject({
       status: "frozen",
     });

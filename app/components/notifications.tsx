@@ -1,17 +1,24 @@
-import { useEffect, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { intlLocale, t, tn, type MessageId } from "../i18n";
-import type { NotificationGroupItem, NotificationItem, NotificationPreferences, NotificationSnapshot } from "../types";
+import type {
+  NotificationGroupItem,
+  NotificationItem,
+  NotificationPreferences,
+  NotificationSnapshot,
+  NotificationSwitches,
+} from "../types";
 import { detached } from "../lib/detached";
 import { dialogHref, type DialogState } from "./account/dialog-route";
 import { errorMessage, postJson, requestJson } from "./api";
+import { browserPushState, disableBrowserPush, enableBrowserPush, type BrowserPushState } from "./browser-push";
 import { Icon } from "./ui/icon";
 import { IconButton } from "./ui/icon-button";
 import { Sheet } from "./ui/sheet";
 
 const NOTIFICATIONS_CHANGED = "notifications-changed";
 
-const PREFERENCES: readonly (readonly [keyof NotificationPreferences, MessageId])[] = [
+const PREFERENCES: readonly (readonly [keyof NotificationSwitches, MessageId])[] = [
   ["replies", "notifications.replies"],
   ["mentions", "notifications.mentions"],
   ["topics", "notifications.topics"],
@@ -19,6 +26,13 @@ const PREFERENCES: readonly (readonly [keyof NotificationPreferences, MessageId]
   ["comments", "notifications.comments"],
   ["pollClosed", "notifications.pollsClosed"],
 ];
+
+const PUSH_STATUS: Readonly<Record<BrowserPushState, MessageId>> = {
+  unsupported: "notifications.pushUnsupported",
+  denied: "notifications.pushDenied",
+  off: "notifications.pushOff",
+  on: "notifications.pushOn",
+};
 
 function label(item: NotificationItem): string {
   const name: string = item.actor ?? "";
@@ -167,6 +181,17 @@ export function Notifications({
   const [error, setError] = useState<string>("");
   const [status, setStatus] = useState<string>("");
   const [expanded, setExpanded] = useState<Readonly<Record<string, NotificationGroupItem[]>>>({});
+  // Null until this browser answers.
+  const [push, setPush] = useState<BrowserPushState | null>(null);
+  const pushKey: string | null = snapshot.pushKey;
+  const id: string = useId();
+
+  useEffect(() => {
+    if (!pushKey) return;
+    browserPushState(pushKey)
+      .then(setPush)
+      .catch((error_: unknown) => setError(errorMessage(error_)));
+  }, [pushKey]);
 
   async function load(append: boolean): Promise<void> {
     setBusy(true);
@@ -244,6 +269,31 @@ export function Notifications({
       setBusy(false);
     }
     if (!item.read) await mark(item, true);
+  }
+
+  async function togglePush(key: string): Promise<void> {
+    setBusy(true);
+    setError("");
+    try {
+      if (push === "on") {
+        await disableBrowserPush();
+        setPush("off");
+      } else setPush(await enableBrowserPush(key));
+    } catch (error_: unknown) {
+      setError(errorMessage(error_));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // A push copies an in-app notification: an in-app switch that goes off takes the push switch with it.
+  function change(key: keyof NotificationSwitches, inApp: boolean, value: boolean): void {
+    setPreferences((current: NotificationPreferences) =>
+      inApp
+        ? { ...current, [key]: value, push: { ...current.push, [key]: value && current.push[key] } }
+        : { ...current, push: { ...current.push, [key]: value } },
+    );
+    setStatus("");
   }
 
   async function save(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -343,20 +393,64 @@ export function Notifications({
         <fieldset className="notification-preferences" disabled={busy}>
           <legend>{t("notifications.preferences")}</legend>
           <p className="muted">{t("notifications.delivery")}</p>
-          {PREFERENCES.map(([key, message]) => (
-            <label key={key}>
-              <input
-                type="checkbox"
-                checked={preferences[key]}
-                onChange={(event) => {
-                  const checked: boolean = event.currentTarget.checked;
-                  setPreferences((current: NotificationPreferences) => ({ ...current, [key]: checked }));
-                  setStatus("");
-                }}
-              />
-              <span>{t(message)}</span>
-            </label>
-          ))}
+          {pushKey && <p className="muted">{t("notifications.pushHelp")}</p>}
+          <table className="notification-switches">
+            <thead>
+              <tr>
+                <th scope="col">{t("notifications.kind")}</th>
+                <th scope="col" id={`${id}-app`}>
+                  {t("notifications.inApp")}
+                </th>
+                {pushKey && (
+                  <th scope="col" id={`${id}-push`}>
+                    {t("notifications.push")}
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {PREFERENCES.map(([key, message]) => (
+                <tr key={key}>
+                  <th scope="row" id={`${id}-${key}`}>
+                    {t(message)}
+                  </th>
+                  <td>
+                    <label>
+                      <input
+                        type="checkbox"
+                        aria-labelledby={`${id}-${key} ${id}-app`}
+                        checked={preferences[key]}
+                        onChange={(event) => change(key, true, event.currentTarget.checked)}
+                      />
+                    </label>
+                  </td>
+                  {pushKey && (
+                    <td>
+                      <label>
+                        <input
+                          type="checkbox"
+                          aria-labelledby={`${id}-${key} ${id}-push`}
+                          checked={preferences.push[key]}
+                          disabled={!preferences[key]}
+                          onChange={(event) => change(key, false, event.currentTarget.checked)}
+                        />
+                      </label>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {pushKey && push && (
+            <div className="notification-push">
+              <output>{t(PUSH_STATUS[push])}</output>
+              {(push === "on" || push === "off") && (
+                <button type="button" className="small-button" onClick={() => void togglePush(pushKey)}>
+                  {t(push === "on" ? "notifications.pushDisable" : "notifications.pushEnable")}
+                </button>
+              )}
+            </div>
+          )}
           <button className="gold" type="submit">
             {t("common.save")}
           </button>

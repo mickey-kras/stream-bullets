@@ -46,8 +46,8 @@ export function entryGroupStatements(env: AppEnv, entryId: string): D1PreparedSt
       AND CASE e.kind WHEN 'topic' THEN coalesce(p.topics,1) ELSE coalesce(p.polls,1) END=1`;
   const groupJoin = `JOIN notification_groups g ON g.user_id=s.owner_id AND g.kind=${kind} AND g.target_id=s.id AND g.closed=0`;
   return [
-    env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,first_at,last_at)
-      SELECT lower(hex(randomblob(16))),s.owner_id,${kind},s.id,s.id,e.created_at,e.created_at
+    env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,opener_id,first_at,last_at)
+      SELECT lower(hex(randomblob(16))),s.owner_id,${kind},s.id,s.id,e.id,e.created_at,e.created_at
       ${grouped()} ${openGroup}`).bind(entryId),
     env.DB.prepare(`INSERT INTO notification_group_entries (group_id,entry_id,created_at)
       SELECT g.id,e.id,e.created_at ${grouped(groupJoin)}`).bind(entryId),
@@ -64,8 +64,9 @@ export function commentGroupStatements(env: AppEnv, commentId: string): D1Prepar
       AND NOT EXISTS(SELECT 1 FROM notifications n WHERE n.comment_id=c.id AND n.user_id=e.author_id)`;
   const groupJoin = `JOIN notification_groups g ON g.user_id=e.author_id AND g.kind='comment' AND g.target_id=e.id AND g.closed=0`;
   return [
-    env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,entry_id,first_at,last_at)
-      SELECT lower(hex(randomblob(16))),e.author_id,'comment',e.streamer_id,e.id,e.id,c.created_at,c.created_at
+    env.DB.prepare(`INSERT INTO notification_groups
+      (id,user_id,kind,streamer_id,target_id,entry_id,opener_id,first_at,last_at)
+      SELECT lower(hex(randomblob(16))),e.author_id,'comment',e.streamer_id,e.id,e.id,c.id,c.created_at,c.created_at
       ${grouped()} ${openGroup}`).bind(commentId),
     env.DB.prepare(`INSERT INTO notification_group_comments (group_id,comment_id,created_at)
       SELECT g.id,c.id,c.created_at ${grouped(groupJoin)}`).bind(commentId),
@@ -79,17 +80,19 @@ export function commentGroupStatements(env: AppEnv, commentId: string): D1Prepar
 
 // A poll has no event when its time ends. The list of its author adds a group for each poll that ended since the last
 // check. The first check only records the time, so the account gets no notifications for polls from before it.
+// A Mash Battle keeps its end in `entry_mash`.
+const endsAt = "coalesce(e.ends_at,(SELECT m.ends_at FROM entry_mash m WHERE m.entry_id=e.id))";
+/** A poll `e` of the account of preferences `p` that ended after the last check. Binds the time now. */
+export const endedPoll = `e.author_id=p.user_id AND e.kind<>'topic' AND ${endsAt}>p.polls_checked_at AND ${endsAt}<=?`;
+
 export function closedPollStatements(env: AppEnv, userId: string, now: number): D1PreparedStatement[] {
-  // A Mash Battle keeps its end in `entry_mash`.
-  const endsAt = "coalesce(e.ends_at,(SELECT m.ends_at FROM entry_mash m WHERE m.entry_id=e.id))";
-  const ended = `e.author_id=p.user_id AND e.kind<>'topic' AND ${endsAt}>p.polls_checked_at AND ${endsAt}<=?`;
   return [
     env.DB.prepare(`INSERT INTO notification_groups (id,user_id,kind,streamer_id,target_id,entry_id,first_at,last_at)
       SELECT lower(hex(randomblob(16))),e.author_id,'poll_closed',e.streamer_id,e.id,e.id,${endsAt},${endsAt}
-      FROM notification_preferences p JOIN entries e ON ${ended}
+      FROM notification_preferences p JOIN entries e ON ${endedPoll}
       WHERE p.user_id=? AND p.poll_closed=1 ON CONFLICT DO NOTHING`).bind(now, userId),
     env.DB.prepare(`UPDATE notification_preferences AS p SET polls_checked_at=? WHERE p.user_id=?
-      AND EXISTS(SELECT 1 FROM entries e WHERE ${ended})`).bind(now, userId, now),
+      AND EXISTS(SELECT 1 FROM entries e WHERE ${endedPoll})`).bind(now, userId, now),
     env.DB.prepare(`INSERT INTO notification_preferences (user_id,polls_checked_at) VALUES (?,?)
       ON CONFLICT(user_id) DO UPDATE SET polls_checked_at=excluded.polls_checked_at
       WHERE notification_preferences.polls_checked_at IS NULL`).bind(userId, now),

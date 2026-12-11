@@ -83,11 +83,7 @@ export async function assertCanParticipate(env: AppEnv, streamerId: string, view
       "account_restricted",
     );
   if (state === "blocked")
-    throw new HttpError(
-      403,
-      "You can read this page, but you can't post, comment, or vote on it.",
-      "blocked_on_page",
-    );
+    throw new HttpError(403, "You can read this page, but you can't post, comment, or vote on it.", "blocked_on_page");
 }
 
 /** The ids of the accounts in `ids` that are blocked on the page, and of those that are restricted. */
@@ -120,11 +116,16 @@ interface Actor {
 
 // The account must exist. It cannot be the actor, the owner of the page, or an admin.
 async function checkTarget(env: AppEnv, actorId: string, targetId: string, ownerId: string | null): Promise<void> {
-  if (targetId === actorId) throw new HttpError(400, "You can't block or restrict your own account.", "cannot_block_self");
-  if (targetId === ownerId) throw new HttpError(400, "The page owner can't be blocked on the own page.", "cannot_block_owner");
-  const exists = await env.DB.prepare("SELECT 1 AS found FROM user WHERE id=?").bind(targetId).first<{ found: number }>();
+  if (targetId === actorId)
+    throw new HttpError(400, "You can't block or restrict your own account.", "cannot_block_self");
+  if (targetId === ownerId)
+    throw new HttpError(400, "The page owner can't be blocked on the own page.", "cannot_block_owner");
+  const exists = await env.DB.prepare("SELECT 1 AS found FROM user WHERE id=?")
+    .bind(targetId)
+    .first<{ found: number }>();
   if (!exists) throw new HttpError(404, "Account not found.");
-  if (await isAdmin(env, targetId)) throw new HttpError(403, "Administrators can't be blocked or restricted.", "cannot_block_admin");
+  if (await isAdmin(env, targetId))
+    throw new HttpError(403, "Administrators can't be blocked or restricted.", "cannot_block_admin");
 }
 
 async function changeBlock(
@@ -144,7 +145,10 @@ async function changeBlock(
     throw new HttpError(403, "Only the page owner or an administrator can block accounts on this page.");
   const block = value.action === "block";
   if (block) await checkTarget(env, actor.id, value.userId, page.owner_id);
-  const metadata: Record<string, unknown> = { source, by: actor.admin && page.owner_id !== actor.id ? "admin" : "owner" };
+  const metadata: Record<string, unknown> = {
+    source,
+    by: actor.admin && page.owner_id !== actor.id ? "admin" : "owner",
+  };
   if (actor.stepUp) metadata.stepUp = actor.stepUp;
   const [result] = await env.DB.batch([
     block
@@ -180,7 +184,10 @@ export async function ownerBlock(
 ): Promise<{ streamerId: string; blocked: boolean; changed: boolean }> {
   const page = await env.DB.prepare("SELECT id FROM streamers WHERE owner_id=?").bind(ownerId).first<{ id: string }>();
   if (!page) throw new HttpError(404, "You don't have a streamer page.");
-  return { streamerId: page.id, ...(await changeBlock(env, { id: ownerId, admin: false }, page.id, input, "page", now)) };
+  return {
+    streamerId: page.id,
+    ...(await changeBlock(env, { id: ownerId, admin: false }, page.id, input, "page", now)),
+  };
 }
 
 /** An admin blocks or unblocks an account on any page, from the report queue. */
@@ -270,4 +277,27 @@ export async function changeRestriction(
       "status_changed",
     );
   return { restricted: restrict };
+}
+
+/** Page blocks of an account (without the private reason of the owner) and its restriction, for the data export. */
+export interface ModerationExport {
+  restriction: { reason: string; createdAt: string } | null;
+  pageBlocks: { streamerHandle: string; createdAt: string }[];
+}
+
+export async function exportModeration(env: AppEnv, userId: string): Promise<ModerationExport> {
+  const [restriction, blocks] = await env.DB.batch([
+    env.DB.prepare("SELECT reason, created_at FROM account_restrictions WHERE user_id=?").bind(userId),
+    env.DB.prepare(
+      "SELECT s.handle, b.created_at FROM page_blocks b JOIN streamers s ON s.id=b.streamer_id WHERE b.user_id=? ORDER BY b.created_at",
+    ).bind(userId),
+  ]);
+  const row = restriction.results[0] as { reason: string; created_at: number } | undefined;
+  return {
+    restriction: row ? { reason: row.reason, createdAt: new Date(row.created_at).toISOString() } : null,
+    pageBlocks: (blocks.results as { handle: string; created_at: number }[]).map((block) => ({
+      streamerHandle: block.handle,
+      createdAt: new Date(block.created_at).toISOString(),
+    })),
+  };
 }

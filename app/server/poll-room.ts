@@ -520,9 +520,7 @@ export class PollRoom extends DurableObject<AppEnv> {
   }
 
   private async lookupSide(entryId: string, userId: string): Promise<number | null> {
-    const row = await this.env.DB.prepare(SIDE_SQL)
-      .bind(entryId, userId)
-      .first<{ choice: number }>();
+    const row = await this.env.DB.prepare(SIDE_SQL).bind(entryId, userId).first<{ choice: number }>();
     return row ? row.choice : null;
   }
 
