@@ -334,25 +334,25 @@ describe("push delivery", (): void => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
-  it("sends one push for the events that open a group together, for the oldest", async (): Promise<void> => {
+  it("sends one push for the events that open a group together, for the first stored", async (): Promise<void> => {
     const host = await subscribe("host");
     await saveNotificationPreferences(env, "host", { ...on, push: { ...off, topics: true } });
+    const add = (id: string, author: string, title: string, at: number): D1PreparedStatement[] => [
+      env.DB.prepare(
+        "INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,'page',?,'topic',?,?)",
+      ).bind(id, author, title, at),
+      ...entryGroupStatements(env, id),
+    ];
     // Both events are in the group before either push reads it.
-    const [older, newer] = [crypto.randomUUID(), crypto.randomUUID()];
-    await env.DB.batch(
-      [
-        [newer, "fan", "Newer", 3],
-        [older, "other", "Older", 2],
-      ].flatMap(([id, author, title, at]): D1PreparedStatement[] => [
-        env.DB.prepare(
-          "INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,'page',?,'topic',?,?)",
-        ).bind(id, author, title, at),
-        ...entryGroupStatements(env, String(id)),
-      ]),
-    );
-    await Promise.all([pushEntry(env, newer), pushEntry(env, older)]);
+    const [first, second, late] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+    await env.DB.batch([...add(first, "fan", "First", 3), ...add(second, "other", "Second", 2)]);
+    await Promise.all([pushEntry(env, second), pushEntry(env, first)]);
     expect(sentTo()).toEqual([host.endpoint]);
-    expect(messages()).toEqual([expect.objectContaining({ body: "Older", url: `/@host?view=topics&entry=${older}` })]);
+    expect(messages()).toEqual([expect.objectContaining({ body: "First", url: `/@host?view=topics&entry=${first}` })]);
+    // An event that was created earlier but stored later does not open the group again.
+    await env.DB.batch(add(late, "fan", "Late", 1));
+    await pushEntry(env, late);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it("sends nothing for a comment that was removed before its push ran", async (): Promise<void> => {
