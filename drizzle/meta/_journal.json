@@ -505,6 +505,13 @@
       "when": 1796973264534,
       "tag": "0071_notification_group_opener",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1796975483825,
+      "tag": "0072_page_blocks",
+      "breakpoints": true
     }
   ]
 }

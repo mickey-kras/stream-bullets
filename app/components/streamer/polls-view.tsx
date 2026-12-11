@@ -2,7 +2,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
 import { t, type MessageId } from "../../i18n";
 import { toolsPath } from "../../lib/shell";
-import type { Entry, LiveSnapshot, SortOrder, StreamEvent, Viewer } from "../../types";
+import type { Entry, LiveSnapshot, Participation, SortOrder, StreamEvent, Viewer } from "../../types";
+import { participationPlaceholder } from "../block-author";
 import type { LiveStatus } from "../live";
 import { EmptyState } from "../common";
 import { MashCard } from "../mash/mash-card";
@@ -29,6 +30,8 @@ export interface PollsViewProps {
   owner: boolean;
   moderator: boolean;
   writable: boolean;
+  // A blocked or restricted viewer reads the polls but cannot create or vote.
+  participation?: Participation;
   entries: Entry[];
   // Opened ?entry= poll; null shows the list.
   selected: Entry | null;
@@ -222,6 +225,7 @@ function PollsBody({ props, battle, canCreate, canOwn }: Readonly<PollsBodyProps
         owner={canOwn}
         host={props.owner}
         frozen={!props.writable}
+        locked={props.writable && props.viewer ? participationPlaceholder(props.participation ?? "ok") : null}
         pending={props.pending.has(entry.id)}
         onAction={(body: unknown) => props.onAction(body, entry.id)}
         onDiscuss={() => props.onOpen(entry.id)}
@@ -239,7 +243,7 @@ export function PollsView(props: Readonly<PollsViewProps>): ReactNode {
   const phase: string = useBattlePhase(battle, now);
   useBattleFocus(battle !== null && (phase === "live" || phase === "countdown"));
   // Each signed-in viewer can create a poll, like a topic. Guests sign in first.
-  const canCreate: boolean = Boolean(viewer) && writable;
+  const canCreate: boolean = Boolean(viewer) && writable && (props.participation ?? "ok") === "ok";
   const canOwn: boolean = owner && writable;
   return (
     <>

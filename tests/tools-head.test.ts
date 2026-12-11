@@ -23,11 +23,13 @@ const ICONS: Readonly<Record<ToolsView, string>> = {
   live: "live",
   channels: "channels",
   reports: "reports",
+  blocked: "reject",
 };
 const NAMES: Readonly<Record<ToolsView, string>> = {
   live: "Live Studio",
   channels: "Channels",
   reports: "Reports",
+  blocked: "Blocked accounts",
 };
 
 describe("head of Streamer tools", (): void => {

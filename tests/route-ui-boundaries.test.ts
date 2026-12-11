@@ -76,6 +76,10 @@ vi.mock("../app/server/report-groups.server", async (original) => ({
   ...(await original<typeof import("../app/server/report-groups.server")>()),
   listReportGroups: vi.fn(),
 }));
+vi.mock("../app/server/page-blocks.server", async (original) => ({
+  ...(await original<typeof import("../app/server/page-blocks.server")>()),
+  participation: vi.fn(() => Promise.resolve("ok")),
+}));
 vi.mock("../app/server/data.server", async (original) => ({
   ...(await original<typeof import("../app/server/data.server")>()),
   getVisibleStreamer: vi.fn(),

@@ -625,6 +625,37 @@ export const MODERATION_REASONS = ["illegal", "harassment", "spam", "privacy", "
 export type ModerationReason = (typeof MODERATION_REASONS)[number];
 
 export const PAGE_ACTIONS = ["freeze", "unfreeze", "suspend", "unsuspend"] as const;
+
+// What a signed-in account can do on a page (docs/moderation.md). `blocked`: the page owner or an admin blocked the
+// account on this page. `restricted`: an admin restricted the account on the whole site. Both keep read access.
+export type Participation = "ok" | "blocked" | "restricted";
+
+// One blocked account in the Blocked accounts list of Streamer tools.
+export interface PageBlock {
+  userId: string;
+  name: string;
+  avatar: string | null;
+  avatarPreset: number | null;
+  reason: string;
+  source: "page" | "report";
+  createdAt: number;
+}
+
+// The moderation state of the author of a reported item. `handle`: the page of the author, if any. `pageOwner`: the
+// author owns the reported page. `admin`: the author is an administrator; block and restriction are not available.
+export interface ReportAuthorState {
+  handle: string | null;
+  blocked: boolean;
+  restricted: boolean;
+  pageOwner: boolean;
+  admin: boolean;
+}
+
+// A report snapshot in the language of the admin. Null: no translation is necessary or none is available.
+export interface ReportTranslation {
+  text: string;
+  from?: Locale;
+}
 export type PageAction = (typeof PAGE_ACTIONS)[number];
 
 // `off`: skip; `report`: allow and log missing step-up; `enforce`: block.
@@ -702,7 +733,12 @@ export interface AdminPageList {
 export type ReportGroupFilter = "open" | "resolved" | "all";
 
 export interface ReportGroup {
-  streamer: Pick<AdminPage, "id" | "handle" | "name" | "logo" | "avatar" | "ownerAvatarPreset" | "status"> | null;
+  // `own`: the admin who reads the list owns this page.
+  streamer:
+    | (Pick<AdminPage, "id" | "handle" | "name" | "logo" | "avatar" | "ownerAvatarPreset" | "status"> & {
+        own: boolean;
+      })
+    | null;
   streamerId: string;
 
   reports: number;
@@ -737,6 +773,10 @@ export interface ReportItem {
   entryId: string | null;
   snapshot: string;
   author: AdminPerson | null;
+  // Null when the author account is gone.
+  authorState: ReportAuthorState | null;
+  // The stored translation of the snapshot for the admin. Absent: none is stored yet; the client can ask for one.
+  translation?: ReportTranslation | null;
   // Open while any report is open; otherwise the resolution.
   status: ReportStatus;
   resolvedAt: number | null;

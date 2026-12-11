@@ -24,6 +24,7 @@ import { useEntryTranslations } from "../components/entry-translation";
 import { TranslationControl, useOriginals } from "../components/page-translation";
 import { requestLocale } from "../i18n/resolve";
 import { isAdmin } from "../server/access.server";
+import { participation as pageParticipation } from "../server/page-blocks.server";
 import { listCards } from "../server/community.server";
 import { defaultRange, getEvent, listEvents, listTopicChoices } from "../server/schedule.server";
 import { importAfterVisit } from "../server/schedule-import.server";
@@ -49,6 +50,7 @@ import {
 } from "../components/shell/streamer-header";
 import { EntryDetail } from "../components/streamer/entry-detail";
 import { PageBanner } from "../components/streamer/page-banner";
+import { ParticipationNotice } from "../components/block-author";
 import { useBoardRefresh, usePendingTopic } from "../components/streamer/use-board-refresh";
 import { useDiscussionViewport } from "../components/streamer/use-discussion-viewport";
 import { TopicBoard } from "../components/streamer/topic-board";
@@ -213,11 +215,13 @@ async function loadPage(request: Request, app: AppContext, handle: string, viewe
   const now = Date.now();
   ownerVisit(app.env, streamer, owner, view);
 
-  const [selected, moderator, support, schedule] = await Promise.all([
+  const [selected, moderator, support, schedule, participation] = await Promise.all([
     entryId ? getEntry(app.env, entryId, viewer?.id || null) : null,
     viewer ? isAdmin(app.env, viewer.id) : false,
     getSupport(app.env, streamer.id),
     pageSchedule(app.env, streamer, url.searchParams, now, owner),
+    // A blocked or restricted account reads the page without the composer (docs/moderation.md).
+    viewer ? pageParticipation(app.env, streamer.id, viewer.id) : ("ok" as const),
   ]);
   if (entryId && selected?.streamerId !== streamer.id) throw new Response("Conversation not found.", { status: 404 });
   if (selected) view = entryView(selected);
@@ -242,6 +246,7 @@ async function loadPage(request: Request, app: AppContext, handle: string, viewe
     selected,
     viewer,
     moderator,
+    participation,
     providers: configuredProviders(app.env),
     view,
     sort,
@@ -360,6 +365,8 @@ export default function StreamerPage(): ReactNode {
   useLiveRevalidation(live.status, live.snapshot?.revision, refreshBoard, view === "polls");
   const owner: boolean = viewer?.id === streamer.ownerId;
   const writable: boolean = streamer.status === "active";
+  // Topics, polls, comments, votes, and reactions also need an account that is not blocked here or restricted.
+  const canPost: boolean = writable && data.participation === "ok";
   const scheduleNow: number = useScheduleClock(data.serverNow, events);
   // A stream that the owner took off the schedule does not count as the scheduled stream of now.
   const listed: StreamEvent[] = events.filter((event: StreamEvent): boolean => !event.hidden);
@@ -541,6 +548,7 @@ export default function StreamerPage(): ReactNode {
         ownerId={streamer.ownerId}
         moderator={moderator}
         status={streamer.status}
+        participation={data.participation}
         refreshKey={board.revision}
         onChanged={() => detached(refreshBoard())}
       />
@@ -568,7 +576,7 @@ export default function StreamerPage(): ReactNode {
                 {t("contact.openEmail")}
               </a>
             ) : (
-              writable && (
+              canPost && (
                 <button type="button" className="gold" onClick={() => (viewer ? setDialog("idea") : setSignIn(true))}>
                   <Icon name="plus" size={18} />
                   {t("ideas.suggest")}
@@ -601,7 +609,7 @@ export default function StreamerPage(): ReactNode {
         icon="idea"
         action={
           viewer &&
-          writable && (
+          canPost && (
             <button type="button" className="gold" onClick={() => setDialog("topic")}>
               <Icon name="plus" size={18} />
               {t("entry.suggestFirst")}
@@ -674,6 +682,7 @@ export default function StreamerPage(): ReactNode {
                 owner={owner}
                 moderator={moderator}
                 writable={writable}
+                canParticipate={data.participation === "ok"}
                 pending={pending.has(selected.id) || topicSelection.provisional}
                 onBack={() => backToList("topics")}
                 onDiscuss={() => openDiscussion(selected)}
@@ -703,7 +712,7 @@ export default function StreamerPage(): ReactNode {
               className="suggest-topic gold"
               aria-label={t("streamer.suggest")}
               title={t("streamer.suggest")}
-              disabled={!writable}
+              disabled={!canPost}
               onClick={() => setDialog("topic")}
             >
               <Icon name="plus" size={18} />
@@ -723,6 +732,7 @@ export default function StreamerPage(): ReactNode {
         owner={owner}
         moderator={moderator}
         writable={writable}
+        participation={data.participation}
         entries={entries}
         selected={loadedSelected ? selected : null}
         now={now}
@@ -906,7 +916,7 @@ export default function StreamerPage(): ReactNode {
 
   // The header has an action only on the official page: "Suggest an improvement".
   const action = viewer && official ? viewAction(view, false, true) : null;
-  const showFab: boolean = Boolean(viewer && writable && !pollsClass.includes("mash-page"));
+  const showFab: boolean = Boolean(viewer && canPost && !pollsClass.includes("mash-page"));
   const fab = showFab ? floatingAction(view, owner, official) : null;
   const role = pageRole(owner, moderator);
   return (
@@ -949,7 +959,7 @@ export default function StreamerPage(): ReactNode {
               id="suggest"
               type="button"
               aria-label={action.label}
-              disabled={!writable}
+              disabled={!canPost}
               onClick={() => setDialog(action.dialog)}
             >
               <span className="suggest-plus" aria-hidden="true">
@@ -967,6 +977,7 @@ export default function StreamerPage(): ReactNode {
         role={role}
         page={streamer}
       />
+      {viewer && writable && <ParticipationNotice participation={data.participation} />}
       {error && (
         <p className="page-error form-error" role="alert">
           {error}

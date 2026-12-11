@@ -7,6 +7,7 @@ import type { AppEnv } from "../env";
 import { getOrigin, HttpError } from "./http.server";
 import { cleanUpImages, imageStorageKey, IMAGE_KINDS, type ImageKind } from "./images.server";
 import { exportNotifications, type NotificationExport } from "./discussion-notifications.server";
+import { exportModeration, type ModerationExport } from "./page-blocks.server";
 import { notifyRoom } from "./live.server";
 import { commentExport, commentsSql, type CommentExport, type CommentRow } from "./account-comments.server";
 import { exportStreamReports, type StreamReportExport } from "./stream-reports.server";
@@ -365,6 +366,7 @@ export interface AccountExport {
     updatedAt: string;
     reviewedAt: string | null;
   } | null;
+  moderation: ModerationExport;
   entries: {
     id: string;
     streamerHandle: string;
@@ -840,6 +842,7 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
           reviewedAt: optionalIso(application.reviewed_at),
         }
       : null,
+    moderation: await exportModeration(env, userId),
     entries: history.entries.map((row: EntryRow) => ({
       id: row.id,
       streamerHandle: row.handle,

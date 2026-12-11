@@ -105,6 +105,11 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
           <li>manipulates votes, polls, or Mash Battle taps, for example with several accounts or automation;</li>
           <li>attacks, overloads, scrapes at scale, or tries to get around the security of the service.</li>
         </ul>
+        <p>
+          A streamer can block an account on their own page. A blocked account can still read the page, but cannot post
+          topics or polls, comment, vote, react, or report spam there. Do not use another account to get around a block.
+          A streamer cannot block an administrator.
+        </p>
       </>
     ),
   },
@@ -215,8 +220,17 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
         <ul>
           <li>An administrator reviews the report in the admin area, without delay and without bias.</li>
           <li>
-            We may remove the content, limit it, freeze or suspend a streamer page, remove streamer access, or close the
-            account. We may also do nothing if the content is allowed.
+            We may remove the content, limit it, block its author on that streamer page, restrict the account, freeze or
+            suspend a streamer page, remove streamer access, or close the account. We may also do nothing if the content
+            is allowed.
+          </li>
+          <li>
+            A restricted account can still sign in and read, but cannot post, comment, vote, react, or report spam on
+            any page. A restriction does not change the streamer page of that account. We can lift a block or a
+            restriction later.
+          </li>
+          <li>
+            A blocked or restricted account can still report illegal content with the <strong>Report</strong> button.
           </li>
           <li>If you gave an email, we tell you our decision.</li>
           <li>

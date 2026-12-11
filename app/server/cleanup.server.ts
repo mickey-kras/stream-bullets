@@ -3,6 +3,7 @@ import { pruneAiInterest } from "./ai.server";
 import { REVISION_RETENTION_MS } from "./comments.server";
 import { NOTIFICATION_RETENTION_MS } from "./discussion-notifications.server";
 import { pruneTipMessages } from "./tip-ledger.server";
+import { pruneReportTranslations } from "./report-translation.server";
 import { pruneTranslationAttempts } from "./translation.server";
 
 // Resolved reports are deleted after 365 days.
@@ -76,6 +77,8 @@ export async function cleanExpiredData(env: AppEnv, now: number): Promise<void> 
     // AI interest votes count for 30 days.
     ...pruneAiInterest(env, now),
     pruneTranslationAttempts(env, now),
+    // Translations of report snapshots stay for 30 days.
+    pruneReportTranslations(env, now),
     // The message of a tip stays for 90 days. The amount stays in the ledger.
     pruneTipMessages(env, now),
   ]);
