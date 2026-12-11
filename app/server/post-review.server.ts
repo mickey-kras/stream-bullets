@@ -129,6 +129,11 @@ async function holdIfFlagged(env: AppEnv, post: NewHeld, options: PostOptions): 
     .run();
   if (result.meta.changes === 0)
     throw new HttpError(409, "This post can't be saved right now. Check the topic and try again later.");
+  // A newer held edit of a comment replaces the earlier ones: only the last text can be approved.
+  if (post.kind === "edit")
+    await env.DB.prepare("DELETE FROM held_posts WHERE kind='edit' AND comment_id=? AND id<>?")
+      .bind(post.commentId ?? null, post.id)
+      .run();
   return { id: post.id, held: true };
 }
 

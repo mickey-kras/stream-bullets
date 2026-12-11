@@ -221,6 +221,18 @@ describe("holding posts", (): void => {
     expect(await commentTexts(null)).toContain("Something lewd");
   });
 
+  it("keeps only the newest edit: a later edit replaces an earlier held edit", async (): Promise<void> => {
+    answer = unsafe("S12");
+    const first = await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Lewd one" });
+    const second = await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Lewd two" });
+    expect((await listOwnHeld(env, "troll", PAGE)).map((item) => item.id)).toEqual([second.id]);
+    answer = safe;
+    await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Polite now" });
+    expect(await listOwnHeld(env, "troll", PAGE)).toEqual([]);
+    await expect(resolveHeld(env, "owner", { action: "approve", id: first.id })).rejects.toMatchObject({ status: 404 });
+    expect(await commentTexts(null)).toContain("Polite now");
+  });
+
   it("holds a flagged Mash Battle and approves it", async (): Promise<void> => {
     answer = unsafe("S10");
     const result = await createMash(env, "troll", PAGE, {

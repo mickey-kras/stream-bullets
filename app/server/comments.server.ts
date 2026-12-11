@@ -431,6 +431,11 @@ export async function mutateComment(
         AND NOT EXISTS(SELECT 1 FROM comment_mentions m WHERE m.comment_id=notifications.comment_id AND m.user_id=notifications.user_id)`).bind(
         action.id,
       ),
+      // A saved edit replaces the held edits of the comment (docs/moderation.md#ai-review): an approval of an older
+      // held edit must not bring back its text.
+      env.DB.prepare(
+        "DELETE FROM held_posts WHERE kind='edit' AND comment_id=? AND EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND author_id=?)",
+      ).bind(action.id, action.id, viewerId),
       env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(comment.streamer_id),
     ]);
     if (!result[1].meta.changes) throw new HttpError(404, "Comment not found.");
