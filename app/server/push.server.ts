@@ -59,8 +59,9 @@ export function pushKey(env: AppEnv): string | null {
 }
 
 function fromBase64url(value: string): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from(atob(value.replaceAll("-", "+").replaceAll("_", "/")), (char: string): number =>
-    char.charCodeAt(0),
+  return Uint8Array.from(
+    atob(value.replaceAll("-", "+").replaceAll("_", "/")),
+    (char: string): number => char.codePointAt(0) ?? 0,
   );
 }
 

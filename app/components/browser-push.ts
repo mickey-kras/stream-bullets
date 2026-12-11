@@ -12,8 +12,9 @@ function supported(): boolean {
 }
 
 function keyBytes(key: string): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from(atob(key.replaceAll("-", "+").replaceAll("_", "/")), (char: string): number =>
-    char.charCodeAt(0),
+  return Uint8Array.from(
+    atob(key.replaceAll("-", "+").replaceAll("_", "/")),
+    (char: string): number => char.codePointAt(0) ?? 0,
   );
 }
 

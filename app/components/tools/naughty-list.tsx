@@ -125,6 +125,13 @@ function ChatterItem({ chatter, onBanned }: Readonly<{ chatter: NaughtyChatter; 
   );
 }
 
+/** The list without the chatter that the owner banned. */
+function withoutChatter(list: NaughtyChatter[] | null, chatter: NaughtyChatter): NaughtyChatter[] {
+  return (list ?? []).filter(
+    (item: NaughtyChatter): boolean => !(item.platform === chatter.platform && item.userId === chatter.userId),
+  );
+}
+
 export function NaughtyList(): ReactNode {
   const [chatters, setChatters] = useState<NaughtyChatter[] | null>(null);
   const [error, setError] = useState<string>("");
@@ -144,6 +151,10 @@ export function NaughtyList(): ReactNode {
     };
   }, []);
 
+  function removeChatter(chatter: NaughtyChatter): void {
+    setChatters((list) => withoutChatter(list, chatter));
+  }
+
   return (
     <section aria-labelledby="report-naughty" className="report-part report-panel" data-naughty-list="">
       <h2 id="report-naughty" className="report-h2">
@@ -159,14 +170,7 @@ export function NaughtyList(): ReactNode {
             <ChatterItem
               key={`${chatter.platform}:${chatter.userId}`}
               chatter={chatter}
-              onBanned={() =>
-                setChatters((list) =>
-                  (list ?? []).filter(
-                    (item: NaughtyChatter): boolean =>
-                      !(item.platform === chatter.platform && item.userId === chatter.userId),
-                  ),
-                )
-              }
+              onBanned={() => removeChatter(chatter)}
             />
           ))}
         </ul>
