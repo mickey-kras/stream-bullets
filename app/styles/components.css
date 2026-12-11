@@ -1883,7 +1883,7 @@ html[data-reduced="true"] .ch-turn { animation: none; }
 .notification-panel { display: flex; flex-direction: column; min-width: 0; }
 .notification-toolbar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--card); }
 .notification-sheet .notification-toolbar { padding: 12px 20px; background: var(--modal); }
-.notification-filters { display: flex; gap: 0; }
+fieldset.notification-filters, .sheet-body fieldset.notification-filters { display: flex; flex-direction: row; gap: 0; min-width: 0; margin: 0; padding: 0; border: 0; }
 .notification-filters > button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border: 1px solid var(--tab-border); border-radius: 0; background: var(--tab); font: 600 1rem/1 var(--heading); text-transform: uppercase; white-space: nowrap; }
 .notification-filters > button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
 .notification-filters > button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }

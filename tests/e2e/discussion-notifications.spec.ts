@@ -414,20 +414,24 @@ test("notification refresh, pagination and failed writes preserve the inbox for 
     if (!href) throw new Error("Missing notification target.");
     await notice.getByRole("link").click();
     await expect(page).toHaveURL(new URL(href, "http://localhost:5173").href);
+    // Each switch saves at once. A failed save shows its error and turns the switch back.
     await page.goto("/notifications");
-    const mentions = page.getByRole("checkbox", { name: "Mentions", exact: true });
-    await mentions.uncheck();
+    const settings = page.getByRole("button", { name: "Notification settings", exact: true });
+    await settings.click();
+    const mentions = page.getByRole("switch", { name: "Mentions", exact: true });
+    const saveStatus = page.locator(".notification-save-status");
     failedAction = "preferences";
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(alert).toHaveText("The request failed. Please try again.");
-    await expect(mentions).not.toBeChecked();
+    await mentions.click();
+    await expect(saveStatus).toHaveText("The request failed. Please try again.");
+    await expect(mentions).toBeChecked();
     failedAction = null;
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Notification preferences saved." })).toBeVisible();
-    await mentions.check();
-    await expect(page.getByRole("status").filter({ hasText: "Notification preferences saved." })).toHaveCount(0);
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await mentions.click();
+    await expect(saveStatus).toHaveText("Notification preferences saved.");
+    await expect(mentions).not.toBeChecked();
+    await mentions.click();
+    await expect(saveStatus).toHaveText("Notification preferences saved.");
     await page.reload();
+    await settings.click();
     await expect(mentions).toBeChecked();
   } finally {
     await close(context);

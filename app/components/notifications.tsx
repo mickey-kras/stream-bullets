@@ -175,6 +175,66 @@ export interface NotificationCenter {
   setPreference: (key: PreferenceKey, value: boolean) => void;
 }
 
+function notificationsUrl(filter: NotificationFilter, cursor: string | null): string {
+  const params = new URLSearchParams();
+  if (filter !== "all") params.set("filter", filter);
+  if (cursor) params.set("cursor", cursor);
+  return params.size > 0 ? `/api/notifications?${params.toString()}` : "/api/notifications";
+}
+
+interface PreferenceSaver {
+  preferences: NotificationPreferences | null;
+  saveState: SaveState;
+  saveError: string;
+  setPreference: (key: PreferenceKey, value: boolean) => void;
+  // Takes the preferences of the first loaded snapshot.
+  receive: (preferences: NotificationPreferences) => void;
+}
+
+// Each switch saves at once. The saves run in order, so the last change wins. A failed save restores the
+// preferences of the last good save.
+function usePreferenceSaver(initial: NotificationPreferences | null): PreferenceSaver {
+  const [preferences, setPreferences] = useState<NotificationPreferences | null>(initial);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [saveError, setSaveError] = useState<string>("");
+  const saved = useRef<NotificationPreferences | null>(initial);
+  const latest = useRef<NotificationPreferences | null>(initial);
+  const saves = useRef<Promise<void>>(Promise.resolve());
+  const saveCount = useRef<number>(0);
+
+  const receive = useCallback((value: NotificationPreferences): void => {
+    if (latest.current !== null) return;
+    latest.current = value;
+    saved.current = value;
+    setPreferences(value);
+  }, []);
+
+  function setPreference(key: PreferenceKey, value: boolean): void {
+    if (!latest.current) return;
+    const next: NotificationPreferences = { ...latest.current, [key]: value };
+    latest.current = next;
+    setPreferences(next);
+    setSaveState("saving");
+    setSaveError("");
+    const count: number = ++saveCount.current;
+    saves.current = saves.current.then(async (): Promise<void> => {
+      try {
+        await postJson("/api/notifications", { action: "preferences", ...next });
+        saved.current = next;
+        if (count === saveCount.current) setSaveState("saved");
+      } catch (error_: unknown) {
+        if (count !== saveCount.current) return;
+        latest.current = saved.current;
+        setPreferences(saved.current);
+        setSaveState("error");
+        setSaveError(errorMessage(error_));
+      }
+    });
+  }
+
+  return { preferences, saveState, saveError, setPreference, receive };
+}
+
 /** The state of the notification panel. Without `initial`, it loads the list at once. */
 export function useNotificationCenter(initial: NotificationSnapshot | null): NotificationCenter {
   const [snapshot, setSnapshot] = useState<NotificationSnapshot | null>(initial);
@@ -182,79 +242,82 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
   const [loadError, setLoadError] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [filter, setFilter] = useState<NotificationFilter>("all");
-  const [busy, setBusy] = useState<boolean>(false);
+  const [busy, setBusy] = useState<boolean>(initial === null);
   const [spin, setSpin] = useState<number>(0);
   const [expanded, setExpanded] = useState<Readonly<Record<string, readonly NotificationGroupItem[]>>>({});
-  const [preferences, setPreferences] = useState<NotificationPreferences | null>(initial?.preferences ?? null);
-  const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [saveError, setSaveError] = useState<string>("");
+  const saver = usePreferenceSaver(initial?.preferences ?? null);
+  const receivePreferences = saver.receive;
   const request = useRef<AbortController | null>(null);
-  const saved = useRef<NotificationPreferences | null>(initial?.preferences ?? null);
-  const latest = useRef<NotificationPreferences | null>(initial?.preferences ?? null);
-  const saves = useRef<Promise<void>>(Promise.resolve());
-  const saveCount = useRef<number>(0);
 
-  const load = useCallback(async (next: NotificationFilter, cursor: string | null): Promise<void> => {
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
-    const params = new URLSearchParams();
-    if (next !== "all") params.set("filter", next);
-    if (cursor) params.set("cursor", cursor);
-    const query: string = params.size > 0 ? `?${params.toString()}` : "";
-    setBusy(true);
-    setError("");
-    if (!cursor) setLoadError("");
-    try {
-      const page = await requestJson<NotificationSnapshot>(`/api/notifications${query}`, {
-        signal: controller.signal,
-      });
+  const receive = useCallback(
+    (controller: AbortController, page: NotificationSnapshot, cursor: string | null): void => {
       if (controller.signal.aborted) return;
       setSnapshot((current) => (cursor && current ? appendPage(current, page) : page));
       if (!cursor) setExpanded({});
       setState("ready");
-      if (latest.current === null) {
-        latest.current = page.preferences;
-        saved.current = page.preferences;
-        setPreferences(page.preferences);
-      }
+      receivePreferences(page.preferences);
       changed();
-    } catch (error_: unknown) {
-      if (controller.signal.aborted) return;
-      if (cursor) setError(errorMessage(error_));
-      else {
-        setLoadError(errorMessage(error_));
-        setState("error");
-      }
-    } finally {
-      if (request.current === controller) {
-        request.current = null;
-        setBusy(false);
-      }
+    },
+    [receivePreferences],
+  );
+
+  // `inline`: the rows stay on screen and the error shows above them, so a failed refresh or next page loses nothing.
+  const reject = useCallback((controller: AbortController, failure: unknown, inline: boolean): void => {
+    if (controller.signal.aborted) return;
+    if (inline) setError(errorMessage(failure));
+    else {
+      setLoadError(errorMessage(failure));
+      setState("error");
     }
+  }, []);
+
+  const finish = useCallback((controller: AbortController): void => {
+    if (request.current !== controller) return;
+    request.current = null;
+    setBusy(false);
   }, []);
 
   // Without a snapshot from the server, the list loads once, when the panel opens.
   useEffect(() => {
-    if (!initial) void load("all", null);
-    return () => request.current?.abort();
-  }, []);
+    if (initial) return undefined;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    requestJson<NotificationSnapshot>(notificationsUrl("all", null), { signal: controller.signal })
+      .then((page) => receive(controller, page, null))
+      .catch((error_: unknown) => reject(controller, error_, false))
+      .finally(() => finish(controller));
+    return () => controller.abort();
+  }, [initial, receive, reject, finish]);
+
+  function load(next: NotificationFilter, cursor: string | null, keep = false): void {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setError("");
+    if (!cursor) setLoadError("");
+    requestJson<NotificationSnapshot>(notificationsUrl(next, cursor), { signal: controller.signal })
+      .then((page) => receive(controller, page, cursor))
+      .catch((error_: unknown) => reject(controller, error_, Boolean(cursor) || keep))
+      .finally(() => finish(controller));
+  }
 
   function selectFilter(next: NotificationFilter): void {
     if (next === filter) return;
     setFilter(next);
     setState("loading");
-    void load(next, null);
+    load(next, null);
   }
 
   function refresh(): void {
     setSpin((value) => value + 1);
     if (state !== "ready") setState("loading");
-    void load(filter, null);
+    load(filter, null, state === "ready");
   }
 
   function loadMore(): void {
-    if (snapshot?.nextCursor) void load(filter, snapshot.nextCursor);
+    if (snapshot?.nextCursor) load(filter, snapshot.nextCursor);
   }
 
   async function mark(item: NotificationItem, read: boolean): Promise<boolean> {
@@ -296,31 +359,6 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
       .catch((error_: unknown) => setError(errorMessage(error_)));
   }
 
-  // Each switch saves at once. The saves run in order, so the last change wins; a failed save restores the
-  // preferences of the last good save.
-  function setPreference(key: PreferenceKey, value: boolean): void {
-    if (!latest.current) return;
-    const next: NotificationPreferences = { ...latest.current, [key]: value };
-    latest.current = next;
-    setPreferences(next);
-    setSaveState("saving");
-    setSaveError("");
-    const count: number = ++saveCount.current;
-    saves.current = saves.current.then(async (): Promise<void> => {
-      try {
-        await postJson("/api/notifications", { action: "preferences", ...next });
-        saved.current = next;
-        if (count === saveCount.current) setSaveState("saved");
-      } catch (error_: unknown) {
-        if (count !== saveCount.current) return;
-        latest.current = saved.current;
-        setPreferences(saved.current);
-        setSaveState("error");
-        setSaveError(errorMessage(error_));
-      }
-    });
-  }
-
   return {
     snapshot,
     state,
@@ -330,16 +368,16 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     busy,
     spin,
     expanded,
-    preferences,
-    saveState,
-    saveError,
+    preferences: saver.preferences,
+    saveState: saver.saveState,
+    saveError: saver.saveError,
     selectFilter,
     refresh,
     loadMore,
     mark,
     markAll,
     toggle,
-    setPreference,
+    setPreference: saver.setPreference,
   };
 }
 
@@ -377,9 +415,7 @@ function SettingsButton({
 function NotificationSkeleton(): ReactNode {
   return (
     <>
-      <p className="sr-only" role="status">
-        {t("notifications.loading")}
-      </p>
+      <output className="sr-only">{t("notifications.loading")}</output>
       <ul className="notification-skeleton" aria-hidden="true">
         {[0, 1, 2, 3].map((index: number) => (
           <li key={index}>
@@ -497,7 +533,8 @@ export function NotificationList({ center }: Readonly<{ center: NotificationCent
   return (
     <div className="notification-panel">
       <div className="notification-toolbar">
-        <div className="notification-filters" role="group" aria-label={t("notifications.filter.label")}>
+        <fieldset className="notification-filters">
+          <legend className="sr-only">{t("notifications.filter.label")}</legend>
           {NOTIFICATION_FILTERS.map((value: NotificationFilter) => (
             <button
               key={value}
@@ -510,7 +547,7 @@ export function NotificationList({ center }: Readonly<{ center: NotificationCent
               {value === "unread" && unread > 0 && <span className="notification-filter-count">{unread}</span>}
             </button>
           ))}
-        </div>
+        </fieldset>
         <div className="notification-tools">
           <IconButton
             label={t("notifications.refresh")}
@@ -626,7 +663,7 @@ type View = "list" | "settings";
 function useViewFocus(
   view: View,
   heading: () => HTMLElement | null | undefined,
-  button: RefObject<HTMLButtonElement | null>,
+  button: () => HTMLElement | null | undefined,
 ): void {
   const previous = useRef<View>(view);
   useEffect(() => {
@@ -634,8 +671,8 @@ function useViewFocus(
     if (previous.current === view) return;
     previous.current = view;
     if (view === "settings") heading()?.focus();
-    else button.current?.focus();
-  }, [view]);
+    else button()?.focus();
+  }, [view, heading, button]);
 }
 
 // The notifications of the account in a panel over the current page: at the right side on a wide screen, the full
@@ -645,7 +682,11 @@ export function NotificationsDialog({ onClose }: Readonly<{ onClose: () => void 
   const [view, setView] = useState<View>("list");
   const button = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  useViewFocus(view, () => body.current?.closest<HTMLElement>(".sheet")?.querySelector<HTMLElement>("h2"), button);
+  useViewFocus(
+    view,
+    () => body.current?.closest<HTMLElement>(".sheet")?.querySelector<HTMLElement>("h2"),
+    () => button.current,
+  );
   return (
     <Sheet
       open
@@ -678,7 +719,11 @@ export function Notifications({ initial }: Readonly<{ initial: NotificationSnaps
   const [view, setView] = useState<View>("list");
   const button = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  useViewFocus(view, () => heading.current, button);
+  useViewFocus(
+    view,
+    () => heading.current,
+    () => button.current,
+  );
   return (
     <section className="info-card notification-page-card" aria-labelledby="notifications-heading">
       <div className="notification-page-head">

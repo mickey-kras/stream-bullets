@@ -29,7 +29,6 @@ export function Sheet({
   actions?: ReactNode;
 
   onBack?: () => void;
-  // Controls in the title row, between the title and the close button.
   headActions?: ReactNode;
   short?: boolean;
   // Stable data-sheet hook for styles/tests.
