@@ -258,6 +258,7 @@
   "block.emptyTitle": "No blocked accounts",
   "block.listIntro": "Blocked accounts can read your page, but can't post, comment, vote, or react on it.",
   "block.listTitle": "Blocked accounts",
+  "block.loadMore": "Load more blocked accounts",
   "block.reason": "Reason (optional)",
   "block.reasonHelp": "Only you and administrators see the reason.",
   "block.title": "Block {name} on your page?",

@@ -446,7 +446,7 @@ See [Moderation](moderation.md).
 
 | Endpoint | Body | Response |
 | --- | --- | --- |
-| `GET /api/page-blocks` | - | `{blocks: PageBlock[]}`. The blocked accounts of the page of the signed-in owner, the newest first, 500 at a maximum |
+| `GET /api/page-blocks?cursor=` | - | `{blocks: PageBlock[], next}`. The blocked accounts of the page of the signed-in owner, the newest first, 100 on each page. Send `next` as `cursor` to get the next page. `next` is null on the last page |
 | `POST /api/page-blocks` | `{action: "block" \| "unblock", userId, reason?}` | `{blocked, changed}`. The owner blocks or unblocks an account on the own page |
 | `POST /api/admin/streamers/:id/blocks` | `{action: "block" \| "unblock", userId, reason?}` | `{blocked, changed}`. An administrator blocks or unblocks an account on a page |
 | `POST /api/admin/users/:id/restriction` | `{action: "restrict", reason, note?}` or `{action: "lift", note?}` | `{restricted}`. A repeated action returns `409` with the code `status_changed` |

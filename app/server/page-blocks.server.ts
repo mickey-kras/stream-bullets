@@ -9,7 +9,9 @@ import type { AdminSession } from "./stepup.server";
 // Page blocks and account restrictions (docs/moderation.md). A blocked or restricted account keeps read access. It
 // cannot post, comment, vote, react, or report spam. Each change writes one `moderation_actions` row.
 
-const MAX_BLOCK_LIST = 500;
+export const BLOCK_PAGE_SIZE = 100;
+// A page of the list continues after `createdAt.userId` of the last row.
+const BLOCK_CURSOR = /^(\d{1,15})\.([\w-]{1,64})$/;
 // Better Auth account IDs: letters, digits, `_` and `-`.
 export const USER_ID = /^[A-Za-z0-9_-]{1,64}$/u;
 const userId = z.string().regex(USER_ID, "Choose an account.");
@@ -202,14 +204,21 @@ export async function adminBlock(
   return changeBlock(env, { id: admin.viewer.id, admin: true, stepUp: admin.stepUp }, streamerId, input, "report", now);
 }
 
-/** The blocked accounts of the own page, newest first. */
-export async function listPageBlocks(env: AppEnv, ownerId: string): Promise<PageBlock[]> {
+/** One page of the blocked accounts of the own page, newest first, and the cursor of the next page. */
+export async function listPageBlocks(
+  env: AppEnv,
+  ownerId: string,
+  cursor: string | null = null,
+): Promise<{ blocks: PageBlock[]; next: string | null }> {
+  const after = cursor === null ? null : BLOCK_CURSOR.exec(cursor);
+  if (cursor !== null && after === null) throw new HttpError(400, "Invalid cursor.");
   const { results } = await env.DB.prepare(
     `SELECT b.user_id, b.created_at, b.reason, b.source, u.name, u.image, u.avatar_preset
       FROM page_blocks b JOIN streamers s ON s.id=b.streamer_id JOIN user u ON u.id=b.user_id
-      WHERE s.owner_id=? ORDER BY b.created_at DESC, b.user_id LIMIT ?`,
+      WHERE s.owner_id=?1 AND (?2 IS NULL OR b.created_at < ?2 OR (b.created_at = ?2 AND b.user_id > ?3))
+      ORDER BY b.created_at DESC, b.user_id LIMIT ?4`,
   )
-    .bind(ownerId, MAX_BLOCK_LIST)
+    .bind(ownerId, after ? Number(after[1]) : null, after ? after[2] : null, BLOCK_PAGE_SIZE + 1)
     .all<{
       user_id: string;
       created_at: number;
@@ -219,7 +228,7 @@ export async function listPageBlocks(env: AppEnv, ownerId: string): Promise<Page
       image: string | null;
       avatar_preset: number | null;
     }>();
-  return results.map(
+  const blocks = results.slice(0, BLOCK_PAGE_SIZE).map(
     (row): PageBlock => ({
       userId: row.user_id,
       name: row.name,
@@ -230,6 +239,8 @@ export async function listPageBlocks(env: AppEnv, ownerId: string): Promise<Page
       createdAt: row.created_at,
     }),
   );
+  const last = blocks.at(-1);
+  return { blocks, next: results.length > BLOCK_PAGE_SIZE && last ? `${last.createdAt}.${last.userId}` : null };
 }
 
 /**

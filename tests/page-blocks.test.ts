@@ -10,6 +10,7 @@ import {
   adminBlock,
   assertCanParticipate,
   changeRestriction,
+  BLOCK_PAGE_SIZE,
   listPageBlocks,
   moderationStates,
   exportModeration,
@@ -138,7 +139,8 @@ describe("page blocks", (): void => {
     expect(await participation(env, PAGE, "troll")).toBe("blocked");
     // The block covers only this page.
     expect(await participation(env, OTHER, "troll")).toBe("ok");
-    const blocks: PageBlock[] = await listPageBlocks(env, "owner");
+    const { blocks, next } = await listPageBlocks(env, "owner");
+    expect(next).toBeNull();
     expect(blocks).toEqual([
       expect.objectContaining({ userId: "troll", name: "Name troll", avatar: "/images/avatar/troll", reason: "Slurs" }),
     ]);
@@ -148,7 +150,7 @@ describe("page blocks", (): void => {
       changed: true,
     });
     expect(await participation(env, PAGE, "troll")).toBe("ok");
-    expect(await listPageBlocks(env, "owner")).toEqual([]);
+    expect(await listPageBlocks(env, "owner")).toEqual({ blocks: [], next: null });
     expect(await audit()).toEqual([
       { action: "page_block", target_kind: "user", target_id: "troll", streamer_id: PAGE },
       { action: "page_unblock", target_kind: "user", target_id: "troll", streamer_id: PAGE },
@@ -197,7 +199,7 @@ describe("page blocks", (): void => {
       metadata: string;
     }>();
     expect(JSON.parse(row?.metadata ?? "{}")).toEqual({ source: "report", by: "admin", stepUp: "missing" });
-    expect((await listPageBlocks(env, "owner"))[0]).toMatchObject({ source: "report" });
+    expect((await listPageBlocks(env, "owner")).blocks[0]).toMatchObject({ source: "report" });
   });
 
   it("serves the owner list and the owner block over the API", async (): Promise<void> => {
@@ -304,6 +306,37 @@ describe("participation writes", (): void => {
     expect(Date.parse(data.restriction?.createdAt ?? "")).not.toBeNaN();
     expect(data.pageBlocks).toHaveLength(1);
     expect(data.pageBlocks[0].streamerHandle).toMatch(/\S/);
+  });
+
+  it("pages the blocked accounts, so the owner can reach and unblock every one", async (): Promise<void> => {
+    const count = BLOCK_PAGE_SIZE + 2;
+    await env.DB.batch([
+      env.DB.prepare(
+        `WITH RECURSIVE n(value) AS (SELECT 1 UNION ALL SELECT value+1 FROM n WHERE value < ?)
+          INSERT INTO user (id,name,email,email_verified,created_at,updated_at)
+          SELECT 'b'||value, 'B'||value, 'b'||value||'@example.test', 1, 1, 1 FROM n`,
+      ).bind(count),
+      // Two blocks share a time, so the cursor needs the account too.
+      env.DB.prepare(
+        `WITH RECURSIVE n(value) AS (SELECT 1 UNION ALL SELECT value+1 FROM n WHERE value < ?2)
+          INSERT INTO page_blocks (streamer_id,user_id,created_at,created_by,reason,source)
+          SELECT ?1, 'b'||value, CASE WHEN value <= 2 THEN 1 ELSE value END, 'owner', '', 'page' FROM n`,
+      ).bind(PAGE, count),
+    ]);
+    const first = await listPageBlocks(env, "owner");
+    expect(first.blocks).toHaveLength(BLOCK_PAGE_SIZE);
+    expect(first.next).not.toBeNull();
+    const second = await listPageBlocks(env, "owner", first.next);
+    expect(second.next).toBeNull();
+    const ids = [...first.blocks, ...second.blocks].map((block: PageBlock) => block.userId);
+    expect(new Set(ids).size).toBe(count);
+    // The oldest blocks come last; they share a time and keep the order of the account.
+    expect(ids.slice(-2)).toEqual(["b1", "b2"]);
+    await expect(listPageBlocks(env, "owner", "not-a-cursor")).rejects.toMatchObject({ status: 400 });
+    const api = await call("GET", `page-blocks?cursor=${encodeURIComponent(first.next ?? "")}`, { user: "owner" });
+    const page: { blocks: PageBlock[]; next: string | null } = await api.json();
+    expect(page.blocks.map((block: PageBlock) => block.userId)).toEqual(ids.slice(BLOCK_PAGE_SIZE));
+    expect((await call("GET", "page-blocks?other=1", { user: "owner" })).status).toBe(400);
   });
 
   it("returns the code over the API", async (): Promise<void> => {

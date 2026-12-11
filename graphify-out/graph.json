@@ -32685,91 +32685,7 @@
       "relation": "calls",
       "source": "app_components_tools_blocked_section_blockedsection",
       "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L19",
-      "target": "app_components_ui_toast_usetoast",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_blocked_section_blockedsection",
-      "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L23",
-      "target": "app_components_api_requestjson",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_blocked_section_blockedsection",
-      "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L28",
-      "target": "app_components_api_errormessage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_blocked_section_blockedsection",
-      "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L42",
-      "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_blocked_section_blockedsection",
-      "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L59",
-      "target": "app_components_common_emptystate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_blocked_section_blockedsection",
-      "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L68",
-      "target": "app_components_ui_avatar_avatar",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_blocked_section_blockedsection",
-      "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L75",
-      "target": "app_components_waitlist_datetime",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_blocked_section_blockedsection",
-      "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L85",
+      "source_location": "L109",
       "target": "app_components_tools_blocked_section_blockedsection_unblock",
       "weight": 1.0
     },
@@ -32781,8 +32697,116 @@
       "relation": "calls",
       "source": "app_components_tools_blocked_section_blockedsection",
       "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L88",
+      "source_location": "L112",
       "target": "app_components_ui_icon_icon",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L125",
+      "target": "app_components_tools_blocked_section_blockedsection_loadmore",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L27",
+      "target": "app_components_ui_toast_usetoast",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L31",
+      "target": "app_components_api_requestjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L38",
+      "target": "app_components_api_errormessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L66",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L83",
+      "target": "app_components_common_emptystate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L92",
+      "target": "app_components_ui_avatar_avatar",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L99",
+      "target": "app_components_waitlist_datetime",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_blocked_section_blockedsection_loadmore",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L54",
+      "target": "app_components_api_errormessage",
       "weight": 1.0
     },
     {
@@ -32793,7 +32817,7 @@
       "relation": "calls",
       "source": "app_components_tools_blocked_section_blockedsection_unblock",
       "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L42",
+      "source_location": "L66",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -32805,7 +32829,7 @@
       "relation": "calls",
       "source": "app_components_tools_blocked_section_blockedsection_unblock",
       "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L44",
+      "source_location": "L68",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -70605,7 +70629,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_adminblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L201",
+      "source_location": "L203",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -70617,7 +70641,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_adminblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L201",
+      "source_location": "L203",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -70629,20 +70653,8 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_adminblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L202",
+      "source_location": "L204",
       "target": "app_server_page_blocks_server_changeblock",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_page_blocks_server_assertcanparticipate",
-      "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L78",
-      "target": "app_server_page_blocks_server_participation",
       "weight": 1.0
     },
     {
@@ -70654,6 +70666,18 @@
       "source": "app_server_page_blocks_server_assertcanparticipate",
       "source_file": "app/server/page-blocks.server.ts",
       "source_location": "L80",
+      "target": "app_server_page_blocks_server_participation",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_page_blocks_server_assertcanparticipate",
+      "source_file": "app/server/page-blocks.server.ts",
+      "source_location": "L82",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -70665,7 +70689,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changeblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L139",
+      "source_location": "L141",
       "target": "app_server_page_blocks_server_parsed",
       "weight": 1.0
     },
@@ -70677,7 +70701,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changeblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L143",
+      "source_location": "L145",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -70689,7 +70713,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changeblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L147",
+      "source_location": "L149",
       "target": "app_server_page_blocks_server_checktarget",
       "weight": 1.0
     },
@@ -70701,7 +70725,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changeblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L160",
+      "source_location": "L162",
       "target": "app_server_audit_server_auditstatement",
       "weight": 1.0
     },
@@ -70713,7 +70737,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changerestriction",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L246",
+      "source_location": "L257",
       "target": "app_server_page_blocks_server_parsed",
       "weight": 1.0
     },
@@ -70725,7 +70749,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changerestriction",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L248",
+      "source_location": "L259",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -70737,7 +70761,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changerestriction",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L248",
+      "source_location": "L259",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -70749,7 +70773,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changerestriction",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L250",
+      "source_location": "L261",
       "target": "app_server_page_blocks_server_checktarget",
       "weight": 1.0
     },
@@ -70761,7 +70785,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_changerestriction",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L258",
+      "source_location": "L269",
       "target": "app_server_audit_server_auditstatement",
       "weight": 1.0
     },
@@ -70773,7 +70797,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_checktarget",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L120",
+      "source_location": "L122",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -70785,7 +70809,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_checktarget",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L127",
+      "source_location": "L129",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -70797,7 +70821,19 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_listpageblocks",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L226",
+      "source_location": "L214",
+      "target": "app_server_http_server_httperror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_page_blocks_server_listpageblocks",
+      "source_file": "app/server/page-blocks.server.ts",
+      "source_location": "L235",
       "target": "app_server_page_blocks_server_picture",
       "weight": 1.0
     },
@@ -70809,7 +70845,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_listpageblocks",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L227",
+      "source_location": "L236",
       "target": "app_server_page_blocks_server_preset",
       "weight": 1.0
     },
@@ -70821,7 +70857,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_ownerblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L186",
+      "source_location": "L188",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -70833,7 +70869,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_ownerblock",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L189",
+      "source_location": "L191",
       "target": "app_server_page_blocks_server_changeblock",
       "weight": 1.0
     },
@@ -70845,7 +70881,7 @@
       "relation": "calls",
       "source": "app_server_page_blocks_server_parsed",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L54",
+      "source_location": "L56",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -94041,7 +94077,7 @@
       "relation": "calls",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L114",
+      "source_location": "L115",
       "target": "tests_page_blocks_test_seed",
       "weight": 1.0
     },
@@ -94053,7 +94089,7 @@
       "relation": "calls",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L152",
+      "source_location": "L154",
       "target": "tests_page_blocks_test_audit",
       "weight": 1.0
     },
@@ -94065,7 +94101,7 @@
       "relation": "calls",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L170",
+      "source_location": "L172",
       "target": "tests_page_blocks_test_admin",
       "weight": 1.0
     },
@@ -94077,7 +94113,7 @@
       "relation": "calls",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L225",
+      "source_location": "L227",
       "target": "tests_page_blocks_test_blocktroll",
       "weight": 1.0
     },
@@ -94089,7 +94125,7 @@
       "relation": "calls",
       "source": "tests_page_blocks_test_blocktroll",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L221",
+      "source_location": "L223",
       "target": "app_server_page_blocks_server_ownerblock",
       "weight": 1.0
     },
@@ -102538,6 +102574,18 @@
       "confidence_score": 1.0,
       "context": "field",
       "relation": "references",
+      "source": "app_components_tools_blocked_section_blockpage",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L12",
+      "target": "app_types_pageblock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
       "source": "app_components_tools_live_activity_alertscontrol",
       "source_file": "app/components/tools/live-activity.tsx",
       "source_location": "L114",
@@ -104700,7 +104748,7 @@
       "relation": "references",
       "source": "app_server_page_blocks_server_actor",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L114",
+      "source_location": "L116",
       "target": "app_server_stepup_server_adminsession",
       "weight": 1.0
     },
@@ -200162,30 +200210,6 @@
       "relation": "imports",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L19",
-      "target": "app_server_report_groups_server_listreportgroups",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_page_blocks_test",
-      "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L19",
-      "target": "app_server_report_groups_server_listreportitems",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_page_blocks_test",
-      "source_file": "tests/page-blocks.test.ts",
       "source_location": "L2",
       "target": "app_env_appenv",
       "weight": 1.0
@@ -200199,7 +200223,19 @@
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
       "source_location": "L20",
-      "target": "app_server_reports_server_submitreport",
+      "target": "app_server_report_groups_server_listreportgroups",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_page_blocks_test",
+      "source_file": "tests/page-blocks.test.ts",
+      "source_location": "L20",
+      "target": "app_server_report_groups_server_listreportitems",
       "weight": 1.0
     },
     {
@@ -200211,7 +200247,7 @@
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
       "source_location": "L21",
-      "target": "app_server_stepup_server_adminsession",
+      "target": "app_server_reports_server_submitreport",
       "weight": 1.0
     },
     {
@@ -200223,6 +200259,18 @@
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
       "source_location": "L22",
+      "target": "app_server_stepup_server_adminsession",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_page_blocks_test",
+      "source_file": "tests/page-blocks.test.ts",
+      "source_location": "L23",
       "target": "tests_helpers_api_apicaller",
       "weight": 1.0
     },
@@ -200234,7 +200282,7 @@
       "relation": "imports",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L23",
+      "source_location": "L24",
       "target": "tests_helpers_database_createtestdatabase",
       "weight": 1.0
     },
@@ -200246,7 +200294,7 @@
       "relation": "imports",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L23",
+      "source_location": "L24",
       "target": "tests_helpers_database_testdatabase",
       "weight": 1.0
     },
@@ -200356,6 +200404,18 @@
       "source_file": "tests/page-blocks.test.ts",
       "source_location": "L9",
       "target": "app_server_page_blocks_server_assertcanparticipate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_page_blocks_test",
+      "source_file": "tests/page-blocks.test.ts",
+      "source_location": "L9",
+      "target": "app_server_page_blocks_server_block_page_size",
       "weight": 1.0
     },
     {
@@ -262478,18 +262538,6 @@
       "relation": "imports_from",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L19",
-      "target": "app_server_report_groups_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_page_blocks_test",
-      "source_file": "tests/page-blocks.test.ts",
       "source_location": "L2",
       "target": "app_env",
       "type_only": true,
@@ -262504,7 +262552,7 @@
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
       "source_location": "L20",
-      "target": "app_server_reports_server",
+      "target": "app_server_report_groups_server",
       "weight": 1.0
     },
     {
@@ -262516,6 +262564,18 @@
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
       "source_location": "L21",
+      "target": "app_server_reports_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_page_blocks_test",
+      "source_file": "tests/page-blocks.test.ts",
+      "source_location": "L22",
       "target": "app_server_stepup_server",
       "type_only": true,
       "weight": 1.0
@@ -262528,7 +262588,7 @@
       "relation": "imports_from",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "target": "tests_helpers_api",
       "weight": 1.0
     },
@@ -262540,7 +262600,7 @@
       "relation": "imports_from",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L23",
+      "source_location": "L24",
       "target": "tests_helpers_database",
       "weight": 1.0
     },
@@ -289992,7 +290052,18 @@
       "relation": "contains",
       "source": "app_components_tools_blocked_section",
       "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L15",
+      "source_location": "L11",
+      "target": "app_components_tools_blocked_section_blockpage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_blocked_section",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L20",
       "target": "app_components_tools_blocked_section_blockedsection",
       "weight": 1.0
     },
@@ -290003,7 +290074,18 @@
       "relation": "contains",
       "source": "app_components_tools_blocked_section_blockedsection",
       "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L36",
+      "source_location": "L46",
+      "target": "app_components_tools_blocked_section_blockedsection_loadmore",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_tools_blocked_section_blockedsection",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L60",
       "target": "app_components_tools_blocked_section_blockedsection_unblock",
       "weight": 1.0
     },
@@ -321430,7 +321512,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L111",
+      "source_location": "L113",
       "target": "app_server_page_blocks_server_actor",
       "weight": 1.0
     },
@@ -321441,7 +321523,18 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L118",
+      "source_location": "L12",
+      "target": "app_server_page_blocks_server_block_page_size",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_page_blocks_server",
+      "source_file": "app/server/page-blocks.server.ts",
+      "source_location": "L120",
       "target": "app_server_page_blocks_server_checktarget",
       "weight": 1.0
     },
@@ -321452,7 +321545,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L131",
+      "source_location": "L133",
       "target": "app_server_page_blocks_server_changeblock",
       "weight": 1.0
     },
@@ -321463,7 +321556,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L14",
+      "source_location": "L16",
       "target": "app_server_page_blocks_server_user_id",
       "weight": 1.0
     },
@@ -321474,7 +321567,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L15",
+      "source_location": "L17",
       "target": "app_server_page_blocks_server_userid",
       "weight": 1.0
     },
@@ -321485,18 +321578,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L17",
-      "target": "app_server_page_blocks_server_blockactionschema",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_page_blocks_server",
-      "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L179",
+      "source_location": "L181",
       "target": "app_server_page_blocks_server_ownerblock",
       "weight": 1.0
     },
@@ -321507,7 +321589,18 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L194",
+      "source_location": "L19",
+      "target": "app_server_page_blocks_server_blockactionschema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_page_blocks_server",
+      "source_file": "app/server/page-blocks.server.ts",
+      "source_location": "L196",
       "target": "app_server_page_blocks_server_adminblock",
       "weight": 1.0
     },
@@ -321518,7 +321611,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L206",
+      "source_location": "L208",
       "target": "app_server_page_blocks_server_listpageblocks",
       "weight": 1.0
     },
@@ -321529,7 +321622,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L239",
+      "source_location": "L250",
       "target": "app_server_page_blocks_server_changerestriction",
       "weight": 1.0
     },
@@ -321540,7 +321633,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L24",
+      "source_location": "L26",
       "target": "app_server_page_blocks_server_blockactioninput",
       "weight": 1.0
     },
@@ -321551,7 +321644,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L26",
+      "source_location": "L28",
       "target": "app_server_page_blocks_server_restrictionschema",
       "weight": 1.0
     },
@@ -321562,7 +321655,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L283",
+      "source_location": "L294",
       "target": "app_server_page_blocks_server_moderationexport",
       "weight": 1.0
     },
@@ -321573,7 +321666,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L288",
+      "source_location": "L299",
       "target": "app_server_page_blocks_server_exportmoderation",
       "weight": 1.0
     },
@@ -321584,7 +321677,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L41",
+      "source_location": "L43",
       "target": "app_server_page_blocks_server_restrictioninput",
       "weight": 1.0
     },
@@ -321595,7 +321688,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L44",
+      "source_location": "L46",
       "target": "app_server_page_blocks_server_picture",
       "weight": 1.0
     },
@@ -321606,7 +321699,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L48",
+      "source_location": "L50",
       "target": "app_server_page_blocks_server_preset",
       "weight": 1.0
     },
@@ -321617,7 +321710,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L52",
+      "source_location": "L54",
       "target": "app_server_page_blocks_server_parsed",
       "weight": 1.0
     },
@@ -321628,7 +321721,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L62",
+      "source_location": "L64",
       "target": "app_server_page_blocks_server_participation",
       "weight": 1.0
     },
@@ -321639,7 +321732,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L77",
+      "source_location": "L79",
       "target": "app_server_page_blocks_server_assertcanparticipate",
       "weight": 1.0
     },
@@ -321650,7 +321743,7 @@
       "relation": "contains",
       "source": "app_server_page_blocks_server",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L90",
+      "source_location": "L92",
       "target": "app_server_page_blocks_server_moderationstates",
       "weight": 1.0
     },
@@ -347126,7 +347219,7 @@
       "relation": "contains",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L117",
+      "source_location": "L118",
       "target": "tests_page_blocks_test_audit",
       "weight": 1.0
     },
@@ -347137,7 +347230,7 @@
       "relation": "contains",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L220",
+      "source_location": "L222",
       "target": "tests_page_blocks_test_blocktroll",
       "weight": 1.0
     },
@@ -347148,7 +347241,7 @@
       "relation": "contains",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L37",
+      "source_location": "L38",
       "target": "tests_page_blocks_test_call",
       "weight": 1.0
     },
@@ -347159,7 +347252,7 @@
       "relation": "contains",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L39",
+      "source_location": "L40",
       "target": "tests_page_blocks_test_admin",
       "weight": 1.0
     },
@@ -347170,7 +347263,7 @@
       "relation": "contains",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L43",
+      "source_location": "L44",
       "target": "tests_page_blocks_test_seed",
       "weight": 1.0
     },
@@ -369526,6 +369619,18 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_components_tools_blocked_section_blockpage",
+      "label": "BlockPage",
+      "norm_label": "blockpage",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L11"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_components_tools_live_activity_activityviewprops",
       "label": "ActivityViewProps",
       "norm_label": "activityviewprops",
@@ -375578,7 +375683,7 @@
       "label": "Actor",
       "norm_label": "actor",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L111"
+      "source_location": "L113"
     },
     {
       "_callable": true,
@@ -375590,7 +375695,7 @@
       "label": "BlockActionInput",
       "norm_label": "blockactioninput",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L24"
+      "source_location": "L26"
     },
     {
       "_callable": true,
@@ -375602,7 +375707,7 @@
       "label": "ModerationExport",
       "norm_label": "moderationexport",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L283"
+      "source_location": "L294"
     },
     {
       "_callable": true,
@@ -375614,7 +375719,7 @@
       "label": "RestrictionInput",
       "norm_label": "restrictioninput",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L41"
+      "source_location": "L43"
     },
     {
       "_callable": true,
@@ -392296,7 +392401,18 @@
       "label": "BlockedSection()",
       "norm_label": "blockedsection()",
       "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L15"
+      "source_location": "L20"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_tools_blocked_section_blockedsection_loadmore",
+      "label": "loadMore()",
+      "norm_label": "loadmore()",
+      "source_file": "app/components/tools/blocked-section.tsx",
+      "source_location": "L46"
     },
     {
       "_callable": true,
@@ -392307,7 +392423,7 @@
       "label": "unblock()",
       "norm_label": "unblock()",
       "source_file": "app/components/tools/blocked-section.tsx",
-      "source_location": "L36"
+      "source_location": "L60"
     },
     {
       "_callable": true,
@@ -412520,7 +412636,7 @@
       "label": "adminBlock()",
       "norm_label": "adminblock()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L194"
+      "source_location": "L196"
     },
     {
       "_callable": true,
@@ -412531,7 +412647,7 @@
       "label": "assertCanParticipate()",
       "norm_label": "assertcanparticipate()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L77"
+      "source_location": "L79"
     },
     {
       "_callable": true,
@@ -412542,7 +412658,7 @@
       "label": "changeBlock()",
       "norm_label": "changeblock()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L131"
+      "source_location": "L133"
     },
     {
       "_callable": true,
@@ -412553,7 +412669,7 @@
       "label": "changeRestriction()",
       "norm_label": "changerestriction()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L239"
+      "source_location": "L250"
     },
     {
       "_callable": true,
@@ -412564,7 +412680,7 @@
       "label": "checkTarget()",
       "norm_label": "checktarget()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L118"
+      "source_location": "L120"
     },
     {
       "_callable": true,
@@ -412575,7 +412691,7 @@
       "label": "exportModeration()",
       "norm_label": "exportmoderation()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L288"
+      "source_location": "L299"
     },
     {
       "_callable": true,
@@ -412586,7 +412702,7 @@
       "label": "listPageBlocks()",
       "norm_label": "listpageblocks()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L206"
+      "source_location": "L208"
     },
     {
       "_callable": true,
@@ -412597,7 +412713,7 @@
       "label": "moderationStates()",
       "norm_label": "moderationstates()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L90"
+      "source_location": "L92"
     },
     {
       "_callable": true,
@@ -412608,7 +412724,7 @@
       "label": "ownerBlock()",
       "norm_label": "ownerblock()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L179"
+      "source_location": "L181"
     },
     {
       "_callable": true,
@@ -412619,7 +412735,7 @@
       "label": "parsed()",
       "norm_label": "parsed()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L52"
+      "source_location": "L54"
     },
     {
       "_callable": true,
@@ -412630,7 +412746,7 @@
       "label": "participation()",
       "norm_label": "participation()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L62"
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -412641,7 +412757,7 @@
       "label": "picture()",
       "norm_label": "picture()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L44"
+      "source_location": "L46"
     },
     {
       "_callable": true,
@@ -412652,7 +412768,7 @@
       "label": "preset()",
       "norm_label": "preset()",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L48"
+      "source_location": "L50"
     },
     {
       "_callable": true,
@@ -427741,7 +427857,7 @@
       "label": "admin()",
       "norm_label": "admin()",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L39"
+      "source_location": "L40"
     },
     {
       "_callable": true,
@@ -427752,7 +427868,7 @@
       "label": "audit()",
       "norm_label": "audit()",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L117"
+      "source_location": "L118"
     },
     {
       "_callable": true,
@@ -427763,7 +427879,7 @@
       "label": "blockTroll()",
       "norm_label": "blocktroll()",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L220"
+      "source_location": "L222"
     },
     {
       "_callable": true,
@@ -427774,7 +427890,7 @@
       "label": "seed()",
       "norm_label": "seed()",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L43"
+      "source_location": "L44"
     },
     {
       "_callable": true,
@@ -446561,11 +446677,21 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_page_blocks_server_block_page_size",
+      "label": "BLOCK_PAGE_SIZE",
+      "norm_label": "block_page_size",
+      "source_file": "app/server/page-blocks.server.ts",
+      "source_location": "L12"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_page_blocks_server_blockactionschema",
       "label": "blockActionSchema",
       "norm_label": "blockactionschema",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L17"
+      "source_location": "L19"
     },
     {
       "_origin": "ast",
@@ -446575,7 +446701,7 @@
       "label": "restrictionSchema",
       "norm_label": "restrictionschema",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L26"
+      "source_location": "L28"
     },
     {
       "_origin": "ast",
@@ -446585,7 +446711,7 @@
       "label": "USER_ID",
       "norm_label": "user_id",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L14"
+      "source_location": "L16"
     },
     {
       "_origin": "ast",
@@ -446595,7 +446721,7 @@
       "label": "userId",
       "norm_label": "userid",
       "source_file": "app/server/page-blocks.server.ts",
-      "source_location": "L15"
+      "source_location": "L17"
     },
     {
       "_origin": "ast",
@@ -456039,7 +456165,7 @@
       "label": "{ call }",
       "norm_label": "{ call }",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L37"
+      "source_location": "L38"
     },
     {
       "_origin": "ast",

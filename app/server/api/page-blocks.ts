@@ -5,10 +5,11 @@ import { get, requireViewer, write, type ApiRoute } from "./router";
 
 // Page blocks of the own page (docs/moderation.md). Admins use `/api/admin/streamers/:id/blocks`.
 export const pageBlockRoutes: ApiRoute[] = [
-  // GET /api/page-blocks → {blocks: PageBlock[]}. The blocked accounts of the own page, newest first.
+  // GET /api/page-blocks?cursor= → {blocks: PageBlock[], next}. The blocked accounts of the own page, newest first,
+  // 100 for each page; `next` is the cursor of the next page or null.
   get(/page-blocks/, async ({ request, env, viewer }) => {
-    queryParams(request, []);
-    return json({ blocks: await listPageBlocks(env, requireViewer(viewer).id) });
+    const cursor = queryParams(request, ["cursor"]).get("cursor");
+    return json(await listPageBlocks(env, requireViewer(viewer).id, cursor));
   }),
   // POST /api/page-blocks {action: "block" | "unblock", userId, reason?} → {blocked, changed}
   write("POST", /page-blocks/, async ({ request, env, viewer }) => {

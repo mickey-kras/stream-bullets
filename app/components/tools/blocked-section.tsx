@@ -8,21 +8,31 @@ import { Icon } from "../ui/icon";
 import { useToast } from "../ui/toast";
 import { DateTime } from "../waitlist";
 
+interface BlockPage {
+  blocks: PageBlock[];
+  next: string | null;
+}
+
 /**
  * The Blocked accounts section of Streamer tools (docs/moderation.md). A blocked account can read the page but cannot
  * post, comment, vote, or react on it. The owner unblocks an account here.
  */
 export function BlockedSection(): ReactNode {
   const [blocks, setBlocks] = useState<PageBlock[] | null>(null);
+  // The cursor of the next page of blocks, or null after the last page.
+  const [next, setNext] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string>("");
   const toast = useToast();
 
   useEffect((): (() => void) => {
     let current = true;
-    requestJson<{ blocks: PageBlock[] }>("/api/page-blocks").then(
+    requestJson<BlockPage>("/api/page-blocks").then(
       (value): void => {
-        if (current) setBlocks(value.blocks);
+        if (!current) return;
+        setBlocks(value.blocks);
+        setNext(value.next);
       },
       (error_: unknown): void => {
         if (current) setError(errorMessage(error_));
@@ -32,6 +42,20 @@ export function BlockedSection(): ReactNode {
       current = false;
     };
   }, []);
+
+  async function loadMore(cursor: string): Promise<void> {
+    setLoading(true);
+    setError("");
+    try {
+      const page = await requestJson<BlockPage>(`/api/page-blocks?cursor=${encodeURIComponent(cursor)}`);
+      setBlocks((current) => [...(current ?? []), ...page.blocks]);
+      setNext(page.next);
+    } catch (error_: unknown) {
+      setError(errorMessage(error_));
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function unblock(block: PageBlock): Promise<void> {
     setBusy(block.userId);
@@ -91,6 +115,18 @@ export function BlockedSection(): ReactNode {
             </li>
           ))}
         </ul>
+      )}
+      {next !== null && (
+        <button
+          type="button"
+          className="load-more"
+          disabled={loading}
+          onClick={() => {
+            void loadMore(next);
+          }}
+        >
+          {t("block.loadMore")}
+        </button>
       )}
     </section>
   );
