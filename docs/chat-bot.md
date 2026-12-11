@@ -499,6 +499,7 @@ The official documentation does not give these facts. Check them before a change
 | Settings, scopes, and safe answers | `app/lib/chat-bot.ts` |
 | Automatic filters | `app/lib/chat-filters.ts` |
 | AI check, ladder, budget, and naughty list | `app/lib/chat-ai-check.ts`, `app/server/chat-ai-check.server.ts`, `db/chat-violations-schema.ts` |
+| Model call, shared with the [AI review of posts](moderation.md#ai-review) | `app/server/safety-check.server.ts` |
 | AI check panel, flagged list, and naughty list | `app/components/channels/chat-bot-ai-check.tsx`, `app/components/tools/live-moderation.tsx`, `app/components/tools/naughty-list.tsx` |
 | Overlay hold | `app/lib/chat-feed.ts` |
 | Settings storage and API | `db/channel-schema.ts`, `app/server/chat-bot.server.ts`, `app/server/api/chat-bot.ts` |

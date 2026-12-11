@@ -5,6 +5,7 @@ import { REVISION_RETENTION_MS } from "./comments.server";
 import { NOTIFICATION_RETENTION_MS } from "./discussion-notifications.server";
 import { pruneTipMessages } from "./tip-ledger.server";
 import { pruneReportTranslations } from "./report-translation.server";
+import { pruneHeldPosts } from "./held-posts.server";
 import { pruneTranslationAttempts } from "./translation.server";
 
 // Resolved reports are deleted after 365 days.
@@ -84,6 +85,8 @@ export async function cleanExpiredData(env: AppEnv, now: number): Promise<void> 
     pruneTranslationAttempts(env, now),
     // Translations of report snapshots stay for 30 days.
     pruneReportTranslations(env, now),
+    // Held posts that the page owner did not review leave after 90 days (docs/moderation.md#ai-review).
+    pruneHeldPosts(env, now),
     // The message of a tip stays for 90 days. The amount stays in the ledger.
     pruneTipMessages(env, now),
   ]);

@@ -1,6 +1,6 @@
 # Moderation
 
-This document describes the moderation tools for accounts: page blocks and account restrictions.
+This document describes the moderation tools for accounts: page blocks, account restrictions, and the AI review of posts.
 It also describes the admin report card. For page states (active, frozen, suspended), see [the API reference](api.md).
 
 | Area | File |
@@ -10,6 +10,10 @@ It also describes the admin report card. For page states (active, frozen, suspen
 | Report cards | `app/components/admin/report-groups.tsx`, `app/components/admin/author-sheet.tsx` |
 | Page owner controls | `app/components/block-author.tsx`, `app/components/tools/blocked-section.tsx` |
 | Tables | `db/moderation-schema.ts`. Migration `drizzle/0072_page_blocks.sql` |
+| AI review of posts | `app/server/post-review.server.ts`, `app/server/held-posts.server.ts`, `app/lib/post-review.ts` |
+| Shared safety check | `app/server/safety-check.server.ts` (also used by the chat AI check) |
+| Review queue and author list | `app/components/tools/review-section.tsx`, `app/components/awaiting-review.tsx` |
+| Held posts table | `db/held-posts-schema.ts`. Migration `drizzle/0074_held_posts.sql` |
 
 ## Page blocks
 
@@ -109,3 +113,82 @@ The report card shows the reported text in the language of the administrator, wi
 A model start counts toward the daily limit of the administrator and the daily limit of the site, as other translations do.
 A row of `report_translations` goes after 30 days, or with the account of the author.
 A snapshot in a language of **Keep original** shows without a translation.
+
+## AI review
+
+An AI safety check reads each new topic, poll, Mash Battle, and comment before it publishes.
+It also reads each comment edit.
+The check uses the model `@cf/meta/llama-guard-3-8b` of Workers AI.
+The [chat AI check](chat-bot.md#ai-check) uses the same model.
+
+These rules apply to the check:
+
+- The check does not read the posts of the page owner. The owner is the reviewer.
+- The check does not read the posts of the assistant tools. These tools write as the streamer on the own page or on the official Ideas board.
+- The check reads the title, the details, and each option of a poll or a Mash Battle.
+- A clean post publishes at once, with its translations, as before.
+- An error, a timeout (2.5 seconds), or an answer that the server cannot read publishes the post. The log gets the code `post_review_failed`, without text or account.
+- Without a Workers AI binding, each post publishes. The local test server has no binding.
+- The automatic filters of the chatbot apply to live chat only. Posts have no game commands, so the game command rule of the chat does not apply.
+
+### Held posts
+
+The check holds a post with one of these categories:
+
+| Category | Llama Guard codes | Label in the queue |
+| --- | --- | --- |
+| `violence` | S1, S9 | **Violence or threats** |
+| `sexual` | S3, S4, S12 | **Sexual content** |
+| `harassment` | S5, S7, S10 | **Harassment, hate, or personal data** |
+| `spam` | S2 | **Spam or scams** |
+| `self_harm` | S11 | **May need support** |
+
+A held post is in the table `held_posts`, not in `entries` or `entry_comments`.
+Thus no list, count, overlay, vote, translation for readers, notification, API response, or live message shows it.
+The response of the write has `held: true`.
+
+- The author sees the held post on the page with the label **Awaiting review**. The author does not see the category.
+  The author can delete the held post.
+- The page owner sees the held post in the **Review** section of Streamer tools (`/tools?view=review`).
+- A held edit does not change the comment. Other readers see the earlier text until the owner approves the edit.
+
+### Care case
+
+Self-harm (S11) is a care case, as in the chat.
+The check holds the post, so the post does not show to the public.
+The queue shows it as **May need support**, with a note that it is not a violation.
+The care case has no **Block author** action, and the server refuses a block for it.
+Nothing counts a care case against the author.
+
+### Review queue
+
+The **Review** section lists the held posts of the own page, newest first, 50 at a time.
+Each card shows the kind, the topic or poll of a comment, the time, the category, the author, and the text.
+The text is in the language of the owner, with **Translated from** and **Show original**, as on the [report card](#report-translations).
+The translations share the cache `report_translations` and the daily limits.
+
+| Action | Result |
+| --- | --- |
+| **Approve** (**Publish** for a care case) | The post publishes as the author, with the ID of the held post. It counts as a new post now: it gets its translations, the live update, and the notifications. |
+| **Remove** (**Do not publish** for a care case) | The held post goes. |
+| **Block author** | The server blocks the author on the page (source `page`). Then all held posts of that author on the page go. |
+
+- Automation never removes, blocks, or bans. Only the owner acts.
+- An approval of a post of a blocked or restricted author returns `409` with the code `author_cannot_post`.
+- A second approval of the same post returns `404`.
+- The approval does not count the quota of the author again.
+
+### Notification
+
+The notification panel of the owner has one row for the held posts of the page (kind `held`).
+The row shows the number of held posts and opens the **Review** section.
+The row is unread while a held post is newer than the last held post that the owner read.
+The column `notification_preferences.held_read_at` keeps that time.
+The row has no switch, and it sends no browser push.
+
+### Retention
+
+A held post stays until the owner acts or the author deletes it.
+The hourly cleanup deletes a held post after 90 days. Nothing publishes it automatically.
+A held post also goes with the page, the account of the author, its topic or poll, or its edited comment.
+The account export of the author includes the own held posts, without the category.

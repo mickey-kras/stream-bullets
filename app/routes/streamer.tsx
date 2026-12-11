@@ -51,6 +51,7 @@ import {
 import { EntryDetail } from "../components/streamer/entry-detail";
 import { PageBanner } from "../components/streamer/page-banner";
 import { ParticipationNotice } from "../components/block-author";
+import { AwaitingReview, boardShowsHeld } from "../components/awaiting-review";
 import { useBoardRefresh, usePendingTopic } from "../components/streamer/use-board-refresh";
 import { useDiscussionViewport } from "../components/streamer/use-discussion-viewport";
 import { TopicBoard } from "../components/streamer/topic-board";
@@ -345,6 +346,7 @@ export default function StreamerPage(): ReactNode {
   const { dialog, setDialog, signIn, setSignIn } = useIntentDialog(data.intent, viewer, streamer);
   const { providers } = useShell();
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
+  const [heldVersion, setHeldVersion] = useState<number>(0);
   const [error, setError] = useState<string>("");
   const [extra, setExtra] = useState<Entry[]>([]);
 
@@ -456,11 +458,19 @@ export default function StreamerPage(): ReactNode {
     setSearchParams(params, { replace: name === "event" });
   }
 
-  async function mutate(body: unknown, key: string = "create"): Promise<{ id: string }> {
+  async function mutate(body: unknown, key: string = "create"): Promise<{ id: string; held?: true }> {
     setPending((current) => new Set([...current, key]));
     setError("");
     try {
-      const result = await postJson<{ id: string }>(`/api/streamers/${encodeURIComponent(streamer.handle)}`, body);
+      const result = await postJson<{ id: string; held?: true }>(
+        `/api/streamers/${encodeURIComponent(streamer.handle)}`,
+        body,
+      );
+      // A held post waits for the owner (docs/moderation.md#ai-review): only the "Awaiting review" list shows it.
+      if (result.held) {
+        toast(t("review.heldPost"));
+        setHeldVersion((value: number) => value + 1);
+      }
       if (key !== "create") await refresh();
       return result;
     } finally {
@@ -907,6 +917,7 @@ export default function StreamerPage(): ReactNode {
         }}
         onCreate={async (body: unknown) => {
           const result = await mutate(body);
+          if (result.held) return;
           created.current = true;
           navigate(dialog === "poll" ? "polls" : "topics", result.id);
         }}
@@ -978,6 +989,7 @@ export default function StreamerPage(): ReactNode {
         page={streamer}
       />
       {viewer && writable && <ParticipationNotice participation={data.participation} />}
+      {boardShowsHeld(viewer, view) && <AwaitingReview handle={streamer.handle} entryId={null} version={heldVersion} />}
       {error && (
         <p className="page-error form-error" role="alert">
           {error}
@@ -1018,6 +1030,7 @@ export default function StreamerPage(): ReactNode {
           }}
           onCreate={async (body) => {
             const result = await mutate({ action: "create", kind: "topic", ...body });
+            if (result.held) return;
             created.current = true;
             toast(t("ideas.thanks"));
             setSearchParams(new URLSearchParams({ view: "topics", entry: result.id }));

@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0073", (): void => {
+  it("covers 0006 to 0074", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -351,6 +351,7 @@ describe("migrations 0006 onwards", (): void => {
       "0071",
       "0072",
       "0073",
+      "0074",
     ]);
   });
 
@@ -419,10 +420,42 @@ describe("migrations 0006 onwards", (): void => {
     await expect(insert("v5", "insult", "hidden").run()).rejects.toThrow(/CHECK constraint failed/);
     await expect(insert("v6", "spam", "deleted").run()).rejects.toThrow(/CHECK constraint failed/);
     await expect(insert("v7", "spam", "hidden", "").run()).rejects.toThrow(/CHECK constraint failed/);
-    const columns = (await db.prepare("SELECT name FROM pragma_table_info('chat_violations')").all<{ name: string }>())
-      .results.map((row) => row.name);
+    const columns = (
+      await db.prepare("SELECT name FROM pragma_table_info('chat_violations')").all<{ name: string }>()
+    ).results.map((row) => row.name);
     expect(columns).not.toContain("text");
     await db.prepare("DELETE FROM chat_violations").run();
+  });
+
+  it("makes held_posts (0074): kinds, flags and targets are checked, and the owner's read time is a column", async (): Promise<void> => {
+    const insert = (
+      id: string,
+      kind: string,
+      flag: string,
+      entry: string | null,
+      comment: string | null,
+      payload = '{"title":"T"}',
+    ): D1PreparedStatement =>
+      db
+        .prepare(
+          `INSERT INTO held_posts (id, streamer_id, author_id, kind, entry_id, comment_id, payload, flag, created_at)
+            VALUES (?, 'page', 'fan', ?, ?, ?, ?, ?, 1)`,
+        )
+        .bind(id, kind, entry, comment, payload, flag);
+    await insert("h1", "topic", "harassment", null, null).run();
+    await insert("h2", "comment", "self_harm", "topic", null, '{"text":"x"}').run();
+    await insert("h3", "edit", "spam", "topic", "c1", '{"text":"x"}').run();
+    await expect(insert("h4", "topic", "insult", null, null).run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("h5", "story", "spam", null, null).run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("h6", "comment", "spam", null, null).run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("h7", "topic", "spam", "topic", null).run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("h8", "edit", "spam", "topic", null).run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("h9", "topic", "spam", null, null, "[1]").run()).rejects.toThrow(/CHECK constraint failed/);
+    const columns = (
+      await db.prepare("SELECT name FROM pragma_table_info('notification_preferences')").all<{ name: string }>()
+    ).results.map((row) => row.name);
+    expect(columns).toContain("held_read_at");
+    await db.prepare("DELETE FROM held_posts").run();
   });
 
   it("rebuilds channel_connections (0069) for Instagram and grant_id, and keeps every connection and its tokens", async (): Promise<void> => {

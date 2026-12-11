@@ -270,20 +270,20 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
   await expect(page).toHaveTitle("Streamer tools · StreamBullets");
   // The tabs are one line of equal columns at the full width, directly below the site header.
   const phone: TabBox[] = await tabs();
-  expect(phone).toHaveLength(4);
+  expect(phone).toHaveLength(5);
   expect(phone[0].x).toBe(0);
-  expect(phone[3].x + phone[3].width).toBeCloseTo(390, 0);
+  expect(phone[4].x + phone[4].width).toBeCloseTo(390, 0);
   expect(phone[0].y).toBeCloseTo(await bottom("header.site-header"), 0);
   for (const tab of phone) {
     expect(tab.y).toBe(phone[0].y);
-    expect(tab.width).toBeCloseTo(97.5, 0);
+    expect(tab.width).toBeCloseTo(78, 0);
     expect(tab.height).toBeGreaterThanOrEqual(48);
     // Only the icon shows, at 24 px.
     expect(tab.icon).toBe(24);
     expect(tab.label).toBe(false);
   }
   // Each tab has its name for a screen reader and as a tooltip.
-  for (const name of ["Live Studio", "Channels", "Reports", "Blocked accounts"]) {
+  for (const name of ["Live Studio", "Channels", "Review", "Reports", "Blocked accounts"]) {
     const tab = sections.getByRole("link", { name, exact: true });
     await expect(tab).toHaveAttribute("title", name);
     await expect(tab).toBeVisible();
@@ -348,7 +348,13 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
   await expect(title).toHaveAccessibleName("Streamer tools");
   await expect(title).toHaveCount(1);
   await expect(page.locator(".ov-head .eyebrow")).toBeVisible();
-  await expect(sections.getByRole("link")).toHaveText(["Live Studio", "Channels", "Reports", "Blocked accounts"]);
+  await expect(sections.getByRole("link")).toHaveText([
+    "Live Studio",
+    "Channels",
+    "Review",
+    "Reports",
+    "Blocked accounts",
+  ]);
   const desktop: TabBox[] = await tabs();
   for (const tab of desktop) {
     expect(tab.label).toBe(true);

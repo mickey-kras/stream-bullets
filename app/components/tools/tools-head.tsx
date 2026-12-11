@@ -8,6 +8,7 @@ import { Icon, type IconName } from "../ui/icon";
 const sections: Readonly<Record<ToolsView, Readonly<{ label: MessageId; icon: IconName }>>> = {
   live: { label: "tools.tab.live", icon: "live" },
   channels: { label: "tools.tab.channels", icon: "channels" },
+  review: { label: "tools.tab.review", icon: "shield-check" },
   reports: { label: "tools.tab.reports", icon: "reports" },
   blocked: { label: "tools.tab.blocked", icon: "reject" },
 };

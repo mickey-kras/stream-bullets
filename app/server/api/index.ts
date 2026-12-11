@@ -7,6 +7,7 @@ import { chatBotRoutes } from "./chat-bot";
 import { communityRoutes } from "./community";
 import { cookieRoutes } from "./cookies";
 import { entryRoutes } from "./entries";
+import { heldRoutes } from "./held";
 import { imageRoutes } from "./images";
 import { dockRoutes } from "./dock";
 import { liveRoutes } from "./live";
@@ -27,6 +28,7 @@ export const apiRoutes: readonly ApiRoute[] = [
   ...assistantRoutes,
   ...streamerRoutes,
   ...entryRoutes,
+  ...heldRoutes,
   ...notificationRoutes,
   ...imageRoutes,
   ...moderationRoutes,

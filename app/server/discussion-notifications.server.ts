@@ -13,6 +13,7 @@ import type {
 import { isAdmin } from "./access.server";
 import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
+import { toolsPath } from "../lib/shell";
 import {
   closedPollStatements,
   commentGroupStatements,
@@ -184,7 +185,14 @@ const groups = `SELECT * FROM (SELECT g.id,g.kind,${groupCount} AS count,NULL AS
     e.title,s.handle,NULL AS actor,g.last_at AS at,g.read
   FROM notification_groups g JOIN streamers s ON s.id=g.streamer_id LEFT JOIN entries e ON e.id=g.entry_id
   WHERE g.user_id=? AND g.last_at>=? AND ${visiblePage}) WHERE count>0`;
-const inbox = `SELECT * FROM (${singles} UNION ALL ${groups})`;
+// One row for the held posts of the own page (docs/moderation.md#ai-review): its ID is the page ID without dashes.
+// It is unread while a held post is newer than the last one that the owner read. Binds the account.
+const held = `SELECT lower(replace(s.id,'-','')) AS id,'held' AS kind,count(*) AS count,NULL AS comment_id,
+    NULL AS entry_id,NULL AS entry_kind,NULL AS title,s.handle,NULL AS actor,max(h.created_at) AS at,
+    CASE WHEN max(h.created_at)<=coalesce((SELECT p.held_read_at FROM notification_preferences p WHERE p.user_id=s.owner_id),0)
+      THEN 1 ELSE 0 END AS read
+  FROM held_posts h JOIN streamers s ON s.id=h.streamer_id WHERE s.owner_id=? GROUP BY s.id`;
+const inbox = `SELECT * FROM (${singles} UNION ALL ${groups} UNION ALL ${held})`;
 
 function notificationHref(row: InboxRow): string {
   const page = `/@${row.handle}`;
@@ -199,6 +207,8 @@ function notificationHref(row: InboxRow): string {
     case "comment":
     case "poll_closed":
       return `${page}?view=${view(row.entry_kind)}&entry=${row.entry_id}`;
+    case "held":
+      return toolsPath("review");
   }
 }
 
@@ -269,8 +279,8 @@ export async function listNotifications(
   const admin = await isAdmin(env, viewerId);
   const cutoff = now - NOTIFICATION_RETENTION_MS;
   const visible: (string | number)[] = [viewerId, cutoff, viewerId, admin ? 1 : 0];
-  // The singles, then the groups: their count binds the cutoff twice.
-  const scope: (string | number)[] = [...visible, cutoff, cutoff, ...visible];
+  // The singles, then the groups (their count binds the cutoff twice), then the held posts.
+  const scope: (string | number)[] = [...visible, cutoff, cutoff, ...visible, viewerId];
   const [page, count, preferences] = await Promise.all([
     env.DB.prepare(`${inbox}${after} ORDER BY at DESC,id DESC LIMIT ${PAGE_SIZE + 1}`)
       .bind(...scope, ...position)
@@ -343,7 +353,19 @@ export async function markAllNotifications(env: AppEnv, viewerId: string): Promi
   await env.DB.batch([
     env.DB.prepare("UPDATE notifications SET read=1 WHERE user_id=? AND read=0").bind(viewerId),
     env.DB.prepare("UPDATE notification_groups SET read=1,closed=1 WHERE user_id=? AND read=0").bind(viewerId),
+    heldReadStatement(env, viewerId, null, true),
   ]);
+}
+
+/**
+ * Marks the held posts row of the own page read (up to its newest held post) or unread. `id`: the row ID, the page
+ * ID without dashes; null for any page of the account. Changes nothing without a held post.
+ */
+function heldReadStatement(env: AppEnv, viewerId: string, id: string | null, read: boolean): D1PreparedStatement {
+  return env.DB.prepare(`INSERT INTO notification_preferences (user_id,held_read_at)
+    SELECT ?1,CASE WHEN ?3=1 THEN max(h.created_at) ELSE 0 END FROM held_posts h JOIN streamers s ON s.id=h.streamer_id
+      WHERE s.owner_id=?1 AND (?2 IS NULL OR lower(replace(s.id,'-',''))=?2) HAVING count(*)>0
+    ON CONFLICT(user_id) DO UPDATE SET held_read_at=excluded.held_read_at`).bind(viewerId, id, read ? 1 : 0);
 }
 
 export async function markNotification(env: AppEnv, viewerId: string, id: string, read: boolean): Promise<void> {
@@ -351,6 +373,7 @@ export async function markNotification(env: AppEnv, viewerId: string, id: string
     .bind(read ? 1 : 0, id, viewerId)
     .run();
   if (single.meta.changes) return;
+  if ((await heldReadStatement(env, viewerId, id, read).run()).meta.changes) return;
   // Reading a group closes it, so the next event opens a new group. A closed group marked unread gets no new events.
   const group = await env.DB.prepare(
     `UPDATE notification_groups SET read=?1,closed=max(closed,?1) WHERE id=?2 AND user_id=?3`,

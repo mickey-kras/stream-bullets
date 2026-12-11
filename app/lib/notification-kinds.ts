@@ -40,6 +40,8 @@ export const NOTIFICATION_KINDS: Readonly<Record<NotificationKind, KindSpec>> = 
     grouped: false,
     label: (item) => t("notifications.pollClosed", { title: item.title ?? "" }),
   },
+  // Posts on the own page that wait for review (docs/moderation.md#ai-review). The row opens the review queue.
+  held: { icon: "shield-check", grouped: false, label: (item) => tn("notifications.held", item.count) },
 };
 
 /** The one-line text of a notification: who did what, and where. */

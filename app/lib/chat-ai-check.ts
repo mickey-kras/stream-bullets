@@ -169,7 +169,10 @@ export function guardCodes(response: unknown): string[] | null {
  * first category in AI_CATEGORIES that the answer names and that the owner kept on. Null: safe, or only categories that
  * are off or not used. "failed": an answer that does not parse.
  */
-export function flaggedCategory(response: unknown, settings: AiCheckSettings): AiFlag | null | "failed" {
+export function flaggedCategory(
+  response: unknown,
+  settings: Pick<AiCheckSettings, "categories">,
+): AiFlag | null | "failed" {
   const codes: string[] | null = guardCodes(response);
   if (codes === null) return "failed";
   const named = new Set<AiFlag>(

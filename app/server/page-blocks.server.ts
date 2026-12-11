@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { AppEnv } from "../env";
 import { MODERATION_REASONS, type PageBlock, type Participation } from "../types";
+import { heldText, type HeldKind, type HeldText } from "../lib/post-review";
 import { isAdmin } from "./access.server";
 import { auditStatement } from "./audit.server";
 import { HttpError } from "./http.server";
@@ -290,17 +291,25 @@ export async function changeRestriction(
   return { restricted: restrict };
 }
 
-/** Page blocks of an account (without the private reason of the owner) and its restriction, for the data export. */
+/**
+ * Page blocks of an account (without the private reason of the owner), its restriction, and its own posts that wait
+ * for review by a page owner (docs/moderation.md#ai-review), for the data export. The held text is the account's own;
+ * the reason of the hold is not.
+ */
 export interface ModerationExport {
   restriction: { reason: string; createdAt: string } | null;
   pageBlocks: { streamerHandle: string; createdAt: string }[];
+  heldPosts: { id: string; kind: HeldKind; streamerHandle: string; text: HeldText; createdAt: string }[];
 }
 
 export async function exportModeration(env: AppEnv, userId: string): Promise<ModerationExport> {
-  const [restriction, blocks] = await env.DB.batch([
+  const [restriction, blocks, held] = await env.DB.batch([
     env.DB.prepare("SELECT reason, created_at FROM account_restrictions WHERE user_id=?").bind(userId),
     env.DB.prepare(
       "SELECT s.handle, b.created_at FROM page_blocks b JOIN streamers s ON s.id=b.streamer_id WHERE b.user_id=? ORDER BY b.created_at",
+    ).bind(userId),
+    env.DB.prepare(
+      "SELECT h.id, h.kind, s.handle, h.payload, h.created_at FROM held_posts h JOIN streamers s ON s.id=h.streamer_id WHERE h.author_id=? ORDER BY h.created_at, h.id",
     ).bind(userId),
   ]);
   const row = restriction.results[0] as { reason: string; created_at: number } | undefined;
@@ -309,6 +318,15 @@ export async function exportModeration(env: AppEnv, userId: string): Promise<Mod
     pageBlocks: (blocks.results as { handle: string; created_at: number }[]).map((block) => ({
       streamerHandle: block.handle,
       createdAt: new Date(block.created_at).toISOString(),
+    })),
+    heldPosts: (
+      held.results as { id: string; kind: HeldKind; handle: string; payload: string; created_at: number }[]
+    ).map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      streamerHandle: row.handle,
+      text: heldText(row.kind, row.payload),
+      createdAt: new Date(row.created_at).toISOString(),
     })),
   };
 }

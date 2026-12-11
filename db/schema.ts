@@ -37,6 +37,7 @@ export * from "./stream-sessions-schema";
 export * from "./channel-schema";
 export * from "./tip-schema";
 export * from "./notification-groups-schema";
+export * from "./held-posts-schema";
 export * from "./moderation-schema";
 export * from "./chat-violations-schema";
 
@@ -363,6 +364,8 @@ export const notificationPreferences = sqliteTable(
     pushPolls: integer("push_polls").notNull().default(0),
     pushComments: integer("push_comments").notNull().default(0),
     pushPollClosed: integer("push_poll_closed").notNull().default(0),
+    // The newest held post of the own page (docs/moderation.md#ai-review) that the account saw. NULL: none yet.
+    heldReadAt: integer("held_read_at"),
   },
   (table) => [
     check("notification_preferences_replies_check", sql`${table.replies} IN (0,1)`),

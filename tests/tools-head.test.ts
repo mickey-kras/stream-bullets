@@ -22,12 +22,14 @@ function tabs(html: string): string[] {
 const ICONS: Readonly<Record<ToolsView, string>> = {
   live: "live",
   channels: "channels",
+  review: "shield-check",
   reports: "reports",
   blocked: "reject",
 };
 const NAMES: Readonly<Record<ToolsView, string>> = {
   live: "Live Studio",
   channels: "Channels",
+  review: "Review",
   reports: "Reports",
   blocked: "Blocked accounts",
 };

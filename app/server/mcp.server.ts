@@ -1,6 +1,7 @@
 import { requireMcpAuth } from "@better-auth/mcp";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type { PostOptions } from "./post-review.server";
 import {
   ASSISTANT_SCOPES,
   assistantName,
@@ -373,6 +374,10 @@ interface PublishReplyArgs {
   key: string;
 }
 
+// The assistant tools write as the streamer on the own page or the official Ideas board, and they need the ID of the
+// new topic or comment at once, so the AI review of posts does not hold them (docs/moderation.md#ai-review).
+const ASSISTANT_POST: PostOptions = { review: false };
+
 // publish_reply: a comment of the streamer in a topic or poll of the streamer's page, or in an Ideas suggestion of
 // the streamer, such as the link of a GitHub issue.
 async function publishReply(
@@ -397,6 +402,7 @@ async function publishReply(
       },
       undefined,
       after,
+      ASSISTANT_POST,
     );
     notifyRoom(env, page.id);
     translateAfterPost(env, "comment", id, grant.userId);
@@ -453,6 +459,7 @@ async function createSuggestion(
       },
       undefined,
       after,
+      ASSISTANT_POST,
     );
     notifyRoom(env, board.id);
     notifyGoalCount(env, board.id, topicKey(id));
@@ -570,6 +577,7 @@ async function createPoll(
       { action: "create", kind, title, ...(options === undefined ? {} : { options }), duration },
       undefined,
       after,
+      ASSISTANT_POST,
     );
     notifyRoom(env, streamer.id);
     translateAfterPost(env, "entry", id, grant.userId);

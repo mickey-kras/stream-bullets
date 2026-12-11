@@ -4,21 +4,21 @@ import type { AppEnv } from "../env";
 import type { ActivityPlatform } from "../lib/activity";
 import {
   AI_CATEGORIES,
-  AI_CHECK_MODEL,
   AI_DECISIONS,
   AI_TEXT_MAX,
   NAUGHTY_ROWS_MAX,
-  flaggedCategory,
   naughtyList,
   windowStart,
   type AiCategory,
-  type AiFlag,
   type AiCheckSettings,
   type AiDecision,
   type NaughtyChatter,
   type ReportViolation,
   type ViolationRecord,
 } from "../lib/chat-ai-check";
+import { classifySafety, type AiVerdict } from "./safety-check.server";
+
+export type { AiVerdict } from "./safety-check.server";
 
 /**
  * The AI check of live chat on the server (docs/chat-bot.md#ai-check): the call of the model, and the violation records
@@ -26,12 +26,9 @@ import {
  * the message text. The logs have a fixed code and the name of an error, never a message or a user ID.
  */
 
-/** What the model said about one message: a flag, nothing (null), or no usable answer (fail open). */
-export type AiVerdict = AiFlag | null | "failed";
-
 /**
- * Asks the model about one message. It waits at most `timeoutMs`. A failure, a timeout or an answer that does not
- * parse is "failed": the caller shows the message (fail open) and logs it.
+ * Asks the model about one chat message (the shared safety check, `classifySafety`). It waits at most `timeoutMs`. A
+ * failure, a timeout or an answer that does not parse is "failed": the caller shows the message (fail open).
  */
 export async function classifyChat(
   ai: Ai | undefined,
@@ -39,33 +36,12 @@ export async function classifyChat(
   settings: AiCheckSettings,
   timeoutMs: number,
 ): Promise<AiVerdict> {
-  if (!ai) return "failed";
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<"timeout">((resolve): void => {
-    timer = setTimeout((): void => resolve("timeout"), timeoutMs);
+  return classifySafety(ai, text, {
+    categories: settings.categories,
+    maxChars: AI_TEXT_MAX,
+    timeoutMs,
+    log: "chat_ai_check_failed",
   });
-  try {
-    const run: Promise<unknown> = ai.run(AI_CHECK_MODEL, {
-      messages: [{ role: "user", content: text.slice(0, AI_TEXT_MAX) }],
-      max_tokens: 16,
-      temperature: 0,
-    } as never);
-    const answer: unknown = await Promise.race([run, timeout]);
-    if (answer === "timeout") {
-      console.warn("chat_ai_check_failed", { cause: "timeout" });
-      return "failed";
-    }
-    const response: unknown =
-      typeof answer === "object" && answer !== null ? (answer as { response?: unknown }).response : null;
-    const verdict: AiVerdict = flaggedCategory(response, settings);
-    if (verdict === "failed") console.warn("chat_ai_check_failed", { cause: "answer" });
-    return verdict;
-  } catch (error: unknown) {
-    console.warn("chat_ai_check_failed", { cause: error instanceof Error ? error.name : "unknown" });
-    return "failed";
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 /**

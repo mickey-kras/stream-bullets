@@ -88,6 +88,13 @@ export const MASH_PHASES = ["setup", "countdown", "live", "finished"] as const;
 export const CHAT_VIOLATION_CATEGORIES = ["violence", "sexual", "harassment", "spam"] as const;
 export const CHAT_VIOLATION_DECISIONS = ["hidden", "timeout", "released", "banned"] as const;
 
+/**
+ * The AI review of posts (docs/moderation.md#ai-review): what a held post is (a new topic, poll, Mash Battle or
+ * comment, or a comment edit), and why the check held it: a violation category, or `self_harm` (a care case).
+ */
+export const HELD_POST_KINDS = ["topic", "poll", "mash", "comment", "edit"] as const;
+export const HELD_POST_FLAGS = [...CHAT_VIOLATION_CATEGORIES, "self_harm"] as const;
+
 // SQL `IN (...)` values must be constants, never user input.
 export function sqlList(values: readonly (string | number)[]): string {
   return values

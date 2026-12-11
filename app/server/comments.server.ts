@@ -13,7 +13,6 @@ import { assertStreamerWritable, isAdmin } from "./access.server";
 import { assertCanParticipate } from "./page-blocks.server";
 import {
   applyMutation,
-  consumeMutationQuota,
   decodeCursor,
   encodeCursor,
   parsed,
@@ -25,6 +24,7 @@ import {
   NothingRemoved,
 } from "./data.server";
 import { HttpError } from "./http.server";
+import { chargeContent, chargePost, holdEdit, type Posted, type PostOptions } from "./post-review.server";
 import { followAnswerRanges } from "./answer-ranges.server";
 import { refreshCardComment } from "./overlay.server";
 import { VISIBLE_REPLIES } from "../lib/threads";
@@ -388,17 +388,22 @@ export async function mutateComment(
   viewerId: string,
   input: unknown,
   stepUp?: StepUpGate,
-): Promise<{ id: string }> {
+  post: PostOptions = {},
+): Promise<Posted> {
   const action = parsed(commentActionSchema, input);
-  await consumeMutationQuota(env, viewerId);
+  // The approval of a held edit (docs/moderation.md#ai-review) counted the quota of the author when it was sent.
+  await chargePost(env, viewerId, post, false);
   const comment = await commentPermission(env, action.id);
   await assertStreamerWritable(env, comment.streamer_id, viewerId, { moderation: action.action === "delete" });
   // A blocked or restricted account can still remove its own comment.
   if (action.action !== "delete") await assertCanParticipate(env, comment.streamer_id, viewerId);
   if (action.action === "edit") {
     if (comment.author_id !== viewerId) throw new HttpError(403, "Only the author can edit this comment.");
-    await consumeMutationQuota(env, viewerId, true);
+    await chargeContent(env, viewerId, post);
     await validateMentions(env, comment.streamer_id, action.text, action.mentions, action.id);
+    // A held edit leaves the comment as it was until the page owner approves it.
+    const held = await holdEdit(env, viewerId, comment, action, post);
+    if (held) return held;
     const now = Date.now();
     const result = await env.DB.batch([
       // Keep the text before the edit for the page owner and admins. An edit that keeps the text stores nothing.
