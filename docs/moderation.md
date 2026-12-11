@@ -1,0 +1,109 @@
+# Moderation
+
+This document describes the moderation tools for accounts: page blocks and account restrictions.
+It also describes the admin report card. For page states (active, frozen, suspended), see [the API reference](api.md).
+
+| Area | File |
+| --- | --- |
+| Blocks, restrictions, and the write check | `app/server/page-blocks.server.ts` |
+| Report translations | `app/server/report-translation.server.ts` |
+| Report cards | `app/components/admin/report-groups.tsx`, `app/components/admin/author-sheet.tsx` |
+| Page owner controls | `app/components/block-author.tsx`, `app/components/tools/blocked-section.tsx` |
+| Tables | `db/moderation-schema.ts`. Migration `drizzle/0070_page_blocks.sql` |
+
+## Page blocks
+
+A page block applies to one account on one page.
+
+- The blocked account can read the page.
+- The blocked account cannot create topics or polls. It cannot comment, vote, react, or like comments on that page.
+- The blocked account cannot send reports with the reasons `harassment`, `spam`, `privacy`, or `other` about content of that page.
+  It can send `illegal` reports, because the EU Digital Services Act (Article 16) requires a notice channel for illegal content.
+- The blocked account can delete its own topics, polls, and comments.
+- The content of the account stays on the page. The owner or an administrator can remove it.
+- A blocked account in a Mash Battle has no side. Its taps do not count.
+
+The page owner blocks an account from the **…** menu of a topic or a comment on the own page.
+The **Blocked accounts** section of Streamer tools (`/tools?view=blocked`) lists the blocked accounts. Each row has **Unblock**.
+An administrator blocks or unblocks an author from the report card.
+
+These rules apply to a block:
+
+- An account cannot block itself (`cannot_block_self`).
+- Nobody can block the owner of a page on that page (`cannot_block_owner`).
+- Nobody can block an administrator (`cannot_block_admin`).
+- A block of a blocked account changes nothing. The response has `changed: false`.
+
+The table `page_blocks` keeps one row for each page and account: the time, the account that added the block, an optional reason, and the source.
+The source is `page` (a menu on the page) or `report` (the admin report queue).
+The row goes when the owner or an administrator removes the block. It also goes with the page or the account.
+
+## Account restrictions
+
+An administrator restricts an account on the whole site from the report card.
+
+- The restricted account can sign in and read all pages.
+- The restricted account cannot create topics or polls, comment, vote, react, or like comments on any page. This includes the own page.
+- The report rule of a page block also applies to a restricted account.
+- A restriction does not change the page of the account. To freeze or suspend that page, use the page actions.
+- A restriction needs a fresh step-up, as a suspension does. The lift needs the normal step-up.
+
+The table `account_restrictions` keeps one row for each restricted account: the reason, the time, and the administrator.
+The row goes when an administrator lifts the restriction. It also goes with the account.
+
+## Write check
+
+`assertCanParticipate()` runs after `assertStreamerWritable()` on each participation write:
+
+| Write | Path |
+| --- | --- |
+| Create a topic or a poll, vote, react, comment | `POST /api/streamers/:handle` (`mutateEntry`), also the assistant tools |
+| Create a Mash Battle | `POST /api/streamers/:handle` (`createMash`) |
+| Edit or like a comment | `POST /api/comments` (`mutateComment`) |
+| Report content, except `illegal` | `POST /api/reports` (`submitReport`) |
+
+The check returns `403` with the code `account_restricted` or `blocked_on_page`. A restriction comes first.
+A delete action and the owner action `reveal` do not run the check.
+
+The streamer page loader sends `participation`: `ok`, `blocked`, or `restricted`.
+For `blocked` and `restricted`, the page shows a notice. It disables the composer, the vote controls, and the create buttons.
+
+## Audit log
+
+Each change writes one row to `moderation_actions` with the target kind `user` and the account ID as the target:
+
+| Action | Change | Page ID |
+| --- | --- | --- |
+| `page_block` | Block on a page | Set |
+| `page_unblock` | Unblock on a page | Set |
+| `account_restricted` | Restriction | Null |
+| `account_unrestricted` | Lift of a restriction | Null |
+
+The metadata keeps the source, the role of the actor (`owner` or `admin`), and the step-up state of an administrator.
+A change that does nothing writes no row.
+
+## Report card
+
+The admin report card shows each reported item with its author and three groups of actions:
+
+- **Content**: **Remove content** and **Dismiss** act on the reported item.
+- **Author**: **Block on this page** (or **Unblock**) and **Restrict account** (or **Lift restriction**) act on the author.
+  The card hides block actions for the page owner. It hides author actions for administrators and deleted accounts.
+- **Page**: a separate area with the title "Page: name — actions on the whole page". It holds **Dismiss all open**, **Freeze page**, and **Suspend page**.
+
+The confirmation of a page action names the page and says that the action does not act on one author.
+An administrator who freezes or suspends the own page must also select an extra check box.
+Without it, the server returns `409` with the code `own_page_confirmation`.
+
+## Report translations
+
+The report card shows the reported text in the language of the administrator, with **Translated from** and **Show original**.
+
+1. The list of items attaches a stored translation when one exists. It starts no model.
+2. For an item without one, the card sends `POST /api/admin/reports/translation`.
+3. The topic, poll, or comment can still have the text of the snapshot. Then the server uses the translation of that content. When necessary, it translates and stores that content.
+4. When the content changed or is gone, the server translates the snapshot and keeps the result in `report_translations`.
+
+A model start counts toward the daily limit of the administrator and the daily limit of the site, as other translations do.
+A row of `report_translations` goes after 30 days, or with the account of the author.
+A snapshot in a language of **Keep original** shows without a translation.

@@ -365,6 +365,11 @@ export interface AccountExport {
     updatedAt: string;
     reviewedAt: string | null;
   } | null;
+  /** Page blocks of this account (without the private reason of the owner) and a site-wide restriction. */
+  moderation: {
+    restriction: { reason: string; createdAt: string } | null;
+    pageBlocks: { streamerHandle: string; createdAt: string }[];
+  };
   entries: {
     id: string;
     streamerHandle: string;
@@ -754,6 +759,24 @@ async function exportChannels(env: AppEnv, userId: string): Promise<AccountExpor
   }));
 }
 
+// The page blocks and the restriction of the account (docs/moderation.md).
+async function exportModeration(env: AppEnv, userId: string): Promise<AccountExport["moderation"]> {
+  const [restriction, blocks] = await env.DB.batch([
+    env.DB.prepare("SELECT reason, created_at FROM account_restrictions WHERE user_id=?").bind(userId),
+    env.DB.prepare(
+      "SELECT s.handle, b.created_at FROM page_blocks b JOIN streamers s ON s.id=b.streamer_id WHERE b.user_id=? ORDER BY b.created_at",
+    ).bind(userId),
+  ]);
+  const row = restriction.results[0] as { reason: string; created_at: number } | undefined;
+  return {
+    restriction: row ? { reason: row.reason, createdAt: iso(row.created_at) } : null,
+    pageBlocks: (blocks.results as { handle: string; created_at: number }[]).map((block) => ({
+      streamerHandle: block.handle,
+      createdAt: iso(block.created_at),
+    })),
+  };
+}
+
 export async function exportAccount(env: AppEnv, userId: string): Promise<AccountExport> {
   const origin = getOrigin(env);
   const now = Date.now();
@@ -840,6 +863,7 @@ export async function exportAccount(env: AppEnv, userId: string): Promise<Accoun
           reviewedAt: optionalIso(application.reviewed_at),
         }
       : null,
+    moderation: await exportModeration(env, userId),
     entries: history.entries.map((row: EntryRow) => ({
       id: row.id,
       streamerHandle: row.handle,

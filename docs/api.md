@@ -30,6 +30,7 @@ English also shows `error` for `step_up_required` and `other_key_required`.
 | `Entry` | Ideas `status`: `review`, `planned`, `progress`, `shipped`, `declined`, or null. `statusReason`. Comment counts exclude removed placeholders. |
 | `Comment` | `removed: boolean`. Removed parents keep replies with empty `author`, `authorId`, and `text`, null `avatar`, and zero `likes`. Render "Comment removed" without like, report, or delete controls. |
 | Moderated-page writes | `423` with the code `page_frozen` or `page_suspended`. Suspended pages return `404` to users other than owners and administrators. |
+| Blocked or restricted writes | `403` with the code `blocked_on_page` or `account_restricted`. See [Moderation of accounts](#moderation-of-accounts). |
 | `GET /api/streamers` | Official pages first. Suspended pages excluded. `query` matches name or handle, at most 60 characters. Send `nextCursor` back as `cursor`, including forms such as `1.handle`. |
 | `GET /@handle`, `/api/streamers/:handle`, `/api/entries/:id` | Suspended pages return `404` except to owners and administrators. |
 | `GET /@handle/overlay`, `/api/live/:handle` | Suspended pages return `404` to everyone. |
@@ -438,6 +439,31 @@ See [Stream reports](stream-reports.md#api).
 - `next` is the start of the last report, or null. Send it as `before` to get the next reports.
 - The owner cannot delete a live report: the answer is `409`. Its recorder writes it again.
 - The forget needs an administrator with a fresh step-up.
+
+## Moderation of accounts
+
+See [Moderation](moderation.md).
+
+| Endpoint | Body | Response |
+| --- | --- | --- |
+| `GET /api/page-blocks` | - | `{blocks: PageBlock[]}`. The blocked accounts of the page of the signed-in owner, the newest first, 500 at a maximum |
+| `POST /api/page-blocks` | `{action: "block" \| "unblock", userId, reason?}` | `{blocked, changed}`. The owner blocks or unblocks an account on the own page |
+| `POST /api/admin/streamers/:id/blocks` | `{action: "block" \| "unblock", userId, reason?}` | `{blocked, changed}`. An administrator blocks or unblocks an account on a page |
+| `POST /api/admin/users/:id/restriction` | `{action: "restrict", reason, note?}` or `{action: "lift", note?}` | `{restricted}`. A repeated action returns `409` with the code `status_changed` |
+| `POST /api/admin/reports/translation` | `{targetKind, targetId, locale}` | `{translation: {text, from?} \| null}`. The newest snapshot of a reported item in `locale` |
+
+- A participation write of a blocked account returns `403` with the code `blocked_on_page`.
+  A participation write of a restricted account returns `403` with the code `account_restricted`.
+  An `illegal` report and the removal of the own content stay available.
+- A block or restriction of the own account returns `400` with the code `cannot_block_self`.
+  A block of the page owner returns `400` with the code `cannot_block_owner`.
+  A block or restriction of an administrator returns `403` with the code `cannot_block_admin`.
+- An account without a page gets `404` from the owner routes.
+- `restrict` needs a fresh step-up. The other admin routes need the normal step-up.
+- `GET /@handle` loader data has `participation`: `ok`, `blocked`, or `restricted`.
+- `ReportItem` has `authorState: {handle, blocked, restricted, pageOwner, admin} | null` and an optional stored `translation`.
+  `ReportGroup.streamer.own` is true when the administrator owns the page.
+- `POST /api/admin/streamers/:id` accepts `confirmOwnPage: boolean`. A freeze or suspension of the own page without it returns `409` with the code `own_page_confirmation`.
 
 ## Later phases
 
