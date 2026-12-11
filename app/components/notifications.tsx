@@ -30,6 +30,7 @@ import {
   isGrouped,
   notificationIcon,
   notificationLabel,
+  hasRow,
   withAllRead,
   withRead,
 } from "../lib/notification-kinds";
@@ -263,13 +264,20 @@ interface ReadChanges {
 
 // The read changes of rows and "Mark all as read". A ReadGate keeps them apart, so the final state matches the server.
 function useReadChanges(
+  snapshot: NotificationSnapshot | null,
   setSnapshot: SetSnapshot,
   setError: (error: string) => void,
   listFilter: RefObject<NotificationFilter>,
   gate: RefObject<ReadGate>,
+  reload: () => void,
 ): ReadChanges {
   const [bulk, setBulk] = useState<boolean>(false);
   const [rowsBusy, setRowsBusy] = useState<number>(0);
+  // The list on screen when a read change ends, not when it starts.
+  const shown = useRef<NotificationSnapshot | null>(snapshot);
+  useEffect(() => {
+    shown.current = snapshot;
+  }, [snapshot]);
 
   // `keepRow`: an opened group stays in the Unread list. During "Mark all as read" a row change does not start;
   // the bulk change reads the row anyway.
@@ -280,8 +288,11 @@ function useReadChanges(
     try {
       await postJson("/api/notifications", { action: "read", id: item.id, read });
       const of: NotificationFilter = keepRow ? "all" : listFilter.current;
-      setSnapshot((current) => (current ? withRead(current, item.id, read, of) : current));
       gate.current.noteSaved();
+      // A filter change can load a list without the row before the change is saved: ask for that list again.
+      if (hasRow(shown.current, item.id))
+        setSnapshot((current) => (current ? withRead(current, item.id, read, of) : current));
+      else reload();
       changed();
       return true;
     } catch (error_: unknown) {
@@ -329,7 +340,9 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
   // The filter of the rows on screen. A read change that ends after a filter change updates the list it finds.
   const listFilter = useRef<NotificationFilter>("all");
   const gate = useRef<ReadGate>(new ReadGate());
-  const reads = useReadChanges(setSnapshot, setError, listFilter, gate);
+  const reads = useReadChanges(snapshot, setSnapshot, setError, listFilter, gate, () =>
+    load(listFilter.current, null, true),
+  );
   const { mark } = reads;
 
   const receive = useCallback(

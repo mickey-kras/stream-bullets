@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  hasRow,
   appendPage,
   isGrouped,
   ReadGate,
@@ -107,6 +108,12 @@ describe("notification state", () => {
     expect(withRead(snapshot(items, 2), "a", true, "all").notifications).toHaveLength(3);
   });
 
+  it("finds a row in the list, so a saved change of a row outside the list asks for the list again", () => {
+    expect(hasRow(snapshot(items, 2), "a")).toBe(true);
+    expect(hasRow({ ...snapshot(items, 2), notifications: [] }, "a")).toBe(false);
+    expect(hasRow(null, "a")).toBe(false);
+  });
+
   it("marks a list response stale when a read change was saved after the request started", () => {
     const gate = new ReadGate();
     const since = gate.changes;
@@ -135,7 +142,13 @@ describe("notification state", () => {
 
   it("appends the next page with one row for each notification, and takes the newer cursor", () => {
     const next: NotificationSnapshot = {
-      ...snapshot([{ ...base, id: "c", read: true }, { ...base, id: "d" }], 1),
+      ...snapshot(
+        [
+          { ...base, id: "c", read: true },
+          { ...base, id: "d" },
+        ],
+        1,
+      ),
       nextCursor: "1.d",
     };
     const merged = appendPage(snapshot(items, 2), next);

@@ -69,6 +69,11 @@ export const EMPTY_STATES: Readonly<Record<NotificationFilter, readonly [Message
   mentions: ["notifications.empty.mentionsTitle", "notifications.empty.mentionsBody"],
 };
 
+/** True when the list holds the row. A saved read change of a row that is not in the list needs a fresh list. */
+export function hasRow(snapshot: NotificationSnapshot | null, id: string): boolean {
+  return snapshot?.notifications.some((value) => value.id === id) ?? false;
+}
+
 /**
  * The snapshot after one notification changed its read state. The count changes only for a real change. In the
  * Unread list a row that becomes read leaves the list.
