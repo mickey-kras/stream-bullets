@@ -833,7 +833,7 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .group-mode :is(a, button):last-of-type { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
 .group-mode :is(a, button).active { background: linear-gradient(110deg, var(--gold-hi), var(--gold-lo)); color: var(--on-gold-2); border-color: var(--gold-lo); }
 .report-items { display: grid; gap: 12px; }
-.report-item { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--field); }
+.report-item { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--field); }
 .report-item p { margin: 0; }
 .report-item .application-actions { margin-top: 6px; }
 .report-item-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
@@ -848,7 +848,6 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .segmented.group-mode { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 0; width: auto; }
 .group-mode-label { float: left; margin-right: 10px; padding: 0; color: var(--muted); font-size: 14px; line-height: 36px; }
 .segmented.group-mode button { min-height: 36px; padding: 4px 14px; font-size: 15px; white-space: nowrap; }
-.report-item { gap: 10px; padding: 16px 18px; }
 .report-author { align-items: flex-start; gap: 10px; }
 .report-author-text { display: grid; gap: 4px; }
 .report-author-name { font-size: 17px; }
