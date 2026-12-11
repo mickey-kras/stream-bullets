@@ -355,6 +355,13 @@ export const notificationPreferences = sqliteTable(
     pollClosed: integer("poll_closed").notNull().default(1),
     // Polls of the account that ended up to this time have their notification. NULL: not checked yet.
     pollsCheckedAt: integer("polls_checked_at"),
+    // Browser push of each kind (app/server/push.server.ts). Off until the account turns it on.
+    pushReplies: integer("push_replies").notNull().default(0),
+    pushMentions: integer("push_mentions").notNull().default(0),
+    pushTopics: integer("push_topics").notNull().default(0),
+    pushPolls: integer("push_polls").notNull().default(0),
+    pushComments: integer("push_comments").notNull().default(0),
+    pushPollClosed: integer("push_poll_closed").notNull().default(0),
   },
   (table) => [
     check("notification_preferences_replies_check", sql`${table.replies} IN (0,1)`),
@@ -363,6 +370,33 @@ export const notificationPreferences = sqliteTable(
     check("notification_preferences_polls_check", sql`${table.polls} IN (0,1)`),
     check("notification_preferences_comments_check", sql`${table.comments} IN (0,1)`),
     check("notification_preferences_poll_closed_check", sql`${table.pollClosed} IN (0,1)`),
+    check(
+      "notification_preferences_push_check",
+      sql`${table.pushReplies} IN (0,1) AND ${table.pushMentions} IN (0,1) AND ${table.pushTopics} IN (0,1)
+        AND ${table.pushPolls} IN (0,1) AND ${table.pushComments} IN (0,1) AND ${table.pushPollClosed} IN (0,1)`,
+    ),
+  ],
+);
+
+// One browser that receives the push notifications of an account. The endpoint is the address of the browser at its
+// push service; `p256dh` and `auth` are the keys that encrypt each message for it (RFC 8291).
+export const pushSubscriptions = sqliteTable(
+  "push_subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("push_subscriptions_endpoint_idx").on(table.endpoint),
+    index("push_subscriptions_user_idx").on(table.userId, table.createdAt),
+    check("push_subscriptions_endpoint_check", sql`length(${table.endpoint}) BETWEEN 9 AND 1024`),
+    check("push_subscriptions_keys_check", sql`length(${table.p256dh})=87 AND length(${table.auth})=22`),
   ],
 );
 

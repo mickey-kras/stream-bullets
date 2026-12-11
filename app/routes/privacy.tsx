@@ -100,14 +100,14 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             whether it breaks a safety category: violence and threats, sexual content, harassment and hate, or spam and
             scams. Messages of the streamer and of moderators, and commands of the characters game, are not checked. A
             flagged message does not show on the overlay, and Live lists it for the streamer. If the streamer chose it,
-            we also delete the message and time out its sender as the streamer’s account: 30 minutes, then 2 hours,
-            then 24 hours for repeated violations in the same stream. Automation never bans. We do not store the
-            message text. For each flagged message we keep a violation record with the sender’s platform user ID and
-            display name, the category, the decision and the time, for 90 days. The streamer sees these records in the
-            stream report and in a list of repeat violators. A message about suicide or self-harm is not a violation: it
-            does not show on the overlay, Live shows it to the streamer as possibly needing support, and we never delete
-            it, time out its sender or keep a record of it. We do not use chat messages to train AI models, and
-            Cloudflare does not keep the text for this model.
+            we also delete the message and time out its sender as the streamer’s account: 30 minutes, then 2 hours, then
+            24 hours for repeated violations in the same stream. Automation never bans. We do not store the message
+            text. For each flagged message we keep a violation record with the sender’s platform user ID and display
+            name, the category, the decision and the time, for 90 days. The streamer sees these records in the stream
+            report and in a list of repeat violators. A message about suicide or self-harm is not a violation: it does
+            not show on the overlay, Live shows it to the streamer as possibly needing support, and we never delete it,
+            time out its sender or keep a record of it. We do not use chat messages to train AI models, and Cloudflare
+            does not keep the text for this model.
           </li>
         </ul>
         <p>
@@ -280,6 +280,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           </li>
           <li>Technical metadata for uploaded images, such as type, size, and upload time.</li>
           <li>
+            Browser push, only if you turn it on in a browser: the address that the push service of the browser gave it,
+            the keys that encrypt each message for that browser, and when you turned it on. We keep up to five browsers
+            for each account. Your notification switches, in-app and push, are stored with your account.
+          </li>
+          <li>
             Votes on the <Link to={paths.ai}>For AI agents</Link> page: the vote, the day, and a keyed one-way hash
             (HMAC) of your IP address and that day. We never store the IP address itself, and hashes from different days
             cannot be linked to each other.
@@ -341,6 +346,14 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
                   it, and keep a record of what it changed.
                 </td>
                 <td>Contract: you ask us to connect the assistant (Art. 6(1)(b)).</td>
+              </tr>
+              <tr>
+                <td>
+                  Send browser push notifications of the kinds that you select to the browsers where you turn push on.
+                </td>
+                <td>
+                  Contract: you ask us to send them (Art. 6(1)(b)). Your browser also asks for your permission first.
+                </td>
               </tr>
               <tr>
                 <td>Keep the service secure: sessions, rate limits, abuse and spam prevention, and fixing errors.</td>
@@ -452,6 +465,13 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             assistant, and the terms and privacy policy of that provider, or of your workspace, apply to what it does
             with the data.
           </li>
+          <li>
+            The push service of your browser, only if you turn on browser push: Google (Chrome and browsers built on
+            it), Mozilla (Firefox), Apple (Safari) or Microsoft (Edge). It delivers each message to your browser. The
+            message is encrypted for your browser, so the push service cannot read it. It learns the address of your
+            browser, the time and the size of each message, and that the message comes from StreamBullets. It keeps an
+            undelivered message for up to one day. The privacy policy of that provider applies.
+          </li>
           <li>Authorities, courts, or advisers, only when the law requires it or to protect rights and safety.</li>
           <li>A successor, if the service is ever transferred. We will tell you before that happens.</li>
         </ul>
@@ -511,6 +531,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           The hourly task deletes expired tokens. The records of the changes that an assistant made stay with your
           account until you delete it. The copy of your overlay for a restore is deleted when you restore it or
           disconnect the assistant, and the next overlay change of the same assistant replaces it.
+        </li>
+        <li>
+          <strong>Browser push</strong>: a browser stays until you turn push off in it, sign out in it, or delete your
+          account, or until its push service tells us that the browser left. When you turn push on in a sixth browser,
+          we delete the oldest one.
         </li>
         <li>
           <strong>AI interest votes</strong> are deleted after 30 days by the hourly task.
@@ -733,6 +758,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           reconnecting a channel, it remembers the pending action, platform and owner so you can finish after signing in
           again. The action expires after ten minutes and is removed when read. These browser copies stay in the tab for
           its session. You can remove them using your browser’s site data settings.
+        </p>
+        <p>
+          If you turn on browser push, the browser registers our service worker (<code>/sw.js</code>) and keeps the push
+          subscription of the site. The worker only shows the notifications and opens their page. It stays until you
+          remove the site data, and the subscription ends when you turn push off or sign out.
         </p>
       </>
     ),

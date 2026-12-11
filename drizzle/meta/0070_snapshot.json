@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "7dce35b3-7ea2-42af-a30b-71453d36aa5c",
+  "id": "525d50bb-9bd7-4743-8c97-f5f9ad8df56d",
   "prevId": "ad627b79-59e4-47f2-af42-3497b7789d19",
   "tables": {
     "ai_interest": {
@@ -2046,6 +2046,54 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "push_replies": {
+          "name": "push_replies",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "push_mentions": {
+          "name": "push_mentions",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "push_topics": {
+          "name": "push_topics",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "push_polls": {
+          "name": "push_polls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "push_comments": {
+          "name": "push_comments",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "push_poll_closed": {
+          "name": "push_poll_closed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
         }
       },
       "indexes": {},
@@ -2090,6 +2138,10 @@
         "notification_preferences_poll_closed_check": {
           "name": "notification_preferences_poll_closed_check",
           "value": "\"notification_preferences\".\"poll_closed\" IN (0,1)"
+        },
+        "notification_preferences_push_check": {
+          "name": "notification_preferences_push_check",
+          "value": "\"notification_preferences\".\"push_replies\" IN (0,1) AND \"notification_preferences\".\"push_mentions\" IN (0,1) AND \"notification_preferences\".\"push_topics\" IN (0,1)\n        AND \"notification_preferences\".\"push_polls\" IN (0,1) AND \"notification_preferences\".\"push_comments\" IN (0,1) AND \"notification_preferences\".\"push_poll_closed\" IN (0,1)"
         }
       }
     },
@@ -2672,6 +2724,97 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
+    },
+    "push_subscriptions": {
+      "name": "push_subscriptions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "endpoint": {
+          "name": "endpoint",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "p256dh": {
+          "name": "p256dh",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "auth": {
+          "name": "auth",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "push_subscriptions_endpoint_idx": {
+          "name": "push_subscriptions_endpoint_idx",
+          "columns": [
+            "endpoint"
+          ],
+          "isUnique": true
+        },
+        "push_subscriptions_user_idx": {
+          "name": "push_subscriptions_user_idx",
+          "columns": [
+            "user_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "push_subscriptions_user_id_user_id_fk": {
+          "name": "push_subscriptions_user_id_user_id_fk",
+          "tableFrom": "push_subscriptions",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "push_subscriptions_endpoint_check": {
+          "name": "push_subscriptions_endpoint_check",
+          "value": "length(\"push_subscriptions\".\"endpoint\") BETWEEN 9 AND 1024"
+        },
+        "push_subscriptions_keys_check": {
+          "name": "push_subscriptions_keys_check",
+          "value": "length(\"push_subscriptions\".\"p256dh\")=87 AND length(\"push_subscriptions\".\"auth\")=22"
+        }
+      }
     },
     "poll_reactions": {
       "name": "poll_reactions",
@@ -8262,164 +8405,6 @@
         "notification_groups_closed_check": {
           "name": "notification_groups_closed_check",
           "value": "\"notification_groups\".\"closed\" IN (0,1)"
-        }
-      }
-    },
-    "chat_violations": {
-      "name": "chat_violations",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "streamer_id": {
-          "name": "streamer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "platform": {
-          "name": "platform",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "platform_user_id": {
-          "name": "platform_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "display_name": {
-          "name": "display_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "message_id": {
-          "name": "message_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "category": {
-          "name": "category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "decision": {
-          "name": "decision",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "duration_sec": {
-          "name": "duration_sec",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "chat_violations_chatter_idx": {
-          "name": "chat_violations_chatter_idx",
-          "columns": [
-            "streamer_id",
-            "platform",
-            "platform_user_id",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "chat_violations_streamer_idx": {
-          "name": "chat_violations_streamer_idx",
-          "columns": [
-            "streamer_id",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "chat_violations_message_idx": {
-          "name": "chat_violations_message_idx",
-          "columns": [
-            "streamer_id",
-            "platform",
-            "message_id"
-          ],
-          "isUnique": false
-        },
-        "chat_violations_expiry_idx": {
-          "name": "chat_violations_expiry_idx",
-          "columns": [
-            "created_at"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "chat_violations_streamer_id_streamers_id_fk": {
-          "name": "chat_violations_streamer_id_streamers_id_fk",
-          "tableFrom": "chat_violations",
-          "tableTo": "streamers",
-          "columnsFrom": [
-            "streamer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "chat_violations_platform_check": {
-          "name": "chat_violations_platform_check",
-          "value": "\"chat_violations\".\"platform\" IN ('twitch', 'youtube', 'kick', 'instagram')"
-        },
-        "chat_violations_decision_check": {
-          "name": "chat_violations_decision_check",
-          "value": "\"chat_violations\".\"decision\" IN ('hidden', 'timeout', 'released', 'banned')"
-        },
-        "chat_violations_category_check": {
-          "name": "chat_violations_category_check",
-          "value": "(\"chat_violations\".\"decision\" = 'banned' AND \"chat_violations\".\"category\" IS NULL) OR (\"chat_violations\".\"decision\" <> 'banned' AND \"chat_violations\".\"category\" IS NOT NULL AND \"chat_violations\".\"category\" IN ('violence', 'sexual', 'harassment', 'spam'))"
-        },
-        "chat_violations_user_check": {
-          "name": "chat_violations_user_check",
-          "value": "length(\"chat_violations\".\"platform_user_id\") BETWEEN 1 AND 128"
-        },
-        "chat_violations_name_check": {
-          "name": "chat_violations_name_check",
-          "value": "length(\"chat_violations\".\"display_name\") <= 100"
-        },
-        "chat_violations_message_check": {
-          "name": "chat_violations_message_check",
-          "value": "\"chat_violations\".\"message_id\" IS NULL OR length(\"chat_violations\".\"message_id\") BETWEEN 1 AND 128"
-        },
-        "chat_violations_duration_check": {
-          "name": "chat_violations_duration_check",
-          "value": "\"chat_violations\".\"duration_sec\" IS NULL OR \"chat_violations\".\"duration_sec\" BETWEEN 1 AND 1209600"
         }
       }
     }

@@ -55,6 +55,10 @@ export interface AppEnv {
   NOTIFY_EMAIL?: SendEmail;
   // Sender domain must use Cloudflare Email Routing.
   NOTIFY_FROM?: string;
+  /** Browser push keys (VAPID, RFC 8292): the P-256 public key, uncompressed, and its private key, both in unpadded
+   * base64url. Without both the server sends no browser push. See docs/api.md#browser-push. */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
   // Heartbeat URL called after successful cron runs.
   CRON_HEARTBEAT_URL?: string;
 }

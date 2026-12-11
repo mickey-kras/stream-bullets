@@ -21,6 +21,8 @@ export const notificationGroups = sqliteTable(
     // The page for new topics and polls, else the entry.
     targetId: text("target_id").notNull(),
     entryId: text("entry_id").references(() => entries.id, { onDelete: "cascade" }),
+    // The topic, poll or comment that opened the group, which got its push. A later event never replaces it.
+    openerId: text("opener_id"),
     // The time of the first event, for the account export.
     firstAt: integer("first_at").notNull(),
     lastAt: integer("last_at").notNull(),

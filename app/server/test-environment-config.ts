@@ -22,6 +22,8 @@ export function validateTestEnvironment(env: AppEnv): void {
     env.ADMIN_EMAILS !== "admin@example.test" ||
     env.NOTIFY_EMAIL ||
     env.NOTIFY_FROM ||
+    env.VAPID_PUBLIC_KEY ||
+    env.VAPID_PRIVATE_KEY ||
     env.CRON_HEARTBEAT_URL ||
     env.GOOGLE_CLIENT_ID ||
     env.GOOGLE_CLIENT_SECRET ||

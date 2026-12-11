@@ -1,5 +1,7 @@
+import { waitUntil } from "cloudflare:workers";
 import { mentionStatements, notificationStatements, validateMentions } from "./discussion-notifications.server";
 import { entryGroupStatements } from "./notification-groups.server";
+import { pushComment, pushEntry } from "./push.server";
 import { and, asc, count, desc, eq, getTableColumns, gt, ne, or, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { z } from "zod";
@@ -27,7 +29,7 @@ import {
   streamerRole,
 } from "./access.server";
 import { IDEA_CATEGORIES, isUntouchedTemplate, NEW_IDEA_STATUS } from "../lib/ideas";
-import { BINARY_OPTIONS } from "../lib/polls";
+import { BINARY_OPTIONS, customBinaryLabels } from "../lib/polls";
 import { auditStatement, type AuditEntry } from "./audit.server";
 import { HttpError, validationError } from "./http.server";
 import { imageStorageKey, ownedImage } from "./images.server";
@@ -824,15 +826,6 @@ async function newEntryStatus(
   return official ? NEW_IDEA_STATUS : null;
 }
 
-/** The JSON for `binary_labels`. Only a Yes/No poll with labels that differ from the stored options has it. */
-function customBinaryLabels(action: Extract<EntryAction, { action: "create" }>): string | null {
-  if (action.kind !== "binary" || action.options === undefined) return null;
-  const custom: boolean = action.options.some(
-    (label: string, index: number): boolean => label !== BINARY_OPTIONS[index],
-  );
-  return custom ? JSON.stringify(action.options) : null;
-}
-
 /**
  * More statements for the batch that creates a topic, poll or comment with this id. Each must do nothing when that
  * row is missing: the batch also runs them after an insert that a limit refused.
@@ -877,6 +870,7 @@ async function createEntry(
     false,
     [...entryGroupStatements(env, id), ...after(id)],
   );
+  waitUntil(pushEntry(env, id));
   return { id };
 }
 
@@ -982,6 +976,7 @@ export async function mutateEntry(
           ...after(id),
         ],
       );
+      waitUntil(pushComment(env, id));
       return { id };
     }
   }
