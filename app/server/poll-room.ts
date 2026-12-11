@@ -18,7 +18,7 @@ import { OVERLAY_COLUMNS, overlayPublic, overlayValue, type OverlayRow } from ".
 import { validateTestEnvironment } from "./test-environment-config";
 import { detached } from "../lib/detached";
 import { MessageGate } from "./message-gate";
-import type { BattleRow, JournalRow, TapRow } from "./mash-sql";
+import { SIDE_SQL, type BattleRow, type JournalRow, type TapRow } from "./mash-sql";
 import { ENTRY_ID, tapMessage, type TapMessage } from "./tap-message";
 import {
   leaseOf,
@@ -520,7 +520,7 @@ export class PollRoom extends DurableObject<AppEnv> {
   }
 
   private async lookupSide(entryId: string, userId: string): Promise<number | null> {
-    const row = await this.env.DB.prepare("SELECT choice FROM entry_votes WHERE entry_id=? AND user_id=?")
+    const row = await this.env.DB.prepare(SIDE_SQL)
       .bind(entryId, userId)
       .first<{ choice: number }>();
     return row ? row.choice : null;

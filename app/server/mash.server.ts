@@ -10,6 +10,7 @@ import {
 } from "../lib/mash";
 import type { MashPhase } from "../types";
 import { assertStreamerWritable } from "./access.server";
+import { assertCanParticipate } from "./page-blocks.server";
 import { consumeMutationQuota, newPollStatus } from "./data.server";
 import { HttpError } from "./http.server";
 import { entryGroupStatements } from "./notification-groups.server";
@@ -65,6 +66,7 @@ export async function createMash(
   input: MashCreate,
 ): Promise<{ id: string }> {
   await assertStreamerWritable(env, streamerId, userId);
+  await assertCanParticipate(env, streamerId, userId);
   await consumeMutationQuota(env, userId);
   await consumeMutationQuota(env, userId, true);
   const id = crypto.randomUUID();
