@@ -115,13 +115,7 @@ export async function listHeldQueue(
       WHERE ${REVIEWS} AND (?2 IS NULL OR h.created_at<?2 OR (h.created_at=?2 AND h.id<?3))
       ORDER BY h.created_at DESC,h.id DESC LIMIT ?4`,
   )
-    .bind(
-      ownerId,
-      after ? Number(after[1]) : null,
-      after ? after[2] : null,
-      HELD_PAGE_SIZE + 1,
-      Number(official),
-    )
+    .bind(ownerId, after ? Number(after[1]) : null, after ? after[2] : null, HELD_PAGE_SIZE + 1, Number(official))
     .all<
       Pick<HeldRow, "id" | "kind" | "flag" | "payload" | "created_at" | "author_id"> & {
         name: string;
