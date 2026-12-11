@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   hasRow,
+  listToReload,
   appendPage,
   isGrouped,
   ReadGate,
@@ -112,6 +113,12 @@ describe("notification state", () => {
     expect(hasRow(snapshot(items, 2), "a")).toBe(true);
     expect(hasRow({ ...snapshot(items, 2), notifications: [] }, "a")).toBe(false);
     expect(hasRow(null, "a")).toBe(false);
+  });
+
+  it("leaves a running list request to ask again after a save, else reloads the last requested filter", () => {
+    expect(listToReload("unread", true)).toBeNull();
+    expect(listToReload("unread", false)).toBe("unread");
+    expect(listToReload("mentions", false)).toBe("mentions");
   });
 
   it("marks a list response stale when a read change was saved after the request started", () => {

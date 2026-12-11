@@ -31,6 +31,7 @@ import {
   notificationIcon,
   notificationLabel,
   hasRow,
+  listToReload,
   withAllRead,
   withRead,
 } from "../lib/notification-kinds";
@@ -348,10 +349,13 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
   const request = useRef<AbortController | null>(null);
   // The filter of the rows on screen. A read change that ends after a filter change updates the list it finds.
   const listFilter = useRef<NotificationFilter>("all");
+  // The filter of the last list request. It can differ from `listFilter` while that request runs.
+  const requested = useRef<NotificationFilter>("all");
   const gate = useRef<ReadGate>(new ReadGate());
-  const reads = useReadChanges(snapshot, setSnapshot, setError, listFilter, gate, () =>
-    load(listFilter.current, null, true),
-  );
+  const reads = useReadChanges(snapshot, setSnapshot, setError, listFilter, gate, () => {
+    const next: NotificationFilter | null = listToReload(requested.current, request.current !== null);
+    if (next) load(next, null, true);
+  });
   const { mark } = reads;
 
   const receive = useCallback(
@@ -405,6 +409,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     setBusy(true);
     setError("");
     if (!cursor) setLoadError("");
+    if (!cursor) requested.current = next;
     const since: number = gate.current.changes;
     requestJson<NotificationSnapshot>(notificationsUrl(next, cursor), { signal: controller.signal })
       // A read change saved while the request ran makes the response stale: ask again rather than undo the change.
