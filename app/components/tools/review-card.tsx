@@ -63,10 +63,27 @@ function HeldText({ item }: Readonly<{ item: HeldPost }>): ReactNode {
 }
 
 /** Where a comment or an edit was written: a link to its topic or poll. */
-function Context({ item, handle }: Readonly<{ item: HeldPost; handle: string }>): ReactNode {
+function Context({ item }: Readonly<{ item: HeldPost }>): ReactNode {
+  return (
+    <>
+      {item.page.official && (
+        <span className="muted">
+          {" · "}
+          <Link to={paths.streamer(item.page.handle)}>
+            <bdi>{item.page.name}</bdi>
+          </Link>
+        </span>
+      )}
+      <EntryLink item={item} />
+    </>
+  );
+}
+
+/** The topic or poll of a comment or an edit. */
+function EntryLink({ item }: Readonly<{ item: HeldPost }>): ReactNode {
   if (!item.entry) return null;
   const view: string = item.entry.kind === "topic" ? "topics" : "polls";
-  const href = `${paths.streamer(handle)}?view=${view}&entry=${item.entry.id}`;
+  const href = `${paths.streamer(item.page.handle)}?view=${view}&entry=${item.entry.id}`;
   return (
     <span className="muted">
       {" · "}
@@ -85,12 +102,10 @@ function Context({ item, handle }: Readonly<{ item: HeldPost; handle: string }>)
  */
 export function ReviewCard({
   item,
-  handle,
   busy,
   onAction,
 }: Readonly<{
   item: HeldPost;
-  handle: string;
   busy: boolean;
   onAction: (item: HeldPost, action: ReviewAction) => void;
 }>): ReactNode {
@@ -99,7 +114,7 @@ export function ReviewCard({
     <li className="review-card" data-care={item.care}>
       <p className="review-head">
         <strong>{t(HELD_KIND_LABELS[item.kind])}</strong>
-        <Context item={item} handle={handle} />
+        <Context item={item} />
         <span className="muted">
           {" · "}
           <DateTime time={item.createdAt} />
@@ -138,7 +153,7 @@ export function ReviewCard({
             <Icon name="trash" size={18} />
             {t(item.care ? "review.dontPublish" : "review.remove")}
           </button>
-          {!item.care && (
+          {!item.care && !item.page.official && (
             <button type="button" className="danger" disabled={busy} onClick={() => setConfirmBlock(true)}>
               <Icon name="reject" size={18} />
               {t("review.block")}

@@ -29,6 +29,7 @@ function held(overrides: Partial<HeldPost> = {}): HeldPost {
     body: "Ты ужасен",
     options: [],
     entry: { id: "60000000-0000-4000-8000-000000000011", kind: "topic", title: "Friday stream" },
+    page: { handle: "owner_page", name: "Owner page", official: false },
     createdAt: NOW,
     translation: { text: "You are awful", from: "ru" },
     ...overrides,
@@ -36,7 +37,7 @@ function held(overrides: Partial<HeldPost> = {}): HeldPost {
 }
 
 function card(item: HeldPost): Promise<string> {
-  return markup(createElement(ReviewCard, { item, handle: "owner_page", busy: false, onAction: () => undefined }));
+  return markup(createElement(ReviewCard, { item, busy: false, onAction: () => undefined }));
 }
 
 describe("the review queue card", (): void => {
@@ -59,6 +60,14 @@ describe("the review queue card", (): void => {
     expect(html).toContain("Do not publish");
     expect(html).not.toContain("Block author");
     expect(html).toContain('data-care="true"');
+  });
+
+  it("names the Ideas board for an administrator, links into it, and has no Block author there", async (): Promise<void> => {
+    const html = await card(held({ page: { handle: "streambullets", name: "StreamBullets", official: true } }));
+    expect(html).toContain("StreamBullets");
+    expect(html).toContain("/@streambullets?view=topics&amp;entry=");
+    expect(html).toContain("Approve");
+    expect(html).not.toContain("Block author");
   });
 
   it("shows the title and the options of a held poll", async (): Promise<void> => {

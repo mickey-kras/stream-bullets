@@ -16,6 +16,7 @@ import { loadLanguageDetector, readsOriginal, sourceLanguage } from "../lib/text
 import type { EntryKind, HeldPost, OwnHeldPost, ReportTranslation } from "../types";
 import { mutateComment } from "./comments.server";
 import { mutateEntry, publicAvatar } from "./data.server";
+import { isAdmin } from "./access.server";
 import { HttpError } from "./http.server";
 import { createMash, mashCreateSchema } from "./mash.server";
 import { ownerBlock } from "./page-blocks.server";
@@ -50,6 +51,14 @@ interface HeldRow {
   created_at: number;
 }
 
+/** 1 when the account may review the official Ideas board: an administrator. The system principal cannot sign in. */
+async function officialReviewer(env: AppEnv, viewerId: string): Promise<number> {
+  return (await isAdmin(env, viewerId)) ? 1 : 0;
+}
+
+// The pages that an account reviews: the own page, and the official Ideas board for an administrator.
+const REVIEWS = "(s.owner_id=?1 OR (?5=1 AND s.is_official=1))";
+
 function avatarPreset(value: number | null): number | null {
   return typeof value === "number" && value >= 0 && value <= 17 ? value : null;
 }
@@ -72,7 +81,10 @@ async function storedTranslation(
   return from ? { text: row.text, from } : { text: row.text };
 }
 
-/** One page of the review queue of the own page, newest first, with the stored translations in `locale`. */
+/**
+ * One page of the review queue of the own page, and of the official Ideas board for an administrator, newest first,
+ * with the stored translations in `locale`.
+ */
 export async function listHeldQueue(
   env: AppEnv,
   ownerId: string,
@@ -84,14 +96,21 @@ export async function listHeldQueue(
   if (cursor !== null && after === null) throw new HttpError(400, "Invalid cursor.");
   const { results } = await env.DB.prepare(
     `SELECT h.id,h.kind,h.flag,h.payload,h.created_at,h.author_id,u.name,u.image,u.avatar_preset,
+        s.handle AS page_handle,s.name AS page_name,s.is_official AS page_official,
         e.id AS entry_id,e.kind AS entry_kind,e.title AS entry_title,
         EXISTS(SELECT 1 FROM entry_mash m WHERE m.entry_id=e.id) AS entry_mash
       FROM held_posts h JOIN streamers s ON s.id=h.streamer_id JOIN user u ON u.id=h.author_id
         LEFT JOIN entries e ON e.id=h.entry_id
-      WHERE s.owner_id=?1 AND (?2 IS NULL OR h.created_at<?2 OR (h.created_at=?2 AND h.id<?3))
+      WHERE ${REVIEWS} AND (?2 IS NULL OR h.created_at<?2 OR (h.created_at=?2 AND h.id<?3))
       ORDER BY h.created_at DESC,h.id DESC LIMIT ?4`,
   )
-    .bind(ownerId, after ? Number(after[1]) : null, after ? after[2] : null, HELD_PAGE_SIZE + 1)
+    .bind(
+      ownerId,
+      after ? Number(after[1]) : null,
+      after ? after[2] : null,
+      HELD_PAGE_SIZE + 1,
+      await officialReviewer(env, ownerId),
+    )
     .all<
       Pick<HeldRow, "id" | "kind" | "flag" | "payload" | "created_at" | "author_id"> & {
         name: string;
@@ -101,6 +120,9 @@ export async function listHeldQueue(
         entry_kind: "topic" | "choice" | "binary" | null;
         entry_title: string | null;
         entry_mash: number;
+        page_handle: string;
+        page_name: string;
+        page_official: number;
       }
     >();
   await loadLanguageDetector();
@@ -124,6 +146,7 @@ export async function listHeldQueue(
         row.entry_id && entryKind && row.entry_title !== null
           ? { id: row.entry_id, kind: entryKind, title: row.entry_title }
           : null,
+      page: { handle: row.page_handle, name: row.page_name, official: row.page_official === 1 },
       createdAt: row.created_at,
     };
     const translation = await storedTranslation(env, reviewText(text), locale, keep);
@@ -182,14 +205,14 @@ export async function listOwnHeld(
   return { items, next: results.length > HELD_PAGE_SIZE && last ? `${last.createdAt}.${last.id}` : null };
 }
 
-/** A held post of the own page. 404 for every other account, as for a missing post. */
-async function ownedHeld(env: AppEnv, ownerId: string, id: string): Promise<HeldRow> {
+/** A held post of a page that the account reviews. 404 for every other account, as for a missing post. */
+async function ownedHeld(env: AppEnv, ownerId: string, id: string): Promise<HeldRow & { owner_id: string }> {
   const row = await env.DB.prepare(
-    `SELECT h.id,h.streamer_id,h.author_id,h.kind,h.entry_id,h.comment_id,h.payload,h.flag,h.created_at
-      FROM held_posts h JOIN streamers s ON s.id=h.streamer_id WHERE h.id=? AND s.owner_id=?`,
+    `SELECT h.id,h.streamer_id,h.author_id,h.kind,h.entry_id,h.comment_id,h.payload,h.flag,h.created_at,s.owner_id
+      FROM held_posts h JOIN streamers s ON s.id=h.streamer_id WHERE h.id=?2 AND ${REVIEWS}`,
   )
-    .bind(id, ownerId)
-    .first<HeldRow>();
+    .bind(ownerId, id, null, null, await officialReviewer(env, ownerId))
+    .first<HeldRow & { owner_id: string }>();
   if (!row) throw new HttpError(404, "This post is no longer waiting for review.");
   return row;
 }
@@ -246,7 +269,7 @@ export async function resolveHeld(env: AppEnv, viewerId: string, input: HeldActi
     if (result.meta.changes === 0) throw new HttpError(404, "This post is no longer waiting for review.");
     return { published: null };
   }
-  const row: HeldRow = await ownedHeld(env, viewerId, input.id);
+  const row = await ownedHeld(env, viewerId, input.id);
   if (input.action === "remove") {
     await env.DB.prepare("DELETE FROM held_posts WHERE id=?").bind(row.id).run();
     return { published: null };
@@ -254,6 +277,7 @@ export async function resolveHeld(env: AppEnv, viewerId: string, input: HeldActi
   if (input.action === "block") {
     if (isCare(row.flag))
       throw new HttpError(400, "This post may need support. It isn't a violation, so it can't block its author.");
+    if (row.owner_id !== viewerId) throw new HttpError(400, "Block this account from the admin area.");
     await ownerBlock(env, viewerId, { action: "block", userId: row.author_id, reason: "" });
     // A blocked account cannot post on the page, so its other held posts there go too.
     await env.DB.prepare("DELETE FROM held_posts WHERE streamer_id=? AND author_id=?")

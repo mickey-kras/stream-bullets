@@ -22,7 +22,7 @@ const DONE: Readonly<Record<ReviewAction, "review.approved" | "review.removed" |
  * held. Only the owner and each author see them. The owner approves, removes, or blocks the author. Nothing happens
  * to a held post on its own.
  */
-export function ReviewSection({ handle }: Readonly<{ handle: string }>): ReactNode {
+export function ReviewSection(): ReactNode {
   const [items, setItems] = useState<HeldPost[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -99,7 +99,6 @@ export function ReviewSection({ handle }: Readonly<{ handle: string }>): ReactNo
             <ReviewCard
               key={item.id}
               item={item}
-              handle={handle}
               busy={busy !== null}
               onAction={(value: HeldPost, action: ReviewAction) => {
                 void act(value, action);

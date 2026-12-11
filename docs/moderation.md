@@ -150,6 +150,8 @@ The response of the write has `held: true`.
 - The author sees the held post on the page with the label **Awaiting review**. The author does not see the category.
   The author can delete the held post.
 - The page owner sees the held post in the **Review** section of Streamer tools (`/tools?view=review`).
+- The official Ideas board has no owner that can sign in. Each administrator sees its held posts in the own **Review** section, with the name of the board.
+  On the Ideas board, the card has no **Block author** action, and the server refuses it. An administrator blocks from the admin area, with the step-up.
 - A held edit does not change the comment. Other readers see the earlier text until the owner approves the edit.
 
 ### Care case

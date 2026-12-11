@@ -319,8 +319,9 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             without the category. A post about suicide or self-harm is held the same way, but the streamer sees it as
             possibly needing support, not as a violation, and nothing counts it against the author. Automation never
             removes a post, blocks or bans: only the streamer decides. If the check fails, the post appears unchecked.
-            To show a held post to the streamer in their language, we can keep a machine translation of it. We do not
-            use posts to train AI models, and Cloudflare does not keep the text for this model.
+            On our official Ideas board, our administrators review held posts in place of the streamer. To show a held
+            post to the streamer in their language, we can keep a machine translation of it. We do not use posts to
+            train AI models, and Cloudflare does not keep the text for this model.
           </li>
           <li>
             For administrators only: the security keys they register (public key, name, usage counter) and when each

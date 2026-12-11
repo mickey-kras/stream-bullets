@@ -372,6 +372,35 @@ describe("the review queue", (): void => {
     });
   });
 
+  it("lets an administrator review the official Ideas board, without Block author", async (): Promise<void> => {
+    const board = "00000000-0000-4000-8000-000000000002";
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO user (id,name,email,email_verified,created_at,updated_at)
+          VALUES ('00000000-0000-4000-8000-000000000001','StreamBullets system','',0,0,0),
+            ('admin','Admin','admin@example.test',1,0,0)`,
+      ),
+      env.DB.prepare(
+        `INSERT INTO streamers (id,owner_id,handle,name,about,is_official)
+          VALUES (?,'00000000-0000-4000-8000-000000000001','streambullets','StreamBullets','',1)`,
+      ).bind(board),
+    ]);
+    answer = unsafe("S10");
+    const { id } = await mutateEntry(env, "troll", board, { ...topic, category: "feature" });
+    expect((await listHeldQueue(env, "owner", "en", [])).items).toEqual([]);
+    const queue = await listHeldQueue(env, "admin", "en", []);
+    expect(queue.items).toEqual([
+      expect.objectContaining({ id, page: { handle: "streambullets", name: "StreamBullets", official: true } }),
+    ]);
+    const inbox = await listNotifications(env, "admin");
+    expect(inbox.notifications).toEqual([expect.objectContaining({ kind: "held", count: 1, read: false })]);
+    await expect(resolveHeld(env, "admin", { action: "block", id })).rejects.toMatchObject({ status: 400 });
+    await expect(resolveHeld(env, "owner", { action: "approve", id })).rejects.toMatchObject({ status: 404 });
+    await resolveHeld(env, "admin", { action: "approve", id });
+    const published = await env.DB.prepare("SELECT streamer_id FROM entries WHERE id=?").bind(id).first();
+    expect(published).toEqual({ streamer_id: board });
+  });
+
   it("tells the owner in the notifications, and marks the row read and unread", async (): Promise<void> => {
     answer = unsafe("S10");
     await mutateEntry(env, "troll", PAGE, topic);

@@ -248,7 +248,8 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
           edit on a streamer page that is not by the page owner. If it flags the post, the post waits for the streamer:
           only you and the streamer can see it, marked as awaiting review. The streamer can approve it, remove it, or
           block you on that page. The check never removes a post, blocks or bans on its own, and it can make mistakes. A
-          held post that nobody approves is deleted after 90 days. You can delete your own held post at any time.
+          held post that nobody approves is deleted after 90 days. You can delete your own held post at any time. On our
+          official Ideas board, our administrators review held posts.
         </p>
         <p>
           Single point of contact: {mail} is our point of contact for users and for authorities in the EU and elsewhere,

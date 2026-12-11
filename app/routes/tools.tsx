@@ -250,7 +250,7 @@ export default function ToolsPage(): ReactNode {
               <NaughtyList />
             </>
           )}
-          {view === "review" && <ReviewSection handle={loaded.handle} />}
+          {view === "review" && <ReviewSection />}
           {view === "blocked" && <BlockedSection />}
         </ChatDeliveryContext.Provider>
       </main>

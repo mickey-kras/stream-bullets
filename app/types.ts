@@ -658,6 +658,8 @@ export interface HeldPost {
   options: string[];
   // The topic or poll of a comment or an edit.
   entry: { id: string; kind: EntryKind; title: string } | null;
+  // The page of the post: the own page, or the official Ideas board for an administrator.
+  page: { handle: string; name: string; official: boolean };
   createdAt: number;
   // The text in the language of the owner. Undefined: none is stored yet.
   translation?: ReportTranslation | null;
