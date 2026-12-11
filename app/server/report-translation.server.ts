@@ -79,6 +79,31 @@ async function liveContent(env: AppEnv, snapshot: Snapshot): Promise<Live | null
   return { kind: "comment", comment: { id: snapshot.id, text: row.text, mentions } };
 }
 
+/**
+ * The translation of live content that had the text of the snapshot. The translation checks that text again, so an
+ * edit in between gives undefined (409), and the caller translates the snapshot itself.
+ */
+async function translateLive(
+  env: AppEnv,
+  live: Live,
+  adminId: string,
+  locale: Locale,
+  now: number,
+): Promise<ReportTranslation | null | undefined> {
+  try {
+    if (live.kind === "comment")
+      return fromComment(await translateComment(env, live.comment.id, adminId, locale, now, live.comment.text));
+    const { title, body, options } = live.entry;
+    return fromEntry(
+      live.entry,
+      await translateEntry(env, live.entry.id, adminId, locale, now, { title, body, options }),
+    );
+  } catch (error: unknown) {
+    if (error instanceof HttpError && error.status === 409) return undefined;
+    throw error;
+  }
+}
+
 function fromEntry(entry: Entry, text: EntryText | null): ReportTranslation | null {
   if (!text) return null;
   const value: ReportTranslation = { text: entrySnapshot({ ...text, kind: entry.kind }) };
@@ -178,8 +203,10 @@ export async function translateReport(
   if (!env.AI) throw new HttpError(503, "Translation is not available.");
   // The content still has the text of the snapshot: its own stored translation serves the readers of the page too.
   const live: Live | null = await liveContent(env, snapshot);
-  if (live?.kind === "entry") return fromEntry(live.entry, await translateEntry(env, targetId, adminId, locale, now));
-  if (live?.kind === "comment") return fromComment(await translateComment(env, targetId, adminId, locale, now));
+  if (live) {
+    const translated = await translateLive(env, live, adminId, locale, now);
+    if (translated !== undefined) return translated;
+  }
   const hash: string = await sha256(snapshot.text);
   await reserveStart(env, adminId, `report:${hash}`, locale, hash, now);
   // If the model fails, the reservation stays in the daily count and opens again after one minute.

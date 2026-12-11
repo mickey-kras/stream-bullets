@@ -74577,7 +74577,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_attachreporttranslations",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L140",
+      "source_location": "L165",
       "target": "app_lib_text_language_loadlanguagedetector",
       "weight": 1.0
     },
@@ -74589,7 +74589,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_attachreporttranslations",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L142",
+      "source_location": "L167",
       "target": "app_server_report_translation_server_storedtranslation",
       "weight": 1.0
     },
@@ -74613,7 +74613,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_fromcomment",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L90",
+      "source_location": "L115",
       "target": "app_server_reports_server_clip",
       "weight": 1.0
     },
@@ -74625,7 +74625,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_fromentry",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L84",
+      "source_location": "L109",
       "target": "app_server_report_translation_server_entrysnapshot",
       "weight": 1.0
     },
@@ -74673,7 +74673,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedsnapshot",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L100",
+      "source_location": "L125",
       "target": "app_server_translation_server_sha256",
       "weight": 1.0
     },
@@ -74685,7 +74685,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedsnapshot",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L104",
+      "source_location": "L129",
       "target": "app_lib_text_language_sourcelanguage",
       "weight": 1.0
     },
@@ -74697,7 +74697,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedtranslation",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L119",
+      "source_location": "L144",
       "target": "app_lib_text_language_readsoriginal",
       "weight": 1.0
     },
@@ -74709,7 +74709,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedtranslation",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L120",
+      "source_location": "L145",
       "target": "app_server_translation_server_needstranslation",
       "weight": 1.0
     },
@@ -74721,7 +74721,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedtranslation",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L121",
+      "source_location": "L146",
       "target": "app_server_report_translation_server_livecontent",
       "weight": 1.0
     },
@@ -74733,7 +74733,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedtranslation",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L123",
+      "source_location": "L148",
       "target": "app_server_entry_translation_server_attachentrytranslations",
       "weight": 1.0
     },
@@ -74745,7 +74745,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedtranslation",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L124",
+      "source_location": "L149",
       "target": "app_server_report_translation_server_fromentry",
       "weight": 1.0
     },
@@ -74757,7 +74757,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedtranslation",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L126",
+      "source_location": "L151",
       "target": "app_server_translation_server_attachtranslations",
       "weight": 1.0
     },
@@ -74769,7 +74769,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedtranslation",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L127",
+      "source_location": "L152",
       "target": "app_server_report_translation_server_fromcomment",
       "weight": 1.0
     },
@@ -74781,7 +74781,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_storedtranslation",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L129",
+      "source_location": "L154",
       "target": "app_server_report_translation_server_storedsnapshot",
       "weight": 1.0
     },
@@ -74791,10 +74791,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_report_translation_server_translatereport",
+      "source": "app_server_report_translation_server_translatelive",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L164",
-      "target": "app_server_http_server_httperror",
+      "source_location": "L95",
+      "target": "app_server_report_translation_server_fromcomment",
       "weight": 1.0
     },
     {
@@ -74803,10 +74803,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_report_translation_server_translatereport",
+      "source": "app_server_report_translation_server_translatelive",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L165",
-      "target": "app_server_access_server_requireadmin",
+      "source_location": "L95",
+      "target": "app_server_translation_server_translatecomment",
       "weight": 1.0
     },
     {
@@ -74815,10 +74815,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_report_translation_server_translatereport",
+      "source": "app_server_report_translation_server_translatelive",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L174",
-      "target": "app_lib_text_language_loadlanguagedetector",
+      "source_location": "L97",
+      "target": "app_server_report_translation_server_fromentry",
       "weight": 1.0
     },
     {
@@ -74827,33 +74827,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_report_translation_server_translatereport",
+      "source": "app_server_report_translation_server_translatelive",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L176",
-      "target": "app_server_report_translation_server_storedtranslation",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_report_translation_server_translatereport",
-      "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L180",
-      "target": "app_server_report_translation_server_livecontent",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_report_translation_server_translatereport",
-      "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L181",
+      "source_location": "L99",
       "target": "app_server_entry_translation_server_translateentry",
       "weight": 1.0
     },
@@ -74865,8 +74841,8 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_translatereport",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L181",
-      "target": "app_server_report_translation_server_fromentry",
+      "source_location": "L189",
+      "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
     {
@@ -74877,8 +74853,8 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_translatereport",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L182",
-      "target": "app_server_report_translation_server_fromcomment",
+      "source_location": "L190",
+      "target": "app_server_access_server_requireadmin",
       "weight": 1.0
     },
     {
@@ -74889,8 +74865,8 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_translatereport",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L182",
-      "target": "app_server_translation_server_translatecomment",
+      "source_location": "L199",
+      "target": "app_lib_text_language_loadlanguagedetector",
       "weight": 1.0
     },
     {
@@ -74901,7 +74877,43 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_translatereport",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L183",
+      "source_location": "L201",
+      "target": "app_server_report_translation_server_storedtranslation",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_report_translation_server_translatereport",
+      "source_file": "app/server/report-translation.server.ts",
+      "source_location": "L205",
+      "target": "app_server_report_translation_server_livecontent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_report_translation_server_translatereport",
+      "source_file": "app/server/report-translation.server.ts",
+      "source_location": "L207",
+      "target": "app_server_report_translation_server_translatelive",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_report_translation_server_translatereport",
+      "source_file": "app/server/report-translation.server.ts",
+      "source_location": "L210",
       "target": "app_server_translation_server_sha256",
       "weight": 1.0
     },
@@ -74913,7 +74925,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_translatereport",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L184",
+      "source_location": "L211",
       "target": "app_server_translation_server_reservestart",
       "weight": 1.0
     },
@@ -74925,7 +74937,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_translatereport",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L186",
+      "source_location": "L213",
       "target": "app_server_translation_server_translatetext",
       "weight": 1.0
     },
@@ -74937,7 +74949,7 @@
       "relation": "calls",
       "source": "app_server_report_translation_server_translatereport",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L194",
+      "source_location": "L221",
       "target": "app_lib_text_language_sourcelanguage",
       "weight": 1.0
     },
@@ -96429,7 +96441,7 @@
       "relation": "calls",
       "source": "tests_report_translation_test",
       "source_file": "tests/report-translation.test.ts",
-      "source_location": "L82",
+      "source_location": "L88",
       "target": "tests_report_translation_test_items",
       "weight": 1.0
     },
@@ -96441,7 +96453,7 @@
       "relation": "calls",
       "source": "tests_report_translation_test_items",
       "source_file": "tests/report-translation.test.ts",
-      "source_location": "L66",
+      "source_location": "L70",
       "target": "app_server_report_groups_server_listreportitems",
       "weight": 1.0
     },
@@ -322854,7 +322866,40 @@
       "relation": "contains",
       "source": "app_server_report_translation_server",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L112",
+      "source_location": "L107",
+      "target": "app_server_report_translation_server_fromentry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_report_translation_server",
+      "source_file": "app/server/report-translation.server.ts",
+      "source_location": "L113",
+      "target": "app_server_report_translation_server_fromcomment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_report_translation_server",
+      "source_file": "app/server/report-translation.server.ts",
+      "source_location": "L119",
+      "target": "app_server_report_translation_server_storedsnapshot",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_report_translation_server",
+      "source_file": "app/server/report-translation.server.ts",
+      "source_location": "L137",
       "target": "app_server_report_translation_server_storedtranslation",
       "weight": 1.0
     },
@@ -322865,7 +322910,7 @@
       "relation": "contains",
       "source": "app_server_report_translation_server",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L133",
+      "source_location": "L158",
       "target": "app_server_report_translation_server_attachreporttranslations",
       "weight": 1.0
     },
@@ -322876,7 +322921,7 @@
       "relation": "contains",
       "source": "app_server_report_translation_server",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L156",
+      "source_location": "L181",
       "target": "app_server_report_translation_server_translatereport",
       "weight": 1.0
     },
@@ -322975,30 +323020,8 @@
       "relation": "contains",
       "source": "app_server_report_translation_server",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L82",
-      "target": "app_server_report_translation_server_fromentry",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_report_translation_server",
-      "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L88",
-      "target": "app_server_report_translation_server_fromcomment",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_report_translation_server",
-      "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L94",
-      "target": "app_server_report_translation_server_storedsnapshot",
+      "source_location": "L86",
+      "target": "app_server_report_translation_server_translatelive",
       "weight": 1.0
     },
     {
@@ -348693,7 +348716,18 @@
       "relation": "contains",
       "source": "tests_report_translation_test",
       "source_file": "tests/report-translation.test.ts",
-      "source_location": "L65",
+      "source_location": "L175",
+      "target": "tests_report_translation_test_get",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_report_translation_test",
+      "source_file": "tests/report-translation.test.ts",
+      "source_location": "L69",
       "target": "tests_report_translation_test_items",
       "weight": 1.0
     },
@@ -414443,7 +414477,7 @@
       "label": "attachReportTranslations()",
       "norm_label": "attachreporttranslations()",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L133"
+      "source_location": "L158"
     },
     {
       "_callable": true,
@@ -414465,7 +414499,7 @@
       "label": "fromComment()",
       "norm_label": "fromcomment()",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L88"
+      "source_location": "L113"
     },
     {
       "_callable": true,
@@ -414476,7 +414510,7 @@
       "label": "fromEntry()",
       "norm_label": "fromentry()",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L82"
+      "source_location": "L107"
     },
     {
       "_callable": true,
@@ -414509,7 +414543,7 @@
       "label": "storedSnapshot()",
       "norm_label": "storedsnapshot()",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L94"
+      "source_location": "L119"
     },
     {
       "_callable": true,
@@ -414520,7 +414554,18 @@
       "label": "storedTranslation()",
       "norm_label": "storedtranslation()",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L112"
+      "source_location": "L137"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_report_translation_server_translatelive",
+      "label": "translateLive()",
+      "norm_label": "translatelive()",
+      "source_file": "app/server/report-translation.server.ts",
+      "source_location": "L86"
     },
     {
       "_callable": true,
@@ -414531,7 +414576,7 @@
       "label": "translateReport()",
       "norm_label": "translatereport()",
       "source_file": "app/server/report-translation.server.ts",
-      "source_location": "L156"
+      "source_location": "L181"
     },
     {
       "_callable": true,
@@ -428997,11 +429042,33 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_report_translation_test_get",
+      "label": "get()",
+      "metadata": {
+        "unresolved_calls": [
+          {
+            "callee": "prepare",
+            "file": "tests/report-translation.test.ts",
+            "lang": "typescript",
+            "line": "L181",
+            "receiver_type": "D1Database"
+          }
+        ]
+      },
+      "norm_label": "get()",
+      "source_file": "tests/report-translation.test.ts",
+      "source_location": "L175"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_report_translation_test_items",
       "label": "items()",
       "norm_label": "items()",
       "source_file": "tests/report-translation.test.ts",
-      "source_location": "L65"
+      "source_location": "L69"
     },
     {
       "_callable": true,

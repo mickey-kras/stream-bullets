@@ -48,15 +48,19 @@ beforeEach(async (): Promise<void> => {
       `INSERT INTO user (id,name,email,email_verified,created_at,updated_at)
         SELECT value, value, value||'@example.test', 1, 1, 1 FROM json_each('["owner","troll","fan","admin"]')`,
     ),
-    env.DB.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES (?,'owner','owner_page','Owner')").bind(PAGE),
+    env.DB.prepare("INSERT INTO streamers (id,owner_id,handle,name) VALUES (?,'owner','owner_page','Owner')").bind(
+      PAGE,
+    ),
     env.DB.prepare(
       `INSERT INTO entries (id,streamer_id,author_id,kind,title,body,category,options,created_at) VALUES
         (?1,?3,'troll','topic','Ужасная тема','Все здесь идиоты','Gaming','[]',1),
         (?2,?3,'troll','choice','Кто хуже?','','','["Ведущий","Чат"]',1)`,
     ).bind(TOPIC, POLL, PAGE),
-    env.DB.prepare(
-      "INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES (?,?,'troll',?,2)",
-    ).bind(COMMENT, TOPIC, RUDE),
+    env.DB.prepare("INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES (?,?,'troll',?,2)").bind(
+      COMMENT,
+      TOPIC,
+      RUDE,
+    ),
   ]);
   await submitReport(env, "fan", { targetKind: "comment", targetId: COMMENT, reason: "harassment", details: "" });
   await submitReport(env, "fan", { targetKind: "entry", targetId: TOPIC, reason: "harassment", details: "" });
@@ -70,7 +74,9 @@ async function items(locale: "en" | "ru" = "en", keep: ("en" | "ru")[] = []): Pr
 describe("report snapshots in the language of the admin", (): void => {
   it("writes the entry snapshot as the report copies it", (): void => {
     expect(entrySnapshot({ kind: "topic", title: "T", body: "", options: [] })).toBe("T");
-    expect(entrySnapshot({ kind: "choice", title: "T", body: "B", options: ["A", "C"] })).toBe("T\n\nB\n\nOptions: A · C");
+    expect(entrySnapshot({ kind: "choice", title: "T", body: "B", options: ["A", "C"] })).toBe(
+      "T\n\nB\n\nOptions: A · C",
+    );
   });
 
   it("uses the stored translation of a comment that still has the snapshot text, without a model start", async (): Promise<void> => {
@@ -93,7 +99,13 @@ describe("report snapshots in the language of the admin", (): void => {
     run.mockResolvedValue({
       response: { title: "Awful topic", options: [], body: "Everyone here is an idiot" },
     });
-    const translation = await translateReport(env, "admin", { targetKind: "entry", targetId: TOPIC, locale: "en" }, [], NOW);
+    const translation = await translateReport(
+      env,
+      "admin",
+      { targetKind: "entry", targetId: TOPIC, locale: "en" },
+      [],
+      NOW,
+    );
     expect(translation).toEqual({ text: "Awful topic\n\nEveryone here is an idiot", from: "ru" });
     expect(run).toHaveBeenCalledTimes(1);
     expect(await env.DB.prepare("SELECT title FROM entry_translations WHERE entry_id=?").bind(TOPIC).first()).toEqual({
@@ -154,6 +166,47 @@ describe("report snapshots in the language of the admin", (): void => {
     await expect(
       translateReport(env, "admin", { targetKind: "entry", targetId: TOPIC, reportId: shown?.id, locale: "en" }, []),
     ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("translates the snapshot when the comment changes between the check and the translation", async (): Promise<void> => {
+    const real: D1Database = env.DB;
+    // The author edits the comment just after the report translation checks its text.
+    env.DB = new Proxy(real, {
+      get(target: D1Database, key: string | symbol): unknown {
+        if (key !== "prepare") {
+          const value: unknown = Reflect.get(target, key);
+          return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+        }
+        return (sql: string): D1PreparedStatement => {
+          const statement = target.prepare(sql);
+          if (!sql.startsWith("SELECT text FROM entry_comments WHERE id=? AND removed_at IS NULL")) return statement;
+          return {
+            bind: (...values: unknown[]) => ({
+              first: async <T>(): Promise<T | null> => {
+                const row = await statement.bind(...values).first<T>();
+                await target.prepare("UPDATE entry_comments SET text='Edited later' WHERE id=?").bind(COMMENT).run();
+                return row;
+              },
+            }),
+          } as unknown as D1PreparedStatement;
+        };
+      },
+    });
+    run.mockResolvedValue({ response: `ORIGINAL=ru\n---\n${RUDE_EN}` });
+    try {
+      await expect(
+        translateReport(env, "admin", { targetKind: "comment", targetId: COMMENT, locale: "en" }, [], NOW),
+      ).resolves.toEqual({ text: RUDE_EN, from: "ru" });
+    } finally {
+      env.DB = real;
+    }
+    // The translation belongs to the snapshot, not to the edited comment.
+    expect(
+      await env.DB.prepare("SELECT text FROM report_translations WHERE source_hash=?")
+        .bind(await sha256(RUDE))
+        .first(),
+    ).toEqual({ text: RUDE_EN });
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM comment_translations").first()).toEqual({ n: 0 });
   });
 
   it("stores a failed translation as null and shows the original", async (): Promise<void> => {
