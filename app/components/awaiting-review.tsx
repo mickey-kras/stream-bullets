@@ -5,11 +5,18 @@ import type { OwnHeldPost } from "../types";
 import { errorMessage, postJson, requestJson } from "./api";
 import { Icon } from "./ui/icon";
 
-/** The own held posts of one place: the topics and polls of the page (no entry), or the comments of one entry. */
-export function heldHere(items: readonly OwnHeldPost[], entryId: string | null): OwnHeldPost[] {
-  return items.filter((item: OwnHeldPost): boolean =>
-    entryId === null ? item.entryId === null : item.entryId === entryId,
-  );
+interface OwnHeldPage {
+  items: OwnHeldPost[];
+  next: string | null;
+}
+
+/** The address of one page of the own held posts in one place: the board (no entry), or the comments of one entry. */
+export function heldUrl(handle: string, entryId: string | null, cursor: string | null = null): string {
+  const query = new URLSearchParams();
+  if (entryId !== null) query.set("entry", entryId);
+  if (cursor !== null) query.set("cursor", cursor);
+  const search: string = query.toString();
+  return `/api/streamers/${encodeURIComponent(handle)}/held${search ? `?${search}` : ""}`;
 }
 
 /** The topic and poll lists show the own held topics and polls of a signed-in viewer. */
@@ -28,14 +35,17 @@ export function AwaitingReview({
   version,
 }: Readonly<{ handle: string; entryId: string | null; version: number }>): ReactNode {
   const [items, setItems] = useState<OwnHeldPost[]>([]);
+  const [next, setNext] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
   useEffect((): (() => void) => {
     let current = true;
-    requestJson<{ items: OwnHeldPost[] }>(`/api/streamers/${encodeURIComponent(handle)}/held`).then(
+    requestJson<OwnHeldPage>(heldUrl(handle, entryId)).then(
       (value): void => {
-        if (current) setItems(value.items);
+        if (!current) return;
+        setItems(value.items);
+        setNext(value.next);
       },
       // Without the list, the page shows no held posts. The posts stay in the queue of the owner.
       (): void => undefined,
@@ -43,7 +53,24 @@ export function AwaitingReview({
     return (): void => {
       current = false;
     };
-  }, [handle, version]);
+  }, [handle, entryId, version]);
+
+  async function loadMore(cursor: string): Promise<void> {
+    setBusy(true);
+    setError("");
+    try {
+      const page = await requestJson<OwnHeldPage>(heldUrl(handle, entryId, cursor));
+      setItems((current) => [
+        ...current,
+        ...page.items.filter((item) => !current.some((value) => value.id === item.id)),
+      ]);
+      setNext(page.next);
+    } catch (error_: unknown) {
+      setError(errorMessage(error_));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function withdraw(item: OwnHeldPost): Promise<void> {
     setBusy(true);
@@ -58,8 +85,7 @@ export function AwaitingReview({
     }
   }
 
-  const shown: OwnHeldPost[] = heldHere(items, entryId);
-  if (shown.length === 0) return null;
+  if (items.length === 0) return null;
   return (
     <section
       className="awaiting-review"
@@ -67,7 +93,7 @@ export function AwaitingReview({
     >
       <p>{t("review.awaitingIntro")}</p>
       <ul>
-        {shown.map((item: OwnHeldPost) => (
+        {items.map((item: OwnHeldPost) => (
           <li key={item.id}>
             <span dir="auto">
               <span className="awaiting-badge">
@@ -89,6 +115,18 @@ export function AwaitingReview({
           </li>
         ))}
       </ul>
+      {next !== null && (
+        <button
+          type="button"
+          className="load-more"
+          disabled={busy}
+          onClick={() => {
+            void loadMore(next);
+          }}
+        >
+          {t("review.loadMore")}
+        </button>
+      )}
       {error && (
         <p className="form-error" role="alert">
           {error}

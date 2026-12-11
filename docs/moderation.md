@@ -175,7 +175,8 @@ The translations share the cache `report_translations` and the daily limits.
 
 - Automation never removes, blocks, or bans. Only the owner acts.
 - An approval of a post of a blocked or restricted author returns `409` with the code `author_cannot_post`.
-- A second approval of the same post returns `404`.
+- The approval takes the post from the queue before it publishes. Then a withdrawal, a removal, or a second approval returns `404`.
+  If the publication fails, the post goes back to the queue.
 - The approval does not count the quota of the author again.
 
 ### Notification

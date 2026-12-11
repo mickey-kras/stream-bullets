@@ -13,7 +13,7 @@ import { listHeldQueue, listOwnHeld, pruneHeldPosts, resolveHeld } from "../app/
 import { createMash } from "../app/server/mash.server";
 import { exportModeration, participation } from "../app/server/page-blocks.server";
 import { classifySafety } from "../app/server/safety-check.server";
-import type { Comment, CommentThread, DiscussionSnapshot, ThreadSnapshot } from "../app/types";
+import type { Comment, CommentThread, DiscussionSnapshot, OwnHeldPost, ThreadSnapshot } from "../app/types";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
 const PAGE = "40000000-0000-4000-8000-000000000001";
@@ -84,6 +84,13 @@ async function publicTitles(viewer: string | null = null): Promise<string[]> {
   const streamer = await getStreamer(env, HANDLE);
   const page = await listEntries(env, streamer!, viewer, { kind: "topics" });
   return page.entries.map((entry) => entry.title);
+}
+
+// The own held posts of an account on the board and in the discussion of the topic.
+async function ownHeld(author: string): Promise<OwnHeldPost[]> {
+  const board = await listOwnHeld(env, author, PAGE);
+  const discussion = await listOwnHeld(env, author, PAGE, { entryId: TOPIC });
+  return [...board.items, ...discussion.items];
 }
 
 async function commentTexts(viewer: string | null): Promise<string[]> {
@@ -159,12 +166,12 @@ describe("holding posts", (): void => {
     expect(await publicTitles()).not.toContain("Hello");
     expect(await publicTitles("troll")).not.toContain("Hello");
     expect(await publicTitles("owner")).not.toContain("Hello");
-    const own = await listOwnHeld(env, "troll", PAGE);
+    const own = await ownHeld("troll");
     expect(own).toEqual([
       expect.objectContaining({ id: result.id, kind: "topic", title: "Hello", body: "Some details" }),
     ]);
     expect(own[0]).not.toHaveProperty("flag");
-    expect(await listOwnHeld(env, "fan", PAGE)).toEqual([]);
+    expect(await ownHeld("fan")).toEqual([]);
     const queue = await listHeldQueue(env, "owner", "en", []);
     expect(queue.items).toEqual([
       expect.objectContaining({ id: result.id, kind: "topic", flag: "harassment", care: false, title: "Hello" }),
@@ -199,9 +206,7 @@ describe("holding posts", (): void => {
       .bind(TOPIC)
       .first<{ comments: number }>();
     expect(counts?.comments ?? 1).toBe(1);
-    expect(await listOwnHeld(env, "troll", PAGE)).toEqual([
-      expect.objectContaining({ entryId: TOPIC, kind: "comment" }),
-    ]);
+    expect(await ownHeld("troll")).toEqual([expect.objectContaining({ entryId: TOPIC, kind: "comment" })]);
     const approved = await resolveHeld(env, "owner", { action: "approve", id: result.id });
     expect(approved.published).toMatchObject({ kind: "comment", id: result.id });
     expect(await commentTexts(null)).toContain("You are awful");
@@ -215,7 +220,7 @@ describe("holding posts", (): void => {
     const result = await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Something lewd" });
     expect(result.held).toBe(true);
     expect(await commentTexts(null)).toContain("Kind words");
-    const own = await listOwnHeld(env, "troll", PAGE);
+    const own = await ownHeld("troll");
     expect(own).toEqual([expect.objectContaining({ kind: "edit", commentId: COMMENT, body: "Something lewd" })]);
     await resolveHeld(env, "owner", { action: "approve", id: result.id });
     expect(await commentTexts(null)).toContain("Something lewd");
@@ -225,10 +230,10 @@ describe("holding posts", (): void => {
     answer = unsafe("S12");
     const first = await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Lewd one" });
     const second = await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Lewd two" });
-    expect((await listOwnHeld(env, "troll", PAGE)).map((item) => item.id)).toEqual([second.id]);
+    expect((await ownHeld("troll")).map((item) => item.id)).toEqual([second.id]);
     answer = safe;
     await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Polite now" });
-    expect(await listOwnHeld(env, "troll", PAGE)).toEqual([]);
+    expect(await ownHeld("troll")).toEqual([]);
     await expect(resolveHeld(env, "owner", { action: "approve", id: first.id })).rejects.toMatchObject({ status: 404 });
     expect(await commentTexts(null)).toContain("Polite now");
   });
@@ -257,7 +262,7 @@ describe("the review queue", (): void => {
     const result = await resolveHeld(env, "owner", { action: "approve", id });
     expect(result.published).toMatchObject({ kind: "topic", id });
     expect(await publicTitles()).toContain("Hello");
-    expect(await listOwnHeld(env, "troll", PAGE)).toEqual([]);
+    expect(await ownHeld("troll")).toEqual([]);
   });
 
   it("removes a held post, and the author can delete an own held post", async (): Promise<void> => {
@@ -277,7 +282,7 @@ describe("the review queue", (): void => {
     await mutateEntry(env, "troll", PAGE, { action: "comment", id: TOPIC, text: "More abuse" });
     await resolveHeld(env, "owner", { action: "block", id: first.id });
     expect(await participation(env, PAGE, "troll")).toBe("blocked");
-    expect(await listOwnHeld(env, "troll", PAGE)).toEqual([]);
+    expect(await ownHeld("troll")).toEqual([]);
   });
 
   it("shows self-harm as a care case without Block author, and publishes it on approval", async (): Promise<void> => {
@@ -302,6 +307,44 @@ describe("the review queue", (): void => {
     await expect(resolveHeld(env, "owner", { action: "approve", id })).rejects.toMatchObject({
       status: 409,
       code: "author_cannot_post",
+    });
+    // The failed approval puts the post back, so the owner can still remove it.
+    expect((await listHeldQueue(env, "owner", "en", [])).items.map((item) => item.id)).toEqual([id]);
+    await resolveHeld(env, "owner", { action: "remove", id });
+  });
+
+  it("claims the post before it publishes: a withdrawal first makes the approval fail", async (): Promise<void> => {
+    answer = unsafe("S10");
+    const { id } = await mutateEntry(env, "troll", PAGE, topic);
+    await resolveHeld(env, "troll", { action: "withdraw", id });
+    await expect(resolveHeld(env, "owner", { action: "approve", id })).rejects.toMatchObject({ status: 404 });
+    expect(await publicTitles()).not.toContain("Hello");
+  });
+
+  it("lists the own held posts of one place, 50 on each page", async (): Promise<void> => {
+    const now = Date.now();
+    const rows = Array.from({ length: 52 }, (_, index) =>
+      env.DB.prepare(
+        `INSERT INTO held_posts (id,streamer_id,author_id,kind,entry_id,comment_id,payload,flag,created_at)
+          VALUES (?,?,'troll','comment',?,NULL,?,'spam',?)`,
+      ).bind(
+        `50000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+        PAGE,
+        TOPIC,
+        JSON.stringify({ action: "comment", id: TOPIC, text: `Spam ${index}`, mentions: [] }),
+        now + index,
+      ),
+    );
+    await env.DB.batch(rows);
+    expect((await listOwnHeld(env, "troll", PAGE)).items).toEqual([]);
+    const first = await listOwnHeld(env, "troll", PAGE, { entryId: TOPIC });
+    expect(first.items).toHaveLength(50);
+    expect(first.items[0]).toMatchObject({ body: "Spam 51" });
+    const second = await listOwnHeld(env, "troll", PAGE, { entryId: TOPIC, cursor: first.next });
+    expect(second.items.map((item) => item.body)).toEqual(["Spam 1", "Spam 0"]);
+    expect(second.next).toBeNull();
+    await expect(listOwnHeld(env, "troll", PAGE, { entryId: TOPIC, cursor: "bad" })).rejects.toMatchObject({
+      status: 400,
     });
   });
 
@@ -339,6 +382,6 @@ describe("the review queue", (): void => {
       }),
     ]);
     await pruneHeldPosts(env, Date.now() + 91 * 86_400_000).run();
-    expect(await listOwnHeld(env, "troll", PAGE)).toEqual([]);
+    expect(await ownHeld("troll")).toEqual([]);
   });
 });

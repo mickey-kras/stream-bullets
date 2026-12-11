@@ -475,7 +475,7 @@ See [Moderation](moderation.md#ai-review).
 | Endpoint | Body | Response |
 | --- | --- | --- |
 | `GET /api/held?cursor=` | - | `{items: HeldPost[], next}`. The held posts of the page of the signed-in owner, the newest first, 50 on each page. Each item has its stored translation in the language of the owner |
-| `GET /api/streamers/:handle/held` | - | `{items: OwnHeldPost[]}`. The own held posts of the signed-in account on the page. They have no category |
+| `GET /api/streamers/:handle/held?entry=&cursor=` | - | `{items: OwnHeldPost[], next}`. The own held posts of the signed-in account on the page, the newest first, 50 on each page. They have no category. Without `entry`, the topics, polls and Mash Battles. With `entry`, the comments and edits of that topic or poll |
 | `POST /api/held` | `{action: "approve" \| "remove" \| "block" \| "withdraw", id}` | `{published: {kind, id} \| null}`. The owner approves, removes, or blocks the author. The author withdraws an own held post |
 | `POST /api/held/translation` | `{id, locale}` | `{translation: {text, from?} \| null}`. The owner only |
 

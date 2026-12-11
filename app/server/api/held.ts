@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { requestLocale } from "../../i18n/resolve";
 import { consumeMutationQuota, getStreamer } from "../data.server";
 import { topicKey } from "../goal-votes";
@@ -33,13 +34,16 @@ export const heldRoutes: ApiRoute[] = [
     const cursor = queryParams(request, ["cursor"]).get("cursor");
     return json(await listHeldQueue(env, user.id, requestLocale(request, user.locale), user.keepOriginal, cursor));
   }),
-  // GET /api/streamers/:handle/held → {items: OwnHeldPost[]}: the own held posts of the viewer on the page.
+  // GET /api/streamers/:handle/held?entry=&cursor= → {items: OwnHeldPost[], next}: the own held posts of the viewer
+  // in one place of the page: its topics, polls and Mash Battles, or the comments of the entry `entry`.
   get(/streamers\/([a-z0-9_]{3,30})\/held/, async ({ request, env, match, viewer }) => {
     const user = requireViewer(viewer);
-    queryParams(request, []);
+    const params = queryParams(request, ["entry", "cursor"]);
+    const entryId = params.get("entry");
+    if (entryId !== null && !z.uuid().safeParse(entryId).success) throw new HttpError(400, "Invalid entry.");
     const streamer = await getStreamer(env, match[1]);
     if (!streamer) throw new HttpError(404, "Streamer not found.");
-    return json({ items: await listOwnHeld(env, user.id, streamer.id) });
+    return json(await listOwnHeld(env, user.id, streamer.id, { entryId, cursor: params.get("cursor") }));
   }),
   // POST /api/held {action: "approve" | "remove" | "block" | "withdraw", id} → {published}. The page owner approves,
   // removes, or blocks the author; the author withdraws an own held post.

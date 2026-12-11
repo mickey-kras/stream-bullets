@@ -134,15 +134,41 @@ export async function listHeldQueue(
   return { items, next: results.length > HELD_PAGE_SIZE && last ? `${last.createdAt}.${last.id}` : null };
 }
 
-/** The own held posts of an account on a page, newest first: they show as "Awaiting review" to the author only. */
-export async function listOwnHeld(env: AppEnv, authorId: string, streamerId: string): Promise<OwnHeldPost[]> {
+/** One place of a page: its topics, polls and Mash Battles (null), or the comments of one entry. */
+export interface OwnHeldScope {
+  entryId: string | null;
+  cursor?: string | null;
+}
+
+/**
+ * The own held posts of an account in one place of a page, newest first, 50 on each page: they show as "Awaiting
+ * review" to the author only. Send `next` as the cursor to get older posts.
+ */
+export async function listOwnHeld(
+  env: AppEnv,
+  authorId: string,
+  streamerId: string,
+  scope: OwnHeldScope = { entryId: null },
+): Promise<{ items: OwnHeldPost[]; next: string | null }> {
+  const cursor: string | null = scope.cursor ?? null;
+  const after = cursor === null ? null : CURSOR.exec(cursor);
+  if (cursor !== null && after === null) throw new HttpError(400, "Invalid cursor.");
   const { results } = await env.DB.prepare(
-    `SELECT id,kind,entry_id,comment_id,payload,created_at FROM held_posts WHERE author_id=? AND streamer_id=?
-      ORDER BY created_at DESC,id DESC LIMIT ?`,
+    `SELECT id,kind,entry_id,comment_id,payload,created_at FROM held_posts
+      WHERE author_id=?1 AND streamer_id=?2 AND entry_id IS ?3
+        AND (?4 IS NULL OR created_at<?4 OR (created_at=?4 AND id<?5))
+      ORDER BY created_at DESC,id DESC LIMIT ?6`,
   )
-    .bind(authorId, streamerId, HELD_PAGE_SIZE)
+    .bind(
+      authorId,
+      streamerId,
+      scope.entryId,
+      after ? Number(after[1]) : null,
+      after ? after[2] : null,
+      HELD_PAGE_SIZE + 1,
+    )
     .all<Pick<HeldRow, "id" | "kind" | "entry_id" | "comment_id" | "payload" | "created_at">>();
-  return results.map(
+  const items: OwnHeldPost[] = results.slice(0, HELD_PAGE_SIZE).map(
     (row): OwnHeldPost => ({
       id: row.id,
       kind: row.kind,
@@ -152,6 +178,8 @@ export async function listOwnHeld(env: AppEnv, authorId: string, streamerId: str
       createdAt: row.created_at,
     }),
   );
+  const last = items.at(-1);
+  return { items, next: results.length > HELD_PAGE_SIZE && last ? `${last.createdAt}.${last.id}` : null };
 }
 
 /** A held post of the own page. 404 for every other account, as for a missing post. */
@@ -164,6 +192,29 @@ async function ownedHeld(env: AppEnv, ownerId: string, id: string): Promise<Held
     .first<HeldRow>();
   if (!row) throw new HttpError(404, "This post is no longer waiting for review.");
   return row;
+}
+
+/** Puts back a claimed post after its publication failed. It stays gone when its page, topic or comment went. */
+async function restoreHeld(env: AppEnv, row: HeldRow): Promise<void> {
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO held_posts (id,streamer_id,author_id,kind,entry_id,comment_id,payload,flag,created_at)
+      SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9 WHERE EXISTS(SELECT 1 FROM streamers WHERE id=?2)
+        AND EXISTS(SELECT 1 FROM user WHERE id=?3)
+        AND (?5 IS NULL OR EXISTS(SELECT 1 FROM entries WHERE id=?5))
+        AND (?6 IS NULL OR EXISTS(SELECT 1 FROM entry_comments WHERE id=?6))`,
+  )
+    .bind(
+      row.id,
+      row.streamer_id,
+      row.author_id,
+      row.kind,
+      row.entry_id,
+      row.comment_id,
+      row.payload,
+      row.flag,
+      row.created_at,
+    )
+    .run();
 }
 
 // The approval writes as the author, without the check and without the quota of the author.
@@ -208,21 +259,22 @@ export async function resolveHeld(env: AppEnv, viewerId: string, input: HeldActi
       .run();
     return { published: null };
   }
+  // Claim the post before it publishes: a withdrawal, a removal or a second approval after this gets 404, and one
+  // before this makes the approval fail.
+  const claimed = await env.DB.prepare("DELETE FROM held_posts WHERE id=?").bind(row.id).run();
+  if (claimed.meta.changes === 0) throw new HttpError(404, "This post is no longer waiting for review.");
   try {
     await publish(env, row);
   } catch (error: unknown) {
+    await restoreHeld(env, row);
     if (error instanceof HttpError && (error.code === "blocked_on_page" || error.code === "account_restricted"))
       throw new HttpError(
         409,
         "The author can't post on this page now: the account is blocked or restricted. Remove the post instead.",
         "author_cannot_post",
       );
-    // A second approval at the same time published the post first.
-    const still = await env.DB.prepare("SELECT 1 FROM held_posts WHERE id=?").bind(row.id).first();
-    if (!still) throw new HttpError(404, "This post is no longer waiting for review.");
     throw error;
   }
-  await env.DB.prepare("DELETE FROM held_posts WHERE id=?").bind(row.id).run();
   return {
     published: {
       kind: row.kind,

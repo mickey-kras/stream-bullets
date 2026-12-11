@@ -2,10 +2,10 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
-import { boardShowsHeld, heldHere } from "../app/components/awaiting-review";
+import { boardShowsHeld, heldUrl } from "../app/components/awaiting-review";
 import { ReviewCard } from "../app/components/tools/review-card";
 import { NOTIFICATION_KINDS, notificationLabel } from "../app/lib/notification-kinds";
-import type { HeldPost, NotificationItem, OwnHeldPost } from "../app/types";
+import type { HeldPost, NotificationItem } from "../app/types";
 
 const NOW = 1_800_000_000_000;
 
@@ -71,21 +71,10 @@ describe("the review queue card", (): void => {
 });
 
 describe("the author's Awaiting review list", (): void => {
-  const own = (entryId: string | null, id: string): OwnHeldPost => ({
-    id,
-    kind: entryId ? "comment" : "topic",
-    entryId,
-    commentId: null,
-    title: "",
-    body: "x",
-    options: [],
-    createdAt: NOW,
-  });
-
-  it("shows page posts on the board and comments in their own topic only", (): void => {
-    const items = [own(null, "a"), own("t1", "b"), own("t2", "c")];
-    expect(heldHere(items, null).map((item) => item.id)).toEqual(["a"]);
-    expect(heldHere(items, "t1").map((item) => item.id)).toEqual(["b"]);
+  it("asks for the board or one topic, and shows on the topic and poll lists", (): void => {
+    expect(heldUrl("my_page", null)).toBe("/api/streamers/my_page/held");
+    expect(heldUrl("my_page", "t1")).toBe("/api/streamers/my_page/held?entry=t1");
+    expect(heldUrl("my_page", "t1", "5.x")).toBe("/api/streamers/my_page/held?entry=t1&cursor=5.x");
     expect(boardShowsHeld({ id: "fan" }, "topics")).toBe(true);
     expect(boardShowsHeld({ id: "fan" }, "polls")).toBe(true);
     expect(boardShowsHeld(null, "topics")).toBe(false);
