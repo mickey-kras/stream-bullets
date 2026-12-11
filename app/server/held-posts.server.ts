@@ -56,6 +56,15 @@ async function officialReviewer(env: AppEnv, viewerId: string): Promise<number> 
   return (await isAdmin(env, viewerId)) ? 1 : 0;
 }
 
+/**
+ * The admin session check (with its step-up) for a held post of the official Ideas board. It throws when the
+ * administrator may not act now. The default refuses each such post.
+ */
+export type OfficialGate = () => Promise<void>;
+
+const DENY_OFFICIAL: OfficialGate = () =>
+  Promise.reject(new HttpError(403, "Confirm with your security key to continue.", "step_up_required"));
+
 // The pages that an account reviews: the own page, and the official Ideas board for an administrator.
 const REVIEWS = "(s.owner_id=?1 OR (?5=1 AND s.is_official=1))";
 
@@ -91,6 +100,8 @@ export async function listHeldQueue(
   locale: Locale,
   keep: readonly Locale[],
   cursor: string | null = null,
+  /** True only for an administrator who passed the admin session check. */
+  official = false,
 ): Promise<{ items: HeldPost[]; next: string | null }> {
   const after = cursor === null ? null : CURSOR.exec(cursor);
   if (cursor !== null && after === null) throw new HttpError(400, "Invalid cursor.");
@@ -109,7 +120,7 @@ export async function listHeldQueue(
       after ? Number(after[1]) : null,
       after ? after[2] : null,
       HELD_PAGE_SIZE + 1,
-      await officialReviewer(env, ownerId),
+      Number(official),
     )
     .all<
       Pick<HeldRow, "id" | "kind" | "flag" | "payload" | "created_at" | "author_id"> & {
@@ -206,7 +217,12 @@ export async function listOwnHeld(
 }
 
 /** A held post of a page that the account reviews. 404 for every other account, as for a missing post. */
-async function ownedHeld(env: AppEnv, ownerId: string, id: string): Promise<HeldRow & { owner_id: string }> {
+async function ownedHeld(
+  env: AppEnv,
+  ownerId: string,
+  id: string,
+  gate: OfficialGate,
+): Promise<HeldRow & { owner_id: string }> {
   const row = await env.DB.prepare(
     `SELECT h.id,h.streamer_id,h.author_id,h.kind,h.entry_id,h.comment_id,h.payload,h.flag,h.created_at,s.owner_id
       FROM held_posts h JOIN streamers s ON s.id=h.streamer_id WHERE h.id=?2 AND ${REVIEWS}`,
@@ -214,6 +230,7 @@ async function ownedHeld(env: AppEnv, ownerId: string, id: string): Promise<Held
     .bind(ownerId, id, null, null, await officialReviewer(env, ownerId))
     .first<HeldRow & { owner_id: string }>();
   if (!row) throw new HttpError(404, "This post is no longer waiting for review.");
+  if (row.owner_id !== ownerId) await gate();
   return row;
 }
 
@@ -261,7 +278,12 @@ export interface HeldResult {
 }
 
 /** An action of the page owner on a held post, or the withdrawal of the author. */
-export async function resolveHeld(env: AppEnv, viewerId: string, input: HeldAction): Promise<HeldResult> {
+export async function resolveHeld(
+  env: AppEnv,
+  viewerId: string,
+  input: HeldAction,
+  gate: OfficialGate = DENY_OFFICIAL,
+): Promise<HeldResult> {
   if (input.action === "withdraw") {
     const result = await env.DB.prepare("DELETE FROM held_posts WHERE id=? AND author_id=?")
       .bind(input.id, viewerId)
@@ -269,7 +291,7 @@ export async function resolveHeld(env: AppEnv, viewerId: string, input: HeldActi
     if (result.meta.changes === 0) throw new HttpError(404, "This post is no longer waiting for review.");
     return { published: null };
   }
-  const row = await ownedHeld(env, viewerId, input.id);
+  const row = await ownedHeld(env, viewerId, input.id, gate);
   if (input.action === "remove") {
     await env.DB.prepare("DELETE FROM held_posts WHERE id=?").bind(row.id).run();
     return { published: null };
@@ -320,11 +342,12 @@ export async function translateHeld(
   ownerId: string,
   input: z.input<typeof heldTranslationSchema>,
   keep: readonly Locale[],
+  gate: OfficialGate = DENY_OFFICIAL,
   now = Date.now(),
 ): Promise<ReportTranslation | null> {
   const value = heldTranslationSchema.safeParse(input);
   if (!value.success) throw new HttpError(400, "Invalid translation request.");
-  const row: HeldRow = await ownedHeld(env, ownerId, value.data.id);
+  const row: HeldRow = await ownedHeld(env, ownerId, value.data.id, gate);
   const { locale } = value.data;
   await loadLanguageDetector();
   const text: string = reviewText(heldText(row.kind, row.payload));

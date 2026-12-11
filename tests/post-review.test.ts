@@ -79,6 +79,8 @@ beforeEach(async (): Promise<void> => {
 });
 
 const topic = { action: "create", kind: "topic", title: "Hello", body: "Some details", category: "Gaming" } as const;
+// The admin session check passes.
+const pass = (): Promise<void> => Promise.resolve();
 
 async function publicTitles(viewer: string | null = null): Promise<string[]> {
   const streamer = await getStreamer(env, HANDLE);
@@ -388,7 +390,13 @@ describe("the review queue", (): void => {
     answer = unsafe("S10");
     const { id } = await mutateEntry(env, "troll", board, { ...topic, category: "feature" });
     expect((await listHeldQueue(env, "owner", "en", [])).items).toEqual([]);
-    const queue = await listHeldQueue(env, "admin", "en", []);
+    // Without the admin session check, the queue leaves the board out and each action is refused.
+    expect((await listHeldQueue(env, "admin", "en", [])).items).toEqual([]);
+    await expect(resolveHeld(env, "admin", { action: "remove", id })).rejects.toMatchObject({
+      status: 403,
+      code: "step_up_required",
+    });
+    const queue = await listHeldQueue(env, "admin", "en", [], null, true);
     expect(queue.items).toEqual([
       expect.objectContaining({ id, page: { handle: "streambullets", name: "StreamBullets", official: true } }),
     ]);
@@ -396,7 +404,7 @@ describe("the review queue", (): void => {
     expect(inbox.notifications).toEqual([
       expect.objectContaining({ kind: "held", count: 1, read: false, href: "/admin?view=review" }),
     ]);
-    await expect(resolveHeld(env, "admin", { action: "block", id })).rejects.toMatchObject({ status: 400 });
+    await expect(resolveHeld(env, "admin", { action: "block", id }, pass)).rejects.toMatchObject({ status: 400 });
     await expect(resolveHeld(env, "owner", { action: "approve", id })).rejects.toMatchObject({ status: 404 });
     // The administrator's own page keeps its own read state.
     await env.DB.prepare("UPDATE streamers SET owner_id='admin' WHERE id=?").bind(PAGE).run();
@@ -407,7 +415,7 @@ describe("the review queue", (): void => {
     const states = Object.fromEntries(after.map((row) => [row.id, row.read]));
     expect(after.find((row) => row.id === PAGE.replaceAll("-", ""))?.href).toBe("/tools?view=review");
     expect(states).toEqual({ [board.replaceAll("-", "")]: true, [PAGE.replaceAll("-", "")]: false });
-    await resolveHeld(env, "admin", { action: "approve", id });
+    await resolveHeld(env, "admin", { action: "approve", id }, pass);
     const published = await env.DB.prepare("SELECT streamer_id FROM entries WHERE id=?").bind(id).first();
     expect(published).toEqual({ streamer_id: board });
   });

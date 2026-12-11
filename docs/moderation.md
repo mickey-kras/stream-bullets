@@ -152,6 +152,7 @@ The response of the write has `held: true`.
 - The page owner sees the held post in the **Review** section of Streamer tools (`/tools?view=review`).
 - The official Ideas board has no owner that can sign in. Each administrator sees its held posts in the **Review** section of the admin area (`/admin?view=review`), with the name of the board. Its notification row opens that section.
   On the Ideas board, the card has no **Block author** action, and the server refuses it. An administrator blocks from the admin area, with the step-up.
+  The list, the actions, and the translations of these posts need the admin session check with its step-up, as the other admin routes do.
 - A held edit does not change the comment. Other readers see the earlier text until the owner approves the edit.
 
 ### Care case
