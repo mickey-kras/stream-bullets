@@ -1073,7 +1073,10 @@ describe("live room tap messages", (): void => {
       vi.setSystemTime(Date.now() + SIDE_RECHECK_MS);
     };
     expect(await tap(socket, id, 1, 1)).toMatchObject({ type: "mash-ack", accepted: 1 });
-    await database.db.prepare("INSERT INTO page_blocks (streamer_id, user_id) VALUES (?, 'player-1')").bind(streamerId).run();
+    await database.db
+      .prepare("INSERT INTO page_blocks (streamer_id, user_id) VALUES (?, 'player-1')")
+      .bind(streamerId)
+      .run();
     // The cached side still counts until the recheck.
     expect(await tap(socket, id, 1, 2)).toMatchObject({ type: "mash-ack" });
     later();
@@ -1434,6 +1437,25 @@ describe("live room battles", (): void => {
       .bind(id)
       .first();
     expect(stored).toEqual({ taps: 5, assisted_taps: 2 });
+  });
+
+  it("writes the acknowledged taps of a player blocked before the next write", async (): Promise<void> => {
+    const id = await rows.addBattle({ "player-1": 0 }, { endsAt: Date.now() + 60_000 });
+    const socket = await join({ user: "player-1" });
+    expect(await tap(socket, id, 3, 1)).toMatchObject({ type: "mash-ack", accepted: 3 });
+    await database.db
+      .prepare("INSERT INTO page_blocks (streamer_id, user_id) VALUES (?, 'player-1')")
+      .bind(streamerId)
+      .run();
+    try {
+      vi.setSystemTime(Date.now() + SIDE_RECHECK_MS);
+      expect(await tap(socket, id, 2, 2)).toEqual({ type: "mash-denied", id, reason: "pick" });
+      await alarmAfter(MASH_FLUSH_MS);
+      // The 3 taps from before the block stay counted; the denied batch is not.
+      expect(await rows.storedTaps(id)).toEqual([{ user_id: "player-1", side: 0, taps: 3 }]);
+    } finally {
+      await database.db.prepare("DELETE FROM page_blocks").run();
+    }
   });
 
   it("keeps taps that could not be written and adds them to the next write", async (): Promise<void> => {

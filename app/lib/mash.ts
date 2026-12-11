@@ -83,6 +83,22 @@ export interface TapDelta {
   assisted: number;
 }
 
+// The totals of the players to write. Each total goes with the side its taps were accepted for, even when the player
+// lost the side later (a block or a restriction during the battle): acknowledged taps stay counted.
+export function pendingDeltas(
+  users: readonly string[],
+  tapSide: ReadonlyMap<string, number>,
+  mine: ReadonlyMap<string, number>,
+  mineAssisted: ReadonlyMap<string, number>,
+): TapDelta[] {
+  return users.flatMap((userId: string): TapDelta[] => {
+    const side = tapSide.get(userId);
+    return side === undefined
+      ? []
+      : [{ userId, side, taps: mine.get(userId) ?? 0, assisted: mineAssisted.get(userId) ?? 0 }];
+  });
+}
+
 // D1 limit: 100 parameters; five per row plus one run start.
 export const TAP_ROWS_PER_STATEMENT = 19;
 
