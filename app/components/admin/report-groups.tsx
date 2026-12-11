@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Form, Link, useRevalidator } from "react-router";
 import type {
@@ -10,14 +10,17 @@ import type {
   ReportItem,
   ReportItemList,
   ReportReason,
+  ReportTranslation,
 } from "../../types";
-import { t, tn, type MessageId } from "../../i18n";
+import { getLocale, t, tn, type MessageId } from "../../i18n";
+import { TranslatedFrom } from "../translated-from";
 import { EmptyState } from "../common";
 import { Avatar, StreamerLogo } from "../ui/avatar";
 import { DialogActions } from "../ui/dialog";
 import { Icon } from "../ui/icon";
 import { Sheet } from "../ui/sheet";
 import { DateTime } from "../waitlist";
+import { AuthorSheet, authorActionIcon, authorActionLabel, type AuthorAction, type AuthorTarget } from "./author-sheet";
 import { actionIcon, actionLabel, ModerateSheet, pageActions, type ModeratedPage } from "./moderate-sheet";
 import { StatusBadge } from "./streamer-pages";
 import { adminRequest, errorText } from "./webauthn";
@@ -84,36 +87,137 @@ function personName(person: AdminPerson | null): string {
 }
 
 type Pending = { item: ReportItem; action: "remove" | "dismiss" } | null;
+type AuthorPending = { item: ReportItem; action: AuthorAction };
 
-function ItemRow({
+// The page actions say "page" in their names: they never act on one author.
+const pageActionLabels: Record<PageAction, MessageId> = {
+  freeze: "admin.reports.freezePage",
+  unfreeze: "admin.reports.unfreezePage",
+  suspend: "admin.reports.suspendPage",
+  unsuspend: "admin.reports.unsuspendPage",
+};
+
+/**
+ * The snapshot in the language of the admin. The list gives a stored translation. Without one, the card asks the
+ * server one time; the server uses the stored translation of the content or translates the snapshot.
+ */
+function useReportTranslation(item: ReportItem): ReportTranslation | null {
+  const [loaded, setLoaded] = useState<ReportTranslation | null | undefined>(undefined);
+  const missing: boolean = item.translation === undefined && item.author !== null;
+  useEffect((): (() => void) | undefined => {
+    if (!missing) return undefined;
+    let current = true;
+    adminRequest<{ translation: ReportTranslation | null }>("/api/admin/reports/translation", "POST", {
+      targetKind: item.targetKind,
+      targetId: item.targetId,
+      locale: getLocale(),
+    }).then(
+      (result): void => {
+        if (current) setLoaded(result.translation);
+      },
+      // Without a translation, the card shows the original text.
+      (): void => {
+        if (current) setLoaded(null);
+      },
+    );
+    return (): void => {
+      current = false;
+    };
+  }, [missing, item.targetKind, item.targetId]);
+  return item.translation ?? loaded ?? null;
+}
+
+/** The reported text, translated when a translation exists, with "Translated from X · Show original". */
+function ReportText({ item }: Readonly<{ item: ReportItem }>): ReactNode {
+  const translation: ReportTranslation | null = useReportTranslation(item);
+  const [original, setOriginal] = useState<boolean>(false);
+  const shown: string = translation && !original ? translation.text : item.snapshot;
+  return (
+    <div className="report-text">
+      <blockquote className="report-snapshot" dir="auto">
+        {shown}
+      </blockquote>
+      {translation && (
+        <p className="comment-translation">
+          {!original && <TranslatedFrom from={translation.from} />}
+          <button type="button" aria-pressed={original} onClick={() => setOriginal((value: boolean) => !value)}>
+            <Icon name="translate" size={16} />
+            {original ? t("discussion.showTranslation") : t("discussion.showOriginal")}
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The author of a reported item: picture, name, a link to the page of the author, and the moderation state. */
+function AuthorLine({ item, kind }: Readonly<{ item: ReportItem; kind: string }>): ReactNode {
+  const state = item.authorState;
+  return (
+    <span className="person report-author">
+      <Avatar url={item.author?.avatar ?? null} preset={item.author?.avatarPreset ?? null} className="avatar-40" />
+      <span className="report-author-text">
+        <span className="report-author-name">
+          {state?.handle ? (
+            <Link className="text-link" to={`/@${state.handle}`}>
+              <bdi>{personName(item.author)}</bdi>
+            </Link>
+          ) : (
+            <strong>
+              <bdi>{personName(item.author)}</bdi>
+            </strong>
+          )}
+          <span className="muted"> · {kind}</span>
+        </span>
+        {state && (state.blocked || state.restricted || state.pageOwner || state.admin) && (
+          <span className="author-badges">
+            {state.pageOwner && <span className="author-badge">{t("admin.author.pageOwner")}</span>}
+            {state.admin && <span className="author-badge">{t("admin.author.isAdmin")}</span>}
+            {state.blocked && <span className="author-badge warn">{t("admin.author.blockedBadge")}</span>}
+            {state.restricted && <span className="author-badge warn">{t("admin.author.restrictedBadge")}</span>}
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+/** The actions on the author: block on this page and restrict the account. Admins and deleted accounts have none. */
+export function authorActions(item: ReportItem): AuthorAction[] {
+  const state = item.authorState;
+  if (!state || !item.author?.id || state.admin) return [];
+  const actions: AuthorAction[] = [];
+  if (!state.pageOwner) actions.push(state.blocked ? "unblock" : "block");
+  actions.push(state.restricted ? "lift" : "restrict");
+  return actions;
+}
+
+export function ItemRow({
   item,
   handle,
   busy,
   onResolve,
+  onAuthor,
 }: Readonly<{
   item: ReportItem;
   handle: string | null;
   busy: boolean;
   onResolve: (pending: Pending) => void;
+  onAuthor: (pending: AuthorPending) => void;
 }>): ReactNode {
   const kind = t(item.targetKind === "entry" ? "admin.reports.kindEntry" : "admin.reports.kindComment");
   const newest = Math.max(...item.reports.map((report) => report.createdAt));
+  const author = authorActions(item);
   return (
     <li className="report-item" data-item={itemKey(item)} tabIndex={-1}>
       <div className="report-item-head">
-        <span className="person">
-          <Avatar url={item.author?.avatar ?? null} preset={item.author?.avatarPreset ?? null} className="avatar-32" />
-          <span>
-            <strong>{personName(item.author)}</strong>
-            <span className="muted"> · {kind}</span>
-          </span>
-        </span>
+        <AuthorLine item={item} kind={kind} />
         <span className="reported-by">
           <Icon name="flag" size={16} />
           {tn("admin.reports.reportedBy", item.reportCount)}
         </span>
       </div>
-      <blockquote className="report-snapshot">{item.snapshot}</blockquote>
+      <ReportText item={item} />
       <ReasonChips reasons={item.reasons} />
       <p className="muted reporters">
         {item.reports.map((report) => `${personName(report.reporter)} (${t(shortReasons[report.reason])})`).join(", ")}
@@ -135,34 +239,59 @@ function ItemRow({
           {t("admin.reports.context")}
         </Link>
       )}
-      {item.status === "open" ? (
-        <div className="application-actions">
-          <button type="button" disabled={busy} onClick={() => onResolve({ item, action: "remove" })}>
-            <Icon name="trash" size={18} />
-            {t("admin.reports.remove")}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            aria-label={t("admin.reports.dismissLabel", { kind })}
-            onClick={() => onResolve({ item, action: "dismiss" })}
+      <div className="report-item-actions">
+        {item.status === "open" ? (
+          <div className="action-row" role="group" aria-label={t("admin.reports.itemActions", { kind })}>
+            <span className="action-row-label">{t("admin.reports.thisItem")}</span>
+            <button type="button" disabled={busy} onClick={() => onResolve({ item, action: "remove" })}>
+              <Icon name="trash" size={18} />
+              {t("admin.reports.remove")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              aria-label={t("admin.reports.dismissLabel", { kind })}
+              onClick={() => onResolve({ item, action: "dismiss" })}
+            >
+              <Icon name="check" size={18} />
+              {t("admin.reports.dismiss")}
+            </button>
+          </div>
+        ) : (
+          <p className="resolved-line">
+            <Icon name={item.status === "actioned" ? "trash" : "check"} size={16} />
+            {t(item.status === "actioned" ? "admin.reports.removed" : "admin.reports.dismissed")}
+            {item.resolvedAt !== null && (
+              <>
+                {" · "}
+                <DateTime time={item.resolvedAt} />
+              </>
+            )}
+          </p>
+        )}
+        {author.length > 0 && (
+          <div
+            className="action-row"
+            role="group"
+            aria-label={t("admin.reports.authorActions", { name: personName(item.author) })}
           >
-            <Icon name="check" size={18} />
-            {t("admin.reports.dismiss")}
-          </button>
-        </div>
-      ) : (
-        <p className="resolved-line">
-          <Icon name={item.status === "actioned" ? "trash" : "check"} size={16} />
-          {t(item.status === "actioned" ? "admin.reports.removed" : "admin.reports.dismissed")}
-          {item.resolvedAt !== null && (
-            <>
-              {" · "}
-              <DateTime time={item.resolvedAt} />
-            </>
-          )}
-        </p>
-      )}
+            <span className="action-row-label">{t("admin.reports.theAuthor")}</span>
+            {author.map((action: AuthorAction) => (
+              <button
+                key={action}
+                type="button"
+                className={action === "block" || action === "restrict" ? "danger-outline" : ""}
+                disabled={busy}
+                aria-label={`${authorActionLabel(action)}: ${personName(item.author)}`}
+                onClick={() => onAuthor({ item, action })}
+              >
+                <Icon name={authorActionIcon(action)} size={18} />
+                {authorActionLabel(action)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </li>
   );
 }
@@ -173,15 +302,17 @@ function ItemList({
   handle,
   busy,
   onResolve,
+  onAuthor,
 }: Readonly<{
   items: ReportItem[];
   byAuthor: boolean;
   handle: string | null;
   busy: boolean;
   onResolve: (pending: Pending) => void;
+  onAuthor: (pending: AuthorPending) => void;
 }>): ReactNode {
   const row = (item: ReportItem): ReactNode => (
-    <ItemRow key={itemKey(item)} item={item} handle={handle} busy={busy} onResolve={onResolve} />
+    <ItemRow key={itemKey(item)} item={item} handle={handle} busy={busy} onResolve={onResolve} onAuthor={onAuthor} />
   );
   if (items.length === 0) return <p className="muted">{t("admin.reports.nothingInFilter")}</p>;
   if (!byAuthor) return <ul className="report-items">{items.map(row)}</ul>;
@@ -209,6 +340,13 @@ function ItemList({
         ))}
     </ul>
   );
+}
+
+// The account and page of an author action. Null for a deleted account.
+function authorTarget(item: ReportItem, group: ReportGroup, pageName: string): AuthorTarget | null {
+  const person = item.author;
+  if (!person?.id) return null;
+  return { person: { ...person, id: person.id }, page: { id: group.streamerId, name: pageName } };
 }
 
 // Busy/error state for async confirmation.
@@ -292,6 +430,7 @@ function DismissAllSheet({
 
 type GroupDialog =
   | { kind: "resolve"; pending: NonNullable<Pending> }
+  | { kind: "author"; pending: AuthorPending }
   | { kind: "dismiss-all" }
   | { kind: "moderate"; action: PageAction }
   | null;
@@ -315,6 +454,7 @@ function GroupCard({
   const name = page?.name ?? t("admin.reports.deletedPage");
   const headingId = `group-${group.streamerId}`;
   const detailId = `group-detail-${group.streamerId}`;
+  const zoneId = `group-zone-${group.streamerId}`;
 
   async function load(): Promise<void> {
     setBusy(true);
@@ -372,6 +512,7 @@ function GroupCard({
   }
 
   const moderated: ModeratedPage | null = page;
+  const target: AuthorTarget | null = dialog?.kind === "author" ? authorTarget(dialog.pending.item, group, name) : null;
   return (
     <li data-group={group.streamerId} tabIndex={-1}>
       <article
@@ -430,8 +571,8 @@ function GroupCard({
         </p>
         {open && (
           <div className="group-detail" id={detailId}>
-            <fieldset className="tabs group-mode">
-              <legend className="sr-only">{t("admin.reports.groupBy")}</legend>
+            <fieldset className="segmented group-mode">
+              <legend className="group-mode-label">{t("admin.reports.groupBy")}</legend>
               <button
                 type="button"
                 className={byAuthor ? "" : "active"}
@@ -458,6 +599,7 @@ function GroupCard({
                 handle={page?.handle ?? null}
                 busy={busy}
                 onResolve={(pending) => pending && setDialog({ kind: "resolve", pending })}
+                onAuthor={(pending) => setDialog({ kind: "author", pending })}
               />
             ) : (
               <p className="muted">{t("account.loading")}</p>
@@ -465,27 +607,33 @@ function GroupCard({
             {detail?.next && <LoadMore busy={busy} label="admin.reports.moreItems" onLoad={loadMore} />}
           </div>
         )}
-        <div className="application-actions group-actions">
-          {group.open > 0 && filter !== "resolved" && (
-            <button type="button" onClick={() => setDialog({ kind: "dismiss-all" })}>
-              <Icon name="check" size={18} />
-              {t("admin.reports.dismissAll")}
-            </button>
-          )}
-          {page &&
-            pageActions(page.status).map((action: PageAction) => (
-              <button
-                key={action}
-                type="button"
-                className={action === "suspend" ? "danger" : ""}
-                aria-label={`${actionLabel(action)} @${page.handle}`}
-                onClick={() => setDialog({ kind: "moderate", action })}
-              >
-                <Icon name={actionIcon(action)} size={18} />
-                {actionLabel(action)}
-              </button>
-            ))}
-        </div>
+        {(page || (group.open > 0 && filter !== "resolved")) && (
+          <section className="page-zone" aria-labelledby={zoneId}>
+            <h3 id={zoneId}>{t("admin.reports.pageZoneTitle", { name })}</h3>
+            <p className="muted">{t("admin.reports.pageZoneHint")}</p>
+            <div className="application-actions group-actions">
+              {group.open > 0 && filter !== "resolved" && (
+                <button type="button" onClick={() => setDialog({ kind: "dismiss-all" })}>
+                  <Icon name="check" size={18} />
+                  {t("admin.reports.dismissAll")}
+                </button>
+              )}
+              {page &&
+                pageActions(page.status).map((action: PageAction) => (
+                  <button
+                    key={action}
+                    type="button"
+                    className={action === "suspend" ? "danger" : ""}
+                    aria-label={`${actionLabel(action)} @${page.handle}`}
+                    onClick={() => setDialog({ kind: "moderate", action })}
+                  >
+                    <Icon name={actionIcon(action)} size={18} />
+                    {t(pageActionLabels[action])}
+                  </button>
+                ))}
+            </div>
+          </section>
+        )}
       </article>
       {dialog?.kind === "resolve" && (
         <ResolveSheet
@@ -516,7 +664,16 @@ function GroupCard({
         />
       )}
       {dialog?.kind === "moderate" && moderated && (
-        <ModerateSheet page={moderated} action={dialog.action} onClose={() => setDialog(null)} onDone={changed} />
+        <ModerateSheet
+          page={moderated}
+          action={dialog.action}
+          ownPage={page?.own ?? false}
+          onClose={() => setDialog(null)}
+          onDone={changed}
+        />
+      )}
+      {dialog?.kind === "author" && target && (
+        <AuthorSheet action={dialog.pending.action} target={target} onClose={() => setDialog(null)} onDone={changed} />
       )}
     </li>
   );

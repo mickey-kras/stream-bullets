@@ -73,7 +73,7 @@ export const paths = {
  * The sections of Streamer tools. A section is listed when its work has shipped. The first section has the studio
  * and the OBS links, which the old Overlay section had: an old address with `view=overlay` opens it.
  */
-export const toolsViews = ["live", "channels", "reports"] as const;
+export const toolsViews = ["live", "channels", "reports", "blocked"] as const;
 export type ToolsView = (typeof toolsViews)[number];
 
 export function toolsView(value: string | null | undefined): ToolsView {

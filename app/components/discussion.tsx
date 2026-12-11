@@ -19,7 +19,8 @@ import {
   withPage,
   type ReplyPage,
 } from "../lib/threads";
-import type { Comment, CommentThread, SortOrder, StreamerStatus, ThreadSnapshot, Viewer } from "../types";
+import type { Comment, CommentThread, Participation, SortOrder, StreamerStatus, ThreadSnapshot, Viewer } from "../types";
+import { BlockAuthorButton, ParticipationNotice, participationPlaceholder } from "./block-author";
 import { KeyConfirm } from "./admin/key-confirm";
 import { errorMessage, needsStepUp, postJson, requestJson } from "./api";
 import { CommentMarkdown } from "./comment-markdown";
@@ -202,6 +203,8 @@ interface CommentRules {
   ownerId: string;
   moderator: boolean;
   writable: boolean;
+  // Writable, and the viewer is neither blocked on the page nor restricted.
+  canPost: boolean;
   busy: boolean;
   reported: Set<string>;
   entryId: string;
@@ -245,11 +248,15 @@ function CommentActions({
       onDelete={() => rules.onDelete(comment)}
     />
   );
+  // The page owner can block the author of a comment on the own page.
+  const canBlock: boolean = viewer?.id === rules.ownerId && comment.authorId !== "" && comment.authorId !== rules.ownerId;
+  const block = canBlock && <BlockAuthorButton userId={comment.authorId} name={comment.author} />;
+  const actions: number = [report, remove, block].filter(Boolean).length;
   return (
     <div className="comment-actions">
       <button
         type="button"
-        disabled={!viewer || rules.busy || !rules.writable}
+        disabled={!viewer || rules.busy || !rules.canPost}
         aria-pressed={comment.liked}
         aria-label={t("discussion.likeBy", { name: comment.author })}
         onClick={() => rules.onLike(comment)}
@@ -257,29 +264,31 @@ function CommentActions({
         <Icon name={comment.liked ? "thumbs-up-filled" : "thumbs-up"} size={16} />
         {t("discussion.like")} <span className="count">{comment.likes}</span>
       </button>
-      <button type="button" disabled={!viewer || !rules.writable} onClick={() => rules.onReply(comment)}>
+      <button type="button" disabled={!viewer || !rules.canPost} onClick={() => rules.onReply(comment)}>
         <Icon name="reply" size={16} />
         {t("discussion.reply")}
       </button>
-      {viewer?.id === comment.authorId && rules.writable && (
+      {viewer?.id === comment.authorId && rules.canPost && (
         <button type="button" disabled={rules.busy} onClick={onEdit}>
           {t("common.edit")}
         </button>
       )}
-      {canDelete && canReport ? (
+      {actions > 1 ? (
         <details className="more-actions">
           <summary aria-label={t("discussion.moreActions", { name: comment.author })}>
             <Icon name="more" size={18} />
           </summary>
           <div className="more-menu">
             {report}
+            {block}
             {remove}
           </div>
         </details>
       ) : (
-        (remove || report) && (
+        actions === 1 && (
           <span className="comment-direct">
             {report}
+            {block}
             {remove}
           </span>
         )
@@ -699,6 +708,7 @@ export function Discussion({
   ownerId,
   moderator = false,
   status = "active",
+  participation = "ok",
   refreshKey,
   onChanged,
   handle,
@@ -710,6 +720,8 @@ export function Discussion({
   // Admin may remove any comment.
   moderator?: boolean;
   status?: StreamerStatus;
+  // A blocked or restricted viewer reads the discussion but cannot post, reply, like, or edit.
+  participation?: Participation;
   refreshKey: number;
   onChanged: () => void;
 }>): ReactNode {
@@ -717,6 +729,7 @@ export function Discussion({
   const [search] = useSearchParams();
   const targetId = search.get("comment");
   const writable = status === "active";
+  const canPost: boolean = writable && participation === "ok";
   const [sort, setSort] = useState<SortOrder>("newest");
   const [revision, setRevision] = useState<number>(0);
   const [threads, setThreads] = useState<CommentThread[]>([]);
@@ -924,6 +937,7 @@ export function Discussion({
     ownerId,
     moderator,
     writable,
+    canPost,
     busy,
     reported,
     onLike: (comment: Comment) => {
@@ -972,7 +986,7 @@ export function Discussion({
           name: replyTo.removed ? t("discussion.removedParent") : replyTo.author,
         })}
         placeholder={t("discussion.replyPlaceholder")}
-        disabled={!writable}
+        disabled={!canPost}
         value={replyText}
         busy={busy}
         onChange={(value: string) => changeDraft({ replyText: value })}
@@ -981,7 +995,9 @@ export function Discussion({
     </>
   );
 
-  const unavailablePlaceholder: string = t(status === "frozen" ? "discussion.frozen" : "discussion.suspended");
+  const unavailablePlaceholder: string =
+    (writable && participationPlaceholder(participation)) ||
+    t(status === "frozen" ? "discussion.frozen" : "discussion.suspended");
   return (
     <section className="discussion" aria-labelledby={`discussion-${entryId}`}>
       <div className="discussion-head">
@@ -1007,6 +1023,7 @@ export function Discussion({
           onClick={() => setRevision((value: number) => value + 1)}
         />
       </div>
+      {viewer && writable && <ParticipationNotice participation={participation} />}
       {viewer ? (
         <Composer
           entryId={entryId}
@@ -1014,8 +1031,8 @@ export function Discussion({
           onMentionsChange={(selected: MentionSelection[]) => changeDraft({ mentions: selected })}
           viewer={viewer}
           label={t("discussion.write")}
-          placeholder={writable ? t("discussion.placeholder") : unavailablePlaceholder}
-          disabled={!writable}
+          placeholder={canPost ? t("discussion.placeholder") : unavailablePlaceholder}
+          disabled={!canPost}
           value={text}
           busy={busy}
           onChange={(value: string) => changeDraft({ text: value })}

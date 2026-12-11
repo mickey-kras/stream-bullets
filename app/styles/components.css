@@ -843,7 +843,42 @@ svg.icon-thumbs-up-filled, svg.icon-thumbs-down-filled { fill: currentColor; }
 .resolved-line { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 15px; }
 .author-groups { display: grid; gap: 16px; }
 .author-group h4 { margin: 0 0 10px; font: 600 20px/1.2 var(--heading); }
-.group-actions { padding-top: 16px; border-top: 1px dashed var(--line); }
+/* Report cards (docs/moderation.md): item and author actions sit with each item; page actions sit in their own zone. */
+.user-avatar.avatar-40 { width: 40px; height: 40px; flex: none; }
+.segmented.group-mode { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 0; width: auto; }
+.group-mode-label { float: left; margin-right: 10px; padding: 0; color: var(--muted); font-size: 14px; line-height: 36px; }
+.segmented.group-mode button { min-height: 36px; padding: 4px 14px; font-size: 15px; white-space: nowrap; }
+.report-item { gap: 10px; padding: 16px 18px; }
+.report-author { align-items: flex-start; gap: 10px; }
+.report-author-text { display: grid; gap: 4px; }
+.report-author-name { font-size: 17px; }
+.author-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.author-badge { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 600 12px/1.4 var(--body); }
+.author-badge.warn { border-color: var(--danger-border); color: var(--danger-text); background: var(--danger-bg); }
+.report-text { display: grid; gap: 6px; }
+.report-text .comment-translation { margin: 0; }
+.report-item-actions { display: grid; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.action-row-label { min-width: 72px; color: var(--muted); font: 600 12px/1.2 var(--body); letter-spacing: 1px; text-transform: uppercase; }
+button.danger-outline { border-color: var(--danger-border); color: var(--danger-text); }
+button.danger-outline:hover { background: var(--danger-bg); }
+.page-zone { margin-top: 20px; padding: 14px 16px; border: 1px dashed var(--danger-border); border-radius: var(--radius-control); }
+.page-zone h3 { margin: 0 0 4px; font: 600 18px/1.3 var(--heading); overflow-wrap: anywhere; }
+.page-zone > p { margin: 0 0 12px; font-size: 14px; }
+.mod-target { padding: 8px 12px; border-left: 3px solid var(--gold); background: var(--field); font-weight: 600; }
+.own-page-confirm { padding: 8px 10px; border: 1px solid var(--danger-border); border-radius: var(--radius-control); }
+.participation-notice { display: flex; align-items: flex-start; gap: 8px; margin: 10px 26px 0; padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: var(--radius-panel); background: var(--c-0f2a30); color: var(--cream); font-size: 15px; }
+.discussion .participation-notice { margin: 0 0 10px; }
+.participation-notice svg { flex: none; margin-top: 2px; color: var(--gold); }
+.blocked-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.blocked-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--field); }
+.blocked-reason { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 43.75em) {
+  .participation-notice { margin: 8px 10px 0; font-size: 14px; }
+  .action-row-label { flex-basis: 100%; }
+  .group-mode-label { float: none; display: block; margin: 0 0 6px; line-height: 1.2; }
+  .segmented.group-mode { flex-wrap: wrap; }
+}
 .settings-page .search input { display: block; width: 100%; margin: 0; padding: 8px 0; border: 0; background: none; }
 .gate-column { max-width: 560px; }
 .key-gate { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }

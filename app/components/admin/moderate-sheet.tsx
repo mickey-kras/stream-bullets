@@ -9,7 +9,7 @@ import { Req, RequiredNote } from "../ui/required";
 import { Select } from "../ui/select";
 import { Sheet } from "../ui/sheet";
 import { KeyConfirm } from "./key-confirm";
-import { adminRequest, errorText, needsStepUp } from "./webauthn";
+import { AdminRequestError, adminRequest, errorText, needsStepUp } from "./webauthn";
 
 export interface ModeratedPage {
   id: string;
@@ -70,24 +70,29 @@ interface ModerationInput {
   reason: ModerationReason;
   note: string;
   notify: boolean;
+  confirmOwnPage: boolean;
 }
 
 // Moderate with reason, internal note and optional owner notice. Freeze/suspend require step-up within two
-// minutes; prompt and retry when needed.
+// minutes; prompt and retry when needed. The sheet names the page that changes. An admin who freezes or suspends
+// the own page confirms it with an extra check box; the server asks for it too (`own_page_confirmation`).
 export function ModerateSheet({
   page,
   action,
+  ownPage = false,
   onClose,
   onDone,
 }: Readonly<{
   page: ModeratedPage;
   action: PageAction;
+  ownPage?: boolean;
   onClose: () => void;
   onDone: (message: string) => Promise<void>;
 }>): ReactNode {
   const [busy, setBusy] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [pending, setPending] = useState<ModerationInput | null>(null);
+  const [own, setOwn] = useState<boolean>(ownPage);
   const copy = actionCopy[action];
   const formId = `moderate-${page.id}`;
   const danger: boolean = action === "freeze" || action === "suspend";
@@ -102,7 +107,10 @@ export function ModerateSheet({
       else await onDone(done);
     } catch (error_: unknown) {
       if (needsStepUp(error_)) setPending(input);
-      else setError(errorText(error_));
+      else {
+        if (error_ instanceof AdminRequestError && error_.code === "own_page_confirmation") setOwn(true);
+        setError(errorText(error_));
+      }
       setBusy(false);
     }
   }
@@ -116,11 +124,17 @@ export function ModerateSheet({
       return;
     }
     const note = data.get("note");
+    const confirmOwnPage: boolean = data.get("own") === "on";
+    if (danger && own && !confirmOwnPage) {
+      setError(t("moderation.ownPageRequired"));
+      return;
+    }
     void send({
       action,
       reason: reason as ModerationReason,
       note: typeof note === "string" ? note.trim() : "",
       notify: data.get("notify") === "on",
+      confirmOwnPage,
     });
   }
 
@@ -155,6 +169,7 @@ export function ModerateSheet({
               <p className="muted">@{page.handle}</p>
             </div>
           </div>
+          <p className="mod-target">{t("moderation.targetPage", { name: page.name, handle: page.handle })}</p>
           <p>{t(copy.body)}</p>
           <form id={formId} className="mod-form" onSubmit={submit}>
             <RequiredNote />
@@ -183,6 +198,12 @@ export function ModerateSheet({
               <input type="checkbox" name="notify" defaultChecked={danger} />
               <span>{t("moderation.notify")}</span>
             </label>
+            {danger && own && (
+              <label className="choice own-page-confirm">
+                <input type="checkbox" name="own" required />
+                <span>{t("moderation.ownPageConfirm", { name: page.name })}</span>
+              </label>
+            )}
             <p className="form-error" role="alert">
               {error}
             </p>

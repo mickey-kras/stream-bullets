@@ -131,13 +131,22 @@ export function PollStatus({ poll, now }: Readonly<{ poll: PublicPoll; now: numb
   );
 }
 
-function votingMessage(entry: Entry, closed: boolean, signedIn: boolean, owner: boolean, frozen: boolean): string {
+function votingMessage(
+  entry: Entry,
+  closed: boolean,
+  signedIn: boolean,
+  owner: boolean,
+  frozen: boolean,
+  locked: string | null = null,
+): string {
   // The owner has the counts of a private poll before the reveal: the message tells that viewers do not.
   if (entry.kind === "binary" && !entry.revealed) return t(owner ? "poll.ownerPrivate" : "poll.privateUntilReveal");
   if (entry.revealed && entry.kind === "binary") return t("poll.finalResults");
   if (closed) return t("poll.closedFinal");
   // A frozen page takes no votes from anyone: signing in would not help.
   if (frozen) return t("poll.frozen");
+  // The viewer is blocked on this page or restricted: signing in again would not help.
+  if (locked) return locked;
   if (owner) return t("poll.ownerCanVote");
   if (!signedIn) return t("poll.signInToVote");
   return entry.myVote === null ? t("poll.tapToVote") : t("poll.canChange");
@@ -222,6 +231,7 @@ export function PollCard({
   owner,
   host = owner,
   frozen = false,
+  locked = null,
   pending,
   onAction,
   onDiscuss,
@@ -239,6 +249,8 @@ export function PollCard({
   host?: boolean;
   /** The page is frozen: nobody can vote. */
   frozen?: boolean;
+  /** Why this viewer cannot vote: blocked on the page or restricted. Null otherwise. */
+  locked?: string | null;
   pending: boolean;
   onAction: (body: unknown) => void;
   onDiscuss: () => void;
@@ -273,7 +285,7 @@ export function PollCard({
           {tn("poll.votes", entry.total)}
           {!host && entry.myVote !== null && ` · ${t("poll.voteIn")}`}
           <br />
-          {votingMessage(entry, closed, signedIn, host, frozen)}
+          {votingMessage(entry, closed, signedIn, host, frozen, locked)}
         </p>
         {owner && !entry.revealed && (
           <button type="button" disabled={pending} onClick={() => onAction({ action: "reveal", id: entry.id })}>

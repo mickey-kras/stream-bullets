@@ -8,6 +8,7 @@ import { Avatar } from "../common";
 import { DeleteButton } from "../discussion";
 import { IdeaStatusControl } from "../ideas/idea-status-control";
 import { IdeaCategoryTag, IdeaOutcome, IdeaStatus } from "../ideas/ideas";
+import { BlockAuthorButton } from "../block-author";
 import { ReportButton } from "../report";
 import { TopicIcon, topicCategoryLabel } from "../topic-icon";
 import { Icon } from "../ui/icon";
@@ -47,6 +48,7 @@ export function EntryActions({
   return (
     <div className="content-actions">
       {canDelete && <DeleteButton label={t(`entry.delete.${noun}`)} onDelete={onDelete} disabled={pending} />}
+      {owner && !author && <BlockAuthorButton userId={entry.authorId} name={entry.author} />}
       {!author &&
         (isReported ? (
           <span className="reported-chip">
@@ -78,12 +80,15 @@ export function EntryDetail({
   onReact,
   onDelete,
   onStatusSaved,
+  canParticipate = true,
 }: Readonly<{
   entry: Entry;
   viewer: Viewer | null;
   owner: boolean;
   moderator: boolean;
   writable: boolean;
+  // False when the viewer is blocked on the page or restricted: reactions are off.
+  canParticipate?: boolean;
   pending: boolean;
   onBack: () => void;
   onDiscuss: () => void;
@@ -93,7 +98,7 @@ export function EntryDetail({
   onStatusSaved: () => Promise<void>;
 }>): ReactNode {
   const idea = entry.status !== null;
-  const canVote = Boolean(viewer) && writable && !pending;
+  const canVote = Boolean(viewer) && writable && canParticipate && !pending;
   return (
     <div className="topic-content">
       <button type="button" className="back" onClick={onBack}>
