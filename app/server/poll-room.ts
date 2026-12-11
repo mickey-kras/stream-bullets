@@ -7,8 +7,8 @@ import {
   mashWinner,
   secondsLeft,
   takeTaps,
+  pendingDeltas,
   tapUpserts,
-  type TapDelta,
   type TokenBucket,
 } from "../lib/mash";
 import type { Orientation } from "../lib/overlay-layers";
@@ -18,7 +18,7 @@ import { OVERLAY_COLUMNS, overlayPublic, overlayValue, type OverlayRow } from ".
 import { validateTestEnvironment } from "./test-environment-config";
 import { detached } from "../lib/detached";
 import { MessageGate } from "./message-gate";
-import type { BattleRow, JournalRow, TapRow } from "./mash-sql";
+import { SIDE_RECHECK_MS, SIDE_SQL, type BattleRow, type JournalRow, type TapRow } from "./mash-sql";
 import { ENTRY_ID, tapMessage, type TapMessage } from "./tap-message";
 import {
   leaseOf,
@@ -84,6 +84,9 @@ interface Battle {
   players: Set<string>;
   assistedPlayers: Set<string>;
   sideOf: Map<string, Promise<number | null>>;
+  // When D1 last gave each side (none for sides from stored taps): blocks and restrictions apply after a recheck.
+  sideAt: Map<string, number>;
+  tapSide: Map<string, number>; // The side of the accepted taps: flush() writes them under it.
   // Players pending a D1 flush.
   pending: Set<string>;
   seqs: Map<WebSocket, number>;
@@ -492,6 +495,7 @@ export class PollRoom extends DurableObject<AppEnv> {
         assisted,
       );
       battle.totals[pick] += accepted;
+      battle.tapSide.set(userId, pick);
       battle.mine.set(userId, taps);
       battle.mineAssisted.set(userId, assisted);
       battle.players.add(userId);
@@ -503,12 +507,15 @@ export class PollRoom extends DurableObject<AppEnv> {
     return { type: "mash-ack", id: battle.id, mine: battle.mine.get(userId) ?? 0, accepted };
   }
 
-  // Cache player sides per battle, but never cache lookup failures.
+  // Cache player sides per battle for SIDE_RECHECK_MS. Never cache a failed lookup; a failed recheck keeps the side.
   private async sideFor(battle: Battle, userId: string): Promise<number | null | undefined> {
-    let side = battle.sideOf.get(userId);
-    if (!side) {
-      side = this.lookupSide(battle.id, userId);
+    const now = Date.now();
+    const previous = battle.sideOf.get(userId);
+    let side = previous;
+    if (!side || (battle.sideAt.get(userId) ?? 0) + SIDE_RECHECK_MS <= now) {
+      side = previous ? this.lookupSide(battle.id, userId).catch(() => previous) : this.lookupSide(battle.id, userId);
       battle.sideOf.set(userId, side);
+      battle.sideAt.set(userId, now);
     }
     try {
       return await side;
@@ -520,9 +527,7 @@ export class PollRoom extends DurableObject<AppEnv> {
   }
 
   private async lookupSide(entryId: string, userId: string): Promise<number | null> {
-    const row = await this.env.DB.prepare("SELECT choice FROM entry_votes WHERE entry_id=? AND user_id=?")
-      .bind(entryId, userId)
-      .first<{ choice: number }>();
+    const row = await this.env.DB.prepare(SIDE_SQL).bind(entryId, userId).first<{ choice: number }>();
     return row ? row.choice : null;
   }
 
@@ -581,6 +586,8 @@ export class PollRoom extends DurableObject<AppEnv> {
       players: new Set(),
       assistedPlayers: new Set(),
       sideOf: new Map(),
+      sideAt: new Map(),
+      tapSide: new Map(),
       pending: new Set(),
       seqs: new Map(),
       recent: [],
@@ -595,6 +602,7 @@ export class PollRoom extends DurableObject<AppEnv> {
       battle.mine.set(tap.user_id, tap.taps);
       battle.mineAssisted.set(tap.user_id, tap.assisted_taps);
       battle.sideOf.set(tap.user_id, Promise.resolve(tap.side));
+      battle.tapSide.set(tap.user_id, tap.side);
       if (tap.taps > 0) battle.players.add(tap.user_id);
       if (tap.assisted_taps > 0) battle.assistedPlayers.add(tap.user_id);
       if (pending) battle.pending.add(tap.user_id);
@@ -730,13 +738,7 @@ export class PollRoom extends DurableObject<AppEnv> {
     const users: string[] = [...battle.pending];
     battle.pending = new Set();
     try {
-      const deltas: TapDelta[] = [];
-      for (const userId of users) {
-        const side = await battle.sideOf.get(userId);
-        if (typeof side !== "number") continue;
-        const taps: number = battle.mine.get(userId) ?? 0;
-        deltas.push({ userId, side, taps, assisted: battle.mineAssisted.get(userId) ?? 0 });
-      }
+      const deltas = pendingDeltas(users, battle.tapSide, battle.mine, battle.mineAssisted);
       const statements = tapUpserts(battle.id, battle.startsAt, deltas).map(({ sql, params }) =>
         this.env.DB.prepare(sql).bind(...params),
       );

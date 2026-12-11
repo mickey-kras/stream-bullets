@@ -12,6 +12,7 @@ import {
 } from "./data.server";
 import { auditStatement } from "./audit.server";
 import { HttpError } from "./http.server";
+import { assertCanParticipate } from "./page-blocks.server";
 import {
   reportQuerySchema,
   reportResolutionSchema,
@@ -60,7 +61,7 @@ function parsed<T>(schema: z.ZodType<T>, value: unknown): T {
   return result.data;
 }
 
-function clip(value: string): string {
+export function clip(value: string): string {
   const characters = Array.from(value.trim());
   return characters.length > SNAPSHOT_LENGTH
     ? `${characters.slice(0, SNAPSHOT_LENGTH - 1).join("")}…`
@@ -94,6 +95,8 @@ export async function submitReport(
   await consumeMutationQuota(env, reporterId, true);
   const target = await reportTarget(env, value.targetKind, value.targetId);
   if (target.author_id === reporterId) throw new HttpError(400, "You can't report your own content.");
+  // A blocked or restricted account can still report illegal content (EU DSA, Article 16), but no other reason.
+  if (value.reason !== "illegal") await assertCanParticipate(env, target.streamer_id, reporterId);
   const row = await env.DB.prepare(`
     INSERT INTO content_reports (id, target_kind, target_id, streamer_id, reporter_id, target_author_id, reason, details, snapshot, status, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)

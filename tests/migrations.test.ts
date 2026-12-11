@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0071", (): void => {
+  it("covers 0006 to 0072", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -349,8 +349,59 @@ describe("migrations 0006 onwards", (): void => {
       "0069",
       "0070",
       "0071",
+      "0072",
     ]);
   });
+
+  it("rebuilds moderation_actions (0072) for the target kind user, and keeps every audit row", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase({ migrate: false });
+    try {
+      const files: string[] = await migrationFiles();
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file < "0072"),
+      );
+      await own.db.batch([
+        own.db.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at) VALUES ('admin','Admin','admin@example.test',1,1,1)",
+        ),
+        own.db.prepare(
+          `INSERT INTO moderation_actions (id,target_kind,target_id,streamer_id,action,reason,note,notify_owner,actor_id,metadata,created_at)
+            VALUES ('a1','streamer','page','page','freeze','spam','note',1,'admin','{"stepUp":"fresh"}',5)`,
+        ),
+      ]);
+      const read = async (sql: string): Promise<Record<string, unknown>[]> => (await own.db.prepare(sql).all()).results;
+      const before = await read("SELECT * FROM moderation_actions");
+      await applyMigrations(
+        own.db,
+        files.filter((file: string): boolean => file >= "0072"),
+      );
+      expect(await read("SELECT * FROM moderation_actions")).toEqual(before);
+      expect(await read("SELECT name FROM sqlite_master WHERE name LIKE '__new_%'")).toEqual([]);
+      expect(
+        await read(
+          "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='moderation_actions' AND sql IS NOT NULL ORDER BY name",
+        ),
+      ).toEqual([{ name: "moderation_actions_actor_idx" }, { name: "moderation_actions_streamer_idx" }]);
+      await own.db
+        .prepare(
+          "INSERT INTO moderation_actions (id,target_kind,target_id,action,created_at) VALUES ('a2','user','troll','account_restricted',6)",
+        )
+        .run();
+      await expect(
+        own.db
+          .prepare(
+            "INSERT INTO moderation_actions (id,target_kind,target_id,action,created_at) VALUES ('a3','page','x','y',7)",
+          )
+          .run(),
+      ).rejects.toThrow(/CHECK constraint failed/);
+      // The actor still clears on account deletion.
+      await own.db.prepare("DELETE FROM user WHERE id='admin'").run();
+      expect(await read("SELECT actor_id FROM moderation_actions WHERE id='a1'")).toEqual([{ actor_id: null }]);
+    } finally {
+      await own.dispose();
+    }
+  }, 60_000);
 
   it("rebuilds channel_connections (0069) for Instagram and grant_id, and keeps every connection and its tokens", async (): Promise<void> => {
     // A database of its own: the connections and their tokens must exist before the migration runs.

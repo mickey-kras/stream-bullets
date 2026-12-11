@@ -10,6 +10,7 @@ import type {
 import { ANSWER_COLUMN, answerValue } from "./answer-sql";
 import { mentionStatements, validateMentions } from "./discussion-notifications.server";
 import { assertStreamerWritable, isAdmin } from "./access.server";
+import { assertCanParticipate } from "./page-blocks.server";
 import {
   applyMutation,
   consumeMutationQuota,
@@ -392,6 +393,8 @@ export async function mutateComment(
   await consumeMutationQuota(env, viewerId);
   const comment = await commentPermission(env, action.id);
   await assertStreamerWritable(env, comment.streamer_id, viewerId, { moderation: action.action === "delete" });
+  // A blocked or restricted account can still remove its own comment.
+  if (action.action !== "delete") await assertCanParticipate(env, comment.streamer_id, viewerId);
   if (action.action === "edit") {
     if (comment.author_id !== viewerId) throw new HttpError(403, "Only the author can edit this comment.");
     await consumeMutationQuota(env, viewerId, true);

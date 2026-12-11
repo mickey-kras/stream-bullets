@@ -65,3 +65,11 @@ export async function assertBattle(db: D1Database, entryId: string): Promise<voi
   const battle = await db.prepare("SELECT 1 FROM entry_mash WHERE entry_id=?").bind(entryId).first();
   if (!battle) throw new HttpError(403, "The streamer does not vote in the polls of the page.");
 }
+
+// The side of a player in a Mash Battle: the vote. A blocked or restricted account has no side, so its taps do not
+// count (docs/moderation.md).
+export const SIDE_SQL = `SELECT choice FROM entry_votes v WHERE v.entry_id=?1 AND v.user_id=?2
+  AND NOT EXISTS(SELECT 1 FROM account_restrictions r WHERE r.user_id=?2)
+  AND NOT EXISTS(SELECT 1 FROM page_blocks b JOIN entries e ON e.streamer_id=b.streamer_id WHERE e.id=?1 AND b.user_id=?2)`;
+// Read the side of a player again after this interval: a page block or a restriction can start during a battle.
+export const SIDE_RECHECK_MS = 5_000;

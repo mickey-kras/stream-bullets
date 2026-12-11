@@ -12,6 +12,7 @@ import { dockRoutes } from "./dock";
 import { liveRoutes } from "./live";
 import { notificationRoutes } from "./notifications";
 import { moderationRoutes } from "./moderation";
+import { pageBlockRoutes } from "./page-blocks";
 import type { ApiRoute } from "./router";
 import { scheduleRoutes } from "./schedule";
 import { streamerRoutes } from "./streamers";
@@ -29,6 +30,7 @@ export const apiRoutes: readonly ApiRoute[] = [
   ...notificationRoutes,
   ...imageRoutes,
   ...moderationRoutes,
+  ...pageBlockRoutes,
   ...scheduleRoutes,
   ...communityRoutes,
   ...liveRoutes,
