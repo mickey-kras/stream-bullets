@@ -40077,7 +40077,7 @@
       "relation": "calls",
       "source": "app_lib_channel_link_formatchannellink",
       "source_file": "app/lib/channel-link.ts",
-      "source_location": "L74",
+      "source_location": "L81",
       "target": "app_lib_channel_link_safedecode",
       "weight": 1.0
     },
@@ -40089,7 +40089,7 @@
       "relation": "calls",
       "source": "app_lib_channel_link_formatchannellink",
       "source_file": "app/lib/channel-link.ts",
-      "source_location": "L79",
+      "source_location": "L86",
       "target": "app_lib_channel_link_platformof",
       "weight": 1.0
     },
@@ -40101,7 +40101,19 @@
       "relation": "calls",
       "source": "app_lib_channel_link_formatchannellink",
       "source_file": "app/lib/channel-link.ts",
-      "source_location": "L88",
+      "source_location": "L94",
+      "target": "app_lib_channel_link_fallbackhandle",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_channel_link_formatchannellink",
+      "source_file": "app/lib/channel-link.ts",
+      "source_location": "L94",
       "target": "app_lib_channel_link_platformhandle",
       "weight": 1.0
     },
@@ -308470,6 +308482,17 @@
       "source": "app_lib_channel_link",
       "source_file": "app/lib/channel-link.ts",
       "source_location": "L68",
+      "target": "app_lib_channel_link_fallbackhandle",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_channel_link",
+      "source_file": "app/lib/channel-link.ts",
+      "source_location": "L75",
       "target": "app_lib_channel_link_formatchannellink",
       "weight": 1.0
     },
@@ -413446,11 +413469,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_channel_link_fallbackhandle",
+      "label": "fallbackHandle()",
+      "norm_label": "fallbackhandle()",
+      "source_file": "app/lib/channel-link.ts",
+      "source_location": "L68"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_channel_link_formatchannellink",
       "label": "formatChannelLink()",
       "norm_label": "formatchannellink()",
       "source_file": "app/lib/channel-link.ts",
-      "source_location": "L68"
+      "source_location": "L75"
     },
     {
       "_callable": true,
