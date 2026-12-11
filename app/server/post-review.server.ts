@@ -106,34 +106,33 @@ async function holdIfFlagged(env: AppEnv, post: NewHeld, options: PostOptions): 
   if (flag === null) return null;
   // The topic or poll must be on the page, and the parent of a reply or the edited comment must still be there.
   const target: string | null = post.commentId ?? post.parentId ?? null;
-  const result = await env.DB.prepare(
+  const insert = env.DB.prepare(
     `INSERT INTO held_posts (id,streamer_id,author_id,kind,entry_id,comment_id,payload,flag,created_at)
       SELECT ?1,s.id,?2,?3,?4,?5,?6,?7,?8 FROM streamers s WHERE s.id=?9
         AND (?4 IS NULL OR EXISTS(SELECT 1 FROM entries e WHERE e.id=?4 AND e.streamer_id=s.id))
         AND (?10 IS NULL OR EXISTS(SELECT 1 FROM entry_comments c WHERE c.id=?10 AND c.entry_id=?4 AND c.removed_at IS NULL))
         AND (SELECT count(*) FROM held_posts h WHERE h.streamer_id=s.id) < ?11`,
-  )
-    .bind(
-      post.id,
-      post.authorId,
-      post.kind,
-      post.entryId ?? null,
-      post.commentId ?? null,
-      JSON.stringify(post.payload),
-      flag,
-      Date.now(),
-      post.streamerId,
-      target,
-      MAX_HELD_PER_PAGE,
-    )
-    .run();
-  if (result.meta.changes === 0)
+  ).bind(
+    post.id,
+    post.authorId,
+    post.kind,
+    post.entryId ?? null,
+    post.commentId ?? null,
+    JSON.stringify(post.payload),
+    flag,
+    Date.now(),
+    post.streamerId,
+    target,
+    MAX_HELD_PER_PAGE,
+  );
+  // In the same transaction, a new held edit replaces the earlier held edits of its comment.
+  const replace = env.DB.prepare(
+    `DELETE FROM held_posts WHERE kind='edit' AND comment_id=?1 AND id<>?2
+      AND EXISTS(SELECT 1 FROM held_posts WHERE id=?2)`,
+  ).bind(post.commentId ?? null, post.id);
+  const [result] = await env.DB.batch(post.kind === "edit" ? [insert, replace] : [insert]);
+  if (!result?.meta.changes)
     throw new HttpError(409, "This post can't be saved right now. Check the topic and try again later.");
-  // Keep only the newest held edit of a comment.
-  if (post.kind === "edit")
-    await env.DB.prepare("DELETE FROM held_posts WHERE kind='edit' AND comment_id=? AND id<>?")
-      .bind(post.commentId ?? null, post.id)
-      .run();
   return { id: post.id, held: true };
 }
 

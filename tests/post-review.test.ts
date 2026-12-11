@@ -238,6 +238,15 @@ describe("holding posts", (): void => {
     expect(await commentTexts(null)).toContain("Polite now");
   });
 
+  it("keeps one held edit when two flagged edits arrive at the same time", async (): Promise<void> => {
+    answer = unsafe("S12");
+    await Promise.all([
+      mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Lewd A" }),
+      mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Lewd B" }),
+    ]);
+    expect(await ownHeld("troll")).toHaveLength(1);
+  });
+
   it("drops the held edits of a removed comment and the held replies to it", async (): Promise<void> => {
     // A live reply keeps the removed comment as a placeholder.
     await env.DB.prepare(
