@@ -132,16 +132,11 @@ export function ModerationBar({ row, onClose }: Readonly<{ row: LiveChatRow; onC
   );
 }
 
-/**
- * One flagged message in the list of the Live panel: its category, its text, "Not a problem", and the moderation bar
- * when the owner can moderate its platform. The AI check never bans: Ban here is the owner's own click.
- */
-function FlaggedItem({ row, moderated }: Readonly<{ row: LiveChatRow; moderated: boolean }>): ReactNode {
+/** Releases a held message of a list of the Live panel to the overlay: "Not a problem" and "Show on overlay". */
+function useRelease(row: LiveChatRow): { busy: boolean; problem: string | null; release: () => Promise<void> } {
   const api: ControlApi = useContext(ControlApiContext);
   const [busy, setBusy] = useState<boolean>(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [open, setOpen] = useState<boolean>(false);
-  const category: string = row.flag === null || !isViolation(row.flag) ? "" : t(CATEGORY_TEXT[row.flag]);
 
   async function release(): Promise<void> {
     setBusy(true);
@@ -154,6 +149,18 @@ function FlaggedItem({ row, moderated }: Readonly<{ row: LiveChatRow; moderated:
       setBusy(false);
     }
   }
+
+  return { busy, problem, release };
+}
+
+/**
+ * One flagged message in the list of the Live panel: its category, its text, "Not a problem", and the moderation bar
+ * when the owner can moderate its platform. The AI check never bans: Ban here is the owner's own click.
+ */
+function FlaggedItem({ row, moderated }: Readonly<{ row: LiveChatRow; moderated: boolean }>): ReactNode {
+  const { busy, problem, release } = useRelease(row);
+  const [open, setOpen] = useState<boolean>(false);
+  const category: string = row.flag === null || !isViolation(row.flag) ? "" : t(CATEGORY_TEXT[row.flag]);
 
   return (
     <li className="tl-flagged-item" data-flagged={row.id}>
@@ -209,21 +216,7 @@ function rowText(row: LiveChatRow): string {
  * "Dismiss". It has no moderation: the message is not a violation.
  */
 function CareItem({ row, onDismiss }: Readonly<{ row: LiveChatRow; onDismiss: () => void }>): ReactNode {
-  const api: ControlApi = useContext(ControlApiContext);
-  const [busy, setBusy] = useState<boolean>(false);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  async function show(): Promise<void> {
-    setBusy(true);
-    setProblem(null);
-    try {
-      await api.release({ platform: row.platform, messageId: row.messageId });
-    } catch (error: unknown) {
-      setProblem(problemText(error));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const { busy, problem, release: show } = useRelease(row);
 
   return (
     <li className="tl-care-item" data-care={row.id}>
