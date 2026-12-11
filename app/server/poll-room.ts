@@ -50,6 +50,8 @@ const USER_ID = /^[\w-]{1,100}$/;
 export const RESYNC_INTERVAL_MS = 15_000;
 export const IDLE_RESYNC_MS = 60_000;
 const STREAMER_ID = ENTRY_ID;
+// Read the side of a player again after this interval: the page block or the restriction of the account can change.
+export const SIDE_RECHECK_MS = 5_000;
 // Cache non-live battle lookups for this interval.
 const NOT_LIVE_CACHE_MS = 2_000;
 const ROOM_PATHS: Readonly<Record<string, "GET" | "POST">> = {
@@ -84,6 +86,9 @@ interface Battle {
   players: Set<string>;
   assistedPlayers: Set<string>;
   sideOf: Map<string, Promise<number | null>>;
+  // When each cached side was last read from D1. A side older than SIDE_RECHECK_MS is read again, so a block or a
+  // restriction stops the taps of a player during a battle. Sides from stored taps have no time yet.
+  sideAt: Map<string, number>;
   // Players pending a D1 flush.
   pending: Set<string>;
   seqs: Map<WebSocket, number>;
@@ -503,12 +508,22 @@ export class PollRoom extends DurableObject<AppEnv> {
     return { type: "mash-ack", id: battle.id, mine: battle.mine.get(userId) ?? 0, accepted };
   }
 
-  // Cache player sides per battle, but never cache lookup failures.
+  // Cache player sides per battle for SIDE_RECHECK_MS, but never cache lookup failures. A failed recheck keeps the
+  // side it had.
   private async sideFor(battle: Battle, userId: string): Promise<number | null | undefined> {
+    const now = Date.now();
     let side = battle.sideOf.get(userId);
-    if (!side) {
-      side = this.lookupSide(battle.id, userId);
+    if (!side || (battle.sideAt.get(userId) ?? 0) + SIDE_RECHECK_MS <= now) {
+      const previous = side;
+      const lookup = this.lookupSide(battle.id, userId);
+      side = previous
+        ? lookup.catch((): Promise<number | null> => {
+            console.error("mash_side_lookup_failed");
+            return previous;
+          })
+        : lookup;
       battle.sideOf.set(userId, side);
+      battle.sideAt.set(userId, now);
     }
     try {
       return await side;
@@ -579,6 +594,7 @@ export class PollRoom extends DurableObject<AppEnv> {
       players: new Set(),
       assistedPlayers: new Set(),
       sideOf: new Map(),
+      sideAt: new Map(),
       pending: new Set(),
       seqs: new Map(),
       recent: [],

@@ -3,7 +3,7 @@ import type { AppEnv } from "../app/env";
 import { MASH_FLUSH_MS, MASH_TICK_MS } from "../app/lib/mash";
 import { DEFAULT_LAYERS, emptyCells, type Orientation } from "../app/lib/overlay-layers";
 import { MAX_PENDING_MESSAGES } from "../app/server/message-gate";
-import { IDLE_RESYNC_MS, PollRoom, RESYNC_INTERVAL_MS } from "../app/server/poll-room";
+import { IDLE_RESYNC_MS, PollRoom, RESYNC_INTERVAL_MS, SIDE_RECHECK_MS } from "../app/server/poll-room";
 import type { LiveSnapshot } from "../app/types";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 import {
@@ -1063,6 +1063,35 @@ describe("live room tap messages", (): void => {
     expect(await tap(await join({ user: "nobody" }), id, 1, 1)).toEqual({ type: "mash-denied", id, reason: "pick" });
     // Stale side 3 from before a battle changed to two sides.
     expect(await tap(await join({ user: "player-3" }), id, 1, 1)).toMatchObject({ reason: "pick" });
+  });
+
+  it("stops the taps of a player blocked or restricted during a battle, and keeps a side when a recheck fails", async (): Promise<void> => {
+    const id = await rows.addBattle({ "player-1": 0 }, { endsAt: Date.now() + 60_000 });
+    const socket = await join({ user: "player-1" });
+    const later = (): void => {
+      vi.setSystemTime(Date.now() + SIDE_RECHECK_MS);
+    };
+    expect(await tap(socket, id, 1, 1)).toMatchObject({ type: "mash-ack", accepted: 1 });
+    await database.db.prepare("INSERT INTO page_blocks (streamer_id, user_id) VALUES (?, 'player-1')").bind(streamerId).run();
+    // The cached side still counts until the recheck.
+    expect(await tap(socket, id, 1, 2)).toMatchObject({ type: "mash-ack" });
+    later();
+    expect(await tap(socket, id, 1, 3)).toEqual({ type: "mash-denied", id, reason: "pick" });
+    await database.db.prepare("DELETE FROM page_blocks").run();
+    later();
+    expect(await tap(socket, id, 1, 4)).toMatchObject({ type: "mash-ack" });
+    // A failed recheck keeps the side it had.
+    faults.fail(/SELECT choice FROM entry_votes/);
+    later();
+    expect(await tap(socket, id, 1, 5)).toMatchObject({ type: "mash-ack" });
+    faults.heal();
+    await database.db.prepare("INSERT INTO account_restrictions (user_id) VALUES ('player-1')").run();
+    try {
+      later();
+      expect(await tap(socket, id, 1, 6)).toEqual({ type: "mash-denied", id, reason: "pick" });
+    } finally {
+      await database.db.prepare("DELETE FROM account_restrictions").run();
+    }
   });
 
   it("refuses taps before the start, after the end, on a frozen page and for an unknown battle", async (): Promise<void> => {

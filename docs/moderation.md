@@ -22,6 +22,7 @@ A page block applies to one account on one page.
 - The blocked account can delete its own topics, polls, and comments.
 - The content of the account stays on the page. The owner or an administrator can remove it.
 - A blocked account in a Mash Battle has no side. Its taps do not count.
+  The live room reads the side of each player again every 5 seconds. A block during a battle stops the taps in 5 seconds or less.
 
 The page owner blocks an account from the **…** menu of a topic or a comment on the own page.
 The **Blocked accounts** section of Streamer tools (`/tools?view=blocked`) lists the blocked accounts. Each row has **Unblock**.
