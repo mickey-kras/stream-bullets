@@ -240,6 +240,21 @@ describe("holding posts", (): void => {
     expect(await commentTexts(null)).toContain("Polite now");
   });
 
+  it("keeps a newer held edit when an older one is approved", async (): Promise<void> => {
+    answer = unsafe("S12");
+    const older = await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Lewd old" });
+    // A newer held edit that arrived after the approval claimed the older one.
+    const newer = "50000000-0000-4000-8000-0000000000ff";
+    await env.DB.prepare(
+      `INSERT INTO held_posts (id,streamer_id,author_id,kind,entry_id,comment_id,payload,flag,created_at)
+        VALUES (?,?,'troll','edit',?,?,?,'sexual',?)`,
+    )
+      .bind(newer, PAGE, TOPIC, COMMENT, JSON.stringify({ action: "edit", id: COMMENT, text: "Lewd new" }), Date.now())
+      .run();
+    await resolveHeld(env, "owner", { action: "approve", id: older.id });
+    expect((await ownHeld("troll")).map((item) => item.id)).toEqual([newer]);
+  });
+
   it("keeps one held edit when two flagged edits arrive at the same time", async (): Promise<void> => {
     answer = unsafe("S12");
     await Promise.all([

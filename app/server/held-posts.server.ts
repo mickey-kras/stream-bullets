@@ -254,7 +254,7 @@ async function restoreHeld(env: AppEnv, row: HeldRow): Promise<void> {
 }
 
 // The approval writes as the author, without the check and without the quota of the author.
-const APPROVAL: PostOptions = { review: false, quota: false };
+const APPROVAL: PostOptions = { review: false, quota: false, approval: true };
 
 /** Publishes a held post as its author, with its ID. An edit changes its comment. */
 async function publish(env: AppEnv, row: HeldRow): Promise<void> {

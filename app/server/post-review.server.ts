@@ -36,6 +36,8 @@ export interface PostOptions {
   review?: boolean;
   quota?: boolean;
   id?: string;
+  /** The write publishes an approved held post. */
+  approval?: boolean;
 }
 
 /**

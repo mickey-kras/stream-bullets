@@ -436,10 +436,10 @@ export async function mutateComment(
         AND NOT EXISTS(SELECT 1 FROM comment_mentions m WHERE m.comment_id=notifications.comment_id AND m.user_id=notifications.user_id)`).bind(
         action.id,
       ),
-      // Drop the held edits of this comment, so an older text cannot come back.
+      // A new edit drops the held edits of this comment, so an older text cannot come back. An approval keeps them.
       env.DB.prepare(
-        "DELETE FROM held_posts WHERE kind='edit' AND comment_id=? AND EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND author_id=?)",
-      ).bind(action.id, action.id, viewerId),
+        "DELETE FROM held_posts WHERE ?4=0 AND kind='edit' AND comment_id=?1 AND EXISTS(SELECT 1 FROM entry_comments WHERE id=?2 AND author_id=?3)",
+      ).bind(action.id, action.id, viewerId, post.approval ? 1 : 0),
       env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(comment.streamer_id),
     ]);
     if (!result[1].meta.changes) throw new HttpError(404, "Comment not found.");
