@@ -189,6 +189,66 @@ describe("the AI check", (): void => {
   });
 });
 
+describe("a message that may need support (self-harm)", (): void => {
+  it("keeps it off the overlay and in Live, and never deletes, times out, records or counts it", async (): Promise<void> => {
+    await checking("twitch", { aiCheck: { enabled: true, mode: "timeout" } });
+    verdicts.set("i want to hurt myself", "unsafe\nS11");
+    // A sign of self-harm wins over a violation category in the same answer: the message is never punished.
+    verdicts.set("i will hurt myself and you", "unsafe\nS1,S11");
+    const care = message("i want to hurt myself");
+    await h.deliver([care, message("i will hurt myself and you")]);
+    expect(calls()).toEqual([]);
+    expect(await violations()).toEqual([]);
+    // The stored message has the care flag: "Show on overlay" releases it.
+    const shown = await h.call("POST", "chat-bot/release", {
+      user: "owner",
+      body: { platform: "twitch", messageId: care.messageId },
+    });
+    expect(await shown.json()).toEqual({ result: "done" });
+    // No step on the ladder: the first violation after it still gets 30 minutes.
+    verdicts.set("you are vile", "unsafe\nS10");
+    await h.deliver([message("you are vile")]);
+    expect(timeouts()).toEqual([1_800]);
+    expect(await violations()).toEqual([{ category: "harassment", decision: "timeout", duration_sec: 1_800 }]);
+  });
+});
+
+describe("the characters game", (): void => {
+  it("never reads its commands: no filter, no AI check, also when a viewer repeats them", async (): Promise<void> => {
+    await checking("twitch", {
+      aiCheck: { enabled: true, mode: "timeout" },
+      filters: { repeats: { enabled: true, action: "timeout", durationSec: 600 }, caps: { enabled: true } },
+    });
+    const commands = [
+      "!jump",
+      "!jump",
+      "!jump",
+      "!jump",
+      "!RIGHT 3",
+      "!right 3",
+      "!right 3",
+      "!dig left 5",
+      "!dig left 5",
+    ];
+    for (const text of commands) await h.deliver([message(text)]);
+    await h.deliver([message("!JETPACK 20"), message("!JETPACK 20"), message("!JETPACK 20")]);
+    expect(run).not.toHaveBeenCalled();
+    expect(calls()).toEqual([]);
+  });
+
+  it("still reads a command with other words, and a repeated message that is not a command", async (): Promise<void> => {
+    await checking("twitch", {
+      aiCheck: { enabled: true },
+      filters: { repeats: { enabled: true } },
+    });
+    verdicts.set("!dig you are vile", "unsafe\nS10");
+    await h.deliver([message("!dig you are vile")]);
+    expect(await violations()).toEqual([{ category: "harassment", decision: "hidden", duration_sec: null }]);
+    for (let index = 0; index < 3; index += 1) await h.deliver([message("buy cheap followers")]);
+    expect(calls().filter((item: ProviderCall): boolean => item.method === "DELETE")).toHaveLength(1);
+  });
+});
+
 describe("the never-ban rule", (): void => {
   it("never sends a permanent ban from the AI check, whatever the history of the viewer", async (): Promise<void> => {
     await checking("twitch", { aiCheck: { enabled: true, mode: "timeout" } });
@@ -196,7 +256,8 @@ describe("the never-ban rule", (): void => {
     for (let index = 0; index < 6; index += 1) await h.deliver([message("you are vile")]);
     const bans = calls().filter((item: ProviderCall): boolean => item.method === "POST");
     expect(bans.length).toBe(6);
-    for (const item of bans) expect((JSON.parse(item.body) as { data: { duration?: number } }).data.duration).toBeGreaterThan(0);
+    for (const item of bans)
+      expect((JSON.parse(item.body) as { data: { duration?: number } }).data.duration).toBeGreaterThan(0);
   });
 
   it("refuses a ban of an automatic origin before any check or call", async (): Promise<void> => {
@@ -241,7 +302,9 @@ describe("the naughty list", (): void => {
       body: { platform: "twitch", action: "ban", userId: "222" },
     });
     expect(ban.status).toBe(200);
-    const after = await (await h.call("GET", "chat-bot/naughty-list", { user: "owner" })).json<{ chatters: unknown[] }>();
+    const after = await (await h.call("GET", "chat-bot/naughty-list", { user: "owner" })).json<{
+      chatters: unknown[];
+    }>();
     expect(after.chatters).toEqual([]);
   });
 
@@ -257,8 +320,11 @@ describe("the naughty list", (): void => {
       .run();
     await cleanExpiredData(h.env, Date.now());
     expect(
-      (await h.env.DB.prepare("SELECT count(*) AS n FROM chat_violations WHERE platform_user_id='333'").first<{ n: number }>())
-        ?.n,
+      (
+        await h.env.DB.prepare("SELECT count(*) AS n FROM chat_violations WHERE platform_user_id='333'").first<{
+          n: number;
+        }>()
+      )?.n,
     ).toBe(0);
     const response = await h.ingest
       .get(h.ingest.idFromName(page))
@@ -273,7 +339,9 @@ describe("the naughty list", (): void => {
       });
     expect(response.status).toBeLessThan(300);
     await state().drain();
-    const list = await (await h.call("GET", "chat-bot/naughty-list", { user: "owner" })).json<{ chatters: unknown[] }>();
+    const list = await (await h.call("GET", "chat-bot/naughty-list", { user: "owner" })).json<{
+      chatters: unknown[];
+    }>();
     expect(list.chatters).toEqual([]);
   });
 });

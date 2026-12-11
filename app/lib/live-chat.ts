@@ -9,7 +9,7 @@ import {
   type SupportKind,
   type SupportSource,
 } from "./activity";
-import type { AiCategory } from "./chat-ai-check";
+import { CARE_FLAG, type AiFlag } from "./chat-ai-check";
 import { MAX_REMOVED_IDS, displayFragments, isChatCommand } from "./chat-feed";
 
 /**
@@ -59,7 +59,7 @@ export interface LiveChatRow extends RowBase {
    * The AI check flagged the message with this category (docs/chat-bot.md#ai-check): the overlay does not show it,
    * and the owner can act on it or release it. Null: not flagged, or released.
    */
-  flag: AiCategory | null;
+  flag: AiFlag | null;
 }
 
 /** A support event in the log. The log has one row for each event ID. */
@@ -185,7 +185,7 @@ function moderate(state: LiveChatState, match: (row: LiveChatRow) => boolean, id
 }
 
 /** Sets the flag of one chat row. A row that the log no longer has, or a removed row, stays as it is. */
-function flagRow(state: LiveChatState, id: string, flag: AiCategory | null): LiveChatState {
+function flagRow(state: LiveChatState, id: string, flag: AiFlag | null): LiveChatState {
   const index: number = state.rows.findIndex((row: LiveRow): boolean => row.kind === "chat" && row.id === id);
   const row: LiveRow | undefined = state.rows[index];
   if (row?.kind !== "chat" || row.removed || row.flag === flag) return state;
@@ -197,7 +197,20 @@ function flagRow(state: LiveChatState, id: string, flag: AiCategory | null): Liv
 /** The flagged messages that are still in the log and not removed, the newest first: the list of the Live panel. */
 export function flaggedRows(rows: readonly LiveRow[]): LiveChatRow[] {
   return rows
-    .filter((row: LiveRow): row is LiveChatRow => row.kind === "chat" && row.flag !== null && !row.removed)
+    .filter(
+      (row: LiveRow): row is LiveChatRow =>
+        row.kind === "chat" && row.flag !== null && row.flag !== CARE_FLAG && !row.removed,
+    )
+    .reverse();
+}
+
+/**
+ * The messages with the care flag (docs/chat-bot.md#care-flag), the newest first: Live shows them apart from the
+ * violations, as "May need support".
+ */
+export function careRows(rows: readonly LiveRow[]): LiveChatRow[] {
+  return rows
+    .filter((row: LiveRow): row is LiveChatRow => row.kind === "chat" && row.flag === CARE_FLAG && !row.removed)
     .reverse();
 }
 
@@ -221,7 +234,7 @@ function receiveEvent(state: LiveChatState, event: ActivityEvent): LiveChatState
     case "flag":
     case "release": {
       const id = `${event.platform}:${event.messageId}`;
-      const flag: AiCategory | null = event.kind === "flag" ? event.category : null;
+      const flag: AiFlag | null = event.kind === "flag" ? event.category : null;
       return flagRow(state, id, flag);
     }
     case "status":

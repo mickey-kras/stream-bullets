@@ -14,7 +14,6 @@ export const CATEGORY_TEXT: Readonly<Record<AiCategory, MessageId>> = {
   violence: "chatBot.ai.category.violence",
   sexual: "chatBot.ai.category.sexual",
   harassment: "chatBot.ai.category.harassment",
-  self_harm: "chatBot.ai.category.self_harm",
   spam: "chatBot.ai.category.spam",
 };
 
@@ -94,6 +93,9 @@ export function AiCheck({ editor }: Readonly<{ editor: ChatBotEditor }>): ReactN
               </label>
             ))}
           </fieldset>
+          <p className="muted" data-chat-bot-ai-support="">
+            {t("chatBot.ai.support")}
+          </p>
           <label className="ch-bot-wait">
             <span>{t("chatBot.ai.hold")}</span>
             <select

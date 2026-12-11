@@ -96,16 +96,18 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           </li>
           <li>
             The AI check of live chat is also off until you turn it on. When it is on, Cloudflare Workers AI reads the
-            text of each new chat message of a viewer, also of a viewer without a StreamBullets account, and says whether
-            it breaks a safety category: violence and threats, sexual content, harassment and hate, self-harm, or spam
-            and scams. Messages of the streamer and of moderators are not checked. A flagged message does not show on
-            the overlay, and Live lists it for the streamer. If the streamer chose it, we also delete the message and
-            time out its sender as the streamer’s account: 30 minutes, then 2 hours, then 24 hours for repeated
-            violations in the same stream. Automation never bans. We do not store the message text. For each flagged
-            message we keep a violation record with the sender’s platform user ID and display name, the category, the
-            decision and the time, for 90 days. The streamer sees these records in the stream report and in a list of
-            repeat violators. We do not use chat messages to train AI models, and Cloudflare does not keep the text
-            for this model.
+            text of each new chat message of a viewer, also of a viewer without a StreamBullets account, and says
+            whether it breaks a safety category: violence and threats, sexual content, harassment and hate, or spam and
+            scams. Messages of the streamer and of moderators, and commands of the characters game, are not checked. A
+            flagged message does not show on the overlay, and Live lists it for the streamer. If the streamer chose it,
+            we also delete the message and time out its sender as the streamer’s account: 30 minutes, then 2 hours,
+            then 24 hours for repeated violations in the same stream. Automation never bans. We do not store the
+            message text. For each flagged message we keep a violation record with the sender’s platform user ID and
+            display name, the category, the decision and the time, for 90 days. The streamer sees these records in the
+            stream report and in a list of repeat violators. A message about suicide or self-harm is not a violation: it
+            does not show on the overlay, Live shows it to the streamer as possibly needing support, and we never delete
+            it, time out its sender or keep a record of it. We do not use chat messages to train AI models, and
+            Cloudflare does not keep the text for this model.
           </li>
         </ul>
         <p>
@@ -525,8 +527,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         </li>
         <li>
           <strong>AI check records</strong> of live chat (platform user ID, display name, category, decision and time)
-          are deleted 90 days after the message by the hourly task. A record leaves the list of repeat violators at
-          once when the streamer bans the viewer. Deleting the page deletes its records.
+          are deleted 90 days after the message by the hourly task. A record leaves the list of repeat violators at once
+          when the streamer bans the viewer. Deleting the page deletes its records.
         </li>
         <li>
           <strong>Earlier texts of an edited comment</strong> are deleted 90 days after the edit by the hourly task.

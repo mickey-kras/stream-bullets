@@ -265,7 +265,6 @@
   "chatBot.active": "Activos: {count}",
   "chatBot.ai.categories": "Categorías",
   "chatBot.ai.category.harassment": "Acoso y odio",
-  "chatBot.ai.category.self_harm": "Autolesiones",
   "chatBot.ai.category.sexual": "Contenido sexual",
   "chatBot.ai.category.spam": "Spam y estafas",
   "chatBot.ai.category.violence": "Violencia y amenazas",
@@ -2096,5 +2095,11 @@
   "chatBot.words.confirm": "¿Eliminar {word}?",
   "chatBot.words.invalid": "Usa letras o dígitos, como máximo {max} caracteres.",
   "chatBot.words.twice": "{word} ya está en la lista.",
-  "chatBot.notes.filters": "Los filtros hacen como máximo {count} acciones por minuto en cada plataforma. En YouTube, cada acción usa parte del límite diario de YouTube."
+  "chatBot.notes.filters": "Los filtros hacen como máximo {count} acciones por minuto en cada plataforma. En YouTube, cada acción usa parte del límite diario de YouTube.",
+  "chatBot.ai.support": "Un mensaje sobre suicidio o autolesión no es una infracción. No aparece en tu overlay, y Live lo muestra como «Puede necesitar apoyo». Nunca se borra ni provoca una expulsión temporal, y no se cuenta ni se guarda como infracción.",
+  "tools.live.care.title": "Puede necesitar apoyo",
+  "tools.live.care.note": "La revisión con IA encontró señales de que estos espectadores pueden estar pasándolo mal. Sus mensajes no aparecen en tu overlay. No pasa nada más: ni borrado, ni expulsión temporal, ni registro.",
+  "tools.live.care.show": "Mostrar en el overlay",
+  "tools.live.care.dismiss": "Descartar",
+  "tools.live.care.mark": "Puede necesitar apoyo"
 }

@@ -265,7 +265,6 @@
   "chatBot.active": "Aktiv: {count}",
   "chatBot.ai.categories": "Kategorien",
   "chatBot.ai.category.harassment": "Belästigung und Hass",
-  "chatBot.ai.category.self_harm": "Selbstverletzung",
   "chatBot.ai.category.sexual": "Sexuelle Inhalte",
   "chatBot.ai.category.spam": "Spam und Betrug",
   "chatBot.ai.category.violence": "Gewalt und Drohungen",
@@ -2096,5 +2095,11 @@
   "chatBot.words.confirm": "{word} löschen?",
   "chatBot.words.invalid": "Verwende Buchstaben oder Ziffern, höchstens {max} Zeichen.",
   "chatBot.words.twice": "{word} steht schon auf der Liste.",
-  "chatBot.notes.filters": "Die Filter führen auf jeder Plattform höchstens {count} Aktionen pro Minute aus. Auf YouTube verbraucht jede Aktion einen Teil des täglichen YouTube-Limits."
+  "chatBot.notes.filters": "Die Filter führen auf jeder Plattform höchstens {count} Aktionen pro Minute aus. Auf YouTube verbraucht jede Aktion einen Teil des täglichen YouTube-Limits.",
+  "chatBot.ai.support": "Eine Nachricht über Suizid oder Selbstverletzung ist kein Verstoß. Sie erscheint nicht im Overlay, und Live zeigt sie als „Braucht vielleicht Unterstützung“. Sie wird nie gelöscht, führt nie zu einem Timeout und wird nicht als Verstoß gezählt oder gespeichert.",
+  "tools.live.care.title": "Braucht vielleicht Unterstützung",
+  "tools.live.care.note": "Die KI-Prüfung hat Anzeichen gefunden, dass es diesen Zuschauern nicht gut geht. Ihre Nachrichten erscheinen nicht im Overlay. Sonst passiert nichts: kein Löschen, kein Timeout, kein Eintrag.",
+  "tools.live.care.show": "Im Overlay zeigen",
+  "tools.live.care.dismiss": "Ausblenden",
+  "tools.live.care.mark": "Braucht vielleicht Unterstützung"
 }

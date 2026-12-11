@@ -151,6 +151,7 @@ With reduced motion, the demos stand still.
   See [Channel connections and activity](channel-connections.md#event-contract).
 - A command from a viewer without a character waits in the queue. The character first enters.
   The command then runs when the character walks in the walking limits. The playground never runs a command that viewers cannot see.
+- The [automatic filters and the AI check](chat-bot.md#characters-game) of the chatbot never act on a command. Examples are `!jump` and `!dig left 3`. Such a command gets no delete, no timeout, and no overlay hold, also when a viewer sends it many times.
 - The owner can disable `!push` and `!shove` in the characters settings. This also cancels queued and unfinished pushes.
 - A command in its cooldown group does nothing. A queued command that is older than 10 seconds expires.
 - Work of more than one block ends before the next command starts. `!stop` ends it at once.

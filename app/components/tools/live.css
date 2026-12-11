@@ -1025,3 +1025,22 @@ body:has(.dock-page) {
 .tl-flagged-text {
   overflow-wrap: anywhere;
 }
+.tl-chat-care {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+.tl-care {
+  margin-block: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: var(--radius-control);
+  background: var(--card);
+}
+.tl-care-item {
+  padding-block: 0.5rem;
+}
+.tl-care-item p {
+  margin: 0 0 0.25rem;
+}

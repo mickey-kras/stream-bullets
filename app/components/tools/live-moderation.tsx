@@ -3,7 +3,8 @@ import { t, type MessageId } from "../../i18n";
 import { TIMEOUT_CHOICES, type ChatModeration, type TimeoutSeconds } from "../../lib/chat-moderation";
 import { lengthText } from "../timeout-length";
 import type { ActivityPlatform } from "../../lib/activity";
-import { flaggedRows, type LiveChatRow, type LiveRow } from "../../lib/live-chat";
+import { flaggedRows, careRows, type LiveChatRow, type LiveRow } from "../../lib/live-chat";
+import { isViolation } from "../../lib/chat-ai-check";
 import { CATEGORY_TEXT } from "../channels/chat-bot-ai-check";
 import { detached } from "../../lib/detached";
 import { ApiError, errorMessage } from "../api";
@@ -140,7 +141,7 @@ function FlaggedItem({ row, moderated }: Readonly<{ row: LiveChatRow; moderated:
   const [busy, setBusy] = useState<boolean>(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [open, setOpen] = useState<boolean>(false);
-  const category: string = row.flag === null ? "" : t(CATEGORY_TEXT[row.flag]);
+  const category: string = row.flag === null || !isViolation(row.flag) ? "" : t(CATEGORY_TEXT[row.flag]);
 
   async function release(): Promise<void> {
     setBusy(true);
@@ -191,6 +192,88 @@ function FlaggedItem({ row, moderated }: Readonly<{ row: LiveChatRow; moderated:
         </p>
       )}
     </li>
+  );
+}
+
+/** The text of a message in a list of the Live panel. */
+function rowText(row: LiveChatRow): string {
+  const text: string = row.fragments
+    .map((fragment) => (fragment.type === "text" ? fragment.text : fragment.name))
+    .join("");
+  return row.truncated ? `${text}…` : text;
+}
+
+/**
+ * One message with the care flag (docs/chat-bot.md#care-flag): its viewer, its text, "Show on overlay" and
+ * "Dismiss". It has no moderation: the message is not a violation.
+ */
+function CareItem({ row, onDismiss }: Readonly<{ row: LiveChatRow; onDismiss: () => void }>): ReactNode {
+  const api: ControlApi = useContext(ControlApiContext);
+  const [busy, setBusy] = useState<boolean>(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function show(): Promise<void> {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await api.release({ platform: row.platform, messageId: row.messageId });
+    } catch (error: unknown) {
+      setProblem(problemText(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className="tl-care-item" data-care={row.id}>
+      <p>
+        <strong>
+          <bdi>{row.name}</bdi>
+        </strong>{" "}
+        <span className="muted">{PLATFORM_NAMES[row.platform]}</span>
+      </p>
+      <p className="tl-flagged-text" dir="auto">
+        {rowText(row)}
+      </p>
+      <div className="tl-actions">
+        <button type="button" className="small-button" disabled={busy} data-care-show onClick={() => detached(show())}>
+          {t("tools.live.care.show")}
+        </button>
+        <button type="button" className="small-button" disabled={busy} data-care-dismiss onClick={onDismiss}>
+          {t("tools.live.care.dismiss")}
+        </button>
+      </div>
+      {problem !== null && (
+        <p className="tl-mod-problem" role="alert">
+          {problem}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/**
+ * The messages with the care flag, the newest first, apart from the violations and in a calm style. Dismiss takes a
+ * message off this list in this panel only; the message stays off the overlay. Nothing shows without one.
+ */
+export function CareList({ rows }: Readonly<{ rows: readonly LiveRow[] }>): ReactNode {
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set<string>());
+  const support: LiveChatRow[] = careRows(rows).filter((row: LiveChatRow): boolean => !dismissed.has(row.id));
+  if (support.length === 0) return null;
+  return (
+    <section className="tl-care" aria-label={t("tools.live.care.title")} data-care-list>
+      <h3 className="tl-flagged-title">{t("tools.live.care.title")}</h3>
+      <p className="muted">{t("tools.live.care.note")}</p>
+      <ul className="tl-flagged-items">
+        {support.map((row: LiveChatRow) => (
+          <CareItem
+            key={row.id}
+            row={row}
+            onDismiss={() => setDismissed((before) => new Set<string>([...before, row.id]))}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }
 

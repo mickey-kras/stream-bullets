@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ActivityChat, ActivityEvent } from "../app/lib/activity";
 import { keepHistory, emptyHistory } from "../app/lib/activity-history";
 import { CHAT_LIMITS, chatReducer, initialChatState, nextWakeAt, type ChatState } from "../app/lib/chat-feed";
-import { flaggedRows, initialLiveChat, liveChatReducer } from "../app/lib/live-chat";
+import { flaggedRows, initialLiveChat, liveChatReducer, careRows } from "../app/lib/live-chat";
 
 /** The overlay hold of the AI check (docs/chat-bot.md#overlay-hold): hold, flag and release. */
 
@@ -127,6 +127,22 @@ describe("the Live panel and the history", (): void => {
     expect(flaggedRows(state.rows).map((row) => [row.id, row.flag])).toEqual([["twitch:a", "harassment"]]);
     state = liveChatReducer(state, { type: "message", message: { type: "event", event: release("a") } });
     expect(flaggedRows(state.rows)).toEqual([]);
+  });
+
+  it("lists a message that may need support apart from the violations, and keeps it off the overlay", (): void => {
+    const care: ActivityEvent = { ...flag("b"), category: "self_harm" } as ActivityEvent;
+    let state = liveChatReducer(initialLiveChat(), { type: "message", message: { type: "event", event: chat("a") } });
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: chat("b") } });
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: flag("a") } });
+    state = liveChatReducer(state, { type: "message", message: { type: "event", event: care } });
+    expect(flaggedRows(state.rows).map((row) => row.id)).toEqual(["twitch:a"]);
+    expect(careRows(state.rows).map((row) => [row.id, row.flag])).toEqual([["twitch:b", "self_harm"]]);
+    // On the overlay, the care flag takes the message off like each other flag; "Show on overlay" brings it back.
+    let feed: ChatState = event(initialChatState(), chat("b", { hold: 1_500 }), T);
+    feed = event(feed, care, T + 400);
+    feed = tick(feed, T + 5_000);
+    expect(shown(feed)).toEqual([]);
+    expect(feed.flagged.map((item) => item.row.id)).toEqual(["twitch:b"]);
   });
 
   it("keeps the flag for a late reader of the feed", (): void => {

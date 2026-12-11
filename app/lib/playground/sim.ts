@@ -226,18 +226,15 @@ export class PlaygroundSim implements SimHost {
     return [...this.participants.values()];
   }
 
-  /** Applies one activity event. Status events change nothing. */
+  /** Applies one activity event. Status and release events change nothing. */
   receive(event: ActivityEvent): void {
     switch (event.kind) {
       case "chat":
         this.chat(event);
         return;
-      // A message that the AI check flagged leaves as a deleted one: its bubble goes.
       case "delete":
-      case "flag":
+      case "flag": // A message that the AI check flagged leaves as a deleted one: its bubble goes.
         this.forget((key: string): boolean => key === siteKey(event.platform, event.messageId));
-        return;
-      case "release":
         return;
       case "ban":
         this.restrict(siteKey(event.platform, event.userId), event.until, event.receivedAt);
@@ -249,6 +246,7 @@ export class PlaygroundSim implements SimHost {
         this.dropBubbles((p: Participant): boolean => p.key === siteKey(event.platform, event.userId));
         return;
       case "status":
+      case "release":
         return;
     }
   }

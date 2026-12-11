@@ -30,7 +30,7 @@ import { followAnswerRanges } from "./answer-ranges.server";
 import { tipEventSchema } from "../lib/tips";
 import { ChatBotHost } from "./chat-bot-host";
 import { chatModerationSchema, chatReleaseSchema } from "../lib/chat-moderation";
-import type { AiCategory } from "../lib/chat-ai-check";
+import type { AiFlag } from "../lib/chat-ai-check";
 import { type PublishDeps, publishRequestSchema, publishRequested } from "./schedule-publish-host";
 import { detached } from "../lib/detached";
 import { keyRevokes, keyTags, outputInBody, socketKey, type SocketKey } from "./room-connections";
@@ -298,7 +298,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
    * and the `flag` event takes it off the overlays and lists it in Live. A message that left storage (deleted, or
    * older than the snapshot) gets no event.
    */
-  private flagged(platform: ActivityPlatform, messageId: string, category: AiCategory): void {
+  private flagged(platform: ActivityPlatform, messageId: string, category: AiFlag): void {
     const changed: number = this.ctx.storage.sql.exec(
       "UPDATE events SET body=json_set(body, '$.flag', ?) WHERE platform=? AND message_id=?",
       category,

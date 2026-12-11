@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CHANNEL_PLATFORMS, CHANNEL_STATUSES } from "../../db/enums";
 import { alertsMessageSchema, type AlertsMessage } from "./alerts";
-import { AI_CATEGORIES, AI_HOLD_MAX_MS, type AiCategory } from "./chat-ai-check";
+import { AI_FLAGS, AI_HOLD_MAX_MS, type AiFlag } from "./chat-ai-check";
 import { type PlaygroundFrame, parseFrame } from "./playground/protocol";
 import { addDays, formatDate, localDateOf, zonedTime } from "./zoned";
 
@@ -47,7 +47,7 @@ export interface ActivityChat {
    */
   hold?: number;
   /** The AI check flagged the message with this category, and the owner did not release it (snapshot only). */
-  flag?: AiCategory;
+  flag?: AiFlag;
 }
 
 /**
@@ -129,7 +129,7 @@ export type ActivityEvent =
   | { kind: "clear"; platform: ActivityPlatform; receivedAt: number }
   | { kind: "clear_user"; platform: ActivityPlatform; userId: string; receivedAt: number }
   /** The AI check flagged a message: the overlay does not show it, and the owner's Live panel lists it. */
-  | { kind: "flag"; platform: ActivityPlatform; messageId: string; category: AiCategory; receivedAt: number }
+  | { kind: "flag"; platform: ActivityPlatform; messageId: string; category: AiFlag; receivedAt: number }
   /** The owner released a flagged message ("Not a problem"): the overlay can show it. */
   | { kind: "release"; platform: ActivityPlatform; messageId: string; receivedAt: number }
   | { kind: "status"; platform: ActivityPlatform; status: ChannelStatus | "disconnected"; code?: string };
@@ -267,7 +267,7 @@ const chatSchema = z.object({
   receivedAt: time,
   live: z.boolean(),
   hold: z.number().int().positive().max(AI_HOLD_MAX_MS).optional(),
-  flag: z.enum(AI_CATEGORIES).optional(),
+  flag: z.enum(AI_FLAGS).optional(),
 });
 
 const supportShape = {
@@ -328,7 +328,7 @@ export const feedEventSchema: z.ZodType<ActivityEvent> = z.union([
   }),
   z.object({ kind: z.literal("clear"), platform, receivedAt: time }),
   z.object({ kind: z.literal("clear_user"), platform, userId: id, receivedAt: time }),
-  z.object({ kind: z.literal("flag"), platform, messageId: id, category: z.enum(AI_CATEGORIES), receivedAt: time }),
+  z.object({ kind: z.literal("flag"), platform, messageId: id, category: z.enum(AI_FLAGS), receivedAt: time }),
   z.object({ kind: z.literal("release"), platform, messageId: id, receivedAt: time }),
   z.object({
     kind: z.literal("status"),

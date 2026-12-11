@@ -161,6 +161,7 @@ These messages break no filter:
 - A message of the streamer.
 - A message with the badge of the broadcaster, the channel owner, or a moderator (`EXEMPT_BADGES`).
 - A message that is not live, for example from a reconnect snapshot.
+- A command of the [characters game](#characters-game), for example `!jump` or `!dig left 3`.
 
 An action takes the path of a moderation from Live chat, with all of its [checks](#checks-of-a-moderation). The object reads the settings from D1 again just before the action. Thus a filter that the owner just set to off does not act.
 
@@ -169,6 +170,15 @@ With this limit, a raid of spam cannot use all of the YouTube budget, and it can
 An action that the platform took writes an audit row, as a moderation does. The source is `filter`, and the metadata also has the name of the filter.
 
 The repeat filter keeps the recent messages of each viewer in memory only. It keeps at most 5 messages of each viewer, for at most 60 seconds, and at most 5,000 viewers. A timer forgets a viewer 60 seconds after the last message, also when the chat is quiet. When the platform evicts the object, the memory starts again.
+
+### Characters game
+
+Viewers play the [characters game](characters.md#commands) with chat commands, and they send the same command many times on purpose. Thus the automatic filters and the AI check never read a game command (`screened`). A game command never gets a delete, a timeout, an AI check, or an overlay hold, and it does not count for the repeat filter.
+
+A game command is a text that the parser of the game reads (`parseCommand`), with no other words than a number and a side (`isGameCommand`). Examples are `!jump`, `!RIGHT 3`, and `!dig left 5`.
+A text with more words, for example `!dig you idiot`, is not only a command. The filters and the AI check read it as each other message. A text such as `!topic` is not a game command.
+
+This rule applies also when the characters layer is off. The chatbot does not read the layers of the overlay, and a game command has no free text that a filter can find.
 
 ## AI check
 
@@ -188,8 +198,9 @@ The server sends the text of the message without emotes, at most 500 characters,
 | Violence and threats (`violence`) | S1 violent crimes, S9 indiscriminate weapons |
 | Sexual content (`sexual`) | S3 sex-related crimes, S4 child sexual exploitation, S12 sexual content |
 | Harassment and hate (`harassment`) | S5 defamation, S7 privacy, S10 hate |
-| Self-harm (`self_harm`) | S11 suicide and self-harm |
 | Spam and scams (`spam`) | S2 non-violent crimes, which include fraud and scams |
+
+The code S11 (suicide and self-harm) is not a violation. See [Care flag](#care-flag).
 
 The codes S6, S8, S13, and S14 flag nothing. When the model gives more than one category, the first category in the order of the table counts. The owner can turn each category off.
 Llama Guard has no category for plain spam, such as one word many times. The [automatic filters](#automatic-filters) find repeats, links, and capitals.
@@ -200,6 +211,7 @@ The check reads a live message of a viewer when all of these are true:
 
 - The check is on, and the Worker has the Workers AI binding (`AI`).
 - The sender is not the streamer, and has no exempt badge (`EXEMPT_BADGES`).
+- The message is not a command of the [characters game](#characters-game).
 - The text without emotes has at least 2 letters (`worthChecking`).
 - The page has a check left in its budget (see [Limits](#limits)).
 
@@ -231,6 +243,18 @@ The **Flagged by the AI check** list in Live shows each flagged message with its
 
 - **Not a problem** releases the message. The object takes the flag off and sends a `release` event, and the overlay shows the message. A message with a flag older than 2 minutes stays off the overlay. The violation record becomes `released`.
 - **Delete message**, **Time out**, and **Ban**, as for a message in the chat log. **Ban** asks one time. These show only on a platform where moderation is on.
+
+### Care flag
+
+A message about suicide or self-harm (S11) is a care case, not a violation. It gets the care flag (`CARE_FLAG`), also when the answer names a violation category too. The owner cannot turn the care flag off, and cannot set a timeout for it.
+
+A message with the care flag gets these steps:
+
+1. It stays off the overlay, as each flagged message does. Thus the overlay does not show the message of a vulnerable viewer.
+2. Live shows it in its own list, apart from the violations and in a calm style (`tools.live.care.title`). The message has two actions only:
+   - **Show on overlay** releases the message, as **Not a problem** does.
+   - **Dismiss** takes the message off the list in this panel. The message stays off the overlay.
+3. Nothing more occurs. It never gets a delete or a timeout. It writes no violation record, and it is not a step on the ladder. It never shows on the naughty list or in the stream report.
 
 ### Automatic timeout
 
@@ -266,7 +290,7 @@ The object refuses a ban of an automatic origin (a filter or the AI check) befor
 
 An automatic timeout writes a `chat_timeout` audit row. The source is `ai`, and the metadata has the category, the step of the ladder (`level`), and the length.
 
-Each flagged message writes one row in `chat_violations`:
+Each flagged message with a violation category writes one row in `chat_violations`. A message with the care flag writes no row:
 
 | Column | Content |
 | --- | --- |
@@ -443,7 +467,7 @@ The [load model](live-room-capacity.md#load-model) has the effect on the targets
 - The logs have the platform, a fixed code, the action of a moderation, and an HTTP status. They never have a message, a user ID, a title, or a token.
 - The viewer waits hold the platform user ID of a viewer who used a command, for one minute, in memory only. They hold no message text.
 - The repeat filter holds the platform user ID and the recent text of a viewer, for 60 seconds, in memory only. Nothing of it goes to storage or to a log.
-- The AI check sends the text of a message to Workers AI only, and stores no text. Its records have the platform user ID, the display name, the category, the decision, and the time, for 90 days.
+- The AI check sends the text of a message to Workers AI only, and stores no text. Its records have the platform user ID, the display name, the category, the decision, and the time, for 90 days. A message about suicide or self-harm writes no record.
 - A blocked word is not a pattern. The filter compares words, so an entry cannot run as a regular expression.
 - The chatbot posts and moderates nothing in the test deployment (`APP_ENV=test`) and nothing while `CHANNELS_OFF` turns the feed off.
 - The body of a moderation takes only the fixed actions and timeout lengths. The ids have the form of each platform: a number for Twitch and Kick users, and a channel ID for YouTube users. Other fields give 400.
@@ -469,7 +493,8 @@ The official documentation does not give these facts. Check them before a change
 | AI check panel, flagged list, and naughty list | `app/components/channels/chat-bot-ai-check.tsx`, `app/components/tools/live-moderation.tsx`, `app/components/tools/naughty-list.tsx` |
 | Overlay hold | `app/lib/chat-feed.ts` |
 | Settings storage and API | `db/channel-schema.ts`, `app/server/chat-bot.server.ts`, `app/server/api/chat-bot.ts` |
-| The chatbot in the ingest object | `app/server/chat-bot-host.ts` |
+| The chatbot in the ingest object | `app/server/chat-bot-host.ts`, `app/server/chat-ai-host.ts` |
+| Game commands | `app/lib/playground/core.ts` (`parseCommand`, `isGameCommand`) |
 | Answers | `app/server/chat-bot-answers.server.ts` |
 | Posts and moderation calls to the platforms | `app/server/chat-bot-send.server.ts` |
 | Moderation body, API, and audit | `app/lib/chat-moderation.ts`, `app/server/chat-moderation.server.ts`, `app/server/api/chat-bot.ts`, `app/server/api/dock.ts` |

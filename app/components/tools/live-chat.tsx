@@ -36,7 +36,8 @@ import { useReturnFocus } from "../ui/dialog";
 import { Icon } from "../ui/icon";
 import { LivePart } from "./live-part";
 import { CATEGORY_TEXT } from "../channels/chat-bot-ai-check";
-import { FlaggedList, ModerationBar } from "./live-moderation";
+import { isViolation } from "../../lib/chat-ai-check";
+import { FlaggedList, ModerationBar, CareList } from "./live-moderation";
 import { SupportRow } from "./live-support";
 import { useWakeLock, type WakeLockState } from "./use-wake-lock";
 
@@ -88,8 +89,10 @@ function ChatRow({
         <bdi>{row.name}</bdi>
       </strong>{" "}
       {row.flag !== null && !row.removed && (
-        <span className="tl-chat-flag" data-chat-flag={row.flag}>
-          {t("tools.live.flagged.mark", { category: t(CATEGORY_TEXT[row.flag]) })}{" "}
+        <span className={isViolation(row.flag) ? "tl-chat-flag" : "tl-chat-care"} data-chat-flag={row.flag}>
+          {isViolation(row.flag)
+            ? t("tools.live.flagged.mark", { category: t(CATEGORY_TEXT[row.flag]) })
+            : t("tools.live.care.mark")}{" "}
         </span>
       )}
       <span className="tl-chat-text" dir="auto">
@@ -580,6 +583,7 @@ export function LiveChat({
     <LivePart name="chat" title={t("tools.live.chat")}>
       <ChatFilters chat={chat} />
       <ChatNotes chat={chat} delivers={delivers} />
+      <CareList rows={chat.rows} />
       <FlaggedList rows={chat.rows} moderated={moderated} />
       {!full && (
         <ChatList

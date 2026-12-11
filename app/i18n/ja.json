@@ -257,7 +257,6 @@
   "chatBot.active": "オン: {count}",
   "chatBot.ai.categories": "カテゴリー",
   "chatBot.ai.category.harassment": "嫌がらせとヘイト",
-  "chatBot.ai.category.self_harm": "自傷行為",
   "chatBot.ai.category.sexual": "性的なコンテンツ",
   "chatBot.ai.category.spam": "スパムと詐欺",
   "chatBot.ai.category.violence": "暴力と脅迫",
@@ -2056,5 +2055,11 @@
   "chatBot.words.confirm": "{word} を削除しますか？",
   "chatBot.words.invalid": "文字か数字を使ってください。{max} 文字までです。",
   "chatBot.words.twice": "{word} はすでにリストにあります。",
-  "chatBot.notes.filters": "フィルターのアクションは、各プラットフォームで 1 分間に {count} 回までです。YouTube では、各アクションが YouTube の 1 日の上限の一部を使います。"
+  "chatBot.notes.filters": "フィルターのアクションは、各プラットフォームで 1 分間に {count} 回までです。YouTube では、各アクションが YouTube の 1 日の上限の一部を使います。",
+  "chatBot.ai.support": "自殺や自傷に関するメッセージは違反ではありません。オーバーレイには表示されず、Live に「サポートが必要かもしれません」として表示されます。削除やタイムアウトは行われず、違反として数えたり記録したりしません。",
+  "tools.live.care.title": "サポートが必要かもしれません",
+  "tools.live.care.note": "AI チェックで、この視聴者がつらい状況にあるかもしれない兆候が見つかりました。メッセージはオーバーレイに表示されません。それ以外は何も起きません。削除、タイムアウト、記録はありません。",
+  "tools.live.care.show": "オーバーレイに表示",
+  "tools.live.care.dismiss": "閉じる",
+  "tools.live.care.mark": "サポートが必要かもしれません"
 }

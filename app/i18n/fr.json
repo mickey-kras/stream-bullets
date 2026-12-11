@@ -265,7 +265,6 @@
   "chatBot.active": "Actifs : {count}",
   "chatBot.ai.categories": "Catégories",
   "chatBot.ai.category.harassment": "Harcèlement et haine",
-  "chatBot.ai.category.self_harm": "Automutilation",
   "chatBot.ai.category.sexual": "Contenu sexuel",
   "chatBot.ai.category.spam": "Spam et arnaques",
   "chatBot.ai.category.violence": "Violence et menaces",
@@ -2096,5 +2095,11 @@
   "chatBot.words.confirm": "Supprimer {word} ?",
   "chatBot.words.invalid": "Utilise des lettres ou des chiffres, {max} caractères au plus.",
   "chatBot.words.twice": "{word} est déjà dans la liste.",
-  "chatBot.notes.filters": "Les filtres font au plus {count} actions par minute sur chaque plateforme. Sur YouTube, chaque action utilise une partie de la limite quotidienne de YouTube."
+  "chatBot.notes.filters": "Les filtres font au plus {count} actions par minute sur chaque plateforme. Sur YouTube, chaque action utilise une partie de la limite quotidienne de YouTube.",
+  "chatBot.ai.support": "Un message sur le suicide ou l’automutilation n’est pas une infraction. Il ne s’affiche pas sur votre overlay, et Live l’indique comme « A peut-être besoin de soutien ». Il n’est jamais supprimé, ne donne jamais d’exclusion temporaire et n’est ni compté ni conservé comme infraction.",
+  "tools.live.care.title": "A peut-être besoin de soutien",
+  "tools.live.care.note": "La vérification par IA a repéré un signe que ces spectateurs vont peut-être mal. Leurs messages ne s’affichent pas sur votre overlay. Rien d’autre ne se passe : ni suppression, ni exclusion temporaire, ni enregistrement.",
+  "tools.live.care.show": "Afficher sur l’overlay",
+  "tools.live.care.dismiss": "Ignorer",
+  "tools.live.care.mark": "A peut-être besoin de soutien"
 }

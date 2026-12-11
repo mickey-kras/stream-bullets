@@ -8,7 +8,10 @@ import {
   ESCALATION_LADDER,
   STREAM_FALLBACK_MS,
   VIOLATION_WINDOW_MS,
+  AI_CATEGORIES,
+  CARE_FLAG,
   aiCheckSchema,
+  isViolation,
   escalationTimeout,
   flaggedCategory,
   guardCodes,
@@ -18,7 +21,13 @@ import {
   type ViolationRecord,
 } from "../app/lib/chat-ai-check";
 import { DEFAULT_CHAT_BOT, chatBotPatchSchema } from "../app/lib/chat-bot";
-import { PLATFORM_TIMEOUT_LIMITS, TIMEOUT_CHOICES, chatModerationSchema, platformTimeout } from "../app/lib/chat-moderation";
+import { isGameCommand, parseCommand } from "../app/lib/playground/core";
+import {
+  PLATFORM_TIMEOUT_LIMITS,
+  TIMEOUT_CHOICES,
+  chatModerationSchema,
+  platformTimeout,
+} from "../app/lib/chat-moderation";
 
 /** The AI check of live chat (docs/chat-bot.md#ai-check): the pure rules. */
 
@@ -33,7 +42,7 @@ describe("the settings", (): void => {
       enabled: false,
       mode: "hide",
       holdMs: 1_500,
-      categories: { violence: true, sexual: true, harassment: true, self_harm: true, spam: true },
+      categories: { violence: true, sexual: true, harassment: true, spam: true },
     });
   });
 
@@ -41,6 +50,8 @@ describe("the settings", (): void => {
     expect(chatBotPatchSchema.safeParse({ aiCheck: { categories: { spam: false } } }).success).toBe(true);
     expect(chatBotPatchSchema.safeParse({ aiCheck: { holdMs: 10_000 } }).success).toBe(false);
     expect(chatBotPatchSchema.safeParse({ aiCheck: { mode: "ban" } }).success).toBe(false);
+    // Self-harm is a care case, not a category that the owner can turn on, off, or into a timeout.
+    expect(chatBotPatchSchema.safeParse({ aiCheck: { categories: { self_harm: false } } }).success).toBe(false);
   });
 });
 
@@ -116,12 +127,25 @@ describe("the answer of the model", (): void => {
   it("maps the hazard codes to the categories, by priority, and skips the categories that are off", (): void => {
     expect(flaggedCategory("unsafe\nS10", settings)).toBe("harassment");
     expect(flaggedCategory("unsafe\nS2", settings)).toBe("spam");
-    expect(flaggedCategory("unsafe\nS11", settings)).toBe("self_harm");
+    expect(flaggedCategory("unsafe\nS11", settings)).toBe(CARE_FLAG);
     expect(flaggedCategory("unsafe\nS10,S1", settings)).toBe("violence");
     expect(flaggedCategory("unsafe\nS8", settings)).toBeNull();
     const noHate = aiCheckSchema.parse({ enabled: true, categories: { harassment: false } });
     expect(flaggedCategory("unsafe\nS10", noHate)).toBeNull();
     expect(flaggedCategory("nonsense", settings)).toBe("failed");
+  });
+
+  it("gives the care flag for self-harm, over any violation in the same answer and with every category off", (): void => {
+    expect(flaggedCategory("unsafe\nS1,S11", settings)).toBe(CARE_FLAG);
+    expect(flaggedCategory({ safe: false, categories: ["S10", "S11"] }, settings)).toBe(CARE_FLAG);
+    const none = aiCheckSchema.parse({
+      enabled: true,
+      categories: { violence: false, sexual: false, harassment: false, spam: false },
+    });
+    expect(flaggedCategory("unsafe\nS11", none)).toBe(CARE_FLAG);
+    expect(isViolation(CARE_FLAG)).toBe(false);
+    expect(AI_CATEGORIES).not.toContain(CARE_FLAG);
+    for (const category of AI_CATEGORIES) expect(isViolation(category)).toBe(true);
   });
 
   it("is asked only for a text with letters", (): void => {
@@ -213,5 +237,27 @@ describe("the naughty list", (): void => {
 
   it("keeps the platforms apart: the same ID on two platforms is two viewers", (): void => {
     expect(naughtyList([record({}), record({ platform: "kick" })], NOW)).toHaveLength(2);
+  });
+});
+
+describe("the commands of the characters game", (): void => {
+  it("are only the texts that the game parser reads, with no other words than a number and a side", (): void => {
+    for (const text of [
+      "!jump",
+      "!JUMP",
+      "！dig 3",
+      "!dig left",
+      "!dig r 3",
+      " !right 20 ",
+      "!hi",
+      "!build",
+      "!flag",
+    ]) {
+      expect(parseCommand(text)).not.toBeNull();
+      expect(isGameCommand(text)).toBe(true);
+    }
+    // Not a game command: no `!`, an unknown word, or more words than a number and a side.
+    for (const text of ["jump", "!topic", "!jumpy", "!dig you idiot", "!dig 3 left now", "!right 100", "hi !jump"])
+      expect(isGameCommand(text)).toBe(false);
   });
 });

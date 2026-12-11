@@ -257,7 +257,6 @@
   "chatBot.active": "已开启：{count}",
   "chatBot.ai.categories": "类别",
   "chatBot.ai.category.harassment": "骚扰和仇恨",
-  "chatBot.ai.category.self_harm": "自我伤害",
   "chatBot.ai.category.sexual": "色情内容",
   "chatBot.ai.category.spam": "垃圾信息和诈骗",
   "chatBot.ai.category.violence": "暴力和威胁",
@@ -2056,5 +2055,11 @@
   "chatBot.words.confirm": "删除 {word}？",
   "chatBot.words.invalid": "请使用字母或数字，最多 {max} 个字符。",
   "chatBot.words.twice": "{word} 已在列表中。",
-  "chatBot.notes.filters": "在每个平台上，过滤器每分钟最多执行 {count} 次操作。在 YouTube 上，每次操作都会用掉一部分 YouTube 每日限额。"
+  "chatBot.notes.filters": "在每个平台上，过滤器每分钟最多执行 {count} 次操作。在 YouTube 上，每次操作都会用掉一部分 YouTube 每日限额。",
+  "chatBot.ai.support": "关于自杀或自残的消息不算违规。它不会显示在你的叠加层上，Live 会将其标为“可能需要支持”。它不会被删除，也不会导致禁言，不会被计为或保存为违规。",
+  "tools.live.care.title": "可能需要支持",
+  "tools.live.care.note": "AI 检查发现这些观众可能正处于困境。他们的消息不会显示在你的叠加层上。除此之外不会有任何操作：不删除、不禁言、不记录。",
+  "tools.live.care.show": "在叠加层显示",
+  "tools.live.care.dismiss": "忽略",
+  "tools.live.care.mark": "可能需要支持"
 }

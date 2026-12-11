@@ -92,6 +92,20 @@ export function parseCommand(text: string): CommandCall | null {
   return call;
 }
 
+/**
+ * True for a text that is only a command of the characters game: a command that `parseCommand` reads, with no other
+ * words than its number and its side. The chatbot leaves these out of its automatic filters and of the AI check
+ * (docs/chat-bot.md#characters-game): viewers send the same command many times on purpose. A command with more words,
+ * such as `!dig you idiot`, is not only a command: the filters and the check read it as each other message.
+ */
+export function isGameCommand(text: string): boolean {
+  if (parseCommand(text) === null) return false;
+  const rest: string[] = (commandWords(text) ?? []).slice(1).filter((word: string): boolean => word !== "");
+  return (
+    rest.length <= 2 && rest.every((word: string): boolean => /^\d{1,2}$/.test(word) || Object.hasOwn(SIDES, word))
+  );
+}
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

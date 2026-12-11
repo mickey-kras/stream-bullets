@@ -265,7 +265,6 @@
   "chatBot.active": "Ativos: {count}",
   "chatBot.ai.categories": "Categorias",
   "chatBot.ai.category.harassment": "Assédio e ódio",
-  "chatBot.ai.category.self_harm": "Automutilação",
   "chatBot.ai.category.sexual": "Conteúdo sexual",
   "chatBot.ai.category.spam": "Spam e golpes",
   "chatBot.ai.category.violence": "Violência e ameaças",
@@ -2096,5 +2095,11 @@
   "chatBot.words.confirm": "Apagar {word}?",
   "chatBot.words.invalid": "Use letras ou números, no máximo {max} caracteres.",
   "chatBot.words.twice": "{word} já está na lista.",
-  "chatBot.notes.filters": "Os filtros fazem no máximo {count} ações por minuto em cada plataforma. No YouTube, cada ação usa parte do limite diário do YouTube."
+  "chatBot.notes.filters": "Os filtros fazem no máximo {count} ações por minuto em cada plataforma. No YouTube, cada ação usa parte do limite diário do YouTube.",
+  "chatBot.ai.support": "Uma mensagem sobre suicídio ou automutilação não é uma violação. Ela não aparece no seu overlay, e o Live a mostra como “Pode precisar de apoio”. Ela nunca é apagada, nunca gera um castigo temporário e não é contada nem guardada como violação.",
+  "tools.live.care.title": "Pode precisar de apoio",
+  "tools.live.care.note": "A verificação com IA encontrou sinais de que esses espectadores podem estar passando por um momento difícil. As mensagens não aparecem no seu overlay. Nada mais acontece: sem apagar, sem castigo temporário, sem registro.",
+  "tools.live.care.show": "Mostrar no overlay",
+  "tools.live.care.dismiss": "Dispensar",
+  "tools.live.care.mark": "Pode precisar de apoio"
 }

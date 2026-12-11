@@ -14,9 +14,26 @@ import type { TimeoutSeconds } from "./chat-moderation";
  * changes an automatic action. Only the streamer bans, by hand.
  */
 
-/** The categories that the check can flag, in the order of priority when the model names more than one. */
+/** The violation categories that the check can flag, in the order of priority when the model names more than one. */
 export const AI_CATEGORIES = CHAT_VIOLATION_CATEGORIES;
 export type AiCategory = (typeof AI_CATEGORIES)[number];
+
+/**
+ * The care flag (docs/chat-bot.md#care-flag): a message about suicide or self-harm. It is not a violation. The
+ * message stays off the overlay, and Live shows it as "May need support". It never gets a delete, a timeout, a
+ * violation record or a step on the ladder, and the owner cannot turn it into one. It wins over a violation category
+ * in the same answer: a message with a sign of self-harm is never punished.
+ */
+export const CARE_FLAG = "self_harm";
+export type CareFlag = typeof CARE_FLAG;
+/** Each flag on a message: a violation category, or the care flag. */
+export const AI_FLAGS = [...AI_CATEGORIES, CARE_FLAG] as const;
+export type AiFlag = (typeof AI_FLAGS)[number];
+
+/** True for a flag that is a violation, false for the care flag. */
+export function isViolation(flag: AiFlag): flag is AiCategory {
+  return flag !== CARE_FLAG;
+}
 
 /** What the chatbot does with a flagged message: keep it off the overlay, or also delete it and time out the sender. */
 export const AI_MODES = ["hide", "timeout"] as const;
@@ -37,7 +54,7 @@ export const AI_CHECK_MODEL = "@cf/meta/llama-guard-3-8b";
  * The hazard categories of Llama Guard 3 that the check uses, and the category of each. S6 (specialized advice), S8
  * (intellectual property), S13 (elections) and S14 (code interpreter abuse) are not chat abuse: they flag nothing.
  */
-export const LLAMA_GUARD_CATEGORIES: Readonly<Record<string, AiCategory>> = {
+export const LLAMA_GUARD_CATEGORIES: Readonly<Record<string, AiFlag>> = {
   S1: "violence", // violent crimes, threats
   S2: "spam", // non-violent crimes: fraud and scams
   S3: "sexual", // sex-related crimes
@@ -46,7 +63,7 @@ export const LLAMA_GUARD_CATEGORIES: Readonly<Record<string, AiCategory>> = {
   S7: "harassment", // privacy: personal data of others (doxxing)
   S9: "violence", // indiscriminate weapons
   S10: "harassment", // hate
-  S11: "self_harm", // suicide and self-harm
+  S11: CARE_FLAG, // suicide and self-harm: care, not a violation
   S12: "sexual", // sexual content
 };
 
@@ -89,14 +106,16 @@ const categoriesSchema = z
     violence: z.boolean().default(true),
     sexual: z.boolean().default(true),
     harassment: z.boolean().default(true),
-    self_harm: z.boolean().default(true),
     spam: z.boolean().default(true),
   })
   .strict();
 
 const holdSchema = z.number().int().min(AI_HOLD_MIN_MS).max(AI_HOLD_MAX_MS);
 
-/** The settings of the AI check. Off by default. Each category is on while the check is on. */
+/**
+ * The settings of the AI check. Off by default. Each violation category is on while the check is on. The care flag has
+ * no setting: while the check is on, it always reads for it.
+ */
 export const aiCheckSchema = z
   .object({
     enabled: z.boolean().default(false),
@@ -117,7 +136,6 @@ export const aiCheckPatchSchema = z
         violence: z.boolean().optional(),
         sexual: z.boolean().optional(),
         harassment: z.boolean().optional(),
-        self_harm: z.boolean().optional(),
         spam: z.boolean().optional(),
       })
       .strict()
@@ -147,19 +165,23 @@ export function guardCodes(response: unknown): string[] | null {
 }
 
 /**
- * The category of an answer for the settings: the first category in AI_CATEGORIES that the answer names and that the
- * owner kept on. Null: safe, or only categories that are off or not used. "failed": an answer that does not parse.
+ * The flag of an answer for the settings: the care flag when the answer names it, whatever else it names. If not, the
+ * first category in AI_CATEGORIES that the answer names and that the owner kept on. Null: safe, or only categories that
+ * are off or not used. "failed": an answer that does not parse.
  */
-export function flaggedCategory(response: unknown, settings: AiCheckSettings): AiCategory | null | "failed" {
+export function flaggedCategory(response: unknown, settings: AiCheckSettings): AiFlag | null | "failed" {
   const codes: string[] | null = guardCodes(response);
   if (codes === null) return "failed";
-  const named = new Set<AiCategory>(
-    codes.flatMap((code: string): AiCategory[] => {
-      const category: AiCategory | undefined = LLAMA_GUARD_CATEGORIES[code];
-      return category === undefined ? [] : [category];
+  const named = new Set<AiFlag>(
+    codes.flatMap((code: string): AiFlag[] => {
+      const flag: AiFlag | undefined = LLAMA_GUARD_CATEGORIES[code];
+      return flag === undefined ? [] : [flag];
     }),
   );
-  return AI_CATEGORIES.find((category: AiCategory): boolean => named.has(category) && settings.categories[category]) ?? null;
+  if (named.has(CARE_FLAG)) return CARE_FLAG;
+  return (
+    AI_CATEGORIES.find((category: AiCategory): boolean => named.has(category) && settings.categories[category]) ?? null
+  );
 }
 
 /**

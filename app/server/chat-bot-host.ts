@@ -22,22 +22,12 @@ import {
   type ChatBotSettings,
   type ChatBotTimer,
 } from "../lib/chat-bot";
-import {
-  AI_CHECK_TIMEOUT_MS,
-  AiCheckBudget,
-  escalationTimeout,
-  ladderStart,
-  worthChecking,
-  type AiCategory,
-  type AiCheckDay,
-} from "../lib/chat-ai-check";
+import type { AiFlag } from "../lib/chat-ai-check";
 import {
   AUTO_ACTIONS_MAX,
   AUTO_ACTION_WINDOW_MS,
   RepeatTracker,
   brokenFilter,
-  exempt,
-  messageText,
   type ChatFilter,
 } from "../lib/chat-filters";
 import { chatModerationSchema, type ChatModeration, type ModerationResult } from "../lib/chat-moderation";
@@ -45,7 +35,7 @@ import { recordAudit } from "./audit.server";
 import { commandAnswer } from "./chat-bot-answers.server";
 import { moderateChat, postChat } from "./chat-bot-send.server";
 import { readChatBotSettings } from "./chat-bot.server";
-import { banMarkStatement, classifyChat, priorViolations, recordViolation } from "./chat-ai-check.server";
+import { ChatAiHost, screened } from "./chat-ai-host";
 import { chatAuditEntry } from "./chat-moderation.server";
 import {
   YOUTUBE_BAN_UNITS,
@@ -90,8 +80,6 @@ const VIEWERS_MAX = 5_000;
 const DROP_LOG_MS = 60_000;
 /** The storage key of the time of the last post of each timer on each platform (`<timer id>:<platform>`). */
 export const TIMER_MARKS_KEY = "chatBotTimers";
-/** The storage key of the count of AI checks of the UTC day. */
-export const AI_CHECKS_KEY = "chatAiChecks";
 
 /**
  * What started an automatic moderation: a filter, or the AI check. Null: the owner. An automatic moderation never
@@ -122,7 +110,7 @@ export interface ChatBotDeps {
   /** Removes a message from the feed of the object, for a platform that sends no event for a delete. */
   deleted: (platform: ActivityPlatform, messageId: string) => void;
   /** The AI check flagged a message: the object marks it and sends the `flag` event (docs/chat-bot.md#ai-check). */
-  flagged: (platform: ActivityPlatform, messageId: string, category: AiCategory) => void;
+  flagged: (platform: ActivityPlatform, messageId: string, category: AiFlag) => void;
   /** The start of the stream session that counts now, or null: the ladder of automatic timeouts counts from it. */
   streamStart: (now: number) => number | null;
 }
@@ -180,7 +168,7 @@ export interface Config {
   at: number;
 }
 
-type DropReason = "rate" | "quota" | "failed" | "filter_cap" | "ai_cap";
+export type DropReason = "rate" | "quota" | "failed" | "filter_cap" | "ai_cap";
 
 export class ChatBotHost {
   private config: Config | null = null;
@@ -212,44 +200,31 @@ export class ChatBotHost {
   private readonly repeats = new RepeatTracker();
   /** When each platform had its automatic actions in the last AUTO_ACTION_WINDOW_MS. */
   private readonly autoActions = new Map<ActivityPlatform, number[]>();
-  /** The budget of AI checks of the page: per minute and per UTC day. */
-  private readonly budget = new AiCheckBudget();
-  /** The last AI action of each viewer: the next one waits for it, so the count of earlier violations is right. */
-  private readonly chatterTurns = new Map<string, Promise<void>>();
 
-  constructor(private readonly deps: ChatBotDeps) {}
+  /** The AI check: its budget, the model, and its actions. */
+  private readonly ai: ChatAiHost;
+
+  constructor(private readonly deps: ChatBotDeps) {
+    this.ai = new ChatAiHost({
+      deps,
+      load: (now: number): Promise<Config | null> => this.load(now),
+      moderate: (moderation: ChatModeration, origin: ModerationOrigin): Promise<ModerationResult> =>
+        this.moderate(moderation, origin),
+      autoActionAllowed: (platform: ActivityPlatform, now: number): boolean => this.autoActionAllowed(platform, now),
+      dropped: (platform: ActivityPlatform, reason: DropReason, now: number): void =>
+        this.dropped(platform, reason, now),
+      track: (task: Promise<void>): void => this.track(task),
+    });
+  }
 
   /** Reads the count of AI checks of the day from storage. The object calls it once, before its first event. */
-  async loadBudget(): Promise<void> {
-    this.budget.restore(await this.deps.storage.get<AiCheckDay>(AI_CHECKS_KEY));
+  loadBudget(): Promise<void> {
+    return this.ai.loadBudget();
   }
 
-  /**
-   * The AI check of a new live message (docs/chat-bot.md#overlay-hold): whether the check reads it, and the hold of the
-   * overlay in milliseconds. The check reads a live message of a viewer (no exempt badge, not the channel) with letters,
-   * on a platform of the chatbot, while the budget of the page has a check left; it takes one check of the budget.
-   * With the copy of the settings loaded, the check runs only while it is on, and the hold is its delay. Without the
-   * copy (a start of the object, or a save just now), the check runs with no hold: it reads the settings first and
-   * gives the check back when it is off. A late flag then takes the message off the overlay. Synchronous: the hold goes
-   * out with the message.
-   */
+  /** The AI check of a new live message: whether it reads it, and the hold of the overlay (ChatAiHost.screening). */
   screening(event: ActivityEvent, now: number = Date.now()): { check: boolean; hold: number } {
-    const none = { check: false, hold: 0 };
-    if (event.kind !== "chat" || !event.live || !this.aiAvailable()) return none;
-    const config: Config | null = this.config;
-    if (config !== null && !config.settings.aiCheck.enabled) return none;
-    if (!botPlatform(event.platform) || exempt(event) || !worthChecking(messageText(event))) return none;
-    if (!this.budget.take(now)) {
-      this.dropped(event.platform, "ai_cap", now);
-      return none;
-    }
-    this.track(this.deps.storage.put(AI_CHECKS_KEY, this.budget.day));
-    return { check: true, hold: config === null ? 0 : config.settings.aiCheck.holdMs };
-  }
-
-  /** Workers AI is bound, and the deployment runs the chatbot. */
-  private aiAvailable(): boolean {
-    return this.deps.env.AI !== undefined && this.deps.env.APP_ENV !== "test" && !channelsOff(this.deps.env);
+    return this.ai.screening(event, this.config, now);
   }
 
   /**
@@ -260,7 +235,7 @@ export class ChatBotHost {
     // The test deployment and a feed that is off post nothing (docs/test-environment.md).
     if (this.deps.env.APP_ENV === "test" || channelsOff(this.deps.env)) return;
     // A permanent ban, from StreamBullets or from the platform's own tools: the viewer leaves the naughty list.
-    if (event.kind === "ban" && event.until === null) this.track(this.banned(event.platform, event.userId, now));
+    if (event.kind === "ban" && event.until === null) this.track(this.ai.banned(event.platform, event.userId, now));
     if (event.kind !== "chat" || !event.live) return;
     if (event.user.id !== event.channelId) {
       this.heard.set(event.platform, (this.heard.get(event.platform) ?? 0) + 1);
@@ -268,8 +243,8 @@ export class ChatBotHost {
         this.track(this.runTimers());
     }
     // A filter and the AI check act on the messages of viewers only: never on the streamer, a moderator, or the
-    // channel owner.
-    if (!exempt(event)) this.track(this.screen(event, checked, now));
+    // channel owner, and never on a command of the characters game.
+    if (screened(event)) this.track(this.screen(event, checked, now));
     const name: string | null = commandName(event.text);
     if (name !== null) this.track(this.answer(event, name, now));
   }
@@ -336,8 +311,7 @@ export class ChatBotHost {
     this.heard.clear();
     this.repeats.clear();
     this.autoActions.clear();
-    this.budget.clear();
-    this.chatterTurns.clear();
+    this.ai.clear();
     this.marks = null;
     this.waiting = false;
   }
@@ -583,10 +557,10 @@ export class ChatBotHost {
    */
   private async screen(event: ActivityChat, checked: boolean, now: number): Promise<void> {
     if (await this.filter(event, now)) {
-      if (checked) this.budget.give(now);
+      if (checked) this.ai.giveBack(now);
       return;
     }
-    if (checked) await this.aiCheck(event, now);
+    if (checked) await this.ai.check(event, now);
   }
 
   /** True when a filter that is on found the message: the filter acted on it (or its cap stopped it). */
@@ -615,97 +589,6 @@ export class ChatBotHost {
     if (result !== "done" || config.ownerId === null) return true;
     await recordAudit(this.deps.env, chatAuditEntry(config.streamerId, config.ownerId, parsed.data, "filter", filter));
     return true;
-  }
-
-  /**
-   * The AI check of one message (docs/chat-bot.md#ai-check). The model reads the text. A failure or a timeout fails
-   * open: the message shows, and the log has a fixed code. A flag marks the message, so the overlay does not show it
-   * and the Live panel lists it, and stores a violation record. With the mode `timeout`, on a platform where
-   * moderation is on, the chatbot also deletes the message and times out the sender on the ladder. It never bans.
-   */
-  private async aiCheck(event: ActivityChat, now: number): Promise<void> {
-    const config: Config | null = await this.load(now);
-    if (!config?.settings.aiCheck.enabled) {
-      // The copy of the settings was not loaded when the message came, and the check is off: nothing was spent.
-      this.budget.give(now);
-      return;
-    }
-    const settings = config.settings.aiCheck;
-    const category = await classifyChat(this.deps.env.AI, messageText(event), settings, AI_CHECK_TIMEOUT_MS);
-    if (category === null || category === "failed") return;
-    this.deps.flagged(event.platform, event.messageId, category);
-    await this.inChatterTurn(`${event.platform}:${event.user.id}`, () => this.aiAction(event, category, Date.now()));
-  }
-
-  /** Runs the work of one viewer after the work of the viewer before it. */
-  private inChatterTurn(key: string, work: () => Promise<void>): Promise<void> {
-    const before: Promise<void> = this.chatterTurns.get(key) ?? Promise.resolve();
-    const turn: Promise<void> = before.then(work, work);
-    const settled: Promise<void> = turn.then(
-      (): void => undefined,
-      (): void => undefined,
-    );
-    this.chatterTurns.set(key, settled);
-    void settled.then((): void => {
-      if (this.chatterTurns.get(key) === settled) this.chatterTurns.delete(key);
-    });
-    return turn;
-  }
-
-  /** The action on a flagged message, and its violation record. */
-  private async aiAction(event: ActivityChat, category: AiCategory, now: number): Promise<void> {
-    const config: Config | null = await this.load(now);
-    if (!config) return;
-    const { platform } = event;
-    const { streamerId, ownerId } = config;
-    let decision: "hidden" | "timeout" = "hidden";
-    let durationSec: number | null = null;
-    const scopes: string[] | undefined = config.scopes[platform];
-    const automatic: boolean =
-      config.settings.aiCheck.mode === "timeout" &&
-      botPlatform(platform) &&
-      config.settings.moderation[platform] &&
-      scopes !== undefined &&
-      moderationGranted(platform, scopes);
-    if (automatic && this.autoActionAllowed(platform, now)) {
-      // Only the current stream counts: a new stream starts again at the first step.
-      const since: number = ladderStart(this.deps.streamStart(now), now);
-      const prior: number = await priorViolations(this.deps.env.DB, streamerId, platform, event.user.id, since);
-      const length = escalationTimeout(prior);
-      const target = { platform, messageId: event.messageId, userId: event.user.id };
-      const removal = chatModerationSchema.safeParse({ ...target, action: "delete" });
-      const timeout = chatModerationSchema.safeParse({ ...target, action: "timeout", durationSec: length });
-      if (removal.success && timeout.success) {
-        await this.moderate(removal.data, "ai");
-        if ((await this.moderate(timeout.data, "ai")) === "done") {
-          decision = "timeout";
-          durationSec = length;
-          if (ownerId !== null)
-            await recordAudit(
-              this.deps.env,
-              chatAuditEntry(streamerId, ownerId, timeout.data, "ai", null, { category, prior }),
-            );
-        }
-      }
-    } else if (automatic) this.dropped(platform, "filter_cap", now);
-    await recordViolation(this.deps.env.DB, {
-      streamerId,
-      platform,
-      userId: event.user.id,
-      displayName: event.user.displayName || event.user.login || "",
-      messageId: event.messageId,
-      category,
-      decision,
-      durationSec,
-      createdAt: now,
-    });
-  }
-
-  /** The mark of a permanent ban: the viewer leaves the naughty list. Nothing is written for a viewer without one. */
-  private async banned(platform: ActivityPlatform, userId: string, now: number): Promise<void> {
-    const streamerId: string | undefined = this.deps.streamerId();
-    if (streamerId === undefined) return;
-    await banMarkStatement(this.deps.env.DB, streamerId, platform, userId, now).run();
   }
 
   /** Counts an automatic action on the platform, or false when the platform had AUTO_ACTIONS_MAX of them just now. */

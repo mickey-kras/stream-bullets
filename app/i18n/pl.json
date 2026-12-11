@@ -281,7 +281,6 @@
   "chatBot.active": "Włączone: {count}",
   "chatBot.ai.categories": "Kategorie",
   "chatBot.ai.category.harassment": "Nękanie i nienawiść",
-  "chatBot.ai.category.self_harm": "Samookaleczenie",
   "chatBot.ai.category.sexual": "Treści seksualne",
   "chatBot.ai.category.spam": "Spam i oszustwa",
   "chatBot.ai.category.violence": "Przemoc i groźby",
@@ -2176,5 +2175,11 @@
   "chatBot.words.confirm": "Usunąć {word}?",
   "chatBot.words.invalid": "Użyj liter lub cyfr, najwyżej {max} znaków.",
   "chatBot.words.twice": "{word} jest już na liście.",
-  "chatBot.notes.filters": "Filtry wykonują najwyżej {count} działań na minutę na każdej platformie. Na YouTube każde działanie zużywa część dziennego limitu YouTube."
+  "chatBot.notes.filters": "Filtry wykonują najwyżej {count} działań na minutę na każdej platformie. Na YouTube każde działanie zużywa część dziennego limitu YouTube.",
+  "chatBot.ai.support": "Wiadomość o samobójstwie lub samookaleczeniu nie jest naruszeniem. Nie pojawia się na nakładce, a Live pokazuje ją jako „Może potrzebować wsparcia”. Nigdy nie jest usuwana, nie daje przerwy czasowej i nie jest liczona ani zapisywana jako naruszenie.",
+  "tools.live.care.title": "Może potrzebować wsparcia",
+  "tools.live.care.note": "Kontrola AI znalazła oznaki, że tym widzom może być ciężko. Ich wiadomości nie pojawiają się na nakładce. Nic więcej się nie dzieje: bez usuwania, bez przerwy czasowej, bez zapisu.",
+  "tools.live.care.show": "Pokaż na nakładce",
+  "tools.live.care.dismiss": "Odrzuć",
+  "tools.live.care.mark": "Może potrzebować wsparcia"
 }

@@ -117,7 +117,10 @@ export async function moderateChat(env: AppEnv, call: ModerationCall): Promise<v
       return send("DELETE", `https://api.twitch.tv/helix/moderation/chat?${query}`, twitch);
     }
     return send("POST", `https://api.twitch.tv/helix/moderation/bans?${query}`, twitch, {
-      data: { user_id: moderation.userId, ...(duration === null ? {} : { duration: platformTimeout("twitch", duration) }) },
+      data: {
+        user_id: moderation.userId,
+        ...(duration === null ? {} : { duration: platformTimeout("twitch", duration) }),
+      },
     });
   }
   if (moderation.platform === "kick") {

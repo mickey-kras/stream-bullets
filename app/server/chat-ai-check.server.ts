@@ -12,6 +12,7 @@ import {
   naughtyList,
   windowStart,
   type AiCategory,
+  type AiFlag,
   type AiCheckSettings,
   type AiDecision,
   type NaughtyChatter,
@@ -25,8 +26,8 @@ import {
  * the message text. The logs have a fixed code and the name of an error, never a message or a user ID.
  */
 
-/** What the model said about one message: a category, nothing (null), or no usable answer (fail open). */
-export type AiVerdict = AiCategory | null | "failed";
+/** What the model said about one message: a flag, nothing (null), or no usable answer (fail open). */
+export type AiVerdict = AiFlag | null | "failed";
 
 /**
  * Asks the model about one message. It waits at most `timeoutMs`. A failure, a timeout or an answer that does not
@@ -54,7 +55,8 @@ export async function classifyChat(
       console.warn("chat_ai_check_failed", { cause: "timeout" });
       return "failed";
     }
-    const response: unknown = typeof answer === "object" && answer !== null ? (answer as { response?: unknown }).response : null;
+    const response: unknown =
+      typeof answer === "object" && answer !== null ? (answer as { response?: unknown }).response : null;
     const verdict: AiVerdict = flaggedCategory(response, settings);
     if (verdict === "failed") console.warn("chat_ai_check_failed", { cause: "answer" });
     return verdict;

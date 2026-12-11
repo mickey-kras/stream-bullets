@@ -265,7 +265,6 @@
   "chatBot.active": "चालू: {count}",
   "chatBot.ai.categories": "श्रेणियाँ",
   "chatBot.ai.category.harassment": "उत्पीड़न और नफ़रत",
-  "chatBot.ai.category.self_harm": "आत्म-हानि",
   "chatBot.ai.category.sexual": "यौन सामग्री",
   "chatBot.ai.category.spam": "स्पैम और धोखाधड़ी",
   "chatBot.ai.category.violence": "हिंसा और धमकियाँ",
@@ -2096,5 +2095,11 @@
   "chatBot.words.confirm": "{word} मिटाएँ?",
   "chatBot.words.invalid": "अक्षर या अंक इस्तेमाल करें, ज़्यादा से ज़्यादा {max} कैरेक्टर।",
   "chatBot.words.twice": "{word} पहले से सूची में है।",
-  "chatBot.notes.filters": "फ़िल्टर हर प्लेटफ़ॉर्म पर हर मिनट ज़्यादा से ज़्यादा {count} कार्रवाइयाँ करते हैं। YouTube पर हर कार्रवाई रोज़ की YouTube सीमा का हिस्सा इस्तेमाल करती है।"
+  "chatBot.notes.filters": "फ़िल्टर हर प्लेटफ़ॉर्म पर हर मिनट ज़्यादा से ज़्यादा {count} कार्रवाइयाँ करते हैं। YouTube पर हर कार्रवाई रोज़ की YouTube सीमा का हिस्सा इस्तेमाल करती है।",
+  "chatBot.ai.support": "आत्महत्या या ख़ुद को नुकसान पहुँचाने के बारे में संदेश उल्लंघन नहीं है। यह आपके ओवरले पर नहीं दिखता, और Live इसे “मदद की ज़रूरत हो सकती है” के रूप में दिखाता है। इसे कभी हटाया नहीं जाता, कभी टाइमआउट नहीं मिलता, और इसे उल्लंघन के रूप में गिना या रखा नहीं जाता।",
+  "tools.live.care.title": "मदद की ज़रूरत हो सकती है",
+  "tools.live.care.note": "AI जाँच को संकेत मिला कि ये दर्शक शायद मुश्किल में हैं। इनके संदेश आपके ओवरले पर नहीं दिखते। और कुछ नहीं होता: न हटाना, न टाइमआउट, न रिकॉर्ड।",
+  "tools.live.care.show": "ओवरले पर दिखाएँ",
+  "tools.live.care.dismiss": "हटाएँ",
+  "tools.live.care.mark": "मदद की ज़रूरत हो सकती है"
 }
