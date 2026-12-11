@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 import {
   ArrowRight,
   AtSign,
+  Bell,
   Cast,
   ChartLine,
   Check,
+  CheckCheck,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
@@ -48,6 +50,7 @@ import {
   RotateCcw,
   Save,
   Send,
+  Settings,
   Shield,
   ShieldCheck,
   Timer,
@@ -157,6 +160,9 @@ const lucideIcons = {
   qr: QrCode,
   results: ChartColumn,
   "bell-off": BellOff,
+  bell: Bell,
+  "check-all": CheckCheck,
+  settings: Settings,
   maximize: Maximize,
 } satisfies Record<string, LucideIcon>;
 

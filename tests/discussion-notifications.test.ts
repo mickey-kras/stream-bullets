@@ -5,7 +5,8 @@ import { getCommentThread, listComments, mutateComment } from "../app/server/com
 import { mutateEntry } from "../app/server/data.server";
 import { createMash } from "../app/server/mash.server";
 import {
-  listNotifications, markNotification, mentionCandidates, notificationStatements, saveNotificationPreferences,
+  listNotifications, markAllNotifications, markNotification, mentionCandidates, notificationStatements,
+  saveNotificationPreferences,
 } from "../app/server/discussion-notifications.server";
 import { cleanExpiredData } from "../app/server/cleanup.server";
 import { entryGroupStatements, listGroupItems } from "../app/server/notification-groups.server";
@@ -295,6 +296,42 @@ describe("grouped notifications", (): void => {
     // Another account cannot read the group, and has no rows of its own.
     await expect(listGroupItems(env, "fan", (await group("topic")).id)).rejects.toMatchObject({ status: 404 });
     expect(await inbox("fan")).toEqual([]);
+  });
+
+  it("filters the list to unread rows or mentions, and gives single notifications the title of their entry", async (): Promise<void> => {
+    const parent = await seedComment("host");
+    await post("fan", "A reply", parent);
+    const mention = await post("other", "@host look", null, [{ userId: "host", start: 0, end: 5 }]);
+    await topic("fan", "New topic");
+    const all = await listNotifications(env, "host");
+    expect(all.notifications.map((item) => item.kind).sort()).toEqual(["mention", "reply", "topic"]);
+    expect(all.notifications.find((item) => item.kind === "reply")?.title).toBe("Topic");
+    expect(all.notifications.find((item) => item.kind === "topic")?.title).toBeNull();
+    const mentions = await listNotifications(env, "host", null, "mentions");
+    expect(mentions.notifications.map((item) => item.commentId)).toEqual([mention]);
+    // The unread count stays the count of the whole list.
+    expect(mentions.unreadCount).toBe(3);
+    await markNotification(env, "host", (await group("topic")).id, true);
+    const unread = await listNotifications(env, "host", null, "unread");
+    expect(unread.notifications.map((item) => item.kind).sort()).toEqual(["mention", "reply"]);
+    expect(unread.unreadCount).toBe(2);
+  });
+
+  it("marks every notification and group of the account read, and closes the open groups", async (): Promise<void> => {
+    const parent = await seedComment("host");
+    await post("fan", "A reply", parent);
+    await topic("fan", "First");
+    await poll("other", "Poll");
+    await post("host", "@fan hello", null, [{ userId: "fan", start: 0, end: 4 }]);
+    expect((await listNotifications(env, "host")).unreadCount).toBe(3);
+    await markAllNotifications(env, "host");
+    const after = await listNotifications(env, "host");
+    expect(after.unreadCount).toBe(0);
+    expect(after.notifications.every((item) => item.read)).toBe(true);
+    // Another account keeps its unread notification. A new topic starts a new group.
+    expect((await listNotifications(env, "fan")).unreadCount).toBe(1);
+    await topic("other", "Second");
+    expect((await inbox()).sort()).toEqual(["poll 1 read", "reply 1 read", "topic 1 read", "topic 1 unread"]);
   });
 
   it("starts a new group after a read one, and keeps a group marked unread apart from the newer groups", async (): Promise<void> => {

@@ -172,14 +172,17 @@ test("keyboard mentions, own comment edits, historical reply links and persisten
       "@viewer a reply and mention are one event. Please confirm.",
     );
 
+    // The settings open from the gear button. Each switch saves at once.
     await page.goto("/notifications");
-    await page.getByRole("checkbox", { name: "Replies to my comments In app", exact: true }).uncheck();
-    await page.getByRole("checkbox", { name: "Mentions In app", exact: true }).uncheck();
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Notification settings", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Notification settings" })).toBeFocused();
+    await page.getByRole("switch", { name: "Replies to my comments In app", exact: true }).uncheck();
+    await page.getByRole("switch", { name: "Mentions In app", exact: true }).uncheck();
     await expect(page.getByRole("status").filter({ hasText: "Notification preferences saved." })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("checkbox", { name: "Replies to my comments In app", exact: true })).not.toBeChecked();
-    await expect(page.getByRole("checkbox", { name: "Mentions In app", exact: true })).not.toBeChecked();
+    await page.getByRole("button", { name: "Notification settings", exact: true }).click();
+    await expect(page.getByRole("switch", { name: "Replies to my comments In app", exact: true })).not.toBeChecked();
+    await expect(page.getByRole("switch", { name: "Mentions In app", exact: true })).not.toBeChecked();
     const mutedReply: string = await post(owner, entryId, "This reply follows your saved preferences.", rootId);
     expect(await inbox(viewer, mutedReply)).toHaveLength(0);
   } finally {
@@ -411,20 +414,24 @@ test("notification refresh, pagination and failed writes preserve the inbox for 
     if (!href) throw new Error("Missing notification target.");
     await notice.getByRole("link").click();
     await expect(page).toHaveURL(new URL(href, "http://localhost:5173").href);
+    // Each switch saves at once. A failed save shows its error and turns the switch back.
     await page.goto("/notifications");
-    const mentions = page.getByRole("checkbox", { name: "Mentions In app", exact: true });
-    await mentions.uncheck();
+    const settings = page.getByRole("button", { name: "Notification settings", exact: true });
+    await settings.click();
+    const mentions = page.getByRole("switch", { name: "Mentions In app", exact: true });
+    const saveStatus = page.locator(".notification-save-status");
     failedAction = "preferences";
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(alert).toHaveText("The request failed. Please try again.");
-    await expect(mentions).not.toBeChecked();
+    await mentions.click();
+    await expect(saveStatus).toHaveText("The request failed. Please try again.");
+    await expect(mentions).toBeChecked();
     failedAction = null;
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Notification preferences saved." })).toBeVisible();
-    await mentions.check();
-    await expect(page.getByRole("status").filter({ hasText: "Notification preferences saved." })).toHaveCount(0);
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await mentions.click();
+    await expect(saveStatus).toHaveText("Notification preferences saved.");
+    await expect(mentions).not.toBeChecked();
+    await mentions.click();
+    await expect(saveStatus).toHaveText("Notification preferences saved.");
     await page.reload();
+    await settings.click();
     await expect(mentions).toBeChecked();
   } finally {
     await close(context);
