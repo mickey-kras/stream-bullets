@@ -39,6 +39,7 @@ beforeEach(async (): Promise<void> => {
     ADMIN_EMAILS: "admin@example.test",
   } as unknown as AppEnv;
   await env.DB.batch([
+    env.DB.prepare("DELETE FROM content_reports"),
     env.DB.prepare("DELETE FROM user"),
     env.DB.prepare("DELETE FROM translation_attempts"),
     env.DB.prepare("DELETE FROM report_translations"),
@@ -122,6 +123,37 @@ describe("report snapshots in the language of the admin", (): void => {
     // The cache goes with the account of the author.
     await env.DB.prepare("DELETE FROM user WHERE id='troll'").run();
     expect(await env.DB.prepare("SELECT count(*) AS n FROM report_translations").first()).toEqual({ n: 0 });
+  });
+
+  it("translates the snapshot of the report that the card shows, not a newer one", async (): Promise<void> => {
+    const shown = await env.DB.prepare("SELECT id FROM content_reports WHERE target_kind='comment'").first<{
+      id: string;
+    }>();
+    await env.DB.prepare(
+      `INSERT INTO content_reports (id,target_kind,target_id,streamer_id,reporter_id,target_author_id,reason,details,snapshot,status,created_at)
+        VALUES ('newer','comment',?,?,'owner','troll','spam','','Later edited text','open',?)`,
+    )
+      .bind(COMMENT, PAGE, NOW)
+      .run();
+    await env.DB.prepare(
+      "INSERT INTO comment_translations (comment_id,locale,source_hash,text,created_at) VALUES (?,'en',?,?,1)",
+    )
+      .bind(COMMENT, await sha256(RUDE), RUDE_EN)
+      .run();
+    await expect(
+      translateReport(
+        env,
+        "admin",
+        { targetKind: "comment", targetId: COMMENT, reportId: shown?.id, locale: "en" },
+        [],
+        NOW,
+      ),
+    ).resolves.toEqual({ text: RUDE_EN, from: "ru" });
+    expect(run).not.toHaveBeenCalled();
+    // A report of another item does not match.
+    await expect(
+      translateReport(env, "admin", { targetKind: "entry", targetId: TOPIC, reportId: shown?.id, locale: "en" }, []),
+    ).rejects.toMatchObject({ status: 404 });
   });
 
   it("stores a failed translation as null and shows the original", async (): Promise<void> => {

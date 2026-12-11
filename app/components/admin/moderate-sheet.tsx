@@ -73,6 +73,14 @@ interface ModerationInput {
   confirmOwnPage: boolean;
 }
 
+export type ModerationRetry = "step-up" | "own-page" | "none";
+
+/** What a failed page action asks for: a key step-up, the own-page check box, or nothing (an error only). */
+export function moderationRetry(error: unknown): ModerationRetry {
+  if (needsStepUp(error)) return "step-up";
+  return error instanceof AdminRequestError && error.code === "own_page_confirmation" ? "own-page" : "none";
+}
+
 // Moderate with reason, internal note and optional owner notice. Freeze/suspend require step-up within two
 // minutes; prompt and retry when needed. The sheet names the page that changes. An admin who freezes or suspends
 // the own page confirms it with an extra check box; the server asks for it too (`own_page_confirmation`).
@@ -93,6 +101,8 @@ export function ModerateSheet({
   const [error, setError] = useState<string>("");
   const [pending, setPending] = useState<ModerationInput | null>(null);
   const [own, setOwn] = useState<boolean>(ownPage);
+  // The last input sent: the form shows it again after the server asks for the own-page confirmation.
+  const [draft, setDraft] = useState<ModerationInput | null>(null);
   const copy = actionCopy[action];
   const formId = `moderate-${page.id}`;
   const danger: boolean = action === "freeze" || action === "suspend";
@@ -106,9 +116,15 @@ export function ModerateSheet({
       if (input.notify) await onDone(`${done} ${t(result.emailed ? "moderation.emailed" : "moderation.inAppOnly")}`);
       else await onDone(done);
     } catch (error_: unknown) {
-      if (needsStepUp(error_)) setPending(input);
+      const next: ModerationRetry = moderationRetry(error_);
+      if (next === "step-up") setPending(input);
       else {
-        if (error_ instanceof AdminRequestError && error_.code === "own_page_confirmation") setOwn(true);
+        if (next === "own-page") {
+          // Also after a key step-up: leave the key step and show the check box with the input kept.
+          setOwn(true);
+          setDraft(input);
+          setPending(null);
+        }
         setError(errorText(error_));
       }
       setBusy(false);
@@ -183,6 +199,7 @@ export function ModerateSheet({
                 name="reason"
                 labelledBy={`${formId}-reason-label`}
                 placeholder={t("moderation.chooseReason")}
+                defaultValue={draft?.reason}
                 required
                 options={MODERATION_REASONS.map((reason: ModerationReason) => ({
                   value: reason,
@@ -192,10 +209,16 @@ export function ModerateSheet({
             </div>
             <label className="field">
               <span className="field-label">{t("moderation.note")}</span>
-              <textarea name="note" rows={3} maxLength={1000} placeholder={t("moderation.notePlaceholder")} />
+              <textarea
+                name="note"
+                rows={3}
+                maxLength={1000}
+                placeholder={t("moderation.notePlaceholder")}
+                defaultValue={draft?.note}
+              />
             </label>
             <label className="choice">
-              <input type="checkbox" name="notify" defaultChecked={danger} />
+              <input type="checkbox" name="notify" defaultChecked={draft ? draft.notify : danger} />
               <span>{t("moderation.notify")}</span>
             </label>
             {danger && own && (

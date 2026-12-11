@@ -104,12 +104,15 @@ const pageActionLabels: Record<PageAction, MessageId> = {
 function useReportTranslation(item: ReportItem): ReportTranslation | null {
   const [loaded, setLoaded] = useState<ReportTranslation | null | undefined>(undefined);
   const missing: boolean = item.translation === undefined && item.author !== null;
+  // The card shows the snapshot of the first listed report; translate that exact text.
+  const reportId: string | undefined = item.reports.at(0)?.id;
   useEffect((): (() => void) | undefined => {
     if (!missing) return undefined;
     let current = true;
     adminRequest<{ translation: ReportTranslation | null }>("/api/admin/reports/translation", "POST", {
       targetKind: item.targetKind,
       targetId: item.targetId,
+      reportId,
       locale: getLocale(),
     }).then(
       (result): void => {
@@ -123,7 +126,7 @@ function useReportTranslation(item: ReportItem): ReportTranslation | null {
     return (): void => {
       current = false;
     };
-  }, [missing, item.targetKind, item.targetId]);
+  }, [missing, item.targetKind, item.targetId, reportId]);
   return item.translation ?? loaded ?? null;
 }
 

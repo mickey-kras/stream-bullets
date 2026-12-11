@@ -101,7 +101,7 @@ Without it, the server returns `409` with the code `own_page_confirmation`.
 The report card shows the reported text in the language of the administrator, with **Translated from** and **Show original**.
 
 1. The list of items attaches a stored translation when one exists. It starts no model.
-2. For an item without one, the card sends `POST /api/admin/reports/translation`.
+2. For an item without one, the card sends `POST /api/admin/reports/translation` with the ID of the report that it shows.
 3. The topic, poll, or comment can still have the text of the snapshot. Then the server uses the translation of that content. When necessary, it translates and stores that content.
 4. When the content changed or does not exist, the server translates the snapshot and keeps the result in `report_translations`.
 

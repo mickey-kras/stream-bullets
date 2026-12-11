@@ -25,7 +25,13 @@ import {
 export const REPORT_TRANSLATION_RETENTION_MS = 30 * 86_400_000;
 
 export const reportTranslationSchema = z
-  .object({ targetKind: z.enum(["entry", "comment"]), targetId: z.uuid(), locale: z.enum(LOCALES) })
+  .object({
+    targetKind: z.enum(["entry", "comment"]),
+    targetId: z.uuid(),
+    // The report whose snapshot the card shows. Without it, the newest report of the item.
+    reportId: z.string().min(1).max(64).optional(),
+    locale: z.enum(LOCALES),
+  })
   .strict();
 export type ReportTranslationInput = z.input<typeof reportTranslationSchema>;
 
@@ -144,7 +150,7 @@ export async function attachReportTranslations(
 }
 
 /**
- * The translation of the newest snapshot of a reported item for the admin. A stored result starts no model. A new
+ * The translation of the snapshot that the card shows (the report `reportId`, or else the newest report). A stored result starts no model. A new
  * one counts toward the daily limits of the admin and of the site.
  */
 export async function translateReport(
@@ -157,12 +163,12 @@ export async function translateReport(
   const value = reportTranslationSchema.safeParse(input);
   if (!value.success) throw new HttpError(400, "Invalid translation request.");
   await requireAdmin(env, adminId);
-  const { targetKind, targetId, locale } = value.data;
+  const { targetKind, targetId, reportId, locale } = value.data;
   const row = await env.DB.prepare(
-    `SELECT snapshot, target_author_id FROM content_reports WHERE target_kind=? AND target_id=?
-      ORDER BY created_at DESC, id DESC LIMIT 1`,
+    `SELECT snapshot, target_author_id FROM content_reports WHERE target_kind=?1 AND target_id=?2
+      AND (?3 IS NULL OR id=?3) ORDER BY created_at DESC, id DESC LIMIT 1`,
   )
-    .bind(targetKind, targetId)
+    .bind(targetKind, targetId, reportId ?? null)
     .first<{ snapshot: string; target_author_id: string | null }>();
   if (!row) throw new HttpError(404, "Report not found.");
   await loadLanguageDetector();

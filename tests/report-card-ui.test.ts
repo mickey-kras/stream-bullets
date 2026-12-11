@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { AuthorSheet } from "../app/components/admin/author-sheet";
-import { ModerateSheet } from "../app/components/admin/moderate-sheet";
+import { ModerateSheet, moderationRetry } from "../app/components/admin/moderate-sheet";
+import { ApiError } from "../app/components/api";
 import { authorActions, ItemRow, ReportGroups } from "../app/components/admin/report-groups";
 import { ParticipationNotice, participationPlaceholder } from "../app/components/block-author";
 import type { ReportGroup, ReportItem } from "../app/types";
@@ -169,6 +170,13 @@ describe("report card actions", (): void => {
       }),
     );
     expect(other).not.toContain("is my own page");
+  });
+
+  it("leaves the key step for the own-page check box when the server asks for it after a step-up", (): void => {
+    expect(moderationRetry(new ApiError("Step-up", 403, "step_up_required"))).toBe("step-up");
+    expect(moderationRetry(new ApiError("Confirm", 409, "own_page_confirmation"))).toBe("own-page");
+    expect(moderationRetry(new ApiError("Changed", 409, "status_changed"))).toBe("none");
+    expect(moderationRetry(new Error("network"))).toBe("none");
   });
 
   it("names the author and the page in the author confirmation", async (): Promise<void> => {

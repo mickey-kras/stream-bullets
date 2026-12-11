@@ -450,7 +450,7 @@ See [Moderation](moderation.md).
 | `POST /api/page-blocks` | `{action: "block" \| "unblock", userId, reason?}` | `{blocked, changed}`. The owner blocks or unblocks an account on the own page |
 | `POST /api/admin/streamers/:id/blocks` | `{action: "block" \| "unblock", userId, reason?}` | `{blocked, changed}`. An administrator blocks or unblocks an account on a page |
 | `POST /api/admin/users/:id/restriction` | `{action: "restrict", reason, note?}` or `{action: "lift", note?}` | `{restricted}`. A repeated action returns `409` with the code `status_changed` |
-| `POST /api/admin/reports/translation` | `{targetKind, targetId, locale}` | `{translation: {text, from?} \| null}`. The newest snapshot of a reported item in `locale` |
+| `POST /api/admin/reports/translation` | `{targetKind, targetId, reportId?, locale}` | `{translation: {text, from?} \| null}`. The snapshot of the report `reportId` in `locale`. Without `reportId`, the newest snapshot |
 
 - A participation write of a blocked account returns `403` with the code `blocked_on_page`.
   A participation write of a restricted account returns `403` with the code `account_restricted`.
