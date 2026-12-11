@@ -259,8 +259,7 @@ export async function resolveHeld(env: AppEnv, viewerId: string, input: HeldActi
       .run();
     return { published: null };
   }
-  // Claim the post before it publishes: a withdrawal, a removal or a second approval after this gets 404, and one
-  // before this makes the approval fail.
+  // Take the post from the queue first, so a withdrawal or removal cannot race the publication.
   const claimed = await env.DB.prepare("DELETE FROM held_posts WHERE id=?").bind(row.id).run();
   if (claimed.meta.changes === 0) throw new HttpError(404, "This post is no longer waiting for review.");
   try {
