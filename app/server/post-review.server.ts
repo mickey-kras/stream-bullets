@@ -125,7 +125,7 @@ async function holdIfFlagged(env: AppEnv, post: NewHeld, options: PostOptions): 
     target,
     MAX_HELD_PER_PAGE,
   );
-  // In the same transaction, a new held edit replaces the earlier held edits of its comment.
+  // Drop the other held edits of the comment.
   const replace = env.DB.prepare(
     `DELETE FROM held_posts WHERE kind='edit' AND comment_id=?1 AND id<>?2
       AND EXISTS(SELECT 1 FROM held_posts WHERE id=?2)`,
