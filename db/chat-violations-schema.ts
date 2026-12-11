@@ -36,7 +36,7 @@ export const chatViolations = sqliteTable(
     enumCheck("chat_violations_decision_check", table.decision, CHAT_VIOLATION_DECISIONS),
     check(
       "chat_violations_category_check",
-      sql`(${table.decision} = 'banned' AND ${table.category} IS NULL) OR (${table.decision} <> 'banned' AND ${table.category} IN (${sql.raw(
+      sql`(${table.decision} = 'banned' AND ${table.category} IS NULL) OR (${table.decision} <> 'banned' AND ${table.category} IS NOT NULL AND ${table.category} IN (${sql.raw(
         CHAT_VIOLATION_CATEGORIES.map((value: string): string => `'${value}'`).join(", "),
       )}))`,
     ),

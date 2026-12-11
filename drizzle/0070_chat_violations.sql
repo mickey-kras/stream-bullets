@@ -12,7 +12,7 @@ CREATE TABLE `chat_violations` (
 	FOREIGN KEY (`streamer_id`) REFERENCES `streamers`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "chat_violations_platform_check" CHECK("chat_violations"."platform" IN ('twitch', 'youtube', 'kick', 'instagram')),
 	CONSTRAINT "chat_violations_decision_check" CHECK("chat_violations"."decision" IN ('hidden', 'timeout', 'released', 'banned')),
-	CONSTRAINT "chat_violations_category_check" CHECK(("chat_violations"."decision" = 'banned' AND "chat_violations"."category" IS NULL) OR ("chat_violations"."decision" <> 'banned' AND "chat_violations"."category" IN ('violence', 'sexual', 'harassment', 'self_harm', 'spam'))),
+	CONSTRAINT "chat_violations_category_check" CHECK(("chat_violations"."decision" = 'banned' AND "chat_violations"."category" IS NULL) OR ("chat_violations"."decision" <> 'banned' AND "chat_violations"."category" IS NOT NULL AND "chat_violations"."category" IN ('violence', 'sexual', 'harassment', 'self_harm', 'spam'))),
 	CONSTRAINT "chat_violations_user_check" CHECK(length("chat_violations"."platform_user_id") BETWEEN 1 AND 128),
 	CONSTRAINT "chat_violations_name_check" CHECK(length("chat_violations"."display_name") <= 100),
 	CONSTRAINT "chat_violations_message_check" CHECK("chat_violations"."message_id" IS NULL OR length("chat_violations"."message_id") BETWEEN 1 AND 128),

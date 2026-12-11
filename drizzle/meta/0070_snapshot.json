@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a20a9929-44ec-4654-8e61-ba85c54d441f",
+  "id": "e3044269-acb9-44dd-8c33-fc99eec8188c",
   "prevId": "ad627b79-59e4-47f2-af42-3497b7789d19",
   "tables": {
     "ai_interest": {
@@ -8403,7 +8403,7 @@
         },
         "chat_violations_category_check": {
           "name": "chat_violations_category_check",
-          "value": "(\"chat_violations\".\"decision\" = 'banned' AND \"chat_violations\".\"category\" IS NULL) OR (\"chat_violations\".\"decision\" <> 'banned' AND \"chat_violations\".\"category\" IN ('violence', 'sexual', 'harassment', 'self_harm', 'spam'))"
+          "value": "(\"chat_violations\".\"decision\" = 'banned' AND \"chat_violations\".\"category\" IS NULL) OR (\"chat_violations\".\"decision\" <> 'banned' AND \"chat_violations\".\"category\" IS NOT NULL AND \"chat_violations\".\"category\" IN ('violence', 'sexual', 'harassment', 'self_harm', 'spam'))"
         },
         "chat_violations_user_check": {
           "name": "chat_violations_user_check",

@@ -347,7 +347,29 @@ describe("migrations 0006 onwards", (): void => {
       "0067",
       "0068",
       "0069",
+      "0070",
     ]);
+  });
+
+  it("makes chat_violations (0070): a ban mark has no category, a violation has one, and no row has text", async (): Promise<void> => {
+    const insert = (id: string, category: string | null, decision: string, user = "222"): D1PreparedStatement =>
+      db
+        .prepare(
+          `INSERT INTO chat_violations (id, streamer_id, platform, platform_user_id, display_name, category, decision, created_at)
+            VALUES (?, 'page', 'twitch', ?, 'Viewer', ?, ?, 1)`,
+        )
+        .bind(id, user, category, decision);
+    await insert("v1", "harassment", "hidden").run();
+    await insert("v2", null, "banned").run();
+    await expect(insert("v3", null, "hidden").run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("v4", "spam", "banned").run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("v5", "insult", "hidden").run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("v6", "spam", "deleted").run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("v7", "spam", "hidden", "").run()).rejects.toThrow(/CHECK constraint failed/);
+    const columns = (await db.prepare("SELECT name FROM pragma_table_info('chat_violations')").all<{ name: string }>())
+      .results.map((row) => row.name);
+    expect(columns).not.toContain("text");
+    await db.prepare("DELETE FROM chat_violations").run();
   });
 
   it("rebuilds channel_connections (0069) for Instagram and grant_id, and keeps every connection and its tokens", async (): Promise<void> => {
