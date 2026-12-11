@@ -458,9 +458,10 @@ Streamer-page writes must call `assertStreamerWritable()`.
 | `GET /api/comments/:id/replies` | One of the `after`, `before` or `from` query parameters: a place `<createdAt>.<replyId>` | `{replies: Comment[], earlierReplies, laterReplies}`. Up to 50 replies of root comment `:id` after, before or from that place, oldest first. Without a parameter, the first 50. `earlierReplies` counts the replies before the first one and `laterReplies` the replies after the last one. Both are `null` for an empty page. The place stays valid after its reply goes. A reply or a hidden page gets `404`. Two parameters get `400`. |
 | `POST /api/comments/:id/translation` | `{locale, text}`. `text` is the comment text that the reader sees. The answer is `409` when the comment changed. | `{translation: {text, mentions} \| null}`. Signed-in accounts only. `null`: the comment needs no translation, or the translation failed a check. `503` when translation is off. |
 | `GET /api/entries/:id/mention-candidates` | `query`, at most 40 characters | `{users}`. At most 10 public profiles or participants in this community. Requires sign-in. |
-| `GET /api/notifications` | Optional opaque `cursor` | `NotificationSnapshot`: at most 50 notifications and groups, the unread count, the preferences and the next cursor. Requires sign-in. |
+| `GET /api/notifications` | Optional opaque `cursor`. Optional `filter`: `all` (default), `unread` or `mentions` | `NotificationSnapshot`: at most 50 notifications and groups, the unread count, the preferences and the next cursor. `unread` gives only the unread rows. `mentions` gives only the single `mention` notifications. The unread count is always the count of all rows. Another `filter` value gets `400`. Requires sign-in. |
 | `GET /api/notifications?group=<id>` | The ID of a group | `{items}`: at most 50 events of the group, newest first. Each item has `id`, `title`, `actor`, `href` and `createdAt`. `title` is null for a comment. A closed poll has no items. A group of another account gets `404`. |
 | `POST /api/notifications` | `{action: "read", id, read}` | `{ok: true}`. Only the recipient can change read state. The ID can be a notification or a group. |
+| `POST /api/notifications` | `{action: "readAll"}` | `{ok: true}`. Marks each notification and group of the account read. Each read group closes. |
 | `POST /api/notifications` | `{action: "preferences", replies, mentions, topics, polls, comments, pollClosed}` | `{ok: true}`. Saves in-app delivery preferences for new events. |
 
 Comments include `editedAt` and `mentions`. Each mention contains `{userId, start, end}`.
@@ -479,6 +480,8 @@ Edits do not send notifications. If you remove a mention, the service deletes it
 The inbox and exact-comment lookup omit deleted comments and inaccessible pages.
 Notifications contain no comment excerpts. They link to the current comment.
 The service does not send email or push notifications.
+
+A reply or a mention has the `title` of its topic or poll.
 
 #### Notification groups
 

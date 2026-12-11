@@ -14,6 +14,7 @@ export function Sheet({
   children,
   actions,
   onBack,
+  headActions,
   short = false,
   name,
   className = "",
@@ -28,6 +29,8 @@ export function Sheet({
   actions?: ReactNode;
 
   onBack?: () => void;
+  // Controls in the title row, between the title and the close button.
+  headActions?: ReactNode;
   short?: boolean;
   // Stable data-sheet hook for styles/tests.
   name?: string;
@@ -52,6 +55,7 @@ export function Sheet({
               </button>
             )}
             <RadixDialog.Title tabIndex={-1}>{title}</RadixDialog.Title>
+            {headActions ? <div className="sheet-head-actions">{headActions}</div> : null}
             <DialogCloseButton />
           </div>
           {description ? <RadixDialog.Description className="sr-only">{description}</RadixDialog.Description> : null}

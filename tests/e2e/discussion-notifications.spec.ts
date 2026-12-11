@@ -172,14 +172,17 @@ test("keyboard mentions, own comment edits, historical reply links and persisten
       "@viewer a reply and mention are one event. Please confirm.",
     );
 
+    // The settings open from the gear button. Each switch saves at once.
     await page.goto("/notifications");
-    await page.getByRole("checkbox", { name: "Replies to my comments", exact: true }).uncheck();
-    await page.getByRole("checkbox", { name: "Mentions", exact: true }).uncheck();
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Notification settings", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Notification settings" })).toBeFocused();
+    await page.getByRole("switch", { name: "Replies to my comments", exact: true }).uncheck();
+    await page.getByRole("switch", { name: "Mentions", exact: true }).uncheck();
     await expect(page.getByRole("status").filter({ hasText: "Notification preferences saved." })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("checkbox", { name: "Replies to my comments", exact: true })).not.toBeChecked();
-    await expect(page.getByRole("checkbox", { name: "Mentions", exact: true })).not.toBeChecked();
+    await page.getByRole("button", { name: "Notification settings", exact: true }).click();
+    await expect(page.getByRole("switch", { name: "Replies to my comments", exact: true })).not.toBeChecked();
+    await expect(page.getByRole("switch", { name: "Mentions", exact: true })).not.toBeChecked();
     const mutedReply: string = await post(owner, entryId, "This reply follows your saved preferences.", rootId);
     expect(await inbox(viewer, mutedReply)).toHaveLength(0);
   } finally {

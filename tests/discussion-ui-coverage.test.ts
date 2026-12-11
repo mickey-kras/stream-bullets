@@ -4,7 +4,7 @@ import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "r
 import { expect, it } from "vitest";
 import { DeleteButton, Discussion } from "../app/components/discussion";
 import { MentionInput } from "../app/components/mention-input";
-import { Notifications } from "../app/components/notifications";
+import { Notifications, NotificationSettings, type NotificationCenter } from "../app/components/notifications";
 import type { NotificationSnapshot, StreamerStatus, Viewer } from "../app/types";
 
 async function render(content: ReactNode): Promise<string> {
@@ -67,7 +67,7 @@ it.each<StreamerStatus>(["frozen", "suspended"])("renders a disabled composer on
   );
 });
 
-it("renders the empty inbox and saved opt-out preferences together", async () => {
+it("renders the empty inbox as a caught-up state, without preferences until the settings open", async () => {
   const initial: NotificationSnapshot = {
     notifications: [],
     nextCursor: null,
@@ -75,13 +75,34 @@ it("renders the empty inbox and saved opt-out preferences together", async () =>
     preferences: { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false },
   };
   const markup: string = await render(createElement(Notifications, { initial }));
-  expect(markup).toContain("No notifications yet.");
+  expect(markup).toContain("You&#x27;re all caught up");
+  expect(markup).toContain("Replies to your comments, mentions, and new activity on your page show up here.");
+  expect(markup).toContain('aria-label="Notification settings"');
   expect(markup).toContain("Unread notifications: 0");
-  expect(markup).not.toContain('checked=""');
+  // No count badge, and "Mark all as read" waits for an unread row.
+  expect(markup).not.toContain('class="notification-count"');
+  expect(markup).toMatch(/<button type="button" class="notification-mark-all" disabled="">/u);
+  expect(markup).not.toContain('role="switch"');
   expect(markup).not.toContain("Load more notifications");
 });
 
-it("renders a group of each kind with its count, and a single notification with its author", async () => {
+it("renders the preference switches in two groups, with a description for each", () => {
+  const center = {
+    preferences: { replies: true, mentions: false, topics: true, polls: false, comments: true, pollClosed: true },
+    saveState: "saved",
+    saveError: "",
+    setPreference: (): void => {},
+  } as unknown as NotificationCenter;
+  const markup: string = renderToStaticMarkup(createElement(NotificationSettings, { center }));
+  expect(markup).toContain("<legend>Your activity</legend>");
+  expect(markup).toContain("<legend>Your page</legend>");
+  expect(markup.match(/role="switch"/gu)).toHaveLength(6);
+  expect(markup.match(/checked=""/gu)).toHaveLength(4);
+  expect(markup).toContain("Someone replies to one of your comments.");
+  expect(markup).toContain("Notification preferences saved.");
+});
+
+it("renders a group of each kind with its count, and a single notification with its author and topic", async () => {
   const base = { commentId: null, entryId: null, title: null, handle: "host", actor: null, createdAt: 0, read: false };
   const initial: NotificationSnapshot = {
     notifications: [
@@ -89,9 +110,9 @@ it("renders a group of each kind with its count, and a single notification with 
       { ...base, id: "b", kind: "poll", count: 1, href: "/@host?view=polls" },
       { ...base, id: "c", kind: "comment", count: 34, title: "Friday's stream", entryId: "e", href: "/@host?view=topics&entry=e" },
       { ...base, id: "d", kind: "poll_closed", count: 1, title: "Best map", entryId: "p", href: "/@host?view=polls&entry=p", read: true },
-      { ...base, id: "f", kind: "reply", count: 1, actor: "fan", commentId: "x", entryId: "e", href: "/@host?view=topics&entry=e&comment=x" },
+      { ...base, id: "f", kind: "reply", count: 1, actor: "fan", commentId: "x", entryId: "e", title: "Friday's stream", href: "/@host?view=topics&entry=e&comment=x" },
     ],
-    nextCursor: null,
+    nextCursor: "1.f",
     unreadCount: 4,
     preferences: { replies: true, mentions: true, topics: true, polls: false, comments: true, pollClosed: true },
   };
@@ -100,12 +121,17 @@ it("renders a group of each kind with its count, and a single notification with 
   expect(markup).toContain("1 new poll on your page");
   expect(markup).toContain("34 new comments on “Friday&#x27;s stream”");
   expect(markup).toContain("Your poll “Best map” closed");
-  expect(markup).toContain("fan replied to your comment");
+  expect(markup).toContain("fan replied to your comment on “Friday&#x27;s stream”");
   // Groups with events open their list; a closed poll and a single notification are links.
   expect(markup.match(/aria-expanded="false"/gu)).toHaveLength(3);
   expect(markup).toContain('href="/@host?view=polls&amp;entry=p"');
-  expect(markup.match(/checked=""/gu)).toHaveLength(5);
-  expect(markup).toContain("New polls on my page");
+  // Four unread rows: a dot and "Mark read" each. The read row offers "Mark unread".
+  expect(markup.match(/class="notification-dot"/gu)).toHaveLength(4);
+  expect(markup.match(/aria-label="Mark read"/gu)).toHaveLength(4);
+  expect(markup.match(/aria-label="Mark unread"/gu)).toHaveLength(1);
+  expect(markup).toContain('<span class="notification-count" aria-hidden="true">4</span>');
+  expect(markup).toContain('aria-pressed="true" class="active">All</button>');
+  expect(markup).toContain("Load more notifications");
 });
 
 it("renders a disabled mention editor with the supplied draft and input boundary", () => {

@@ -20,6 +20,12 @@ See [Authentication setup](docs/auth-setup.md) for production sign-in and admini
 - Accounts start as viewers. **Host a community** accepts 1 to 5 HTTPS channel links and an optional 1,000-character note.
 - Viewers can edit pending or rejected applications. Resubmission changes rejected applications to pending. Approved applications cannot change.
 - Administrators review all application states, applicant names, and emails at `/admin`.
+- Each application card shows its date as a relative time and as a full date. It also shows the note of the applicant.
+- Each channel link shows the platform and a readable handle. The full address is the tooltip and the link target.
+- The **Pending**, **Approved**, and **Rejected** filters show the number of applications in each state.
+- The notification panel opens from the header. It is at the right side on a wide screen and fills the screen on a phone.
+- The panel shows the list first, with the filters **All**, **Unread**, and **Mentions**, and **Mark all as read**.
+- The gear button opens the notification settings. Each switch saves at once.
 - Approval permits one profile at `/@handle`. Administrators need no application. Rejection does not remove an existing profile.
 - Display names need 1 to 40 characters on one line. Invalid provider names need correction before sign-in.
 - D1 stores topics, comments, replies, reactions, and profile changes.

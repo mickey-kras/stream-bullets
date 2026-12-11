@@ -258,11 +258,14 @@ test("a viewer joins the waitlist, an admin approves, and the viewer creates a s
     const request = admin.getByRole("article", { name: "newcomer" });
     await expect(request).toContainText("newcomer@example.test");
     await expect(request).toContainText("I stream games and tech twice a week.");
-    const channel = request.getByRole("link", { name: /twitch\.tv/ });
+    // A channel row names the platform and the handle. The full address is the target and the tooltip.
+    const channel = request.getByRole("link", { name: /Twitch\s+new_host/ });
     await expect(channel).toHaveAttribute("href", "https://www.twitch.tv/new_host");
     await expect(channel).toHaveAttribute("target", "_blank");
     await expect(channel).toHaveAttribute("rel", "noopener noreferrer nofollow");
-    await expect(request.getByRole("link", { name: /youtube\.com/ })).toBeVisible();
+    await expect(channel).toHaveAttribute("title", "https://www.twitch.tv/new_host");
+    await expect(request.getByRole("link", { name: /YouTube\s+@newhost/ })).toBeVisible();
+    await expect(admin.getByRole("link", { name: /Pending\s+\d+/ })).toBeVisible();
     await request.getByRole("button", { name: "Approve newcomer" }).click();
     await expect(admin.getByRole("status")).toHaveText("Approved newcomer.");
     await expect(admin.getByRole("article", { name: "newcomer" })).toHaveCount(0);

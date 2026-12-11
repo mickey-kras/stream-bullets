@@ -193,6 +193,10 @@ export type NotificationGroupKind = (typeof NOTIFICATION_GROUP_KINDS)[number];
 
 export type NotificationKind = "reply" | "mention" | NotificationGroupKind;
 
+// The list filters of the notification panel.
+export const NOTIFICATION_FILTERS = ["all", "unread", "mentions"] as const;
+export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
+
 // A single notification (a reply or a mention) or a group. A group has one row for many events of one kind on one
 // page or entry: new topics, new polls, new comments, or a closed poll.
 export interface NotificationItem {
@@ -203,7 +207,8 @@ export interface NotificationItem {
   // The comment of a single notification.
   commentId: string | null;
   entryId: string | null;
-  // The title of the entry of a comment group or a closed poll.
+  // The title of the entry: the topic or poll of a reply, a mention, a comment group or a closed poll. Null for a
+  // group of new topics or new polls.
   title: string | null;
   handle: string;
   href: string;

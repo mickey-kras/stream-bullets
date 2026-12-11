@@ -60,6 +60,7 @@ vi.mock("../app/server/access.server", async (original) => ({
   isAdmin: vi.fn(),
   hostApproved: vi.fn(),
   listApplications: vi.fn(),
+  countApplications: vi.fn(),
 }));
 vi.mock("../app/server/stepup.server", async (original) => ({
   ...(await original<typeof import("../app/server/stepup.server")>()),
@@ -274,6 +275,7 @@ beforeEach((): void => {
   vi.mocked(access.isAdmin).mockResolvedValue(false);
   vi.mocked(access.hostApproved).mockResolvedValue(false);
   vi.mocked(access.listApplications).mockResolvedValue({ applications: [], nextCursor: null });
+  vi.mocked(access.countApplications).mockResolvedValue({ pending: 2, approved: 1, rejected: 0 });
   vi.mocked(stepup.getStepUpStatus).mockResolvedValue(ready);
   vi.mocked(stepup.listKeys).mockResolvedValue([]);
   vi.mocked(stepup.requireAdminSession).mockResolvedValue({ viewer, sessionId: "session", stepUp: "fresh" });
@@ -360,7 +362,13 @@ describe("admin route authorization and view queries", (): void => {
     signedIn();
     vi.mocked(access.isAdmin).mockResolvedValue(true);
     const result = await adminRoute.loader(args(`/admin?view=unknown${requested ? `&status=${requested}` : ""}`));
-    expect(result).toMatchObject({ screen: "admin", view: "requests", status: expected, queue: { applications: [] } });
+    expect(result).toMatchObject({
+      screen: "admin",
+      view: "requests",
+      status: expected,
+      queue: { applications: [] },
+      counts: { pending: 2, approved: 1, rejected: 0 },
+    });
     expect(access.listApplications).toHaveBeenCalledWith(expect.anything(), { status: expected, cursor: null });
     expect(stepup.requireAdminSession).toHaveBeenCalledOnce();
   });
