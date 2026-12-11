@@ -107,6 +107,15 @@ describe("notification state", () => {
     expect(withRead(snapshot(items, 2), "a", true, "all").notifications).toHaveLength(3);
   });
 
+  it("marks a list response stale when a read change was saved after the request started", () => {
+    const gate = new ReadGate();
+    const since = gate.changes;
+    expect(gate.stale(since)).toBe(false);
+    gate.noteSaved();
+    expect(gate.stale(since)).toBe(true);
+    expect(gate.stale(gate.changes)).toBe(false);
+  });
+
   it("does not start a row change during Mark all as read, nor the bulk change during a row change", () => {
     const gate = new ReadGate();
     expect(gate.startRow()).toBe(true);

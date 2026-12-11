@@ -266,8 +266,8 @@ function useReadChanges(
   setSnapshot: SetSnapshot,
   setError: (error: string) => void,
   listFilter: RefObject<NotificationFilter>,
+  gate: RefObject<ReadGate>,
 ): ReadChanges {
-  const gate = useRef<ReadGate>(new ReadGate());
   const [bulk, setBulk] = useState<boolean>(false);
   const [rowsBusy, setRowsBusy] = useState<number>(0);
 
@@ -281,6 +281,7 @@ function useReadChanges(
       await postJson("/api/notifications", { action: "read", id: item.id, read });
       const of: NotificationFilter = keepRow ? "all" : listFilter.current;
       setSnapshot((current) => (current ? withRead(current, item.id, read, of) : current));
+      gate.current.noteSaved();
       changed();
       return true;
     } catch (error_: unknown) {
@@ -299,6 +300,7 @@ function useReadChanges(
     postJson("/api/notifications", { action: "readAll" })
       .then(() => {
         setSnapshot((current) => (current ? withAllRead(current, listFilter.current) : current));
+        gate.current.noteSaved();
         changed();
       })
       .catch((error_: unknown) => setError(errorMessage(error_)))
@@ -326,7 +328,8 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
   const request = useRef<AbortController | null>(null);
   // The filter of the rows on screen. A read change that ends after a filter change updates the list it finds.
   const listFilter = useRef<NotificationFilter>("all");
-  const reads = useReadChanges(setSnapshot, setError, listFilter);
+  const gate = useRef<ReadGate>(new ReadGate());
+  const reads = useReadChanges(setSnapshot, setError, listFilter, gate);
   const { mark } = reads;
 
   const receive = useCallback(
@@ -380,8 +383,10 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     setBusy(true);
     setError("");
     if (!cursor) setLoadError("");
+    const since: number = gate.current.changes;
     requestJson<NotificationSnapshot>(notificationsUrl(next, cursor), { signal: controller.signal })
-      .then((page) => receive(controller, page, cursor, next))
+      // A read change saved while the request ran makes the response stale: ask again rather than undo the change.
+      .then((page) => (gate.current.stale(since) ? load(next, cursor, keep) : receive(controller, page, cursor, next)))
       .catch((error_: unknown) => reject(controller, error_, Boolean(cursor) || keep))
       .finally(() => finish(controller));
   }

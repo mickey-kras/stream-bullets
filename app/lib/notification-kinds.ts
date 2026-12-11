@@ -103,11 +103,27 @@ export function withAllRead(snapshot: NotificationSnapshot, filter: Notification
 
 /**
  * Keeps the read changes of single rows apart from "Mark all as read", so the final state matches the server: a row
- * change does not start while the bulk change runs, and the bulk change waits until no row change runs.
+ * change does not start while the bulk change runs, and the bulk change waits until no row change runs. It also
+ * counts the saved read changes: a list response that started before a saved change is stale.
  */
 export class ReadGate {
   private rows = 0;
   private bulk = false;
+  private saved = 0;
+
+  /** The number of saved read changes. A list request keeps it when it starts. */
+  get changes(): number {
+    return this.saved;
+  }
+
+  noteSaved(): void {
+    this.saved += 1;
+  }
+
+  /** True when a read change was saved after a list request started with `since`. */
+  stale(since: number): boolean {
+    return this.saved !== since;
+  }
 
   get idle(): boolean {
     return this.rows === 0 && !this.bulk;
