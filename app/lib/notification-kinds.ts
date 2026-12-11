@@ -69,24 +69,73 @@ export const EMPTY_STATES: Readonly<Record<NotificationFilter, readonly [Message
   mentions: ["notifications.empty.mentionsTitle", "notifications.empty.mentionsBody"],
 };
 
-/** The snapshot after one notification changed its read state. The count changes only for a real change. */
-export function withRead(snapshot: NotificationSnapshot, id: string, read: boolean): NotificationSnapshot {
+/**
+ * The snapshot after one notification changed its read state. The count changes only for a real change. In the
+ * Unread list a row that becomes read leaves the list.
+ */
+export function withRead(
+  snapshot: NotificationSnapshot,
+  id: string,
+  read: boolean,
+  filter: NotificationFilter = "all",
+): NotificationSnapshot {
   const item: NotificationItem | undefined = snapshot.notifications.find((value) => value.id === id);
   if (!item || item.read === read) return snapshot;
+  const drop: boolean = read && filter === "unread";
   return {
     ...snapshot,
     unreadCount: Math.max(0, snapshot.unreadCount + (read ? -1 : 1)),
-    notifications: snapshot.notifications.map((value) => (value.id === id ? { ...value, read } : value)),
+    notifications: drop
+      ? snapshot.notifications.filter((value) => value.id !== id)
+      : snapshot.notifications.map((value) => (value.id === id ? { ...value, read } : value)),
   };
 }
 
-/** The snapshot after "Mark all as read". */
-export function withAllRead(snapshot: NotificationSnapshot): NotificationSnapshot {
+/** The snapshot after "Mark all as read". The Unread list is then empty, with no next page. */
+export function withAllRead(snapshot: NotificationSnapshot, filter: NotificationFilter = "all"): NotificationSnapshot {
+  if (filter === "unread") return { ...snapshot, unreadCount: 0, notifications: [], nextCursor: null };
   return {
     ...snapshot,
     unreadCount: 0,
     notifications: snapshot.notifications.map((value) => (value.read ? value : { ...value, read: true })),
   };
+}
+
+/**
+ * Keeps the read changes of single rows apart from "Mark all as read", so the final state matches the server: a row
+ * change does not start while the bulk change runs, and the bulk change waits until no row change runs.
+ */
+export class ReadGate {
+  private rows = 0;
+  private bulk = false;
+
+  get idle(): boolean {
+    return this.rows === 0 && !this.bulk;
+  }
+
+  get bulkRunning(): boolean {
+    return this.bulk;
+  }
+
+  startRow(): boolean {
+    if (this.bulk) return false;
+    this.rows += 1;
+    return true;
+  }
+
+  endRow(): void {
+    this.rows = Math.max(0, this.rows - 1);
+  }
+
+  startBulk(): boolean {
+    if (!this.idle) return false;
+    this.bulk = true;
+    return true;
+  }
+
+  endBulk(): void {
+    this.bulk = false;
+  }
 }
 
 /** The next page after the current list. A notification on both pages keeps one row, with the newer data. */

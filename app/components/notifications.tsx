@@ -22,6 +22,7 @@ import { detached } from "../lib/detached";
 import {
   appendPage,
   EMPTY_STATES,
+  ReadGate,
   FILTER_LABELS,
   isGrouped,
   notificationIcon,
@@ -163,13 +164,17 @@ export interface NotificationCenter {
   busy: boolean;
   spin: number;
   expanded: Readonly<Record<string, readonly NotificationGroupItem[]>>;
+  // "Mark all as read" runs: the read buttons of the rows wait.
+  readLocked: boolean;
+  // A row changes its read state: "Mark all as read" waits.
+  rowsBusy: boolean;
   preferences: NotificationPreferences | null;
   saveState: SaveState;
   saveError: string;
   selectFilter: (filter: NotificationFilter) => void;
   refresh: () => void;
   loadMore: () => void;
-  mark: (item: NotificationItem, read: boolean) => Promise<boolean>;
+  mark: (item: NotificationItem, read: boolean, keepRow?: boolean) => Promise<boolean>;
   markAll: () => void;
   toggle: (item: NotificationItem) => void;
   setPreference: (key: PreferenceKey, value: boolean) => void;
@@ -248,6 +253,9 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
   const saver = usePreferenceSaver(initial?.preferences ?? null);
   const receivePreferences = saver.receive;
   const request = useRef<AbortController | null>(null);
+  const gate = useRef<ReadGate>(new ReadGate());
+  const [bulk, setBulk] = useState<boolean>(false);
+  const [rowsBusy, setRowsBusy] = useState<number>(0);
 
   const receive = useCallback(
     (controller: AbortController, page: NotificationSnapshot, cursor: string | null): void => {
@@ -320,29 +328,40 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     if (snapshot?.nextCursor) load(filter, snapshot.nextCursor);
   }
 
-  async function mark(item: NotificationItem, read: boolean): Promise<boolean> {
+  // `keepRow`: an opened group stays in the Unread list. During "Mark all as read" a row change does not start;
+  // the bulk change reads the row anyway.
+  async function mark(item: NotificationItem, read: boolean, keepRow = false): Promise<boolean> {
+    if (!gate.current.startRow()) return read;
+    setRowsBusy((count) => count + 1);
     setError("");
     try {
       await postJson("/api/notifications", { action: "read", id: item.id, read });
-      setSnapshot((current) => (current ? withRead(current, item.id, read) : current));
+      setSnapshot((current) => (current ? withRead(current, item.id, read, keepRow ? "all" : filter) : current));
       changed();
       return true;
     } catch (error_: unknown) {
       setError(errorMessage(error_));
       return false;
+    } finally {
+      gate.current.endRow();
+      setRowsBusy((count) => count - 1);
     }
   }
 
   function markAll(): void {
-    setBusy(true);
+    if (!gate.current.startBulk()) return;
+    setBulk(true);
     setError("");
     postJson("/api/notifications", { action: "readAll" })
       .then(() => {
-        setSnapshot((current) => (current ? withAllRead(current) : current));
+        setSnapshot((current) => (current ? withAllRead(current, filter) : current));
         changed();
       })
       .catch((error_: unknown) => setError(errorMessage(error_)))
-      .finally(() => setBusy(false));
+      .finally(() => {
+        gate.current.endBulk();
+        setBulk(false);
+      });
   }
 
   function toggle(item: NotificationItem): void {
@@ -354,7 +373,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     requestJson<{ items: NotificationGroupItem[] }>(`/api/notifications?group=${encodeURIComponent(item.id)}`)
       .then(async ({ items }) => {
         setExpanded((current) => ({ ...current, [item.id]: items }));
-        if (!item.read) await mark(item, true);
+        if (!item.read) await mark(item, true, true);
       })
       .catch((error_: unknown) => setError(errorMessage(error_)));
   }
@@ -368,6 +387,8 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     busy,
     spin,
     expanded,
+    readLocked: bulk,
+    rowsBusy: rowsBusy > 0,
     preferences: saver.preferences,
     saveState: saver.saveState,
     saveError: saver.saveError,
@@ -494,6 +515,7 @@ function NotificationRow({
           label={t(item.read ? "notifications.markUnread" : "notifications.markRead")}
           icon={item.read ? "mail" : "check"}
           iconSize={18}
+          disabled={center.readLocked}
           onClick={() => void center.mark(item, !item.read)}
         />
       </div>
@@ -560,7 +582,7 @@ export function NotificationList({ center }: Readonly<{ center: NotificationCent
           <button
             type="button"
             className="notification-mark-all"
-            disabled={center.busy || unread === 0}
+            disabled={center.busy || center.readLocked || center.rowsBusy || unread === 0}
             onClick={center.markAll}
           >
             <Icon name="check-all" size={18} />

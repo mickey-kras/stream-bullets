@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   appendPage,
   isGrouped,
+  ReadGate,
   NOTIFICATION_KINDS,
   notificationIcon,
   notificationLabel,
@@ -77,6 +78,40 @@ describe("notification state", () => {
     const all = withAllRead(snapshot(items, 2));
     expect(all.unreadCount).toBe(0);
     expect(all.notifications.every((item) => item.read)).toBe(true);
+  });
+
+  it("drops a row that becomes read from the Unread list, and keeps the next page", () => {
+    const unread = { ...snapshot([base, { ...base, id: "c" }], 2), nextCursor: "1.c" };
+    const after = withRead(unread, "a", true, "unread");
+    expect(after.notifications.map((item) => item.id)).toEqual(["c"]);
+    expect(after.unreadCount).toBe(1);
+    expect(after.nextCursor).toBe("1.c");
+    // Marking unread, or another list, keeps the row.
+    expect(withRead(snapshot(items, 2), "a", true, "mentions").notifications).toHaveLength(3);
+  });
+
+  it("empties the Unread list after Mark all as read, so the caught-up state shows", () => {
+    const all = withAllRead({ ...snapshot(items, 2), nextCursor: "1.c" }, "unread");
+    expect(all.notifications).toEqual([]);
+    expect(all.nextCursor).toBeNull();
+    expect(all.unreadCount).toBe(0);
+  });
+
+  it("does not start a row change during Mark all as read, nor the bulk change during a row change", () => {
+    const gate = new ReadGate();
+    expect(gate.startRow()).toBe(true);
+    expect(gate.startBulk()).toBe(false);
+    gate.endRow();
+    expect(gate.idle).toBe(true);
+    expect(gate.startBulk()).toBe(true);
+    expect(gate.bulkRunning).toBe(true);
+    expect(gate.startRow()).toBe(false);
+    expect(gate.startBulk()).toBe(false);
+    gate.endBulk();
+    expect(gate.startRow()).toBe(true);
+    gate.endRow();
+    gate.endRow();
+    expect(gate.idle).toBe(true);
   });
 
   it("appends the next page with one row for each notification, and takes the newer cursor", () => {

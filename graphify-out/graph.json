@@ -11721,7 +11721,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationlink",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L101",
+      "source_location": "L102",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -11733,7 +11733,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationlink",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L108",
+      "source_location": "L109",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -11745,20 +11745,8 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationlink",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L124",
+      "source_location": "L125",
       "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_notifications_notificationlink",
-      "source_file": "app/components/notifications.tsx",
-      "source_location": "L133",
-      "target": "app_lib_detached_detached",
       "weight": 1.0
     },
     {
@@ -11770,6 +11758,18 @@
       "source": "app_components_notifications_notificationlink",
       "source_file": "app/components/notifications.tsx",
       "source_location": "L134",
+      "target": "app_lib_detached_detached",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_notifications_notificationlink",
+      "source_file": "app/components/notifications.tsx",
+      "source_location": "L135",
       "target": "app_components_account_dialog_route_dialoghref",
       "weight": 1.0
     },
@@ -11781,7 +11781,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationlink",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L141",
+      "source_location": "L142",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -11793,7 +11793,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationlist",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L528",
+      "source_location": "L550",
       "target": "app_components_notifications_useminute",
       "weight": 1.0
     },
@@ -11805,32 +11805,8 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationlist",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L537",
+      "source_location": "L559",
       "target": "app_i18n_index_t",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_notifications_notificationlist",
-      "source_file": "app/components/notifications.tsx",
-      "source_location": "L552",
-      "target": "app_components_ui_icon_button_iconbutton",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_notifications_notificationlist",
-      "source_file": "app/components/notifications.tsx",
-      "source_location": "L566",
-      "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
     {
@@ -11842,7 +11818,19 @@
       "source": "app_components_notifications_notificationlist",
       "source_file": "app/components/notifications.tsx",
       "source_location": "L574",
-      "target": "app_components_notifications_notificationskeleton",
+      "target": "app_components_ui_icon_button_iconbutton",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_notifications_notificationlist",
+      "source_file": "app/components/notifications.tsx",
+      "source_location": "L588",
+      "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
     {
@@ -11854,6 +11842,18 @@
       "source": "app_components_notifications_notificationlist",
       "source_file": "app/components/notifications.tsx",
       "source_location": "L596",
+      "target": "app_components_notifications_notificationskeleton",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_notifications_notificationlist",
+      "source_file": "app/components/notifications.tsx",
+      "source_location": "L618",
       "target": "app_components_notifications_notificationrow",
       "weight": 1.0
     },
@@ -11865,7 +11865,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationrow",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L441",
+      "source_location": "L462",
       "target": "app_lib_notification_kinds_isgrouped",
       "weight": 1.0
     },
@@ -11877,7 +11877,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationrow",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L442",
+      "source_location": "L463",
       "target": "app_lib_notification_kinds_notificationlabel",
       "weight": 1.0
     },
@@ -11889,7 +11889,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationrow",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L458",
+      "source_location": "L479",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -11901,7 +11901,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationrow",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L458",
+      "source_location": "L479",
       "target": "app_lib_notification_kinds_notificationicon",
       "weight": 1.0
     },
@@ -11913,7 +11913,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationrow",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L463",
+      "source_location": "L484",
       "target": "app_components_notifications_relativetime",
       "weight": 1.0
     },
@@ -11925,7 +11925,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationrow",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L468",
+      "source_location": "L489",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -11937,7 +11937,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationrow",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L492",
+      "source_location": "L513",
       "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
@@ -11949,7 +11949,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L718",
+      "source_location": "L740",
       "target": "app_components_notifications_usenotificationcenter",
       "weight": 1.0
     },
@@ -11961,7 +11961,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L722",
+      "source_location": "L744",
       "target": "app_components_notifications_useviewfocus",
       "weight": 1.0
     },
@@ -11973,7 +11973,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L732",
+      "source_location": "L754",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -11985,7 +11985,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L733",
+      "source_location": "L755",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -11997,7 +11997,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L741",
+      "source_location": "L763",
       "target": "app_components_notifications_unreadbadge",
       "weight": 1.0
     },
@@ -12009,7 +12009,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L742",
+      "source_location": "L764",
       "target": "app_components_notifications_settingsbutton",
       "weight": 1.0
     },
@@ -12021,7 +12021,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L746",
+      "source_location": "L768",
       "target": "app_components_notifications_notificationlist",
       "weight": 1.0
     },
@@ -12033,7 +12033,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L746",
+      "source_location": "L768",
       "target": "app_components_notifications_notificationsettings",
       "weight": 1.0
     },
@@ -12045,7 +12045,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsdialog",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L681",
+      "source_location": "L703",
       "target": "app_components_notifications_usenotificationcenter",
       "weight": 1.0
     },
@@ -12057,7 +12057,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsdialog",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L685",
+      "source_location": "L707",
       "target": "app_components_notifications_useviewfocus",
       "weight": 1.0
     },
@@ -12069,7 +12069,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsdialog",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L691",
+      "source_location": "L713",
       "target": "app_components_ui_sheet_sheet",
       "weight": 1.0
     },
@@ -12081,7 +12081,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsdialog",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L695",
+      "source_location": "L717",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -12093,7 +12093,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsdialog",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L700",
+      "source_location": "L722",
       "target": "app_components_notifications_unreadbadge",
       "weight": 1.0
     },
@@ -12105,7 +12105,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsdialog",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L701",
+      "source_location": "L723",
       "target": "app_components_notifications_settingsbutton",
       "weight": 1.0
     },
@@ -12117,7 +12117,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsdialog",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L710",
+      "source_location": "L732",
       "target": "app_components_notifications_notificationlist",
       "weight": 1.0
     },
@@ -12129,7 +12129,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsdialog",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L710",
+      "source_location": "L732",
       "target": "app_components_notifications_notificationsettings",
       "weight": 1.0
     },
@@ -12141,7 +12141,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsettings",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L620",
+      "source_location": "L642",
       "target": "app_components_notifications_notificationskeleton",
       "weight": 1.0
     },
@@ -12153,7 +12153,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsettings",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L623",
+      "source_location": "L645",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -12165,7 +12165,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsettings",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L652",
+      "source_location": "L674",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -12177,7 +12177,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationsettings",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L653",
+      "source_location": "L675",
       "target": "app_components_notifications_savetext",
       "weight": 1.0
     },
@@ -12189,7 +12189,7 @@
       "relation": "calls",
       "source": "app_components_notifications_notificationskeleton",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L418",
+      "source_location": "L439",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -12201,7 +12201,7 @@
       "relation": "calls",
       "source": "app_components_notifications_relativetime",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L81",
+      "source_location": "L82",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -12213,7 +12213,7 @@
       "relation": "calls",
       "source": "app_components_notifications_relativetime",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L83",
+      "source_location": "L84",
       "target": "app_lib_relative_time_absolutetime",
       "weight": 1.0
     },
@@ -12225,7 +12225,7 @@
       "relation": "calls",
       "source": "app_components_notifications_relativetime",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L84",
+      "source_location": "L85",
       "target": "app_lib_relative_time_relativetime",
       "weight": 1.0
     },
@@ -12237,7 +12237,7 @@
       "relation": "calls",
       "source": "app_components_notifications_savetext",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L610",
+      "source_location": "L632",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -12249,7 +12249,7 @@
       "relation": "calls",
       "source": "app_components_notifications_settingsbutton",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L405",
+      "source_location": "L426",
       "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
@@ -12261,7 +12261,7 @@
       "relation": "calls",
       "source": "app_components_notifications_settingsbutton",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L408",
+      "source_location": "L429",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -12273,7 +12273,7 @@
       "relation": "calls",
       "source": "app_components_notifications_unreadbadge",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L394",
+      "source_location": "L415",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -12285,7 +12285,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L248",
+      "source_location": "L253",
       "target": "app_components_notifications_usepreferencesaver",
       "weight": 1.0
     },
@@ -12297,7 +12297,19 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L255",
+      "source_location": "L256",
+      "target": "app_lib_notification_kinds_readgate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_notifications_usenotificationcenter",
+      "source_file": "app/components/notifications.tsx",
+      "source_location": "L263",
       "target": "app_lib_notification_kinds_appendpage",
       "weight": 1.0
     },
@@ -12309,7 +12321,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L259",
+      "source_location": "L267",
       "target": "app_components_notifications_changed",
       "weight": 1.0
     },
@@ -12321,7 +12333,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L267",
+      "source_location": "L275",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -12333,7 +12345,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L286",
+      "source_location": "L294",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -12345,7 +12357,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L286",
+      "source_location": "L294",
       "target": "app_components_notifications_notificationsurl",
       "weight": 1.0
     },
@@ -12357,7 +12369,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L326",
+      "source_location": "L338",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -12369,7 +12381,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L327",
+      "source_location": "L339",
       "target": "app_lib_notification_kinds_withread",
       "weight": 1.0
     },
@@ -12381,7 +12393,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L341",
+      "source_location": "L357",
       "target": "app_lib_notification_kinds_withallread",
       "weight": 1.0
     },
@@ -12393,7 +12405,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_load",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L300",
+      "source_location": "L308",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -12405,7 +12417,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_load",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L300",
+      "source_location": "L308",
       "target": "app_components_notifications_notificationsurl",
       "weight": 1.0
     },
@@ -12417,7 +12429,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_loadmore",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L320",
+      "source_location": "L328",
       "target": "app_components_notifications_usenotificationcenter_load",
       "weight": 1.0
     },
@@ -12429,7 +12441,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_mark",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L326",
+      "source_location": "L338",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -12441,7 +12453,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_mark",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L327",
+      "source_location": "L339",
       "target": "app_lib_notification_kinds_withread",
       "weight": 1.0
     },
@@ -12453,7 +12465,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_mark",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L328",
+      "source_location": "L340",
       "target": "app_components_notifications_changed",
       "weight": 1.0
     },
@@ -12465,7 +12477,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_mark",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L331",
+      "source_location": "L343",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -12477,7 +12489,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_markall",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L339",
+      "source_location": "L355",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -12489,7 +12501,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_markall",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L341",
+      "source_location": "L357",
       "target": "app_lib_notification_kinds_withallread",
       "weight": 1.0
     },
@@ -12501,7 +12513,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_markall",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L342",
+      "source_location": "L358",
       "target": "app_components_notifications_changed",
       "weight": 1.0
     },
@@ -12513,7 +12525,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_markall",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L344",
+      "source_location": "L360",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -12525,7 +12537,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_refresh",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L316",
+      "source_location": "L324",
       "target": "app_components_notifications_usenotificationcenter_load",
       "weight": 1.0
     },
@@ -12537,7 +12549,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_selectfilter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L310",
+      "source_location": "L318",
       "target": "app_components_notifications_usenotificationcenter_load",
       "weight": 1.0
     },
@@ -12549,7 +12561,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_toggle",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L354",
+      "source_location": "L373",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -12561,7 +12573,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_toggle",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L357",
+      "source_location": "L376",
       "target": "app_components_notifications_usenotificationcenter_mark",
       "weight": 1.0
     },
@@ -12573,7 +12585,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usenotificationcenter_toggle",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L359",
+      "source_location": "L378",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -12585,7 +12597,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usepreferencesaver",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L222",
+      "source_location": "L227",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -12597,7 +12609,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usepreferencesaver",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L230",
+      "source_location": "L235",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -12609,7 +12621,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usepreferencesaver_setpreference",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L222",
+      "source_location": "L227",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -12621,7 +12633,7 @@
       "relation": "calls",
       "source": "app_components_notifications_usepreferencesaver_setpreference",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L230",
+      "source_location": "L235",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -91845,7 +91857,7 @@
       "relation": "calls",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L67",
+      "source_location": "L68",
       "target": "tests_notification_kinds_test_snapshot",
       "weight": 1.0
     },
@@ -99840,7 +99852,7 @@
       "relation": "references",
       "source": "app_components_notifications_notificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L156",
+      "source_location": "L157",
       "target": "app_types_notificationsnapshot",
       "weight": 1.0
     },
@@ -99852,7 +99864,7 @@
       "relation": "references",
       "source": "app_components_notifications_notificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L162",
+      "source_location": "L163",
       "target": "app_types_notificationfilter",
       "weight": 1.0
     },
@@ -99864,7 +99876,7 @@
       "relation": "references",
       "source": "app_components_notifications_notificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L166",
+      "source_location": "L171",
       "target": "app_types_notificationpreferences",
       "weight": 1.0
     },
@@ -99876,7 +99888,7 @@
       "relation": "references",
       "source": "app_components_notifications_notificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L172",
+      "source_location": "L177",
       "target": "app_types_notificationitem",
       "weight": 1.0
     },
@@ -99888,7 +99900,7 @@
       "relation": "references",
       "source": "app_components_notifications_preferencesaver",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L186",
+      "source_location": "L191",
       "target": "app_types_notificationpreferences",
       "weight": 1.0
     },
@@ -103968,7 +103980,7 @@
       "relation": "references",
       "source": "app_components_notifications_notificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L165",
+      "source_location": "L166",
       "target": "app_types_notificationgroupitem",
       "weight": 1.0
     },
@@ -113283,6 +113295,18 @@
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
       "source_location": "L22",
+      "target": "app_lib_notification_kinds_readgate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_notifications",
+      "source_file": "app/components/notifications.tsx",
+      "source_location": "L22",
       "target": "app_lib_notification_kinds_withallread",
       "weight": 1.0
     },
@@ -113306,7 +113330,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L32",
+      "source_location": "L33",
       "target": "app_lib_relative_time_absolutetime",
       "weight": 1.0
     },
@@ -113318,7 +113342,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L32",
+      "source_location": "L33",
       "target": "app_lib_relative_time_relativetime",
       "weight": 1.0
     },
@@ -113330,7 +113354,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L33",
+      "source_location": "L34",
       "target": "app_components_account_dialog_route_dialoghref",
       "weight": 1.0
     },
@@ -113342,7 +113366,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L33",
+      "source_location": "L34",
       "target": "app_components_account_dialog_route_dialogstate",
       "weight": 1.0
     },
@@ -113354,7 +113378,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L34",
+      "source_location": "L35",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -113366,7 +113390,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L34",
+      "source_location": "L35",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -113378,7 +113402,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L34",
+      "source_location": "L35",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -113390,7 +113414,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L35",
+      "source_location": "L36",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -113402,7 +113426,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
@@ -113414,7 +113438,7 @@
       "relation": "imports",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L37",
+      "source_location": "L38",
       "target": "app_components_ui_sheet_sheet",
       "weight": 1.0
     },
@@ -193310,7 +193334,7 @@
       "relation": "imports",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_lib_relative_time_absolutetime",
       "weight": 1.0
     },
@@ -193322,7 +193346,7 @@
       "relation": "imports",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_lib_relative_time_relativetime",
       "weight": 1.0
     },
@@ -193334,7 +193358,7 @@
       "relation": "imports",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_types_notificationitem",
       "weight": 1.0
     },
@@ -193346,7 +193370,7 @@
       "relation": "imports",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_types_notificationkind",
       "weight": 1.0
     },
@@ -193358,7 +193382,7 @@
       "relation": "imports",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_types_notificationsnapshot",
       "weight": 1.0
     },
@@ -193420,6 +193444,18 @@
       "source_file": "tests/notification-kinds.test.ts",
       "source_location": "L2",
       "target": "app_lib_notification_kinds_notificationlabel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_notification_kinds_test",
+      "source_file": "tests/notification-kinds.test.ts",
+      "source_location": "L2",
+      "target": "app_lib_notification_kinds_readgate",
       "weight": 1.0
     },
     {
@@ -214746,7 +214782,7 @@
       "relation": "imports_from",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L32",
+      "source_location": "L33",
       "target": "app_lib_relative_time",
       "weight": 1.0
     },
@@ -214758,7 +214794,7 @@
       "relation": "imports_from",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L33",
+      "source_location": "L34",
       "target": "app_components_account_dialog_route",
       "weight": 1.0
     },
@@ -214770,7 +214806,7 @@
       "relation": "imports_from",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L34",
+      "source_location": "L35",
       "target": "app_components_api",
       "weight": 1.0
     },
@@ -214782,7 +214818,7 @@
       "relation": "imports_from",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L35",
+      "source_location": "L36",
       "target": "app_components_ui_icon",
       "weight": 1.0
     },
@@ -214794,7 +214830,7 @@
       "relation": "imports_from",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "target": "app_components_ui_icon_button",
       "weight": 1.0
     },
@@ -214806,7 +214842,7 @@
       "relation": "imports_from",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L37",
+      "source_location": "L38",
       "target": "app_components_ui_sheet",
       "weight": 1.0
     },
@@ -256095,7 +256131,7 @@
       "relation": "imports_from",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "target": "app_lib_relative_time",
       "weight": 1.0
     },
@@ -256107,7 +256143,7 @@
       "relation": "imports_from",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -273878,7 +273914,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L152",
+      "source_location": "L153",
       "target": "app_components_notifications_loadstate",
       "weight": 1.0
     },
@@ -273889,7 +273925,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L153",
+      "source_location": "L154",
       "target": "app_components_notifications_savestate",
       "weight": 1.0
     },
@@ -273900,7 +273936,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L155",
+      "source_location": "L156",
       "target": "app_components_notifications_notificationcenter",
       "weight": 1.0
     },
@@ -273911,7 +273947,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L178",
+      "source_location": "L183",
       "target": "app_components_notifications_notificationsurl",
       "weight": 1.0
     },
@@ -273922,7 +273958,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L185",
+      "source_location": "L190",
       "target": "app_components_notifications_preferencesaver",
       "weight": 1.0
     },
@@ -273933,7 +273969,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L196",
+      "source_location": "L201",
       "target": "app_components_notifications_usepreferencesaver",
       "weight": 1.0
     },
@@ -273944,7 +273980,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L239",
+      "source_location": "L244",
       "target": "app_components_notifications_usenotificationcenter",
       "weight": 1.0
     },
@@ -273955,7 +273991,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L385",
+      "source_location": "L406",
       "target": "app_components_notifications_unreadbadge",
       "weight": 1.0
     },
@@ -273966,18 +274002,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L400",
-      "target": "app_components_notifications_settingsbutton",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_notifications",
-      "source_file": "app/components/notifications.tsx",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "app_components_notifications_preferencekey",
       "weight": 1.0
     },
@@ -273988,7 +274013,18 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L415",
+      "source_location": "L421",
+      "target": "app_components_notifications_settingsbutton",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_notifications",
+      "source_file": "app/components/notifications.tsx",
+      "source_location": "L436",
       "target": "app_components_notifications_notificationskeleton",
       "weight": 1.0
     },
@@ -273999,18 +274035,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L434",
-      "target": "app_components_notifications_notificationrow",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_notifications",
-      "source_file": "app/components/notifications.tsx",
-      "source_location": "L44",
+      "source_location": "L45",
       "target": "app_components_notifications_preference_groups",
       "weight": 1.0
     },
@@ -274021,7 +274046,18 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L527",
+      "source_location": "L455",
+      "target": "app_components_notifications_notificationrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_notifications",
+      "source_file": "app/components/notifications.tsx",
+      "source_location": "L549",
       "target": "app_components_notifications_notificationlist",
       "weight": 1.0
     },
@@ -274032,7 +274068,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L609",
+      "source_location": "L631",
       "target": "app_components_notifications_savetext",
       "weight": 1.0
     },
@@ -274043,7 +274079,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L617",
+      "source_location": "L639",
       "target": "app_components_notifications_notificationsettings",
       "weight": 1.0
     },
@@ -274054,7 +274090,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L66",
+      "source_location": "L67",
       "target": "app_components_notifications_changed",
       "weight": 1.0
     },
@@ -274065,7 +274101,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L660",
+      "source_location": "L682",
       "target": "app_components_notifications_view",
       "weight": 1.0
     },
@@ -274076,7 +274112,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L663",
+      "source_location": "L685",
       "target": "app_components_notifications_useviewfocus",
       "weight": 1.0
     },
@@ -274087,7 +274123,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L680",
+      "source_location": "L702",
       "target": "app_components_notifications_notificationsdialog",
       "weight": 1.0
     },
@@ -274098,7 +274134,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L71",
+      "source_location": "L72",
       "target": "app_components_notifications_useminute",
       "weight": 1.0
     },
@@ -274109,7 +274145,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L717",
+      "source_location": "L739",
       "target": "app_components_notifications_notifications",
       "weight": 1.0
     },
@@ -274120,7 +274156,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L80",
+      "source_location": "L81",
       "target": "app_components_notifications_relativetime",
       "weight": 1.0
     },
@@ -274131,7 +274167,7 @@
       "relation": "contains",
       "source": "app_components_notifications",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L89",
+      "source_location": "L90",
       "target": "app_components_notifications_notificationlink",
       "weight": 1.0
     },
@@ -274142,7 +274178,7 @@
       "relation": "contains",
       "source": "app_components_notifications_notificationrow",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L444",
+      "source_location": "L465",
       "target": "app_components_notifications_notificationrow_open",
       "weight": 1.0
     },
@@ -274153,7 +274189,7 @@
       "relation": "contains",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L293",
+      "source_location": "L301",
       "target": "app_components_notifications_usenotificationcenter_load",
       "weight": 1.0
     },
@@ -274164,7 +274200,7 @@
       "relation": "contains",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L306",
+      "source_location": "L314",
       "target": "app_components_notifications_usenotificationcenter_selectfilter",
       "weight": 1.0
     },
@@ -274175,7 +274211,7 @@
       "relation": "contains",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L313",
+      "source_location": "L321",
       "target": "app_components_notifications_usenotificationcenter_refresh",
       "weight": 1.0
     },
@@ -274186,7 +274222,7 @@
       "relation": "contains",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L319",
+      "source_location": "L327",
       "target": "app_components_notifications_usenotificationcenter_loadmore",
       "weight": 1.0
     },
@@ -274197,7 +274233,7 @@
       "relation": "contains",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L323",
+      "source_location": "L333",
       "target": "app_components_notifications_usenotificationcenter_mark",
       "weight": 1.0
     },
@@ -274208,7 +274244,7 @@
       "relation": "contains",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L336",
+      "source_location": "L351",
       "target": "app_components_notifications_usenotificationcenter_markall",
       "weight": 1.0
     },
@@ -274219,7 +274255,7 @@
       "relation": "contains",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L348",
+      "source_location": "L367",
       "target": "app_components_notifications_usenotificationcenter_toggle",
       "weight": 1.0
     },
@@ -274230,7 +274266,7 @@
       "relation": "contains",
       "source": "app_components_notifications_usepreferencesaver",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L212",
+      "source_location": "L217",
       "target": "app_components_notifications_usepreferencesaver_setpreference",
       "weight": 1.0
     },
@@ -292897,8 +292933,30 @@
       "relation": "contains",
       "source": "app_lib_notification_kinds",
       "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L108",
+      "target": "app_lib_notification_kinds_readgate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_notification_kinds",
+      "source_file": "app/lib/notification-kinds.ts",
       "source_location": "L14",
       "target": "app_lib_notification_kinds_notification_kinds",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_notification_kinds",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L142",
+      "target": "app_lib_notification_kinds_appendpage",
       "weight": 1.0
     },
     {
@@ -292974,7 +293032,7 @@
       "relation": "contains",
       "source": "app_lib_notification_kinds",
       "source_file": "app/lib/notification-kinds.ts",
-      "source_location": "L73",
+      "source_location": "L76",
       "target": "app_lib_notification_kinds_withread",
       "weight": 1.0
     },
@@ -292985,19 +293043,8 @@
       "relation": "contains",
       "source": "app_lib_notification_kinds",
       "source_file": "app/lib/notification-kinds.ts",
-      "source_location": "L84",
+      "source_location": "L95",
       "target": "app_lib_notification_kinds_withallread",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_lib_notification_kinds",
-      "source_file": "app/lib/notification-kinds.ts",
-      "source_location": "L93",
-      "target": "app_lib_notification_kinds_appendpage",
       "weight": 1.0
     },
     {
@@ -339768,7 +339815,7 @@
       "relation": "contains",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L14",
+      "source_location": "L15",
       "target": "tests_notification_kinds_test_base",
       "weight": 1.0
     },
@@ -339779,7 +339826,7 @@
       "relation": "contains",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L28",
+      "source_location": "L29",
       "target": "tests_notification_kinds_test_snapshot",
       "weight": 1.0
     },
@@ -345725,6 +345772,72 @@
       "source_file": "app/lib/comment-markdown.ts",
       "source_location": "L88",
       "target": "app_lib_comment_markdown_commenttokenizer_reflink",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "method",
+      "source": "app_lib_notification_kinds_readgate",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L112",
+      "target": "app_lib_notification_kinds_readgate_idle",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "method",
+      "source": "app_lib_notification_kinds_readgate",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L116",
+      "target": "app_lib_notification_kinds_readgate_bulkrunning",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "method",
+      "source": "app_lib_notification_kinds_readgate",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L120",
+      "target": "app_lib_notification_kinds_readgate_startrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "method",
+      "source": "app_lib_notification_kinds_readgate",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L126",
+      "target": "app_lib_notification_kinds_readgate_endrow",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "method",
+      "source": "app_lib_notification_kinds_readgate",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L130",
+      "target": "app_lib_notification_kinds_readgate_startbulk",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "method",
+      "source": "app_lib_notification_kinds_readgate",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L136",
+      "target": "app_lib_notification_kinds_readgate_endbulk",
       "weight": 1.0
     },
     {
@@ -354108,7 +354221,7 @@
       "relation": "indirect_call",
       "source": "tests_notification_kinds_test",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L58",
+      "source_location": "L59",
       "target": "app_lib_notification_kinds_notificationicon",
       "weight": 1.0
     },
@@ -357804,7 +357917,7 @@
       "relation": "indirect_call",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L374",
+      "source_location": "L395",
       "target": "app_components_notifications_usenotificationcenter_selectfilter",
       "weight": 1.0
     },
@@ -357816,7 +357929,7 @@
       "relation": "indirect_call",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L375",
+      "source_location": "L396",
       "target": "app_components_notifications_usenotificationcenter_refresh",
       "weight": 1.0
     },
@@ -357828,7 +357941,7 @@
       "relation": "indirect_call",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L376",
+      "source_location": "L397",
       "target": "app_components_notifications_usenotificationcenter_loadmore",
       "weight": 1.0
     },
@@ -357840,7 +357953,7 @@
       "relation": "indirect_call",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L377",
+      "source_location": "L398",
       "target": "app_components_notifications_usenotificationcenter_mark",
       "weight": 1.0
     },
@@ -357852,7 +357965,7 @@
       "relation": "indirect_call",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L378",
+      "source_location": "L399",
       "target": "app_components_notifications_usenotificationcenter_markall",
       "weight": 1.0
     },
@@ -357864,7 +357977,7 @@
       "relation": "indirect_call",
       "source": "app_components_notifications_usenotificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L379",
+      "source_location": "L400",
       "target": "app_components_notifications_usenotificationcenter_toggle",
       "weight": 1.0
     },
@@ -357876,7 +357989,7 @@
       "relation": "indirect_call",
       "source": "app_components_notifications_usepreferencesaver",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L235",
+      "source_location": "L240",
       "target": "app_components_notifications_usepreferencesaver_setpreference",
       "weight": 1.0
     },
@@ -360972,7 +361085,7 @@
       "label": "LoadState",
       "norm_label": "loadstate",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L152"
+      "source_location": "L153"
     },
     {
       "_callable": true,
@@ -360984,7 +361097,7 @@
       "label": "NotificationCenter",
       "norm_label": "notificationcenter",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L155"
+      "source_location": "L156"
     },
     {
       "_callable": true,
@@ -360996,7 +361109,7 @@
       "label": "PreferenceKey",
       "norm_label": "preferencekey",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L41"
+      "source_location": "L42"
     },
     {
       "_callable": true,
@@ -361008,7 +361121,7 @@
       "label": "PreferenceSaver",
       "norm_label": "preferencesaver",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L185"
+      "source_location": "L190"
     },
     {
       "_callable": true,
@@ -361020,7 +361133,7 @@
       "label": "SaveState",
       "norm_label": "savestate",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L153"
+      "source_location": "L154"
     },
     {
       "_callable": true,
@@ -361032,7 +361145,7 @@
       "label": "View",
       "norm_label": "view",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L660"
+      "source_location": "L682"
     },
     {
       "_callable": true,
@@ -364393,6 +364506,18 @@
       "norm_label": "kindspec",
       "source_file": "app/lib/notification-kinds.ts",
       "source_location": "L7"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_notification_kinds_readgate",
+      "label": "ReadGate",
+      "norm_label": "readgate",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L108"
     },
     {
       "_callable": true,
@@ -376134,7 +376259,7 @@
       "label": "changed()",
       "norm_label": "changed()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L66"
+      "source_location": "L67"
     },
     {
       "_callable": true,
@@ -376145,7 +376270,7 @@
       "label": "NotificationLink()",
       "norm_label": "notificationlink()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L89"
+      "source_location": "L90"
     },
     {
       "_callable": true,
@@ -376156,7 +376281,7 @@
       "label": "NotificationList()",
       "norm_label": "notificationlist()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L527"
+      "source_location": "L549"
     },
     {
       "_callable": true,
@@ -376167,7 +376292,7 @@
       "label": "NotificationRow()",
       "norm_label": "notificationrow()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L434"
+      "source_location": "L455"
     },
     {
       "_callable": true,
@@ -376178,7 +376303,7 @@
       "label": "open()",
       "norm_label": "open()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L444"
+      "source_location": "L465"
     },
     {
       "_callable": true,
@@ -376189,7 +376314,7 @@
       "label": "Notifications()",
       "norm_label": "notifications()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L717"
+      "source_location": "L739"
     },
     {
       "_callable": true,
@@ -376200,7 +376325,7 @@
       "label": "NotificationsDialog()",
       "norm_label": "notificationsdialog()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L680"
+      "source_location": "L702"
     },
     {
       "_callable": true,
@@ -376211,7 +376336,7 @@
       "label": "NotificationSettings()",
       "norm_label": "notificationsettings()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L617"
+      "source_location": "L639"
     },
     {
       "_callable": true,
@@ -376222,7 +376347,7 @@
       "label": "NotificationSkeleton()",
       "norm_label": "notificationskeleton()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L415"
+      "source_location": "L436"
     },
     {
       "_callable": true,
@@ -376233,7 +376358,7 @@
       "label": "notificationsUrl()",
       "norm_label": "notificationsurl()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L178"
+      "source_location": "L183"
     },
     {
       "_callable": true,
@@ -376244,7 +376369,7 @@
       "label": "RelativeTime()",
       "norm_label": "relativetime()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L80"
+      "source_location": "L81"
     },
     {
       "_callable": true,
@@ -376255,7 +376380,7 @@
       "label": "saveText()",
       "norm_label": "savetext()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L609"
+      "source_location": "L631"
     },
     {
       "_callable": true,
@@ -376266,7 +376391,7 @@
       "label": "SettingsButton()",
       "norm_label": "settingsbutton()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L400"
+      "source_location": "L421"
     },
     {
       "_callable": true,
@@ -376277,7 +376402,7 @@
       "label": "UnreadBadge()",
       "norm_label": "unreadbadge()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L385"
+      "source_location": "L406"
     },
     {
       "_callable": true,
@@ -376288,7 +376413,7 @@
       "label": "useMinute()",
       "norm_label": "useminute()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L71"
+      "source_location": "L72"
     },
     {
       "_callable": true,
@@ -376299,7 +376424,7 @@
       "label": "useNotificationCenter()",
       "norm_label": "usenotificationcenter()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L239"
+      "source_location": "L244"
     },
     {
       "_callable": true,
@@ -376310,7 +376435,7 @@
       "label": "load()",
       "norm_label": "load()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L293"
+      "source_location": "L301"
     },
     {
       "_callable": true,
@@ -376321,7 +376446,7 @@
       "label": "loadMore()",
       "norm_label": "loadmore()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L319"
+      "source_location": "L327"
     },
     {
       "_callable": true,
@@ -376332,7 +376457,7 @@
       "label": "mark()",
       "norm_label": "mark()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L323"
+      "source_location": "L333"
     },
     {
       "_callable": true,
@@ -376343,7 +376468,7 @@
       "label": "markAll()",
       "norm_label": "markall()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L336"
+      "source_location": "L351"
     },
     {
       "_callable": true,
@@ -376354,7 +376479,7 @@
       "label": "refresh()",
       "norm_label": "refresh()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L313"
+      "source_location": "L321"
     },
     {
       "_callable": true,
@@ -376365,7 +376490,7 @@
       "label": "selectFilter()",
       "norm_label": "selectfilter()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L306"
+      "source_location": "L314"
     },
     {
       "_callable": true,
@@ -376376,7 +376501,7 @@
       "label": "toggle()",
       "norm_label": "toggle()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L348"
+      "source_location": "L367"
     },
     {
       "_callable": true,
@@ -376387,7 +376512,7 @@
       "label": "usePreferenceSaver()",
       "norm_label": "usepreferencesaver()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L196"
+      "source_location": "L201"
     },
     {
       "_callable": true,
@@ -376398,7 +376523,7 @@
       "label": "setPreference()",
       "norm_label": "setpreference()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L212"
+      "source_location": "L217"
     },
     {
       "_callable": true,
@@ -376409,7 +376534,7 @@
       "label": "useViewFocus()",
       "norm_label": "useviewfocus()",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L663"
+      "source_location": "L685"
     },
     {
       "_callable": true,
@@ -389768,7 +389893,7 @@
       "label": "appendPage()",
       "norm_label": "appendpage()",
       "source_file": "app/lib/notification-kinds.ts",
-      "source_location": "L93"
+      "source_location": "L142"
     },
     {
       "_callable": true,
@@ -389808,11 +389933,77 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_notification_kinds_readgate_bulkrunning",
+      "label": ".bulkRunning()",
+      "norm_label": ".bulkrunning()",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L116"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_notification_kinds_readgate_endbulk",
+      "label": ".endBulk()",
+      "norm_label": ".endbulk()",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L136"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_notification_kinds_readgate_endrow",
+      "label": ".endRow()",
+      "norm_label": ".endrow()",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L126"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_notification_kinds_readgate_idle",
+      "label": ".idle()",
+      "norm_label": ".idle()",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L112"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_notification_kinds_readgate_startbulk",
+      "label": ".startBulk()",
+      "norm_label": ".startbulk()",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L130"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_notification_kinds_readgate_startrow",
+      "label": ".startRow()",
+      "norm_label": ".startrow()",
+      "source_file": "app/lib/notification-kinds.ts",
+      "source_location": "L120"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_notification_kinds_withallread",
       "label": "withAllRead()",
       "norm_label": "withallread()",
       "source_file": "app/lib/notification-kinds.ts",
-      "source_location": "L84"
+      "source_location": "L95"
     },
     {
       "_callable": true,
@@ -389823,7 +390014,7 @@
       "label": "withRead()",
       "norm_label": "withread()",
       "source_file": "app/lib/notification-kinds.ts",
-      "source_location": "L73"
+      "source_location": "L76"
     },
     {
       "_callable": true,
@@ -419666,7 +419857,7 @@
       "label": "snapshot()",
       "norm_label": "snapshot()",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L28"
+      "source_location": "L29"
     },
     {
       "_callable": true,
@@ -425437,7 +425628,7 @@
       "label": "PREFERENCE_GROUPS",
       "norm_label": "preference_groups",
       "source_file": "app/components/notifications.tsx",
-      "source_location": "L44"
+      "source_location": "L45"
     },
     {
       "_origin": "ast",
@@ -447672,7 +447863,7 @@
       "label": "base",
       "norm_label": "base",
       "source_file": "tests/notification-kinds.test.ts",
-      "source_location": "L14"
+      "source_location": "L15"
     },
     {
       "_origin": "ast",
