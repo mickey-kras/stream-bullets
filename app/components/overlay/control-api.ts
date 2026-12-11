@@ -1,6 +1,6 @@
 import { createContext } from "react";
 import type { AlertControl, AlertsReply } from "../../lib/alert-control";
-import type { ChatModeration } from "../../lib/chat-moderation";
+import type { ChatModeration, ChatRelease } from "../../lib/chat-moderation";
 import type { OverlayState } from "../../types";
 import { postJson, requestJson } from "../api";
 import type { ControlAction } from "./use-overlay-state";
@@ -20,6 +20,8 @@ export interface ControlApi {
   alerts(control: AlertControl): Promise<AlertsReply>;
   /** Deletes a chat message, or times out or bans its sender, as the owner's account. */
   moderate(moderation: ChatModeration): Promise<void>;
+  /** "Not a problem": the overlay can show a message that the AI check flagged. */
+  release(release: ChatRelease): Promise<void>;
 }
 
 export const SESSION_API: ControlApi = {
@@ -32,6 +34,9 @@ export const SESSION_API: ControlApi = {
   alerts: (control: AlertControl): Promise<AlertsReply> => postJson<AlertsReply>("/api/overlay/alerts", control),
   moderate: async (moderation: ChatModeration): Promise<void> => {
     await postJson<{ result: "done" }>("/api/chat-bot/moderate", moderation);
+  },
+  release: async (release: ChatRelease): Promise<void> => {
+    await postJson<{ result: "done" }>("/api/chat-bot/release", release);
   },
 };
 
@@ -53,6 +58,9 @@ export function dockApi(handle: string, key: string): ControlApi {
     alerts: (control: AlertControl): Promise<AlertsReply> => post<AlertsReply>("alerts", control),
     moderate: async (moderation: ChatModeration): Promise<void> => {
       await post<{ result: "done" }>("moderate", moderation);
+    },
+    release: async (release: ChatRelease): Promise<void> => {
+      await post<{ result: "done" }>("release", release);
     },
   };
 }

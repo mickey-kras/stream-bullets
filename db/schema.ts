@@ -38,6 +38,7 @@ export * from "./channel-schema";
 export * from "./tip-schema";
 export * from "./notification-groups-schema";
 export * from "./moderation-schema";
+export * from "./chat-violations-schema";
 
 // Keep SQLite CHECK values aligned with the TypeScript enum.
 export function enumCheck(name: string, column: AnySQLiteColumn, values: readonly (string | number)[]) {

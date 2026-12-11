@@ -1,9 +1,16 @@
 import { z } from "zod";
 import type { AppEnv } from "../env";
-import { MODERATION_RESULTS, type ChatModeration, type ModerationResult } from "../lib/chat-moderation";
+import {
+  MODERATION_RESULTS,
+  type ChatModeration,
+  type ChatRelease,
+  type ModerationResult,
+} from "../lib/chat-moderation";
 import type { Streamer } from "../types";
 import { assertStreamerWritable } from "./access.server";
+import type { AiCategory } from "../lib/chat-ai-check";
 import type { ChatFilter } from "../lib/chat-filters";
+import { banMarkStatement, releaseViolation } from "./chat-ai-check.server";
 import { recordAudit, type AuditEntry } from "./audit.server";
 import { activityAvailable } from "./channel-tokens.server";
 import { consumeMutationQuota } from "./data.server";
@@ -17,10 +24,17 @@ import { callIngest } from "./ingest-call.server";
  */
 
 /**
- * Where a moderation came from: Streamer tools (the owner's session), the OBS dock (the dock key), or an automatic
- * filter of the chatbot (docs/chat-bot.md#automatic-filters).
+ * Where a moderation came from: Streamer tools (the owner's session), the OBS dock (the dock key), an automatic
+ * filter of the chatbot (docs/chat-bot.md#automatic-filters), or the AI check (docs/chat-bot.md#ai-check).
  */
-export type ModerationSource = "tools" | "dock" | "filter";
+export type ModerationSource = "tools" | "dock" | "filter" | "ai";
+
+/** What the audit row of an automatic timeout of the AI check also has: the category and the step on the ladder. */
+export interface AiAuditDetail {
+  category: AiCategory;
+  /** The violations of the viewer in the current stream before this one. */
+  prior: number;
+}
 
 /** The audit action of each moderation. */
 const AUDIT_ACTIONS: Readonly<Record<ChatModeration["action"], string>> = {
@@ -71,11 +85,37 @@ export async function moderateLiveChat(
     throw new HttpError(refusal.status, refusal.message, `moderation_${result}`);
   }
   await recordAudit(env, chatAuditEntry(streamer.id, streamer.ownerId, moderation, source, null));
+  // A ban of the owner takes the viewer off the naughty list (docs/chat-bot.md#naughty-list).
+  if (moderation.action === "ban")
+    await banMarkStatement(env.DB, streamer.id, moderation.platform, moderation.userId, Date.now()).run();
+}
+
+const releaseAnswerSchema = z.object({ result: z.enum(["done", "gone"]) });
+
+/**
+ * The owner releases a message that the AI check flagged ("Not a problem", docs/chat-bot.md#ai-check). The ingest object
+ * takes the flag off, so the overlays can show the message, and the violation record no longer counts. A message that
+ * the object no longer keeps (older than the snapshot, or deleted) stays off the overlay; its record is released too.
+ */
+export async function releaseLiveChat(env: AppEnv, streamer: Streamer, release: ChatRelease): Promise<void> {
+  if (!activityAvailable(env)) throw new HttpError(503, REFUSALS.unavailable.message, "moderation_unavailable");
+  await assertStreamerWritable(env, streamer.id, streamer.ownerId);
+  await consumeMutationQuota(env, streamer.ownerId);
+  const response: Response = await callIngest(env, streamer.id, "chat-release", {
+    init: { method: "POST", body: JSON.stringify(release) },
+  });
+  const answer = releaseAnswerSchema.safeParse(response.ok ? await response.json().catch((): null => null) : null);
+  if (!answer.success) {
+    console.error("chat_release_ingest_failed", { status: response.status });
+    throw new HttpError(502, REFUSALS.failed.message, "moderation_failed");
+  }
+  await releaseViolation(env.DB, streamer.id, release.platform, release.messageId);
 }
 
 /**
  * The audit row of a moderation that the platform took: the owner acts on the page, as the streamer's account. The
- * metadata has the platform, the source, the filter of an automatic action and the length of a timeout.
+ * metadata has the platform, the source, the filter of an automatic action, the category and the step of an AI
+ * timeout, and the length of a timeout. It never has the viewer.
  */
 export function chatAuditEntry(
   streamerId: string,
@@ -83,6 +123,7 @@ export function chatAuditEntry(
   moderation: ChatModeration,
   source: ModerationSource,
   filter: ChatFilter | null,
+  ai: AiAuditDetail | null = null,
 ): AuditEntry {
   return {
     targetKind: "streamer",
@@ -94,6 +135,7 @@ export function chatAuditEntry(
       platform: moderation.platform,
       source,
       ...(filter === null ? {} : { filter }),
+      ...(ai === null ? {} : { category: ai.category, level: ai.prior + 1 }),
       ...(moderation.action === "timeout" ? { durationSec: moderation.durationSec } : {}),
     },
   };

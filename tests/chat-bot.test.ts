@@ -48,6 +48,12 @@ describe("chatBotSettingsSchema", (): void => {
         caps: { enabled: false, action: "delete", durationSec: 60 },
       },
       blockedWords: {},
+      aiCheck: {
+        enabled: false,
+        mode: "hide",
+        holdMs: 1_500,
+        categories: { violence: true, sexual: true, harassment: true, spam: true },
+      },
     });
     expect(chatBotSettingsSchema.parse({ platforms: { kick: true } }).platforms).toEqual({
       twitch: false,

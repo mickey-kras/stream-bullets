@@ -117,9 +117,7 @@ export { mulberry32, parseCommand, setState } from "./core";
  * - Running (`resumeAfter` called, not paused): chat admits characters, shows bubbles and queues commands.
  * - Registry (after `stop()`, or while paused): chat updates only scores and activity. Commands are dropped, never
  *   kept for later. `skip(gap)` moves the clock over a gap without simulating it.
- *
- * Moderation applies in both modes. Commands run only from live chat (`live: true`).
- *
+ * Moderation and AI flags apply in both modes. Commands run only from live chat (`live: true`).
  * The server can also start a reaction (`react`): an action of one character or of the crowd, without a chat command.
  * The owner can start a bridge round (`bridge`): a gap opens in the ground, and each `!build` lays a plank.
  */
@@ -226,13 +224,14 @@ export class PlaygroundSim implements SimHost {
     return [...this.participants.values()];
   }
 
-  /** Applies one activity event. Status events change nothing. */
+  /** Applies one activity event. Status and release events change nothing. */
   receive(event: ActivityEvent): void {
     switch (event.kind) {
       case "chat":
         this.chat(event);
         return;
       case "delete":
+      case "flag": // A message that the AI check flagged leaves as a deleted one: its bubble goes.
         this.forget((key: string): boolean => key === siteKey(event.platform, event.messageId));
         return;
       case "ban":
@@ -245,6 +244,7 @@ export class PlaygroundSim implements SimHost {
         this.dropBubbles((p: Participant): boolean => p.key === siteKey(event.platform, event.userId));
         return;
       case "status":
+      case "release":
         return;
     }
   }

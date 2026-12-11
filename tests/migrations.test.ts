@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0072", (): void => {
+  it("covers 0006 to 0073", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -350,6 +350,7 @@ describe("migrations 0006 onwards", (): void => {
       "0070",
       "0071",
       "0072",
+      "0073",
     ]);
   });
 
@@ -402,6 +403,27 @@ describe("migrations 0006 onwards", (): void => {
       await own.dispose();
     }
   }, 60_000);
+
+  it("makes chat_violations (0073): a ban mark has no category, a violation has one, and no row has text", async (): Promise<void> => {
+    const insert = (id: string, category: string | null, decision: string, user = "222"): D1PreparedStatement =>
+      db
+        .prepare(
+          `INSERT INTO chat_violations (id, streamer_id, platform, platform_user_id, display_name, category, decision, created_at)
+            VALUES (?, 'page', 'twitch', ?, 'Viewer', ?, ?, 1)`,
+        )
+        .bind(id, user, category, decision);
+    await insert("v1", "harassment", "hidden").run();
+    await insert("v2", null, "banned").run();
+    await expect(insert("v3", null, "hidden").run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("v4", "spam", "banned").run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("v5", "insult", "hidden").run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("v6", "spam", "deleted").run()).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert("v7", "spam", "hidden", "").run()).rejects.toThrow(/CHECK constraint failed/);
+    const columns = (await db.prepare("SELECT name FROM pragma_table_info('chat_violations')").all<{ name: string }>())
+      .results.map((row) => row.name);
+    expect(columns).not.toContain("text");
+    await db.prepare("DELETE FROM chat_violations").run();
+  });
 
   it("rebuilds channel_connections (0069) for Instagram and grant_id, and keeps every connection and its tokens", async (): Promise<void> => {
     // A database of its own: the connections and their tokens must exist before the migration runs.

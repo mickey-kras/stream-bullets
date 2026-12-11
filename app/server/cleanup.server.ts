@@ -1,5 +1,6 @@
 import type { AppEnv } from "../env";
 import { pruneAiInterest } from "./ai.server";
+import { VIOLATION_WINDOW_MS } from "../lib/chat-ai-check";
 import { REVISION_RETENTION_MS } from "./comments.server";
 import { NOTIFICATION_RETENTION_MS } from "./discussion-notifications.server";
 import { pruneTipMessages } from "./tip-ledger.server";
@@ -52,6 +53,10 @@ export async function cleanExpiredData(env: AppEnv, now: number): Promise<void> 
     env.DB.prepare(
       "DELETE FROM notification_group_comments WHERE rowid IN (SELECT rowid FROM notification_group_comments WHERE created_at < ? LIMIT 5000)",
     ).bind(now - NOTIFICATION_RETENTION_MS),
+    // The records of the AI check of live chat stay for 90 days (docs/chat-bot.md#ai-check).
+    env.DB.prepare(
+      "DELETE FROM chat_violations WHERE id IN (SELECT id FROM chat_violations WHERE created_at < ? LIMIT 5000)",
+    ).bind(now - VIOLATION_WINDOW_MS),
     // Earlier texts of edited comments stay for 90 days.
     env.DB.prepare(
       "DELETE FROM comment_revisions WHERE id IN (SELECT id FROM comment_revisions WHERE edited_at < ? LIMIT 5000)",

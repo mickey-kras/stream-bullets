@@ -75,6 +75,7 @@ function detail(title: string): ReportDetail {
     polls: [{ entryId: "p1", title: "מה הלאה?", votes: 42 }],
     topics: [{ entryId: "t1", title: "سؤال من الجمهور", firstFeaturedAt: T0 + 30 * MINUTE, times: 1 }],
     directTips: null,
+    violations: [],
   };
 }
 

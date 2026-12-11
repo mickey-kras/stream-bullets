@@ -9,6 +9,7 @@ import {
   type SupportKind,
   type SupportSource,
 } from "./activity";
+import { CARE_FLAG, isViolation, type AiFlag } from "./chat-ai-check";
 import { MAX_REMOVED_IDS, displayFragments, isChatCommand } from "./chat-feed";
 
 /**
@@ -54,6 +55,11 @@ export interface LiveChatRow extends RowBase {
   removed: boolean;
   /** The message is a chat command (`isChatCommand`). A removed row keeps this value. */
   command: boolean;
+  /**
+   * The AI check flagged the message with this category (docs/chat-bot.md#ai-check): the overlay does not show it,
+   * and the owner can act on it or release it. Null: not flagged, or released.
+   */
+  flag: AiFlag | null;
 }
 
 /** A support event in the log. The log has one row for each event ID. */
@@ -115,6 +121,7 @@ function toRow(chat: ActivityChat, seq: number): LiveChatRow {
     receivedAt: chat.receivedAt,
     removed: false,
     command: isChatCommand(chat.text),
+    flag: chat.flag ?? null,
   };
 }
 
@@ -170,11 +177,47 @@ function moderate(state: LiveChatState, match: (row: LiveChatRow) => boolean, id
     if (row.kind !== "chat" || row.removed || !match(row)) return row;
     changed = true;
     if (row.id !== id) ids.push(row.id);
+    // A message with a violation flag keeps its text in this log only, so the owner can still review it in the
+    // flagged list after a delete (an automatic delete of the AI check, too).
+    if (row.flag !== null && isViolation(row.flag)) return { ...row, removed: true };
     return { ...row, removed: true, fragments: [], badges: [], truncated: false };
   });
   const removed: ReadonlySet<string> = remember(state.removed, ids);
   if (!changed && removed === state.removed) return state;
   return { ...state, rows: changed ? rows : state.rows, removed };
+}
+
+/**
+ * Sets the flag of one chat row. A row that the log no longer has stays as it is. A removed row takes a release, but
+ * no new flag: its text is gone.
+ */
+function flagRow(state: LiveChatState, id: string, flag: AiFlag | null): LiveChatState {
+  const index: number = state.rows.findIndex((row: LiveRow): boolean => row.kind === "chat" && row.id === id);
+  const row: LiveRow | undefined = state.rows[index];
+  if (row?.kind !== "chat" || (row.removed && flag !== null) || row.flag === flag) return state;
+  const rows: LiveRow[] = [...state.rows];
+  rows[index] = { ...row, flag };
+  return { ...state, rows };
+}
+
+/**
+ * The messages with a violation flag that are still in the log, the newest first: the list of the Live panel. A
+ * message that a delete removed stays on it, so the owner can still say "Not a problem".
+ */
+export function flaggedRows(rows: readonly LiveRow[]): LiveChatRow[] {
+  return rows
+    .filter((row: LiveRow): row is LiveChatRow => row.kind === "chat" && row.flag !== null && isViolation(row.flag))
+    .reverse();
+}
+
+/**
+ * The messages with the care flag (docs/chat-bot.md#care-flag), the newest first: Live shows them apart from the
+ * violations, as "May need support".
+ */
+export function careRows(rows: readonly LiveRow[]): LiveChatRow[] {
+  return rows
+    .filter((row: LiveRow): row is LiveChatRow => row.kind === "chat" && row.flag === CARE_FLAG && !row.removed)
+    .reverse();
 }
 
 function receiveEvent(state: LiveChatState, event: ActivityEvent): LiveChatState {
@@ -194,6 +237,12 @@ function receiveEvent(state: LiveChatState, event: ActivityEvent): LiveChatState
       );
     case "clear":
       return moderate(state, (row: LiveChatRow): boolean => row.platform === event.platform, null);
+    case "flag":
+    case "release": {
+      const id = `${event.platform}:${event.messageId}`;
+      const flag: AiFlag | null = event.kind === "flag" ? event.category : null;
+      return flagRow(state, id, flag);
+    }
     case "status":
       return state;
     default:
@@ -222,6 +271,8 @@ function receiveSnapshot(state: LiveChatState, events: readonly ActivityEvent[],
     (a: ActivityChat | ActivitySupport, b: ActivityChat | ActivitySupport): number => a.receivedAt - b.receivedAt,
   );
   for (const event of added) next = event.kind === "chat" ? receiveChat(next, event) : receiveSupport(next, event);
+  // The snapshot is the truth for the flags of its messages: a flag or a release that came while this page was away.
+  for (const chat of chats) next = flagRow(next, chat.id, chat.flag ?? null);
   return next;
 }
 

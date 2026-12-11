@@ -1,3 +1,4 @@
+import type { ReportViolation } from "./chat-ai-check";
 import { CHANNEL_PLATFORMS } from "../../db/enums";
 import type { ActivityPlatform } from "./activity";
 import type { DirectTipTotals } from "./direct-tips";
@@ -55,6 +56,8 @@ export interface ReportDetail extends ReportListItem {
   polls: ReportPoll[];
   topics: ReportTopic[];
   directTips: DirectTipTotals[] | null;
+  /** The violations of the AI check in the time of the report (docs/stream-reports.md#violations-this-stream). */
+  violations: ReportViolation[];
 }
 
 export interface ReportList {

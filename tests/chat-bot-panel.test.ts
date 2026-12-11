@@ -60,8 +60,10 @@ describe("the chatbot panel", (): void => {
     expect(markup).toContain("Moderate Twitch chat in Live");
     expect(markup).toContain("Moderate Kick chat in Live");
     expect(markup).not.toContain("Moderate YouTube chat in Live");
-    // 2 for each of the 2 platforms, 4 filters, and 3 built-in commands.
-    expect(markup.match(/<input type="checkbox" role="switch"[^>]*aria-checked="(true|false)"/g)).toHaveLength(11);
+    // 2 for each of the 2 platforms, 4 filters, the AI check, and 3 built-in commands.
+    expect(markup.match(/<input type="checkbox" role="switch"[^>]*aria-checked="(true|false)"/g)).toHaveLength(12);
+    // The AI check is off by default, and its help says that it never bans.
+    expect(markup).toContain("The AI check never bans.");
     // Each filter is off by default.
     for (const filter of ["words", "links", "repeats", "caps"])
       expect(markup).toMatch(

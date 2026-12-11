@@ -361,3 +361,11 @@
     break-inside: avoid;
   }
 }
+/* The naughty list: the advice of a ban is words, not a color alone. */
+.report-naughty-item p {
+  margin: 0 0 0.25rem;
+}
+.report-naughty-advice {
+  font-weight: 700;
+  color: var(--error);
+}
