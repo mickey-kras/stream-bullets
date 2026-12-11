@@ -218,13 +218,13 @@ export async function pushComment(env: AppEnv, commentId: string): Promise<void>
       ${targetColumns("c.id")}
       FROM notifications g JOIN entry_comments c ON c.id=g.comment_id JOIN entries e ON e.id=c.entry_id
         JOIN streamers s ON s.id=e.streamer_id JOIN user a ON a.id=g.actor_id ${recipient}
-      WHERE g.comment_id=?1 AND CASE g.kind WHEN 'reply' THEN p.push_replies ELSE p.push_mentions END=1
+      WHERE g.comment_id=?1 AND c.removed_at IS NULL AND CASE g.kind WHEN 'reply' THEN p.push_replies ELSE p.push_mentions END=1
       UNION ALL
       ${targetColumns("c.id")}
       FROM notification_group_comments gm JOIN notification_groups g ON g.id=gm.group_id
         JOIN entry_comments c ON c.id=gm.comment_id JOIN entries e ON e.id=c.entry_id
         JOIN streamers s ON s.id=e.streamer_id JOIN user a ON a.id=c.author_id ${recipient}
-      WHERE gm.comment_id=?1 AND p.push_comments=1
+      WHERE gm.comment_id=?1 AND c.removed_at IS NULL AND p.push_comments=1
         AND ${opened("notification_group_comments", "comment_id")}`)
       .bind(commentId)
       .all<PushTarget>();

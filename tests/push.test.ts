@@ -355,6 +355,31 @@ describe("push delivery", (): void => {
     expect(messages()).toEqual([expect.objectContaining({ body: "Older", url: `/@host?view=topics&entry=${older}` })]);
   });
 
+  it("sends nothing for a comment that was removed before its push ran", async (): Promise<void> => {
+    await subscribe("host");
+    await saveNotificationPreferences(env, "host", { ...on, push: on });
+    const root = await post("host", "Root");
+    // Without keys the actions start no push: each push below runs after the removal.
+    const comments: string[] = [];
+    for (const parentId of [root, null]) {
+      const { id } = await mutateEntry(keyless, "fan", "page", {
+        action: "comment",
+        id: entryId,
+        text: "Removed",
+        parentId,
+        mentions: [],
+      });
+      comments.push(id);
+    }
+    await settle();
+    // A removed comment with replies stays as a placeholder, in its notification and its group.
+    await env.DB.prepare("UPDATE entry_comments SET removed_at=1 WHERE id IN (?,?)")
+      .bind(comments[0], comments[1])
+      .run();
+    for (const id of comments) await pushComment(env, id);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("forgets a browser that left its push service, and keeps one after another failure", async (): Promise<void> => {
     await subscribe("host");
     await saveNotificationPreferences(env, "host", { ...on, push: on });
