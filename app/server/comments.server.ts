@@ -431,8 +431,7 @@ export async function mutateComment(
         AND NOT EXISTS(SELECT 1 FROM comment_mentions m WHERE m.comment_id=notifications.comment_id AND m.user_id=notifications.user_id)`).bind(
         action.id,
       ),
-      // A saved edit replaces the held edits of the comment (docs/moderation.md#ai-review): an approval of an older
-      // held edit must not bring back its text.
+      // Drop the held edits of this comment, so an older text cannot come back.
       env.DB.prepare(
         "DELETE FROM held_posts WHERE kind='edit' AND comment_id=? AND EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND author_id=?)",
       ).bind(action.id, action.id, viewerId),
