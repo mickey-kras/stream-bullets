@@ -192,4 +192,5 @@ The row has no switch, and it sends no browser push.
 A held post stays until the owner acts or the author deletes it.
 The hourly cleanup deletes a held post after 90 days. Nothing publishes it automatically.
 A held post also goes with the page, the account of the author, its topic or poll, or its edited comment.
+The removal of a comment also removes its held edits and the held replies to it.
 The account export of the author includes the own held posts, without the category.

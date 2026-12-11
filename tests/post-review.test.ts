@@ -238,6 +238,21 @@ describe("holding posts", (): void => {
     expect(await commentTexts(null)).toContain("Polite now");
   });
 
+  it("drops the held edits of a removed comment and the held replies to it", async (): Promise<void> => {
+    // A live reply keeps the removed comment as a placeholder.
+    await env.DB.prepare(
+      "INSERT INTO entry_comments (id,entry_id,author_id,parent_id,text,created_at) VALUES (?,?,'fan',?,'A reply',3)",
+    )
+      .bind("40000000-0000-4000-8000-000000000022", TOPIC, COMMENT)
+      .run();
+    answer = unsafe("S10");
+    await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Rude edit" });
+    await mutateEntry(env, "fan", PAGE, { action: "comment", id: TOPIC, parentId: COMMENT, text: "Rude reply" });
+    expect((await listHeldQueue(env, "owner", "en", [])).items).toHaveLength(2);
+    await mutateComment(env, "troll", { action: "delete", id: COMMENT });
+    expect((await listHeldQueue(env, "owner", "en", [])).items).toEqual([]);
+  });
+
   it("holds a flagged Mash Battle and approves it", async (): Promise<void> => {
     answer = unsafe("S10");
     const result = await createMash(env, "troll", PAGE, {

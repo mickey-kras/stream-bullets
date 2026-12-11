@@ -201,7 +201,9 @@ async function restoreHeld(env: AppEnv, row: HeldRow): Promise<void> {
       SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9 WHERE EXISTS(SELECT 1 FROM streamers WHERE id=?2)
         AND EXISTS(SELECT 1 FROM user WHERE id=?3)
         AND (?5 IS NULL OR EXISTS(SELECT 1 FROM entries WHERE id=?5))
-        AND (?6 IS NULL OR EXISTS(SELECT 1 FROM entry_comments WHERE id=?6))`,
+        AND (?6 IS NULL OR EXISTS(SELECT 1 FROM entry_comments WHERE id=?6 AND removed_at IS NULL))
+        AND (json_extract(?7,'$.parentId') IS NULL
+          OR EXISTS(SELECT 1 FROM entry_comments WHERE id=json_extract(?7,'$.parentId') AND removed_at IS NULL))`,
   )
     .bind(
       row.id,

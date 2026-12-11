@@ -352,6 +352,11 @@ async function removeComment(
     env.DB.prepare(
       "DELETE FROM comment_translations WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
     ).bind(id, id),
+    // A placeholder keeps its row, so its held edits and the held replies to it need their own statement.
+    env.DB.prepare(
+      `DELETE FROM held_posts WHERE (comment_id=?1 OR (kind='comment' AND json_extract(payload,'$.parentId')=?1))
+        AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=?1 AND removed_at IS NULL)`,
+    ).bind(id),
     ...after,
     env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(comment.streamer_id),
   ];
