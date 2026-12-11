@@ -174,6 +174,8 @@ export interface NotificationCenter {
   readLocked: boolean;
   // A row changes its read state: "Mark all as read" waits.
   rowsBusy: boolean;
+  // The read change of this row waits for the server: its read button waits.
+  saving: (id: string) => boolean;
   preferences: NotificationPreferences | null;
   // The public key for browser push. Null when the server sends no push.
   pushKey: string | null;
@@ -260,6 +262,7 @@ interface ReadChanges {
   markAll: () => void;
   readLocked: boolean;
   rowsBusy: boolean;
+  saving: (id: string) => boolean;
 }
 
 // The read changes of rows and "Mark all as read". A ReadGate keeps them apart, so the final state matches the server.
@@ -272,7 +275,7 @@ function useReadChanges(
   reload: () => void,
 ): ReadChanges {
   const [bulk, setBulk] = useState<boolean>(false);
-  const [rowsBusy, setRowsBusy] = useState<number>(0);
+  const [pending, setPending] = useState<readonly string[]>([]);
   // The list on screen when a read change ends, not when it starts.
   const shown = useRef<NotificationSnapshot | null>(snapshot);
   useEffect(() => {
@@ -282,8 +285,8 @@ function useReadChanges(
   // `keepRow`: an opened group stays in the Unread list. During "Mark all as read" a row change does not start;
   // the bulk change reads the row anyway.
   async function mark(item: NotificationItem, read: boolean, keepRow = false): Promise<boolean> {
-    if (!gate.current.startRow()) return read;
-    setRowsBusy((count) => count + 1);
+    if (!gate.current.startRow(item.id)) return read;
+    setPending((ids) => [...ids, item.id]);
     setError("");
     try {
       await postJson("/api/notifications", { action: "read", id: item.id, read });
@@ -299,8 +302,8 @@ function useReadChanges(
       setError(errorMessage(error_));
       return false;
     } finally {
-      gate.current.endRow();
-      setRowsBusy((count) => count - 1);
+      gate.current.endRow(item.id);
+      setPending((ids) => ids.filter((id) => id !== item.id));
     }
   }
 
@@ -321,7 +324,13 @@ function useReadChanges(
       });
   }
 
-  return { mark, markAll, readLocked: bulk, rowsBusy: rowsBusy > 0 };
+  return {
+    mark,
+    markAll,
+    readLocked: bulk,
+    rowsBusy: pending.length > 0,
+    saving: (id: string) => pending.includes(id),
+  };
 }
 
 /** The state of the notification panel. Without `initial`, it loads the list at once. */
@@ -446,6 +455,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     expanded,
     readLocked: reads.readLocked,
     rowsBusy: reads.rowsBusy,
+    saving: reads.saving,
     preferences: saver.preferences,
     pushKey: snapshot?.pushKey ?? null,
     saveState: saver.saveState,
@@ -573,7 +583,7 @@ function NotificationRow({
           label={t(item.read ? "notifications.markUnread" : "notifications.markRead")}
           icon={item.read ? "mail" : "check"}
           iconSize={18}
-          disabled={center.readLocked}
+          disabled={center.readLocked || center.saving(item.id)}
           onClick={() => void center.mark(item, !item.read)}
         />
       </div>

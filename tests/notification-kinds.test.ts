@@ -125,18 +125,32 @@ describe("notification state", () => {
 
   it("does not start a row change during Mark all as read, nor the bulk change during a row change", () => {
     const gate = new ReadGate();
-    expect(gate.startRow()).toBe(true);
+    expect(gate.startRow("a")).toBe(true);
     expect(gate.startBulk()).toBe(false);
-    gate.endRow();
+    gate.endRow("a");
     expect(gate.idle).toBe(true);
     expect(gate.startBulk()).toBe(true);
     expect(gate.bulkRunning).toBe(true);
-    expect(gate.startRow()).toBe(false);
+    expect(gate.startRow("a")).toBe(false);
     expect(gate.startBulk()).toBe(false);
     gate.endBulk();
-    expect(gate.startRow()).toBe(true);
-    gate.endRow();
-    gate.endRow();
+    expect(gate.startRow("a")).toBe(true);
+    gate.endRow("a");
+    gate.endRow("a");
+    expect(gate.idle).toBe(true);
+  });
+
+  it("does not start a second read change of a row before the first one ends", () => {
+    const gate = new ReadGate();
+    expect(gate.startRow("a")).toBe(true);
+    expect(gate.saving("a")).toBe(true);
+    expect(gate.startRow("a")).toBe(false);
+    expect(gate.startRow("b")).toBe(true);
+    gate.endRow("a");
+    expect(gate.saving("a")).toBe(false);
+    expect(gate.startRow("a")).toBe(true);
+    gate.endRow("a");
+    gate.endRow("b");
     expect(gate.idle).toBe(true);
   });
 

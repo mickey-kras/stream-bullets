@@ -112,7 +112,7 @@ export function withAllRead(snapshot: NotificationSnapshot, filter: Notification
  * counts the saved read changes: a list response that started before a saved change is stale.
  */
 export class ReadGate {
-  private rows = 0;
+  private readonly rows = new Set<string>();
   private bulk = false;
   private saved = 0;
 
@@ -131,21 +131,26 @@ export class ReadGate {
   }
 
   get idle(): boolean {
-    return this.rows === 0 && !this.bulk;
+    return this.rows.size === 0 && !this.bulk;
   }
 
   get bulkRunning(): boolean {
     return this.bulk;
   }
 
-  startRow(): boolean {
-    if (this.bulk) return false;
-    this.rows += 1;
+  /** True when a read change of the row waits for the server. A second change of that row does not start. */
+  saving(id: string): boolean {
+    return this.rows.has(id);
+  }
+
+  startRow(id: string): boolean {
+    if (this.bulk || this.rows.has(id)) return false;
+    this.rows.add(id);
     return true;
   }
 
-  endRow(): void {
-    this.rows = Math.max(0, this.rows - 1);
+  endRow(id: string): void {
+    this.rows.delete(id);
   }
 
   startBulk(): boolean {
