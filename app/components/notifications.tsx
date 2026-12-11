@@ -447,10 +447,12 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
       return;
     }
     setError("");
+    // A read change of the row while its items load wins: the group does not mark the row read after it.
+    const since: number = gate.current.rowChanges(item.id);
     requestJson<{ items: NotificationGroupItem[] }>(`/api/notifications?group=${encodeURIComponent(item.id)}`)
       .then(async ({ items }) => {
         setExpanded((current) => ({ ...current, [item.id]: items }));
-        if (!item.read) await mark(item, true, true);
+        if (!item.read && gate.current.rowChanges(item.id) === since) await mark(item, true, true);
       })
       .catch((error_: unknown) => setError(errorMessage(error_)));
   }

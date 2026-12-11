@@ -122,6 +122,7 @@ export function withAllRead(snapshot: NotificationSnapshot, filter: Notification
  */
 export class ReadGate {
   private readonly rows = new Set<string>();
+  private readonly started = new Map<string, number>();
   private bulk = false;
   private saved = 0;
 
@@ -152,9 +153,15 @@ export class ReadGate {
     return this.rows.has(id);
   }
 
+  /** The number of read changes that started for the row. A later change makes an older plan for the row out of date. */
+  rowChanges(id: string): number {
+    return this.started.get(id) ?? 0;
+  }
+
   startRow(id: string): boolean {
     if (this.bulk || this.rows.has(id)) return false;
     this.rows.add(id);
+    this.started.set(id, this.rowChanges(id) + 1);
     return true;
   }
 

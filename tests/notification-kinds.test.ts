@@ -147,6 +147,19 @@ describe("notification state", () => {
     expect(gate.idle).toBe(true);
   });
 
+  it("counts the read changes of a row, so a change while a group loads cancels its automatic mark read", () => {
+    const gate = new ReadGate();
+    const since: number = gate.rowChanges("a");
+    expect(since).toBe(0);
+    expect(gate.startRow("a")).toBe(true);
+    gate.endRow("a");
+    expect(gate.rowChanges("a")).toBe(since + 1);
+    expect(gate.rowChanges("b")).toBe(0);
+    gate.startBulk();
+    expect(gate.startRow("a")).toBe(false);
+    expect(gate.rowChanges("a")).toBe(since + 1);
+  });
+
   it("does not start a second read change of a row before the first one ends", () => {
     const gate = new ReadGate();
     expect(gate.startRow("a")).toBe(true);
