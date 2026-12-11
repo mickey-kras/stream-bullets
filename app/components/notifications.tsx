@@ -17,6 +17,7 @@ import {
   type NotificationItem,
   type NotificationPreferences,
   type NotificationSnapshot,
+  type NotificationSwitches,
 } from "../types";
 import { detached } from "../lib/detached";
 import {
@@ -33,13 +34,15 @@ import {
 import { absoluteTime, relativeTime } from "../lib/relative-time";
 import { dialogHref, type DialogState } from "./account/dialog-route";
 import { errorMessage, postJson, requestJson } from "./api";
+import { browserPushState, disableBrowserPush, enableBrowserPush, type BrowserPushState } from "./browser-push";
 import { Icon } from "./ui/icon";
 import { IconButton } from "./ui/icon-button";
 import { Sheet } from "./ui/sheet";
 
 const NOTIFICATIONS_CHANGED = "notifications-changed";
 
-type PreferenceKey = keyof NotificationPreferences;
+type PreferenceKey = keyof NotificationSwitches;
+type Channel = "app" | "push";
 
 // The switches of the settings view, in two groups: the activity of the account, and events on its page.
 const PREFERENCE_GROUPS: readonly {
@@ -169,6 +172,8 @@ export interface NotificationCenter {
   // A row changes its read state: "Mark all as read" waits.
   rowsBusy: boolean;
   preferences: NotificationPreferences | null;
+  // The public key for browser push. Null when the server sends no push.
+  pushKey: string | null;
   saveState: SaveState;
   saveError: string;
   selectFilter: (filter: NotificationFilter) => void;
@@ -177,7 +182,7 @@ export interface NotificationCenter {
   mark: (item: NotificationItem, read: boolean, keepRow?: boolean) => Promise<boolean>;
   markAll: () => void;
   toggle: (item: NotificationItem) => void;
-  setPreference: (key: PreferenceKey, value: boolean) => void;
+  setPreference: (key: PreferenceKey, value: boolean, channel: Channel) => void;
 }
 
 function notificationsUrl(filter: NotificationFilter, cursor: string | null): string {
@@ -191,7 +196,7 @@ interface PreferenceSaver {
   preferences: NotificationPreferences | null;
   saveState: SaveState;
   saveError: string;
-  setPreference: (key: PreferenceKey, value: boolean) => void;
+  setPreference: (key: PreferenceKey, value: boolean, channel: Channel) => void;
   // Takes the preferences of the first loaded snapshot.
   receive: (preferences: NotificationPreferences) => void;
 }
@@ -214,9 +219,14 @@ function usePreferenceSaver(initial: NotificationPreferences | null): Preference
     setPreferences(value);
   }, []);
 
-  function setPreference(key: PreferenceKey, value: boolean): void {
-    if (!latest.current) return;
-    const next: NotificationPreferences = { ...latest.current, [key]: value };
+  // A push copies an in-app notification: an in-app switch that goes off takes the push switch with it.
+  function setPreference(key: PreferenceKey, value: boolean, channel: Channel): void {
+    const current: NotificationPreferences | null = latest.current;
+    if (!current) return;
+    const next: NotificationPreferences =
+      channel === "app"
+        ? { ...current, [key]: value, push: { ...current.push, [key]: value && current.push[key] } }
+        : { ...current, push: { ...current.push, [key]: value } };
     latest.current = next;
     setPreferences(next);
     setSaveState("saving");
@@ -390,6 +400,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     readLocked: bulk,
     rowsBusy: rowsBusy > 0,
     preferences: saver.preferences,
+    pushKey: snapshot?.pushKey ?? null,
     saveState: saver.saveState,
     saveError: saver.saveError,
     selectFilter,
@@ -635,19 +646,108 @@ function saveText(center: NotificationCenter): string {
   return "";
 }
 
-/** The preference switches. Each change saves at once. */
+const PUSH_STATUS: Readonly<Record<BrowserPushState, MessageId>> = {
+  unsupported: "notifications.pushUnsupported",
+  denied: "notifications.pushDenied",
+  off: "notifications.pushOff",
+  on: "notifications.pushOn",
+};
+
+/** The browser push state of this browser, with the button that turns push on or off here. */
+function BrowserPush({ pushKey }: Readonly<{ pushKey: string }>): ReactNode {
+  // Null until this browser answers.
+  const [push, setPush] = useState<BrowserPushState | null>(null);
+  const [busy, setBusy] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+
+  useEffect(() => {
+    browserPushState(pushKey)
+      .then(setPush)
+      .catch((error_: unknown) => setError(errorMessage(error_)));
+  }, [pushKey]);
+
+  function toggle(): void {
+    setBusy(true);
+    setError("");
+    const next: Promise<BrowserPushState> =
+      push === "on" ? disableBrowserPush().then((): BrowserPushState => "off") : enableBrowserPush(pushKey);
+    next
+      .then(setPush)
+      .catch((error_: unknown) => setError(errorMessage(error_)))
+      .finally(() => setBusy(false));
+  }
+
+  return (
+    <div className="notification-push">
+      {push && <output>{t(PUSH_STATUS[push])}</output>}
+      {(push === "on" || push === "off") && (
+        <button type="button" className="small-button" disabled={busy} onClick={toggle}>
+          {t(push === "on" ? "notifications.pushDisable" : "notifications.pushEnable")}
+        </button>
+      )}
+      <p role="alert" className="form-error">
+        {error}
+      </p>
+    </div>
+  );
+}
+
+function PreferenceSwitch({
+  checked,
+  disabled = false,
+  labelledBy,
+  describedBy,
+  onChange,
+}: Readonly<{
+  checked: boolean;
+  disabled?: boolean;
+  labelledBy: string;
+  describedBy: string;
+  onChange: (value: boolean) => void;
+}>): ReactNode {
+  return (
+    <label>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        aria-checked={checked}
+        disabled={disabled}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        onChange={(event) => onChange(event.currentTarget.checked)}
+      />
+      <span className="switch-track" aria-hidden="true" />
+    </label>
+  );
+}
+
+/** The preference switches: in app, and browser push when the server sends it. Each change saves at once. */
 export function NotificationSettings({ center }: Readonly<{ center: NotificationCenter }>): ReactNode {
   const id: string = useId();
-  const { preferences } = center;
+  const { preferences, pushKey } = center;
   if (!preferences) return <NotificationSkeleton />;
   return (
     <div className="notification-settings">
       <p className="muted">{t("notifications.settings.intro")}</p>
+      {pushKey && <p className="muted">{t("notifications.pushHelp")}</p>}
+      <span hidden id={`${id}-app`}>
+        {t("notifications.inApp")}
+      </span>
+      {pushKey && (
+        <span hidden id={`${id}-push`}>
+          {t("notifications.push")}
+        </span>
+      )}
       {PREFERENCE_GROUPS.map((group) => (
         <fieldset className="notification-switches" key={group.legend}>
           <legend>{t(group.legend)}</legend>
+          <div className="notification-switch-columns" aria-hidden="true">
+            <span>{t("notifications.inApp")}</span>
+            {pushKey && <span>{t("notifications.push")}</span>}
+          </div>
           {group.items.map(([key, label, description]) => (
-            <label className="notification-switch" key={key}>
+            <div className="notification-switch" key={key}>
               <span className="notification-switch-text">
                 <span id={`${id}-${key}`} className="notification-switch-label">
                   {t(label)}
@@ -656,17 +756,24 @@ export function NotificationSettings({ center }: Readonly<{ center: Notification
                   {t(description)}
                 </span>
               </span>
-              <input
-                type="checkbox"
-                role="switch"
-                checked={preferences[key]}
-                aria-checked={preferences[key]}
-                aria-labelledby={`${id}-${key}`}
-                aria-describedby={`${id}-${key}-description`}
-                onChange={(event) => center.setPreference(key, event.currentTarget.checked)}
-              />
-              <span className="switch-track" aria-hidden="true" />
-            </label>
+              <span className="notification-switch-controls">
+                <PreferenceSwitch
+                  checked={preferences[key]}
+                  labelledBy={`${id}-${key} ${id}-app`}
+                  describedBy={`${id}-${key}-description`}
+                  onChange={(value) => center.setPreference(key, value, "app")}
+                />
+                {pushKey && (
+                  <PreferenceSwitch
+                    checked={preferences.push[key]}
+                    disabled={!preferences[key]}
+                    labelledBy={`${id}-${key} ${id}-push`}
+                    describedBy={`${id}-${key}-description`}
+                    onChange={(value) => center.setPreference(key, value, "push")}
+                  />
+                )}
+              </span>
+            </div>
           ))}
         </fieldset>
       ))}
@@ -674,6 +781,7 @@ export function NotificationSettings({ center }: Readonly<{ center: Notification
         {center.saveState === "saved" && <Icon name="check" size={16} />}
         {saveText(center)}
       </output>
+      {pushKey && <BrowserPush pushKey={pushKey} />}
       <p className="notification-delivery">{t("notifications.delivery")}</p>
     </div>
   );

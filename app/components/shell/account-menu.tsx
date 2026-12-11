@@ -5,6 +5,7 @@ import { t, type MessageId } from "../../i18n";
 import { paths, useShell, type ShellData } from "../../lib/shell";
 import { dialogHref, type AccountDialogName, type DialogState } from "../account/dialog-route";
 import { OwnerNotice } from "../streamer/page-banner";
+import { disableBrowserPush } from "../browser-push";
 import { NotificationLink } from "../notifications";
 import { Avatar } from "../ui/avatar";
 import { Icon, type IconName } from "../ui/icon";
@@ -134,6 +135,8 @@ export function AccountMenu({ streamerHeader = false }: Readonly<{ streamerHeade
   async function signOut(): Promise<void> {
     setSigningOut(true);
     try {
+      // Push of this account stops in this browser. A failure does not keep the account signed in.
+      await disableBrowserPush().catch((error: unknown): void => console.error("push_sign_out_failed", error));
       await authClient.signOut();
     } finally {
       globalThis.location.assign(paths.home);

@@ -26,12 +26,15 @@ const base: NotificationItem = {
   read: false,
 };
 
+const on = { replies: true, mentions: true, topics: true, polls: true, comments: true, pollClosed: true };
+
 function snapshot(notifications: NotificationItem[], unreadCount: number): NotificationSnapshot {
   return {
     notifications,
     nextCursor: null,
     unreadCount,
-    preferences: { replies: true, mentions: true, topics: true, polls: true, comments: true, pollClosed: true },
+    preferences: { ...on, push: { ...on, replies: false } },
+    pushKey: null,
   };
 }
 

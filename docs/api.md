@@ -458,11 +458,13 @@ Streamer-page writes must call `assertStreamerWritable()`.
 | `GET /api/comments/:id/replies` | One of the `after`, `before` or `from` query parameters: a place `<createdAt>.<replyId>` | `{replies: Comment[], earlierReplies, laterReplies}`. Up to 50 replies of root comment `:id` after, before or from that place, oldest first. Without a parameter, the first 50. `earlierReplies` counts the replies before the first one and `laterReplies` the replies after the last one. Both are `null` for an empty page. The place stays valid after its reply goes. A reply or a hidden page gets `404`. Two parameters get `400`. |
 | `POST /api/comments/:id/translation` | `{locale, text}`. `text` is the comment text that the reader sees. The answer is `409` when the comment changed. | `{translation: {text, mentions} \| null}`. Signed-in accounts only. `null`: the comment needs no translation, or the translation failed a check. `503` when translation is off. |
 | `GET /api/entries/:id/mention-candidates` | `query`, at most 40 characters | `{users}`. At most 10 public profiles or participants in this community. Requires sign-in. |
-| `GET /api/notifications` | Optional opaque `cursor`. Optional `filter`: `all` (default), `unread` or `mentions` | `NotificationSnapshot`: at most 50 notifications and groups, the unread count, the preferences and the next cursor. `unread` gives only the unread rows. `mentions` gives only the single `mention` notifications. The unread count is always the count of all rows. Another `filter` value gets `400`. Requires sign-in. |
+| `GET /api/notifications` | Optional opaque `cursor`. Optional `filter`: `all` (default), `unread` or `mentions` | `NotificationSnapshot`: at most 50 notifications and groups, the unread count, the preferences, the next cursor and `pushKey`. `unread` gives only the unread rows. `mentions` gives only the single `mention` notifications. The unread count is always the count of all rows. Another `filter` value gets `400`. `pushKey` is the public key for [browser push](#browser-push), or null when the server sends no push. Requires sign-in. |
 | `GET /api/notifications?group=<id>` | The ID of a group | `{items}`: at most 50 events of the group, newest first. Each item has `id`, `title`, `actor`, `href` and `createdAt`. `title` is null for a comment. A closed poll has no items. A group of another account gets `404`. |
 | `POST /api/notifications` | `{action: "read", id, read}` | `{ok: true}`. Only the recipient can change read state. The ID can be a notification or a group. |
 | `POST /api/notifications` | `{action: "readAll"}` | `{ok: true}`. Marks each notification and group of the account read. Each read group closes. |
-| `POST /api/notifications` | `{action: "preferences", replies, mentions, topics, polls, comments, pollClosed}` | `{ok: true}`. Saves in-app delivery preferences for new events. |
+| `POST /api/notifications` | `{action: "preferences", replies, mentions, topics, polls, comments, pollClosed, push}` | `{ok: true}`. Saves the in-app switches for new events. `push` has the same six switches for browser push. |
+| `POST /api/notifications` | `{action: "subscribe", subscription: {endpoint, keys: {p256dh, auth}}}` | `{ok: true}`. Saves this browser for browser push. `400` for a push service that is not on the list, or a bad key. `503` when the server sends no push. |
+| `POST /api/notifications` | `{action: "unsubscribe", endpoint}` | `{ok: true}`. Removes the browser from the account. A browser of another account stays. |
 
 Comments include `editedAt` and `mentions`. Each mention contains `{userId, start, end}`.
 Offsets use UTF-16 indices into the exact comment text. Do not trim the text before you send it.
@@ -479,7 +481,7 @@ The service uses their delivery preferences to select the notification type.
 Edits do not send notifications. If you remove a mention, the service deletes its notification.
 The inbox and exact-comment lookup omit deleted comments and inaccessible pages.
 Notifications contain no comment excerpts. They link to the current comment.
-The service does not send email or push notifications.
+The service does not send email notifications.
 
 A reply or a mention has the `title` of its topic or poll.
 
@@ -510,6 +512,50 @@ Each inbox keeps up to 200 notifications and up to 200 groups for up to 90 days.
 The next delivery and the hourly cleanup delete expired records.
 Each sender can send up to 100 notifications per hour, with at most 10 per recipient.
 Existing content quotas also apply.
+
+#### Browser push
+
+Browser push sends a copy of a new in-app notification to the browsers of the recipient.
+Each kind has a push switch. All push switches are off until the account turns them on.
+A push switch needs the in-app switch of its kind, because the push copies the in-app notification.
+
+These events send a push:
+
+- A reply or a mention notification.
+- The first event of a group. Later events go to the open group and send no push.
+- A closed poll.
+
+After you read a group, the next event of its kind and target sends a push again.
+The hourly job finds the closed polls and adds their groups.
+If you read the inbox first, the group is there and the hourly job sends no push.
+
+The page has a button that turns push on in this browser.
+The browser asks for permission and subscribes at its push service.
+The server keeps the endpoint and the keys of each browser, up to five browsers for each account, and removes the oldest.
+A browser belongs to the account that turned push on in it last.
+Sign-out turns push off in the browser.
+
+The server sends only to the push services of Chrome, Firefox, Safari and Edge: `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.push.apple.com` and `*.notify.windows.com`.
+
+The server encrypts each message for the browser (RFC 8291) and pads it to 4096 bytes.
+It has a title, a short text, a link to the content on this site, and a tag.
+The text is in the language of the recipient account.
+The push service keeps a message for up to one day while the browser is offline.
+When the push service answers `404` or `410`, the server removes the browser.
+Other failures go to the log with the status and the host of the push service, never the endpoint.
+
+Browser push needs the Worker secrets `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: a P-256 key pair in unpadded base64url (RFC 8292).
+The public key is the uncompressed point (87 characters). The private key is the `d` value (43 characters).
+This command makes a pair:
+
+```sh
+node -e 'crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]).then(async (k)=>{console.log(Buffer.from(await crypto.subtle.exportKey("raw",k.publicKey)).toString("base64url"));console.log((await crypto.subtle.exportKey("jwk",k.privateKey)).d)})'
+```
+
+The first line is the public key, the second line the private key.
+Store each one with `pnpm exec wrangler secret put <NAME> --env production`.
+A new key pair ends each subscription: each browser must turn push on again.
+The test deployment refuses to start with either key, so it sends no push.
 
 ### Replies on stream
 

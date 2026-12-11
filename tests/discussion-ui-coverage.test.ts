@@ -67,12 +67,15 @@ it.each<StreamerStatus>(["frozen", "suspended"])("renders a disabled composer on
   );
 });
 
+const off = { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false };
+
 it("renders the empty inbox as a caught-up state, without preferences until the settings open", async () => {
   const initial: NotificationSnapshot = {
     notifications: [],
     nextCursor: null,
     unreadCount: 0,
-    preferences: { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false },
+    preferences: { ...off, push: off },
+    pushKey: null,
   };
   const markup: string = await render(createElement(Notifications, { initial }));
   expect(markup).toContain("You&#x27;re all caught up");
@@ -84,11 +87,17 @@ it("renders the empty inbox as a caught-up state, without preferences until the 
   expect(markup).toMatch(/<button type="button" class="notification-mark-all" disabled="">/u);
   expect(markup).not.toContain('role="switch"');
   expect(markup).not.toContain("Load more notifications");
+  // Without a push key the server sends no browser push: no push column.
+  expect(markup).not.toContain("Browser push");
 });
 
 it("renders the preference switches in two groups, with a description for each", () => {
   const center = {
-    preferences: { replies: true, mentions: false, topics: true, polls: false, comments: true, pollClosed: true },
+    preferences: {
+      replies: true, mentions: false, topics: true, polls: false, comments: true, pollClosed: true,
+      push: { ...off, replies: true },
+    },
+    pushKey: null,
     saveState: "saved",
     saveError: "",
     setPreference: (): void => {},
@@ -100,6 +109,19 @@ it("renders the preference switches in two groups, with a description for each",
   expect(markup.match(/checked=""/gu)).toHaveLength(4);
   expect(markup).toContain("Someone replies to one of your comments.");
   expect(markup).toContain("Notification preferences saved.");
+  // Without a push key the server sends no browser push: one in-app switch for each kind.
+  expect(markup).not.toContain("Browser push");
+  expect(markup).toMatch(/aria-labelledby="[^"]+-replies [^"]+-app"/u);
+
+  // With a push key each kind has a push switch too. It needs the in-app switch of its kind.
+  const push: string = renderToStaticMarkup(
+    createElement(NotificationSettings, { center: { ...center, pushKey: "key" } }),
+  );
+  expect(push.match(/role="switch"/gu)).toHaveLength(12);
+  expect(push.match(/checked=""/gu)).toHaveLength(5);
+  expect(push.match(/<input[^>]*disabled=""/gu)).toHaveLength(2);
+  expect(push).toMatch(/aria-labelledby="[^"]+-polls [^"]+-push" aria-describedby="[^"]+-polls-description"/u);
+  expect(push).toContain("Browser push sends a copy of each new notification");
 });
 
 it("renders a group of each kind with its count, and a single notification with its author and topic", async () => {
@@ -114,7 +136,11 @@ it("renders a group of each kind with its count, and a single notification with 
     ],
     nextCursor: "1.f",
     unreadCount: 4,
-    preferences: { replies: true, mentions: true, topics: true, polls: false, comments: true, pollClosed: true },
+    preferences: {
+      replies: true, mentions: true, topics: true, polls: false, comments: true, pollClosed: true,
+      push: { ...off, replies: true },
+    },
+    pushKey: "key",
   };
   const markup: string = await render(createElement(Notifications, { initial }));
   expect(markup).toContain("12 new topics on your page");

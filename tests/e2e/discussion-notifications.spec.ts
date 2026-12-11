@@ -176,13 +176,13 @@ test("keyboard mentions, own comment edits, historical reply links and persisten
     await page.goto("/notifications");
     await page.getByRole("button", { name: "Notification settings", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Notification settings" })).toBeFocused();
-    await page.getByRole("switch", { name: "Replies to my comments", exact: true }).uncheck();
-    await page.getByRole("switch", { name: "Mentions", exact: true }).uncheck();
+    await page.getByRole("switch", { name: "Replies to my comments In app", exact: true }).uncheck();
+    await page.getByRole("switch", { name: "Mentions In app", exact: true }).uncheck();
     await expect(page.getByRole("status").filter({ hasText: "Notification preferences saved." })).toBeVisible();
     await page.reload();
     await page.getByRole("button", { name: "Notification settings", exact: true }).click();
-    await expect(page.getByRole("switch", { name: "Replies to my comments", exact: true })).not.toBeChecked();
-    await expect(page.getByRole("switch", { name: "Mentions", exact: true })).not.toBeChecked();
+    await expect(page.getByRole("switch", { name: "Replies to my comments In app", exact: true })).not.toBeChecked();
+    await expect(page.getByRole("switch", { name: "Mentions In app", exact: true })).not.toBeChecked();
     const mutedReply: string = await post(owner, entryId, "This reply follows your saved preferences.", rootId);
     expect(await inbox(viewer, mutedReply)).toHaveLength(0);
   } finally {
@@ -418,7 +418,7 @@ test("notification refresh, pagination and failed writes preserve the inbox for 
     await page.goto("/notifications");
     const settings = page.getByRole("button", { name: "Notification settings", exact: true });
     await settings.click();
-    const mentions = page.getByRole("switch", { name: "Mentions", exact: true });
+    const mentions = page.getByRole("switch", { name: "Mentions In app", exact: true });
     const saveStatus = page.locator(".notification-save-status");
     failedAction = "preferences";
     await mentions.click();
