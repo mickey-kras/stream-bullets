@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "221e720e-e485-4f87-a1a0-e12f336d12fb",
+  "id": "e2a888d9-d92b-410e-a6ac-3fea6be9d26d",
   "prevId": "68e4781b-1bd0-4c8a-a260-6fffc31a2d7c",
   "tables": {
     "ai_interest": {
@@ -1958,7 +1958,7 @@
       "checkConstraints": {
         "moderation_actions_target_kind_check": {
           "name": "moderation_actions_target_kind_check",
-          "value": "\"moderation_actions\".\"target_kind\" IN ('streamer', 'report', 'entry', 'passkey', 'admin_session')"
+          "value": "\"moderation_actions\".\"target_kind\" IN ('streamer', 'report', 'entry', 'passkey', 'admin_session', 'user')"
         },
         "moderation_actions_action_check": {
           "name": "moderation_actions_action_check",
@@ -8415,16 +8415,87 @@
         }
       }
     },
-    "chat_violations": {
-      "name": "chat_violations",
+    "account_restrictions": {
+      "name": "account_restrictions",
       "columns": {
-        "id": {
-          "name": "id",
+        "user_id": {
+          "name": "user_id",
           "type": "text",
           "primaryKey": true,
           "notNull": true,
           "autoincrement": false
         },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "account_restrictions_created_by_idx": {
+          "name": "account_restrictions_created_by_idx",
+          "columns": [
+            "created_by"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "account_restrictions_user_id_user_id_fk": {
+          "name": "account_restrictions_user_id_user_id_fk",
+          "tableFrom": "account_restrictions",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "account_restrictions_created_by_user_id_fk": {
+          "name": "account_restrictions_created_by_user_id_fk",
+          "tableFrom": "account_restrictions",
+          "tableTo": "user",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "account_restrictions_reason_check": {
+          "name": "account_restrictions_reason_check",
+          "value": "length(\"account_restrictions\".\"reason\") BETWEEN 1 AND 40"
+        }
+      }
+    },
+    "page_blocks": {
+      "name": "page_blocks",
+      "columns": {
         "streamer_id": {
           "name": "streamer_id",
           "type": "text",
@@ -8432,51 +8503,148 @@
           "notNull": true,
           "autoincrement": false
         },
-        "platform": {
-          "name": "platform",
+        "user_id": {
+          "name": "user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "platform_user_id": {
-          "name": "platform_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "display_name": {
-          "name": "display_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "message_id": {
-          "name": "message_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "category": {
-          "name": "category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "decision": {
-          "name": "decision",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "duration_sec": {
-          "name": "duration_sec",
+        "created_at": {
+          "name": "created_at",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "page_blocks_user_idx": {
+          "name": "page_blocks_user_idx",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false
+        },
+        "page_blocks_created_by_idx": {
+          "name": "page_blocks_created_by_idx",
+          "columns": [
+            "created_by"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "page_blocks_streamer_id_streamers_id_fk": {
+          "name": "page_blocks_streamer_id_streamers_id_fk",
+          "tableFrom": "page_blocks",
+          "tableTo": "streamers",
+          "columnsFrom": [
+            "streamer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "page_blocks_user_id_user_id_fk": {
+          "name": "page_blocks_user_id_user_id_fk",
+          "tableFrom": "page_blocks",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "page_blocks_created_by_user_id_fk": {
+          "name": "page_blocks_created_by_user_id_fk",
+          "tableFrom": "page_blocks",
+          "tableTo": "user",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "page_blocks_streamer_id_user_id_pk": {
+          "columns": [
+            "streamer_id",
+            "user_id"
+          ],
+          "name": "page_blocks_streamer_id_user_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "page_blocks_source_check": {
+          "name": "page_blocks_source_check",
+          "value": "\"page_blocks\".\"source\" IN ('page', 'report')"
+        },
+        "page_blocks_reason_check": {
+          "name": "page_blocks_reason_check",
+          "value": "length(\"page_blocks\".\"reason\") <= 500"
+        }
+      }
+    },
+    "report_translations": {
+      "name": "report_translations",
+      "columns": {
+        "source_hash": {
+          "name": "source_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "author_id": {
+          "name": "author_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -8490,35 +8658,15 @@
         }
       },
       "indexes": {
-        "chat_violations_chatter_idx": {
-          "name": "chat_violations_chatter_idx",
+        "report_translations_author_idx": {
+          "name": "report_translations_author_idx",
           "columns": [
-            "streamer_id",
-            "platform",
-            "platform_user_id",
-            "created_at"
+            "author_id"
           ],
           "isUnique": false
         },
-        "chat_violations_streamer_idx": {
-          "name": "chat_violations_streamer_idx",
-          "columns": [
-            "streamer_id",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "chat_violations_message_idx": {
-          "name": "chat_violations_message_idx",
-          "columns": [
-            "streamer_id",
-            "platform",
-            "message_id"
-          ],
-          "isUnique": false
-        },
-        "chat_violations_expiry_idx": {
-          "name": "chat_violations_expiry_idx",
+        "report_translations_created_idx": {
+          "name": "report_translations_created_idx",
           "columns": [
             "created_at"
           ],
@@ -8526,12 +8674,12 @@
         }
       },
       "foreignKeys": {
-        "chat_violations_streamer_id_streamers_id_fk": {
-          "name": "chat_violations_streamer_id_streamers_id_fk",
-          "tableFrom": "chat_violations",
-          "tableTo": "streamers",
+        "report_translations_author_id_user_id_fk": {
+          "name": "report_translations_author_id_user_id_fk",
+          "tableFrom": "report_translations",
+          "tableTo": "user",
           "columnsFrom": [
-            "streamer_id"
+            "author_id"
           ],
           "columnsTo": [
             "id"
@@ -8540,38 +8688,17 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "chat_violations_platform_check": {
-          "name": "chat_violations_platform_check",
-          "value": "\"chat_violations\".\"platform\" IN ('twitch', 'youtube', 'kick', 'instagram')"
-        },
-        "chat_violations_decision_check": {
-          "name": "chat_violations_decision_check",
-          "value": "\"chat_violations\".\"decision\" IN ('hidden', 'timeout', 'released', 'banned')"
-        },
-        "chat_violations_category_check": {
-          "name": "chat_violations_category_check",
-          "value": "(\"chat_violations\".\"decision\" = 'banned' AND \"chat_violations\".\"category\" IS NULL) OR (\"chat_violations\".\"decision\" <> 'banned' AND \"chat_violations\".\"category\" IS NOT NULL AND \"chat_violations\".\"category\" IN ('violence', 'sexual', 'harassment', 'spam'))"
-        },
-        "chat_violations_user_check": {
-          "name": "chat_violations_user_check",
-          "value": "length(\"chat_violations\".\"platform_user_id\") BETWEEN 1 AND 128"
-        },
-        "chat_violations_name_check": {
-          "name": "chat_violations_name_check",
-          "value": "length(\"chat_violations\".\"display_name\") <= 100"
-        },
-        "chat_violations_message_check": {
-          "name": "chat_violations_message_check",
-          "value": "\"chat_violations\".\"message_id\" IS NULL OR length(\"chat_violations\".\"message_id\") BETWEEN 1 AND 128"
-        },
-        "chat_violations_duration_check": {
-          "name": "chat_violations_duration_check",
-          "value": "\"chat_violations\".\"duration_sec\" IS NULL OR \"chat_violations\".\"duration_sec\" BETWEEN 1 AND 1209600"
+      "compositePrimaryKeys": {
+        "report_translations_source_hash_locale_pk": {
+          "columns": [
+            "source_hash",
+            "locale"
+          ],
+          "name": "report_translations_source_hash_locale_pk"
         }
-      }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     }
   },
   "views": {},

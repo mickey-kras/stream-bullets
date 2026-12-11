@@ -292,6 +292,22 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           <li>
             Moderation records: when an administrator freezes or suspends a streamer page, or resolves reports, we
             record the action, the reason, an optional note, whether the owner was told, and which administrator acted.
+            When a streamer or an administrator blocks or unblocks an account on a page, or an administrator restricts
+            an account or lifts a restriction, we record the same details for that account.
+          </li>
+          <li>
+            Page blocks: when a streamer or an administrator blocks an account on a streamer page, we store the page,
+            the account, the time, who added the block, an optional reason, and whether it came from the page or the
+            report queue. The streamer of that page and administrators can see the block. The blocked account sees that
+            it cannot post on that page.
+          </li>
+          <li>
+            Account restrictions: when an administrator restricts an account, we store the account, the reason, the
+            time, and which administrator acted. The restricted account sees that it cannot post.
+          </li>
+          <li>
+            Translations of reports: to show a reported text to an administrator in their language, we keep a machine
+            translation of the reported text, made with Cloudflare Workers AI in our Cloudflare account.
           </li>
           <li>
             For administrators only: the security keys they register (public key, name, usage counter) and when each
@@ -365,8 +381,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
               </tr>
               <tr>
                 <td>
-                  Handle reports, moderate content and streamer pages (freeze or suspend them), tell page owners about
-                  decisions, and enforce the Terms.
+                  Handle reports, moderate content and streamer pages (freeze or suspend them), block accounts on a
+                  page, restrict accounts, tell page owners about decisions, and enforce the Terms.
                 </td>
                 <td>
                   Legitimate interests in protecting users and the service (Art. 6(1)(f)), and legal obligations where
@@ -562,6 +578,18 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         <li>
           <strong>Moderation records</strong> stay as an audit log so we can answer appeals and lawful requests. They
           hold the decision and its reason, not copies of your content.
+        </li>
+        <li>
+          <strong>Page blocks</strong> stay until the streamer or an administrator removes the block, or until the
+          streamer page or the blocked account is deleted.
+        </li>
+        <li>
+          <strong>Account restrictions</strong> stay until an administrator lifts the restriction, or until the account
+          is deleted.
+        </li>
+        <li>
+          <strong>Translations of reported text</strong> are deleted 30 days after they are made by the hourly task.
+          Deleting the account of the author deletes them at once.
         </li>
         <li>
           <strong>Your content</strong> stays until you, the page owner, or an administrator deletes it, or until you

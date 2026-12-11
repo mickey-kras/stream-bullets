@@ -15,7 +15,10 @@ export const NOTIFICATION_GROUP_KINDS = ["topic", "poll", "comment", "poll_close
 
 export const ENTRY_STATUSES = ["review", "planned", "progress", "shipped", "declined"] as const;
 
-export const MODERATION_TARGETS = ["streamer", "report", "entry", "passkey", "admin_session"] as const;
+export const MODERATION_TARGETS = ["streamer", "report", "entry", "passkey", "admin_session", "user"] as const;
+
+// Where a page block came from (docs/moderation.md): a menu on the page, or the admin report queue.
+export const PAGE_BLOCK_SOURCES = ["page", "report"] as const;
 
 export const STREAM_PLATFORMS = ["twitch", "youtube", "kick", "tiktok", "other"] as const;
 export const STREAM_EVENT_STATUSES = ["scheduled", "live", "ended", "cancelled"] as const;

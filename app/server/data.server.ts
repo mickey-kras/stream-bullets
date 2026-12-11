@@ -28,6 +28,7 @@ import {
   isStreamerVisible,
   streamerRole,
 } from "./access.server";
+import { assertCanParticipate } from "./page-blocks.server";
 import { IDEA_CATEGORIES, isUntouchedTemplate, NEW_IDEA_STATUS } from "../lib/ideas";
 import { BINARY_OPTIONS, customBinaryLabels } from "../lib/polls";
 import { auditStatement, type AuditEntry } from "./audit.server";
@@ -884,6 +885,8 @@ export async function mutateEntry(
 ): Promise<{ id: string }> {
   const action = parsed(entryActionSchema, input);
   await assertStreamerWritable(env, streamerId, viewerId, { moderation: action.action === "delete" });
+  // A blocked or restricted account can still remove its own content. Reveal is for the page owner.
+  if (action.action !== "delete" && action.action !== "reveal") await assertCanParticipate(env, streamerId, viewerId);
   await consumeMutationQuota(env, viewerId);
   if (action.action === "create" || action.action === "comment") await consumeMutationQuota(env, viewerId, true);
   if (action.action === "create") return createEntry(env, viewerId, streamerId, action, after);

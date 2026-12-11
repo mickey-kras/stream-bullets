@@ -32,6 +32,8 @@ export const pageActionSchema = z
     reason: z.enum(MODERATION_REASONS),
     note: z.string().trim().max(1000, "Keep the note to 1000 characters or fewer.").default(""),
     notify: z.boolean().default(false),
+    // An admin who freezes or suspends the own page confirms it again (docs/moderation.md).
+    confirmOwnPage: z.boolean().default(false),
   })
   .strict();
 export type PageActionInput = z.input<typeof pageActionSchema>;
@@ -97,6 +99,17 @@ export async function moderatePage(
   await requireAdmin(env, admin.viewer.id);
   const rule = transitions[value.action];
   const lifted = rule.to === "active";
+  if (!lifted && !value.confirmOwnPage) {
+    const own = await env.DB.prepare("SELECT 1 AS found FROM streamers WHERE id=? AND owner_id=?")
+      .bind(streamerId, admin.viewer.id)
+      .first<{ found: number }>();
+    if (own)
+      throw new HttpError(
+        409,
+        "This is your own page. Confirm that you want to change your own page.",
+        "own_page_confirmation",
+      );
+  }
   const [updated] = await env.DB.batch([
     env.DB.prepare(`
       UPDATE streamers SET status=?, status_reason=?, status_changed_at=?, status_changed_by=?, revision=revision+1

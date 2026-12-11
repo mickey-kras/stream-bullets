@@ -15,6 +15,9 @@ import {
   setOfficial,
 } from "../moderation.server";
 import { notifyOwner } from "../notify.server";
+import { adminBlock, blockActionSchema, changeRestriction, restrictionSchema, USER_ID } from "../page-blocks.server";
+import { reportTranslationSchema, translateReport } from "../report-translation.server";
+import { requestLocale } from "../../i18n/resolve";
 import {
   listReportGroups,
   listReportItems,
@@ -44,6 +47,7 @@ import { get, parsedQuery, write, type ApiRoute } from "./router";
 // `ADMIN_STEP_UP`.
 
 const ID = "([0-9a-f-]{36})";
+const ACCOUNT = USER_ID.source.slice(1, -1);
 const path = (pattern: string): RegExp => new RegExp(pattern, "u");
 
 export const adminRoutes: ApiRoute[] = [
@@ -123,7 +127,29 @@ export const adminRoutes: ApiRoute[] = [
   get(path(`admin/report-groups/${ID}`), async ({ request, app, match }) => {
     const admin = await requireAdminSession(request, app);
     const query = parsedQuery(request, ["status", "cursor"], reportItemQuerySchema.omit({ streamer: true }));
-    return json(await listReportItems(app.env, admin.viewer.id, { ...query, streamer: match[1] }));
+    const reader = { locale: requestLocale(request, admin.viewer.locale), keep: admin.viewer.keepOriginal };
+    return json(await listReportItems(app.env, admin.viewer.id, { ...query, streamer: match[1] }, reader));
+  }),
+  // POST /api/admin/reports/translation {targetKind, targetId, locale} → {translation: {text, from?} | null}
+  write("POST", /admin\/reports\/translation/u, async ({ request, app }) => {
+    const input = await readJson(request, reportTranslationSchema);
+    const admin = await requireAdminSession(request, app);
+    return json({ translation: await translateReport(app.env, admin.viewer.id, input, admin.viewer.keepOriginal) });
+  }),
+  // POST /api/admin/streamers/:id/blocks {action: "block" | "unblock", userId, reason?} → {blocked, changed}
+  write("POST", path(`admin/streamers/${ID}/blocks`), async ({ request, app, match }) => {
+    const input = await readJson(request, blockActionSchema);
+    const admin = await requireAdminSession(request, app);
+    await consumeMutationQuota(app.env, admin.viewer.id);
+    return json(await adminBlock(app.env, admin, match[1], input));
+  }),
+  // POST /api/admin/users/:id/restriction {action: "restrict", reason, note?} | {action: "lift", note?} → {restricted}
+  write("POST", path(`admin/users/(${ACCOUNT})/restriction`), async ({ request, app, match }) => {
+    const input = await readJson(request, restrictionSchema);
+    // A restriction needs the same fresh key check as a suspension. Lifting it needs the normal one.
+    const admin = await requireAdminSession(request, app, { sensitive: input.action === "restrict" });
+    await consumeMutationQuota(app.env, admin.viewer.id);
+    return json(await changeRestriction(app.env, admin, match[1], input));
   }),
   write("POST", /admin\/reports\/resolve/u, async ({ request, app }) => {
     const input = await readJson(request, reportBulkSchema);

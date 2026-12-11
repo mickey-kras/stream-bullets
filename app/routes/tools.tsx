@@ -34,6 +34,7 @@ import { deliversChat } from "../lib/channel-health";
 import { onAnyOutput, type TopicItem } from "../lib/overlay-layers";
 import { LiveSection } from "../components/tools/live-section";
 import { replyState } from "../components/tools/live-topic-card";
+import { BlockedSection } from "../components/tools/blocked-section";
 import { ReportsSection } from "../components/tools/reports-section";
 import { NaughtyList } from "../components/tools/naughty-list";
 import { ToolsHead } from "../components/tools/tools-head";
@@ -248,6 +249,7 @@ export default function ToolsPage(): ReactNode {
               <NaughtyList />
             </>
           )}
+          {view === "blocked" && <BlockedSection />}
         </ChatDeliveryContext.Provider>
       </main>
     </>

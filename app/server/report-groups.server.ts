@@ -11,10 +11,13 @@ import type {
   StreamerStatus,
 } from "../types";
 import type { AppEnv } from "../env";
-import { requireAdmin } from "./access.server";
+import type { Locale } from "../i18n";
+import { adminEmails, requireAdmin } from "./access.server";
 import { auditStatement } from "./audit.server";
 import { HttpError } from "./http.server";
 import { adminPerson, adminPicture, validPreset } from "./moderation.server";
+import { moderationStates } from "./page-blocks.server";
+import { attachReportTranslations } from "./report-translation.server";
 import { resolveOpenReports, type ReportResult } from "./reports.server";
 import type { AdminSession } from "./stepup.server";
 
@@ -100,9 +103,10 @@ const streamerColumns = `
   s.handle, s.name, s.logo, s.avatar, s.owner_id, s.status AS page_status,
   (SELECT avatar_preset FROM user WHERE user.id = s.owner_id) AS owner_preset`;
 
-function groupStreamer(row: StreamerColumns): ReportGroup["streamer"] {
+function groupStreamer(row: StreamerColumns, adminId: string): ReportGroup["streamer"] {
   if (row.handle === null || row.owner_id === null) return null;
   return {
+    own: row.owner_id === adminId,
     id: row.streamer_id,
     handle: row.handle,
     name: row.name ?? row.handle,
@@ -165,7 +169,7 @@ export async function listReportGroups(
     .all<{ streamer_id: string; reason: ReportReason; total: number }>();
   const groups = results.map((row) => ({
     streamerId: row.streamer_id,
-    streamer: groupStreamer(row),
+    streamer: groupStreamer(row, adminId),
     reports: row.reports,
     items: row.items,
     open: row.open,
@@ -230,6 +234,7 @@ function itemValue(
     entryId: first.entry_id,
     snapshot: first.snapshot,
     author: adminPerson(first.author_id, first.author_name, first.author_image, first.author_preset),
+    authorState: null,
     status: open ? "open" : (summary.resolved_status ?? "dismissed"),
     resolvedAt: open ? null : summary.resolved_at,
     reportCount: summary.total,
@@ -252,6 +257,7 @@ export async function listReportItems(
   env: AppEnv,
   adminId: string,
   query: z.input<typeof reportItemQuerySchema>,
+  reader: { locale: Locale; keep: readonly Locale[] } | null = null,
 ): Promise<ReportItemList> {
   const value = parsed(reportItemQuerySchema, query);
   await requireAdmin(env, adminId);
@@ -330,11 +336,48 @@ export async function listReportItems(
       .map((row) => ({ reason: row.reason, count: row.total }));
     return itemValue(summary, byItem.get(key) ?? [], counts);
   });
+  await attachAuthorStates(env, value.streamer, page?.owner_id ?? null, items);
+  if (reader) await attachReportTranslations(env, items, reader.locale, reader.keep);
   return {
-    streamer: page ? groupStreamer(page) : null,
+    streamer: page ? groupStreamer(page, adminId) : null,
     items,
     next: more ? itemCursor(pageItems[pageItems.length - 1]) : null,
   };
+}
+
+// The moderation state of each author: blocked on this page, restricted, own page, admin.
+async function attachAuthorStates(
+  env: AppEnv,
+  streamerId: string,
+  ownerId: string | null,
+  items: ReportItem[],
+): Promise<void> {
+  const ids: string[] = [
+    ...new Set(items.map((item) => item.author?.id).filter((id): id is string => typeof id === "string")),
+  ];
+  if (ids.length === 0) return;
+  const list = JSON.stringify(ids);
+  const [states, accounts] = await Promise.all([
+    moderationStates(env, streamerId, ids),
+    env.DB.prepare(`SELECT u.id, u.email, u.email_verified, (SELECT s.handle FROM streamers s WHERE s.owner_id=u.id) AS handle
+      FROM user u WHERE u.id IN (SELECT value FROM json_each(?))`)
+      .bind(list)
+      .all<{ id: string; email: string; email_verified: number; handle: string | null }>(),
+  ]);
+  const admins = adminEmails(env);
+  const byId = new Map(accounts.results.map((row) => [row.id, row]));
+  for (const item of items) {
+    const id = item.author?.id;
+    const account = id ? byId.get(id) : undefined;
+    if (!id || !account) continue;
+    item.authorState = {
+      handle: account.handle,
+      blocked: states.blocked.has(id),
+      restricted: states.restricted.has(id),
+      pageOwner: id === ownerId,
+      admin: account.email_verified === 1 && admins.has(account.email.toLowerCase()),
+    };
+  }
 }
 
 // Resolve all open item reports (remove/dismiss) or page reports (dismiss only). Never bulk-delete content.
