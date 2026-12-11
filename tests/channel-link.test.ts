@@ -39,6 +39,17 @@ describe("formatChannelLink", () => {
     expect(formatChannelLink("https://www.youtube.com/").handle).toBe("youtube.com");
   });
 
+  it.each([
+    ["https://www.youtube.com/?feature=share", "?feature=share"],
+    ["https://www.twitch.tv/", "twitch.tv"],
+    ["https://example.com", "example.com"],
+    ["https://example.com/?ref=home", "example.com?ref=home"],
+    ["https://example.com/live/now", "example.com/live/now"],
+    ["ftp://files.example.com/pub?x=1", "files.example.com/pub?x=1"],
+  ])("falls back to the address of %s when its path names no channel", (link: string, handle: string) => {
+    expect(formatChannelLink(link).handle).toBe(handle);
+  });
+
   it("shows another site as its host and decoded path, with the decoded query", () => {
     const channel = formatChannelLink("https://blog.example.com/%D0%BC%D0%BE%D0%B9/stream/?lang=%D1%80%D1%83");
     expect(channel).toMatchObject({
