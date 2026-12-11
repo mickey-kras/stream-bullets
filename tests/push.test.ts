@@ -447,6 +447,33 @@ describe("push delivery", (): void => {
     ]);
     expect((await listNotifications(env, "host")).notifications.map((item) => item.kind)).toEqual(["poll_closed"]);
   });
+  it("sends no closed poll that the inbox added while the hourly run went through other accounts", async (): Promise<void> => {
+    await subscribe("host");
+    await saveNotificationPreferences(env, "host", { ...on, push: { ...off, pollClosed: true } });
+    await listNotifications(env, "host");
+    const ended = Date.now() - 500;
+    await env.DB.batch([
+      env.DB.prepare("UPDATE notification_preferences SET polls_checked_at=? WHERE user_id='host'").bind(ended - 500),
+      env.DB.prepare(
+        "INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at,ends_at) VALUES (?,'page','host','binary','Poll','[\"Yes\",\"No\"]',1,?)",
+      ).bind(crypto.randomUUID(), ended),
+    ]);
+    // The account opens its inbox after the run chose it and before the run adds its groups.
+    const racing = {
+      ...env,
+      DB: {
+        prepare: (query: string): D1PreparedStatement => env.DB.prepare(query),
+        batch: async <T>(statements: D1PreparedStatement[]): Promise<D1Result<T>[]> => {
+          await listNotifications(env, "host");
+          return env.DB.batch<T>(statements);
+        },
+      },
+    } as AppEnv;
+    await pushClosedPolls(racing, Date.now() + 1000);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect((await listNotifications(env, "host")).notifications.map((item) => item.kind)).toEqual(["poll_closed"]);
+  });
+
   it("sends a closed poll on a suspended page only to the page owner", async (): Promise<void> => {
     const host = await subscribe("host");
     await subscribe("fan");

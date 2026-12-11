@@ -253,22 +253,27 @@ export async function pushEntry(env: AppEnv, entryId: string): Promise<void> {
  */
 export async function pushClosedPolls(env: AppEnv, now: number): Promise<void> {
   await run(env, async (): Promise<PushTarget[]> => {
-    const { results: accounts } =
-      await env.DB.prepare(`SELECT p.user_id,p.polls_checked_at FROM notification_preferences p
+    const { results: accounts } = await env.DB.prepare(`SELECT p.user_id FROM notification_preferences p
       WHERE p.poll_closed=1 AND p.push_poll_closed=1 AND p.polls_checked_at IS NOT NULL
         AND EXISTS(SELECT 1 FROM push_subscriptions ps WHERE ps.user_id=p.user_id)
         AND EXISTS(SELECT 1 FROM entries e WHERE ${endedPoll}) LIMIT ${CLOSED_POLL_ACCOUNTS}`)
-        .bind(now)
-        .all<{ user_id: string; polls_checked_at: number }>();
+      .bind(now)
+      .all<{ user_id: string }>();
     const targets: PushTarget[] = [];
-    for (const account of accounts) {
-      await env.DB.batch(closedPollStatements(env, account.user_id, now));
+    for (const { user_id: userId } of accounts) {
+      // The check time is read in the batch that adds the groups: a group that the inbox added since is older.
+      const [checked] = await env.DB.batch<{ polls_checked_at: number }>([
+        env.DB.prepare("SELECT polls_checked_at FROM notification_preferences WHERE user_id=?").bind(userId),
+        ...closedPollStatements(env, userId, now),
+      ]);
+      const since = checked.results[0]?.polls_checked_at;
+      if (since === undefined) continue;
       const { results } = await env.DB.prepare(`
         ${targetColumns("NULL")}
         FROM notification_groups g JOIN entries e ON e.id=g.entry_id JOIN streamers s ON s.id=g.streamer_id
           JOIN user a ON a.id=e.author_id ${recipient}
         WHERE g.user_id=? AND g.kind='poll_closed' AND g.first_at>? AND g.first_at<=?`)
-        .bind(account.user_id, account.polls_checked_at, now)
+        .bind(userId, since, now)
         .all<PushTarget>();
       targets.push(...results);
     }
