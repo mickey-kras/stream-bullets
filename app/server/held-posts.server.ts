@@ -17,6 +17,7 @@ import type { EntryKind, HeldPost, OwnHeldPost, ReportTranslation } from "../typ
 import { mutateComment } from "./comments.server";
 import { mutateEntry, publicAvatar } from "./data.server";
 import { isAdmin } from "./access.server";
+import { currentMentions } from "./discussion-notifications.server";
 import { HttpError } from "./http.server";
 import { createMash, mashCreateSchema } from "./mash.server";
 import { ownerBlock } from "./page-blocks.server";
@@ -256,9 +257,23 @@ async function restoreHeld(env: AppEnv, row: HeldRow): Promise<void> {
 // The approval writes as the author, without the check and without the quota of the author.
 const APPROVAL: PostOptions = { review: false, quota: false, approval: true };
 
+const mentionPayload = z.object({
+  text: z.string(),
+  mentions: z.array(z.object({ userId: z.string(), start: z.number(), end: z.number() })),
+});
+
+/** A held comment or edit keeps only the mentions that still name their account: a rename must not stop it. */
+async function withCurrentMentions(env: AppEnv, row: HeldRow, payload: unknown): Promise<unknown> {
+  const value = mentionPayload.safeParse(payload);
+  if (!value.success || (row.kind !== "comment" && row.kind !== "edit")) return payload;
+  const previous: string | undefined = row.kind === "edit" ? (row.comment_id ?? undefined) : undefined;
+  const mentions = await currentMentions(env, row.streamer_id, value.data.text, value.data.mentions, previous);
+  return { ...(payload as object), mentions };
+}
+
 /** Publishes a held post as its author, with its ID. An edit changes its comment. */
 async function publish(env: AppEnv, row: HeldRow): Promise<void> {
-  const payload: unknown = JSON.parse(row.payload);
+  const payload: unknown = await withCurrentMentions(env, row, JSON.parse(row.payload));
   const post: PostOptions = { ...APPROVAL, id: row.id };
   if (row.kind === "edit") await mutateComment(env, row.author_id, payload, undefined, APPROVAL);
   else if (row.kind === "mash")

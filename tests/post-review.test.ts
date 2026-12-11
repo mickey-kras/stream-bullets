@@ -240,6 +240,24 @@ describe("holding posts", (): void => {
     expect(await commentTexts(null)).toContain("Polite now");
   });
 
+  it("approves a held comment after a mentioned account changed its name, without that mention", async (): Promise<void> => {
+    answer = unsafe("S10");
+    const text = "@Name owner you are awful";
+    const { id } = await mutateEntry(env, "troll", PAGE, {
+      action: "comment",
+      id: TOPIC,
+      text,
+      mentions: [{ userId: "owner", start: 0, end: 11 }],
+    });
+    await env.DB.prepare("UPDATE user SET name='Renamed' WHERE id='owner'").run();
+    await resolveHeld(env, "owner", { action: "approve", id });
+    expect(await commentTexts(null)).toContain(text);
+    const mentions = await env.DB.prepare("SELECT count(*) AS n FROM comment_mentions WHERE comment_id=?")
+      .bind(id)
+      .first<{ n: number }>();
+    expect(mentions?.n).toBe(0);
+  });
+
   it("keeps a newer held edit when an older one is approved", async (): Promise<void> => {
     answer = unsafe("S12");
     const older = await mutateComment(env, "troll", { action: "edit", id: COMMENT, text: "Lewd old" });

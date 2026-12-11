@@ -78,7 +78,22 @@ export async function validateMentions(
     seen.add(mention.userId);
     end = mention.end;
   }
-  if (mentions.length === 0) return;
+  if ((await currentMentions(env, streamerId, text, mentions, previousCommentId)).length < mentions.length)
+    throw new HttpError(400, "Mentioned account is unavailable. Select the account again.");
+}
+
+/**
+ * The mentions that still name an available account by its current name, or by the label of the comment before the
+ * edit `previousCommentId`. An approved held post keeps these and loses the others.
+ */
+export async function currentMentions(
+  env: AppEnv,
+  streamerId: string,
+  text: string,
+  mentions: CommentMention[],
+  previousCommentId?: string,
+): Promise<CommentMention[]> {
+  if (mentions.length === 0) return [];
   const { results } = await env.DB.prepare(`${candidateSelect} AND u.id IN (SELECT value FROM json_each(?))`)
     .bind(streamerId, streamerId, JSON.stringify(mentions.map((mention: CommentMention): string => mention.userId)))
     .all<CandidateRow>();
@@ -92,12 +107,11 @@ export async function validateMentions(
   const previousLabels = new Map(
     previous?.results.map((row): [string, string] => [row.user_id, row.text.slice(row.start, row.end)]),
   );
-  for (const mention of mentions) {
+  return mentions.filter((mention: CommentMention): boolean => {
     const name = users.get(mention.userId);
     const label = text.slice(mention.start, mention.end);
-    if (!name || (label !== `@${name}` && label !== previousLabels.get(mention.userId)))
-      throw new HttpError(400, "Mentioned account is unavailable. Select the account again.");
-  }
+    return Boolean(name) && (label === `@${name}` || label === previousLabels.get(mention.userId));
+  });
 }
 
 export function mentionStatements(env: AppEnv, id: string, mentions: CommentMention[]): D1PreparedStatement[] {
