@@ -160,6 +160,26 @@ describe("the overlay hold", (): void => {
     expect(snapped.flagged).toEqual([]);
   });
 
+  it("shows a message that the owner released while the overlay was away, also before a newer row", (): void => {
+    let state = event(initialChatState(), chat("a", { hold: 1_000 }), T);
+    state = event(state, flag("a"), T + 100);
+    state = event(state, chat("b", { receivedAt: T + 500 }), T + 500);
+    state = tick(state, T + 1_000);
+    expect(shown(state)).toEqual(["twitch:b"]);
+    // Reconnect: the snapshot has a without its flag (released) and the newer b.
+    state = chatReducer(
+      state,
+      {
+        type: "message",
+        message: { type: "snapshot", replay: true, events: [chat("a", { live: false }), chat("b", { live: false, receivedAt: T + 500 })] },
+        now: T + 30_000,
+      },
+      options,
+    );
+    expect(shown(state).sort()).toEqual(["twitch:a", "twitch:b"]);
+    expect(state.flagged).toEqual([]);
+  });
+
   it("removes a held message at a delete", (): void => {
     let state = event(initialChatState(), chat("a", { hold: 1_500 }), T);
     state = event(state, { kind: "delete", platform: "twitch", messageId: "a", receivedAt: T }, T + 100);

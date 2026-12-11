@@ -587,6 +587,27 @@ function receiveEvent(state: ChatState, event: ActivityEvent, now: number, optio
 }
 
 /**
+ * The flagged messages that the owner released while this page was away: the snapshot has them without a flag. They
+ * enter at once, before the cutoff of newer rows, with the limits of a release: the lifetime and the command filter.
+ */
+function releasedAway(
+  flagged: readonly FlaggedRow[],
+  ids: ReadonlySet<string>,
+  flags: ReadonlySet<string>,
+  now: number,
+  options: ChatOptions,
+): MessageRow[] {
+  const limits: ChatLimits = limitsOf(options);
+  return flagged
+    .filter((item: FlaggedRow): boolean => ids.has(item.row.id) && !flags.has(item.row.id))
+    .filter((item: FlaggedRow): boolean => now - item.at < limits.lifetimeMs)
+    .filter((item: FlaggedRow): boolean => !(options.hideCommands && item.row.command))
+    .map(
+      (item: FlaggedRow): MessageRow => ({ ...item.row, phase: "shown", shownAt: now, phaseAt: now, animate: false }),
+    );
+}
+
+/**
  * A flagged message of a snapshot joins the flagged list, unless the list has it or the layer hides it as a command.
  * `at` is the local time of the message: its age bounds the release, as for a flag that came live.
  */
@@ -638,7 +659,11 @@ function receiveSnapshot(
     .filter(confirmed)
     .filter(unflagged)
     .map((row: ChatRow): ChatRow => ({ ...row, phase: "shown", shownAt: now, phaseAt: now, animate: false }));
-  let rows: ChatRow[] = [...state.rows.filter(confirmed).filter(unflagged), ...flushed];
+  let rows: ChatRow[] = [
+    ...state.rows.filter(confirmed).filter(unflagged),
+    ...flushed,
+    ...releasedAway(state.flagged, ids, flags, now, options),
+  ];
   const known = new Set<string>(rows.map((row: ChatRow): string => row.id));
   let flagged: FlaggedRow[] = state.flagged.filter(
     (item: FlaggedRow): boolean => flags.has(item.row.id) || outside(item.row),
