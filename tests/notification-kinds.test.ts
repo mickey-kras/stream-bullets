@@ -115,7 +115,7 @@ describe("notification state", () => {
     expect(hasRow(null, "a")).toBe(false);
   });
 
-  it("leaves a running list request to ask again after a save, else reloads the last requested filter", () => {
+  it("leaves a running first-page request to ask again after a save, else loads the first page of the requested filter", () => {
     expect(listToReload("unread", true)).toBeNull();
     expect(listToReload("unread", false)).toBe("unread");
     expect(listToReload("mentions", false)).toBe("mentions");

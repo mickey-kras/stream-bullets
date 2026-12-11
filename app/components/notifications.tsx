@@ -351,9 +351,14 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
   const listFilter = useRef<NotificationFilter>("all");
   // The filter of the last list request. It can differ from `listFilter` while that request runs.
   const requested = useRef<NotificationFilter>("all");
+  // True while the running list request asks for a next page.
+  const pageRunning = useRef<boolean>(false);
   const gate = useRef<ReadGate>(new ReadGate());
   const reads = useReadChanges(snapshot, setSnapshot, setError, listFilter, gate, () => {
-    const next: NotificationFilter | null = listToReload(requested.current, request.current !== null);
+    const next: NotificationFilter | null = listToReload(
+      requested.current,
+      request.current !== null && !pageRunning.current,
+    );
     if (next) load(next, null, true);
   });
   const { mark } = reads;
@@ -410,6 +415,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     setError("");
     if (!cursor) setLoadError("");
     if (!cursor) requested.current = next;
+    pageRunning.current = cursor !== null;
     const since: number = gate.current.changes;
     requestJson<NotificationSnapshot>(notificationsUrl(next, cursor), { signal: controller.signal })
       // A read change saved while the request ran makes the response stale: ask again rather than undo the change.

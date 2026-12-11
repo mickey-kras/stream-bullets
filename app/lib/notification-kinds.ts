@@ -70,11 +70,12 @@ export const EMPTY_STATES: Readonly<Record<NotificationFilter, readonly [Message
 };
 
 /**
- * The list to ask for again after a saved read change of a row that is not on screen. A list request that still runs
- * started before the save, so it asks again by itself: no second request. Else the last requested filter loads.
+ * The list to ask for again after a saved read change of a row that is not on screen. A first-page request that still
+ * runs started before the save, so it asks again by itself: no second request. Else the first page of the last requested
+ * filter loads. A next-page request does not hold the row when the row is above its cursor, so the first page replaces it.
  */
-export function listToReload(requested: NotificationFilter, running: boolean): NotificationFilter | null {
-  return running ? null : requested;
+export function listToReload(requested: NotificationFilter, firstPageRunning: boolean): NotificationFilter | null {
+  return firstPageRunning ? null : requested;
 }
 
 /** True when the list holds the row. A saved read change of a row that is not in the list needs a fresh list. */
