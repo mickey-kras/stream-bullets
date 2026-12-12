@@ -2,11 +2,11 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
-import { boardShowsHeld, heldUrl, showsAwaiting } from "../app/components/awaiting-review";
+import { appendNew, boardShowsHeld, heldUrl, showsAwaiting } from "../app/components/awaiting-review";
 import { resolvedBy } from "../app/components/tools/review-section";
 import { ReviewCard } from "../app/components/tools/review-card";
 import { NOTIFICATION_KINDS, notificationLabel } from "../app/lib/notification-kinds";
-import type { HeldPost, NotificationItem } from "../app/types";
+import type { HeldPost, NotificationItem, OwnHeldPost } from "../app/types";
 
 const NOW = 1_800_000_000_000;
 
@@ -104,6 +104,23 @@ describe("the author's Awaiting review list", (): void => {
     expect(boardShowsHeld({ id: "fan" }, "polls")).toBe(true);
     expect(boardShowsHeld(null, "topics")).toBe(false);
     expect(boardShowsHeld({ id: "fan" }, "schedule")).toBe(false);
+  });
+
+  it("adds an older page after the loaded posts, without a post it already shows", (): void => {
+    const post = (id: string): OwnHeldPost => ({
+      id,
+      kind: "topic",
+      entryId: null,
+      commentId: null,
+      title: id,
+      body: "",
+      options: [],
+      createdAt: NOW,
+    });
+    const ids: string[] = appendNew([post("b"), post("a")], [post("a"), post("c")]).map(
+      (item: OwnHeldPost): string => item.id,
+    );
+    expect(ids).toEqual(["b", "a", "c"]);
   });
 });
 
