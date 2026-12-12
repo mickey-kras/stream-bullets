@@ -5,6 +5,8 @@ import type {
   CARD_ICONS,
   CARD_TABS,
   ENTRY_STATUSES,
+  HELD_POST_FLAGS,
+  HELD_POST_KINDS,
   MASH_PHASES,
   MODERATION_TARGETS,
   NOTIFICATION_GROUP_KINDS,
@@ -197,7 +199,9 @@ export interface NotificationPreferences extends NotificationSwitches {
 
 export type NotificationGroupKind = (typeof NOTIFICATION_GROUP_KINDS)[number];
 
-export type NotificationKind = "reply" | "mention" | NotificationGroupKind;
+// `held`: posts on the own page that the AI review holds (docs/moderation.md#ai-review). One row for the page, made
+// from the held posts when the list loads.
+export type NotificationKind = "reply" | "mention" | NotificationGroupKind | "held";
 
 // The list filters of the notification panel.
 export const NOTIFICATION_FILTERS = ["all", "unread", "mentions"] as const;
@@ -638,6 +642,38 @@ export interface PageBlock {
   avatarPreset: number | null;
   reason: string;
   source: "page" | "report";
+  createdAt: number;
+}
+
+// A post that the AI review held (docs/moderation.md#ai-review), in the review queue of the page owner. `care`: the
+// check read signs of self-harm. The queue shows it as "May need support", not as a violation.
+export interface HeldPost {
+  id: string;
+  kind: (typeof HELD_POST_KINDS)[number];
+  flag: (typeof HELD_POST_FLAGS)[number];
+  care: boolean;
+  author: { id: string; name: string; avatar: string | null; avatarPreset: number | null };
+  title: string;
+  body: string;
+  options: string[];
+  // The topic or poll of a comment or an edit.
+  entry: { id: string; kind: EntryKind; title: string } | null;
+  // The page of the post: the own page, or the official Ideas board for an administrator.
+  page: { handle: string; name: string; official: boolean };
+  createdAt: number;
+  // The text in the language of the owner. Undefined: none is stored yet.
+  translation?: ReportTranslation | null;
+}
+
+// An own held post, as its author sees it on the page: "Awaiting review". The author never sees why.
+export interface OwnHeldPost {
+  id: string;
+  kind: (typeof HELD_POST_KINDS)[number];
+  entryId: string | null;
+  commentId: string | null;
+  title: string;
+  body: string;
+  options: string[];
   createdAt: number;
 }
 

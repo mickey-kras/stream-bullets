@@ -298,7 +298,7 @@ describe("participation writes", (): void => {
   });
 
   it("lists the block and the restriction of an account for its data export", async (): Promise<void> => {
-    expect(await exportModeration(env, "troll")).toEqual({ restriction: null, pageBlocks: [] });
+    expect(await exportModeration(env, "troll")).toEqual({ restriction: null, pageBlocks: [], heldPosts: [] });
     await blockTroll();
     await changeRestriction(env, admin(), "troll", { action: "restrict", reason: "spam" });
     const data = await exportModeration(env, "troll");

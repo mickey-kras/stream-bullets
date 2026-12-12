@@ -101,7 +101,8 @@ export async function removePushSubscription(env: AppEnv, userId: string, endpoi
 interface PushTarget {
   user_id: string;
   id: string;
-  kind: NotificationKind;
+  // Held posts (docs/moderation.md#ai-review) send no browser push: the owner sees them in the panel and in Streamer tools.
+  kind: Exclude<NotificationKind, "held">;
   handle: string;
   entry_id: string;
   entry_kind: string;

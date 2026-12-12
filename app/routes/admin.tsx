@@ -21,6 +21,8 @@ import { KeySetup, SecurityKeys } from "../components/admin/security-keys";
 import { ReportGroups } from "../components/admin/report-groups";
 import { StreamerPages, type PageFilter } from "../components/admin/streamer-pages";
 import { Icon, type IconName } from "../components/ui/icon";
+import { ReviewSection } from "../components/tools/review-section";
+import { adminReviewPath } from "../lib/shell";
 
 const statuses: { value: ApplicationStatus; label: MessageId }[] = [
   { value: "pending", label: "admin.requests.pending" },
@@ -28,7 +30,7 @@ const statuses: { value: ApplicationStatus; label: MessageId }[] = [
   { value: "rejected", label: "admin.requests.rejected" },
 ];
 
-type AdminView = "requests" | "reports" | "pages" | "keys";
+type AdminView = "requests" | "reports" | "pages" | "review" | "keys";
 
 const views: { value: AdminView; icon: IconName; label: MessageId; short: MessageId; to: string }[] = [
   {
@@ -52,11 +54,13 @@ const views: { value: AdminView; icon: IconName; label: MessageId; short: Messag
     short: "admin.view.pagesShort",
     to: "/admin?view=pages",
   },
+  // The held posts of the official Ideas board, which has no owner that can sign in (docs/moderation.md#ai-review).
+  { value: "review", icon: "shield-check", label: "tools.tab.review", short: "tools.tab.review", to: adminReviewPath },
   { value: "keys", icon: "key", label: "admin.view.keys", short: "admin.view.keysShort", to: "/admin?view=keys" },
 ];
 
 function viewParam(value: string | null): AdminView {
-  return value === "reports" || value === "pages" || value === "keys" ? value : "requests";
+  return value === "reports" || value === "pages" || value === "review" || value === "keys" ? value : "requests";
 }
 
 function statusParam(value: string | null): ApplicationStatus {
@@ -129,7 +133,7 @@ export const loader = withRouteErrors(async ({ request, context }: LoaderFunctio
       pages: await listModerationPages(app.env, admin.viewer.id, query),
     };
   }
-  if (view === "keys") return ready;
+  if (view === "keys" || view === "review") return ready;
   const [queue, counts] = await Promise.all([
     listApplications(app.env, { status: ready.status, cursor: null }),
     countApplications(app.env),
@@ -449,6 +453,7 @@ function ViewTabs({ current }: Readonly<{ current: AdminView }>): ReactNode {
 
 function AdminContent({ data }: Readonly<{ data: LoaderData }>): ReactNode {
   if (data.view === "keys" && data.stepUp) return <SecurityKeys status={data.stepUp} keys={data.keys} />;
+  if (data.view === "review" && data.screen === "admin") return <ReviewSection />;
   if (data.groups)
     return (
       <ReportGroups

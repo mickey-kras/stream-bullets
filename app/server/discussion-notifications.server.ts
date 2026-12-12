@@ -13,6 +13,8 @@ import type {
 import { isAdmin } from "./access.server";
 import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
+import { adminReviewPath, toolsPath } from "../lib/shell";
+import { OFFICIAL_BOARD_ID } from "../lib/system";
 import {
   closedPollStatements,
   commentGroupStatements,
@@ -76,7 +78,22 @@ export async function validateMentions(
     seen.add(mention.userId);
     end = mention.end;
   }
-  if (mentions.length === 0) return;
+  if ((await currentMentions(env, streamerId, text, mentions, previousCommentId)).length < mentions.length)
+    throw new HttpError(400, "Mentioned account is unavailable. Select the account again.");
+}
+
+/**
+ * The mentions that still name an available account by its current name, or by the label of the comment before the
+ * edit `previousCommentId`. An approved held post keeps these and loses the others.
+ */
+export async function currentMentions(
+  env: AppEnv,
+  streamerId: string,
+  text: string,
+  mentions: CommentMention[],
+  previousCommentId?: string,
+): Promise<CommentMention[]> {
+  if (mentions.length === 0) return [];
   const { results } = await env.DB.prepare(`${candidateSelect} AND u.id IN (SELECT value FROM json_each(?))`)
     .bind(streamerId, streamerId, JSON.stringify(mentions.map((mention: CommentMention): string => mention.userId)))
     .all<CandidateRow>();
@@ -90,12 +107,11 @@ export async function validateMentions(
   const previousLabels = new Map(
     previous?.results.map((row): [string, string] => [row.user_id, row.text.slice(row.start, row.end)]),
   );
-  for (const mention of mentions) {
+  return mentions.filter((mention: CommentMention): boolean => {
     const name = users.get(mention.userId);
     const label = text.slice(mention.start, mention.end);
-    if (!name || (label !== `@${name}` && label !== previousLabels.get(mention.userId)))
-      throw new HttpError(400, "Mentioned account is unavailable. Select the account again.");
-  }
+    return Boolean(name) && (label === `@${name}` || label === previousLabels.get(mention.userId));
+  });
 }
 
 export function mentionStatements(env: AppEnv, id: string, mentions: CommentMention[]): D1PreparedStatement[] {
@@ -184,7 +200,19 @@ const groups = `SELECT * FROM (SELECT g.id,g.kind,${groupCount} AS count,NULL AS
     e.title,s.handle,NULL AS actor,g.last_at AS at,g.read
   FROM notification_groups g JOIN streamers s ON s.id=g.streamer_id LEFT JOIN entries e ON e.id=g.entry_id
   WHERE g.user_id=? AND g.last_at>=? AND ${visiblePage}) WHERE count>0`;
-const inbox = `SELECT * FROM (${singles} UNION ALL ${groups})`;
+// One row for the held posts of each page the account reviews: the own page, and the official Ideas board for an
+// administrator. Its ID is the page ID without dashes. It is unread while a held post is newer than the last one
+// that the account read. Binds the account two times, then 1 for an administrator.
+const held = `SELECT lower(replace(s.id,'-','')) AS id,'held' AS kind,count(*) AS count,NULL AS comment_id,
+    NULL AS entry_id,NULL AS entry_kind,NULL AS title,s.handle,NULL AS actor,max(h.created_at) AS at,
+    CASE WHEN max(h.created_at)<=coalesce((SELECT r.read_at FROM held_reads r WHERE r.user_id=? AND r.streamer_id=s.id),0)
+      THEN 1 ELSE 0 END AS read
+  FROM held_posts h JOIN streamers s ON s.id=h.streamer_id WHERE (s.owner_id=? OR (?=1 AND s.is_official=1))
+  GROUP BY s.id`;
+const inbox = `SELECT * FROM (${singles} UNION ALL ${groups} UNION ALL ${held})`;
+
+// The held posts row of the official Ideas board: administrators review it in the admin area.
+const OFFICIAL_ROW_ID: string = OFFICIAL_BOARD_ID.replaceAll("-", "");
 
 function notificationHref(row: InboxRow): string {
   const page = `/@${row.handle}`;
@@ -199,6 +227,8 @@ function notificationHref(row: InboxRow): string {
     case "comment":
     case "poll_closed":
       return `${page}?view=${view(row.entry_kind)}&entry=${row.entry_id}`;
+    case "held":
+      return row.id === OFFICIAL_ROW_ID ? adminReviewPath : toolsPath("review");
   }
 }
 
@@ -269,8 +299,8 @@ export async function listNotifications(
   const admin = await isAdmin(env, viewerId);
   const cutoff = now - NOTIFICATION_RETENTION_MS;
   const visible: (string | number)[] = [viewerId, cutoff, viewerId, admin ? 1 : 0];
-  // The singles, then the groups: their count binds the cutoff twice.
-  const scope: (string | number)[] = [...visible, cutoff, cutoff, ...visible];
+  // The singles, then the groups (their count binds the cutoff twice), then the held posts.
+  const scope: (string | number)[] = [...visible, cutoff, cutoff, ...visible, viewerId, viewerId, admin ? 1 : 0];
   const [page, count, preferences] = await Promise.all([
     env.DB.prepare(`${inbox}${after} ORDER BY at DESC,id DESC LIMIT ${PAGE_SIZE + 1}`)
       .bind(...scope, ...position)
@@ -340,10 +370,34 @@ export async function saveNotificationPreferences(
 
 // Marks each single notification and each group of the account read. A read group closes, as with markNotification.
 export async function markAllNotifications(env: AppEnv, viewerId: string): Promise<void> {
+  const admin: boolean = await isAdmin(env, viewerId);
   await env.DB.batch([
     env.DB.prepare("UPDATE notifications SET read=1 WHERE user_id=? AND read=0").bind(viewerId),
     env.DB.prepare("UPDATE notification_groups SET read=1,closed=1 WHERE user_id=? AND read=0").bind(viewerId),
+    heldReadStatement(env, { viewerId, admin }, null, true),
   ]);
+}
+
+/**
+ * Marks the held posts row of a page that the account reviews read (up to its newest held post) or unread. `id`: the
+ * row ID, the page ID without dashes; null for each of these pages. Changes nothing without a held post.
+ */
+function heldReadStatement(
+  env: AppEnv,
+  reader: { viewerId: string; admin: boolean },
+  id: string | null,
+  read: boolean,
+): D1PreparedStatement {
+  return env.DB.prepare(`INSERT INTO held_reads (user_id,streamer_id,read_at)
+    SELECT ?1,s.id,CASE WHEN ?3=1 THEN max(h.created_at) ELSE 0 END FROM held_posts h JOIN streamers s ON s.id=h.streamer_id
+      WHERE (s.owner_id=?1 OR (?4=1 AND s.is_official=1)) AND (?2 IS NULL OR lower(replace(s.id,'-',''))=?2)
+      GROUP BY s.id
+    ON CONFLICT(user_id,streamer_id) DO UPDATE SET read_at=excluded.read_at`).bind(
+    reader.viewerId,
+    id,
+    read ? 1 : 0,
+    reader.admin ? 1 : 0,
+  );
 }
 
 export async function markNotification(env: AppEnv, viewerId: string, id: string, read: boolean): Promise<void> {
@@ -351,6 +405,8 @@ export async function markNotification(env: AppEnv, viewerId: string, id: string
     .bind(read ? 1 : 0, id, viewerId)
     .run();
   if (single.meta.changes) return;
+  const admin: boolean = await isAdmin(env, viewerId);
+  if ((await heldReadStatement(env, { viewerId, admin }, id, read).run()).meta.changes) return;
   // Reading a group closes it, so the next event opens a new group. A closed group marked unread gets no new events.
   const group = await env.DB.prepare(
     `UPDATE notification_groups SET read=?1,closed=max(closed,?1) WHERE id=?2 AND user_id=?3`,

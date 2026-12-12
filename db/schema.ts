@@ -37,6 +37,7 @@ export * from "./stream-sessions-schema";
 export * from "./channel-schema";
 export * from "./tip-schema";
 export * from "./notification-groups-schema";
+export * from "./held-posts-schema";
 export * from "./moderation-schema";
 export * from "./chat-violations-schema";
 

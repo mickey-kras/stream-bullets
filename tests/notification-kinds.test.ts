@@ -56,11 +56,14 @@ describe("notification labels", () => {
     expect(notificationLabel({ ...base, kind: "poll_closed", title: "Best map", actor: null })).toBe(
       "Your poll “Best map” closed",
     );
+    expect(notificationLabel({ ...base, kind: "held", count: 2, actor: null })).toBe(
+      "2 posts on your page are waiting for your review",
+    );
   });
 
   it("gives each kind an icon, and opens a list only for a group with events", () => {
     const kinds = Object.keys(NOTIFICATION_KINDS) as NotificationKind[];
-    expect(kinds.sort()).toEqual(["comment", "mention", "poll", "poll_closed", "reply", "topic"]);
+    expect(kinds.sort()).toEqual(["comment", "held", "mention", "poll", "poll_closed", "reply", "topic"]);
     expect(kinds.map(notificationIcon).every((icon) => icon.length > 0)).toBe(true);
     expect(kinds.filter((kind) => isGrouped({ ...base, kind })).sort()).toEqual(["comment", "poll", "topic"]);
   });

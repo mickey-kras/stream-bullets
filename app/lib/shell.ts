@@ -73,7 +73,7 @@ export const paths = {
  * The sections of Streamer tools. A section is listed when its work has shipped. The first section has the studio
  * and the OBS links, which the old Overlay section had: an old address with `view=overlay` opens it.
  */
-export const toolsViews = ["live", "channels", "reports", "blocked"] as const;
+export const toolsViews = ["live", "channels", "review", "reports", "blocked"] as const;
 export type ToolsView = (typeof toolsViews)[number];
 
 export function toolsView(value: string | null | undefined): ToolsView {
@@ -90,6 +90,8 @@ export function reportPrintPath(id: string): string {
 }
 
 /** The channel cards of Streamer tools, for links from the overlay studio. */
+/** The admin review of the held posts of the official Ideas board. */
+export const adminReviewPath = "/admin?view=review";
 export const channelsSectionPath: string = `${toolsPath("channels")}#channels-title`;
 
 // Validate ?next= as a same-origin path. Reject external URLs, backslashes, control characters, and absent values.

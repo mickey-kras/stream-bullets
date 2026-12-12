@@ -885,6 +885,22 @@ button.danger-outline:hover { background: var(--danger-bg); }
 .blocked-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .blocked-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--field); }
 .blocked-reason { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.review-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.review-card { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-left: 4px solid var(--danger-border); border-radius: var(--radius-control); background: var(--field); }
+.review-card[data-care="true"] { border-left-color: var(--gold); }
+.review-card > p { margin: 0; }
+.review-head { overflow-wrap: anywhere; }
+.review-flag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.review-flag-care { color: var(--gold); }
+.review-care-note { color: var(--cream); font-size: 14px; }
+.review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.review-actions > p { flex-basis: 100%; margin: 0; }
+.awaiting-review { display: grid; gap: 8px; margin: 0 0 12px; padding: 10px 14px; border: 1px dashed var(--line); border-left: 4px solid var(--gold); border-radius: var(--radius-panel); background: var(--c-0f2a30); }
+.awaiting-review > p { margin: 0; color: var(--muted); font-size: 14px; }
+.awaiting-review ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.awaiting-review li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.awaiting-review li > span { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.awaiting-badge { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; color: var(--gold); font-size: 13px; font-weight: 600; }
 @media (max-width: 43.75em) {
   .participation-notice { margin: 8px 10px 0; font-size: 14px; }
   .action-row-label { flex-basis: 100%; }

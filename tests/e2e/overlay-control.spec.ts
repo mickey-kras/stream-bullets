@@ -540,7 +540,13 @@ test("Streamer tools has the studio screen with the closed OBS setup and the Cha
     // studio screen: the page has no Overlay section.
     await expect(control.getByRole("heading", { level: 1 })).toHaveAccessibleName("Streamer tools");
     const sections = control.getByRole("navigation", { name: "Streamer tools sections" });
-    await expect(sections.getByRole("link")).toHaveText(["Live Studio", "Channels", "Reports", "Blocked accounts"]);
+    await expect(sections.getByRole("link")).toHaveText([
+      "Live Studio",
+      "Channels",
+      "Review",
+      "Reports",
+      "Blocked accounts",
+    ]);
     await expect(sections.getByRole("link", { name: "Live Studio" })).toHaveAttribute("aria-current", "page");
     await expect(sections.getByRole("link", { name: "Channels" })).not.toHaveAttribute("aria-current", "page");
     // The parts of the screen come in order, each a region named by its level 2 heading, without a step number.

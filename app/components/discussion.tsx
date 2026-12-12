@@ -29,6 +29,8 @@ import type {
   Viewer,
 } from "../types";
 import { BlockAuthorButton, ParticipationNotice, participationPlaceholder } from "./block-author";
+import { AwaitingReview } from "./awaiting-review";
+import { useToast } from "./ui/toast";
 import { KeyConfirm } from "./admin/key-confirm";
 import { errorMessage, needsStepUp, postJson, requestJson } from "./api";
 import { CommentMarkdown } from "./comment-markdown";
@@ -741,6 +743,7 @@ export function Discussion({
   const canPost: boolean = writable && participation === "ok";
   const [sort, setSort] = useState<SortOrder>("newest");
   const [revision, setRevision] = useState<number>(0);
+  const toast = useToast();
   const [threads, setThreads] = useState<CommentThread[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadedKey, setLoadedKey] = useState<string>("");
@@ -913,14 +916,16 @@ export function Discussion({
 
   function post(value: string, parentId: string | null): void {
     void run(async () => {
-      const result = await postJson<{ id: string }>(`/api/streamers/${encodeURIComponent(handle)}`, {
+      const result = await postJson<{ id: string; held?: true }>(`/api/streamers/${encodeURIComponent(handle)}`, {
         action: "comment",
         id: entryId,
         text: value,
         mentions: parentId ? replyMentions : mentions,
         parentId,
       });
-      if (parentId) postedReply.current = result.id;
+      // A held comment is only in the "Awaiting review" list of its author (docs/moderation.md#ai-review).
+      if (result.held) toast(t("review.heldComment"));
+      else if (parentId) postedReply.current = result.id;
       return result;
     })
       .then(() => {
@@ -934,14 +939,15 @@ export function Discussion({
   const rules: CommentRules = {
     entryId,
     onEdit: (comment: Comment, value: string, selected: MentionSelection[]) =>
-      run(() =>
-        postJson("/api/comments", {
+      run(async () => {
+        const result = await postJson<{ held?: true }>("/api/comments", {
           action: "edit",
           id: comment.id,
           text: value,
           mentions: selected,
-        }),
-      ),
+        });
+        if (result.held) toast(t("review.heldEdit"));
+      }),
     viewer,
     ownerId,
     moderator,
@@ -1033,6 +1039,7 @@ export function Discussion({
         />
       </div>
       {viewer && writable && <ParticipationNotice participation={participation} />}
+      {viewer && <AwaitingReview handle={handle} entryId={entryId} version={revision} />}
       {viewer ? (
         <Composer
           entryId={entryId}

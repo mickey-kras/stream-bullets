@@ -519,6 +519,13 @@
       "when": 1797005815728,
       "tag": "0073_chat_violations",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1797026699098,
+      "tag": "0074_held_posts",
+      "breakpoints": true
     }
   ]
 }

@@ -13,7 +13,6 @@ import { assertStreamerWritable, isAdmin } from "./access.server";
 import { assertCanParticipate } from "./page-blocks.server";
 import {
   applyMutation,
-  consumeMutationQuota,
   decodeCursor,
   encodeCursor,
   parsed,
@@ -25,6 +24,7 @@ import {
   NothingRemoved,
 } from "./data.server";
 import { HttpError } from "./http.server";
+import { chargeContent, chargePost, holdEdit, type Posted, type PostOptions } from "./post-review.server";
 import { followAnswerRanges } from "./answer-ranges.server";
 import { refreshCardComment } from "./overlay.server";
 import { VISIBLE_REPLIES } from "../lib/threads";
@@ -352,6 +352,11 @@ async function removeComment(
     env.DB.prepare(
       "DELETE FROM comment_translations WHERE comment_id=? AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=? AND removed_at IS NULL)",
     ).bind(id, id),
+    // A placeholder keeps its row, so its held edits and the held replies to it need their own statement.
+    env.DB.prepare(
+      `DELETE FROM held_posts WHERE (comment_id=?1 OR (kind='comment' AND json_extract(payload,'$.parentId')=?1))
+        AND NOT EXISTS(SELECT 1 FROM entry_comments WHERE id=?1 AND removed_at IS NULL)`,
+    ).bind(id),
     ...after,
     env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(comment.streamer_id),
   ];
@@ -388,17 +393,22 @@ export async function mutateComment(
   viewerId: string,
   input: unknown,
   stepUp?: StepUpGate,
-): Promise<{ id: string }> {
+  post: PostOptions = {},
+): Promise<Posted> {
   const action = parsed(commentActionSchema, input);
-  await consumeMutationQuota(env, viewerId);
+  // The approval of a held edit (docs/moderation.md#ai-review) counted the quota of the author when it was sent.
+  await chargePost(env, viewerId, post, false);
   const comment = await commentPermission(env, action.id);
   await assertStreamerWritable(env, comment.streamer_id, viewerId, { moderation: action.action === "delete" });
   // A blocked or restricted account can still remove its own comment.
   if (action.action !== "delete") await assertCanParticipate(env, comment.streamer_id, viewerId);
   if (action.action === "edit") {
     if (comment.author_id !== viewerId) throw new HttpError(403, "Only the author can edit this comment.");
-    await consumeMutationQuota(env, viewerId, true);
+    await chargeContent(env, viewerId, post);
     await validateMentions(env, comment.streamer_id, action.text, action.mentions, action.id);
+    // A held edit leaves the comment as it was until the page owner approves it.
+    const held = await holdEdit(env, viewerId, comment, action, post);
+    if (held) return held;
     const now = Date.now();
     const result = await env.DB.batch([
       // Keep the text before the edit for the page owner and admins. An edit that keeps the text stores nothing.
@@ -426,6 +436,10 @@ export async function mutateComment(
         AND NOT EXISTS(SELECT 1 FROM comment_mentions m WHERE m.comment_id=notifications.comment_id AND m.user_id=notifications.user_id)`).bind(
         action.id,
       ),
+      // A new edit drops the held edits of this comment, so an older text cannot come back. An approval keeps them.
+      env.DB.prepare(
+        "DELETE FROM held_posts WHERE ?4=0 AND kind='edit' AND comment_id=?1 AND EXISTS(SELECT 1 FROM entry_comments WHERE id=?2 AND author_id=?3)",
+      ).bind(action.id, action.id, viewerId, post.approval ? 1 : 0),
       env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(comment.streamer_id),
     ]);
     if (!result[1].meta.changes) throw new HttpError(404, "Comment not found.");

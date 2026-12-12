@@ -143,8 +143,8 @@ export const entryRoutes: ApiRoute[] = [
   write("POST", /comments/, async ({ request, app, env, viewer }) => {
     const input = await readJson(request, commentActionSchema);
     const result = await mutateComment(env, viewer.id, input, () => requireAdminSession(request, app));
-    // An edited comment gets new translations after the response.
-    if (input.action === "edit") translateAfterPost(env, "comment", input.id, viewer.id);
+    // An edited comment gets new translations after the response. A held edit changed nothing yet.
+    if (input.action === "edit" && !result.held) translateAfterPost(env, "comment", input.id, viewer.id);
     return json(result);
   }),
 ];

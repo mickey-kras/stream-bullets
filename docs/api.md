@@ -468,6 +468,23 @@ See [Moderation](moderation.md).
   `ReportGroup.streamer.own` is true when the administrator owns the page.
 - `POST /api/admin/streamers/:id` accepts `confirmOwnPage: boolean`. A freeze or suspension of the own page without it returns `409` with the code `own_page_confirmation`.
 
+## AI review of posts
+
+See [Moderation](moderation.md#ai-review).
+
+| Endpoint | Body | Response |
+| --- | --- | --- |
+| `GET /api/held?cursor=` | - | `{items: HeldPost[], next}`. The held posts of the page of the signed-in owner, the newest first, 50 on each page. For an administrator, also the held posts of the official Ideas board. Each item has its `page: {handle, name, official}`. Each item has its stored translation in the language of the owner |
+| `GET /api/streamers/:handle/held?entry=&cursor=` | - | `{items: OwnHeldPost[], next}`. The own held posts of the signed-in account on the page, the newest first, 50 on each page. They have no category. Without `entry`, the topics, polls and Mash Battles. With `entry`, the comments and edits of that topic or poll |
+| `POST /api/held` | `{action: "approve" \| "remove" \| "block" \| "withdraw", id}` | `{published: {kind, id} \| null}`. The owner approves, removes, or blocks the author. The author withdraws an own held post |
+| `POST /api/held/translation` | `{id, locale}` | `{translation: {text, from?} \| null}`. The owner only |
+
+- A create or comment write on `POST /api/streamers/:handle` and an edit on `POST /api/comments` can return `{id, held: true}`. Then the post is not on the page.
+- An unknown held post, or a held post of another page, returns `404`.
+- A block of a care case (`self_harm`) returns `400`.
+- An approval of a post of a blocked or restricted author returns `409` with the code `author_cannot_post`.
+- The notification list of the owner can have one row of the kind `held`. Its `id` is the page ID without dashes, and `POST /api/notifications {action: "read", id, read}` marks it.
+
 ## Later phases
 
 Overlay, Mash Battle, admin, step-up, and AI-interest handlers now exist in the registry.

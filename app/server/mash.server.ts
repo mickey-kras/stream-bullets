@@ -12,10 +12,11 @@ import {
 import type { MashPhase } from "../types";
 import { assertStreamerWritable } from "./access.server";
 import { assertCanParticipate } from "./page-blocks.server";
-import { consumeMutationQuota, newPollStatus } from "./data.server";
+import { newPollStatus } from "./data.server";
 import { HttpError } from "./http.server";
 import { entryGroupStatements } from "./notification-groups.server";
 import { pushEntry } from "./push.server";
+import { chargePost, holdMash, type Posted, type PostOptions } from "./post-review.server";
 import { line } from "./validation";
 
 // Owner actions use HTTP; taps use the live WebSocket.
@@ -66,13 +67,16 @@ export async function createMash(
   userId: string,
   streamerId: string,
   input: MashCreate,
-): Promise<{ id: string }> {
+  post: PostOptions = {},
+): Promise<Posted> {
   await assertStreamerWritable(env, streamerId, userId);
   await assertCanParticipate(env, streamerId, userId);
-  await consumeMutationQuota(env, userId);
-  await consumeMutationQuota(env, userId, true);
-  const id = crypto.randomUUID();
+  // The approval of a held Mash Battle (docs/moderation.md#ai-review) counted the quota when it was posted.
+  await chargePost(env, userId, post, true);
+  const id = post.id ?? crypto.randomUUID();
   const status = await newPollStatus(env, userId, streamerId);
+  const held = await holdMash(env, { id, authorId: userId, streamerId }, input, post);
+  if (held) return held;
   const [created] = await env.DB.batch([
     env.DB.prepare(`INSERT INTO entries (id,streamer_id,author_id,kind,title,body,category,options,created_at,ends_at,revealed,status)
       SELECT ?,s.id,?,'choice',?,'','',?,?,NULL,0,? FROM streamers s WHERE s.id=?

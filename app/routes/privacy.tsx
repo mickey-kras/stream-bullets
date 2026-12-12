@@ -310,6 +310,20 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             translation of the reported text, made with Cloudflare Workers AI in our Cloudflare account.
           </li>
           <li>
+            AI review of posts: before a new topic, poll, Mash Battle or comment, or a comment edit, appears on a
+            streamer page, Cloudflare Workers AI reads its text and says whether it may break a safety category:
+            violence and threats, sexual content, harassment, hate or personal data of others, or spam and scams. Posts
+            of the page owner are not checked. A clean post appears at once. A flagged post is held: we store its text,
+            the author, the page, the category and the time, and only the author and the streamer of that page can see
+            it until the streamer approves it, removes it, or blocks the author. The author sees it as awaiting review,
+            without the category. A post about suicide or self-harm is held the same way, but the streamer sees it as
+            possibly needing support, not as a violation, and nothing counts it against the author. Automation never
+            removes a post, blocks or bans: only the streamer decides. If the check fails, the post appears unchecked.
+            On our official Ideas board, our administrators review held posts in place of the streamer. To show a held
+            post to the streamer in their language, we can keep a machine translation of it. We do not use posts to
+            train AI models, and Cloudflare does not keep the text for this model.
+          </li>
+          <li>
             For administrators only: the security keys they register (public key, name, usage counter) and when each
             session last confirmed a key.
           </li>
@@ -381,8 +395,9 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
               </tr>
               <tr>
                 <td>
-                  Handle reports, moderate content and streamer pages (freeze or suspend them), block accounts on a
-                  page, restrict accounts, tell page owners about decisions, and enforce the Terms.
+                  Handle reports, moderate content and streamer pages (freeze or suspend them), check new posts with the
+                  AI review and hold flagged posts for the streamer, block accounts on a page, restrict accounts, tell
+                  page owners about decisions, and enforce the Terms.
                 </td>
                 <td>
                   Legitimate interests in protecting users and the service (Art. 6(1)(f)), and legal obligations where
@@ -436,7 +451,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             cards and stream listings. Translation can start automatically after publication, in a scheduled job, or
             when a reader requests it. We store translations with the corresponding content. The titles of unlisted
             YouTube broadcasts are not sent for translation. When a streamer turns on the AI check of live chat, Workers
-            AI also classifies new chat messages for safety, with no storage of the text.
+            AI also classifies new chat messages for safety, with no storage of the text. Workers AI also classifies new
+            topics, polls, Mash Battles, comments and comment edits for safety before they appear (AI review of posts).
           </li>
           <li>
             <strong>Google</strong>, <strong>Twitch</strong>, <strong>TikTok</strong> and <strong>Instagram</strong>{" "}
@@ -578,6 +594,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
         <li>
           <strong>Moderation records</strong> stay as an audit log so we can answer appeals and lawful requests. They
           hold the decision and its reason, not copies of your content.
+        </li>
+        <li>
+          <strong>Held posts</strong> of the AI review stay until the streamer approves or removes them, or the author
+          deletes them, and at most 90 days: the hourly task then deletes them, and nothing publishes them. Deleting the
+          page, the author’s account, the topic or poll, or the edited comment deletes them at once.
         </li>
         <li>
           <strong>Page blocks</strong> stay until the streamer or an administrator removes the block, or until the

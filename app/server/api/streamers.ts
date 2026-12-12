@@ -62,6 +62,8 @@ export const streamerRoutes: ApiRoute[] = [
       input.action === "create" && input.kind === "mash"
         ? await createMash(env, viewer.id, streamer.id, input)
         : await mutateEntry(env, viewer.id, streamer.id, input, () => requireAdminSession(request, app));
+    // A post that the AI review held (docs/moderation.md#ai-review) is only in the review queue: nothing else changed.
+    if (result.held) return json(result);
     notifyRoom(env, streamer.id);
     // A poll vote and a new topic count for a goal that counts votes. A changed vote has the same key.
     if (input.action === "vote") notifyGoalCount(env, streamer.id, voteKey(input.id, viewer.id));

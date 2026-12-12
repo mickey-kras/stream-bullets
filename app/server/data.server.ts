@@ -29,7 +29,9 @@ import {
   streamerRole,
 } from "./access.server";
 import { assertCanParticipate } from "./page-blocks.server";
-import { IDEA_CATEGORIES, isUntouchedTemplate, NEW_IDEA_STATUS } from "../lib/ideas";
+import { NEW_IDEA_STATUS } from "../lib/ideas";
+import { newEntryStatus } from "./entry-status.server";
+import { chargePost, holdComment, holdEntry, type Posted, type PostOptions } from "./post-review.server";
 import { BINARY_OPTIONS, customBinaryLabels } from "../lib/polls";
 import { auditStatement, type AuditEntry } from "./audit.server";
 import { HttpError, validationError } from "./http.server";
@@ -54,6 +56,7 @@ import type { DirectoryQuery, EntryAction, EntryQuery, ProfileInput, StreamerEdi
 
 // The rate limits live in their own module. Callers keep this import path.
 export { consumeMutationQuota, consumeQuota } from "./quota.server";
+export { newPollStatus } from "./entry-status.server";
 
 const PAGE_SIZE = 50;
 const MAX_ENTRIES = 1000;
@@ -798,35 +801,6 @@ export async function deleteEntry(
   return removeEntry(env, viewerId, await entryPermission(env, id, streamerId), gate);
 }
 
-// The status of a new poll. A viewer poll follows the topic rule: the official page holds it under review. Other
-// pages do not review topics or polls. Polls of the page owner have no status.
-export async function newPollStatus(env: AppEnv, userId: string, streamerId: string): Promise<EntryStatus | null> {
-  const page = await env.DB.prepare("SELECT is_official, owner_id FROM streamers WHERE id=?")
-    .bind(streamerId)
-    .first<{ is_official: number; owner_id: string }>();
-  return page?.is_official === 1 && page.owner_id !== userId ? NEW_IDEA_STATUS : null;
-}
-
-async function newEntryStatus(
-  env: AppEnv,
-  userId: string,
-  streamerId: string,
-  action: Extract<EntryAction, { action: "create" }>,
-): Promise<EntryStatus | null> {
-  if (action.kind !== "topic") return newPollStatus(env, userId, streamerId);
-  const page = await env.DB.prepare("SELECT is_official FROM streamers WHERE id=?")
-    .bind(streamerId)
-    .first<{ is_official: number }>();
-  const official = page?.is_official === 1;
-  const category = action.category ?? "";
-  // Official pages use Ideas categories and start each new idea under review.
-  if (official !== (IDEA_CATEGORIES as readonly string[]).includes(category))
-    throw new HttpError(400, official ? "Pick a category for your idea." : "Pick a topic category.");
-  if (official && category === "bug" && isUntouchedTemplate(action.body ?? ""))
-    throw new HttpError(400, "Describe the bug: fill in what happened and how to reproduce it.", "bug_template_empty");
-  return official ? NEW_IDEA_STATUS : null;
-}
-
 /**
  * More statements for the batch that creates a topic, poll or comment with this id. Each must do nothing when that
  * row is missing: the batch also runs them after an insert that a limit refused.
@@ -839,11 +813,14 @@ async function createEntry(
   streamerId: string,
   action: Extract<EntryAction, { action: "create" }>,
   after: CreatedStatements,
-): Promise<{ id: string }> {
-  const id = crypto.randomUUID();
+  post: PostOptions,
+): Promise<Posted> {
+  const id = post.id ?? crypto.randomUUID();
   const options = action.kind === "binary" ? BINARY_OPTIONS : (action.options ?? []);
   const now = Date.now();
   const status = await newEntryStatus(env, userId, streamerId, action);
+  const held = await holdEntry(env, { id, authorId: userId, streamerId }, action, post);
+  if (held) return held;
   await applyMutation(
     env,
     streamerId,
@@ -882,14 +859,15 @@ export async function mutateEntry(
   input: unknown,
   stepUp?: StepUpGate,
   after: CreatedStatements = () => [],
-): Promise<{ id: string }> {
+  post: PostOptions = {},
+): Promise<Posted> {
   const action = parsed(entryActionSchema, input);
   await assertStreamerWritable(env, streamerId, viewerId, { moderation: action.action === "delete" });
   // A blocked or restricted account can still remove its own content. Reveal is for the page owner.
   if (action.action !== "delete" && action.action !== "reveal") await assertCanParticipate(env, streamerId, viewerId);
-  await consumeMutationQuota(env, viewerId);
-  if (action.action === "create" || action.action === "comment") await consumeMutationQuota(env, viewerId, true);
-  if (action.action === "create") return createEntry(env, viewerId, streamerId, action, after);
+  // The approval of a held post (docs/moderation.md#ai-review) counted the quota of the author when it was posted.
+  await chargePost(env, viewerId, post, action.action === "create" || action.action === "comment");
+  if (action.action === "create") return createEntry(env, viewerId, streamerId, action, after, post);
   const permission = await entryPermission(env, action.id, streamerId);
   switch (action.action) {
     case "vote": {
@@ -949,7 +927,9 @@ export async function mutateEntry(
     }
     case "comment": {
       await validateMentions(env, streamerId, action.text, action.mentions);
-      const id = crypto.randomUUID();
+      const id = post.id ?? crypto.randomUUID();
+      const held = await holdComment(env, { id, authorId: viewerId, streamerId }, action, post);
+      if (held) return held;
       const now = Date.now();
       await applyMutation(
         env,
