@@ -16,7 +16,14 @@ export function heldUrl(handle: string, entryId: string | null, cursor: string |
   if (entryId !== null) query.set("entry", entryId);
   if (cursor !== null) query.set("cursor", cursor);
   const search: string = query.toString();
-  return `/api/streamers/${encodeURIComponent(handle)}/held${search ? `?${search}` : ""}`;
+  const suffix: string = search === "" ? "" : `?${search}`;
+  return `/api/streamers/${encodeURIComponent(handle)}/held${suffix}`;
+}
+
+/** The posts of `added` that `current` does not hold yet, after `current`. */
+export function appendNew(current: readonly OwnHeldPost[], added: readonly OwnHeldPost[]): OwnHeldPost[] {
+  const ids = new Set<string>(current.map((item: OwnHeldPost): string => item.id));
+  return [...current, ...added.filter((item: OwnHeldPost): boolean => !ids.has(item.id))];
 }
 
 /** The list shows while it has posts, or older posts to load after the author deleted the loaded ones. */
@@ -65,10 +72,7 @@ export function AwaitingReview({
     setError("");
     try {
       const page = await requestJson<OwnHeldPage>(heldUrl(handle, entryId, cursor));
-      setItems((current) => [
-        ...current,
-        ...page.items.filter((item) => !current.some((value) => value.id === item.id)),
-      ]);
+      setItems((current: OwnHeldPost[]): OwnHeldPost[] => appendNew(current, page.items));
       setNext(page.next);
     } catch (error_: unknown) {
       setError(errorMessage(error_));

@@ -171,15 +171,15 @@ export interface OwnHeldScope {
 
 /**
  * The own held posts of an account in one place of a page, newest first, 50 on each page: they show as "Awaiting
- * review" to the author only. Send `next` as the cursor to get older posts.
+ * review" to the author only. Without a scope, the board. Send `next` as the cursor to get older posts.
  */
 export async function listOwnHeld(
   env: AppEnv,
   authorId: string,
   streamerId: string,
-  scope: OwnHeldScope = { entryId: null },
+  scope?: OwnHeldScope,
 ): Promise<{ items: OwnHeldPost[]; next: string | null }> {
-  const cursor: string | null = scope.cursor ?? null;
+  const cursor: string | null = scope?.cursor ?? null;
   const after = cursor === null ? null : CURSOR.exec(cursor);
   if (cursor !== null && after === null) throw new HttpError(400, "Invalid cursor.");
   const { results } = await env.DB.prepare(
@@ -191,7 +191,7 @@ export async function listOwnHeld(
     .bind(
       authorId,
       streamerId,
-      scope.entryId,
+      scope?.entryId ?? null,
       after ? Number(after[1]) : null,
       after ? after[2] : null,
       HELD_PAGE_SIZE + 1,
