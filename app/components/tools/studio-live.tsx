@@ -5,6 +5,7 @@ import { copyText } from "../../lib/clipboard";
 import { onAnyOutput, type OverlayLayers, type TopicItem } from "../../lib/overlay-layers";
 import { MESSAGE_HIDE_PRESETS, shownMessage } from "../../lib/overlay-message";
 import { paths } from "../../lib/shell";
+import { steppableComments, steppableTotal, useShowAnswered } from "../../lib/show-answered";
 import type { OverlayComment, OverlayMessageStyle, OverlayState } from "../../types";
 import { errorMessage } from "../api";
 import { CommentMarkdown } from "../comment-markdown";
@@ -165,7 +166,9 @@ export function StudioTopic({
   const item: TopicItem = state.layers.items.topic;
   const topic = scene.data.topics.find((entry) => entry.id === item.ref);
   const comments = scene.data.topicComments;
-  const items: readonly OverlayComment[] = comments?.items ?? [];
+  // Without "Show answered", the steps skip the comments with an answer. The comment on the card stays.
+  const showAnswered: boolean = useShowAnswered();
+  const items: readonly OverlayComment[] = steppableComments(comments?.items ?? [], showAnswered, item.comment);
   // The comment of the last step while its save runs. Undefined: the card shows the saved comment.
   const [stepped, setStepped] = useState<string | null | undefined>(undefined);
   const steps = useRef<Promise<unknown>>(Promise.resolve());
@@ -187,7 +190,8 @@ export function StudioTopic({
   // The hook gives a control only when the comment has a translation: stored, or the one that it asked for.
   const hasTranslation: boolean = shown !== undefined && asked.control !== null;
   if (!topic || !comments) return null;
-  const { total, reply } = comments;
+  const reply = comments.reply;
+  const total: number = steppableTotal(comments, showAnswered, item.comment);
   const replying: ReplyState = replyState(item, reply);
   const set = (patch: Partial<TopicItem>): Promise<boolean> => send({ action: "layers", items: { topic: patch } });
   const go = (index: number): void => {
@@ -275,6 +279,11 @@ export function StudioTopic({
           data-card-step="next"
         />
       </div>
+      {total === 0 && comments.total > 0 && (
+        <p className="muted tl-note" data-card-all-answered>
+          {t("tools.live.card.allAnswered")}
+        </p>
+      )}
     </div>
   );
 }
