@@ -38193,7 +38193,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L381",
+      "source_location": "L384",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -38205,7 +38205,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L382",
+      "source_location": "L385",
       "target": "app_lib_overlay_message_shownmessage",
       "weight": 1.0
     },
@@ -38217,7 +38217,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L389",
+      "source_location": "L392",
       "target": "app_components_tools_live_message_timetext",
       "weight": 1.0
     },
@@ -38229,7 +38229,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L389",
+      "source_location": "L392",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -38241,7 +38241,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L435",
+      "source_location": "L438",
       "target": "app_components_ui_select_select",
       "weight": 1.0
     },
@@ -38253,7 +38253,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiomessage",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L449",
+      "source_location": "L452",
       "target": "app_components_tools_live_topic_card_elapsed",
       "weight": 1.0
     },
@@ -38481,20 +38481,8 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L170",
-      "target": "app_lib_show_answered_useshowanswered",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_studio_live_studiotopic",
-      "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L171",
-      "target": "app_lib_show_answered_steppablecomments",
+      "target": "app_lib_show_answered_useshowanswered",
       "weight": 1.0
     },
     {
@@ -38518,7 +38506,7 @@
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L194",
-      "target": "app_lib_show_answered_steppabletotal",
+      "target": "app_lib_show_answered_previousstep",
       "weight": 1.0
     },
     {
@@ -38530,6 +38518,18 @@
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L195",
+      "target": "app_lib_show_answered_nextstep",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_studio_live_studiotopic",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L196",
       "target": "app_components_tools_live_topic_card_replystate_038eb049f99e",
       "weight": 1.0
     },
@@ -38541,7 +38541,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L210",
+      "source_location": "L211",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -38553,7 +38553,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L220",
+      "source_location": "L221",
       "target": "app_components_ui_icon_button_iconbutton",
       "weight": 1.0
     },
@@ -38565,7 +38565,7 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L228",
+      "source_location": "L229",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -38577,8 +38577,20 @@
       "relation": "calls",
       "source": "app_components_tools_studio_live_studiotopic",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L262",
+      "source_location": "L263",
       "target": "app_components_comment_markdown_commentmarkdown",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_studio_live_studiotopic",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L285",
+      "target": "app_lib_show_answered_allanswered",
       "weight": 1.0
     },
     {
@@ -47611,10 +47623,34 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "app_lib_show_answered_nextstep",
+      "source_file": "app/lib/show-answered.ts",
+      "source_location": "L76",
+      "target": "app_lib_show_answered_steppable",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "app_lib_show_answered_pickabletopics",
       "source_file": "app/lib/show-answered.ts",
       "source_location": "L52",
       "target": "app_lib_show_answered_topicanswered",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_show_answered_previousstep",
+      "source_file": "app/lib/show-answered.ts",
+      "source_location": "L66",
+      "target": "app_lib_show_answered_steppable",
       "weight": 1.0
     },
     {
@@ -139313,7 +139349,7 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L8",
-      "target": "app_lib_show_answered_steppablecomments",
+      "target": "app_lib_show_answered_allanswered",
       "weight": 1.0
     },
     {
@@ -139325,7 +139361,19 @@
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
       "source_location": "L8",
-      "target": "app_lib_show_answered_steppabletotal",
+      "target": "app_lib_show_answered_nextstep",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_studio_live",
+      "source_file": "app/components/tools/studio-live.tsx",
+      "source_location": "L8",
+      "target": "app_lib_show_answered_previousstep",
       "weight": 1.0
     },
     {
@@ -217373,6 +217421,30 @@
       "source": "tests_show_answered_test",
       "source_file": "tests/show-answered.test.ts",
       "source_location": "L2",
+      "target": "app_lib_show_answered_allanswered",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_show_answered_test",
+      "source_file": "tests/show-answered.test.ts",
+      "source_location": "L2",
+      "target": "app_lib_show_answered_nextstep",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_show_answered_test",
+      "source_file": "tests/show-answered.test.ts",
+      "source_location": "L2",
       "target": "app_lib_show_answered_pickabletopics",
       "weight": 1.0
     },
@@ -217385,19 +217457,7 @@
       "source": "tests_show_answered_test",
       "source_file": "tests/show-answered.test.ts",
       "source_location": "L2",
-      "target": "app_lib_show_answered_steppablecomments",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_show_answered_test",
-      "source_file": "tests/show-answered.test.ts",
-      "source_location": "L2",
-      "target": "app_lib_show_answered_steppabletotal",
+      "target": "app_lib_show_answered_previousstep",
       "weight": 1.0
     },
     {
@@ -305471,7 +305531,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L292",
+      "source_location": "L295",
       "target": "app_components_tools_studio_live_looks",
       "weight": 1.0
     },
@@ -305482,7 +305542,7 @@
       "relation": "contains",
       "source": "app_components_tools_studio_live",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L306",
+      "source_location": "L309",
       "target": "app_components_tools_studio_live_studiomessage",
       "weight": 1.0
     },
@@ -320058,7 +320118,7 @@
       "source": "app_lib_show_answered",
       "source_file": "app/lib/show-answered.ts",
       "source_location": "L56",
-      "target": "app_lib_show_answered_steppablecomments",
+      "target": "app_lib_show_answered_steppable",
       "weight": 1.0
     },
     {
@@ -320068,8 +320128,30 @@
       "relation": "contains",
       "source": "app_lib_show_answered",
       "source_file": "app/lib/show-answered.ts",
-      "source_location": "L66",
-      "target": "app_lib_show_answered_steppabletotal",
+      "source_location": "L64",
+      "target": "app_lib_show_answered_previousstep",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_show_answered",
+      "source_file": "app/lib/show-answered.ts",
+      "source_location": "L74",
+      "target": "app_lib_show_answered_nextstep",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_show_answered",
+      "source_file": "app/lib/show-answered.ts",
+      "source_location": "L82",
+      "target": "app_lib_show_answered_allanswered",
       "weight": 1.0
     },
     {
@@ -412707,7 +412789,7 @@
       "label": "StudioMessage()",
       "norm_label": "studiomessage()",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L306"
+      "source_location": "L309"
     },
     {
       "_callable": true,
@@ -420747,11 +420829,44 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_show_answered_allanswered",
+      "label": "allAnswered()",
+      "norm_label": "allanswered()",
+      "source_file": "app/lib/show-answered.ts",
+      "source_location": "L82"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_show_answered_nextstep",
+      "label": "nextStep()",
+      "norm_label": "nextstep()",
+      "source_file": "app/lib/show-answered.ts",
+      "source_location": "L74"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_show_answered_pickabletopics",
       "label": "pickableTopics()",
       "norm_label": "pickabletopics()",
       "source_file": "app/lib/show-answered.ts",
       "source_location": "L51"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_show_answered_previousstep",
+      "label": "previousStep()",
+      "norm_label": "previousstep()",
+      "source_file": "app/lib/show-answered.ts",
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -420769,22 +420884,11 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_lib_show_answered_steppablecomments",
-      "label": "steppableComments()",
-      "norm_label": "steppablecomments()",
+      "id": "app_lib_show_answered_steppable",
+      "label": "steppable()",
+      "norm_label": "steppable()",
       "source_file": "app/lib/show-answered.ts",
       "source_location": "L56"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_lib_show_answered_steppabletotal",
-      "label": "steppableTotal()",
-      "norm_label": "steppabletotal()",
-      "source_file": "app/lib/show-answered.ts",
-      "source_location": "L66"
     },
     {
       "_callable": true,
@@ -456999,7 +457103,7 @@
       "label": "LOOKS",
       "norm_label": "looks",
       "source_file": "app/components/tools/studio-live.tsx",
-      "source_location": "L292"
+      "source_location": "L295"
     },
     {
       "_origin": "ast",

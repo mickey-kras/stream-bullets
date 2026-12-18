@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickableTopics, steppableComments, steppableTotal, topicAnswered } from "../app/lib/show-answered";
+import { allAnswered, nextStep, pickableTopics, previousStep, topicAnswered } from "../app/lib/show-answered";
 import type { OverlayComment, OverlayData } from "../app/types";
 
 type Topic = OverlayData["topics"][number];
@@ -40,15 +40,29 @@ describe("show answered", (): void => {
     expect(ids(pickableTopics(topics, true, null))).toEqual(["new", "partly", "done", "talked"]);
   });
 
-  it("steps through comments without an answer and the comment on the card, and counts them", (): void => {
-    const items: OverlayComment[] = [comment("a", true), comment("b", false), comment("c", true)];
-    expect(ids(steppableComments(items, false, null))).toEqual(["b"]);
-    expect(ids(steppableComments(items, false, "c"))).toEqual(["b", "c"]);
-    expect(ids(steppableComments(items, true, null))).toEqual(["a", "b", "c"]);
-    const comments = { items, total: 70, answered: 30 };
-    expect(steppableTotal(comments, false, null)).toBe(40);
-    expect(steppableTotal(comments, false, "c")).toBe(41);
-    expect(steppableTotal(comments, false, "b")).toBe(40);
-    expect(steppableTotal(comments, true, null)).toBe(70);
+  it("steps over comments with an answer, unless shown", (): void => {
+    const items: OverlayComment[] = [comment("a", true), comment("b", false), comment("c", true), comment("d", false)];
+    // From the topic (-1) to the first comment without an answer, and on.
+    expect(nextStep(items, -1, false)).toBe(1);
+    expect(nextStep(items, 1, false)).toBe(3);
+    expect(nextStep(items, 3, false)).toBeNull();
+    // Back to the previous comment without an answer, else to the topic.
+    expect(previousStep(items, 3, false)).toBe(1);
+    expect(previousStep(items, 1, false)).toBe(-1);
+    // From an answered comment on the card, both ways.
+    expect(nextStep(items, 2, false)).toBe(3);
+    expect(previousStep(items, 2, false)).toBe(1);
+    // With "Show answered", each comment.
+    expect(nextStep(items, -1, true)).toBe(0);
+    expect(previousStep(items, 2, true)).toBe(1);
+    expect(previousStep(items, 0, true)).toBe(-1);
+    expect(nextStep(items, 3, true)).toBeNull();
+  });
+
+  it("says when each comment has an answer", (): void => {
+    expect(allAnswered({ total: 3, answered: 3 }, false)).toBe(true);
+    expect(allAnswered({ total: 3, answered: 3 }, true)).toBe(false);
+    expect(allAnswered({ total: 3, answered: 2 }, false)).toBe(false);
+    expect(allAnswered({ total: 0, answered: 0 }, false)).toBe(false);
   });
 });

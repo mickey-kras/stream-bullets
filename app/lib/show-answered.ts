@@ -52,25 +52,33 @@ export function pickableTopics(topics: readonly Topic[], show: boolean, keep: st
   return show ? [...topics] : topics.filter((topic: Topic): boolean => topic.id === keep || !topicAnswered(topic));
 }
 
-/** The comments to step through: without the answered ones, unless `show`. The comment `keep` always stays. */
-export function steppableComments(
-  comments: readonly OverlayComment[],
-  show: boolean,
-  keep: string | null,
-): OverlayComment[] {
-  if (show) return [...comments];
-  return comments.filter((comment: OverlayComment): boolean => comment.id === keep || comment.answered !== true);
+/** A comment that the arrows of the card stop at: one without an answer, or any comment with `show`. */
+function steppable(comment: OverlayComment | undefined, show: boolean): boolean {
+  return comment !== undefined && (show || comment.answered !== true);
 }
 
-/** How many comments the steps go through, as `steppableComments` keeps them, also past the listed ones. */
-export function steppableTotal(
-  comments: Readonly<{ items: readonly OverlayComment[]; total: number; answered: number }>,
-  show: boolean,
-  keep: string | null,
-): number {
-  if (show) return comments.total;
-  const kept: boolean = comments.items.some(
-    (comment: OverlayComment): boolean => comment.id === keep && comment.answered === true,
+/**
+ * Where the left arrow goes from the comment at `at`: the nearest comment before it that the arrows stop at, else
+ * -1, the topic.
+ */
+export function previousStep(comments: readonly OverlayComment[], at: number, show: boolean): number {
+  let index: number = at - 1;
+  while (index >= 0 && !steppable(comments[index], show)) index -= 1;
+  return Math.max(-1, index);
+}
+
+/**
+ * Where the right arrow goes from `at` (-1: the topic): the nearest comment after it that the arrows stop at. Null
+ * when there is none.
+ */
+export function nextStep(comments: readonly OverlayComment[], at: number, show: boolean): number | null {
+  const found: number = comments.findIndex(
+    (comment: OverlayComment, index: number): boolean => index > at && steppable(comment, show),
   );
-  return comments.total - comments.answered + (kept ? 1 : 0);
+  return found < 0 ? null : found;
+}
+
+/** The topic has comments, each has an answer, and the arrows skip them. */
+export function allAnswered(comments: Readonly<{ total: number; answered: number }>, show: boolean): boolean {
+  return !show && comments.total > 0 && comments.answered === comments.total;
 }
