@@ -2321,5 +2321,8 @@
   "notifications.empty.unreadTitle": "Немає непрочитаних сповіщень",
   "notifications.empty.unreadBody": "Ви все прочитали. Нові сповіщення з’являться тут.",
   "notifications.empty.mentionsTitle": "Згадок поки немає",
-  "notifications.empty.mentionsBody": "Коли хтось згадає вас через @ у коментарі, це з’явиться тут."
+  "notifications.empty.mentionsBody": "Коли хтось згадає вас через @ у коментарі, це з’явиться тут.",
+  "overlay.allTopicsAnswered": "На всі теми вже є відповідь.",
+  "overlay.showAnswered": "Показувати теми й коментарі з відповіддю",
+  "tools.live.card.allAnswered": "На всі коментарі цієї теми вже є відповідь."
 }

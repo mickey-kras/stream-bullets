@@ -2198,5 +2198,8 @@
   "notifications.empty.unreadTitle": "没有未读通知",
   "notifications.empty.unreadBody": "你已全部读完。新通知会显示在这里。",
   "notifications.empty.mentionsTitle": "暂无提及",
-  "notifications.empty.mentionsBody": "有人在评论中用 @ 提及你时，会显示在这里。"
+  "notifications.empty.mentionsBody": "有人在评论中用 @ 提及你时，会显示在这里。",
+  "overlay.allTopicsAnswered": "所有话题都已回答。",
+  "overlay.showAnswered": "显示已回答的话题和评论",
+  "tools.live.card.allAnswered": "这个话题的所有评论都已回答。"
 }
