@@ -14,13 +14,8 @@
   "devDependencies": {
     "@elgato/cli": "1.10.7",
     "@rollup/plugin-commonjs": "29.1.0",
-<<<<<<< HEAD
-    "@rollup/plugin-node-resolve": "16.0.3",
-    "@rollup/plugin-typescript": "12.4.0",
-=======
     "@rollup/plugin-node-resolve": "16.1.0",
-    "@rollup/plugin-typescript": "12.3.1",
->>>>>>> f0172e966aaa569d0f39aada4cbbcb6ad5b9d981
+    "@rollup/plugin-typescript": "12.4.0",
     "@types/node": "24.19.4",
     "rollup": "4.70.1",
     "tslib": "2.9.1",
