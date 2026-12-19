@@ -10641,7 +10641,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_ask",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L43",
+      "source_location": "L45",
       "target": "app_components_entry_translation_signature",
       "weight": 1.0
     },
@@ -10653,7 +10653,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_ask",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L43",
+      "source_location": "L45",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -10665,7 +10665,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_ask",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L44",
+      "source_location": "L46",
       "target": "app_components_translation_queue_translationoff",
       "weight": 1.0
     },
@@ -10677,7 +10677,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_ask",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L46",
+      "source_location": "L48",
       "target": "app_components_translation_queue_requesttranslation",
       "weight": 1.0
     },
@@ -10689,7 +10689,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_ask",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L54",
+      "source_location": "L56",
       "target": "app_components_entry_translation_change",
       "weight": 1.0
     },
@@ -10701,7 +10701,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L110",
+      "source_location": "L112",
       "target": "app_components_entry_translation_sourceof",
       "weight": 1.0
     },
@@ -10713,7 +10713,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L110",
+      "source_location": "L112",
       "target": "app_components_translated_from_translatedfrom",
       "weight": 1.0
     },
@@ -10725,7 +10725,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L118",
+      "source_location": "L120",
       "target": "app_components_entry_translation_change",
       "weight": 1.0
     },
@@ -10737,7 +10737,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L121",
+      "source_location": "L123",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -10749,7 +10749,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L122",
+      "source_location": "L124",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -10773,7 +10773,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_shownentry",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L93",
+      "source_location": "L95",
       "target": "app_components_entry_translation_known",
       "weight": 1.0
     },
@@ -10785,7 +10785,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_useentrytranslations",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L80",
+      "source_location": "L82",
       "target": "app_components_entry_translation_ask",
       "weight": 1.0
     },
@@ -10797,7 +10797,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_useentrytranslations",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L80",
+      "source_location": "L82",
       "target": "app_components_entry_translation_known",
       "weight": 1.0
     },
@@ -10809,7 +10809,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_useentrytranslations",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L88",
+      "source_location": "L90",
       "target": "app_components_entry_translation_shownentry",
       "weight": 1.0
     },
@@ -293066,7 +293066,7 @@
       "relation": "contains",
       "source": "app_components_entry_translation",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L100",
+      "source_location": "L102",
       "target": "app_components_entry_translation_sourceof",
       "weight": 1.0
     },
@@ -293077,7 +293077,7 @@
       "relation": "contains",
       "source": "app_components_entry_translation",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L105",
+      "source_location": "L107",
       "target": "app_components_entry_translation_entrytranslationcontrol",
       "weight": 1.0
     },
@@ -293187,7 +293187,7 @@
       "relation": "contains",
       "source": "app_components_entry_translation",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L66",
+      "source_location": "L68",
       "target": "app_components_entry_translation_useentrytranslations",
       "weight": 1.0
     },
@@ -293198,7 +293198,7 @@
       "relation": "contains",
       "source": "app_components_entry_translation",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L91",
+      "source_location": "L93",
       "target": "app_components_entry_translation_shownentry",
       "weight": 1.0
     },
@@ -377929,7 +377929,7 @@
       "relation": "indirect_call",
       "source": "app_components_entry_translation_useentrytranslations",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L72",
+      "source_location": "L74",
       "target": "app_components_entry_translation_subscribe",
       "weight": 1.0
     },
@@ -402730,7 +402730,7 @@
       "label": "EntryTranslationControl()",
       "norm_label": "entrytranslationcontrol()",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L105"
+      "source_location": "L107"
     },
     {
       "_callable": true,
@@ -402752,7 +402752,7 @@
       "label": "shownEntry()",
       "norm_label": "shownentry()",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L91"
+      "source_location": "L93"
     },
     {
       "_callable": true,
@@ -402774,7 +402774,7 @@
       "label": "sourceOf()",
       "norm_label": "sourceof()",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L100"
+      "source_location": "L102"
     },
     {
       "_callable": true,
@@ -402796,7 +402796,7 @@
       "label": "useEntryTranslations()",
       "norm_label": "useentrytranslations()",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L66"
+      "source_location": "L68"
     },
     {
       "_callable": true,
