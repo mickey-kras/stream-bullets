@@ -241,7 +241,15 @@ async function loadPage(request: Request, app: AppContext, handle: string, viewe
   const locale = requestLocale(request, viewer?.locale ?? null);
   const keep = viewer?.keepOriginal ?? [];
   await attachEntryTranslations(app.env, selected ? [...board.entries, selected] : board.entries, locale, keep);
-  await attachPageTranslations(app.env, streamer, locale, cards, [...schedule.events, schedule.linkedEvent], keep);
+  await attachPageTranslations(
+    app.env,
+    streamer,
+    locale,
+    cards,
+    [...schedule.events, schedule.linkedEvent],
+    keep,
+    topicChoices,
+  );
   return {
     board,
     selected,

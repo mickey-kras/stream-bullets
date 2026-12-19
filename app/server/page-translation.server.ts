@@ -4,8 +4,8 @@ import { LOCALES } from "../../db/enums";
 import { loadLanguageDetector, readsOriginal } from "../lib/text-language";
 import type { AppEnv } from "../env";
 import type { Locale } from "../i18n";
-import type { CommunityCard, EntryText, StreamEvent, Streamer } from "../types";
-import { entryNeedsTranslation, translateParts } from "./entry-translation.server";
+import type { CommunityCard, EntryText, EventTopic, StreamEvent, Streamer } from "../types";
+import { entryNeedsTranslation, translatedTitles, translateParts } from "./entry-translation.server";
 import { inTurn } from "./sequence";
 import { needsTranslation, reserveStart, sha256, translateText } from "./translation.server";
 
@@ -234,6 +234,18 @@ export async function attachAboutTranslations(
   }
 }
 
+// Linked topics and the owner's picker use entry translations, independent of page translations.
+async function attachTopicTitles(
+  env: AppEnv,
+  topics: readonly EventTopic[],
+  locale: Locale,
+  keep: readonly Locale[],
+): Promise<void> {
+  const ids = new Set(topics.map((topic: EventTopic) => topic.id));
+  const titles = await translatedTitles(env, [...ids], locale, keep);
+  for (const topic of topics) topic.title = titles[topic.id] ?? topic.title;
+}
+
 /**
  * Puts the stored translations for `locale` on the About text, the cards and the streams of one page. An item
  * without a stored result, or in the languages `keep` that the reader reads, stays as it is.
@@ -245,8 +257,13 @@ export async function attachPageTranslations(
   cards: readonly CommunityCard[] | null,
   events: readonly (StreamEvent | null)[],
   keep: readonly Locale[] = [],
+  topicChoices: readonly EventTopic[] = [],
 ): Promise<void> {
-  const stored = await storedFor(env, [streamer.id], locale);
+  const topics = [...topicChoices, ...events.flatMap((event) => event?.topics ?? [])];
+  const [stored] = await Promise.all([
+    storedFor(env, [streamer.id], locale),
+    attachTopicTitles(env, topics, locale, keep),
+  ]);
   if (stored.size === 0) return;
   // The cards and the streams need the detector also when the About text is empty.
   if (keep.length > 0) await loadLanguageDetector();

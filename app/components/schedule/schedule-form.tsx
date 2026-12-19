@@ -161,33 +161,76 @@ function TopicPicker({
   onChange,
 }: Readonly<{ topics: EventTopic[]; selected: string[]; onChange: (topicIds: string[]) => void }>): ReactNode {
   const id = useId();
-  if (topics.length === 0) return null;
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  if (!topics.length) return null;
+  const matches = topics.filter((topic) => topic.title.toLowerCase().includes(query.trim().toLowerCase()));
+  const remove = (key: string): void => onChange(selected.filter((value) => value !== key));
   return (
-    <div className="field">
-      <span className="field-label" id={`${id}-topics`}>
+    <div className="field schedule-topics">
+      <button
+        type="button"
+        className="schedule-picker"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => {
+          setQuery("");
+          setOpen(!open);
+        }}
+      >
         {t("schedule.linkedTopics")}
-      </span>
-      <fieldset className="topic-chips" aria-labelledby={`${id}-topics`}>
-        {topics.map((topic: EventTopic) => {
-          const on = selected.includes(topic.id);
-          return (
-            <button
-              key={topic.id}
-              type="button"
-              className="topic-chip toggle"
-              aria-pressed={on}
-              onClick={() =>
-                onChange(
-                  on ? selected.filter((value: string) => value !== topic.id) : [...selected, topic.id].slice(0, 5),
-                )
-              }
-            >
-              <Icon name={categoryIcon(topic.category)} size={18} />
-              {topic.title}
-            </button>
-          );
-        })}
-      </fieldset>
+        <span>{selected.length} / 5</span>
+        <Icon name={open ? "chevron-up" : "chevron-down"} size={18} />
+      </button>
+      <div id={id} hidden={!open}>
+        <input
+          type="search"
+          aria-label={t("entry.search")}
+          placeholder={t("entry.searchPlaceholder")}
+          value={query}
+          onChange={(e) => setQuery(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
+        />
+        <fieldset className="schedule-options" aria-label={t("schedule.linkedTopics")}>
+          {matches.length === 0 && <output>{t("entry.noMatch")}</output>}
+          {matches.map((topic) => {
+            const on = selected.includes(topic.id);
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                disabled={!on && selected.length >= 5}
+                aria-pressed={on}
+                onClick={() => (on ? remove(topic.id) : onChange([...selected, topic.id]))}
+              >
+                <Icon name={categoryIcon(topic.category)} size={18} />
+                <span>{topic.title}</span>
+                {on && <Icon name="check" size={18} />}
+              </button>
+            );
+          })}
+        </fieldset>
+      </div>
+      {!open && selected.length > 0 && (
+        <div className="schedule-selected">
+          {topics
+            .filter((topic) => selected.includes(topic.id))
+            .map((topic) => (
+              <button
+                key={topic.id}
+                type="button"
+                className="topic-chip"
+                aria-label={t("keys.removeLabel", { name: topic.title })}
+                onClick={() => remove(topic.id)}
+              >
+                <span>{topic.title}</span>
+                <Icon name="close" size={16} />
+              </button>
+            ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -379,7 +422,11 @@ export function ScheduleForm({
         selected={body.publishTo}
         onChange={(publishTo: PublishPlatform[]) => update({ publishTo })}
       />
-      <TopicPicker topics={topics} selected={body.topicIds} onChange={(topicIds: string[]) => update({ topicIds })} />
+      <TopicPicker
+        topics={[...new Map([...(event?.topics ?? []), ...topics].map((topic) => [topic.id, topic])).values()]}
+        selected={body.topicIds}
+        onChange={(topicIds: string[]) => update({ topicIds })}
+      />
       <output className="handle-warn overlap-warn">
         {overlap && (
           <>

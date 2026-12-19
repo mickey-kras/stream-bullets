@@ -9,6 +9,7 @@ import {
   translatePendingPages,
 } from "../app/server/page-translation.server";
 import type { CommunityCard, StreamEvent, Streamer } from "../app/types";
+import { translateEntry } from "../app/server/entry-translation.server";
 import { loadLanguageDetector } from "../app/lib/text-language";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
@@ -95,6 +96,25 @@ beforeEach(async (): Promise<void> => {
 });
 
 describe("translation of the text of a page", (): void => {
+  it("translates schedule choices and linked topics even without page translations", async (): Promise<void> => {
+    const topic = { id: crypto.randomUUID(), title: "Новые игры", category: "general" };
+    await env.DB.prepare(
+      "INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,'page','host','topic',?,1)",
+    ).bind(topic.id, topic.title).run();
+    run.mockResolvedValueOnce({ response: { title: "New games", body: "", options: [] } });
+    await translateEntry(env, topic.id, null, "en", NOW);
+    const other = { ...topic, id: crypto.randomUUID() };
+    const choices = [{ ...topic }, { ...other }];
+    const event = { topics: [{ ...topic }] } as StreamEvent;
+    await attachPageTranslations(env, page(), "en", null, [event, null], [], choices);
+    const translated = { ...topic, title: "New games" };
+    expect(choices).toEqual([translated, other]);
+    expect(event.topics).toEqual([translated]);
+    const originals = [{ ...topic }];
+    await attachPageTranslations(env, page(), "en", null, [], ["ru"], originals);
+    expect(originals).toEqual([topic]);
+  });
+
   it("stores a result for each text and site language, and one result for equal streams", async (): Promise<void> => {
     expect(await translatePage(env, "page", NOW, 8)).toEqual({ starts: 3 * LOCALES.length, failed: 0 });
     expect(await count()).toBe(3 * LOCALES.length);
