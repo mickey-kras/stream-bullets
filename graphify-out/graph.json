@@ -5037,7 +5037,7 @@
       "relation": "calls",
       "source": "app_components_api_apierrormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L155",
+      "source_location": "L161",
       "target": "app_components_api_handlecooldownmessage",
       "weight": 1.0
     },
@@ -5049,7 +5049,7 @@
       "relation": "calls",
       "source": "app_components_api_apierrormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L156",
+      "source_location": "L162",
       "target": "app_components_api_keepsservertext",
       "weight": 1.0
     },
@@ -5061,7 +5061,7 @@
       "relation": "calls",
       "source": "app_components_api_apierrormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L158",
+      "source_location": "L164",
       "target": "app_components_api_statusmessage",
       "weight": 1.0
     },
@@ -5073,7 +5073,7 @@
       "relation": "calls",
       "source": "app_components_api_apierrormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L158",
+      "source_location": "L164",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5085,7 +5085,7 @@
       "relation": "calls",
       "source": "app_components_api_errormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L162",
+      "source_location": "L168",
       "target": "app_components_api_apierrormessage",
       "weight": 1.0
     },
@@ -5097,7 +5097,7 @@
       "relation": "calls",
       "source": "app_components_api_errormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L163",
+      "source_location": "L169",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5109,7 +5109,7 @@
       "relation": "calls",
       "source": "app_components_api_handlecooldownmessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L134",
+      "source_location": "L140",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5121,7 +5121,7 @@
       "relation": "calls",
       "source": "app_components_api_handlecooldownmessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L135",
+      "source_location": "L141",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -5133,7 +5133,7 @@
       "relation": "calls",
       "source": "app_components_api_keepsservertext",
       "source_file": "app/components/api.ts",
-      "source_location": "L151",
+      "source_location": "L157",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -5145,7 +5145,7 @@
       "relation": "calls",
       "source": "app_components_api_postjson",
       "source_file": "app/components/api.ts",
-      "source_location": "L56",
+      "source_location": "L62",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -5169,7 +5169,7 @@
       "relation": "calls",
       "source": "app_components_api_requestjson",
       "source_file": "app/components/api.ts",
-      "source_location": "L45",
+      "source_location": "L51",
       "target": "app_components_api_apierror_3ef270f09cf9",
       "weight": 1.0
     },
@@ -5181,7 +5181,7 @@
       "relation": "calls",
       "source": "app_components_api_sendjson",
       "source_file": "app/components/api.ts",
-      "source_location": "L69",
+      "source_location": "L75",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -5193,7 +5193,7 @@
       "relation": "calls",
       "source": "app_components_api_statusmessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L141",
+      "source_location": "L147",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5205,7 +5205,7 @@
       "relation": "calls",
       "source": "app_components_api_statusmessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L143",
+      "source_location": "L149",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -38757,7 +38757,7 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_avatar",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L70",
+      "source_location": "L85",
       "target": "app_components_ui_avatar_picture",
       "weight": 1.0
     },
@@ -38769,7 +38769,7 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_avatar",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L70",
+      "source_location": "L85",
       "target": "app_lib_avatars_personpicture",
       "weight": 1.0
     },
@@ -38781,7 +38781,19 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_photo",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L36",
+      "source_location": "L51",
+      "target": "app_components_ui_avatar_photourl",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_ui_avatar_photo",
+      "source_file": "app/components/ui/avatar.tsx",
+      "source_location": "L51",
       "target": "app_components_ui_avatar_useimageurl",
       "weight": 1.0
     },
@@ -38793,7 +38805,7 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_photo",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L38",
+      "source_location": "L53",
       "target": "app_components_ui_avatar_picture",
       "weight": 1.0
     },
@@ -38805,7 +38817,7 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_photo",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L38",
+      "source_location": "L53",
       "target": "app_lib_avatars_personpicture",
       "weight": 1.0
     },
@@ -38817,7 +38829,7 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_picture",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L48",
+      "source_location": "L63",
       "target": "app_components_ui_avatar_photo",
       "weight": 1.0
     },
@@ -38829,7 +38841,7 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_picture",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L52",
+      "source_location": "L67",
       "target": "app_lib_avatars_portraitstyle",
       "weight": 1.0
     },
@@ -38841,7 +38853,7 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_streamerlogo",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L81",
+      "source_location": "L96",
       "target": "app_components_ui_avatar_picture",
       "weight": 1.0
     },
@@ -38853,7 +38865,7 @@
       "relation": "calls",
       "source": "app_components_ui_avatar_streamerlogo",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L81",
+      "source_location": "L96",
       "target": "app_lib_avatars_streamerpicture",
       "weight": 1.0
     },
@@ -290469,7 +290481,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L131",
+      "source_location": "L137",
       "target": "app_components_api_handlecooldownmessage",
       "weight": 1.0
     },
@@ -290480,7 +290492,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L140",
+      "source_location": "L146",
       "target": "app_components_api_statusmessage",
       "weight": 1.0
     },
@@ -290491,7 +290503,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L148",
+      "source_location": "L154",
       "target": "app_components_api_servertextcodes",
       "weight": 1.0
     },
@@ -290502,7 +290514,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L150",
+      "source_location": "L156",
       "target": "app_components_api_keepsservertext",
       "weight": 1.0
     },
@@ -290513,7 +290525,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L154",
+      "source_location": "L160",
       "target": "app_components_api_apierrormessage",
       "weight": 1.0
     },
@@ -290524,7 +290536,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L161",
+      "source_location": "L167",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -290590,7 +290602,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L51",
+      "source_location": "L57",
       "target": "app_components_api_needsstepup",
       "weight": 1.0
     },
@@ -290601,7 +290613,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L55",
+      "source_location": "L61",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -290612,7 +290624,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L63",
+      "source_location": "L69",
       "target": "app_components_api_sendjson",
       "weight": 1.0
     },
@@ -290623,7 +290635,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L76",
+      "source_location": "L82",
       "target": "app_components_api_statusmessages",
       "weight": 1.0
     },
@@ -290634,7 +290646,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L87",
+      "source_location": "L93",
       "target": "app_components_api_codemessages",
       "weight": 1.0
     },
@@ -306585,18 +306597,7 @@
       "source": "app_components_ui_avatar",
       "source_file": "app/components/ui/avatar.tsx",
       "source_location": "L35",
-      "target": "app_components_ui_avatar_photo",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_ui_avatar",
-      "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L44",
-      "target": "app_components_ui_avatar_picture",
+      "target": "app_components_ui_avatar_photourl",
       "weight": 1.0
     },
     {
@@ -306617,6 +306618,28 @@
       "relation": "contains",
       "source": "app_components_ui_avatar",
       "source_file": "app/components/ui/avatar.tsx",
+      "source_location": "L50",
+      "target": "app_components_ui_avatar_photo",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_ui_avatar",
+      "source_file": "app/components/ui/avatar.tsx",
+      "source_location": "L59",
+      "target": "app_components_ui_avatar_picture",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_ui_avatar",
+      "source_file": "app/components/ui/avatar.tsx",
       "source_location": "L6",
       "target": "app_components_ui_avatar_listeners",
       "weight": 1.0
@@ -306628,7 +306651,7 @@
       "relation": "contains",
       "source": "app_components_ui_avatar",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L60",
+      "source_location": "L75",
       "target": "app_components_ui_avatar_avatar",
       "weight": 1.0
     },
@@ -306639,7 +306662,7 @@
       "relation": "contains",
       "source": "app_components_ui_avatar",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L74",
+      "source_location": "L89",
       "target": "app_components_ui_avatar_streamerlogo",
       "weight": 1.0
     },
@@ -400771,7 +400794,7 @@
       "label": "apiErrorMessage()",
       "norm_label": "apierrormessage()",
       "source_file": "app/components/api.ts",
-      "source_location": "L154"
+      "source_location": "L160"
     },
     {
       "_callable": true,
@@ -400793,7 +400816,7 @@
       "label": "errorMessage()",
       "norm_label": "errormessage()",
       "source_file": "app/components/api.ts",
-      "source_location": "L161"
+      "source_location": "L167"
     },
     {
       "_callable": true,
@@ -400804,7 +400827,7 @@
       "label": "handleCooldownMessage()",
       "norm_label": "handlecooldownmessage()",
       "source_file": "app/components/api.ts",
-      "source_location": "L131"
+      "source_location": "L137"
     },
     {
       "_callable": true,
@@ -400815,7 +400838,7 @@
       "label": "keepsServerText()",
       "norm_label": "keepsservertext()",
       "source_file": "app/components/api.ts",
-      "source_location": "L150"
+      "source_location": "L156"
     },
     {
       "_callable": true,
@@ -400826,7 +400849,7 @@
       "label": "needsStepUp()",
       "norm_label": "needsstepup()",
       "source_file": "app/components/api.ts",
-      "source_location": "L51"
+      "source_location": "L57"
     },
     {
       "_callable": true,
@@ -400837,7 +400860,7 @@
       "label": "postJson()",
       "norm_label": "postjson()",
       "source_file": "app/components/api.ts",
-      "source_location": "L55"
+      "source_location": "L61"
     },
     {
       "_callable": true,
@@ -400859,7 +400882,7 @@
       "label": "sendJson()",
       "norm_label": "sendjson()",
       "source_file": "app/components/api.ts",
-      "source_location": "L63"
+      "source_location": "L69"
     },
     {
       "_callable": true,
@@ -400870,7 +400893,7 @@
       "label": "statusMessage()",
       "norm_label": "statusmessage()",
       "source_file": "app/components/api.ts",
-      "source_location": "L140"
+      "source_location": "L146"
     },
     {
       "_callable": true,
@@ -414111,7 +414134,7 @@
       "label": "Avatar()",
       "norm_label": "avatar()",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L60"
+      "source_location": "L75"
     },
     {
       "_callable": true,
@@ -414133,6 +414156,17 @@
       "label": "Photo()",
       "norm_label": "photo()",
       "source_file": "app/components/ui/avatar.tsx",
+      "source_location": "L50"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_components_ui_avatar_photourl",
+      "label": "photoUrl()",
+      "norm_label": "photourl()",
+      "source_file": "app/components/ui/avatar.tsx",
       "source_location": "L35"
     },
     {
@@ -414144,7 +414178,7 @@
       "label": "Picture()",
       "norm_label": "picture()",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L44"
+      "source_location": "L59"
     },
     {
       "_callable": true,
@@ -414155,7 +414189,7 @@
       "label": "StreamerLogo()",
       "norm_label": "streamerlogo()",
       "source_file": "app/components/ui/avatar.tsx",
-      "source_location": "L74"
+      "source_location": "L89"
     },
     {
       "_callable": true,
@@ -454850,7 +454884,7 @@
       "label": "codeMessages",
       "norm_label": "codemessages",
       "source_file": "app/components/api.ts",
-      "source_location": "L87"
+      "source_location": "L93"
     },
     {
       "_origin": "ast",
@@ -454870,7 +454904,7 @@
       "label": "serverTextCodes",
       "norm_label": "servertextcodes",
       "source_file": "app/components/api.ts",
-      "source_location": "L148"
+      "source_location": "L154"
     },
     {
       "_origin": "ast",
@@ -454880,7 +454914,7 @@
       "label": "statusMessages",
       "norm_label": "statusmessages",
       "source_file": "app/components/api.ts",
-      "source_location": "L76"
+      "source_location": "L82"
     },
     {
       "_origin": "ast",

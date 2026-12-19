@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Avatar } from "../app/components/ui/avatar";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { clampZoom, cropGeometry, initialCrop, panBy, settle, zoomTo } from "../app/components/account/crop";
 import { nextHandleChange } from "../app/components/account/edit-page-dialog";
 import { confirmsDeletion, deletionItems } from "../app/components/account/data-dialog";
@@ -12,7 +12,15 @@ import { directoryHref, readIntent, streamerTarget } from "../app/lib/directory"
 it("renders local avatars and previews and falls back to a preset for external photos", (): void => {
   const render = (url: string): string => renderToStaticMarkup(createElement(Avatar, { url }));
   expect(render("/images/avatar/u")).toContain('src="/images/avatar/u"');
-  expect(render("blob:https://example.org/preview")).toContain('src="blob:https://example.org/preview"');
+  expect(render("/images/logo/u?v=42")).toContain('src="/images/logo/u?v=42"');
+  expect(render("/images/avatar/..")).not.toContain("<img");
+  vi.stubGlobal("location", { origin: "https://example.org" });
+  try {
+    expect(render("blob:https://example.org/preview")).toContain('src="blob:https://example.org/preview"');
+    expect(render("blob:https://other.example/preview")).not.toContain("<img");
+  } finally {
+    vi.unstubAllGlobals();
+  }
   expect(render("https://example.org/photo")).toContain('data-preset="14"');
   expect(render("//example.org/photo")).not.toContain("<img");
 });

@@ -28,9 +28,10 @@ describe("client API errors", (): void => {
     respond(200, {});
     await expect(requestJson("https://example.org/api/me")).rejects.toBeInstanceOf(ApiError);
     await expect(requestJson("//example.org/api/me")).rejects.toBeInstanceOf(ApiError);
+    await expect(requestJson("/api/../outside")).rejects.toBeInstanceOf(ApiError);
     expect(fetch).not.toHaveBeenCalled();
-    await requestJson("/api/me", { mode: "cors" });
-    expect(fetch).toHaveBeenCalledWith("/api/me", expect.objectContaining({ mode: "same-origin" }));
+    await requestJson("/api/me?q=a%20b", { mode: "cors" });
+    expect(fetch).toHaveBeenCalledWith("/api/me?q=a%20b", expect.objectContaining({ mode: "same-origin" }));
   });
 
   it("treats other failures as plain errors", async (): Promise<void> => {

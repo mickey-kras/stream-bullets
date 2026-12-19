@@ -40,7 +40,13 @@ export async function requestJson<T>(
   fallback: string = t("common.failed"),
 ): Promise<T> {
   if (!url.startsWith("/api/")) throw new ApiError(fallback, 0, null);
-  const response: Response = await fetch(url, { ...init, mode: "same-origin", credentials: "same-origin" });
+  const { pathname, search } = new URL(url, "https://local.invalid");
+  if (!pathname.startsWith("/api/")) throw new ApiError(fallback, 0, null);
+  const response: Response = await fetch(`/api/${pathname.slice("/api/".length)}${search}`, {
+    ...init,
+    mode: "same-origin",
+    credentials: "same-origin",
+  });
   const body: unknown = await response.json().catch((): typeof NOT_JSON => NOT_JSON);
   if (!response.ok) throw apiError(response.status, body, fallback);
   if (body === NOT_JSON) throw new ApiError(fallback, response.status, null);
