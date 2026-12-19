@@ -21,6 +21,7 @@ import {
   type Orientation,
   type OverlayLayers,
 } from "../../lib/overlay-layers";
+import { pickableTopics, setShowAnswered, useShowAnswered } from "../../lib/show-answered";
 import type { OverlayData, OverlayMessageStyle } from "../../types";
 import { ChatDeliveryContext } from "../channels/use-live-channels";
 import { Icon } from "../ui/icon";
@@ -121,15 +122,35 @@ function PollSettings({ layers, data, change }: Readonly<SettingsProps>): ReactN
   );
 }
 
+/**
+ * The topic of the topic layer. Topics whose comments all have an answer stay out of the list, and the card steps
+ * only through comments without an answer, unless "Show answered" is on. The topic on the card stays in the list.
+ */
 function TopicSettings({ layers, data, change }: Readonly<SettingsProps>): ReactNode {
+  const showAnswered: boolean = useShowAnswered();
+  const onCard: string | null = layers.items.topic.ref;
+  const topics: OverlayData["topics"] = pickableTopics(data.topics, showAnswered, onCard);
   return (
-    <RefPicker
-      label={t("overlay.pickTopic")}
-      options={data.topics.map((topic): SelectOption => ({ value: topic.id, label: topic.title, icon: "topics" }))}
-      value={layers.items.topic.ref ?? undefined}
-      empty={t("overlay.noTopics")}
-      onPick={(ref: string) => change((current: OverlayLayers) => withItem(current, "topic", { ref }))}
-    />
+    <>
+      <RefPicker
+        label={t("overlay.pickTopic")}
+        options={topics.map((topic): SelectOption => ({ value: topic.id, label: topic.title, icon: "topics" }))}
+        value={onCard ?? undefined}
+        empty={t(data.topics.length > 0 ? "overlay.allTopicsAnswered" : "overlay.noTopics")}
+        onPick={(ref: string) => change((current: OverlayLayers) => withItem(current, "topic", { ref }))}
+      />
+      {data.topics.length > 0 && (
+        <label className="choice">
+          <input
+            type="checkbox"
+            checked={showAnswered}
+            onChange={(event) => setShowAnswered(event.currentTarget.checked)}
+            data-props-show-answered
+          />
+          <span>{t("overlay.showAnswered")}</span>
+        </label>
+      )}
+    </>
   );
 }
 
