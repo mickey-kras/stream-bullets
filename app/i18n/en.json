@@ -280,6 +280,7 @@
   "channels.disconnected": "{platform} disconnected.",
   "channels.emotes.kick": "Kick emotes show as their names, not as images.",
   "channels.emotes.twitch": "Twitch emotes show as images.",
+  "channels.emotes.youtube": "YouTube emoji and member emoji show as images.",
   "channels.gaps.instagram": "Instagram does not report deleted or hidden comments, bans, follows or gifts. The chatbot does not post or moderate on Instagram.",
   "channels.gaps.kick": "Kick does not report message deletions, chat clears or unbans.",
   "channels.gaps.youtube": "YouTube does not report chat clears or unbans.",

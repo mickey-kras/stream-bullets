@@ -196,6 +196,7 @@
   "channels.disconnected": "{platform} の連携を解除しました。",
   "channels.emotes.kick": "Kick のエモートは画像ではなく名前で表示されます。",
   "channels.emotes.twitch": "Twitch のエモートは画像で表示されます。",
+  "channels.emotes.youtube": "YouTube の絵文字とメンバー絵文字は画像で表示されます。",
   "channels.gaps.kick": "Kick はメッセージの削除、チャットのクリア、BAN 解除を通知しません。",
   "channels.gaps.youtube": "YouTube はチャットのクリアと BAN 解除を通知しません。",
   "channels.gaps.instagram": "Instagram はコメントの削除・非表示、BAN、フォロー、ギフトを通知しません。チャットボットは Instagram で投稿もモデレートもしません。",

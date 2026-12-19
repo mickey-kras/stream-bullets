@@ -220,6 +220,7 @@
   "channels.disconnected": "{platform} відключено.",
   "channels.emotes.kick": "Емоути Kick показуються назвами, а не зображеннями.",
   "channels.emotes.twitch": "Емоути Twitch показуються зображеннями.",
+  "channels.emotes.youtube": "Емодзі YouTube та емодзі спонсорів показуються зображеннями.",
   "channels.gaps.kick": "Kick не повідомляє про видалені повідомлення, очищення чату та зняття бану.",
   "channels.gaps.youtube": "YouTube не повідомляє про очищення чату та зняття бану.",
   "channels.gaps.instagram": "Instagram не повідомляє про видалені чи приховані коментарі, бани, підписки й подарунки. Чат-бот не пише й не модерує в Instagram.",
