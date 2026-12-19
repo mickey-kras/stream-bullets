@@ -307,6 +307,14 @@ test("the owner schedules a weekly stream, edits, cancels and deletes it", async
     await expect(page.locator(".sched-row").filter({ hasText: "Speedrun practice" })).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator("button.fab")).toHaveText("Schedule a stream");
+    await page.locator("button.fab").click();
+    const picker = form.getByRole("button", { name: /Linked topics/ });
+    await picker.click();
+    await form.getByRole("button", { name: "Mic shootout", exact: true }).click();
+    await picker.click();
+    await form.getByRole("button", { name: "Remove Mic shootout" }).click();
+    await expect(picker).toContainText("0 / 5");
+    await expect(form.getByRole("searchbox", { name: "Search topics" })).toBeHidden();
   } finally {
     if (created) {
       const series: string = created.seriesId ? ` OR series_id='${created.seriesId}'` : "";
@@ -513,6 +521,8 @@ test("the schedule form keeps edits after a failed save and warns about linked o
     await page.locator(".sched-hero").getByRole("button", { name: "Mic shootout" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Edit", exact: true }).click();
     const linkedEdit = page.getByRole("dialog", { name: "Edit stream" });
+    await expect(linkedEdit.getByRole("button", { name: "Remove Mic shootout" })).toBeVisible();
+    await linkedEdit.getByRole("button", { name: /Linked topics/ }).click();
     await expect(
       linkedEdit.getByRole("group", { name: "Linked topics" }).getByRole("button", { name: "Mic shootout" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -549,12 +559,21 @@ test("the schedule form keeps edits after a failed save and warns about linked o
     await form.getByLabel("Ends on (optional)").fill("");
     await form.getByLabel("Repeat weekly").uncheck();
     await expect(days).toBeHidden();
+    const picker = form.getByRole("button", { name: /Linked topics/ });
+    await expect(picker).toHaveAttribute("aria-expanded", "false");
+    await picker.click();
+    const search = form.getByRole("searchbox", { name: "Search topics" });
+    await search.fill("no-such-topic");
+    await expect(form.getByText("No topics match your search.")).toBeVisible();
+    await search.fill("MIC");
     const topic = form.getByRole("group", { name: "Linked topics" }).getByRole("button", { name: "Mic shootout" });
     await topic.click();
     await expect(topic).toHaveAttribute("aria-pressed", "true");
     await topic.click();
     await expect(topic).toHaveAttribute("aria-pressed", "false");
     await topic.click();
+    await picker.click();
+    await expect(form.getByRole("button", { name: "Remove Mic shootout" })).toBeVisible();
     await form.getByRole("combobox", { name: /^Platform/ }).click();
     await page.getByRole("option", { name: "Other", exact: true }).click();
     await expect(form.getByLabel("Channel URL")).toHaveValue("");
