@@ -634,7 +634,7 @@ See [Settings of the selected layer](overlay-composition.md#settings-of-the-sele
 | Clear the messages of one user | Yes | No | No | No |
 | Ban and timeout | Yes | Yes | Yes | No |
 | Unban | Not used | No | No | No |
-| Emote images | Yes | No | No (name as text) | No |
+| Emote images | Yes | Yes, from the web chat (see note 2) | No (name as text) | No |
 | Badges | Badge set IDs | Owner, moderator, member, verified | Badge type and text | None |
 | Source time | Message timestamp header | `publishedAt` | `created_at` | `timestamp` |
 
@@ -645,6 +645,23 @@ It also lists the data that the feed reads for chat and for alerts and goals, th
 Note 1: the YouTube documentation lists the `tombstone` type but does not describe it in detail.
 The feed treats a `tombstone` item as a deletion of the message with the same ID.
 It also accepts a `messageDeletedDetails.deletedMessageId` field. We did not check this behavior with live traffic.
+
+Note 2: the YouTube Data API sends YouTube emoji and member emoji as codes, for example `:_hello:`, with no image.
+The web chat of youtube.com sends the image of each emoji in the messages. This web chat is not a documented API.
+Thus the YouTube poll reads it only for the images:
+
+- The poll opens `https://www.youtube.com/live_chat?v=<video ID>` without a sign-in.
+  The video ID comes from `liveBroadcasts.list`.
+- Each poll reads the messages since the last read with `youtubei/v1/live_chat/get_live_chat`, before `liveChatMessages.list`.
+  Thus a message usually finds the image of a new emoji in the same poll.
+- The object keeps the image of each code in `youtubeEmojis`, for all streams of the channel.
+  It keeps at most 1,000 codes. A code that no message used for 30 days goes.
+- The parser accepts only images on `yt3.ggpht.com` and `yt4.ggpht.com`. It makes the URL again from the image key.
+- A code without a known image shows as its name, without the colons. The chat filters skip it, as they skip Kick emotes.
+- A failed read of the web chat does not stop the chat poll. The object logs `youtube_web_chat_failed`.
+  It tries again after 10 minutes. These reads spend no quota.
+
+Unicode emoji come as text from the Data API. The overlay shows them with the emoji font of the system.
 
 ## Permissions
 
@@ -663,6 +680,7 @@ The feed uses these provider subscriptions:
 - Twitch: `channel.chat.message`, `channel.chat.message_delete`, `channel.chat.clear`, and `channel.chat.clear_user_messages` (version 1), and `channel.moderate` (version 2).
 - Kick: `chat.message.sent` and `moderation.banned` (version 1).
 - YouTube: no subscription. The object calls `liveBroadcasts.list` to find the live chat. Next, it calls `liveChatMessages.list`.
+  It also reads the web chat of the live video for the emoji images (see note 2).
 
 The callback refuses an authorization that gives fewer scopes than the list above.
 
@@ -1332,7 +1350,7 @@ The D1 migrations `0027` and `0028` only add tables and a column. An older Worke
 | Replayed moderation | Kick signs the webhooks of all apps with one key. Thus a captured signed ban can come again. The object keeps every accepted delivery ID and limits moderation with its own bucket. |
 | Orphaned Twitch subscription | A signed notification for an unknown channel gets a non-2xx answer (410). Twitch counts it as a failed delivery. It revokes the subscription after repeated failures (`notification_failures_exceeded`). Revocations always get 204. The Worker keeps an unknown channel for 10 seconds. |
 | Sign-in token with channel scopes | Google sign-in does not ask for incremental authorization (`include_granted_scopes`). The YouTube connection does not ask for it too. Thus a sign-in token never carries the YouTube scope. |
-| XSS by chat | The contract keeps text as text. The server removes control characters and limits lengths. Emote URLs come from emote IDs on allowed hosts only. Consumers must show text without HTML. |
+| XSS by chat | The contract keeps text as text. The server removes control characters and limits lengths. Emote URLs come from emote IDs or checked image keys, on allowed hosts only. Consumers must show text without HTML. |
 | Token leakage | D1 holds the tokens only in encrypted form. They are never in a response, a URL, browser storage, or a log. Logs hold only error classes and status codes. |
 | Revoked access | A refused token, or a Twitch revocation of the authorization, changes the status to `needs_reauth`. Ingestion for that channel stops. No check repairs it. |
 | Forged webhooks against the repair | A refusal names a channel only after a valid signature. An accepted delivery in the last 10 minutes stops the watchdog for its channel. Accepted deliveries for other channels stop it for the platform. A check deletes only what the provider reports as ended. Each channel gets at most one check in 10 minutes and one report in an hour. |
@@ -1615,3 +1633,4 @@ The provider documentation does not give these details, or we did not test them 
 - If Twitch revokes only the subscriptions of the support events in some cases. A revocation with
   `authorization_revoked` sets `needs_reauth` for the connection, also for a subscription of a support event.
 - The URL pattern for Twitch emote images: `https://static-cdn.jtvnw.net/emoticons/v2/<id>/default/dark/1.0`.
+- The YouTube web chat (note 2) from Cloudflare servers. We checked its format with live chats from other servers only.

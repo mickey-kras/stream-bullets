@@ -1,4 +1,5 @@
 import type { ActivityPlatform, ChannelStatus } from "../lib/activity";
+import type { YoutubeWebChat } from "./youtube-web-chat.server";
 
 /** One stored channel connection as the ingest object uses it. */
 export interface Connection {
@@ -62,6 +63,12 @@ export interface YoutubeState {
   nameAt: number;
   /** Whether the poll last found the stream live. A live signal goes out only when this changes. */
   live: boolean;
+  /** The video of the live broadcast, whose web chat has the emoji pictures. A state stored before has none. */
+  videoId?: string | null;
+  /** The open web chat of that video, or null before the first read and after a failed one. */
+  webChat?: YoutubeWebChat | null;
+  /** No web chat read runs before this time: a failed read waits YOUTUBE_WEB_CHAT_RETRY_MS. */
+  webChatRetryAt?: number;
 }
 
 export const NEW_YOUTUBE_STATE: YoutubeState = {

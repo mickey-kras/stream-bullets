@@ -1826,6 +1826,7 @@ describe("the channel cards", (): void => {
       "<ul><li>Chat starts when an overlay with your overlay link is open.</li>" +
         "<li>Read: chat messages, message deletions, bans and timeouts.</li>" +
         "<li>For alerts and goals: Super Chats, Super Stickers, memberships and gifted memberships.</li>" +
+        "<li>YouTube emoji and member emoji show as images.</li>" +
         "<li>Each page can show about 5 hours of YouTube chat a day. If the channel data cannot be refreshed " +
         "for 30 days, the connection is removed.</li>" +
         "<li>YouTube does not report chat clears or unbans.</li>",

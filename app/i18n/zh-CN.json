@@ -196,6 +196,7 @@
   "channels.disconnected": "已断开 {platform}。",
   "channels.emotes.kick": "Kick 表情以名称显示，不显示图片。",
   "channels.emotes.twitch": "Twitch 表情以图片显示。",
+  "channels.emotes.youtube": "YouTube 表情和会员表情以图片显示。",
   "channels.gaps.kick": "Kick 不会报告消息删除、聊天清空或解除封禁。",
   "channels.gaps.youtube": "YouTube 不会报告聊天清空或解除封禁。",
   "channels.gaps.instagram": "Instagram 不会报告删除或隐藏的评论、封禁、关注或礼物。聊天机器人不会在 Instagram 上发帖或管理。",
