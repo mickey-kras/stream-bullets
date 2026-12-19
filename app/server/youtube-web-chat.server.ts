@@ -193,7 +193,10 @@ export function mergeEmojis(
     const before: YoutubeEmoji | undefined = known[code];
     return before?.url !== emoji.url || before.id !== emoji.id || now - before.seenAt >= SEEN_REFRESH_MS;
   });
-  if (!changed) return known;
+  const expired: boolean = Object.values(known).some(
+    (emoji: YoutubeEmoji): boolean => now - emoji.seenAt >= YOUTUBE_EMOJI_TTL_MS,
+  );
+  if (!changed && !expired) return known;
   const kept: [string, YoutubeEmoji][] = Object.entries({ ...known, ...read })
     .filter(([, emoji]: [string, YoutubeEmoji]): boolean => now - emoji.seenAt < YOUTUBE_EMOJI_TTL_MS)
     .sort((a, b): number => b[1].seenAt - a[1].seenAt)

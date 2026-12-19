@@ -258,7 +258,7 @@ export class YoutubePoller {
       return now - since < YOUTUBE_STARTUP_WINDOW_MS ? YOUTUBE_STARTUP_POLL_MS : YOUTUBE_IDLE_POLL_MS;
     }
     // The web chat is read first: a message with a new emoji then finds its picture in the same poll.
-    const emojis: YoutubeEmojis = await this.webChatEmojis(state, now);
+    const emojis: YoutubeEmojis = await this.webChatEmojis(state, now, current);
     const page = await youtubeChatPage(tokens.accessToken, state.liveChatId, state.pageToken);
     // The first page is ingested too: messages sent before LIVE_WINDOW_MS are not live, so no old command runs.
     // Support events come from the same page at no cost. Only a connect, which supersedes this poll, changes them.
@@ -281,9 +281,10 @@ export class YoutubePoller {
 
   /**
    * The known emoji pictures of the channel, with the ones of the web chat messages since the last read. A failed
-   * read never stops the chat poll: the codes then stay labels until a read works again.
+   * read never stops the chat poll: the codes then stay labels until a read works again. A disconnect or close during
+   * the read supersedes the poll: nothing is written.
    */
-  private async webChatEmojis(state: YoutubeState, now: number): Promise<YoutubeEmojis> {
+  private async webChatEmojis(state: YoutubeState, now: number, current: () => void): Promise<YoutubeEmojis> {
     const known: YoutubeEmojis = (await this.host.storage.get<YoutubeEmojis>("youtubeEmojis")) ?? {};
     if (!state.videoId || (state.webChatRetryAt ?? 0) > now) return known;
     try {
@@ -292,9 +293,11 @@ export class YoutubePoller {
         : await openYoutubeWebChat(state.videoId, now);
       state.webChat = read.chat;
       const merged: YoutubeEmojis = mergeEmojis(known, read.emojis, now);
+      current();
       if (merged !== known) await this.host.storage.put("youtubeEmojis", merged);
       return merged;
     } catch (error: unknown) {
+      if (error instanceof Superseded) throw error;
       state.webChat = null;
       state.webChatRetryAt = now + YOUTUBE_WEB_CHAT_RETRY_MS;
       console.warn("youtube_web_chat_failed", { cause: error instanceof Error ? error.message : "unknown" });

@@ -2157,6 +2157,45 @@ describe("ChannelIngest YouTube polling", (): void => {
     ]);
   });
 
+  it("stores no emoji pictures from a web chat read that a disconnect overtook, and a disconnect deletes them", async (): Promise<void> => {
+    await addConnection("youtube");
+    await listen();
+    fake.videoId = "abcdefghijk";
+    fake.webChat = {
+      page: webChatPage([[emojiRun([":hello:"], "hello-key-0123456789abcdef")]]),
+      reads: [webChatRead([[emojiRun([":wave:"], "wave-key-0123456789abcdef")]], "token-1")],
+      status: 200,
+    };
+    const iso = new Date(clock).toISOString();
+    fake.chatPages = [
+      { items: [youtubeText("e1", "UCa", "hi", {}, iso)], nextPageToken: "p1", pollingIntervalMillis: 100 },
+      { items: [youtubeText("e2", "UCa", "hi", {}, iso)], nextPageToken: "p2", pollingIntervalMillis: 100 },
+    ];
+    await poll(); // the broadcast check
+    await poll(); // opens the web chat
+    expect(Object.keys((await state().storage.get<Record<string, unknown>>("youtubeEmojis")) ?? {})).toEqual([
+      ":hello:",
+    ]);
+    await post("disconnect", "youtube");
+    expect(await state().storage.get("youtubeEmojis")).toBeUndefined();
+
+    // The next poll of the row (the Worker deletes it after the disconnect): a disconnect during its web chat read
+    // lets the read store nothing.
+    fake.chatPages = [
+      { items: [youtubeText("e3", "UCa", "hi", {}, iso)], nextPageToken: "p3", pollingIntervalMillis: 100 },
+    ];
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> => {
+      const response = await real(input, init);
+      if (new URL(input).pathname === "/live_chat") await post("disconnect", "youtube");
+      return response;
+    });
+    await poll(); // the broadcast check
+    await poll(); // the web chat read, overtaken
+    expect(await state().storage.get("youtubeEmojis")).toBeUndefined();
+    expect(await state().storage.get("youtube")).toBeUndefined();
+  });
+
   it("never polls early for a new consumer or a cleanup alarm", async (): Promise<void> => {
     await addConnection("youtube");
     await addConnection("twitch");

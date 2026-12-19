@@ -84,10 +84,13 @@ describe("YouTube web chat emoji", (): void => {
     expect(chatEmojis([yt4], now)[":z:"].url).toBe(`https://yt4.ggpht.com/${WAVE_KEY}=w48-h48-c-k-nd`);
   });
 
-  it("writes only a change, drops unused codes and keeps the most recently used ones", (): void => {
+  it("writes only a change, drops unused codes even without one, and keeps the most recently used ones", (): void => {
     const emoji = (seenAt: number, url = "https://yt3.ggpht.com/a=w48-h48-c-k-nd"): YoutubeEmoji => ({ id: "e", url, seenAt });
     const known: YoutubeEmojis = { ":a:": emoji(now - 1000), ":old:": emoji(now - YOUTUBE_EMOJI_TTL_MS) };
-    expect(mergeEmojis(known, { ":a:": emoji(now) }, now)).toBe(known);
+    const fresh: YoutubeEmojis = { ":a:": emoji(now - 1000) };
+    expect(mergeEmojis(fresh, { ":a:": emoji(now) }, now)).toBe(fresh);
+    // An expired code goes even when the read brings nothing new.
+    expect(Object.keys(mergeEmojis(known, {}, now))).toEqual([":a:"]);
     const merged = mergeEmojis(known, { ":b:": emoji(now) }, now);
     expect(Object.keys(merged).sort()).toEqual([":a:", ":b:"]);
     const many: Record<string, YoutubeEmoji> = Object.fromEntries(
