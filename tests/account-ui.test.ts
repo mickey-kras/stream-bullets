@@ -1,3 +1,6 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Avatar } from "../app/components/ui/avatar";
 import { describe, expect, it } from "vitest";
 import { clampZoom, cropGeometry, initialCrop, panBy, settle, zoomTo } from "../app/components/account/crop";
 import { nextHandleChange } from "../app/components/account/edit-page-dialog";
@@ -5,6 +8,14 @@ import { confirmsDeletion, deletionItems } from "../app/components/account/data-
 import { closedDialogHref, dialogHref, profileFirst } from "../app/components/account/dialog-route";
 import { AVATAR_ORDER, personPicture, streamerPicture } from "../app/lib/avatars";
 import { directoryHref, readIntent, streamerTarget } from "../app/lib/directory";
+
+it("renders local avatars and previews and falls back to a preset for external photos", (): void => {
+  const render = (url: string): string => renderToStaticMarkup(createElement(Avatar, { url }));
+  expect(render("/images/avatar/u")).toContain('src="/images/avatar/u"');
+  expect(render("blob:https://example.org/preview")).toContain('src="blob:https://example.org/preview"');
+  expect(render("https://example.org/photo")).toContain('data-preset="14"');
+  expect(render("//example.org/photo")).not.toContain("<img");
+});
 
 describe("crop maths", (): void => {
   const landscape = { width: 1200, height: 800 };

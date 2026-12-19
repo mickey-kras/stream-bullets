@@ -33,7 +33,11 @@ export function useImageUrl(url: string | null): string | null {
 }
 
 function Photo({ url, className }: Readonly<{ url: string; className: string }>): ReactNode {
-  return <img className={`user-avatar ${className}`.trim()} src={useImageUrl(url) ?? url} alt="" loading="lazy" />;
+  const src = useImageUrl(url);
+  if (!src || !(src.startsWith("/images/") || src.startsWith("blob:"))) {
+    return <Picture source={personPicture(null, null)} className={className} />;
+  }
+  return <img className={`user-avatar ${className}`.trim()} src={src} alt="" loading="lazy" />;
 }
 
 // Decorative image; adjacent text provides the name.
