@@ -329,7 +329,9 @@ function youtubeFragments(text: string, emojis: YoutubeEmojis): ActivityFragment
     if (match.index > at) fragments.push({ type: "text", text: text.slice(at, match.index) });
     const name: string = match[0].slice(1, -1).replace(/^_/, "");
     const emoji = Object.hasOwn(emojis, match[0]) ? emojis[match[0]] : undefined;
-    fragments.push(emoji ? { type: "emote", id: emoji.id, name, url: emoji.url } : { type: "text", text: name, emote: true });
+    fragments.push(
+      emoji ? { type: "emote", id: emoji.id, name, url: emoji.url } : { type: "text", text: name, emote: true },
+    );
     at = match.index + match[0].length;
   }
   if (at < text.length) fragments.push({ type: "text", text: text.slice(at) });

@@ -631,7 +631,13 @@ export async function youtubeLiveChat(
     .object({
       items: z.array(
         z.object({
-          id: withFallback(z.string().regex(/^[\w-]{11}$/).optional(), undefined),
+          id: withFallback(
+            z
+              .string()
+              .regex(/^[\w-]{11}$/)
+              .optional(),
+            undefined,
+          ),
           snippet: z.object({ liveChatId: z.string().max(128).optional() }),
         }),
       ),

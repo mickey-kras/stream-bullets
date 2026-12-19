@@ -35,7 +35,8 @@ const SEEN_REFRESH_MS = 24 * 60 * 60 * 1000;
 const WEB = "https://www.youtube.com";
 const HEADERS: Readonly<Record<string, string>> = {
   // The web chat answers a desktop browser; SOCS skips the consent page that some regions get first.
-  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36",
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36",
   "Accept-Language": "en-US,en;q=0.9",
   Cookie: "SOCS=CAI",
 };
@@ -69,8 +70,16 @@ const continuationsSchema = z
 const IMAGE = /^https:\/\/(yt[34]\.ggpht\.com)\/([\w-]{20,400})=[\w-]{1,80}$/;
 const emojiSchema = z.object({
   emojiId: z.string().regex(/^[\w/-]{1,128}$/),
-  shortcuts: z.array(z.string().regex(/^:[\w-]{1,64}:$/)).min(1).max(8),
-  image: z.object({ thumbnails: z.array(z.object({ url: z.string().max(600) })).min(1).max(8) }),
+  shortcuts: z
+    .array(z.string().regex(/^:[\w-]{1,64}:$/))
+    .min(1)
+    .max(8),
+  image: z.object({
+    thumbnails: z
+      .array(z.object({ url: z.string().max(600) }))
+      .min(1)
+      .max(8),
+  }),
 });
 
 /** The picture URL of an emoji, rebuilt at 48 pixels from a checked key, or null for another kind of picture. */
@@ -86,7 +95,9 @@ function emojiOf(value: unknown, now: number): Record<string, YoutubeEmoji> | nu
   const url: string | null = emoji.success ? emojiUrl(emoji.data.image.thumbnails) : null;
   if (!emoji.success || url === null) return null;
   const { emojiId, shortcuts } = emoji.data;
-  return Object.fromEntries(shortcuts.map((code: string): [string, YoutubeEmoji] => [code, { id: emojiId, url, seenAt: now }]));
+  return Object.fromEntries(
+    shortcuts.map((code: string): [string, YoutubeEmoji] => [code, { id: emojiId, url, seenAt: now }]),
+  );
 }
 
 /** The emoji in a chat response, by code: each `emoji` object that has a picture on a ggpht host. */
@@ -158,7 +169,9 @@ export async function readYoutubeWebChat(
   });
   const data: unknown = await response.json();
   const parsed = z
-    .object({ continuationContents: z.object({ liveChatContinuation: z.object({ continuations: continuationsSchema }) }) })
+    .object({
+      continuationContents: z.object({ liveChatContinuation: z.object({ continuations: continuationsSchema }) }),
+    })
     .safeParse(data);
   const continuation: string | null = parsed.success
     ? parsed.data.continuationContents.liveChatContinuation.continuations
