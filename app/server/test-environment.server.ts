@@ -376,8 +376,10 @@ async function deleteTestImages(env: AppEnv, users: string[]): Promise<void> {
   const prefixes = users.flatMap((user: string) =>
     (["avatar", "background", "logo"] as const).map((kind) => ({ user, kind })),
   );
-  await mapLimit(prefixes, TEST_RESET_CONCURRENCY, ({ user, kind }): Promise<void> =>
-    deleteImageObjects(env, user, kind),
+  await mapLimit(
+    prefixes,
+    TEST_RESET_CONCURRENCY,
+    ({ user, kind }): Promise<void> => deleteImageObjects(env, user, kind),
   );
 }
 

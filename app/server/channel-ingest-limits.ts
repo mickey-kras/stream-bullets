@@ -64,6 +64,8 @@ export const YOUTUBE_IDLE_POLL_MS = 10 * 60_000;
  */
 export const YOUTUBE_QUIET_POLL_MS = 20_000;
 export const YOUTUBE_LOW_BUDGET_SHARE = 0.8;
+/** The wait after a failed read of the web chat (the emoji pictures) before the next one. It spends no quota. */
+export const YOUTUBE_WEB_CHAT_RETRY_MS = 10 * 60_000;
 /**
  * For this long after the first consumer connects, the check for a live broadcast runs at the shorter interval:
  * chat starts soon after the streamer goes live. The window costs at most 30 units.

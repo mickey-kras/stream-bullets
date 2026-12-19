@@ -449,7 +449,10 @@ describe("the start and the end of a stream", (): void => {
     // The owner of another page changes only the ranges of that page.
     expect((await call("POST", "overlay/ranges", { user: "rival", body: {} })).status).toBe(200);
     expect(await ranges()).toEqual([]);
-    await env.DB.prepare("UPDATE app_rate_limits SET count=60 WHERE key='write:owner'").run();
+    // Keep the quota exhausted even if SQLite rolls into the next minute before the request.
+    await env.DB.prepare(
+      "UPDATE app_rate_limits SET count=60, window_start=(CAST(strftime('%s','now') AS INTEGER)/60+1)*60000 WHERE key='write:owner'",
+    ).run();
     expect((await call("POST", "overlay/ranges", { user: "owner", body: {} })).status).toBe(429);
     expect(await ranges()).toEqual([]);
   });

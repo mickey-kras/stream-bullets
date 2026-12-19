@@ -204,6 +204,7 @@
   "channels.disconnected": "{platform} getrennt.",
   "channels.emotes.kick": "Kick-Emotes erscheinen mit ihrem Namen, nicht als Bilder.",
   "channels.emotes.twitch": "Twitch-Emotes erscheinen als Bilder.",
+  "channels.emotes.youtube": "YouTube-Emojis und Mitglieder-Emojis erscheinen als Bilder.",
   "channels.gaps.kick": "Kick meldet keine gelöschten Nachrichten, keine geleerten Chats und keine Entsperrungen.",
   "channels.gaps.youtube": "YouTube meldet keine geleerten Chats und keine Entsperrungen.",
   "channels.gaps.instagram": "Instagram meldet keine gelöschten oder ausgeblendeten Kommentare, keine Sperren, Follows oder Geschenke. Der Chatbot schreibt und moderiert nicht auf Instagram.",

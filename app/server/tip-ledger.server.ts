@@ -171,8 +171,10 @@ export async function repairTips(env: AppEnv, now: number): Promise<void> {
     .bind(now - TIP_REPAIR_AFTER_MS, now - TIP_SEND_WINDOW_MS, REPAIR_BATCH)
     .all<LedgerRow>();
   // Each entry is its own event; a failed send is logged and recorded inside `deliver`.
-  await mapLimit(rows.results, REPAIR_CONCURRENCY, (row: LedgerRow): Promise<boolean> =>
-    deliver(env, row.streamer_id, factsOf(row), now, "tip_repair_failed"),
+  await mapLimit(
+    rows.results,
+    REPAIR_CONCURRENCY,
+    (row: LedgerRow): Promise<boolean> => deliver(env, row.streamer_id, factsOf(row), now, "tip_repair_failed"),
   );
 }
 

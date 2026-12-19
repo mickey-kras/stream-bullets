@@ -1,3 +1,4 @@
+export type { ImageRecord } from "./images.server";
 import { disconnectAllChannels } from "./channels.server";
 import { mapLimit } from "./concurrency";
 import { parseStoredLayers } from "../lib/overlay-legacy";
@@ -6,7 +7,7 @@ import { parseStoredLayouts, type OverlayLayouts } from "../lib/overlay-layouts"
 import { SYSTEM_USER_ID } from "../lib/system";
 import type { AppEnv } from "../env";
 import { getOrigin, HttpError } from "./http.server";
-import { cleanUpImages, imageStorageKey, IMAGE_KINDS, type ImageKind } from "./images.server";
+import { cleanUpImages, imageRecords, IMAGE_KINDS, type ImageRecord } from "./images.server";
 import { exportNotifications, type NotificationExport } from "./discussion-notifications.server";
 import { exportModeration, type ModerationExport } from "./page-blocks.server";
 import { notifyRoom } from "./live.server";
@@ -230,14 +231,6 @@ interface LegacyCommentRow extends PagedRow {
   created_at: number;
 }
 
-export interface ImageRecord {
-  kind: ImageKind;
-  url: string;
-  contentType: string | null;
-  bytes: number;
-  uploadedAt: string;
-}
-
 interface SignupAcceptanceRecord {
   accepted_at: number;
   minimum_age: number;
@@ -454,24 +447,6 @@ async function readAll<T extends PagedRow>(env: AppEnv, sql: string, userId: str
     if (!last || results.length < EXPORT_PAGE_SIZE) return rows;
     cursor = last.row_cursor;
   }
-}
-
-async function imageRecords(env: AppEnv, userId: string, origin: string): Promise<ImageRecord[]> {
-  // One lookup per kind, all at once; the records keep the order of IMAGE_KINDS.
-  const records = await Promise.all(
-    IMAGE_KINDS.map(async (kind: ImageKind): Promise<ImageRecord | null> => {
-      const object = await env.IMAGES.head(await imageStorageKey(env, userId, kind));
-      if (!object) return null;
-      return {
-        kind,
-        url: `${origin}/images/${kind}/${encodeURIComponent(userId)}`,
-        contentType: object.httpMetadata?.contentType ?? null,
-        bytes: object.size,
-        uploadedAt: object.uploaded.toISOString(),
-      };
-    }),
-  );
-  return records.filter((record: ImageRecord | null): record is ImageRecord => record !== null);
 }
 
 const entryJoin = "JOIN entries e ON e.id=x.entry_id JOIN streamers s ON s.id=e.streamer_id";

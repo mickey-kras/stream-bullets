@@ -263,8 +263,8 @@ export async function attachPageTranslations(
   const [cardHashes, streamHashes] = await Promise.all([
     Promise.all(pageCards.map((card: CommunityCard): Promise<string> => textHash("card", cardText(card)))),
     Promise.all(
-      events.map((event: StreamEvent | null): Promise<string | null> =>
-        event ? eventHash(event) : Promise.resolve(null),
+      events.map(
+        (event: StreamEvent | null): Promise<string | null> => (event ? eventHash(event) : Promise.resolve(null)),
       ),
     ),
   ]);
@@ -303,9 +303,7 @@ export async function attachEventTitleTranslations(
     results.map((row) => row.streamer_id),
     locale,
   );
-  const hashes: string[] = await Promise.all(
-    results.map((row): Promise<string> => textHash("event", eventText(row))),
-  );
+  const hashes: string[] = await Promise.all(results.map((row): Promise<string> => textHash("event", eventText(row))));
   for (const [index, row] of results.entries()) {
     const text = stored.get(`${row.streamer_id}:${hashes[index]}`);
     if (text === undefined || readsOriginal(keep, row.title, row.notes)) continue;

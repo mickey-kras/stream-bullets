@@ -144,7 +144,8 @@ function stubGoogleIdentity(
           ),
           { headers: { "Content-Type": "image/png" } },
         );
-      if (new URL(url).hostname.endsWith("googleapis.com") || new URL(url).hostname === "accounts.google.com") {
+      const { hostname } = new URL(url);
+      if (hostname === "googleapis.com" || hostname.endsWith(".googleapis.com") || hostname === "accounts.google.com") {
         throw new Error("Unexpected Google network request in OAuth test");
       }
       return originalFetch(input, init);

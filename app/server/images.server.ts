@@ -265,3 +265,29 @@ export async function serveImage(
     return new Response(method === "HEAD" ? null : response.body, { headers });
   }
 }
+
+export interface ImageRecord {
+  kind: ImageKind;
+  url: string;
+  contentType: string | null;
+  bytes: number;
+  uploadedAt: string;
+}
+
+export async function imageRecords(env: AppEnv, userId: string, origin: string): Promise<ImageRecord[]> {
+  // One lookup per kind, all at once; the records keep the order of IMAGE_KINDS.
+  const records = await Promise.all(
+    IMAGE_KINDS.map(async (kind: ImageKind): Promise<ImageRecord | null> => {
+      const object = await env.IMAGES.head(await imageStorageKey(env, userId, kind));
+      if (!object) return null;
+      return {
+        kind,
+        url: `${origin}/images/${kind}/${encodeURIComponent(userId)}`,
+        contentType: object.httpMetadata?.contentType ?? null,
+        bytes: object.size,
+        uploadedAt: object.uploaded.toISOString(),
+      };
+    }),
+  );
+  return records.filter((record: ImageRecord | null): record is ImageRecord => record !== null);
+}

@@ -220,6 +220,7 @@
   "channels.disconnected": "Odłączono {platform}.",
   "channels.emotes.kick": "Emotki Kick pokazują się jako nazwy, nie jako obrazki.",
   "channels.emotes.twitch": "Emotki Twitch pokazują się jako obrazki.",
+  "channels.emotes.youtube": "Emoji YouTube i emoji członków pokazują się jako obrazki.",
   "channels.gaps.kick": "Kick nie zgłasza usuniętych wiadomości, czyszczenia czatu ani zdjęcia bana.",
   "channels.gaps.youtube": "YouTube nie zgłasza czyszczenia czatu ani zdjęcia bana.",
   "channels.gaps.instagram": "Instagram nie zgłasza usuniętych ani ukrytych komentarzy, banów, obserwacji ani prezentów. Chatbot nie pisze ani nie moderuje na Instagramie.",

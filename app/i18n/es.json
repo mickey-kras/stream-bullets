@@ -204,6 +204,7 @@
   "channels.disconnected": "{platform} desconectado.",
   "channels.emotes.kick": "Los emotes de Kick se muestran con su nombre, no como imágenes.",
   "channels.emotes.twitch": "Los emotes de Twitch se muestran como imágenes.",
+  "channels.emotes.youtube": "Los emojis de YouTube y los emojis de miembros se muestran como imágenes.",
   "channels.gaps.kick": "Kick no informa de mensajes borrados, chats vaciados ni bloqueos retirados.",
   "channels.gaps.youtube": "YouTube no informa cuando se vacía el chat ni cuando se quita un bloqueo.",
   "channels.gaps.instagram": "Instagram no informa de comentarios borrados u ocultos, baneos, seguidores ni regalos. El chatbot no publica ni modera en Instagram.",

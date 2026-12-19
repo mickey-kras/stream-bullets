@@ -44,6 +44,7 @@ import {
   YOUTUBE_NAME_REFRESH_MS,
   YOUTUBE_NAME_RETRY_MS,
   YOUTUBE_PAGE_DAILY_BUDGET,
+  YOUTUBE_WEB_CHAT_RETRY_MS,
 } from "../app/server/channel-ingest-limits";
 import {
   INSTAGRAM_IDLE_POLL_MS,
@@ -55,6 +56,7 @@ import { loadTokens, tokenStatement } from "../app/server/channel-tokens.server"
 import { recordRejectedWebhook, resetRoutes, WebhookRejected } from "../app/server/channel-webhooks.server";
 
 import { installFakeProviders, youtubeText, type FakeProviders, type ProviderCall } from "./helpers/channels";
+import { emojiRun, webChatPage, webChatRead } from "./helpers/youtube-web-chat";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 import { FakeSocket, installWorkersRuntime, RoomNamespace, serverSocketOf, type RoomState } from "./helpers/room";
 import youtubeFixture from "./fixtures/providers/youtube-support.json";
@@ -2097,6 +2099,101 @@ describe("ChannelIngest YouTube polling", (): void => {
         "display_name",
       ),
     ).toBe("Tube Host");
+  });
+
+  it("shows YouTube emoji with the pictures of the web chat, and their names when it fails", async (): Promise<void> => {
+    await addConnection("youtube");
+    const socket = await listen();
+    fake.videoId = "abcdefghijk";
+    fake.webChat = {
+      page: webChatPage([[emojiRun([":_hello:", ":hello:"], "hello-key-0123456789abcdef")]]),
+      reads: [webChatRead([], "token-1")],
+      status: 200,
+    };
+    const iso = new Date(clock).toISOString();
+    fake.chatPages = [
+      { items: [youtubeText("e1", "UCa", "hi :_hello:", {}, iso)], nextPageToken: "p1", pollingIntervalMillis: 100 },
+      { items: [youtubeText("e2", "UCa", ":wave: :new-one:", {}, iso)], nextPageToken: "p2", pollingIntervalMillis: 100 },
+    ];
+    await poll(); // the broadcast check
+    await poll(); // opens the web chat, then the first chat page
+    fake.webChat.status = 503;
+    const warn = vi.spyOn(console, "warn").mockImplementation((): void => {});
+    await poll(); // the web chat fails: the known pictures stay, the chat page still comes
+    const events = socket.ofType<{ event: ActivityChat }>("event").map((message) => message.event);
+    expect(events.map((event) => event.fragments)).toEqual([
+      [
+        { type: "text", text: "hi " },
+        {
+          type: "emote",
+          id: "UCowner0000000000000000/hello-key-01",
+          name: "hello",
+          url: "https://yt3.ggpht.com/hello-key-0123456789abcdef=w48-h48-c-k-nd",
+        },
+      ],
+      [
+        { type: "text", text: "wave", emote: true },
+        { type: "text", text: " " },
+        { type: "text", text: "new-one", emote: true },
+      ],
+    ]);
+    expect(warn).toHaveBeenCalledWith("youtube_web_chat_failed", { cause: "status_503" });
+    expect(Object.keys((await state().storage.get<Record<string, unknown>>("youtubeEmojis")) ?? {}).sort()).toEqual([
+      ":_hello:",
+      ":hello:",
+    ]);
+    // The next read waits YOUTUBE_WEB_CHAT_RETRY_MS, then opens the page again.
+    const web = (): number => fake.calls.filter((item) => item.url.hostname === "www.youtube.com").length;
+    const failed = web();
+    await poll();
+    expect(web()).toBe(failed);
+    fake.webChat.status = 200;
+    clock += YOUTUBE_WEB_CHAT_RETRY_MS;
+    await poll();
+    expect(fake.calls.filter((item) => item.url.hostname === "www.youtube.com").map((item) => item.url.pathname)).toEqual([
+      "/live_chat",
+      "/youtubei/v1/live_chat/get_live_chat",
+      "/live_chat",
+    ]);
+  });
+
+  it("stores no emoji pictures from a web chat read that a disconnect overtook, and a disconnect deletes them", async (): Promise<void> => {
+    await addConnection("youtube");
+    await listen();
+    fake.videoId = "abcdefghijk";
+    fake.webChat = {
+      page: webChatPage([[emojiRun([":hello:"], "hello-key-0123456789abcdef")]]),
+      reads: [webChatRead([[emojiRun([":wave:"], "wave-key-0123456789abcdef")]], "token-1")],
+      status: 200,
+    };
+    const iso = new Date(clock).toISOString();
+    fake.chatPages = [
+      { items: [youtubeText("e1", "UCa", "hi", {}, iso)], nextPageToken: "p1", pollingIntervalMillis: 100 },
+      { items: [youtubeText("e2", "UCa", "hi", {}, iso)], nextPageToken: "p2", pollingIntervalMillis: 100 },
+    ];
+    await poll(); // the broadcast check
+    await poll(); // opens the web chat
+    expect(Object.keys((await state().storage.get<Record<string, unknown>>("youtubeEmojis")) ?? {})).toEqual([
+      ":hello:",
+    ]);
+    await post("disconnect", "youtube");
+    expect(await state().storage.get("youtubeEmojis")).toBeUndefined();
+
+    // The next poll of the row (the Worker deletes it after the disconnect): a disconnect during its web chat read
+    // lets the read store nothing.
+    fake.chatPages = [
+      { items: [youtubeText("e3", "UCa", "hi", {}, iso)], nextPageToken: "p3", pollingIntervalMillis: 100 },
+    ];
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: string, init?: RequestInit): Promise<Response> => {
+      const response = await real(input, init);
+      if (new URL(input).pathname === "/live_chat") await post("disconnect", "youtube");
+      return response;
+    });
+    await poll(); // the broadcast check
+    await poll(); // the web chat read, overtaken
+    expect(await state().storage.get("youtubeEmojis")).toBeUndefined();
+    expect(await state().storage.get("youtube")).toBeUndefined();
   });
 
   it("never polls early for a new consumer or a cleanup alarm", async (): Promise<void> => {

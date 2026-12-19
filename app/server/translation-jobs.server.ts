@@ -114,8 +114,9 @@ export async function translatePending(env: AppEnv, now: number, limit: number =
   const runs: Run[] = [await runLocale(env, POST_LOCALE, limit, now, true)];
   let budget: number = await fillBudget(env, now);
   // One language after the other: the starts of a language reduce the budget of the next one.
-  const fills = inTurn(budget > 0 ? await localesByReaders(env) : [], (locale: Locale): Promise<Run> =>
-    runLocale(env, locale, budget, now, false),
+  const fills = inTurn(
+    budget > 0 ? await localesByReaders(env) : [],
+    (locale: Locale): Promise<Run> => runLocale(env, locale, budget, now, false),
   );
   for await (const run of fills) {
     budget -= run.starts;

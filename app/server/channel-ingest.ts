@@ -890,6 +890,8 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (left.length > 0) await this.ctx.storage.put(key, left);
     else await this.ctx.storage.delete(key);
     if (platform === "youtube" || platform === "instagram") await this.ctx.storage.delete(platform);
+    // The emoji pictures belong to the channel: a channel connected later must not show them.
+    if (platform === "youtube") await this.ctx.storage.delete("youtubeEmojis");
     await this.ctx.storage.delete(`repair:${platform}`);
     EVENTS.dropPlatform(this.ctx.storage.sql, platform);
     SUPPORT.dropPlatform(this.ctx.storage.sql, platform);
