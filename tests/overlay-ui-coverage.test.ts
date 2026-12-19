@@ -862,6 +862,24 @@ describe("settings of the selected layer", () => {
     expect(settings(layer)).not.toContain(message);
   });
 
+  it("leaves topics whose comments all have an answer out of the picker, with the switch that shows them", () => {
+    const answered: OverlayData = {
+      ...populated,
+      topics: [{ ...populated.topics[0], onStream: { live: false, ranges: [], answered: 2, total: 2 } }],
+    };
+    const html: string = settings("topic", { data: answered });
+    expect(html).toContain("All topics are answered.");
+    expect(html).not.toContain('role="combobox"');
+    expect(html).toContain(
+      '<input type="checkbox" data-props-show-answered="true"/><span>Show answered topics and comments</span>',
+    );
+    // The topic on the card stays in the picker.
+    const onCard: string = settings("topic", { data: answered, layers: withItem("topic", { ref: "topic" }) });
+    expect(onCard).toContain('role="combobox"');
+    // A page without topics has no switch.
+    expect(settings("topic", { data })).not.toContain("data-props-show-answered");
+  });
+
   it("shows the icon of the picked topic, and no value for a topic layer without a topic", () => {
     expect(settings("topic")).not.toContain("cselect-icon");
     expect(settings("topic", { layers: withItem("topic", { ref: "topic" }) })).toContain("icon-topics");

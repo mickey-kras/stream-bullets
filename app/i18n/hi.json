@@ -2239,5 +2239,8 @@
   "notifications.empty.unreadTitle": "कोई अपठित सूचना नहीं",
   "notifications.empty.unreadBody": "आपने सब पढ़ लिया। नई सूचनाएँ यहाँ दिखेंगी।",
   "notifications.empty.mentionsTitle": "अभी कोई उल्लेख नहीं",
-  "notifications.empty.mentionsBody": "जब कोई टिप्पणी में @ से आपका उल्लेख करेगा, वह यहाँ दिखेगा।"
+  "notifications.empty.mentionsBody": "जब कोई टिप्पणी में @ से आपका उल्लेख करेगा, वह यहाँ दिखेगा।",
+  "overlay.allTopicsAnswered": "सभी विषयों का जवाब दिया जा चुका है।",
+  "overlay.showAnswered": "जवाब दिए गए विषय और टिप्पणियाँ दिखाएँ",
+  "tools.live.card.allAnswered": "इस विषय की सभी टिप्पणियों का जवाब दिया जा चुका है।"
 }

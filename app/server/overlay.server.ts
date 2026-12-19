@@ -412,10 +412,13 @@ const mentionRanges = z.array(z.object({ userId: z.string(), start: z.number(), 
 /** The top-level comments of the topic `?1` of the page `?2` that are not removed: what the topic card can show. */
 const CARD_COMMENTS = `FROM entry_comments c JOIN user u ON u.id=c.author_id JOIN entries e ON e.id=c.entry_id
   WHERE c.entry_id=?1 AND e.streamer_id=?2 AND e.kind='topic' AND c.parent_id IS NULL AND c.removed_at IS NULL`;
-const CARD_COMMENT_COLUMNS = `SELECT c.id,c.created_at,c.text,c.author_id,u.name AS author,u.image,u.avatar_preset,
+const CARD_COMMENT_SELECT = `SELECT c.id,c.created_at,c.text,c.author_id,u.name AS author,u.image,u.avatar_preset,
   (SELECT count(*) FROM comment_likes l WHERE l.comment_id=c.id) AS likes,
   coalesce((SELECT json_group_array(json_object('userId',m.user_id,'start',m.start,'end',m.end))
-    FROM comment_mentions m WHERE m.comment_id=c.id),'[]') AS mentions ${CARD_COMMENTS}`;
+    FROM comment_mentions m WHERE m.comment_id=c.id),'[]') AS mentions`;
+const CARD_COMMENT_COLUMNS = `${CARD_COMMENT_SELECT} ${CARD_COMMENTS}`;
+/** A comment `c` with a time range has an answer, as `answered` of `ON_STREAM_COLUMN` counts it. */
+const COMMENT_ANSWERED = "EXISTS(SELECT 1 FROM answer_ranges r WHERE r.comment_id=c.id)";
 
 function cardComment(row: CommentRow): OverlayComment {
   return {
@@ -460,24 +463,34 @@ async function cardComments(
 ): Promise<Pick<OverlayData, "topicComment" | "topicCards" | "topicComments">> {
   if (item.ref === null) return { topicComment: null };
   const scope: [string, string] = [item.ref, streamerId];
-  const [shown, listed, count, range] = await env.DB.batch([
+  const [shown, listed, count, range, owned] = await env.DB.batch([
     env.DB.prepare(`${CARD_COMMENT_COLUMNS} AND c.id=?3`).bind(...scope, item.comment),
     env.DB.prepare(`${CARD_COMMENT_COLUMNS} ORDER BY c.created_at,c.id LIMIT ?3`).bind(...scope, CARD_COMMENT_LIMIT),
-    env.DB.prepare(`SELECT count(*) AS total ${CARD_COMMENTS}`).bind(...scope),
+    env.DB.prepare(`SELECT count(*) AS total,coalesce(sum(${COMMENT_ANSWERED}),0) AS answered ${CARD_COMMENTS}`).bind(
+      ...scope,
+    ),
     // The automatic time ranges of what the card shows: of its comment, else of its topic.
     env.DB.prepare(`SELECT ${CARD_RANGES} AS answer`).bind(...scope, item.comment),
+    // The list of the owner: past the limit, the comments without an answer go first, so answered ones cannot hide them.
+    env.DB.prepare(
+      `${CARD_COMMENT_SELECT},${COMMENT_ANSWERED} AS answered ${CARD_COMMENTS} ORDER BY answered,c.created_at,c.id LIMIT ?3`,
+    ).bind(...scope, CARD_COMMENT_LIMIT),
   ]);
   const topicComment: OverlayComment | null = (shown.results as CommentRow[]).map(cardComment)[0] ?? null;
   const topicCards: OverlayComment[] = (listed.results as CommentRow[]).map(cardComment);
   if (item.commentText === "translated" && item.commentLocale !== null)
     await attachTranslations(env, topicComment ? [topicComment, ...topicCards] : topicCards, item.commentLocale);
   if (!list) return { topicComment, topicCards };
-  const items: OverlayComment[] = (listed.results as CommentRow[]).map(cardComment);
+  // The oldest first again.
+  const items: OverlayComment[] = (owned.results as (CommentRow & { answered: number })[])
+    .map((row): OverlayComment => ({ ...cardComment(row), answered: row.answered === 1 }))
+    .sort((a: OverlayComment, b: OverlayComment): number => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
   if (list.locale !== null) await attachTranslations(env, items, list.locale, list.keep);
-  const total: number = (count.results[0] as { total: number } | undefined)?.total ?? 0;
+  const counts = count.results[0] as { total: number; answered: number } | undefined;
   const answer: string | null = (range.results[0] as { answer: string | null } | undefined)?.answer ?? null;
   const reply: AnswerRange | null = answer === null ? null : (answerValue(answer).ranges.at(-1) ?? null);
-  return { topicComment, topicCards, topicComments: { items, total, reply } };
+  const topicComments = { items, total: counts?.total ?? 0, answered: counts?.answered ?? 0, reply };
+  return { topicComment, topicCards, topicComments };
 }
 
 // Include referenced topics older than the newest 50.

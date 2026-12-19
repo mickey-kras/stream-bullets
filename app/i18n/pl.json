@@ -2321,5 +2321,8 @@
   "notifications.empty.unreadTitle": "Brak nieprzeczytanych powiadomień",
   "notifications.empty.unreadBody": "Wszystko jest przeczytane. Nowe powiadomienia pojawią się tutaj.",
   "notifications.empty.mentionsTitle": "Brak wzmianek",
-  "notifications.empty.mentionsBody": "Gdy ktoś oznaczy Cię przez @ w komentarzu, zobaczysz to tutaj."
+  "notifications.empty.mentionsBody": "Gdy ktoś oznaczy Cię przez @ w komentarzu, zobaczysz to tutaj.",
+  "overlay.allTopicsAnswered": "Wszystkie tematy mają odpowiedź.",
+  "overlay.showAnswered": "Pokaż tematy i komentarze z odpowiedzią",
+  "tools.live.card.allAnswered": "Wszystkie komentarze tego tematu mają odpowiedź."
 }
