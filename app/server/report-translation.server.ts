@@ -5,6 +5,7 @@ import type { Locale } from "../i18n";
 import { loadLanguageDetector, readsOriginal, sourceLanguage } from "../lib/text-language";
 import type { Comment, Entry, EntryText, ReportItem, ReportTargetKind, ReportTranslation } from "../types";
 import { requireAdmin } from "./access.server";
+import { mapLimit } from "./concurrency";
 import { getEntry } from "./data.server";
 import { attachEntryTranslations, translateEntry } from "./entry-translation.server";
 import { HttpError } from "./http.server";
@@ -23,6 +24,8 @@ import {
 // the snapshot is translated and kept in `report_translations` for 30 days.
 
 export const REPORT_TRANSLATION_RETENTION_MS = 30 * 86_400_000;
+// The reported items that read their stored translations at once.
+const TRANSLATION_READS = 4;
 
 export const reportTranslationSchema = z
   .object({
@@ -163,7 +166,8 @@ export async function attachReportTranslations(
 ): Promise<void> {
   if (items.length === 0) return;
   await loadLanguageDetector();
-  for (const item of items) {
+  // Each item reads its own rows, a few at once.
+  await mapLimit(items, TRANSLATION_READS, async (item: ReportItem): Promise<void> => {
     const translation = await storedTranslation(
       env,
       { kind: item.targetKind, id: item.targetId, text: item.snapshot, authorId: item.author?.id ?? null },
@@ -171,7 +175,7 @@ export async function attachReportTranslations(
       keep,
     );
     if (translation !== undefined) item.translation = translation;
-  }
+  });
 }
 
 /**

@@ -362,7 +362,7 @@ describe("the never-ban rule", (): void => {
     verdicts.set("you are vile", "unsafe\nS10");
     for (let index = 0; index < 6; index += 1) await h.deliver([message("you are vile")]);
     const bans = calls().filter((item: ProviderCall): boolean => item.method === "POST");
-    expect(bans.length).toBe(6);
+    expect(bans).toHaveLength(6);
     for (const item of bans)
       expect((JSON.parse(item.body) as { data: { duration?: number } }).data.duration).toBeGreaterThan(0);
   });

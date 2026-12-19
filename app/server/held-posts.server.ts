@@ -16,6 +16,7 @@ import { loadLanguageDetector, readsOriginal, sourceLanguage } from "../lib/text
 import type { EntryKind, HeldPost, OwnHeldPost, ReportTranslation } from "../types";
 import { mutateComment } from "./comments.server";
 import { mutateEntry, publicAvatar } from "./data.server";
+import { mapLimit } from "./concurrency";
 import { isAdmin } from "./access.server";
 import { currentMentions } from "./discussion-notifications.server";
 import { HttpError } from "./http.server";
@@ -39,6 +40,8 @@ export type HeldAction = z.infer<typeof heldActionSchema>;
 export const heldTranslationSchema = z.object({ id: z.uuid(), locale: z.enum(LOCALES) }).strict();
 
 const CURSOR = /^(\d{1,15})\.([0-9a-f-]{36})$/u;
+// The held posts of one page that read their stored translations at once.
+const TRANSLATION_READS = 4;
 
 interface HeldRow {
   id: string;
@@ -133,6 +136,7 @@ export async function listHeldQueue(
     >();
   await loadLanguageDetector();
   const items: HeldPost[] = [];
+  const texts: string[] = [];
   for (const row of results.slice(0, HELD_PAGE_SIZE)) {
     const text: HeldText = heldText(row.kind, row.payload);
     const entryKind: EntryKind | null = row.entry_mash ? "mash" : row.entry_kind;
@@ -155,10 +159,14 @@ export async function listHeldQueue(
       page: { handle: row.page_handle, name: row.page_name, official: row.page_official === 1 },
       createdAt: row.created_at,
     };
-    const translation = await storedTranslation(env, reviewText(text), locale, keep);
-    if (translation !== undefined) item.translation = translation;
     items.push(item);
+    texts.push(reviewText(text));
   }
+  // Each post reads its own stored translation, a few at once.
+  await mapLimit(items, TRANSLATION_READS, async (item: HeldPost, index: number): Promise<void> => {
+    const translation = await storedTranslation(env, texts[index], locale, keep);
+    if (translation !== undefined) item.translation = translation;
+  });
   const last = items.at(-1);
   return { items, next: results.length > HELD_PAGE_SIZE && last ? `${last.createdAt}.${last.id}` : null };
 }

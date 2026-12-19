@@ -252,7 +252,7 @@ describe("persistent discussion notifications", (): void => {
     expect(second.notifications).toHaveLength(50);
     expect(new Set([...first.notifications, ...second.notifications].map((item) => item.id)).size).toBe(100);
     await expect(listNotifications(env, "host", "bad")).rejects.toMatchObject({ status: 400 });
-    expect((await listComments(env, entryId, "host", { sort: "newest", cursor: null, view: "flat" })).comments.length).toBe(100);
+    expect((await listComments(env, entryId, "host", { sort: "newest", cursor: null, view: "flat" })).comments).toHaveLength(100);
   });
 });
 

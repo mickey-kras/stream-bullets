@@ -91,14 +91,13 @@ export async function dispatch(
       queryParams(request, []);
       viewer = requireViewer(await getViewer(request, app));
     }
-    for (const route of routes) {
-      const match = anchored(route.path, path);
-      if (!match || route.method !== method) continue;
-      const context = { request, app, env: app.env, match };
-      if (route.method === "GET" || "open" in route) return await route.handler({ ...context, viewer });
-      return await route.handler({ ...context, viewer: requireViewer(viewer) });
-    }
-    throw new HttpError(405, "Method not allowed.");
+    // The first route of this method whose path matches handles the request.
+    const route = routes.find((candidate: ApiRoute) => candidate.method === method && anchored(candidate.path, path));
+    const match = route ? anchored(route.path, path) : null;
+    if (!route || !match) throw new HttpError(405, "Method not allowed.");
+    const context = { request, app, env: app.env, match };
+    if (route.method === "GET" || "open" in route) return await route.handler({ ...context, viewer });
+    return await route.handler({ ...context, viewer: requireViewer(viewer) });
   } catch (error) {
     return errorResponse(error, request, app.requestId);
   }

@@ -1,4 +1,5 @@
 import { disconnectAllChannels } from "./channels.server";
+import { mapLimit } from "./concurrency";
 import { parseStoredLayers } from "../lib/overlay-legacy";
 import type { OverlayLayers } from "../lib/overlay-layers";
 import { parseStoredLayouts, type OverlayLayouts } from "../lib/overlay-layouts";
@@ -456,21 +457,21 @@ async function readAll<T extends PagedRow>(env: AppEnv, sql: string, userId: str
 }
 
 async function imageRecords(env: AppEnv, userId: string, origin: string): Promise<ImageRecord[]> {
-  const records: ImageRecord[] = [];
-  for (const kind of IMAGE_KINDS) {
-    const key = await imageStorageKey(env, userId, kind);
-    const object = await env.IMAGES.head(key);
-    if (object) {
-      records.push({
+  // One lookup per kind, all at once; the records keep the order of IMAGE_KINDS.
+  const records = await Promise.all(
+    IMAGE_KINDS.map(async (kind: ImageKind): Promise<ImageRecord | null> => {
+      const object = await env.IMAGES.head(await imageStorageKey(env, userId, kind));
+      if (!object) return null;
+      return {
         kind,
         url: `${origin}/images/${kind}/${encodeURIComponent(userId)}`,
         contentType: object.httpMetadata?.contentType ?? null,
         bytes: object.size,
         uploadedAt: object.uploaded.toISOString(),
-      });
-    }
-  }
-  return records;
+      };
+    }),
+  );
+  return records.filter((record: ImageRecord | null): record is ImageRecord => record !== null);
 }
 
 const entryJoin = "JOIN entries e ON e.id=x.entry_id JOIN streamers s ON s.id=e.streamer_id";
@@ -946,7 +947,8 @@ export async function deleteAccount(env: AppEnv, userId: string): Promise<void> 
   if (userId === SYSTEM_USER_ID) throw new HttpError(403, "The system principal cannot be deleted.");
   // Provider grants and subscriptions do not cascade: end them first, best effort and bounded in time.
   const own = await env.DB.prepare("SELECT id FROM streamers WHERE owner_id=?").bind(userId).all<{ id: string }>();
-  for (const page of own.results) await disconnectAllChannels(env, page.id);
+  // Each page ends its own connections; two pages at once keep the provider calls within the connection limit.
+  await mapLimit(own.results, 2, (page: { id: string }): Promise<void> => disconnectAllChannels(env, page.id));
   const statement = (sql: string): D1PreparedStatement => env.DB.prepare(sql).bind(userId);
   const results = await env.DB.batch([
     statement("SELECT id FROM streamers WHERE owner_id=?1"),

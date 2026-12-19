@@ -949,20 +949,25 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       }
     };
     await step("alerts", () => this.alerts.alarm());
-    let wait: number | null = null;
-    for (const [platform, poller] of [
-      ["youtube", this.youtube],
-      ["instagram", this.instagram],
-    ] as const) {
-      let next: number | null;
+    // Each poller reads its own platform and state, and a failed poll comes back after the cleanup interval: they
+    // run side by side, so a slow YouTube poll does not hold the Instagram one.
+    const poll = async (
+      platform: ActivityPlatform,
+      poller: YoutubePoller | InstagramPoller,
+    ): Promise<number | null> => {
       try {
-        next = await poller.poll(now);
+        return await poller.poll(now);
       } catch (error: unknown) {
         console.error("channel_poll_failed", { platform, cause: error instanceof Error ? error.name : "unknown" });
-        next = CLEANUP_INTERVAL_MS;
+        return CLEANUP_INTERVAL_MS;
       }
-      if (next !== null) wait = Math.min(wait ?? Infinity, next);
-    }
+    };
+    const polled: (number | null)[] = await Promise.all([
+      poll("youtube", this.youtube),
+      poll("instagram", this.instagram),
+    ]);
+    let wait: number | null = null;
+    for (const next of polled) if (next !== null) wait = Math.min(wait ?? Infinity, next);
     await step("subscriptions", async (): Promise<void> => {
       const repair = await this.subscriptions.due(now);
       if (repair !== null) wait = Math.min(wait ?? Infinity, repair);

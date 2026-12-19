@@ -38,6 +38,8 @@ import { youtubePostPaused } from "./channel-ingest-limits";
 import { getOwnStreamer } from "./data.server";
 import { HttpError, getOrigin, logError } from "./http.server";
 import { callIngest } from "./ingest-call.server";
+import { mapLimit } from "./concurrency";
+import { inTurn, polls } from "./sequence";
 import { hex } from "./overlay-key.server";
 import { toBase64Url } from "./webauthn.server";
 
@@ -248,11 +250,7 @@ async function readsSupport(env: AppEnv, streamerId: string, platform: ActivityP
 }
 
 /** The channel ID of the page's connection of the platform, or null without one. */
-export async function connectedChannel(
-  env: AppEnv,
-  streamerId: string,
-  platform: ActivityPlatform,
-): Promise<string | null> {
+export function connectedChannel(env: AppEnv, streamerId: string, platform: ActivityPlatform): Promise<string | null> {
   return env.DB.prepare("SELECT external_id FROM channel_connections WHERE streamer_id=? AND platform=?")
     .bind(streamerId, platform)
     .first<string>("external_id");
@@ -317,17 +315,18 @@ async function replayedResult(
   identifier: string,
   now: number,
 ): Promise<ConnectResult> {
-  for (let poll = 0; poll < REPLAY_POLLS; poll++) {
-    const value = await env.DB.prepare(
+  const read = (): Promise<string | null> =>
+    env.DB.prepare(
       "SELECT value FROM verification WHERE identifier=? AND expires_at>? AND json_extract(value,'$.platform')=?",
     )
       .bind(identifier, now, platform)
       .first<string>("value");
+  // A poll, then a wait, until the first callback stored its result.
+  for await (const value of polls(REPLAY_POLLS, REPLAY_POLL_MS, read)) {
     if (value === null) return "state_invalid";
     const claimed = claimedStateSchema.parse(JSON.parse(value));
     if (userId === null || claimed.userId !== userId) return "session_mismatch";
     if (claimed.result) return claimed.result;
-    await new Promise((resolve) => setTimeout(resolve, REPLAY_POLL_MS));
   }
   return "state_invalid";
 }
@@ -727,6 +726,8 @@ export const YOUTUBE_DATA_RETENTION_MS = 30 * 86_400_000;
 export const YOUTUBE_DATA_REFRESH_MS = 25 * 86_400_000;
 /** At most this many connections each run, for the refreshes and for the removals. */
 export const EXPIRY_BATCH = 20;
+/** The removals of one run that wait for their pages at once. */
+const EXPIRY_CONCURRENCY = 5;
 /** A row that a disconnect marked longer ago than this is a stopped disconnect: the hourly job finishes it. */
 export const STUCK_DISCONNECT_MS = 60 * 60_000;
 /** A backstop: YouTube data older than this is removed even when no refresh of it was tried. */
@@ -761,8 +762,8 @@ export async function expireYoutubeConnections(env: AppEnv, now: number): Promis
     (row) => ({ ...row, reason: "stuck" }),
   );
   if (!off) removals.push(...(await expiredYoutubeRows(env, now)));
-  const reasons: Record<string, number> = {};
-  for (const row of removals) {
+  // Each removal is its own row and page; they run side by side, a few at a time, as each can wait for its page.
+  const removed: string[] = await mapLimit(removals, EXPIRY_CONCURRENCY, async (row): Promise<string> => {
     if (!off) {
       try {
         await within(
@@ -790,8 +791,10 @@ export async function expireYoutubeConnections(env: AppEnv, now: number): Promis
         { afterChange: true },
       ),
     ]);
-    reasons[row.reason] = (reasons[row.reason] ?? 0) + 1;
-  }
+    return row.reason;
+  });
+  const reasons: Record<string, number> = {};
+  for (const reason of removed) reasons[reason] = (reasons[reason] ?? 0) + 1;
   for (const [reason, count] of Object.entries(reasons)) console.warn("channel_youtube_expired", { count, reason });
   if (off) return;
   const overdue = await env.DB.prepare(
@@ -819,8 +822,7 @@ async function expiredYoutubeRows(
   const stale: string[] = [];
   let attempts = 0;
   let failures = 0;
-  for (const row of old.results) {
-    if (attempts >= EXPIRY_BATCH) break;
+  const refresh = async (row: { id: string; streamer_id: string; data_read_at: number }) => {
     let result = "failed";
     try {
       const response = await within(
@@ -835,6 +837,11 @@ async function expiredYoutubeRows(
     } catch (error: unknown) {
       logError("channel_refresh_failed", error);
     }
+    return { row, result };
+  };
+  // One refresh after the other, oldest data first: a run asks at most EXPIRY_BATCH refreshes that were due (each
+  // can reach YouTube), so the next one starts only after the one before proved it was not `recent`.
+  for await (const { row, result } of inTurn(old.results, refresh)) {
     if (result === "recent") continue;
     attempts += 1;
     if (result === "reauth") revoked.push({ id: row.id, at: row.data_read_at });
@@ -842,6 +849,7 @@ async function expiredYoutubeRows(
       failures += 1;
       if (row.data_read_at < now - YOUTUBE_DATA_RETENTION_MS) stale.push(row.id);
     }
+    if (attempts >= EXPIRY_BATCH) break;
   }
   if (failures > 0) console.warn("channel_youtube_refresh_failed", { count: failures });
   // A stale row is checked again here: a refresh that timed out for the job can still have written fresh data.
@@ -876,6 +884,8 @@ async function expiredYoutubeRows(
 export const REPAIR_BATCH = 25;
 /** The job waits this long for one channel; the check itself goes on in the ingest object. */
 export const REPAIR_CALL_MS = 10_000;
+/** The checks of one run that wait for their ingest objects at once. */
+const REPAIR_CONCURRENCY = 5;
 
 const REPAIRABLE = `c.platform IN ('twitch','kick') AND c.status IN ('active','error')
   AND c.status_code IS NOT 'disconnecting' AND s.status <> 'suspended'`;
@@ -908,11 +918,12 @@ export async function repairChannelSubscriptions(env: AppEnv, now: number): Prom
   )
     .bind(REPAIR_BATCH, offset)
     .all<{ streamer_id: string; platform: ActivityPlatform }>();
+  // Each check is its own channel and never throws: they run side by side, a few at a time.
+  const checked: string[] = await mapLimit(results, REPAIR_CONCURRENCY, (row) =>
+    repairChannel(env, row.streamer_id, row.platform),
+  );
   const counts: Record<string, number> = {};
-  for (const row of results) {
-    const result = await repairChannel(env, row.streamer_id, row.platform);
-    counts[result] = (counts[result] ?? 0) + 1;
-  }
+  for (const result of checked) counts[result] = (counts[result] ?? 0) + 1;
   // Only counts: never a channel, a page or provider text.
   if (counts.repaired || counts.failed || counts.reauth) console.warn("channel_repair_run", counts);
 }

@@ -294,9 +294,11 @@ export class ChatBotHost {
     this.nextDueAt = null;
   }
 
-  /** Waits for the answers in flight (tests). */
+  /** Waits for the answers in flight (tests), also for the answers that start while it waits. */
   async settled(): Promise<void> {
-    while (this.work.size > 0) await Promise.allSettled(this.work);
+    if (this.work.size === 0) return;
+    await Promise.allSettled(this.work);
+    return this.settled();
   }
 
   /** Forgets the waits: the page went away. */

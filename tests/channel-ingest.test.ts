@@ -668,7 +668,7 @@ describe("ChannelIngest deliveries", (): void => {
     // A late copy of the deleted message stays out.
     await deliver("late", [chat("gone", "u1", "twitch", now)]);
     expect(socket.ofType("event")).toEqual([]);
-    expect(sql.exec("SELECT key FROM seen").toArray().length).toBe(SEEN_MAX);
+    expect(sql.exec("SELECT key FROM seen").toArray()).toHaveLength(SEEN_MAX);
   });
 
   it("bounds a burst with the admission bucket and counts what it drops", async (): Promise<void> => {
@@ -2307,7 +2307,7 @@ describe("ChannelIngest YouTube polling", (): void => {
     const calls = fake.calls.length;
     await state().storage.setAlarm(clock);
     await poll();
-    expect(fake.calls.length).toBe(calls);
+    expect(fake.calls).toHaveLength(calls);
   });
 
   it("reads the channel title again once a day while an overlay is open", async (): Promise<void> => {

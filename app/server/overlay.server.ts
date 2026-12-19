@@ -128,14 +128,20 @@ async function checkItemRefs(
   items: LayersAction["items"],
   topic: string | null,
 ): Promise<void> {
+  const checks: Promise<void>[] = [];
   for (const layer of ["poll", "topic"] as const) {
     const ref: string | null | undefined = items?.[layer]?.ref;
-    if (typeof ref === "string") await checkedEntry(env, streamerId, layer, ref);
+    if (typeof ref === "string") checks.push(checkedEntry(env, streamerId, layer, ref));
   }
   const card: string | null | undefined = items?.card?.ref;
-  if (typeof card === "string") await checkedCard(env, streamerId, card);
+  if (typeof card === "string") checks.push(checkedCard(env, streamerId, card));
   const comment: string | null | undefined = items?.topic?.comment;
-  if (typeof comment === "string") await checkedComment(env, streamerId, topic, comment);
+  if (typeof comment === "string") checks.push(checkedComment(env, streamerId, topic, comment));
+  // The reads run at once; the error is still the first failed check in the order above.
+  const failed = (await Promise.allSettled(checks)).find(
+    (result: PromiseSettledResult<void>): result is PromiseRejectedResult => result.status === "rejected",
+  );
+  if (failed) throw failed.reason;
 }
 
 // Merged layers must not overlap in either orientation: a patch can move a cell onto a saved cell. They must also

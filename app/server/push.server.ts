@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, isLocale, t, tn } from "../i18n";
 import { withLocale } from "../i18n/server";
 import { contactEmails } from "../legal";
 import type { NotificationKind } from "../types";
+import { mapLimit } from "./concurrency";
 import { EXTERNAL_TIMEOUT_MS, HttpError, logError } from "./http.server";
 import { closedPollStatements, endedPoll, view } from "./notification-groups.server";
 
@@ -17,6 +18,8 @@ export const MAX_PUSH_SUBSCRIPTIONS = 5;
 const PUSH_TTL_S = 86_400;
 // The closed polls of at most this many accounts in each hourly run. The rest wait for the next run.
 const CLOSED_POLL_ACCOUNTS = 100;
+// Accounts whose closed polls one run reads at once.
+const CLOSED_POLL_CONCURRENCY = 4;
 
 // The push services of current browsers: Chrome and others built on it, Firefox, Safari, and Edge. The server sends
 // requests to no other host.
@@ -182,12 +185,17 @@ async function deliver(env: AppEnv, targets: PushTarget[]): Promise<void> {
   )
     .bind(JSON.stringify(users))
     .all<SubscriptionRow>();
+  // Each message renders in its own locale scope, so they render in parallel; the sends keep the target order.
+  const messages = await Promise.all(
+    targets.map((target: PushTarget): Promise<PushMessage> => {
+      const locale = isLocale(target.locale) ? target.locale : DEFAULT_LOCALE;
+      return withLocale(locale, (): Promise<PushMessage> => Promise.resolve(pushMessage(target)));
+    }),
+  );
   const sends: Promise<void>[] = [];
-  for (const target of targets) {
-    const locale = isLocale(target.locale) ? target.locale : DEFAULT_LOCALE;
-    const message = await withLocale(locale, (): Promise<PushMessage> => Promise.resolve(pushMessage(target)));
-    for (const row of results) if (row.user_id === target.user_id) sends.push(send(env, vapid, message, row));
-  }
+  targets.forEach((target: PushTarget, index: number): void => {
+    for (const row of results) if (row.user_id === target.user_id) sends.push(send(env, vapid, messages[index], row));
+  });
   for (const result of await Promise.allSettled(sends))
     if (result.status === "rejected") logError("push_failed", result.reason);
 }
@@ -256,25 +264,29 @@ export async function pushClosedPolls(env: AppEnv, now: number): Promise<void> {
         AND EXISTS(SELECT 1 FROM entries e WHERE ${endedPoll}) LIMIT ${CLOSED_POLL_ACCOUNTS}`)
       .bind(now)
       .all<{ user_id: string }>();
-    const targets: PushTarget[] = [];
-    for (const { user_id: userId } of accounts) {
-      // The check time is read in the batch that adds the groups: a group that the inbox added since is older.
-      const [checked] = await env.DB.batch<{ polls_checked_at: number }>([
-        env.DB.prepare("SELECT polls_checked_at FROM notification_preferences WHERE user_id=?").bind(userId),
-        ...closedPollStatements(env, userId, now),
-      ]);
-      const since = checked.results[0]?.polls_checked_at;
-      if (since === undefined) continue;
-      const { results } = await env.DB.prepare(`
-        ${targetColumns("NULL")}
-        FROM notification_groups g JOIN entries e ON e.id=g.entry_id JOIN streamers s ON s.id=g.streamer_id
-          JOIN user a ON a.id=e.author_id ${recipient}
-        WHERE g.user_id=? AND g.kind='poll_closed' AND g.first_at>? AND g.first_at<=?`)
-        .bind(userId, since, now)
-        .all<PushTarget>();
-      targets.push(...results);
-    }
-    return targets;
+    // Each account has its own groups and check time, so the accounts run in parallel, a few at once.
+    const perAccount = await mapLimit(
+      accounts,
+      CLOSED_POLL_CONCURRENCY,
+      async ({ user_id: userId }: { user_id: string }): Promise<PushTarget[]> => {
+        // The check time is read in the batch that adds the groups: a group that the inbox added since is older.
+        const [checked] = await env.DB.batch<{ polls_checked_at: number }>([
+          env.DB.prepare("SELECT polls_checked_at FROM notification_preferences WHERE user_id=?").bind(userId),
+          ...closedPollStatements(env, userId, now),
+        ]);
+        const since = checked.results[0]?.polls_checked_at;
+        if (since === undefined) return [];
+        const { results } = await env.DB.prepare(`
+          ${targetColumns("NULL")}
+          FROM notification_groups g JOIN entries e ON e.id=g.entry_id JOIN streamers s ON s.id=g.streamer_id
+            JOIN user a ON a.id=e.author_id ${recipient}
+          WHERE g.user_id=? AND g.kind='poll_closed' AND g.first_at>? AND g.first_at<=?`)
+          .bind(userId, since, now)
+          .all<PushTarget>();
+        return results;
+      },
+    );
+    return perAccount.flat();
   });
 }
 

@@ -841,7 +841,7 @@ describe("page moderation and the reports queue", (): void => {
     expect(drill.next).toBeNull();
     const cursor = `1.${Date.now()}.entry.${ids.missing}`;
     const after = await body<ReportItemList>(await asAdmin("GET", `admin/report-groups/${ids.page}?cursor=${cursor}`));
-    expect(after.items.length).toBe(2);
+    expect(after.items).toHaveLength(2);
     expect((await asAdmin("GET", `admin/report-groups/${ids.page}?cursor=bad`)).status).toBe(400);
     expect(topic?.author).toMatchObject({ id: "viewer", name: "Name viewer" });
 

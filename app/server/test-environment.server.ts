@@ -4,6 +4,7 @@ import type { AppEnv } from "../env";
 import { ASSISTANT_MACHINE_PATHS } from "../lib/assistant";
 import { OFFICIAL_BOARD_ID } from "../lib/system";
 import { activityAvailable } from "./channel-tokens.server";
+import { mapLimit } from "./concurrency";
 import { HttpError, queryParams, readBody, requireSameOrigin } from "./http.server";
 import { callIngest } from "./ingest-call.server";
 import { deleteImageObjects } from "./images.server";
@@ -348,12 +349,16 @@ function notificationFixtures(env: AppEnv, now: number): D1PreparedStatement[] {
   return statements;
 }
 
+// Rooms or image prefixes that a reset clears at once.
+const TEST_RESET_CONCURRENCY = 4;
+
 async function resetTestRooms(env: AppEnv, ids: string[]): Promise<void> {
-  for (const id of ids) {
+  // Each room resets on its own; any failed reset fails the call, as before.
+  await mapLimit(ids, TEST_RESET_CONCURRENCY, async (id: string): Promise<void> => {
     const room = env.POLL_ROOMS.get(env.POLL_ROOMS.idFromName(id));
     const response = await room.fetch(`https://poll-room.internal/test-reset?streamerId=${id}`, { method: "POST" });
     if (!response.ok) throw new HttpError(503, "Test live state reset failed.");
-  }
+  });
 }
 
 /**
@@ -368,9 +373,12 @@ async function sendTestChat(env: AppEnv, support: boolean): Promise<void> {
 }
 
 async function deleteTestImages(env: AppEnv, users: string[]): Promise<void> {
-  for (const user of users) {
-    for (const kind of ["avatar", "background", "logo"] as const) await deleteImageObjects(env, user, kind);
-  }
+  const prefixes = users.flatMap((user: string) =>
+    (["avatar", "background", "logo"] as const).map((kind) => ({ user, kind })),
+  );
+  await mapLimit(prefixes, TEST_RESET_CONCURRENCY, ({ user, kind }): Promise<void> =>
+    deleteImageObjects(env, user, kind),
+  );
 }
 
 export async function seedTestEnvironment(env: AppEnv, reset: boolean): Promise<void> {

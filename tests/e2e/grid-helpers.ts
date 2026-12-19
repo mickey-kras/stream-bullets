@@ -192,3 +192,23 @@ export async function placeLayer(page: Page, editor: Locator, layer: GridLayer):
 
 export const PALETTE_HINT =
   "Select a layer to add it at the first free place. Or drag it onto the grid. To remove a layer, drag it from the grid back here. Select a placed layer to change it.";
+
+/**
+ * Clicks an aria-disabled control as a user does. Playwright's own click waits for such a control to become enabled,
+ * so this clicks the centre of the control once it shows in the viewport and nothing covers that point.
+ */
+export async function clickDisabled(page: Page, control: Locator): Promise<void> {
+  await control.scrollIntoViewIfNeeded();
+  await expect(control).toBeInViewport();
+  const box = await control.boundingBox();
+  if (!box) throw new Error("The control has no box to click.");
+  const x: number = box.x + box.width / 2;
+  const y: number = box.y + box.height / 2;
+  const hit: boolean = await control.evaluate(
+    (element: Element, point: { x: number; y: number }): boolean =>
+      element.contains(document.elementFromPoint(point.x, point.y)),
+    { x, y },
+  );
+  expect(hit, "nothing covers the control").toBe(true);
+  await page.mouse.click(x, y);
+}

@@ -1,6 +1,7 @@
 /** Limits of the ChannelIngest object: retention, admission rates, polling and quotas. */
 
 import { quotaDay } from "../lib/activity";
+import { inTurn } from "./sequence";
 
 /** Chat messages kept for the reconnect snapshot, and for how long. */
 export const SNAPSHOT_SIZE = 100;
@@ -209,14 +210,19 @@ export async function spendYoutubeQuota(
     [`youtube-quota:${day}`, Math.floor(YOUTUBE_DAILY_BUDGET * share)],
   ];
   const counts: number[] = [];
-  for (const [key, budget] of budgets) {
-    const row = await spend(key, budget);
+  // One budget after the other, in order: a refused budget ends the spend, so the budgets after it stay untouched.
+  for await (const row of inTurn(budgets, ([key, budget]: [string, number]) => spend(key, budget))) {
     if (row) {
       counts.push(row.count);
       continue;
     }
-    for (const [spentKey] of budgets.slice(0, counts.length))
-      await db.prepare("UPDATE app_rate_limits SET count = count - ? WHERE key = ?").bind(units, spentKey).run();
+    const spent = budgets.slice(0, counts.length);
+    if (spent.length > 0)
+      await db.batch(
+        spent.map(([spentKey]: [string, number]) =>
+          db.prepare("UPDATE app_rate_limits SET count = count - ? WHERE key = ?").bind(units, spentKey),
+        ),
+      );
     return null;
   }
   const [own, shared] = counts.slice(-2);

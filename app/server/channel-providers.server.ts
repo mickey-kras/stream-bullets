@@ -14,6 +14,8 @@ import {
 } from "./channel-instagram.server";
 import type { ChannelTokens } from "./channel-tokens.server";
 import { EXTERNAL_TIMEOUT_MS, HttpError } from "./http.server";
+import { mapLimit } from "./concurrency";
+import { inTurn } from "./sequence";
 
 /**
  * The official OAuth and API calls for channel connections. Endpoints, scopes and fields follow each provider's
@@ -473,10 +475,12 @@ async function subscribeTwitch(
   const wanted = twitchSubscriptions(externalId, scope.support).filter(
     (item: TwitchSubscription): boolean => scope.only?.includes(item.type) ?? true,
   );
-  for (const subscription of wanted) {
+  const create = async (
+    subscription: TwitchSubscription,
+  ): Promise<{ subscription: TwitchSubscription; response: Response | null }> => {
     const optional: boolean = TWITCH_SUPPORT_TYPES.includes(subscription.type);
     // After one refusal the support events go off: no further type of them is asked for.
-    if (optional && refused) continue;
+    if (optional && refused) return { subscription, response: null };
     const response = await fetch(TWITCH_SUBSCRIPTIONS_URL, {
       method: "POST",
       headers: {
@@ -494,6 +498,12 @@ async function subscribeTwitch(
       }),
       signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
     });
+    return { subscription, response };
+  };
+  // One type after the other, in the order of `wanted`: a refusal decides whether the next support type is asked
+  // for, and a refusal that needs a new authorization ends the run before the types after it.
+  for await (const { subscription, response } of inTurn(wanted, create)) {
+    if (response === null) continue;
     if (response.status === 409) {
       conflicts.push(subscription.type);
       continue;
@@ -583,6 +593,9 @@ export async function subscribe(
   return { conflicts: [], refused };
 }
 
+/** The deletes of one unsubscribe that wait for the provider at once. */
+const UNSUBSCRIBE_CONCURRENCY = 5;
+
 /** Deletes the provider subscriptions. Returns the ids it could not delete. Never throws. */
 export async function unsubscribe(
   env: AppEnv,
@@ -603,8 +616,8 @@ export async function unsubscribe(
     return [...ids];
   }
   const base = platform === "twitch" ? TWITCH_SUBSCRIPTIONS_URL : KICK_SUBSCRIPTIONS_URL;
-  const failed: string[] = [];
-  for (const id of ids) {
+  // Each delete is its own subscription and never throws: they run side by side, a few at a time.
+  const deleted: boolean[] = await mapLimit(ids, UNSUBSCRIBE_CONCURRENCY, async (id: string): Promise<boolean> => {
     try {
       const response = await fetch(`${base}?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
@@ -612,12 +625,12 @@ export async function unsubscribe(
         signal: AbortSignal.timeout(EXTERNAL_TIMEOUT_MS),
       });
       // 404: the provider already removed it.
-      if (!response.ok && response.status !== 404) failed.push(id);
+      return response.ok || response.status === 404;
     } catch {
-      failed.push(id);
+      return false;
     }
-  }
-  return failed;
+  });
+  return ids.filter((_id: string, index: number): boolean => !deleted[index]);
 }
 
 /** The live chat of the channel's active broadcast, or null when it is not live. Costs 1 quota unit. */

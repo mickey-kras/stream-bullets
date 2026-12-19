@@ -423,19 +423,18 @@ export class PlaygroundHost {
     return this.refreshing;
   }
 
+  // A change of the saved layers during the read makes it stale: one more read follows.
   private async read(): Promise<boolean> {
+    this.stale = false;
     let ok: boolean;
-    do {
-      this.stale = false;
-      try {
-        await this.apply(await this.options.readLayers());
-        ok = true;
-      } catch (error: unknown) {
-        console.error("playground_config_failed", { cause: cause(error) });
-        ok = false;
-      }
-    } while (this.stale);
-    return ok;
+    try {
+      await this.apply(await this.options.readLayers());
+      ok = true;
+    } catch (error: unknown) {
+      console.error("playground_config_failed", { cause: cause(error) });
+      ok = false;
+    }
+    return this.stale ? this.read() : ok;
   }
 
   private async apply(layers: OverlayLayers): Promise<void> {

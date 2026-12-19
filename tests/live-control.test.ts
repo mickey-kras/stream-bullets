@@ -2260,202 +2260,204 @@ describe("schedule and Community routes", (): void => {
     expect(await env.DB.prepare("SELECT count(*) AS n FROM stream_events").first()).toEqual({ n: 0 });
   });
 
-  // Each test starts with no layer on the grid.
-  beforeEach(async (): Promise<void> => emptyOverlay());
+  describe("with an empty overlay", (): void => {
+    // Each test starts with no layer on the grid.
+    beforeEach(async (): Promise<void> => emptyOverlay());
 
-  it("reloads an overlay showing Support after the links are saved, and only then", async (): Promise<void> => {
-    const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
-    const reloads = (): number => roomCalls.filter((value) => value.path === `/overlay?streamerId=${page}`).length;
-    const save = async (url: string): Promise<void> => {
-      const support = { links: [{ kind: "kofi", label: null, url }], visible: true, card: true };
-      const response = await call("PUT", "support-links", { user: "owner", body: support });
-      expect(response.status).toBe(200);
-    };
-    const cell: CellRect = { c: 0, r: 0, w: 8, h: 4 };
-    await updateOverlay(env, "owner", page, {
-      action: "layers",
-      items: { topic: { ref: topic } },
-      cells: { horizontal: { topic: cell } },
-    });
-    let before = await revision();
-    await save("https://ko-fi.com/first");
-    expect(await revision()).toBe(before);
-    expect(reloads()).toBe(0);
-    await updateOverlay(env, "owner", page, {
-      action: "layers",
-      cells: { horizontal: { support: { ...cell, c: 8 } } },
-    });
-    before = await revision();
-    await save("https://ko-fi.com/second");
-    expect(await revision()).toBe(before + 1);
-    expect(reloads()).toBe(1);
-  });
-
-  it("does not reload an overlay from before the overlay studio that nobody opened since", async (): Promise<void> => {
-    // The old source on air is Support, and the layers have no version: no page read and converted the row.
-    await env.DB.prepare(
-      `UPDATE overlay_state SET air='{"type":"support","ref":null}', layers='{}' WHERE streamer_id=?`,
-    )
-      .bind(page)
-      .run();
-    const support = {
-      links: [{ kind: "kofi", label: null, url: "https://ko-fi.com/first" }],
-      visible: true,
-      card: true,
-    };
-    expect((await call("PUT", "support-links", { user: "owner", body: support })).status).toBe(200);
-    expect(roomCalls).toEqual([]);
-    // The first read converts the row. Then a change of the links reloads the overlay.
-    expect((await getOverlayState(env, page)).layers.cells.horizontal.support).not.toBeNull();
-    expect((await call("PUT", "support-links", { user: "owner", body: support })).status).toBe(200);
-    expect(roomCalls).toEqual([{ path: `/overlay?streamerId=${page}`, body: "" }]);
-  });
-
-  it("reloads an overlay with the Support layer on the grid of an output after the links are saved", async (): Promise<void> => {
-    const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
-    const save = async (url: string): Promise<void> => {
-      const support = { links: [{ kind: "kofi", label: null, url }], visible: true, card: true };
-      expect((await call("PUT", "support-links", { user: "owner", body: support })).status).toBe(200);
-    };
-    const cell: CellRect = { c: 0, r: 0, w: 8, h: 4 };
-    let before = await revision();
-    await save("https://ko-fi.com/none");
-    expect(await revision()).toBe(before);
-    // The layer is on the grid of the vertical output. The editor shows the horizontal output, and the two outputs
-    // are on stream at the same time.
-    await updateOverlay(env, "owner", page, { action: "layers", cells: { vertical: { support: cell, next: null } } });
-    before = await revision();
-    await save("https://ko-fi.com/first");
-    expect(await revision()).toBe(before + 1);
-    await updateOverlay(env, "owner", page, { action: "layers", orientation: "vertical" });
-    before = await revision();
-    await save("https://ko-fi.com/second");
-    expect(await revision()).toBe(before + 1);
-    await updateOverlay(env, "owner", page, {
-      action: "layers",
-      cells: { vertical: { support: null }, horizontal: { support: cell } },
-    });
-    before = await revision();
-    await save("https://ko-fi.com/horizontal");
-    expect(await revision()).toBe(before + 1);
-    // Another content layer on the grid does not reload for the links.
-    await updateOverlay(env, "owner", page, {
-      action: "layers",
-      orientation: "horizontal",
-      cells: { horizontal: { support: null, next: { c: 12, r: 0, w: 8, h: 4 } } },
-    });
-    before = await revision();
-    await save("https://ko-fi.com/third");
-    expect(await revision()).toBe(before);
-    expect((await call("POST", "events", { user: "owner", body: event() })).status).toBe(200);
-    expect(await revision()).toBe(before + 1);
-  });
-
-  it("reloads an overlay with the card layer on the grid after the cards are saved", async (): Promise<void> => {
-    const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
-    const save = async (): Promise<void> => {
-      const cards = [{ icon: "star", title: "New", body: "Text", buttonLabel: null, buttonTarget: null }];
-      expect((await call("PUT", "community-cards", { user: "owner", body: { cards } })).status).toBe(200);
-    };
-    const chat: CellRect = { c: 0, r: 0, w: 10, h: 14 };
-    await updateOverlay(env, "owner", page, {
-      action: "layers",
-      chat: { enabled: true },
-      cells: { horizontal: { chat } },
-    });
-    let before = await revision();
-    await save();
-    expect(await revision()).toBe(before);
-    await updateOverlay(env, "owner", page, {
-      action: "layers",
-      cells: { horizontal: { card: { c: 12, r: 0, w: 8, h: 4 } } },
-    });
-    before = await revision();
-    await save();
-    expect(await revision()).toBe(before + 1);
-    // The card layer on the grid of the vertical output only, while the editor shows the horizontal output.
-    await updateOverlay(env, "owner", page, {
-      action: "layers",
-      cells: { horizontal: { card: null }, vertical: { card: { c: 0, r: 0, w: 8, h: 4 } } },
-    });
-    before = await revision();
-    await save();
-    expect(await revision()).toBe(before + 1);
-    await updateOverlay(env, "owner", page, { action: "layers", cells: { vertical: { card: null } } });
-    before = await revision();
-    await save();
-    expect(await revision()).toBe(before);
-  });
-
-  it("reloads an overlay showing Up next after each schedule change, and only then", async (): Promise<void> => {
-    const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
-    const reloads = (): number => roomCalls.filter((value) => value.path === `/overlay?streamerId=${page}`).length;
-    // A schedule edit does not reload an overlay that shows another layer.
-    const cell: CellRect = { c: 0, r: 0, w: 8, h: 4 };
-    await updateOverlay(env, "owner", page, {
-      action: "layers",
-      items: { topic: { ref: topic } },
-      cells: { horizontal: { topic: cell } },
-    });
-    let before = await revision();
-    const first = await call("POST", "events", { user: "owner", body: event() });
-    const { event: stream } = await body<{ event: StreamEvent }>(first);
-    expect(await revision()).toBe(before);
-    expect(reloads()).toBe(0);
-    // Up next must reload on event creation, edits, cancellation, and deletion.
-    await updateOverlay(env, "owner", page, { action: "layers", cells: { horizontal: { next: { ...cell, c: 8 } } } });
-    const steps: [string, string, Record<string, unknown> | undefined][] = [
-      ["POST", "events", event({ title: "Second" })],
-      ["PATCH", `events/${stream.id}`, { action: "edit", scope: "one", ...event({ time: "20:00" }) }],
-      ["PATCH", `events/${stream.id}`, { action: "cancel" }],
-      ["DELETE", `events/${stream.id}`, undefined],
-    ];
-    for (const [method, path, payload] of steps) {
+    it("reloads an overlay showing Support after the links are saved, and only then", async (): Promise<void> => {
+      const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
+      const reloads = (): number => roomCalls.filter((value) => value.path === `/overlay?streamerId=${page}`).length;
+      const save = async (url: string): Promise<void> => {
+        const support = { links: [{ kind: "kofi", label: null, url }], visible: true, card: true };
+        const response = await call("PUT", "support-links", { user: "owner", body: support });
+        expect(response.status).toBe(200);
+      };
+      const cell: CellRect = { c: 0, r: 0, w: 8, h: 4 };
+      await updateOverlay(env, "owner", page, {
+        action: "layers",
+        items: { topic: { ref: topic } },
+        cells: { horizontal: { topic: cell } },
+      });
+      let before = await revision();
+      await save("https://ko-fi.com/first");
+      expect(await revision()).toBe(before);
+      expect(reloads()).toBe(0);
+      await updateOverlay(env, "owner", page, {
+        action: "layers",
+        cells: { horizontal: { support: { ...cell, c: 8 } } },
+      });
       before = await revision();
-      const calls = reloads();
-      const response = await call(method, path, { user: "owner", ...(payload ? { body: payload } : {}) });
-      expect(response.status).toBe(200);
+      await save("https://ko-fi.com/second");
       expect(await revision()).toBe(before + 1);
-      expect(reloads()).toBe(calls + 1);
-    }
-  });
-
-  it("deletes the following streams of a series when the body asks for it", async (): Promise<void> => {
-    await call("POST", "events", { user: "owner", body: event({ repeatDays: 127 }) });
-    const all = await env.DB.prepare("SELECT id FROM stream_events ORDER BY starts_at").all<{ id: string }>();
-    expect(all.results.length).toBeGreaterThan(3);
-    const third = all.results[2].id;
-    const deleted = await call("DELETE", `events/${third}`, { user: "owner", body: { scope: "following" } });
-    expect(await body(deleted)).toEqual({ deleted: true, left: [] });
-    expect(await env.DB.prepare("SELECT count(*) AS n FROM stream_events").first()).toEqual({ n: 2 });
-  });
-
-  it("refuses ids that are not UUIDs and writes by users without a page", async (): Promise<void> => {
-    const notUuid = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
-    expect((await call("DELETE", `events/${notUuid}`, { user: "owner" })).status).toBe(404);
-    expect((await call("PATCH", `events/${notUuid}`, { user: "owner", body: { action: "cancel" } })).status).toBe(404);
-    expect((await call("POST", "events", { user: "viewer", body: event() })).status).toBe(403);
-    expect((await call("POST", "events", { user: "owner", body: event({ url: "http://twitch.tv/x" }) })).status).toBe(
-      400,
-    );
-  });
-
-  it("replaces the Community cards and support links of the owner's page", async (): Promise<void> => {
-    const cards = await call("PUT", "community-cards", {
-      user: "owner",
-      body: { cards: [{ icon: "star", title: "New", body: "Text", buttonLabel: null, buttonTarget: null }] },
+      expect(reloads()).toBe(1);
     });
-    expect((await body<{ cards: { title: string }[] }>(cards)).cards.map((value) => value.title)).toEqual(["New"]);
-    expect((await call("PUT", "community-cards", { user: "viewer", body: { cards: [] } })).status).toBe(403);
 
-    const support = await call("PUT", "support-links", {
-      user: "owner",
-      body: { links: [{ kind: "kofi", label: null, url: "https://ko-fi.com/live" }], visible: false, card: true },
+    it("does not reload an overlay from before the overlay studio that nobody opened since", async (): Promise<void> => {
+      // The old source on air is Support, and the layers have no version: no page read and converted the row.
+      await env.DB.prepare(
+        `UPDATE overlay_state SET air='{"type":"support","ref":null}', layers='{}' WHERE streamer_id=?`,
+      )
+        .bind(page)
+        .run();
+      const support = {
+        links: [{ kind: "kofi", label: null, url: "https://ko-fi.com/first" }],
+        visible: true,
+        card: true,
+      };
+      expect((await call("PUT", "support-links", { user: "owner", body: support })).status).toBe(200);
+      expect(roomCalls).toEqual([]);
+      // The first read converts the row. Then a change of the links reloads the overlay.
+      expect((await getOverlayState(env, page)).layers.cells.horizontal.support).not.toBeNull();
+      expect((await call("PUT", "support-links", { user: "owner", body: support })).status).toBe(200);
+      expect(roomCalls).toEqual([{ path: `/overlay?streamerId=${page}`, body: "" }]);
     });
-    // Hide the support card when its About links are hidden.
-    expect(await body(support)).toMatchObject({ visible: false, card: false, links: [{ kind: "kofi" }] });
-    expect(
-      (await call("PUT", "support-links", { user: "owner", body: { links: [{ kind: "kofi", url: "x" }] } })).status,
-    ).toBe(400);
+
+    it("reloads an overlay with the Support layer on the grid of an output after the links are saved", async (): Promise<void> => {
+      const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
+      const save = async (url: string): Promise<void> => {
+        const support = { links: [{ kind: "kofi", label: null, url }], visible: true, card: true };
+        expect((await call("PUT", "support-links", { user: "owner", body: support })).status).toBe(200);
+      };
+      const cell: CellRect = { c: 0, r: 0, w: 8, h: 4 };
+      let before = await revision();
+      await save("https://ko-fi.com/none");
+      expect(await revision()).toBe(before);
+      // The layer is on the grid of the vertical output. The editor shows the horizontal output, and the two outputs
+      // are on stream at the same time.
+      await updateOverlay(env, "owner", page, { action: "layers", cells: { vertical: { support: cell, next: null } } });
+      before = await revision();
+      await save("https://ko-fi.com/first");
+      expect(await revision()).toBe(before + 1);
+      await updateOverlay(env, "owner", page, { action: "layers", orientation: "vertical" });
+      before = await revision();
+      await save("https://ko-fi.com/second");
+      expect(await revision()).toBe(before + 1);
+      await updateOverlay(env, "owner", page, {
+        action: "layers",
+        cells: { vertical: { support: null }, horizontal: { support: cell } },
+      });
+      before = await revision();
+      await save("https://ko-fi.com/horizontal");
+      expect(await revision()).toBe(before + 1);
+      // Another content layer on the grid does not reload for the links.
+      await updateOverlay(env, "owner", page, {
+        action: "layers",
+        orientation: "horizontal",
+        cells: { horizontal: { support: null, next: { c: 12, r: 0, w: 8, h: 4 } } },
+      });
+      before = await revision();
+      await save("https://ko-fi.com/third");
+      expect(await revision()).toBe(before);
+      expect((await call("POST", "events", { user: "owner", body: event() })).status).toBe(200);
+      expect(await revision()).toBe(before + 1);
+    });
+
+    it("reloads an overlay with the card layer on the grid after the cards are saved", async (): Promise<void> => {
+      const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
+      const save = async (): Promise<void> => {
+        const cards = [{ icon: "star", title: "New", body: "Text", buttonLabel: null, buttonTarget: null }];
+        expect((await call("PUT", "community-cards", { user: "owner", body: { cards } })).status).toBe(200);
+      };
+      const chat: CellRect = { c: 0, r: 0, w: 10, h: 14 };
+      await updateOverlay(env, "owner", page, {
+        action: "layers",
+        chat: { enabled: true },
+        cells: { horizontal: { chat } },
+      });
+      let before = await revision();
+      await save();
+      expect(await revision()).toBe(before);
+      await updateOverlay(env, "owner", page, {
+        action: "layers",
+        cells: { horizontal: { card: { c: 12, r: 0, w: 8, h: 4 } } },
+      });
+      before = await revision();
+      await save();
+      expect(await revision()).toBe(before + 1);
+      // The card layer on the grid of the vertical output only, while the editor shows the horizontal output.
+      await updateOverlay(env, "owner", page, {
+        action: "layers",
+        cells: { horizontal: { card: null }, vertical: { card: { c: 0, r: 0, w: 8, h: 4 } } },
+      });
+      before = await revision();
+      await save();
+      expect(await revision()).toBe(before + 1);
+      await updateOverlay(env, "owner", page, { action: "layers", cells: { vertical: { card: null } } });
+      before = await revision();
+      await save();
+      expect(await revision()).toBe(before);
+    });
+
+    it("reloads an overlay showing Up next after each schedule change, and only then", async (): Promise<void> => {
+      const revision = async (): Promise<number> => (await getOverlayState(env, page)).revision;
+      const reloads = (): number => roomCalls.filter((value) => value.path === `/overlay?streamerId=${page}`).length;
+      // A schedule edit does not reload an overlay that shows another layer.
+      const cell: CellRect = { c: 0, r: 0, w: 8, h: 4 };
+      await updateOverlay(env, "owner", page, {
+        action: "layers",
+        items: { topic: { ref: topic } },
+        cells: { horizontal: { topic: cell } },
+      });
+      let before = await revision();
+      const first = await call("POST", "events", { user: "owner", body: event() });
+      const { event: stream } = await body<{ event: StreamEvent }>(first);
+      expect(await revision()).toBe(before);
+      expect(reloads()).toBe(0);
+      // Up next must reload on event creation, edits, cancellation, and deletion.
+      await updateOverlay(env, "owner", page, { action: "layers", cells: { horizontal: { next: { ...cell, c: 8 } } } });
+      const steps: [string, string, Record<string, unknown> | undefined][] = [
+        ["POST", "events", event({ title: "Second" })],
+        ["PATCH", `events/${stream.id}`, { action: "edit", scope: "one", ...event({ time: "20:00" }) }],
+        ["PATCH", `events/${stream.id}`, { action: "cancel" }],
+        ["DELETE", `events/${stream.id}`, undefined],
+      ];
+      for (const [method, path, payload] of steps) {
+        before = await revision();
+        const calls = reloads();
+        const response = await call(method, path, { user: "owner", ...(payload ? { body: payload } : {}) });
+        expect(response.status).toBe(200);
+        expect(await revision()).toBe(before + 1);
+        expect(reloads()).toBe(calls + 1);
+      }
+    });
+
+    it("deletes the following streams of a series when the body asks for it", async (): Promise<void> => {
+      await call("POST", "events", { user: "owner", body: event({ repeatDays: 127 }) });
+      const all = await env.DB.prepare("SELECT id FROM stream_events ORDER BY starts_at").all<{ id: string }>();
+      expect(all.results.length).toBeGreaterThan(3);
+      const third = all.results[2].id;
+      const deleted = await call("DELETE", `events/${third}`, { user: "owner", body: { scope: "following" } });
+      expect(await body(deleted)).toEqual({ deleted: true, left: [] });
+      expect(await env.DB.prepare("SELECT count(*) AS n FROM stream_events").first()).toEqual({ n: 2 });
+    });
+
+    it("refuses ids that are not UUIDs and writes by users without a page", async (): Promise<void> => {
+      const notUuid = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+      expect((await call("DELETE", `events/${notUuid}`, { user: "owner" })).status).toBe(404);
+      expect((await call("PATCH", `events/${notUuid}`, { user: "owner", body: { action: "cancel" } })).status).toBe(404);
+      expect((await call("POST", "events", { user: "viewer", body: event() })).status).toBe(403);
+      expect((await call("POST", "events", { user: "owner", body: event({ url: "http://twitch.tv/x" }) })).status).toBe(
+        400,
+      );
+    });
+
+    it("replaces the Community cards and support links of the owner's page", async (): Promise<void> => {
+      const cards = await call("PUT", "community-cards", {
+        user: "owner",
+        body: { cards: [{ icon: "star", title: "New", body: "Text", buttonLabel: null, buttonTarget: null }] },
+      });
+      expect((await body<{ cards: { title: string }[] }>(cards)).cards.map((value) => value.title)).toEqual(["New"]);
+      expect((await call("PUT", "community-cards", { user: "viewer", body: { cards: [] } })).status).toBe(403);
+
+      const support = await call("PUT", "support-links", {
+        user: "owner",
+        body: { links: [{ kind: "kofi", label: null, url: "https://ko-fi.com/live" }], visible: false, card: true },
+      });
+      // Hide the support card when its About links are hidden.
+      expect(await body(support)).toMatchObject({ visible: false, card: false, links: [{ kind: "kofi" }] });
+      expect(
+        (await call("PUT", "support-links", { user: "owner", body: { links: [{ kind: "kofi", url: "x" }] } })).status,
+      ).toBe(400);
+    });
   });
 });

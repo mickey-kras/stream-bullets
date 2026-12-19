@@ -784,7 +784,7 @@ describe("settings of the selected layer", () => {
     const plain: boolean = layer !== "chat" && !isContentLayer(layer);
     expect(html.includes("data-props-background")).toBe(!plain);
     expect(html.includes("data-props-qr")).toBe(isContentLayer(layer) && layer !== "message");
-    expect(html.includes("put your camera under the overlay source")).toBe(false);
+    expect(html).not.toContain("put your camera under the overlay source");
   });
 
   it("warns in the chat settings when the chat is on stream and no channel delivers chat", () => {
@@ -1648,7 +1648,7 @@ describe("layers in the composition", () => {
         createElement(OverlayComposition, { scene, layers, only: null, feed: null }),
       );
       expect(boxes(stream).map((box: string): string => box.split(" ")[0])).not.toContain("message");
-      expect(boxes(stream).length).toBe(boxes(composition(layers)).length - 1);
+      expect(boxes(stream)).toHaveLength(boxes(composition(layers)).length - 1);
       const studio: string = renderToStaticMarkup(
         createElement(OverlayComposition, { scene, layers, only: null, feed: null, hints: true }),
       );

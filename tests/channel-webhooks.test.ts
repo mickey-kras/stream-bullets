@@ -459,7 +459,7 @@ describe("Kick webhook", (): void => {
     const calls = ingest.entry(page).state.storage.sql.exec("SELECT key FROM seen").toArray().length;
     for (let index = 0; index < 3; index++) expect((await kickWebhook(await request(), env, Date.now(), count)).status).toBe(204);
     expect(repeats).toBe(3);
-    expect(ingest.entry(page).state.storage.sql.exec("SELECT key FROM seen").toArray().length).toBe(calls);
+    expect(ingest.entry(page).state.storage.sql.exec("SELECT key FROM seen").toArray()).toHaveLength(calls);
     expect(socket.ofType("event")).toHaveLength(1);
   });
 

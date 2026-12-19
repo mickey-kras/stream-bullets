@@ -47,9 +47,9 @@ export function topicAnswered(topic: Topic): boolean {
   return onStream !== undefined && onStream.total > 0 && onStream.answered === onStream.total;
 }
 
-/** The topics to pick from: without the answered ones, unless `show`. The topic `keep` always stays. */
-export function pickableTopics(topics: readonly Topic[], show: boolean, keep: string | null): Topic[] {
-  return show ? [...topics] : topics.filter((topic: Topic): boolean => topic.id === keep || !topicAnswered(topic));
+/** The topics to pick from with "Show answered" off: without the answered ones. The topic `keep` always stays. */
+export function unansweredTopics(topics: readonly Topic[], keep: string | null): Topic[] {
+  return topics.filter((topic: Topic): boolean => topic.id === keep || !topicAnswered(topic));
 }
 
 /** A comment that the arrows of the card stop at: one without an answer, or any comment with `show`. */

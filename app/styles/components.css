@@ -960,7 +960,14 @@ button.danger-outline:hover { background: var(--danger-bg); }
 .mash-pick[aria-pressed="true"] { background: var(--c); color: var(--on-gold); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--c); }
 .mash-pick[aria-pressed="true"] kbd { background: var(--on-gold); color: var(--c); }
 .mash-countdown { display: grid; place-items: center; min-height: 220px; }
-.mash-countdown span { font: 700 160px/1 var(--heading); color: var(--gold); animation: mash-count 1s ease-out infinite; }
+.mash-countdown span { font: 700 160px/1 var(--heading); color: var(--gold); }
+/* The count pulses only with motion allowed: by the system, or by "Full motion" in the display settings. */
+@media (prefers-reduced-motion: no-preference) {
+  .mash-countdown span { animation: mash-count 1s ease-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="full"] .mash-countdown span { animation: mash-count 1s ease-out infinite; }
+}
 @keyframes mash-count { from { transform: scale(1.4); opacity: .3; } 30% { transform: scale(1); opacity: 1; } }
 .mash-live { display: flex; align-items: center; gap: 22px; }
 .mash-live .mash-bars { flex: 1; }
@@ -999,7 +1006,7 @@ button.danger-outline:hover { background: var(--danger-bg); }
 .mash-overlay.phase-finished .mash-burst i { animation-iteration-count: 4; }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="full"]) .mash-burst, html:not([data-motion="full"]) .mash-plus { display: none; }
-  html:not([data-motion="full"]) .mash-button.punch, html:not([data-motion="full"]) .mash-countdown span { animation: none; }
+  html:not([data-motion="full"]) .mash-button.punch { animation: none; }
   html:not([data-motion="full"]) .mash-seg { transition: none; }
 }
 .mash-signin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: var(--radius-control); }

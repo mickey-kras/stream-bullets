@@ -65,17 +65,12 @@ export const workersNetwork: MetadataNetwork = {
 };
 
 async function readBounded(readable: ReadableStream<Uint8Array>): Promise<Uint8Array> {
-  const reader = readable.getReader();
   const chunks: Uint8Array[] = [];
   let size: number = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
+  // Leaving the loop early by a throw cancels the stream, as the explicit cancel did.
+  for await (const value of readable) {
     size += value.byteLength;
-    if (size > MAX_RESPONSE_BYTES) {
-      await reader.cancel();
-      throw new TypeError("metadata response is too large");
-    }
+    if (size > MAX_RESPONSE_BYTES) throw new TypeError("metadata response is too large");
     chunks.push(value);
   }
   const bytes = new Uint8Array(size);

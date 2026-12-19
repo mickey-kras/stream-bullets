@@ -88,10 +88,27 @@ body:has(.landing-page)::after {
   font: 600 22px / 1 var(--display);
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    color 0.15s ease;
+}
+/* The buttons ease into their hover state only with motion allowed: by the system, or by "Full motion". */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-page .landing-header nav > button,
+  .landing-actions button,
+  .landing-actions .button-link {
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      color 0.15s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="full"] .landing-page .landing-header nav > button,
+  html[data-motion="full"] .landing-actions button,
+  html[data-motion="full"] .landing-actions .button-link {
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      color 0.15s ease;
+  }
 }
 .landing-page .landing-header nav > button:hover,
 .landing-actions button:hover,
@@ -424,13 +441,6 @@ body:has(.landing-page)::after {
   }
   .landing-copy {
     padding-top: calc(96px + env(safe-area-inset-top, 0px));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) .landing-page .landing-header nav > button,
-  html:not([data-motion="full"]) .landing-actions button,
-  html:not([data-motion="full"]) .landing-actions .button-link {
-    transition: none;
   }
 }
 

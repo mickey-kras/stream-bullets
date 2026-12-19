@@ -28,18 +28,19 @@ function retryAfter(error: unknown): number | null {
   return RETRY_MS[status] ?? null;
 }
 
-async function send<T>(url: string, body: unknown, stopped: () => boolean): Promise<T> {
-  for (let attempt = 0; ; attempt += 1) {
-    if (stopped()) throw new TranslationStopped();
-    if (unavailable) throw new Error("Translation is not available.");
-    try {
-      return await postJson<T>(url, body);
-    } catch (error) {
-      const delay: number | null = retryAfter(error);
-      if (delay === null || attempt === RETRIES) throw error;
-      await wait(delay);
-    }
+// One attempt, and after a transient refusal the next one: each retry waits for the answer to the attempt before it.
+async function send<T>(url: string, body: unknown, stopped: () => boolean, attempt: number = 0): Promise<T> {
+  if (stopped()) throw new TranslationStopped();
+  if (unavailable) throw new Error("Translation is not available.");
+  let delay: number | null;
+  try {
+    return await postJson<T>(url, body);
+  } catch (error) {
+    delay = retryAfter(error);
+    if (delay === null || attempt === RETRIES) throw error;
   }
+  await wait(delay);
+  return send<T>(url, body, stopped, attempt + 1);
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { AppEnv } from "../env";
+import { mapLimit, r2Pages } from "./concurrency";
 import { STREAM_IMAGE_URL } from "./channel-schedule-read.server";
 import { HttpError, logError, readBody } from "./http.server";
 
@@ -20,6 +21,10 @@ const MAX_DOWNLOADS = 60;
 const DOWNLOAD_WINDOW_MS = 20_000;
 /** The sweep keeps a copy younger than this: a read that runs at the same time can have stored it for a new source. */
 const SWEEP_GRACE_MS = 3_600_000;
+/** Pictures that one read stores at once; the download budget and window still cap the whole read. */
+const STORE_CONCURRENCY = 4;
+/** Delete requests of 1000 keys that the sweep sends at once. */
+const DELETE_CONCURRENCY = 4;
 
 type Size = "large" | "small";
 /** A YouTube thumbnail for the "Up next" card and for a schedule row. A Twitch cover comes in its size already. */
@@ -94,11 +99,14 @@ async function storeOne(
     await env.IMAGES.put(`${base}-large`, picture.bytes, { httpMetadata: { contentType: picture.type } });
     return;
   }
-  for (const size of sizesOf(row.platform)) {
-    await env.IMAGES.put(`${base}-${size}`, await resized(env, picture.bytes, size), {
-      httpMetadata: { contentType: "image/webp" },
-    });
-  }
+  // The sizes are independent copies of one download.
+  await Promise.all(
+    sizesOf(row.platform).map(async (size: Size): Promise<void> => {
+      await env.IMAGES.put(`${base}-${size}`, await resized(env, picture.bytes, size), {
+        httpMetadata: { contentType: "image/webp" },
+      });
+    }),
+  );
 }
 
 /** After a read of a page: stores the pictures that are new or changed. A failed picture never fails the read. */
@@ -110,14 +118,18 @@ export async function storeStreamImages(env: AppEnv, streamerId: string, start: 
       .all<SourceRow>();
   const done = new Set<string>();
   const budget = { left: MAX_DOWNLOADS, until: start + DOWNLOAD_WINDOW_MS };
-  for (const row of results) {
-    if (!STREAM_IMAGE_URL.test(row.image_url)) continue;
-    try {
-      await storeOne(env, row, done, budget);
-    } catch (error: unknown) {
-      logError("stream_image_store_failed", error);
-    }
-  }
+  // Newest source first. `done` and `budget` change only between awaits, so parallel rows share them safely.
+  await mapLimit(
+    results.filter((row: SourceRow): boolean => STREAM_IMAGE_URL.test(row.image_url)),
+    STORE_CONCURRENCY,
+    async (row: SourceRow): Promise<void> => {
+      try {
+        await storeOne(env, row, done, budget);
+      } catch (error: unknown) {
+        logError("stream_image_store_failed", error);
+      }
+    },
+  );
 }
 
 /**
@@ -130,16 +142,16 @@ export async function sweepStreamImages(env: AppEnv, now: number = Date.now()): 
   ).all<Pick<SourceRow, "streamer_id" | "image_url">>();
   const keep = new Set<string>(await Promise.all(results.map((row) => pictureBase(row))));
   const stale: string[] = [];
-  let cursor: string | undefined;
-  do {
-    const listed = await env.IMAGES.list({ prefix: PREFIX, cursor, limit: 1000 });
+  for await (const listed of r2Pages(env.IMAGES, { prefix: PREFIX, limit: 1000 })) {
     for (const object of listed.objects) {
       const young = object.uploaded.getTime() > now - SWEEP_GRACE_MS;
       if (!young && !keep.has(object.key.replace(/-(large|small)$/, ""))) stale.push(object.key);
     }
-    cursor = listed.truncated ? listed.cursor : undefined;
-  } while (cursor);
-  for (let index = 0; index < stale.length; index += 1000) await env.IMAGES.delete(stale.slice(index, index + 1000));
+  }
+  // One delete takes 1000 keys at most.
+  const chunks: string[][] = [];
+  for (let index = 0; index < stale.length; index += 1000) chunks.push(stale.slice(index, index + 1000));
+  await mapLimit(chunks, DELETE_CONCURRENCY, (keys: string[]): Promise<void> => env.IMAGES.delete(keys));
   return stale.length;
 }
 

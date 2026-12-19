@@ -4,6 +4,8 @@ import type { AppEnv } from "../env";
 import { IMPORT_HORIZON_MS, importedStreamSchema, type ImportedStream } from "./channel-schedule-read.server";
 import { activityAvailable } from "./channel-tokens.server";
 import { logError } from "./http.server";
+import { mapLimit } from "./concurrency";
+import { inTurn } from "./sequence";
 import { callIngest } from "./ingest-call.server";
 import { storeStreamImages, sweepStreamImages } from "./stream-images.server";
 import { refreshPageOverlay } from "./overlay.server";
@@ -32,6 +34,8 @@ export const FAILED_READ_RETRY_MS = 60_000;
 export const CRON_READ_INTERVAL_MS = 6 * 3_600_000;
 /** Pages the hourly job reads in one run. */
 export const CRON_PAGES = 25;
+/** The pages of one hourly run that are read at once. */
+const CRON_CONCURRENCY = 3;
 /** A source that no read found again for this time is deleted, like other stored YouTube data. */
 export const SOURCE_RETENTION_MS = 30 * 86_400_000;
 
@@ -338,11 +342,22 @@ export async function importPageSchedule(env: AppEnv, streamerId: string, now: n
   let changed = false;
   let read = 0;
   const platforms = await readablePlatforms(env, streamerId);
-  for (const platform of platforms) {
-    const streams = await readStreams(env, streamerId, platform, now);
-    if (streams === null) continue;
+  // Each read asks its own platform, so they run side by side.
+  const reads = await Promise.allSettled(
+    platforms.map((platform: ImportPlatform) => readStreams(env, streamerId, platform, now)),
+  );
+  // The writes run one platform after the other, in the order of the platforms: an entry can hold the sources of
+  // both, so each sync reads what the one before wrote. A failed read throws in its turn, after the syncs before it.
+  const sync = async (index: number): Promise<boolean | null> => {
+    const result = reads[index];
+    if (result.status === "rejected") throw result.reason;
+    if (result.value === null) return null;
+    return syncPlatform(env, streamerId, platforms[index], result.value, now);
+  };
+  for await (const synced of inTurn(platforms.keys(), sync)) {
+    if (synced === null) continue;
     read += 1;
-    if (await syncPlatform(env, streamerId, platform, streams, now)) changed = true;
+    if (synced) changed = true;
   }
   if (platforms.length > 0 && read === 0) await release(env, streamerId, now);
   if (changed) await refreshPageOverlay(env, streamerId, ["next"]);
@@ -439,15 +454,21 @@ export async function importSchedules(env: AppEnv, now: number): Promise<number>
   )
     .bind(now - CRON_READ_INTERVAL_MS, CRON_PAGES)
     .all<{ streamer_id: string }>();
-  let read = 0;
-  for (const { streamer_id: streamerId } of results) {
-    if (!(await claim(env, streamerId, now, CRON_READ_INTERVAL_MS))) continue;
-    try {
-      await importPageSchedule(env, streamerId, now);
-      read += 1;
-    } catch (error: unknown) {
-      logError("schedule_import_failed", error);
-    }
-  }
-  return read;
+  // Each page is read and written on its own: a few pages run side by side. A failed import is logged, and a
+  // failed claim ends the run as before.
+  const imported: boolean[] = await mapLimit(
+    results,
+    CRON_CONCURRENCY,
+    async ({ streamer_id: streamerId }: { streamer_id: string }): Promise<boolean> => {
+      if (!(await claim(env, streamerId, now, CRON_READ_INTERVAL_MS))) return false;
+      try {
+        await importPageSchedule(env, streamerId, now);
+        return true;
+      } catch (error: unknown) {
+        logError("schedule_import_failed", error);
+        return false;
+      }
+    },
+  );
+  return imported.filter(Boolean).length;
 }

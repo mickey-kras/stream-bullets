@@ -21,7 +21,7 @@ import {
   type Orientation,
   type OverlayLayers,
 } from "../../lib/overlay-layers";
-import { pickableTopics, setShowAnswered, useShowAnswered } from "../../lib/show-answered";
+import { setShowAnswered, unansweredTopics, useShowAnswered } from "../../lib/show-answered";
 import type { OverlayData, OverlayMessageStyle } from "../../types";
 import { ChatDeliveryContext } from "../channels/use-live-channels";
 import { Icon } from "../ui/icon";
@@ -129,7 +129,7 @@ function PollSettings({ layers, data, change }: Readonly<SettingsProps>): ReactN
 function TopicSettings({ layers, data, change }: Readonly<SettingsProps>): ReactNode {
   const showAnswered: boolean = useShowAnswered();
   const onCard: string | null = layers.items.topic.ref;
-  const topics: OverlayData["topics"] = pickableTopics(data.topics, showAnswered, onCard);
+  const topics: OverlayData["topics"] = showAnswered ? data.topics : unansweredTopics(data.topics, onCard);
   return (
     <>
       <RefPicker

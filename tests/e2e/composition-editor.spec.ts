@@ -5,6 +5,7 @@ import { clientIp } from "./client-ips";
 import { emptyCells, type LayersPatch, type OverlayLayers } from "../../app/lib/overlay-layers";
 import { SAMPLE_INTERVAL_MS } from "../../app/components/overlay/use-chat";
 import {
+  clickDisabled,
   CHARACTERS_CELL,
   CHAT_CELL,
   PALETTE_HINT,
@@ -431,8 +432,7 @@ test("one test button starts and stops the test from the toolbar and shows the t
   await expect(status).toHaveText("Put a layer on stream to start the test.");
   await expect(status).toHaveClass("sr-only");
   await expect(toggle).toHaveAccessibleDescription("Put a layer on stream to start the test.");
-  // Force: Playwright waits for an aria-disabled button to become enabled.
-  await toggle.click({ force: true });
+  await clickDisabled(page, toggle);
   await expect(page.locator(".sb-toast")).toHaveText("Put a layer on stream to start the test.");
   // The server checks the saved layers, so the test stays unavailable until the layer save lands.
   let releaseLayer: (() => void) | undefined;
@@ -762,6 +762,7 @@ test("the link buttons of OBS setup show and hide one link for each output, and 
     await runSql("composition-editor-key", [noKeysSql]);
   }
 });
+
 
 /** Lets the page run one real task: a MessageChannel message is not a timer, so the fake clock does not hold it. */
 function realTask(page: Page): Promise<void> {

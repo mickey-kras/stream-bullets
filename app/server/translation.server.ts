@@ -147,10 +147,13 @@ export async function attachTranslations(
     .bind(locale, JSON.stringify(open.map((comment: Translatable): string => comment.id)))
     .all<{ comment_id: string; source_hash: string; text: string | null }>();
   const stored = new Map(results.map((row) => [row.comment_id, row]));
-  for (const comment of open) {
+  const hashes: string[] = await Promise.all(
+    open.map((comment: Translatable): Promise<string> => sha256(comment.text)),
+  );
+  for (const [index, comment] of open.entries()) {
     const row = stored.get(comment.id);
     // An edit between the read of the comment and this read gives a result for a different text.
-    if (row?.source_hash === (await sha256(comment.text)))
+    if (row?.source_hash === hashes[index])
       comment.translation = checked(comment.text, comment.mentions ?? [], row.text, locale);
   }
 }

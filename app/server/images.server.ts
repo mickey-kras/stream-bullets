@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { streamers } from "../../db/schema";
 import type { AppEnv } from "../env";
 import { assertStreamerWritable } from "./access.server";
+import { mapLimit, r2Pages } from "./concurrency";
 import { HttpError, readBody } from "./http.server";
 import { stripImageMetadata } from "./image-metadata";
 
@@ -127,16 +128,15 @@ export async function imageStorageKey(env: AppEnv, userId: string, kind: ImageKi
 export async function deleteImageObjects(env: AppEnv, userId: string, kind: ImageKind): Promise<void> {
   const path = `${kind}/${userId}`;
   await env.IMAGES.delete(path);
-  let cursor: string | undefined;
-  do {
-    const page = await env.IMAGES.list({ prefix: `${path}/`, cursor });
+  for await (const page of r2Pages(env.IMAGES, { prefix: `${path}/` })) {
     if (page.objects.length) await env.IMAGES.delete(page.objects.map((object) => object.key));
-    cursor = page.truncated ? page.cursor : undefined;
-  } while (cursor);
+  }
 }
 
 // Prefixes one cleanup run removes at most.
 const CLEANUP_BATCH = 100;
+// Prefixes that one cleanup run removes at once.
+const CLEANUP_CONCURRENCY = 4;
 
 // Removes the image prefixes that `image_cleanup` holds: one account after its deletion, or the oldest rows for the
 // hourly job. Each delete is idempotent and a row goes only after its objects, so a failure leaves the row for the
@@ -147,21 +147,28 @@ export async function cleanUpImages(env: AppEnv, ownerId: string | null = null):
   )
     .bind(ownerId, CLEANUP_BATCH)
     .all<{ owner_id: string; kind: ImageKind }>();
-  let failed = 0;
-  for (const row of results) {
-    try {
-      await deleteImageObjects(env, row.owner_id, row.kind);
-      await env.DB.prepare("DELETE FROM image_cleanup WHERE owner_id=? AND kind=?").bind(row.owner_id, row.kind).run();
-    } catch (error: unknown) {
-      failed += 1;
-      // Only the error class: R2 messages can name the account's keys.
-      console.error("account_image_delete_failed", {
-        kind: row.kind,
-        cause: error instanceof Error ? error.name : "unknown",
-      });
-    }
-  }
-  return failed;
+  // The prefixes are independent; within one, the row still goes only after its objects.
+  const outcomes = await mapLimit(
+    results,
+    CLEANUP_CONCURRENCY,
+    async (row: { owner_id: string; kind: ImageKind }): Promise<boolean> => {
+      try {
+        await deleteImageObjects(env, row.owner_id, row.kind);
+        await env.DB.prepare("DELETE FROM image_cleanup WHERE owner_id=? AND kind=?")
+          .bind(row.owner_id, row.kind)
+          .run();
+        return true;
+      } catch (error: unknown) {
+        // Only the error class: R2 messages can name the account's keys.
+        console.error("account_image_delete_failed", {
+          kind: row.kind,
+          cause: error instanceof Error ? error.name : "unknown",
+        });
+        return false;
+      }
+    },
+  );
+  return outcomes.filter((removed: boolean): boolean => !removed).length;
 }
 
 // Hourly: retries the prefixes that a deletion left. A failure fails the run, so the cron alert shows it.
