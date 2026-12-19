@@ -8,7 +8,7 @@ import unittest
 import urllib.error
 from pathlib import Path
 from types import ModuleType
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 
 def load_sync() -> ModuleType:
@@ -26,6 +26,30 @@ sync: ModuleType = load_sync()
 
 
 class SonarPayloadTests(unittest.TestCase):
+    def test_failed_gate_searches_new_code_in_the_analyzed_project(self) -> None:
+        with (
+            patch.object(sync, "_required_env", return_value="test"),
+            patch.object(sync, "_report_value", side_effect=["task", "stream-bullets"]),
+            patch.object(sync, "SonarClient") as client_type,
+            patch.object(sync, "GitHubTracker") as tracker_type,
+            patch("sys.stdout", new_callable=io.StringIO),
+        ):
+            client = client_type.return_value
+            client.get.side_effect = [
+                {"task": {"analysisId": "analysis"}},
+                {"projectStatus": {"conditions": [{"status": "ERROR", "metricKey": "new_violations"}]}},
+            ]
+            client.paged.side_effect = [[{"key": "one"}], []]
+            tracker_type.return_value.upsert.return_value = "#1"
+            self.assertEqual(sync.main(), 0)
+            self.assertEqual(client.paged.call_args_list, [
+                call("/api/issues/search", "issues", components="stream-bullets",
+                     inNewCodePeriod=True, resolved=False),
+                call("/api/hotspots/search", "hotspots", project="stream-bullets",
+                     status="TO_REVIEW", inNewCodePeriod=True),
+            ])
+            self.assertEqual(tracker_type.return_value.upsert.call_args.args[0].key, "issue-one")
+
     def test_get_preserves_nested_json_and_rejects_nonobjects(self) -> None:
         client = sync.SonarClient("https://sonar.example", "test-token")
         payload: dict[str, object] = {"issues": [{"key": "one", "impacts": [{"severity": "HIGH"}]}]}
