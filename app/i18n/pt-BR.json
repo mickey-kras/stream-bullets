@@ -2239,5 +2239,8 @@
   "notifications.empty.unreadTitle": "Nenhuma notificação não lida",
   "notifications.empty.unreadBody": "Você leu tudo. Novas notificações aparecem aqui.",
   "notifications.empty.mentionsTitle": "Nenhuma menção ainda",
-  "notifications.empty.mentionsBody": "Quando alguém mencionar você com @ em um comentário, isso aparece aqui."
+  "notifications.empty.mentionsBody": "Quando alguém mencionar você com @ em um comentário, isso aparece aqui.",
+  "overlay.allTopicsAnswered": "Todos os tópicos foram respondidos.",
+  "overlay.showAnswered": "Mostrar tópicos e comentários respondidos",
+  "tools.live.card.allAnswered": "Todos os comentários deste tópico foram respondidos."
 }
