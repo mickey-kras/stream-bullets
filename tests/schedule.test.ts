@@ -1118,7 +1118,7 @@ describe("schedule storage", (): void => {
     const racing = ownerRacesCron(() => deleteEvent(env, "owner", all[4].id, { scope: "following" }));
     const added = await topUpSeries(racing, Date.now() + 14 * day);
     expect(added).toBeGreaterThanOrEqual(13);
-    expect((await streamsOf(other.seriesId)).length).toBe(otherBefore + added);
+    expect(await streamsOf(other.seriesId)).toHaveLength(otherBefore + added);
     const kept = all.slice(0, 4).map((event: StreamEvent): number => event.startsAt);
     expect((await streamsOf(seriesId)).map((row) => row.starts_at)).toEqual(kept);
     const end = Math.floor(all[4].startsAt / day) * day - 1;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allAnswered, nextStep, pickableTopics, previousStep, topicAnswered } from "../app/lib/show-answered";
+import { allAnswered, nextStep, previousStep, topicAnswered, unansweredTopics } from "../app/lib/show-answered";
 import type { OverlayComment, OverlayData } from "../app/types";
 
 type Topic = OverlayData["topics"][number];
@@ -34,10 +34,9 @@ describe("show answered", (): void => {
     expect(topics.map(topicAnswered)).toEqual([false, false, true, false]);
   });
 
-  it("hides answered topics, except the topic on the card, unless shown", (): void => {
-    expect(ids(pickableTopics(topics, false, null))).toEqual(["new", "partly", "talked"]);
-    expect(ids(pickableTopics(topics, false, "done"))).toEqual(["new", "partly", "done", "talked"]);
-    expect(ids(pickableTopics(topics, true, null))).toEqual(["new", "partly", "done", "talked"]);
+  it("hides answered topics, except the topic on the card", (): void => {
+    expect(ids(unansweredTopics(topics, null))).toEqual(["new", "partly", "talked"]);
+    expect(ids(unansweredTopics(topics, "done"))).toEqual(["new", "partly", "done", "talked"]);
   });
 
   it("steps over comments with an answer, unless shown", (): void => {

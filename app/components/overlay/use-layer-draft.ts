@@ -227,10 +227,18 @@ export function useLayerDraft(
     else timer.current = setTimeout((): void => void save(), SAVE_IDLE_MS);
   };
 
-  const flush = async (): Promise<void> => {
+  // Resolves when no save is in flight. A save that ends starts the next one for the edits made meanwhile, so it
+  // looks again after each.
+  const settled = async (): Promise<void> => {
+    const current: Inflight | null = inflight.current;
+    if (current === null) return;
+    await current.done;
+    return settled();
+  };
+
+  const flush = (): Promise<void> => {
     void save();
-    // A save that ends starts the next one for the edits made meanwhile, so look again after each.
-    while (inflight.current) await inflight.current.done;
+    return settled();
   };
 
   const shown: OverlayLayers = useMemo(() => mergeLayers(layers, draft), [layers, draft]);

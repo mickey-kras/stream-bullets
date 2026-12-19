@@ -601,24 +601,38 @@ async function fetchReplies(
   return requestJson<ReplyPage>(`/api/comments/${encodeURIComponent(rootId)}/replies${query}`, { signal });
 }
 
-// After a refresh, the threads whose replies the reader had loaded get the same window again.
-async function restoreReplies(
+// The pages of replies of thread `rootId` from `anchor` on, in order: a page is read only after the caller took the
+// previous one, because its request needs the last reply of that page.
+async function* replyPages(
+  rootId: string,
+  anchor: { direction: ReplyDirection; cursor: string } | null,
+  signal: AbortSignal,
+): AsyncGenerator<ReplyPage, void, undefined> {
+  const page: ReplyPage = await fetchReplies(rootId, anchor, signal);
+  yield page;
+  const last: Comment | undefined = orderReplies(page.replies).at(-1);
+  if (last) yield* replyPages(rootId, { direction: "after", cursor: replyCursor(last) }, signal);
+}
+
+// After a refresh, the threads whose replies the reader had loaded get the same window again. Each thread loads its
+// own replies, so the threads load at once; the first failure fails the refresh, as before.
+function restoreReplies(
   threads: CommentThread[],
   loaded: ReadonlyMap<string, LoadedReplies>,
   signal: AbortSignal,
 ): Promise<CommentThread[]> {
-  let values: CommentThread[] = threads;
-  for (const [id, window] of loaded) {
-    const thread = values.find((value: CommentThread) => value.id === id);
-    if (!thread) continue;
-    const first: Comment | undefined = orderReplies(thread.replies)[0];
-    const sameStart: boolean =
-      window.from === null ? thread.earlierReplies === 0 : first !== undefined && replyCursor(first) === window.from;
-    if (sameStart && thread.replies.length >= Math.min(window.count, thread.replyCount)) continue;
-    const again = await repliesFrom(thread, window, signal);
-    values = values.map((value: CommentThread) => (value.id === id ? again : value));
-  }
-  return values;
+  return Promise.all(
+    threads.map((thread: CommentThread): Promise<CommentThread> => {
+      const window: LoadedReplies | undefined = loaded.get(thread.id);
+      if (!window) return Promise.resolve(thread);
+      const first: Comment | undefined = orderReplies(thread.replies)[0];
+      const sameStart: boolean =
+        window.from === null ? thread.earlierReplies === 0 : first !== undefined && replyCursor(first) === window.from;
+      if (sameStart && thread.replies.length >= Math.min(window.count, thread.replyCount))
+        return Promise.resolve(thread);
+      return repliesFrom(thread, window, signal);
+    }),
+  );
 }
 
 // Shows comment `id` of thread `exact`. A reply just after the reader's loaded replies extends them by one page;
@@ -646,23 +660,36 @@ async function withComment(
 
 // `window.count` replies of a thread from the place where the reader's window started.
 async function repliesFrom(thread: CommentThread, window: LoadedReplies, signal: AbortSignal): Promise<CommentThread> {
-  const first = await fetchReplies(
-    thread.id,
-    window.from === null ? null : { direction: "from", cursor: window.from },
-    signal,
-  );
-  // Nothing is left from that place on: keep the thread as the refresh sent it.
-  if (first.replies.length === 0) return thread;
-  let loaded: CommentThread = withPage({ ...thread, replies: [], earlierReplies: 0 }, first, false);
-  let page: ReplyPage = first;
-  while (page.replies.length > 0 && loaded.replies.length < Math.min(window.count, loaded.replyCount)) {
-    const last: Comment = loaded.replies.at(-1)!;
-    page = await fetchReplies(thread.id, { direction: "after", cursor: replyCursor(last) }, signal);
-    loaded = withPage(loaded, page, false);
+  const from = window.from === null ? null : { direction: "from" as const, cursor: window.from };
+  let loaded: CommentThread | null = null;
+  for await (const page of replyPages(thread.id, from, signal)) {
+    // Nothing is left from that place on: keep the thread as the refresh sent it.
+    if (loaded === null && page.replies.length === 0) return thread;
+    loaded = withPage(loaded ?? { ...thread, replies: [], earlierReplies: 0 }, page, false);
+    if (loaded.replies.length >= Math.min(window.count, loaded.replyCount)) break;
   }
-  return loaded;
+  return loaded ?? thread;
 }
 
+// The pages of threads of an entry from `cursor` on, in order: a page is read only after the caller took the
+// previous one, because its request needs that page's cursor.
+async function* threadPages(
+  entryId: string,
+  sort: SortOrder,
+  cursor: string | null,
+  signal?: AbortSignal,
+): AsyncGenerator<ThreadSnapshot, void, undefined> {
+  const cursorQuery: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
+  const query: string = `sort=${sort}&view=thread${cursorQuery}`;
+  const snapshot: ThreadSnapshot = await requestJson<ThreadSnapshot>(
+    `/api/entries/${encodeURIComponent(entryId)}/comments?${query}`,
+    { signal },
+  );
+  yield snapshot;
+  if (snapshot.nextCursor) yield* threadPages(entryId, sort, snapshot.nextCursor, signal);
+}
+
+// `pages` pages of threads from `from` on (at least one), or fewer when the entry has no more.
 async function fetchThreads(
   entryId: string,
   sort: SortOrder,
@@ -673,20 +700,35 @@ async function fetchThreads(
   const threads: CommentThread[] = [];
   let cursor: string | null = from;
   let loaded = 0;
-  do {
-    const cursorQuery: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
-    const query: string = `sort=${sort}&view=thread${cursorQuery}`;
-    const snapshot: ThreadSnapshot = await requestJson<ThreadSnapshot>(
-      `/api/entries/${encodeURIComponent(entryId)}/comments?${query}`,
-      {
-        signal,
-      },
-    );
+  for await (const snapshot of threadPages(entryId, sort, from, signal)) {
     threads.push(...snapshot.comments);
     cursor = snapshot.nextCursor;
     loaded += 1;
-  } while (cursor && loaded < pages);
+    if (loaded >= pages) break;
+  }
   return { threads: mergeThreads([], threads, sort), cursor, pages: loaded };
+}
+
+// The results of promises that already run, in their order: each as soon as it and the ones before it settled.
+async function* inOrder<T>(running: readonly Promise<T>[]): AsyncGenerator<T, void, undefined> {
+  for (const result of running) yield result;
+}
+
+// The thread of a comment that a link, the draft or the viewer's last reply points at: settled, so that a failure
+// shows only when the list takes that comment.
+type TargetLookup = { ok: true; thread: CommentThread } | { ok: false; error: unknown };
+
+async function lookUpTarget(id: string, entryId: string, signal: AbortSignal): Promise<TargetLookup> {
+  try {
+    const exact = await requestJson<{ thread: CommentThread; entryId: string }>(
+      `/api/comments/${encodeURIComponent(id)}`,
+      { signal },
+    );
+    if (exact.entryId !== entryId) throw new Error(t("discussion.commentUnavailable"));
+    return { ok: true, thread: exact.thread };
+  } catch (error: unknown) {
+    return { ok: false, error };
+  }
 }
 
 // Append threads without duplicates; preserve list order.
@@ -784,20 +826,26 @@ export function Discussion({
         let targetError = "";
         values = await restoreReplies(values, loadedReplies.current, controller.signal);
         const listed = new Set<string>(values.map((thread: CommentThread) => thread.id));
-        const targets = new Set([targetId, draftStore.getSnapshot().draft.replyId, postedReply.current]);
-        for (const id of targets) {
-          if (id === null || (id !== targetId && findComment(values, id))) continue;
+        const targets: string[] = [
+          ...new Set([targetId, draftStore.getSnapshot().draft.replyId, postedReply.current]),
+        ].filter((id: string | null): id is string => id !== null);
+        // The linked comment, and the others that the refreshed list does not show, are looked up at once.
+        const refreshed: CommentThread[] = values;
+        const lookups: Promise<{ id: string; lookup: TargetLookup | null }>[] = targets.map(async (id: string) => ({
+          id,
+          lookup:
+            id === targetId || !findComment(refreshed, id) ? await lookUpTarget(id, entryId, controller.signal) : null,
+        }));
+        // They join the list in this order, one after another: each can change the thread of the one before.
+        for await (const { id, lookup } of inOrder(lookups)) {
+          if (id !== targetId && findComment(values, id)) continue;
           try {
-            const exact = await requestJson<{
-              thread: CommentThread;
-              entryId: string;
-            }>(`/api/comments/${encodeURIComponent(id)}`, {
-              signal: controller.signal,
-            });
-            if (exact.entryId !== entryId) throw new Error(t("discussion.commentUnavailable"));
+            // A comment that an earlier one took out of the list is looked up now.
+            const found: TargetLookup = lookup ?? (await lookUpTarget(id, entryId, controller.signal));
+            if (!found.ok) throw found.error;
             // A comment that the refreshed list already shows keeps its thread, with the replies loaded again.
             if (!findComment(values, id))
-              values = await withComment(values, exact.thread, id, loadedReplies.current, controller.signal, sort);
+              values = await withComment(values, found.thread, id, loadedReplies.current, controller.signal, sort);
           } catch (error_: unknown) {
             // The viewer's own reply can be gone by now: that is no error to show.
             if (id === postedReply.current) postedReply.current = null;

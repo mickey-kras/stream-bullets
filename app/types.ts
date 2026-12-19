@@ -580,7 +580,7 @@ export interface OverlayComment {
   mentions: CommentMention[];
   likes: number;
   // The stored translation, as `Comment.translation`.
-  translation?: Comment["translation"];
+  translation?: Exclude<Comment["translation"], undefined>;
   // Only in the list of the owner: the comment has a time range, as `answered` of `TopicOnStream` counts it.
   answered?: boolean;
 }

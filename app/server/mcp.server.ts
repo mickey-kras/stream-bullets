@@ -759,13 +759,13 @@ async function grantResponse(
   // `iat` has whole seconds. A grant without a time comes from no flow of the provider.
   if (consent?.created_at == null || parsed.data.iat < Math.floor(consent.created_at / 1000))
     return invalidToken(origin, "The streamer revoked this connection.");
-  const tokenScopes: string[] = parsed.data.scope.split(" ");
+  const tokenScopes: ReadonlySet<string> = new Set(parsed.data.scope.split(" "));
   const granted: string[] = scopesSchema.parse(JSON.parse(consent.scopes));
   const grant: Grant = {
     userId: parsed.data.sub,
     clientId: parsed.data.azp,
     // A later consent without a scope ends its write tools at once, also for a token from before it.
-    scopes: new Set(WRITE_SCOPES.filter((scope: string) => tokenScopes.includes(scope) && granted.includes(scope))),
+    scopes: new Set(WRITE_SCOPES.filter((scope: string) => tokenScopes.has(scope) && granted.includes(scope))),
   };
   await consumeQuota(env, `mcp:${grant.userId}:${grant.clientId}`, MCP_CALLS_PER_MINUTE);
   const handler = createMcpHandler(() => mcpServer(env, grant, issues), {
@@ -783,9 +783,10 @@ export function assistantsOn(env: AppEnv): boolean {
   return env.APP_ENV === "test" || env.ASSISTANTS === "on";
 }
 
-export async function mcpResponse(request: Request, env: AppEnv): Promise<Response> {
+export function mcpResponse(request: Request, env: AppEnv): Promise<Response> {
   // The 2026-07-28 revision has no sessions: no GET stream and no DELETE.
-  if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
+  if (request.method !== "POST")
+    return Promise.resolve(new Response(null, { status: 405, headers: { Allow: "POST" } }));
   const origin: string = getOrigin(env);
   // A wrong repository is a fault of the deployment: it fails before the authorization, as the origin does.
   const issues: string | null = issuesNotice(env);

@@ -1,11 +1,13 @@
+export type { ImageRecord } from "./images.server";
 import { disconnectAllChannels } from "./channels.server";
+import { mapLimit } from "./concurrency";
 import { parseStoredLayers } from "../lib/overlay-legacy";
 import type { OverlayLayers } from "../lib/overlay-layers";
 import { parseStoredLayouts, type OverlayLayouts } from "../lib/overlay-layouts";
 import { SYSTEM_USER_ID } from "../lib/system";
 import type { AppEnv } from "../env";
 import { getOrigin, HttpError } from "./http.server";
-import { cleanUpImages, imageStorageKey, IMAGE_KINDS, type ImageKind } from "./images.server";
+import { cleanUpImages, imageRecords, IMAGE_KINDS, type ImageRecord } from "./images.server";
 import { exportNotifications, type NotificationExport } from "./discussion-notifications.server";
 import { exportModeration, type ModerationExport } from "./page-blocks.server";
 import { notifyRoom } from "./live.server";
@@ -229,14 +231,6 @@ interface LegacyCommentRow extends PagedRow {
   created_at: number;
 }
 
-export interface ImageRecord {
-  kind: ImageKind;
-  url: string;
-  contentType: string | null;
-  bytes: number;
-  uploadedAt: string;
-}
-
 interface SignupAcceptanceRecord {
   accepted_at: number;
   minimum_age: number;
@@ -453,24 +447,6 @@ async function readAll<T extends PagedRow>(env: AppEnv, sql: string, userId: str
     if (!last || results.length < EXPORT_PAGE_SIZE) return rows;
     cursor = last.row_cursor;
   }
-}
-
-async function imageRecords(env: AppEnv, userId: string, origin: string): Promise<ImageRecord[]> {
-  const records: ImageRecord[] = [];
-  for (const kind of IMAGE_KINDS) {
-    const key = await imageStorageKey(env, userId, kind);
-    const object = await env.IMAGES.head(key);
-    if (object) {
-      records.push({
-        kind,
-        url: `${origin}/images/${kind}/${encodeURIComponent(userId)}`,
-        contentType: object.httpMetadata?.contentType ?? null,
-        bytes: object.size,
-        uploadedAt: object.uploaded.toISOString(),
-      });
-    }
-  }
-  return records;
 }
 
 const entryJoin = "JOIN entries e ON e.id=x.entry_id JOIN streamers s ON s.id=e.streamer_id";
@@ -946,7 +922,8 @@ export async function deleteAccount(env: AppEnv, userId: string): Promise<void> 
   if (userId === SYSTEM_USER_ID) throw new HttpError(403, "The system principal cannot be deleted.");
   // Provider grants and subscriptions do not cascade: end them first, best effort and bounded in time.
   const own = await env.DB.prepare("SELECT id FROM streamers WHERE owner_id=?").bind(userId).all<{ id: string }>();
-  for (const page of own.results) await disconnectAllChannels(env, page.id);
+  // Each page ends its own connections; two pages at once keep the provider calls within the connection limit.
+  await mapLimit(own.results, 2, (page: { id: string }): Promise<void> => disconnectAllChannels(env, page.id));
   const statement = (sql: string): D1PreparedStatement => env.DB.prepare(sql).bind(userId);
   const results = await env.DB.batch([
     statement("SELECT id FROM streamers WHERE owner_id=?1"),

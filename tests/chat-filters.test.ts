@@ -88,8 +88,8 @@ describe("the blocked words filter", (): void => {
     expect(blockedWordKey("  Bad  WORD ")).toBe("bad word");
     expect(blockedWordKey("half-wit")).toBe("half wit");
     expect(blockedWordKey("ＢＡＤ")).toBe("bad");
-    expect(blockedWordKey("!!!")).toBe(null);
-    expect(blockedWordKey("x".repeat(41))).toBe(null);
+    expect(blockedWordKey("!!!")).toBeNull();
+    expect(blockedWordKey("x".repeat(41))).toBeNull();
     expect(blockedWordKey("x".repeat(40))).toBe("x".repeat(40));
   });
 
@@ -128,7 +128,7 @@ describe("the caps filter", (): void => {
       ],
     });
     expect(messageText(event)).toBe("  lol");
-    expect(brokenFilter(event, on("caps"), [], new RepeatTracker(), 0)).toBe(null);
+    expect(brokenFilter(event, on("caps"), [], new RepeatTracker(), 0)).toBeNull();
   });
 
   it("keeps the text of a Kick message after many emotes, so the filters still read it", (): void => {
@@ -167,9 +167,7 @@ describe("the caps filter", (): void => {
     // The ingest object takes the marked fragment from the Worker.
     expect(activityEventSchema.parse(event)).toEqual(event);
     expect(messageText(event).trim()).toBe("ok");
-    expect(brokenFilter({ ...event, live: true }, on("caps", "words"), ["hyperclap"], new RepeatTracker(), 0)).toBe(
-      null,
-    );
+    expect(brokenFilter({ ...event, live: true }, on("caps", "words"), ["hyperclap"], new RepeatTracker(), 0)).toBeNull();
   });
 });
 
@@ -241,7 +239,7 @@ describe("the filters of a message", (): void => {
     expect(Object.values(filters).every((filter) => !filter.enabled && filter.action === "delete")).toBe(true);
     const tracker = new RepeatTracker();
     for (let index = 0; index < 3; index += 1)
-      expect(brokenFilter(chat("BAD LINK example.com SPAM SPAM"), filters, ["bad"], tracker, index)).toBe(null);
+      expect(brokenFilter(chat("BAD LINK example.com SPAM SPAM"), filters, ["bad"], tracker, index)).toBeNull();
   });
 
   it("give one filter in the order words, links, repeats, caps", (): void => {

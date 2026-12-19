@@ -4,6 +4,7 @@ import type { AppEnv } from "../env";
 import { onAnyOutput, type OverlayLayers, type TopicItem } from "../lib/overlay-layers";
 import { liveSource, type LiveLink, type LiveSource } from "./answer-live.server";
 import { answerOffset, MAX_ANSWER_OFFSET_S } from "./comment-answers.server";
+import { mapLimit } from "./concurrency";
 import { logError } from "./http.server";
 import { notifyOverlay } from "./live.server";
 import { getOverlayState, refreshPageOverlay, updateOverlay } from "./overlay.server";
@@ -237,6 +238,8 @@ export async function replyInProgress(env: AppEnv, commentId: string): Promise<b
 
 /** The pages with an automatic range in progress, for one run of the hourly job. */
 const LOST_BATCH = 200;
+// Pages whose lost ranges the job closes at once.
+const LOST_CONCURRENCY = 4;
 
 /**
  * The hourly job: ends the ranges of each page whose stream is not live. The end of a stream session ends its
@@ -253,15 +256,17 @@ export async function closeLostRanges(env: AppEnv, now: number): Promise<void> {
     .bind(LOST_BATCH)
     .all();
   const pages = z.array(z.object({ streamer_id: z.string() })).parse(results);
-  let failed = 0;
-  for (const page of pages) {
+  // The pages are independent; within a page the overlay refresh still follows its sync.
+  const closed = await mapLimit(pages, LOST_CONCURRENCY, async (page: { streamer_id: string }): Promise<boolean> => {
     try {
       if (await syncAnswerRanges(env, page.streamer_id, now, "lost"))
         await refreshPageOverlay(env, page.streamer_id, ["topic"]);
+      return true;
     } catch (error: unknown) {
-      failed += 1;
       logError("answer_ranges_lost_failed", error);
+      return false;
     }
-  }
+  });
+  const failed = closed.filter((ok: boolean): boolean => !ok).length;
   if (failed > 0) throw new Error(`Answer ranges of ${failed} pages did not close.`);
 }

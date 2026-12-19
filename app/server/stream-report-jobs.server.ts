@@ -3,6 +3,7 @@ import type { AppEnv } from "../env";
 import { logError } from "./http.server";
 import { STREAM_REPORT_RETENTION_MS, type SessionReport } from "../lib/stream-report";
 import { BUCKET_MS, type SessionClosing, type SessionOpening } from "../lib/stream-session";
+import { inTurn } from "./sequence";
 import { sessionFacts, writeReport, type ReportWrite } from "./session-store.server";
 
 /**
@@ -84,19 +85,23 @@ export async function closeLostSessions(db: D1Database, now: number): Promise<nu
     .bind(now - LOST_AFTER_MS, JOB_BATCH)
     .all();
   const rows = lostRows.parse(results);
-  for (const row of rows) {
-    const endedAt: number = Math.max(row.started_at, row.updated_at);
-    await db.batch([
-      db
-        .prepare(
-          `UPDATE stream_sessions SET status = 'ended', ended_at = ?2, ended_by = 'lost', updated_at = ?3,
-            summary = json_set(summary, '$.endedAt', CAST(?2 AS INTEGER), '$.endedBy', 'lost')
-            WHERE id = ?1 AND status = 'live' AND updated_at = ?4`,
-        )
-        .bind(row.id, endedAt, now, row.updated_at),
-      ...sessionFacts(db, row.id, row.streamer_id, row.started_at, endedAt),
-    ]);
-  }
+  if (rows.length === 0) return 0;
+  // One batch ends all of them: one round trip, and a failure writes none of them.
+  await db.batch(
+    rows.flatMap((row): D1PreparedStatement[] => {
+      const endedAt: number = Math.max(row.started_at, row.updated_at);
+      return [
+        db
+          .prepare(
+            `UPDATE stream_sessions SET status = 'ended', ended_at = ?2, ended_by = 'lost', updated_at = ?3,
+              summary = json_set(summary, '$.endedAt', CAST(?2 AS INTEGER), '$.endedBy', 'lost')
+              WHERE id = ?1 AND status = 'live' AND updated_at = ?4`,
+          )
+          .bind(row.id, endedAt, now, row.updated_at),
+        ...sessionFacts(db, row.id, row.streamer_id, row.started_at, endedAt),
+      ];
+    }),
+  );
   return rows.length;
 }
 
@@ -139,12 +144,16 @@ export async function scheduleOnlyReports(db: D1Database, now: number): Promise<
   const { results } = await db.prepare(SCHEDULE_SQL).bind(earliest, latest, now, JOB_BATCH).all();
   const rows = eventRows.parse(results);
   let written = 0;
-  for (const row of rows) {
-    // A report of this run can cover the time of a later stream of the same page: the check runs again.
-    const overlap = await db
+  // One stream after the other: a report of this run can cover the time of a later stream of the same page, so the
+  // check of each stream runs after the write of the one before.
+  const checked = inTurn(rows, async (row: (typeof rows)[number]) => ({
+    row,
+    overlap: await db
       .prepare(OVERLAP_SQL)
       .bind(row.streamer_id, row.starts_at, row.ends_at, now)
-      .first<{ hit: number }>();
+      .first<{ hit: number }>(),
+  }));
+  for await (const { row, overlap } of checked) {
     if (overlap !== null) continue;
     const opening: SessionOpening = {
       startedAt: row.starts_at,

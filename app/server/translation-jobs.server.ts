@@ -4,6 +4,7 @@ import type { AppEnv } from "../env";
 import type { Locale } from "../i18n";
 import { translateEntry } from "./entry-translation.server";
 import { translatePendingPages } from "./page-translation.server";
+import { inTurn } from "./sequence";
 import { DAY_STARTS_KEY, startsToday, translateComment } from "./translation.server";
 
 // The cron trigger of the translation run. See wrangler.jsonc.
@@ -112,11 +113,15 @@ export async function translatePending(env: AppEnv, now: number, limit: number =
   if (!env.AI) return 0;
   const runs: Run[] = [await runLocale(env, POST_LOCALE, limit, now, true)];
   let budget: number = await fillBudget(env, now);
-  for (const locale of budget > 0 ? await localesByReaders(env) : []) {
-    if (budget <= 0) break;
-    const run: Run = await runLocale(env, locale, budget, now, false);
+  // One language after the other: the starts of a language reduce the budget of the next one.
+  const fills = inTurn(
+    budget > 0 ? await localesByReaders(env) : [],
+    (locale: Locale): Promise<Run> => runLocale(env, locale, budget, now, false),
+  );
+  for await (const run of fills) {
     budget -= run.starts;
     runs.push(run);
+    if (budget <= 0) break;
   }
   const starts: number = runs.reduce((sum: number, run: Run): number => sum + run.starts, 0);
   const failed: number = runs.reduce((sum: number, run: Run): number => sum + run.failed, 0);

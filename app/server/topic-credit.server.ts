@@ -27,7 +27,7 @@ interface CreditRow {
  * The topic of the page with its author. A person can link more than one Twitch account: the oldest link is the one
  * that the credit uses. Null when the page has no such topic.
  */
-async function topicFacts(env: AppEnv, streamerId: string, entryId: string): Promise<CreditRow | null> {
+function topicFacts(env: AppEnv, streamerId: string, entryId: string): Promise<CreditRow | null> {
   return env.DB.prepare(
     `SELECT e.title, e.author_id, u.name AS author,
         (SELECT a.account_id FROM account a WHERE a.user_id=e.author_id AND a.provider_id='twitch'

@@ -7,6 +7,8 @@ import { assertStreamerWritable } from "./access.server";
 import { consumeMutationQuota } from "./data.server";
 import { HttpError } from "./http.server";
 import { refreshPageOverlay } from "./overlay.server";
+import { mapLimit } from "./concurrency";
+import { inTurn } from "./sequence";
 import { buildCalendar, type IcsEvent } from "./ics";
 import type { Game, PublishPlatform } from "../lib/schedule-publish";
 import { isPublished, unpublishEvents } from "./schedule-publish.server";
@@ -816,6 +818,24 @@ async function topUpOne(env: AppEnv, template: SeriesTemplate, horizon: number, 
 
 // Pages of `maxSeries` the cron reads at most per run while looking for series that need streams.
 const TOP_UP_PAGES = 20;
+// Overlays of one run that are refreshed at once.
+const OVERLAY_CONCURRENCY = 5;
+
+// The pages of extendable series in ID order, `size` each, at most `pages` of them, while `more()` holds. A page is
+// read only after the caller took the one before: it starts after that page's last series.
+async function* seriesPages(
+  read: (cursor: string) => Promise<SeriesTemplate[]>,
+  size: number,
+  more: () => boolean,
+  pages: number = TOP_UP_PAGES,
+  cursor = "",
+): AsyncGenerator<SeriesTemplate[], void, undefined> {
+  if (pages <= 0 || !more()) return;
+  const results: SeriesTemplate[] = await read(cursor);
+  yield results;
+  if (results.length < size) return;
+  yield* seriesPages(read, size, more, pages - 1, results.at(-1)!.series_id);
+}
 
 // Read extendable series in ID order. Stored templates survive individual edits/cancellations. Legacy series
 // copy the latest unedited, uncancelled occurrence and store it on first top-up. Resume after the later stored
@@ -831,22 +851,28 @@ export async function topUpSeries(env: AppEnv, now: number, maxSeries = 50): Pro
   const horizon = now + SERIES_HORIZON_MS;
   let added = 0;
   let written = 0;
-  let cursor = "";
   const pages = new Set<string>();
-  for (let page = 0; page < TOP_UP_PAGES && written < maxSeries; page += 1) {
-    const { results } = await env.DB.prepare(SERIES_TEMPLATES)
-      .bind(horizon - 86_400_000, cursor, now, MAX_UPCOMING_EVENTS, maxSeries)
-      .all<SeriesTemplate>();
-    for (const template of results) {
-      const count = await topUpOne(env, template, horizon, now);
+  const read = async (cursor: string): Promise<SeriesTemplate[]> =>
+    (
+      await env.DB.prepare(SERIES_TEMPLATES)
+        .bind(horizon - 86_400_000, cursor, now, MAX_UPCOMING_EVENTS, maxSeries)
+        .all<SeriesTemplate>()
+    ).results;
+  const topUp = async (template: SeriesTemplate) => ({
+    template,
+    count: await topUpOne(env, template, horizon, now),
+  });
+  const more = (): boolean => written < maxSeries;
+  for await (const results of seriesPages(read, maxSeries, more)) {
+    // One series after the other: series of the same page share its capacity of upcoming streams, so each top-up
+    // counts what the one before wrote.
+    for await (const { template, count } of inTurn(results, topUp)) {
       added += count;
       if (count > 0) {
         written += 1;
         pages.add(template.streamer_id);
       }
     }
-    if (results.length < maxSeries) break;
-    cursor = results.at(-1)!.series_id;
   }
   await env.DB.batch([
     env.DB.prepare(
@@ -858,8 +884,8 @@ export async function topUpSeries(env: AppEnv, now: number, maxSeries = 50): Pro
       WHERE NOT EXISTS(SELECT 1 FROM stream_events e WHERE e.series_id=stream_series.id)
         AND (title IS NULL OR repeat_until < ? OR repeat_until < written_through)`).bind(now),
   ]);
-  // Refresh Up next overlays after cron writes, as for owner writes.
-  for (const page of pages) await refreshPageOverlay(env, page, ["next"]);
+  // Refresh Up next overlays after cron writes, as for owner writes. Each page is its own row: a few at a time.
+  await mapLimit([...pages], OVERLAY_CONCURRENCY, (page: string) => refreshPageOverlay(env, page, ["next"]));
   return added;
 }
 

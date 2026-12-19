@@ -1,6 +1,7 @@
 import type { AppEnv } from "../env";
 import { tipSupport, type TipEntryKind, type TipFacts, type TipService } from "../lib/tips";
 import { activityAvailable } from "./channel-tokens.server";
+import { mapLimit } from "./concurrency";
 import { callIngest } from "./ingest-call.server";
 
 /**
@@ -20,6 +21,8 @@ export const TIP_REPAIR_CRON = "* * * * *";
 export const TIP_MESSAGE_RETENTION_MS = 90 * 86_400_000;
 /** The most entries that one run of the repair sends. */
 const REPAIR_BATCH = 50;
+// Entries that one repair run sends at once.
+const REPAIR_CONCURRENCY = 4;
 
 /** One entry that a verified notification makes. */
 export interface TipEntry extends Omit<TipFacts, "createdAt"> {
@@ -167,7 +170,12 @@ export async function repairTips(env: AppEnv, now: number): Promise<void> {
   )
     .bind(now - TIP_REPAIR_AFTER_MS, now - TIP_SEND_WINDOW_MS, REPAIR_BATCH)
     .all<LedgerRow>();
-  for (const row of rows.results) await deliver(env, row.streamer_id, factsOf(row), now, "tip_repair_failed");
+  // Each entry is its own event; a failed send is logged and recorded inside `deliver`.
+  await mapLimit(
+    rows.results,
+    REPAIR_CONCURRENCY,
+    (row: LedgerRow): Promise<boolean> => deliver(env, row.streamer_id, factsOf(row), now, "tip_repair_failed"),
+  );
 }
 
 /** The cleanup statement for `cleanExpiredData`: removes the message of each entry after 90 days. */

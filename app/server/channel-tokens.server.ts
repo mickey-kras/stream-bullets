@@ -87,10 +87,16 @@ function parseKeyList(value: string | undefined): { id: string; raw: Uint8Array<
 
 async function keyring(env: AppEnv): Promise<Keyring> {
   const entries = parseKeyList(env.CHANNEL_TOKEN_KEYS);
-  const keys = new Map<string, CryptoKey>();
-  for (const entry of entries) {
-    keys.set(entry.id, await crypto.subtle.importKey("raw", entry.raw, "AES-GCM", false, ["encrypt", "decrypt"]));
-  }
+  // Each key imports on its own; the map keeps the order of the list.
+  const imported: CryptoKey[] = await Promise.all(
+    entries.map(
+      (entry): Promise<CryptoKey> =>
+        crypto.subtle.importKey("raw", entry.raw, "AES-GCM", false, ["encrypt", "decrypt"]),
+    ),
+  );
+  const keys = new Map<string, CryptoKey>(
+    entries.map((entry, index: number): [string, CryptoKey] => [entry.id, imported[index]]),
+  );
   return { currentId: entries[0].id, keys };
 }
 

@@ -2,6 +2,7 @@ import type { Locator, Request, Route, WebSocketRoute } from "@playwright/test";
 import { close, expect, newPage, test, type Browser, type Page } from "./coverage";
 import { runSql } from "./fixtures";
 import {
+  clickDisabled,
   CHARACTERS_CELL,
   CHAT_CELL,
   VERTICAL_KEY,
@@ -187,6 +188,7 @@ const CHAT_SNAPSHOT: string = JSON.stringify({
   ),
   replay: true,
 });
+
 
 /** Opaque pixels on the characters canvas. */
 function painted(canvas: Locator): Promise<number> {
@@ -759,15 +761,15 @@ test("the test, pause and reset are unavailable while the saved characters layer
   await expect(toggle).toHaveAttribute("aria-disabled", "true");
   await expect(toggle).toHaveAccessibleDescription("Put a layer on stream to start the test.");
   const hint = "Show the layer on stream to pause, reset, or test the characters.";
-  // A press starts nothing and tells the reason; force skips Playwright's own check of aria-disabled.
-  await toggle.click({ force: true });
+  // A press starts nothing and tells the reason.
+  await clickDisabled(page, toggle);
   await expect(toggle).toBeFocused();
   await expect(page.locator(".sb-toast")).toHaveText("Put a layer on stream to start the test.");
   for (const name of ["Pause", "Reset playground"]) {
     const button = layer.getByRole("button", { name });
     await expect(button).toHaveAttribute("aria-disabled", "true");
     await expect(button).toHaveAccessibleDescription(hint);
-    await button.click({ force: true });
+    await clickDisabled(page, button);
     await expect(button).toBeFocused();
   }
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -837,6 +839,8 @@ test("a closed feed empties the layer: no names, bubbles or badges stay on strea
   // Channels went off or the key was revoked: the server says so and closes the socket.
   sockets[0].send(JSON.stringify({ type: "unavailable" }));
   await expect.poll(() => painted(canvas)).toBe(0);
+  // The layer stays in place and empty: the closed feed blanks it, it does not tear it down.
+  await expect(canvas).toBeAttached();
   await close(page);
 });
 

@@ -618,7 +618,7 @@ describe("controls", (): void => {
     const last = (): PlaygroundFrame => frames(socket).at(-1) as PlaygroundFrame;
     const sent: number = frames(socket).length;
     await deliver([{ kind: "delete", platform: "twitch", messageId: "m1", receivedAt: Date.now() }]);
-    expect(frames(socket).length).toBe(sent + 1);
+    expect(frames(socket)).toHaveLength(sent + 1);
     expect(last()).toMatchObject({ full: true, mode: { paused: true } });
     expect(last().bubbles?.map((bubble) => bubble.text)).not.toContain("hello there");
     expect(roster(socket).map((entry) => entry.name)).toContain("User u1");
@@ -1236,7 +1236,7 @@ describe("PlaygroundHost", (): void => {
     // The reactions are in the frames: without them the playground goes another way.
     const plain: string[] = await run(false);
     expect(plain).toHaveLength(first.length);
-    expect(plain.join("") === first.join("")).toBe(false);
+    expect(plain.join("")).not.toBe(first.join(""));
   });
 
   it("reads the saved layers of a page, and the defaults without a page or an overlay row", async (): Promise<void> => {

@@ -52,7 +52,7 @@ describe("legal links and consent", () => {
   it("marks both legal pages as drafts exactly while placeholders remain", () => {
     for (const page of [Privacy, Terms]) {
       const html: string = render(page);
-      expect(html.includes("Draft — operator details pending.")).toBe(true);
+      expect(html).toContain("Draft — operator details pending.");
       expect(html).toContain(legal.operatorName);
       expect(html).toContain(legal.contactEmail);
     }

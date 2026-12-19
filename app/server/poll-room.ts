@@ -1,3 +1,4 @@
+import type { Battle } from "./poll-room-battle";
 import { DurableObject } from "cloudflare:workers";
 import type { AppEnv } from "../env";
 import {
@@ -18,6 +19,7 @@ import { OVERLAY_COLUMNS, overlayPublic, overlayValue, type OverlayRow } from ".
 import { validateTestEnvironment } from "./test-environment-config";
 import { detached } from "../lib/detached";
 import { MessageGate } from "./message-gate";
+import { sleep } from "./sequence";
 import { SIDE_RECHECK_MS, SIDE_SQL, type BattleRow, type JournalRow, type TapRow } from "./mash-sql";
 import { ENTRY_ID, tapMessage, type TapMessage } from "./tap-message";
 import {
@@ -65,39 +67,6 @@ type SocketRole = "owner" | "member" | "anonymous";
 
 // Suspension closes all sockets and hides live data.
 class PageSuspended extends Error {}
-
-// Keep active battles in memory. Persist each tap to `tap_journal` before acknowledgement; flush totals to D1
-// every second. Recover journals after eviction/deploy. Per-player cumulative totals make repeated writes
-// idempotent.
-interface Battle {
-  id: string;
-  sides: number;
-  phase: MashPhase;
-  startsAt: number | null;
-  endsAt: number | null;
-  writable: boolean;
-  // Durable taps at load plus every tap counted since.
-  totals: number[];
-  // Per-player D1 totals at load plus newly accepted taps.
-  mine: Map<string, number>;
-  mineAssisted: Map<string, number>;
-  players: Set<string>;
-  assistedPlayers: Set<string>;
-  sideOf: Map<string, Promise<number | null>>;
-  // When D1 last gave each side (none for sides from stored taps): blocks and restrictions apply after a recheck.
-  sideAt: Map<string, number>;
-  tapSide: Map<string, number>; // The side of the accepted taps: flush() writes them under it.
-  // Players pending a D1 flush.
-  pending: Set<string>;
-  seqs: Map<WebSocket, number>;
-  // Last five ticks for the host tap-rate display.
-  recent: number[];
-  tickTaps: number;
-  dirty: boolean;
-  flushing: boolean;
-  finishing: boolean;
-  lastFlush: number;
-}
 
 // Coalesce burst refreshes before reading D1.
 const REFRESH_COALESCE_MS = 250;
@@ -312,17 +281,19 @@ export class PollRoom extends DurableObject<AppEnv> {
     return new Response(null, { status: 204 });
   }
 
+  // One round answers the requests queued before it. Requests that came during the round wait a pause, then the
+  // next round answers them; the rounds end when no request waits.
   private async runRefreshes(): Promise<void> {
-    while (this.refreshWaiters.length > 0) {
-      const round = this.refreshWaiters.splice(0);
-      try {
-        await this.refreshOnce();
-        for (const waiter of round) waiter.resolve();
-      } catch (error) {
-        for (const waiter of round) waiter.reject(error);
-      }
-      if (this.refreshWaiters.length > 0) await new Promise((resolve) => setTimeout(resolve, REFRESH_COALESCE_MS));
+    const round = this.refreshWaiters.splice(0);
+    try {
+      await this.refreshOnce();
+      for (const waiter of round) waiter.resolve();
+    } catch (error) {
+      for (const waiter of round) waiter.reject(error);
     }
+    if (this.refreshWaiters.length === 0) return;
+    await sleep(REFRESH_COALESCE_MS);
+    return this.runRefreshes();
   }
 
   private async refreshOnce(): Promise<void> {
@@ -635,7 +606,8 @@ export class PollRoom extends DurableObject<AppEnv> {
       .all<{ id: string }>();
     // Refresh remembered battles for deletion and page-status changes.
     const ids: Set<string> = new Set([...this.battles.keys(), ...rows.results.map(({ id }): string => id)]);
-    for (const id of ids) await this.loadBattle(id);
+    // Each battle loads on its own; `loadBattle` shares a load that already runs.
+    await Promise.all([...ids].map((id: string): Promise<Battle | null> => this.loadBattle(id)));
     // Purge stopped-battle journals after restart; deleted pages/accounts never reach `dropBattle`, leaving
     // player IDs.
     this.ctx.storage.sql.exec(
@@ -687,32 +659,34 @@ export class PollRoom extends DurableObject<AppEnv> {
   private async tickBattles(): Promise<void> {
     this.ticks += 1;
     const now = Date.now();
-    // finish() can drop a battle, so the loop walks a copy.
+    // The battles are independent and tick together. finish() can drop a battle, so the tick walks a copy.
     const battles: Battle[] = [...this.battles.values()];
-    for (const battle of battles) {
-      const phase = mashPhaseAt(battle, now);
-      battle.recent = [...battle.recent.slice(-4), battle.tickTaps];
-      battle.tickTaps = 0;
-      if (phase === "finished") {
-        await this.finish(battle);
-        continue;
-      }
-      if (phase === "live" && battle.phase === "countdown") {
-        battle.phase = "live";
-        battle.dirty = true;
-        await this.env.DB.prepare(
-          "UPDATE entry_mash SET phase='live' WHERE entry_id=? AND phase='countdown' AND starts_at IS ?",
-        )
-          .bind(battle.id, battle.startsAt)
-          .run();
-      }
-      if (battle.dirty || this.ticks % 5 === 0) {
-        battle.dirty = false;
-        const message = JSON.stringify(this.mashTick(battle, phase, now));
-        for (const socket of this.activeSockets()) this.send(socket, message);
-      }
-      if (now - battle.lastFlush >= MASH_FLUSH_MS) await this.flush(battle);
+    await Promise.all(battles.map((battle: Battle): Promise<void> => this.tickBattle(battle, now)));
+  }
+
+  private async tickBattle(battle: Battle, now: number): Promise<void> {
+    const phase = mashPhaseAt(battle, now);
+    battle.recent = [...battle.recent.slice(-4), battle.tickTaps];
+    battle.tickTaps = 0;
+    if (phase === "finished") {
+      await this.finish(battle);
+      return;
     }
+    if (phase === "live" && battle.phase === "countdown") {
+      battle.phase = "live";
+      battle.dirty = true;
+      await this.env.DB.prepare(
+        "UPDATE entry_mash SET phase='live' WHERE entry_id=? AND phase='countdown' AND starts_at IS ?",
+      )
+        .bind(battle.id, battle.startsAt)
+        .run();
+    }
+    if (battle.dirty || this.ticks % 5 === 0) {
+      battle.dirty = false;
+      const message = JSON.stringify(this.mashTick(battle, phase, now));
+      for (const socket of this.activeSockets()) this.send(socket, message);
+    }
+    if (now - battle.lastFlush >= MASH_FLUSH_MS) await this.flush(battle);
   }
 
   private mashTick(battle: Battle, phase: MashPhase, now: number): MashTick {

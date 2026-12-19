@@ -176,7 +176,7 @@ describe("custom commands and timers in the settings", (): void => {
       expect(chatBotSettingsSchema.safeParse({ custom: { c0: { name, reply: "Hi" } } }).success, name).toBe(true);
     expect(
       commandNameProblem("hello", chatBotSettingsSchema.parse({ custom: twice.c0 ? { c0: twice.c0 } : {} }), "c0"),
-    ).toBe(null);
+    ).toBeNull();
     expect(commandNameProblem("hello", chatBotSettingsSchema.parse({ custom: { c0: twice.c0 } }), "c9")).toBe("twice");
     expect(commandNameProblem("build", DEFAULT_CHAT_BOT, null)).toBe("reserved");
     expect(commandNameProblem("Hello", DEFAULT_CHAT_BOT, null)).toBe("invalid");
@@ -204,7 +204,7 @@ describe("custom commands and timers in the settings", (): void => {
     expect(chatTextProblem("a\nb")).toBe("line");
     expect(chatTextProblem("  ")).toBe("empty");
     expect(chatTextProblem("x".repeat(REPLY_MAX + 1))).toBe("long");
-    expect(chatTextProblem("Thanks for the follow! /discord")).toBe(null);
+    expect(chatTextProblem("Thanks for the follow! /discord")).toBeNull();
     for (const intervalMin of [4, TIMER_INTERVAL_MAX + 1, 7.5])
       expect(chatBotSettingsSchema.safeParse({ timers: { t0: { message: "Hi", intervalMin } } }).success).toBe(false);
   });
@@ -231,7 +231,7 @@ describe("custom commands and timers in the settings", (): void => {
     const changed = patchedSettings(settings, { custom: { c0: { reply: "New" }, c1: null } });
     expect(changed?.custom).toEqual({ c0: { name: "cmd0", reply: "New", enabled: true, cooldownSec: 30 } });
     // A new item without its name breaks a rule.
-    expect(patchedSettings(settings, { custom: { c9: { reply: "Hi" } } })).toBe(null);
+    expect(patchedSettings(settings, { custom: { c9: { reply: "Hi" } } })).toBeNull();
   });
 
   it("keeps the longest settings inside the stored limit, also when each character of a text is escaped", (): void => {

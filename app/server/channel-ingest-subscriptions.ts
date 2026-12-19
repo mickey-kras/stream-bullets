@@ -176,11 +176,16 @@ export class ChannelSubscriptions {
       .bind(this.host.streamerId())
       .all<{ platform: ActivityPlatform }>();
     this.absent.clear();
-    for (const row of results) {
-      if (!platforms.includes(row.platform)) continue;
-      // A new consumer never moves a check forward past its interval or a backoff.
-      await this.host.schedule(Math.max(now, (await this.state(row.platform)).nextAt));
-    }
+    const states: RepairState[] = await Promise.all(
+      results
+        .filter((row: { platform: ActivityPlatform }): boolean => platforms.includes(row.platform))
+        .map((row: { platform: ActivityPlatform }): Promise<RepairState> => this.state(row.platform)),
+    );
+    if (states.length === 0) return;
+    // A new consumer never moves a check forward past its interval or a backoff. The alarm only moves earlier, so
+    // one alarm at the soonest check is the same as one for each.
+    const soonest: number = Math.min(...states.map((state: RepairState): number => state.nextAt));
+    await this.host.schedule(Math.max(now, soonest));
   }
 
   /** A check needs provider credentials and a connection that is not suspended or waiting for its owner. */
@@ -347,11 +352,12 @@ export class ChannelSubscriptions {
   async due(now: number): Promise<number | null> {
     if (channelsOff(this.host.env) || this.host.streamerId() === undefined) return null;
     const listening = this.host.listening();
+    // Each platform has its own state, subscriptions and provider, and a check never throws: they run side by side.
+    const waits: (number | null)[] = await Promise.all(
+      REPAIRABLE.map((platform: ActivityPlatform): Promise<number | null> => this.checked(platform, listening, now)),
+    );
     let soonest: number | null = null;
-    for (const platform of REPAIRABLE) {
-      const wait = await this.checked(platform, listening, now);
-      if (wait !== null) soonest = Math.min(soonest ?? Infinity, wait);
-    }
+    for (const wait of waits) if (wait !== null) soonest = Math.min(soonest ?? Infinity, wait);
     return soonest;
   }
 

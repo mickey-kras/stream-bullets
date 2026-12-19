@@ -1,7 +1,70 @@
 import { newPage, close } from "./coverage";
-import { test, expect, type BrowserContext } from "./coverage";
+import { test, expect, type BrowserContext, type Page } from "./coverage";
+import type { Locator } from "@playwright/test";
 import { accounts, runSql } from "./fixtures";
 import { mashId, shots, signedIn } from "./live-helpers";
+import { MASH_BATCH_MS, MASH_RATE } from "../../app/lib/mash";
+
+// The shortest gap between two manual taps that the tapper accepts.
+const TAP_GAP_MS: number = Math.ceil(1_000 / MASH_RATE);
+
+interface TapTraffic {
+  // Tap batches the page sent on its live socket.
+  sent: () => number;
+  // Sent batches without an acknowledgement or denial yet.
+  unanswered: () => number;
+  // Tap count in the newest acknowledgement.
+  mine: () => number | null;
+}
+
+function parsed(payload: string | Buffer): Record<string, unknown> | null {
+  if (typeof payload !== "string" || !payload.startsWith("{")) return null;
+  const value: unknown = JSON.parse(payload);
+  return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : null;
+}
+
+// Watches the tap batches of the page and the server replies. Call before the page opens its live socket.
+function tapTraffic(page: Page): TapTraffic {
+  let sent: number = 0;
+  let answered: number = 0;
+  let mine: number | null = null;
+  page.on("websocket", (socket) => {
+    if (!socket.url().includes("/api/live/")) return;
+    socket.on("framesent", ({ payload }) => {
+      if (parsed(payload)?.t === "tap") sent += 1;
+    });
+    socket.on("framereceived", ({ payload }) => {
+      const reply = parsed(payload);
+      if (reply?.type === "mash-denied") answered += 1;
+      if (reply?.type !== "mash-ack") return;
+      answered += 1;
+      if (typeof reply.mine === "number") mine = reply.mine;
+    });
+  });
+  return { sent: () => sent, unanswered: () => sent - answered, mine: () => mine };
+}
+
+// Lets the batch timer send the taps it still holds, then waits until the server answered all of them and the card
+// shows the acknowledged count. Needs the page clock installed.
+async function settled(page: Page, traffic: TapTraffic, mine: Locator): Promise<number> {
+  await page.clock.runFor(MASH_BATCH_MS);
+  await expect.poll(traffic.unanswered).toBe(0);
+  const acknowledged: number | null = traffic.mine();
+  expect(acknowledged).not.toBeNull();
+  await expect(mine).toHaveText(String(acknowledged));
+  return Number(acknowledged);
+}
+
+// Runs the page timers for `ms` at once and requires that no tap went out and the count stayed.
+async function staysStopped(page: Page, traffic: TapTraffic, mine: Locator, ms: number): Promise<number> {
+  const stopped: number = await settled(page, traffic, mine);
+  const sent: number = traffic.sent();
+  await page.clock.runFor(ms);
+  expect(traffic.sent()).toBe(sent);
+  await expect.poll(traffic.unanswered).toBe(0);
+  await expect(mine).toHaveText(String(stopped));
+  return stopped;
+}
 
 const battle =
   "(SELECT e.id FROM entries e JOIN streamers s ON s.id=e.streamer_id WHERE s.handle='feature_host' AND e.title='Which boss first?')";
@@ -27,6 +90,8 @@ test("a Mash Battle counts one tap per key press and updates the overlay live", 
   await expect(obs.locator("[data-overlay-mash]")).toBeVisible();
 
   const page = await newPage(viewer);
+  // The tapper paces taps with page timers: the test moves its clock instead of sleeping.
+  await page.clock.install();
   await page.goto(`/@feature_host?view=polls&entry=${id}`);
   await expect(page.getByRole("button", { name: /Radahn/ })).toHaveAttribute("aria-pressed", "true");
 
@@ -44,7 +109,7 @@ test("a Mash Battle counts one tap per key press and updates the overlay live", 
   await expect(total).toHaveText("26");
   for (let count = 27; count <= 29; count += 1) {
     // Keep intentional presses below 15 taps/s.
-    await page.waitForTimeout(100);
+    await page.clock.runFor(TAP_GAP_MS);
     await page.keyboard.press("Enter");
     await expect(mine).toHaveText(String(count));
     await expect(total).toHaveText(String(count));
@@ -57,7 +122,7 @@ test("a Mash Battle counts one tap per key press and updates the overlay live", 
   ];
   for (const [count, press] of presses) {
     // Overlay updates can follow taps immediately; do not use them for pacing.
-    await page.waitForTimeout(100);
+    await page.clock.runFor(TAP_GAP_MS);
     await press();
     await expect(mine).toHaveText(String(count));
     await expect(total).toHaveText(String(count));
@@ -108,6 +173,9 @@ test("hold-assisted tapping stops when keyboard focus leaves the button", async 
 async function holdThenTab(owner: BrowserContext, viewer: BrowserContext): Promise<void> {
   const id = await mashId(owner);
   const page = await newPage(viewer);
+  const traffic: TapTraffic = tapTraffic(page);
+  // Assistance taps on a page timer: the test moves its clock to check that no tap follows a stop.
+  await page.clock.install();
   await page.goto(`/@feature_host?view=polls&entry=${id}`);
   await expect(page.getByRole("button", { name: /Radahn/ })).toHaveAttribute("aria-pressed", "true");
   expect((await owner.request.post(`/api/mash/${id}/start`, { data: { countdown: false } })).status()).toBe(200);
@@ -122,29 +190,20 @@ async function holdThenTab(owner: BrowserContext, viewer: BrowserContext): Promi
   await page.keyboard.press("Tab");
   await page.keyboard.up(" ");
   await expect(tap).not.toBeFocused();
-  // Allow an in-flight tap, then require a stable count while focus is elsewhere.
-  await page.waitForTimeout(400);
-  const stopped = await count();
-  await page.waitForTimeout(1_500);
-  expect(await count()).toBe(stopped);
+  // Let in-flight taps land, then require that no tap follows while focus is elsewhere.
+  const stopped: number = await staysStopped(page, traffic, mine, 1_500);
   // Pointer release and leaving the button also stop hold assistance.
   await tap.hover();
   await page.mouse.down();
   await expect.poll(count).toBeGreaterThan(stopped);
   await page.mouse.up();
-  await page.waitForTimeout(400);
-  const released: number = await count();
-  await page.waitForTimeout(400);
-  expect(await count()).toBe(released);
+  const released: number = await staysStopped(page, traffic, mine, 400);
   await tap.hover();
   await page.mouse.down();
   await expect.poll(count).toBeGreaterThan(released);
   await page.mouse.move(0, 0);
   await page.mouse.up();
-  await page.waitForTimeout(400);
-  const left: number = await count();
-  await page.waitForTimeout(400);
-  expect(await count()).toBe(left);
+  await staysStopped(page, traffic, mine, 400);
   expect((await owner.request.post(`/api/mash/${id}/end`, { data: {} })).status()).toBe(200);
 }
 
@@ -304,6 +363,9 @@ test("toggle assistance starts and stops from clicks and keyboard without manual
   const id: string = await mashId(owner);
   try {
     const page = await newPage(viewer);
+    const traffic: TapTraffic = tapTraffic(page);
+    // Assistance taps on a page timer: the test moves its clock to check that no tap follows a stop.
+    await page.clock.install();
     await page.goto(`/@feature_host?view=polls&entry=${id}`);
     expect((await owner.request.post(`/api/mash/${id}/start`, { data: { countdown: false } })).status()).toBe(200);
     const tap = page.locator(".mash-button");
@@ -317,20 +379,14 @@ test("toggle assistance starts and stops from clicks and keyboard without manual
     await expect.poll(count).toBeGreaterThan(26);
     await tap.click();
     await expect(tap).toHaveAttribute("aria-pressed", "false");
-    await page.waitForTimeout(400);
-    const stopped: number = await count();
-    await page.waitForTimeout(600);
-    expect(await count()).toBe(stopped);
+    const stopped: number = await staysStopped(page, traffic, mine, 600);
     await tap.focus();
     await page.keyboard.press("Enter");
     await expect(tap).toHaveAttribute("aria-pressed", "true");
     await expect.poll(count).toBeGreaterThan(stopped);
     await page.keyboard.press(" ");
     await expect(tap).toHaveAttribute("aria-pressed", "false");
-    await page.waitForTimeout(400);
-    const keyboardStopped: number = await count();
-    await page.waitForTimeout(600);
-    expect(await count()).toBe(keyboardStopped);
+    await staysStopped(page, traffic, mine, 600);
     await page.keyboard.press("ArrowRight");
     await expect(tap).toHaveAttribute("aria-pressed", "false");
     await page.keyboard.press("s");

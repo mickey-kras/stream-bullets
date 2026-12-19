@@ -23,6 +23,7 @@ import { configuredPlatform } from "./channel-providers.server";
 import { activityAvailable } from "./channel-tokens.server";
 import { getOwnStreamer } from "./data.server";
 import { HttpError } from "./http.server";
+import { mapLimit } from "./concurrency";
 import { callIngest } from "./ingest-call.server";
 import { consumeMutationQuota, consumeQuota } from "./quota.server";
 import {
@@ -406,7 +407,7 @@ function storeAnswer(
   ];
 }
 
-async function eventRow(env: AppEnv, eventId: string): Promise<EventRow | null> {
+function eventRow(env: AppEnv, eventId: string): Promise<EventRow | null> {
   return env.DB.prepare(`SELECT e.id, e.streamer_id, e.title, e.notes, e.starts_at, e.duration_min, e.tz, e.status,
       g.game_id, g.game_name FROM stream_events e LEFT JOIN stream_event_games g ON g.event_id=e.id WHERE e.id=?`)
     .bind(eventId)
@@ -509,7 +510,8 @@ export async function syncEvent(
   );
   if (targets.length === 0) return [];
   const view: PublishView = await publishView(env, event.streamer_id);
-  for (const platform of targets) await syncOne(env, eventId, platform, view, now);
+  // Each platform has its own publication row, claim and stream: the platforms sync side by side.
+  await Promise.all(targets.map((platform: PublishPlatform) => syncOne(env, eventId, platform, view, now)));
   return (await publicationRows(env, [eventId])).map(publicationValue);
 }
 
@@ -540,18 +542,32 @@ export async function publishEvent(
  * the owner can remove it there by hand. The rows go with the streams.
  */
 export async function unpublishEvents(env: AppEnv, eventIds: readonly string[]): Promise<PublishPlatform[]> {
+  // A cancelled YouTube broadcast is deleted already; a cancelled Twitch segment stays until this delete.
+  type Published = PublicationRow & { external_id: string };
+  const published: Published[] = (await publicationRows(env, eventIds)).filter(
+    (row: PublicationRow): row is Published =>
+      row.external_id !== null && !(row.state === "cancelled" && row.platform === "youtube"),
+  );
+  // Each stream is removed on its own: a few at a time, as a series can have many.
+  const kept: (PublishPlatform | null)[] = await mapLimit(
+    published,
+    UNPUBLISH_CONCURRENCY,
+    async (row: Published): Promise<PublishPlatform | null> => {
+      const externalId: string = row.external_id;
+      const request: PublishRequest = { action: "delete", platform: row.platform, externalId };
+      const answer: PublishAnswer = await send(env, row.streamer_id, request);
+      if (answer.result !== "done" && answer.result !== "gone") return row.platform;
+      await sourceUnlink(env, row.streamer_id, row.platform, externalId).run();
+      return null;
+    },
+  );
   const left = new Set<PublishPlatform>();
-  for (const row of await publicationRows(env, eventIds)) {
-    // A cancelled YouTube broadcast is deleted already; a cancelled Twitch segment stays until this delete.
-    if (row.external_id === null || (row.state === "cancelled" && row.platform === "youtube")) continue;
-    const request: PublishRequest = { action: "delete", platform: row.platform, externalId: row.external_id };
-    const answer: PublishAnswer = await send(env, row.streamer_id, request);
-    if (answer.result === "done" || answer.result === "gone")
-      await sourceUnlink(env, row.streamer_id, row.platform, row.external_id).run();
-    else left.add(row.platform);
-  }
+  for (const platform of kept) if (platform !== null) left.add(platform);
   return [...left];
 }
+
+/** The streams of one delete that are removed from their platforms at once. */
+const UNPUBLISH_CONCURRENCY = 5;
 
 /** Whether a stream has a copy on a platform, so it must stay a single stream. */
 export async function isPublished(env: AppEnv, eventId: string): Promise<boolean> {

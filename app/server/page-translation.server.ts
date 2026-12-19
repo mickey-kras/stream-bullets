@@ -6,6 +6,7 @@ import type { AppEnv } from "../env";
 import type { Locale } from "../i18n";
 import type { CommunityCard, EntryText, StreamEvent, Streamer } from "../types";
 import { entryNeedsTranslation, translateParts } from "./entry-translation.server";
+import { inTurn } from "./sequence";
 import { needsTranslation, reserveStart, sha256, translateText } from "./translation.server";
 
 // The texts of one page that one cron run translates. One text starts the model for each site language. The
@@ -64,9 +65,10 @@ async function pageTexts(env: AppEnv, streamerId: string): Promise<Map<string, {
       text: eventText({ title: row.title ?? "", notes: row.notes ?? "" }),
     })),
   ];
-  const texts = new Map<string, { kind: Kind; text: EntryText }>();
-  for (const item of all) texts.set(await textHash(item.kind, item.text), item);
-  return texts;
+  const hashes: string[] = await Promise.all(all.map((item): Promise<string> => textHash(item.kind, item.text)));
+  return new Map<string, { kind: Kind; text: EntryText }>(
+    all.map((item, index: number): [string, { kind: Kind; text: EntryText }] => [hashes[index], item]),
+  );
 }
 
 // Starts the model one time for a text and a locale, and stores the result, also "no translation".
@@ -161,13 +163,15 @@ export async function translatePendingPages(
     .bind(locales.length, PAGE_BATCH, JSON.stringify(locales))
     .all<{ id: string }>();
   const total = { starts: 0, failed: 0 };
-  for (const page of results) {
-    // One text starts the model at most one time for each locale.
-    const texts: number = Math.min(PAGE_TEXT_BATCH, Math.floor((maxStarts - total.starts) / locales.length));
-    if (texts <= 0) break;
-    const result = await translatePage(env, page.id, now, texts, locales);
+  // One text starts the model at most one time for each locale.
+  const texts = (): number => Math.min(PAGE_TEXT_BATCH, Math.floor((maxStarts - total.starts) / locales.length));
+  if (texts() <= 0) return total;
+  // One page after the other: the starts of a page reduce the texts that the next page may translate.
+  const runs = inTurn(results, (page: { id: string }) => translatePage(env, page.id, now, texts(), locales));
+  for await (const result of runs) {
     total.starts += result.starts;
     total.failed += result.failed;
+    if (texts() <= 0) break;
   }
   return total;
 }
@@ -220,8 +224,11 @@ export async function attachAboutTranslations(
       pages.map((page: Streamer): string => page.id),
       locale,
     ));
-  for (const page of pages) {
-    const text = rows.get(`${page.id}:${await textHash("about", aboutText(page.about))}`);
+  const hashes: string[] = await Promise.all(
+    pages.map((page: Streamer): Promise<string> => textHash("about", aboutText(page.about))),
+  );
+  for (const [index, page] of pages.entries()) {
+    const text = rows.get(`${page.id}:${hashes[index]}`);
     if (readsOriginal(keep, page.about)) page.aboutTranslation = null;
     else if (text !== undefined) page.aboutTranslation = text?.body ?? null;
   }
@@ -244,19 +251,31 @@ export async function attachPageTranslations(
   // The cards and the streams need the detector also when the About text is empty.
   if (keep.length > 0) await loadLanguageDetector();
   await attachAboutTranslations(env, [streamer], locale, keep, stored);
-  for (const card of cards ?? []) {
-    const text = stored.get(`${streamer.id}:${await textHash("card", cardText(card))}`);
+  const pageCards: readonly CommunityCard[] = cards ?? [];
+  // Streams of one series have the same text, so the page computes each hash one time.
+  const eventHashes = new Map<string, Promise<string>>();
+  const eventHash = (event: StreamEvent): Promise<string> => {
+    const key: string = JSON.stringify([event.title, event.notes]);
+    const hash: Promise<string> = eventHashes.get(key) ?? textHash("event", eventText(event));
+    eventHashes.set(key, hash);
+    return hash;
+  };
+  const [cardHashes, streamHashes] = await Promise.all([
+    Promise.all(pageCards.map((card: CommunityCard): Promise<string> => textHash("card", cardText(card)))),
+    Promise.all(
+      events.map(
+        (event: StreamEvent | null): Promise<string | null> => (event ? eventHash(event) : Promise.resolve(null)),
+      ),
+    ),
+  ]);
+  for (const [index, card] of pageCards.entries()) {
+    const text = stored.get(`${streamer.id}:${cardHashes[index]}`);
     if (text !== undefined && !readsOriginal(keep, card.title, card.body, card.buttonLabel ?? ""))
       card.translation = text && { title: text.title, body: text.body, buttonLabel: text.options[0] ?? null };
   }
-  // Streams of one series have the same text, so the page computes each hash one time.
-  const hashes = new Map<string, Promise<string>>();
-  for (const event of events) {
+  for (const [index, event] of events.entries()) {
     if (!event) continue;
-    const key: string = JSON.stringify([event.title, event.notes]);
-    const hash: Promise<string> = hashes.get(key) ?? textHash("event", eventText(event));
-    hashes.set(key, hash);
-    const text = stored.get(`${streamer.id}:${await hash}`);
+    const text = stored.get(`${streamer.id}:${streamHashes[index]}`);
     if (text !== undefined && !readsOriginal(keep, event.title, event.notes))
       event.translation = text && { title: text.title, notes: text.body };
   }
@@ -284,8 +303,9 @@ export async function attachEventTitleTranslations(
     results.map((row) => row.streamer_id),
     locale,
   );
-  for (const row of results) {
-    const text = stored.get(`${row.streamer_id}:${await textHash("event", eventText(row))}`);
+  const hashes: string[] = await Promise.all(results.map((row): Promise<string> => textHash("event", eventText(row))));
+  for (const [index, row] of results.entries()) {
+    const text = stored.get(`${row.streamer_id}:${hashes[index]}`);
     if (text === undefined || readsOriginal(keep, row.title, row.notes)) continue;
     for (const item of items) if (item.eventId === row.id) item.apply(text?.title ?? null);
   }

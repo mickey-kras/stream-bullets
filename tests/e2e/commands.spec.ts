@@ -41,10 +41,13 @@ test("the commands page shows each chat command with a demo that runs", async ({
 
 test("with reduced motion the demos stand still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // The demos draw on animation frames: the test moves the page clock instead of sleeping.
+  await page.clock.install();
   await page.goto("/commands");
   const canvas = page.locator("#up canvas.characters-layer");
   await expect.poll(() => painted(canvas)).toBeGreaterThan(500);
   const before: number = await painted(canvas);
-  await page.waitForTimeout(3000);
+  // Run three seconds of animation frames at once: a running demo would change its picture.
+  await page.clock.runFor(3000);
   expect(await painted(canvas)).toBe(before);
 });

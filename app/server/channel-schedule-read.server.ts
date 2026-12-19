@@ -153,28 +153,47 @@ export async function twitchSchedule(
     "Client-Id": providerClient(env, "twitch").id,
   };
   const streams: TwitchStream[] = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < TWITCH_SCHEDULE_PAGES; page++) {
-    const url = new URL("https://api.twitch.tv/helix/schedule");
-    url.search = new URLSearchParams({
-      broadcaster_id: broadcasterId,
-      start_time: new Date(from).toISOString(),
-      first: "25",
-      ...(cursor ? { after: cursor } : {}),
-    }).toString();
-    let body: z.infer<typeof twitchScheduleSchema>;
-    try {
-      body = twitchScheduleSchema.parse(await getJson(url.toString(), headers));
-    } catch (error: unknown) {
-      if (error instanceof ProviderError && error.status === 404) return await withCovers(headers, streams);
-      throw error;
+  // Complete: the last page, a page past `until`, or no schedule (404).
+  let complete = false;
+  try {
+    for await (const body of twitchSchedulePages(headers, broadcasterId, from)) {
+      const read = twitchStreams(body, until);
+      streams.push(...read.streams);
+      if (read.past || !body.pagination?.cursor) {
+        complete = true;
+        break;
+      }
     }
-    const read = twitchStreams(body, until);
-    streams.push(...read.streams);
-    cursor = body.pagination?.cursor;
-    if (read.past || !cursor) return await withCovers(headers, streams);
+  } catch (error: unknown) {
+    if (!(error instanceof ProviderError && error.status === 404)) throw error;
+    complete = true;
   }
-  return unread("twitch", "pages");
+  return complete ? await withCovers(headers, streams) : unread("twitch", "pages");
+}
+
+/**
+ * The pages of a channel's Twitch schedule from `from`, at most `pages` of them. A page is read only after the
+ * caller took the one before: its request needs that page's cursor.
+ */
+async function* twitchSchedulePages(
+  headers: Record<string, string>,
+  broadcasterId: string,
+  from: number,
+  pages: number = TWITCH_SCHEDULE_PAGES,
+  cursor?: string,
+): AsyncGenerator<z.infer<typeof twitchScheduleSchema>, void, undefined> {
+  if (pages <= 0) return;
+  const url = new URL("https://api.twitch.tv/helix/schedule");
+  url.search = new URLSearchParams({
+    broadcaster_id: broadcasterId,
+    start_time: new Date(from).toISOString(),
+    first: "25",
+    ...(cursor ? { after: cursor } : {}),
+  }).toString();
+  const body = twitchScheduleSchema.parse(await getJson(url.toString(), headers));
+  yield body;
+  const next: string | undefined = body.pagination?.cursor;
+  if (next) yield* twitchSchedulePages(headers, broadcasterId, from, pages - 1, next);
 }
 
 const youtubeUpcomingSchema = z.object({
