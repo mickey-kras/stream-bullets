@@ -203,7 +203,7 @@ function TopicPicker({
                 type="button"
                 disabled={!on && selected.length >= 5}
                 aria-pressed={on}
-                onClick={() => on ? remove(topic.id) : onChange([...selected, topic.id])}
+                onClick={() => (on ? remove(topic.id) : onChange([...selected, topic.id]))}
               >
                 <Icon name={categoryIcon(topic.category)} size={18} />
                 <span>{topic.title}</span>
@@ -215,18 +215,20 @@ function TopicPicker({
       </div>
       {!open && selected.length > 0 && (
         <div className="schedule-selected">
-          {topics.filter((topic) => selected.includes(topic.id)).map((topic) => (
-            <button
-              key={topic.id}
-              type="button"
-              className="topic-chip"
-              aria-label={t("keys.removeLabel", { name: topic.title })}
-              onClick={() => remove(topic.id)}
-            >
-              <span>{topic.title}</span>
-              <Icon name="close" size={16} />
-            </button>
-          ))}
+          {topics
+            .filter((topic) => selected.includes(topic.id))
+            .map((topic) => (
+              <button
+                key={topic.id}
+                type="button"
+                className="topic-chip"
+                aria-label={t("keys.removeLabel", { name: topic.title })}
+                onClick={() => remove(topic.id)}
+              >
+                <span>{topic.title}</span>
+                <Icon name="close" size={16} />
+              </button>
+            ))}
         </div>
       )}
     </div>
