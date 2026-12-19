@@ -20,6 +20,7 @@ import {
   YOUTUBE_QUIET_POLL_MS,
   YOUTUBE_STARTUP_POLL_MS,
   YOUTUBE_STARTUP_WINDOW_MS,
+  YOUTUBE_WEB_CHAT_RETRY_MS,
   spendYoutubeQuota,
 } from "./channel-ingest-limits";
 import { NEW_YOUTUBE_STATE, type Connection, type YoutubeState } from "./channel-ingest-state";
@@ -38,6 +39,12 @@ import {
   youtubeUpcoming,
 } from "./channel-schedule-read.server";
 import { youtubeSupport } from "./channel-support";
+import {
+  mergeEmojis,
+  openYoutubeWebChat,
+  readYoutubeWebChat,
+  type YoutubeEmojis,
+} from "./youtube-web-chat.server";
 import { channelsOff, type StoredTokens } from "./channel-tokens.server";
 
 /**
@@ -243,7 +250,10 @@ export class YoutubePoller {
       current();
     }
     if (!state.liveChatId) {
-      state.liveChatId = await youtubeLiveChat(tokens.accessToken);
+      const live = await youtubeLiveChat(tokens.accessToken);
+      state.liveChatId = live?.liveChatId ?? null;
+      state.videoId = live?.videoId ?? null;
+      state.webChat = null;
       state.pageToken = null;
       // The broadcast is the one source of the live state: an active broadcast with a live chat is a live stream.
       current();
@@ -252,11 +262,13 @@ export class YoutubePoller {
       const since = (await this.host.storage.get<number>("listeningSince")) ?? now;
       return now - since < YOUTUBE_STARTUP_WINDOW_MS ? YOUTUBE_STARTUP_POLL_MS : YOUTUBE_IDLE_POLL_MS;
     }
+    // The web chat is read first: a message with a new emoji then finds its picture in the same poll.
+    const emojis: YoutubeEmojis = await this.webChatEmojis(state, now);
     const page = await youtubeChatPage(tokens.accessToken, state.liveChatId, state.pageToken);
     // The first page is ingested too: messages sent before LIVE_WINDOW_MS are not live, so no old command runs.
     // Support events come from the same page at no cost. Only a connect, which supersedes this poll, changes them.
     const support = connection.support ? youtubeSupport(page.items, now) : [];
-    const events = [...youtubeEvents(page.items, connection.externalId, now), ...support];
+    const events = [...youtubeEvents(page.items, connection.externalId, now, emojis), ...support];
     if (!(await this.host.alertsReady(earliestAt(events, now)))) throw new Error("alerts_unavailable");
     current();
     this.host.ingest(events, now);
@@ -270,6 +282,29 @@ export class YoutubePoller {
     // A quiet chat and a budget that runs low both get the longer floor: the day's units last longer.
     const quiet = page.items.length === 0 || spent >= YOUTUBE_LOW_BUDGET_SHARE;
     return Math.max(page.pollingIntervalMillis, quiet ? YOUTUBE_QUIET_POLL_MS : YOUTUBE_MIN_POLL_MS);
+  }
+
+  /**
+   * The known emoji pictures of the channel, with the ones of the web chat messages since the last read. A failed
+   * read never stops the chat poll: the codes then stay labels until a read works again.
+   */
+  private async webChatEmojis(state: YoutubeState, now: number): Promise<YoutubeEmojis> {
+    const known: YoutubeEmojis = (await this.host.storage.get<YoutubeEmojis>("youtubeEmojis")) ?? {};
+    if (!state.videoId || (state.webChatRetryAt ?? 0) > now) return known;
+    try {
+      const read = state.webChat
+        ? await readYoutubeWebChat(state.webChat, now)
+        : await openYoutubeWebChat(state.videoId, now);
+      state.webChat = read.chat;
+      const merged: YoutubeEmojis = mergeEmojis(known, read.emojis, now);
+      if (merged !== known) await this.host.storage.put("youtubeEmojis", merged);
+      return merged;
+    } catch (error: unknown) {
+      state.webChat = null;
+      state.webChatRetryAt = now + YOUTUBE_WEB_CHAT_RETRY_MS;
+      console.warn("youtube_web_chat_failed", { cause: error instanceof Error ? error.message : "unknown" });
+      return known;
+    }
   }
 
   /**

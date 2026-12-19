@@ -200,14 +200,17 @@ export const PLATFORM_CAPABILITIES: Readonly<
   Record<ActivityPlatform, Readonly<Record<"delete" | "clear" | "clearUser" | "ban" | "unban" | "emotes", boolean>>>
 > = {
   twitch: { delete: true, clear: true, clearUser: true, ban: true, unban: true, emotes: true },
-  youtube: { delete: true, clear: false, clearUser: false, ban: true, unban: false, emotes: false },
+  youtube: { delete: true, clear: false, clearUser: false, ban: true, unban: false, emotes: true },
   kick: { delete: false, clear: false, clearUser: false, ban: true, unban: false, emotes: false },
   // The poll reads the comments of the live video only.
   instagram: { delete: false, clear: false, clearUser: false, ban: false, unban: false, emotes: false },
 };
 
-/** The only hosts emote images may come from. URLs are built from emote ids, never taken from a payload. */
-export const EMOTE_HOSTS: readonly string[] = ["static-cdn.jtvnw.net"];
+/**
+ * The only hosts emote images may come from. Twitch URLs are built from emote ids; YouTube emoji URLs are rebuilt
+ * from a checked image key (app/server/youtube-web-chat.server.ts). No URL is copied from a payload.
+ */
+export const EMOTE_HOSTS: readonly string[] = ["static-cdn.jtvnw.net", "yt3.ggpht.com", "yt4.ggpht.com"];
 
 /**
  * A chat message is live only when the platform sent it at most this long before the server received it (or did

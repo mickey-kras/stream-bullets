@@ -90,7 +90,7 @@ describe("request boundaries", () => {
     expect(response.headers.get("Content-Security-Policy")).not.toContain("unsafe-eval");
     // Images: this origin, blobs, data URIs, and the emote hosts over HTTPS on every page.
     expect(response.headers.get("Content-Security-Policy")).toContain(
-      "img-src 'self' blob: data: https://static-cdn.jtvnw.net;",
+      "img-src 'self' blob: data: https://static-cdn.jtvnw.net https://yt3.ggpht.com https://yt4.ggpht.com;",
     );
     expect(response.headers.get("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains");
     expect(response.headers.get("Cache-Control")).toBe("no-store");

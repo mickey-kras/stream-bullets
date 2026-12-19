@@ -10,11 +10,13 @@ import {
 } from "../lib/activity";
 import type { InstagramComment } from "./channel-instagram.server";
 import type { YoutubeMessage } from "./channel-providers.server";
+import type { YoutubeEmojis } from "./youtube-web-chat.server";
 
 /**
  * Turns verified provider payloads into the activity contract (app/lib/activity.ts). Unknown or malformed
  * payloads give no events. Text is bounded and stripped of control characters; emote URLs are built from ids on
- * an allowed host, never copied from a payload.
+ * an allowed host, never copied from a payload. YouTube emoji URLs come rebuilt from a checked key
+ * (youtube-web-chat.server.ts).
  */
 
 // Control and format characters (bidi overrides, zero-width joiners, tags) except tab, which becomes a space.
@@ -311,19 +313,43 @@ const YOUTUBE_BADGES = [
   ["isVerified", "verified", "Verified"],
 ] as const;
 
-/** Events from one page of YouTube live chat messages. */
+/** `:hello:`, `:_hello:`: a YouTube emoji or a member emoji in Data API text. The name has at least 2 characters. */
+const YOUTUBE_EMOJI = /:_?[A-Za-z][\w-]{1,63}:/g;
+
+/**
+ * YouTube chat text as fragments: a code with a known picture becomes an emote, another code its name marked as an
+ * emote, so the filters leave both out. Near MAX_FRAGMENTS the rest of the text stays one fragment, codes included,
+ * so no text is lost.
+ */
+function youtubeFragments(text: string, emojis: YoutubeEmojis): ActivityFragment[] {
+  const fragments: ActivityFragment[] = [];
+  let at = 0;
+  for (const match of text.matchAll(YOUTUBE_EMOJI)) {
+    if (fragments.length >= MAX_FRAGMENTS - 2) break;
+    if (match.index > at) fragments.push({ type: "text", text: text.slice(at, match.index) });
+    const name: string = match[0].slice(1, -1).replace(/^_/, "");
+    const emoji = Object.hasOwn(emojis, match[0]) ? emojis[match[0]] : undefined;
+    fragments.push(emoji ? { type: "emote", id: emoji.id, name, url: emoji.url } : { type: "text", text: name, emote: true });
+    at = match.index + match[0].length;
+  }
+  if (at < text.length) fragments.push({ type: "text", text: text.slice(at) });
+  return fragments;
+}
+
+/** Events from one page of YouTube live chat messages, with the known emoji pictures of the channel. */
 export function youtubeEvents(
   items: readonly YoutubeMessage[],
   channelId: string,
   receivedAt: number,
+  emojis: YoutubeEmojis = {},
 ): ActivityEvent[] {
   const events: ActivityEvent[] = [];
   for (const item of items) {
     const { snippet, authorDetails } = item;
     if (snippet.type === "textMessageEvent" && authorDetails) {
-      const { text, fragments } = boundFragments([
-        { type: "text", text: snippet.textMessageDetails?.messageText ?? snippet.displayMessage ?? "" },
-      ]);
+      const { text, fragments } = boundFragments(
+        youtubeFragments(snippet.textMessageDetails?.messageText ?? snippet.displayMessage ?? "", emojis),
+      );
       events.push({
         kind: "chat",
         id: `youtube:${item.id}`,

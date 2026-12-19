@@ -72,6 +72,7 @@ const NOTES: Readonly<Record<ActivityPlatform, readonly MessageId[]>> = {
     "channels.starts.overlay",
     "channels.reads.youtube",
     "channels.readsSupport.youtube",
+    "channels.emotes.youtube",
     "channels.limits.youtube",
     "channels.gaps.youtube",
   ],
