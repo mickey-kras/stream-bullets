@@ -2321,5 +2321,8 @@
   "notifications.empty.unreadTitle": "Нет непрочитанных уведомлений",
   "notifications.empty.unreadBody": "Вы всё прочитали. Новые уведомления появятся здесь.",
   "notifications.empty.mentionsTitle": "Упоминаний пока нет",
-  "notifications.empty.mentionsBody": "Когда кто-то упомянет вас через @ в комментарии, это появится здесь."
+  "notifications.empty.mentionsBody": "Когда кто-то упомянет вас через @ в комментарии, это появится здесь.",
+  "overlay.allTopicsAnswered": "На все темы уже есть ответ.",
+  "overlay.showAnswered": "Показывать темы и комментарии с ответом",
+  "tools.live.card.allAnswered": "На все комментарии этой темы уже есть ответ."
 }
