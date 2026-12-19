@@ -56,6 +56,10 @@ export interface FakeProviders {
   /** Seconds an access token lives. */
   expiresIn: number;
   liveChatId: string | null;
+  /** The video of the live broadcast in liveBroadcasts.list; null leaves the ID out, so the poll reads no web chat. */
+  videoId: string | null;
+  /** The YouTube web chat: the live_chat page, the get_live_chat answers in order (the last repeats), and a status. */
+  webChat: { page: string; reads: unknown[]; status: number };
   /** Pages liveChat/messages returns in order; the last one repeats. */
   chatPages: { items: unknown[]; nextPageToken?: string; pollingIntervalMillis?: number; offlineAt?: string }[];
   /** Error reason for liveChat/messages, with status 403. */
@@ -229,6 +233,8 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
     grantedScopes: null,
     expiresIn: 3600,
     liveChatId: "chat-1",
+    videoId: null,
+    webChat: { page: "", reads: [], status: 200 },
     chatPages: [{ items: [], nextPageToken: "p1", pollingIntervalMillis: 1000 }],
     chatError: null,
     kickPublicKey: null,
@@ -248,6 +254,7 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
   };
   let subscription = 0;
   let page = 0;
+  let webReads = 0;
   const fetch: ProviderFetch = async (input: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
     const request = new Request(input, init);
     const url = new URL(request.url);
@@ -438,8 +445,18 @@ export function fakeProviders(): { fake: FakeProviders; fetch: ProviderFetch } {
       const next = from + 50 < fake.upcoming.length ? { nextPageToken: String(from + 50) } : {};
       return json({ items: fake.upcoming.slice(from, from + 50), ...next });
     }
-    if (path === "www.googleapis.com/youtube/v3/liveBroadcasts")
-      return json({ items: fake.liveChatId ? [{ snippet: { liveChatId: fake.liveChatId } }] : [] });
+    if (path === "www.googleapis.com/youtube/v3/liveBroadcasts") {
+      const video = fake.videoId === null ? {} : { id: fake.videoId };
+      return json({ items: fake.liveChatId ? [{ ...video, snippet: { liveChatId: fake.liveChatId } }] : [] });
+    }
+    if (path === "www.youtube.com/live_chat" || path === "www.youtube.com/youtubei/v1/live_chat/get_live_chat") {
+      if (fake.webChat.status !== 200) return new Response("unavailable", { status: fake.webChat.status });
+      if (path === "www.youtube.com/live_chat")
+        return new Response(fake.webChat.page, { headers: { "Content-Type": "text/html" } });
+      const read = fake.webChat.reads[Math.min(webReads, fake.webChat.reads.length - 1)];
+      webReads += 1;
+      return json(read);
+    }
     const moderation: boolean =
       (request.method === "DELETE" &&
         (path === "api.twitch.tv/helix/moderation/chat" ||

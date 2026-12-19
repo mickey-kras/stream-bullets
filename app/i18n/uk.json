@@ -220,6 +220,7 @@
   "channels.disconnected": "{platform} відключено.",
   "channels.emotes.kick": "Емоути Kick показуються назвами, а не зображеннями.",
   "channels.emotes.twitch": "Емоути Twitch показуються зображеннями.",
+  "channels.emotes.youtube": "Емодзі YouTube та емодзі спонсорів показуються зображеннями.",
   "channels.gaps.kick": "Kick не повідомляє про видалені повідомлення, очищення чату та зняття бану.",
   "channels.gaps.youtube": "YouTube не повідомляє про очищення чату та зняття бану.",
   "channels.gaps.instagram": "Instagram не повідомляє про видалені чи приховані коментарі, бани, підписки й подарунки. Чат-бот не пише й не модерує в Instagram.",
@@ -2321,5 +2322,8 @@
   "notifications.empty.unreadTitle": "Немає непрочитаних сповіщень",
   "notifications.empty.unreadBody": "Ви все прочитали. Нові сповіщення з’являться тут.",
   "notifications.empty.mentionsTitle": "Згадок поки немає",
-  "notifications.empty.mentionsBody": "Коли хтось згадає вас через @ у коментарі, це з’явиться тут."
+  "notifications.empty.mentionsBody": "Коли хтось згадає вас через @ у коментарі, це з’явиться тут.",
+  "overlay.allTopicsAnswered": "На всі теми вже є відповідь.",
+  "overlay.showAnswered": "Показувати теми й коментарі з відповіддю",
+  "tools.live.card.allAnswered": "На всі коментарі цієї теми вже є відповідь."
 }

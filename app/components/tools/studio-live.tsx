@@ -5,6 +5,7 @@ import { copyText } from "../../lib/clipboard";
 import { onAnyOutput, type OverlayLayers, type TopicItem } from "../../lib/overlay-layers";
 import { MESSAGE_HIDE_PRESETS, shownMessage } from "../../lib/overlay-message";
 import { paths } from "../../lib/shell";
+import { allAnswered, nextStep, previousStep, useShowAnswered } from "../../lib/show-answered";
 import type { OverlayComment, OverlayMessageStyle, OverlayState } from "../../types";
 import { errorMessage } from "../api";
 import { CommentMarkdown } from "../comment-markdown";
@@ -166,6 +167,8 @@ export function StudioTopic({
   const topic = scene.data.topics.find((entry) => entry.id === item.ref);
   const comments = scene.data.topicComments;
   const items: readonly OverlayComment[] = comments?.items ?? [];
+  // Without "Show answered", the arrows skip the comments with an answer. The numbers count every comment.
+  const showAnswered: boolean = useShowAnswered();
   // The comment of the last step while its save runs. Undefined: the card shows the saved comment.
   const [stepped, setStepped] = useState<string | null | undefined>(undefined);
   const steps = useRef<Promise<unknown>>(Promise.resolve());
@@ -188,6 +191,8 @@ export function StudioTopic({
   const hasTranslation: boolean = shown !== undefined && asked.control !== null;
   if (!topic || !comments) return null;
   const { total, reply } = comments;
+  const previous: number = previousStep(items, at, showAnswered);
+  const next: number | null = nextStep(items, at, showAnswered);
   const replying: ReplyState = replyState(item, reply);
   const set = (patch: Partial<TopicItem>): Promise<boolean> => send({ action: "layers", items: { topic: patch } });
   const go = (index: number): void => {
@@ -244,7 +249,7 @@ export function StudioTopic({
           label={t("tools.live.card.previous")}
           icon="chevron-left"
           disabled={!shown}
-          onClick={() => go(at - 1)}
+          onClick={() => go(previous)}
           data-card-step="previous"
         />
         {/* The box scrolls with the keyboard too, so it takes the focus. */}
@@ -270,11 +275,18 @@ export function StudioTopic({
         <IconButton
           label={t("tools.live.card.next")}
           icon="chevron-right"
-          disabled={at >= items.length - 1}
-          onClick={() => go(at + 1)}
+          disabled={next === null}
+          onClick={() => {
+            if (next !== null) go(next);
+          }}
           data-card-step="next"
         />
       </div>
+      {allAnswered(comments, showAnswered) && (
+        <p className="muted tl-note" data-card-all-answered>
+          {t("tools.live.card.allAnswered")}
+        </p>
+      )}
     </div>
   );
 }

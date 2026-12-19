@@ -37,7 +37,7 @@
     "@lexical/rich-text": "0.54.0",
     "@lexical/selection": "0.54.0",
     "@modelcontextprotocol/server": "2.4.0",
-    "@simplewebauthn/server": "14.1.0",
+    "@simplewebauthn/server": "14.2.0",
     "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
     "eld": "2.1.1",
@@ -56,7 +56,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.72.0",
-    "@cloudflare/workers-types": "5.20261207.1",
+    "@cloudflare/workers-types": "5.20261209.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.2",
     "@react-router/dev": "8.5.1",
@@ -76,7 +76,7 @@
     "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.75.0",
     "vite": "8.4.1",
     "vitest": "5.1.0",
     "wrangler": "4.170.0"

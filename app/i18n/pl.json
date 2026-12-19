@@ -220,6 +220,7 @@
   "channels.disconnected": "Odłączono {platform}.",
   "channels.emotes.kick": "Emotki Kick pokazują się jako nazwy, nie jako obrazki.",
   "channels.emotes.twitch": "Emotki Twitch pokazują się jako obrazki.",
+  "channels.emotes.youtube": "Emoji YouTube i emoji członków pokazują się jako obrazki.",
   "channels.gaps.kick": "Kick nie zgłasza usuniętych wiadomości, czyszczenia czatu ani zdjęcia bana.",
   "channels.gaps.youtube": "YouTube nie zgłasza czyszczenia czatu ani zdjęcia bana.",
   "channels.gaps.instagram": "Instagram nie zgłasza usuniętych ani ukrytych komentarzy, banów, obserwacji ani prezentów. Chatbot nie pisze ani nie moderuje na Instagramie.",
@@ -2321,5 +2322,8 @@
   "notifications.empty.unreadTitle": "Brak nieprzeczytanych powiadomień",
   "notifications.empty.unreadBody": "Wszystko jest przeczytane. Nowe powiadomienia pojawią się tutaj.",
   "notifications.empty.mentionsTitle": "Brak wzmianek",
-  "notifications.empty.mentionsBody": "Gdy ktoś oznaczy Cię przez @ w komentarzu, zobaczysz to tutaj."
+  "notifications.empty.mentionsBody": "Gdy ktoś oznaczy Cię przez @ w komentarzu, zobaczysz to tutaj.",
+  "overlay.allTopicsAnswered": "Wszystkie tematy mają odpowiedź.",
+  "overlay.showAnswered": "Pokaż tematy i komentarze z odpowiedzią",
+  "tools.live.card.allAnswered": "Wszystkie komentarze tego tematu mają odpowiedź."
 }

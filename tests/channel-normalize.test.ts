@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   LIVE_WINDOW_MS,
   MAX_BADGES,
+  MAX_FRAGMENTS,
   MAX_TEXT_LENGTH,
   activityEventSchema,
   isLiveMessage,
@@ -315,6 +316,34 @@ describe("YouTube normalization", (): void => {
       authorDetails: { channelId: "UCa", displayName: "A" },
     });
     expect(youtubeEvents([item], "UC", now)).toMatchObject([{ text: "", fragments: [] }]);
+  });
+
+  it("shows YouTube and member emoji codes with known pictures, and other codes as their names", (): void => {
+    const url = "https://yt3.ggpht.com/hello-key-0123456789abcdef=w48-h48-c-k-nd";
+    const emojis = { ":_hello:": { id: "UCowner/hello", url, seenAt: now } };
+    const item = youtubeMessageSchema.parse(youtubeText("y10", "UCa", "hi :_hello::yt: at 10:30:45 :x: ok", {}));
+    const [chat] = youtubeEvents([item], "UC", now, emojis) as ActivityChat[];
+    expect(chat.fragments).toEqual([
+      { type: "text", text: "hi " },
+      { type: "emote", id: "UCowner/hello", name: "hello", url },
+      { type: "text", text: "yt", emote: true },
+      { type: "text", text: " at 10:30:45 :x: ok" },
+    ]);
+    expect(chat.text).toBe("hi helloyt at 10:30:45 :x: ok");
+    // Without known pictures, codes are still names; an object key such as `constructor` is no picture.
+    const [plain] = youtubeEvents([item], "UC", now) as ActivityChat[];
+    expect(plain.fragments[1]).toEqual({ type: "text", text: "hello", emote: true });
+    const key = youtubeMessageSchema.parse(youtubeText("y11", "UCa", ":constructor:", {}));
+    expect((youtubeEvents([key], "UC", now, emojis) as ActivityChat[])[0].fragments).toEqual([
+      { type: "text", text: "constructor", emote: true },
+    ]);
+  });
+
+  it("keeps the rest of a YouTube message with many emoji as one text fragment", (): void => {
+    const item = youtubeMessageSchema.parse(youtubeText("y12", "UCa", ":yt:".repeat(MAX_FRAGMENTS + 10), {}));
+    const [chat] = youtubeEvents([item], "UC", now) as ActivityChat[];
+    expect(chat.fragments).toHaveLength(MAX_FRAGMENTS - 1);
+    expect(chat.fragments.at(-1)).toEqual({ type: "text", text: ":yt:".repeat(12) });
   });
 });
 

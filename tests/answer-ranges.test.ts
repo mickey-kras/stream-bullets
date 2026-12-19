@@ -9,6 +9,7 @@ import type {
   CommentAnswer,
   DiscussionSnapshot,
   Entry,
+  OverlayComment,
   OverlayData,
   OverlayState,
 } from "../app/types";
@@ -869,6 +870,45 @@ describe("the data of the topic card", (): void => {
     expect(owner.topicComments?.items).toHaveLength(50);
     expect(owner.topicComments?.items[0].id).toBe(first);
     expect(owner.topicComments?.total).toBe(62);
+  });
+
+  it("marks the comments of the owner that have an answer, and counts them", async (): Promise<void> => {
+    await feature();
+    await call("POST", `comments/${second}/answer`, { user: "owner", body: { action: "start" } });
+    const owner = await data({ locale: null, keep: [] });
+    expect(owner.topicComments?.items.map((comment) => [comment.id, comment.answered])).toEqual([
+      [first, false],
+      [second, true],
+    ]);
+    expect(owner.topicComments).toMatchObject({ total: 2, answered: 1 });
+    // The overlay gets no marks.
+    for (const comment of (await data()).topicCards ?? []) expect(comment).not.toHaveProperty("answered");
+  });
+
+  it("lists the comments without an answer past 50, the oldest first", async (): Promise<void> => {
+    await feature();
+    const more: number[] = Array.from({ length: 60 }, (_: unknown, index: number): number => index + 1);
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO entry_comments (id,entry_id,author_id,text,created_at)
+          SELECT 'more-'||value, ?1, 'author', 'Comment '||value, 5000+value FROM json_each(?2)`,
+      ).bind(topic, JSON.stringify(more)),
+      // The two comments of the seed and the oldest 50 more have an answer.
+      env.DB.prepare(
+        `INSERT INTO answer_ranges (id,streamer_id,entry_id,comment_id,source,started_at,ended_at,ended_by)
+          SELECT 'r-'||c.id,?2,?1,c.id,'manual',1,2,'manual' FROM entry_comments c
+          WHERE c.entry_id=?1 AND c.parent_id IS NULL ORDER BY c.created_at LIMIT 52`,
+      ).bind(topic, page),
+    ]);
+    const owner = await data({ locale: null, keep: [] });
+    const items: OverlayComment[] = owner.topicComments?.items ?? [];
+    expect(items).toHaveLength(50);
+    expect(items.filter((comment) => !comment.answered).map((comment) => comment.id)).toEqual(
+      more.slice(50).map((value: number): string => `more-${value}`),
+    );
+    const times: number[] = items.map((comment) => comment.createdAt);
+    expect(times).toEqual([...times].sort((a: number, b: number): number => a - b));
+    expect(owner.topicComments).toMatchObject({ total: 62, answered: 52 });
   });
 
   it("gives the owner the newest automatic range of what the card shows", async (): Promise<void> => {

@@ -205,7 +205,7 @@ describe("the controls of the topic card in Live Studio", (): void => {
     renderToStaticMarkup(
       createElement(LiveTopicCard, {
         item: shown,
-        comments: { items: list, total, reply },
+        comments: { items: list, total, answered: 0, reply },
         now: T0 + 2_835_000 + 203_000,
         busy,
         run,
@@ -326,7 +326,7 @@ describe("the controls of the topic card in Live Studio", (): void => {
     });
     const part = (layers: OverlayLayers, more: Partial<OverlayData>): string =>
       renderToStaticMarkup(createElement(LiveTopics, { scene: sceneOf(more), state: state(layers), busy: false, run }));
-    const comments = { items, total: 3, reply: open };
+    const comments = { items, total: 3, answered: 0, reply: open };
     const html: string = part(onGrid, { topicComments: comments });
     expect(html).toContain('data-live-card="replying"');
     expect(html).toContain("Comment 2 of 3");

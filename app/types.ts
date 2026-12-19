@@ -581,6 +581,8 @@ export interface OverlayComment {
   likes: number;
   // The stored translation, as `Comment.translation`.
   translation?: Comment["translation"];
+  // Only in the list of the owner: the comment has a time range, as `answered` of `TopicOnStream` counts it.
+  answered?: boolean;
 }
 
 export interface OverlayData {
@@ -617,9 +619,10 @@ export interface OverlayData {
   // step of the card shows its comment from this list at once, before the page loads again.
   topicCards?: OverlayComment[];
   // Only for the owner. `items`: the comments that the card can show, the oldest first and a maximum of 50, with
-  // their translations to the language of the owner. `total`: all such comments of the topic. `reply`: the newest
+  // their translations to the language of the owner. Past 50, the comments without an answer are the ones listed.
+  // `total`: all such comments of the topic, and `answered`: how many of them have an answer. `reply`: the newest
   // automatic time range of what the card shows, its comment or else its topic. Null without one.
-  topicComments?: { items: OverlayComment[]; total: number; reply: AnswerRange | null };
+  topicComments?: { items: OverlayComment[]; total: number; answered: number; reply: AnswerRange | null };
 }
 
 export type ModerationTarget = (typeof MODERATION_TARGETS)[number];

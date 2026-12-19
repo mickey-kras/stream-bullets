@@ -620,17 +620,36 @@ export async function unsubscribe(
   return failed;
 }
 
-/** The live chat of the channel's active broadcast, or null when it is not live. Costs 1 quota unit. */
-export async function youtubeLiveChat(accessToken: string): Promise<string | null> {
+/**
+ * The live chat of the channel's active broadcast and the broadcast's video (null when the API leaves it out), or
+ * null when it is not live. Costs 1 quota unit.
+ */
+export async function youtubeLiveChat(
+  accessToken: string,
+): Promise<{ liveChatId: string; videoId: string | null } | null> {
   const body = z
-    .object({ items: z.array(z.object({ snippet: z.object({ liveChatId: z.string().max(128).optional() }) })) })
+    .object({
+      items: z.array(
+        z.object({
+          id: withFallback(
+            z
+              .string()
+              .regex(/^[\w-]{11}$/)
+              .optional(),
+            undefined,
+          ),
+          snippet: z.object({ liveChatId: z.string().max(128).optional() }),
+        }),
+      ),
+    })
     .parse(
       await getJson(
         "https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet&broadcastStatus=active&broadcastType=all",
         { Authorization: `Bearer ${accessToken}` },
       ),
     );
-  return body.items.find((item) => item.snippet.liveChatId)?.snippet.liveChatId ?? null;
+  const live = body.items.find((item) => item.snippet.liveChatId);
+  return live?.snippet.liveChatId ? { liveChatId: live.snippet.liveChatId, videoId: live.id ?? null } : null;
 }
 
 /** The amount of a Super Chat or a Super Sticker. The API sends the micros as a string of digits. */
