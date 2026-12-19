@@ -204,6 +204,7 @@
   "channels.disconnected": "{platform} डिस्कनेक्ट हो गया।",
   "channels.emotes.kick": "Kick के इमोट तस्वीर की जगह अपने नाम से दिखते हैं।",
   "channels.emotes.twitch": "Twitch के इमोट तस्वीर के रूप में दिखते हैं।",
+  "channels.emotes.youtube": "YouTube के इमोजी और मेंबर इमोजी तस्वीर के रूप में दिखते हैं।",
   "channels.gaps.kick": "Kick मिटाए गए संदेश, चैट साफ़ होने और बैन हटने की जानकारी नहीं देता।",
   "channels.gaps.youtube": "YouTube चैट साफ़ होने और बैन हटने की जानकारी नहीं देता।",
   "channels.gaps.instagram": "Instagram मिटाए गए या छिपाए गए कमेंट, बैन, फ़ॉलो या गिफ़्ट की जानकारी नहीं देता। चैटबॉट Instagram पर न पोस्ट करता है, न मॉडरेट करता है।",
@@ -2239,5 +2240,8 @@
   "notifications.empty.unreadTitle": "कोई अपठित सूचना नहीं",
   "notifications.empty.unreadBody": "आपने सब पढ़ लिया। नई सूचनाएँ यहाँ दिखेंगी।",
   "notifications.empty.mentionsTitle": "अभी कोई उल्लेख नहीं",
-  "notifications.empty.mentionsBody": "जब कोई टिप्पणी में @ से आपका उल्लेख करेगा, वह यहाँ दिखेगा।"
+  "notifications.empty.mentionsBody": "जब कोई टिप्पणी में @ से आपका उल्लेख करेगा, वह यहाँ दिखेगा।",
+  "overlay.allTopicsAnswered": "सभी विषयों का जवाब दिया जा चुका है।",
+  "overlay.showAnswered": "जवाब दिए गए विषय और टिप्पणियाँ दिखाएँ",
+  "tools.live.card.allAnswered": "इस विषय की सभी टिप्पणियों का जवाब दिया जा चुका है।"
 }

@@ -173,11 +173,12 @@ test("the owner steps through the comments of a topic on a live stream, and each
     ).toBeVisible();
     await shot(reader, "viewer-live");
 
-    // The left arrow goes back through the comments to the topic: the comment ends, the topic goes on.
-    await card.getByRole("button", { name: "Previous comment" }).click();
-    await expect(card.locator("[data-card-title]")).toHaveText("Comment 1 of 3");
+    // The left arrow skips the first comment, which has its answer, and goes back to the topic: the comment ends, the
+    // topic goes on.
     await card.getByRole("button", { name: "Previous comment" }).click();
     await expect(card.locator("[data-card-title]")).toHaveText("Topic");
+    // "Show answered" is off by default: it would bring the answered comments back to the arrows.
+    await expect(panel.getByRole("checkbox", { name: "Show answered topics and comments" })).not.toBeChecked();
     await expect(card).toHaveAttribute("data-live-card", "replying");
     await expect(obsCard.locator("h1")).toHaveText("Friday questions");
 

@@ -204,6 +204,7 @@
   "channels.disconnected": "{platform} déconnecté.",
   "channels.emotes.kick": "Les emotes Kick s’affichent sous forme de noms, pas d’images.",
   "channels.emotes.twitch": "Les emotes Twitch s’affichent sous forme d’images.",
+  "channels.emotes.youtube": "Les emojis YouTube et les emojis de membres s’affichent sous forme d’images.",
   "channels.gaps.kick": "Kick ne signale ni les messages supprimés, ni les chats vidés, ni les levées de bannissement.",
   "channels.gaps.youtube": "YouTube ne signale ni les chats vidés ni les levées de bannissement.",
   "channels.gaps.instagram": "Instagram ne signale ni les commentaires supprimés ou masqués, ni les bannissements, abonnements ou cadeaux. Le chatbot ne publie pas et ne modère pas sur Instagram.",
@@ -2239,5 +2240,8 @@
   "notifications.empty.unreadTitle": "Aucune notification non lue",
   "notifications.empty.unreadBody": "Vous avez tout lu. Les nouvelles notifications apparaissent ici.",
   "notifications.empty.mentionsTitle": "Aucune mention pour l’instant",
-  "notifications.empty.mentionsBody": "Quand quelqu’un vous mentionne avec @ dans un commentaire, cela apparaît ici."
+  "notifications.empty.mentionsBody": "Quand quelqu’un vous mentionne avec @ dans un commentaire, cela apparaît ici.",
+  "overlay.allTopicsAnswered": "Tous les sujets ont une réponse.",
+  "overlay.showAnswered": "Afficher les sujets et commentaires avec réponse",
+  "tools.live.card.allAnswered": "Tous les commentaires de ce sujet ont une réponse."
 }
