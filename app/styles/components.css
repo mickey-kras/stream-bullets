@@ -973,14 +973,9 @@ button.danger-outline:hover { background: var(--danger-bg); }
 .mash-pick[aria-pressed="true"] { background: var(--c); color: var(--on-gold); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--c); }
 .mash-pick[aria-pressed="true"] kbd { background: var(--on-gold); color: var(--c); }
 .mash-countdown { display: grid; place-items: center; min-height: 220px; }
-.mash-countdown span { font: 700 160px/1 var(--heading); color: var(--gold); }
-/* The count pulses only with motion allowed: by the system, or by "Full motion" in the display settings. */
-@media (prefers-reduced-motion: no-preference) {
-  .mash-countdown span { animation: mash-count 1s ease-out infinite; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-motion="full"] .mash-countdown span { animation: mash-count 1s ease-out infinite; }
-}
+/* The display preferences resolve the system setting and any user override before paint. */
+html[data-reduced="false"] .mash-countdown { --countdown-pulse: mash-count 1s ease-out infinite; }
+.mash-countdown span { font: 700 160px/1 var(--heading); color: var(--gold); animation: var(--countdown-pulse, none); }
 @keyframes mash-count { from { transform: scale(1.4); opacity: .3; } 30% { transform: scale(1); opacity: 1; } }
 .mash-live { display: flex; align-items: center; gap: 22px; }
 .mash-live .mash-bars { flex: 1; }
