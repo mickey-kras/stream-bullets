@@ -104,7 +104,7 @@ it("starts with the loader's list and reads GET /api/channels only after the int
   expect(fetched).not.toHaveBeenCalled();
   await tick();
   expect(fetched).toHaveBeenCalledTimes(1);
-  expect(fetched).toHaveBeenLastCalledWith("/api/channels", { credentials: "same-origin" });
+  expect(fetched).toHaveBeenLastCalledWith("/api/channels", { mode: "same-origin", credentials: "same-origin" });
   expect(render(loaded)).toEqual({ channels: broken, stale: false });
 });
 

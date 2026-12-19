@@ -32,8 +32,27 @@ export function useImageUrl(url: string | null): string | null {
   return `${url}${separator}v=${version}`;
 }
 
+function photoUrl(value: string | null): string | null {
+  if (!value) return null;
+  if (value.startsWith("blob:")) {
+    const origin = globalThis.location?.origin;
+    if (!origin) return null;
+    const prefix = `blob:${origin}/`;
+    if (!value.startsWith(prefix)) return null;
+    const id = value.slice(prefix.length);
+    return /^[a-z0-9-]+$/i.test(id) ? `blob:${origin}/${encodeURIComponent(id)}` : null;
+  }
+  const image = /^\/images\/(avatar|logo)\/([\w.%-]+)(\?v=\d+)?$/.exec(value);
+  if (!image || /^(?:\.|%2e){1,2}$/i.test(image[2])) return null;
+  return `/images/${image[1]}/${image[2]}${image[3] ?? ""}`;
+}
+
 function Photo({ url, className }: Readonly<{ url: string; className: string }>): ReactNode {
-  return <img className={`user-avatar ${className}`.trim()} src={useImageUrl(url) ?? url} alt="" loading="lazy" />;
+  const src = photoUrl(useImageUrl(url));
+  if (!src) {
+    return <Picture source={personPicture(null, null)} className={className} />;
+  }
+  return <img className={`user-avatar ${className}`.trim()} src={src} alt="" loading="lazy" />;
 }
 
 // Decorative image; adjacent text provides the name.

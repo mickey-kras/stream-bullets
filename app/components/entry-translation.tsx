@@ -40,11 +40,13 @@ function known(entry: Entry, current: State): EntryText | null | undefined {
 }
 
 function ask(entry: Entry): void {
-  const key: string = `${entry.id}:${getLocale()}:${signature(entry)}`;
+  const id = entry.id;
+  if (typeof id !== "string" || !/^[a-f0-9-]{36}$/.test(id)) return;
+  const key: string = `${id}:${getLocale()}:${signature(entry)}`;
   if (asked.has(key) || translationOff()) return;
   asked.add(key);
   requestTranslation<{ translation: EntryText | null }>(
-    `/api/entries/${entry.id}/translation`,
+    `/api/entries/${encodeURIComponent(id)}/translation`,
     { locale: getLocale(), title: entry.title, body: entry.body, options: entry.options },
     (): boolean => !wanted.has(entry.id),
   )
