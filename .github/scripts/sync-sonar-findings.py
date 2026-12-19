@@ -365,7 +365,7 @@ def main() -> int:
         client,
         "/api/issues/search",
         "issues",
-        componentKeys=project_key,
+        components=project_key,
         inNewCodePeriod=True,
         resolved=False,
     )
@@ -373,9 +373,9 @@ def main() -> int:
         client,
         "/api/hotspots/search",
         "hotspots",
-        projectKey=project_key,
+        project=project_key,
         status="TO_REVIEW",
-        sinceLeakPeriod=True,
+        inNewCodePeriod=True,
     )
     findings = tracked_findings(
         gate,
