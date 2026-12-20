@@ -40,12 +40,16 @@ const openRows = z.array(
     // The end of the stream session of the range, and the scheduled end of its stream of the schedule.
     session_end: z.number().nullable(),
     event_end: z.number().nullable(),
+    // The links of the range, as JSON: platform and address.
+    links: z.string(),
   }),
 );
 type OpenRow = z.infer<typeof openRows>[number];
 
 const OPEN_SQL = `SELECT r.id,r.entry_id,r.comment_id,r.started_at,r.session_id,r.event_id,s.ended_at AS session_end,
-    e.starts_at+e.duration_min*60000 AS event_end
+    e.starts_at+e.duration_min*60000 AS event_end,
+    (SELECT json_group_array(json_object('platform',l.platform,'url',l.url)) FROM answer_range_links l
+      WHERE l.range_id=r.id) AS links
   FROM answer_ranges r LEFT JOIN stream_sessions s ON s.id=r.session_id LEFT JOIN stream_events e ON e.id=r.event_id
   WHERE r.streamer_id=? AND r.source='auto' AND r.ended_at IS NULL`;
 
@@ -143,10 +147,41 @@ function startStatements(
   ];
 }
 
+const storedLinks = z.array(z.object({ platform: z.string(), url: z.string() }));
+const TWITCH_VOD = /^https:\/\/www\.twitch\.tv\/videos\/\d+$/;
+
+// Each link of a live platform that a range of the live broadcast does not have yet: a platform that went live
+// after the start of the range, or whose address the server learned later. The time code of the start is the start
+// of the range on that platform, and 0 for a platform that went live after it. A Twitch link to the channel moves
+// to the VOD once Twitch has one: a range that started before the stream links to the schedule's channel address.
+function linkStatements(env: AppEnv, row: OpenRow, live: LiveSource): D1PreparedStatement[] {
+  const known = storedLinks.parse(JSON.parse(row.links));
+  return live.links.flatMap((link: LiveLink): D1PreparedStatement[] => {
+    const stored = known.find((item: { platform: string }): boolean => item.platform === link.platform);
+    const offset: number = answerOffset(row.started_at, link.startedAt);
+    if (!stored)
+      return [
+        env.DB.prepare(
+          `INSERT OR IGNORE INTO answer_range_links (range_id,platform,url,stream_started_at,offset_s)
+            SELECT ?1,?2,?3,?4,?5 WHERE EXISTS(SELECT 1 FROM answer_ranges WHERE id=?1 AND ended_at IS NULL)`,
+        ).bind(row.id, link.platform, link.url, link.startedAt, offset),
+      ];
+    if (link.platform !== "twitch" || TWITCH_VOD.test(stored.url) || !TWITCH_VOD.test(link.url)) return [];
+    return [
+      env.DB.prepare(
+        `UPDATE answer_range_links SET url=?3,stream_started_at=?4,offset_s=?5 WHERE range_id=?1 AND platform='twitch'
+          AND url=?2 AND EXISTS(SELECT 1 FROM answer_ranges WHERE id=?1 AND ended_at IS NULL)`,
+      ).bind(row.id, stored.url, link.url, link.startedAt, offset),
+    ];
+  });
+}
+
 /**
  * Brings the automatic ranges of a page to the state of its overlay and its stream at the time `at`. It ends each
  * range in progress that the overlay does not ask for, or all of them without a live stream, and starts each range
- * that is not in progress. A second run with the same state changes nothing. True when a range started or ended.
+ * that is not in progress. A range in progress gets a link for each live platform that it has no link of, and the
+ * Twitch VOD for a link to the channel. A second run with the same state changes nothing. True when a range started,
+ * ended or got a link.
  */
 export async function syncAnswerRanges(
   env: AppEnv,
@@ -186,7 +221,11 @@ export async function syncAnswerRanges(
         .filter((range: Wanted): boolean => !current.some((row: OpenRow): boolean => same(row, range)))
         .flatMap((range: Wanted): D1PreparedStatement[] => startStatements(env, streamerId, range, at, live))
     : [];
-  const statements: D1PreparedStatement[] = [...ends, ...starts];
+  // Each range of the live broadcast gets its links first, also one that ends now: its end then sets theirs too.
+  const links: D1PreparedStatement[] = live
+    ? current.flatMap((row: OpenRow): D1PreparedStatement[] => linkStatements(env, row, live))
+    : [];
+  const statements: D1PreparedStatement[] = [...links, ...ends, ...starts];
   if (statements.length === 0) return false;
   await env.DB.batch(statements);
   return true;

@@ -60,9 +60,14 @@ export function useCommentTranslation(
     mentions: original ? comment.mentions : translation.mentions,
     control: (
       <p className="comment-translation">
-        {!original && <TranslatedFrom from={translation.from} />}
+        <Icon name="translate" size={16} />
+        {!original && (
+          <>
+            <TranslatedFrom from={translation.from} />
+            <span aria-hidden="true">·</span>
+          </>
+        )}
         <button type="button" aria-pressed={original} onClick={() => setOriginal(!original)}>
-          <Icon name="translate" size={16} />
           {label}
         </button>
       </p>

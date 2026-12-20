@@ -86,6 +86,7 @@ const ROUTES: Readonly<Record<string, "GET" | "POST">> = {
   "/chat-moderate": "POST",
   "/chat-release": "POST",
   "/publish": "POST",
+  "/live-video": "POST",
 };
 
 function reply(message: string, status: number): Response {
@@ -237,12 +238,13 @@ export class ChannelIngest extends DurableObject<AppEnv> {
     if (url.pathname === "/close") return this.closeAll();
     if (url.pathname === "/refresh") return Response.json(await this.youtube.refreshRequested());
     if (url.pathname.startsWith("/chat-")) return this.chatRequest(url.pathname, request);
-    if (/^\/(alert|goal-count|playground|tip$|publish$)/.test(url.pathname))
+    if (/^\/(alert|goal-count|playground|tip$|publish$|live-video$)/.test(url.pathname))
       return this.hostRequest(url.pathname, request);
     return this.platformRequest(url.pathname, platform, request);
   }
-  /** A request for the alert host or for the playground, a tip, which goes to the alerts too, or a publish. */
+  /** A request for the alert host, the playground, a tip (to the alerts too), a publish, or the live YouTube video. */
   private async hostRequest(pathname: string, request: Request): Promise<Response> {
+    if (pathname === "/live-video") return Response.json({ videoId: await this.youtube.liveVideoId() });
     if (pathname === "/publish") return this.publish(request);
     if (pathname === "/tip") return this.tip(request);
     if (pathname.startsWith("/alert")) return this.alerts.route(pathname, request, this.ingest.bind(this));
