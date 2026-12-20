@@ -270,9 +270,20 @@ The card records the time of each reply on a live stream. The owner does not sta
   Keep **Live** open with the card on stream: at the scheduled start, the page asks the server to start the range.
   The page also asks when **Live** opens during such a stream.
 
-On the public page, a topic with such a range shows **On stream now** or **Discussed on stream**.
-The line has the time ranges and a link for each platform: YouTube, Twitch, Kick, then the other platforms.
-A second line shows how many comments have an answer, for example **3 of 12 comments answered**.
+On the public page, a topic with such a range shows a card: **On stream now** or **Discussed on stream**.
+The card has the stream, its date, and each time range with its length, for example **1:24:19–1:25:27 (1 min 8 s)**.
+It has a button for each platform: YouTube, Twitch, Kick, then the other platforms.
+A comment with an answer shows the same card: **Answered on stream** or **Replying now**.
+A line under the topic card shows how many comments have an answer, for example **3 of 12 comments answered**.
+
+The page owner has a **⋯** menu on each range of a comment that ended:
+
+- **Edit time range** opens the times in place of the card. Type them as hours, minutes and seconds, as the video
+  player shows them. The **−5 s** and **+5 s** buttons move a time by five seconds. The links of every platform move
+  together. The end must not be earlier than the start.
+- **Start replying again** starts a new range. The earlier ranges stay.
+- **Remove this time range** removes one range. It shows when the comment has more than one range.
+- **Remove the answered mark** removes every range of the comment.
 See [Replies on stream](api.md#replies-on-stream).
 
 ### Message banner

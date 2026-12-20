@@ -1,3 +1,4 @@
+import { DropdownMenu } from "radix-ui";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { intlLocale, t, tn, type MessageId } from "../i18n";
 import type { AnswerRange, AnswerRangeLink, CommentAnswer, TopicOnStream } from "../types";
@@ -11,40 +12,46 @@ export function clock(seconds: number): string {
   return `${Math.floor(seconds / 3600)}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
 }
 
-function TimeCodeField({
-  label,
-  value,
-  onChange,
-}: Readonly<{ label: string; value: string; onChange: (value: string) => void }>): ReactNode {
-  return (
-    <label>
-      {label}
-      <input
-        type="number"
-        min={0}
-        max={172_800}
-        step={1}
-        required
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
-  );
+/** The largest time code of a range: 48 hours, as the server takes it. */
+const MAX_TIME_CODE = 172_800;
+/** The step of the buttons beside a time code. */
+const NUDGE_S = 5;
+
+/** A typed time code in seconds: h:mm:ss, m:ss or seconds alone. Null for any other text or one past the limit. */
+export function parseClock(text: string): number | null {
+  const match: RegExpExecArray | null = /^\s*(?:(\d+):)?(?:(\d+):)?(\d+)\s*$/.exec(text);
+  if (!match) return null;
+  const parts: number[] = [match[1], match[2], match[3]].filter((part) => part !== undefined).map(Number);
+  const [seconds = 0, minutes = 0, hours = 0] = parts.reverse();
+  if (parts.length > 1 && seconds > 59) return null;
+  if (parts.length > 2 && minutes > 59) return null;
+  const total: number = hours * 3600 + minutes * 60 + seconds;
+  return total <= MAX_TIME_CODE ? total : null;
+}
+
+/** The length of a range in words: "45 s", "1 min 8 s", or "1 h 2 min". */
+export function lengthText(seconds: number): string {
+  const whole: number = Math.max(0, Math.round(seconds));
+  if (whole >= 3600)
+    return t("discussion.lengthHours", { h: Math.floor(whole / 3600), m: Math.floor((whole % 3600) / 60) });
+  if (whole >= 60) return t("discussion.lengthMinutes", { m: Math.floor(whole / 60), s: whole % 60 });
+  return t("discussion.lengthSeconds", { s: whole });
 }
 
 /**
  * The time of a range as its first link has it: "from" the start while the owner replies, else the start and the
- * end. Null: the range has no link, or it is a mark from before the end time code was kept.
+ * end with the length. Null: the range has no link, or it is a mark from before the end time code was kept.
  */
 function rangeTime(range: AnswerRange): string | null {
   const link: AnswerRangeLink | undefined = range.links[0];
   if (!link) return null;
   if (range.endedAt === null) return t("discussion.answerFrom", { time: clock(link.offsetSeconds) });
   if (link.endOffsetSeconds === null) return null;
-  return `${clock(link.offsetSeconds)}–${clock(link.endOffsetSeconds)}`;
+  const length: string = lengthText(link.endOffsetSeconds - link.offsetSeconds);
+  return `${clock(link.offsetSeconds)}–${clock(link.endOffsetSeconds)} (${length})`;
 }
 
-/** The ranges that one line shows: a reply in progress alone, else the ranges in a row that have the same stream. */
+/** The ranges that one card shows: a reply in progress alone, else the ranges in a row that have the same stream. */
 function rangeLines(ranges: readonly AnswerRange[]): AnswerRange[][] {
   // The UTC day, so the server and the browser make the same lines.
   const day = (range: AnswerRange): string =>
@@ -58,27 +65,14 @@ function rangeLines(ranges: readonly AnswerRange[]): AnswerRange[][] {
   return lines;
 }
 
-/** The words of a line: for a range in progress and for a range that ended, each with and without its stream. */
+/** The title of a card: for a range in progress and for a range that ended. */
 interface RangeWords {
   now: MessageId;
-  nowOn: MessageId;
   done: MessageId;
-  doneOn: MessageId;
 }
 
-const COMMENT_WORDS: RangeWords = {
-  now: "discussion.replyingNow",
-  nowOn: "discussion.replyingOnStream",
-  done: "discussion.answered",
-  doneOn: "discussion.answeredOnStream",
-};
-
-const TOPIC_WORDS: RangeWords = {
-  now: "entry.onStream.now",
-  nowOn: "entry.onStream.nowOn",
-  done: "entry.onStream.discussed",
-  doneOn: "entry.onStream.discussedOn",
-};
+const COMMENT_WORDS: RangeWords = { now: "discussion.replyingNow", done: "discussion.answeredTitle" };
+const TOPIC_WORDS: RangeWords = { now: "entry.onStream.now", done: "entry.onStream.discussed" };
 
 /** The address of a link to a stream, or null when it must not open: only HTTP and HTTPS. */
 function watchHref(url: string): string | null {
@@ -90,108 +84,313 @@ function watchHref(url: string): string | null {
   }
 }
 
-function rangeText(range: AnswerRange, words: RangeWords): string {
-  const replying: boolean = range.endedAt === null;
-  if (!range.stream) return t(replying ? words.now : words.done);
-  return t(replying ? words.nowOn : words.doneOn, {
-    title: range.stream.titleTranslation ?? range.stream.title,
-    date: new Date(range.stream.startedAt).toLocaleDateString(intlLocale()),
-  });
+/** The stream and its date, in the language of the reader. Empty for a range without a stream. */
+function streamText(range: AnswerRange): string[] {
+  if (!range.stream) return [];
+  return [
+    range.stream.titleTranslation ?? range.stream.title,
+    new Date(range.stream.startedAt).toLocaleDateString(intlLocale(), { dateStyle: "medium" }),
+  ];
 }
 
-function RangeLine({ ranges, words }: Readonly<{ ranges: readonly AnswerRange[]; words: RangeWords }>): ReactNode {
-  const replying: boolean = ranges[0].endedAt === null;
-  const first: string | null = ranges[0].links[0] ? watchHref(ranges[0].links[0].url) : null;
-  const text: string = rangeText(ranges[0], words);
-  return (
-    <p className="comment-answer-line" data-replying={replying || undefined}>
-      <Icon name={replying ? "play" : "check"} size={14} />
-      {first === null ? (
-        text
-      ) : (
-        <a href={first} target="_blank" rel="noopener noreferrer">
-          {text}
-        </a>
-      )}
-      {ranges.map((range: AnswerRange): ReactNode => {
-        const time: string | null = rangeTime(range);
-        return (
-          range.links.length > 0 && (
-            <span className="comment-answer-watch" key={range.id}>
-              {time !== null && (
-                <span className={replying ? undefined : "comment-answer-range"} data-answer-range>
-                  {time}
-                </span>
-              )}
-              <span className="comment-answer-links">
-                {range.links.map(
-                  (link: AnswerRangeLink): ReactNode => (
-                    <a
-                      key={link.platform}
-                      href={watchHref(link.url) ?? undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      // Each range has a link with this name, so the time tells them apart.
-                      aria-label={time === null ? undefined : `${platformLabel[link.platform]}, ${time}`}
-                    >
-                      {platformLabel[link.platform]}
-                    </a>
-                  ),
-                )}
-              </span>
-            </span>
-          )
-        );
-      })}
-    </p>
+/** A button for each platform of a range, to its moment in the stream. */
+function WatchLinks({ range }: Readonly<{ range: AnswerRange }>): ReactNode {
+  const start: string | null = range.links[0] ? clock(range.links[0].offsetSeconds) : null;
+  return range.links.map(
+    (link: AnswerRangeLink): ReactNode => (
+      <a
+        key={link.platform}
+        className="button-link answer-watch"
+        href={watchHref(link.url) ?? undefined}
+        target="_blank"
+        rel="noopener noreferrer"
+        // Each range has a link with this name, so the time tells them apart.
+        aria-label={
+          start === null ? undefined : t("discussion.watchOn", { platform: platformLabel[link.platform], time: start })
+        }
+        data-answer-watch={link.platform}
+      >
+        <Icon name="play" size={14} />
+        {platformLabel[link.platform]}
+      </a>
+    ),
   );
 }
 
-/** The time codes of one range, which the page owner can change. `removable`: the comment has another range. */
+/** What the page owner can do with an answered range. */
+interface RangeActions {
+  busy: boolean;
+  /** The comment has another range, so this one can go alone. */
+  removable: boolean;
+  /** Null: the range has no link, so it has no time code to change. */
+  edit: (() => void) | null;
+  /** Null: a reply is in progress, and the server takes one reply at a time. */
+  again: (() => void) | null;
+  remove: () => void;
+  unmark: () => void;
+}
+
+/** The menu of the actions of a range: change its time, reply again, remove it, or remove the mark. */
+function ActionsMenu({ actions }: Readonly<{ actions: RangeActions }>): ReactNode {
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild disabled={actions.busy}>
+        <button type="button" className="answer-menu-button" aria-label={t("discussion.answerActions")}>
+          <Icon name="more" size={18} />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="answer-menu" align="end" sideOffset={4}>
+          {actions.edit && (
+            <DropdownMenu.Item className="answer-menu-item" onSelect={actions.edit}>
+              <Icon name="sort-new" size={18} />
+              {t("discussion.editTimeRange")}
+            </DropdownMenu.Item>
+          )}
+          {actions.again && (
+            <DropdownMenu.Item className="answer-menu-item" onSelect={actions.again}>
+              <Icon name="mic" size={18} />
+              {t("discussion.startReplyingAgain")}
+            </DropdownMenu.Item>
+          )}
+          {(actions.edit || actions.again) && <DropdownMenu.Separator className="answer-menu-line" />}
+          {actions.removable && (
+            <DropdownMenu.Item className="answer-menu-item" data-danger onSelect={actions.remove}>
+              <Icon name="trash" size={18} />
+              {t("discussion.removeAnswerRange")}
+            </DropdownMenu.Item>
+          )}
+          <DropdownMenu.Item className="answer-menu-item" data-danger onSelect={actions.unmark}>
+            <Icon name="trash" size={18} />
+            {t("discussion.unmarkAnswered")}
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
+
+/**
+ * One card: the ranges of one stream, with the stream, its date, each time range with its length, and a button to
+ * that moment on each platform. One range has its time beside the stream; more ranges each have a row. `actions`:
+ * the menu of the page owner for each range that ended.
+ */
+function AnswerCard({
+  ranges,
+  words,
+  actions,
+}: Readonly<{
+  ranges: readonly AnswerRange[];
+  words: RangeWords;
+  actions?: (range: AnswerRange) => RangeActions;
+}>): ReactNode {
+  const replying: boolean = ranges[0].endedAt === null;
+  const title: string = t(replying ? words.now : words.done);
+  const single: boolean = ranges.length === 1;
+  const time = (range: AnswerRange): ReactNode => {
+    const text: string | null = rangeTime(range);
+    return text === null ? null : (
+      <span className="answer-card-time" data-answer-range>
+        {text}
+      </span>
+    );
+  };
+  const meta: string[] = streamText(ranges[0]);
+  return (
+    <section className="answer-card" aria-label={title} data-replying={replying || undefined}>
+      <span className="answer-card-badge">
+        <Icon name={replying ? "play" : "check"} size={18} />
+      </span>
+      <div className="answer-card-text">
+        <strong className="answer-card-title">{title}</strong>
+        {(meta.length > 0 || (single && rangeTime(ranges[0]) !== null)) && (
+          <span className="answer-card-meta">
+            {meta.join(" · ")}
+            {meta.length > 0 && single && rangeTime(ranges[0]) !== null && " · "}
+            {single && time(ranges[0])}
+          </span>
+        )}
+      </div>
+      <div className="answer-card-ranges">
+        {ranges.map(
+          (range: AnswerRange): ReactNode =>
+            (range.links.length > 0 || (actions && range.endedAt !== null)) && (
+              <div className="answer-card-range" key={range.id}>
+                {!single && time(range)}
+                <WatchLinks range={range} />
+                {actions && range.endedAt !== null && <ActionsMenu actions={actions(range)} />}
+              </div>
+            ),
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** One time code of the form, with the buttons that move it by five seconds. */
+function TimeCodeField({
+  id,
+  label,
+  value,
+  invalid,
+  hint,
+  earlier,
+  later,
+  onChange,
+}: Readonly<{
+  id: string;
+  label: string;
+  value: string;
+  invalid: boolean;
+  hint: string;
+  earlier: string;
+  later: string;
+  onChange: (value: string) => void;
+}>): ReactNode {
+  const nudge = (by: number): void => {
+    const seconds: number | null = parseClock(value);
+    if (seconds !== null) onChange(clock(Math.min(MAX_TIME_CODE, Math.max(0, seconds + by))));
+  };
+  const step: string = t("discussion.lengthSeconds", { s: NUDGE_S });
+  return (
+    <div className="answer-edit-time">
+      <div className="answer-edit-field">
+        <label htmlFor={id}>{label}</label>
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          required
+          value={value}
+          aria-invalid={invalid || undefined}
+          aria-describedby={hint}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </div>
+      <button type="button" className="answer-nudge" aria-label={earlier} onClick={() => nudge(-NUDGE_S)}>
+        −{step}
+      </button>
+      <button type="button" className="answer-nudge" aria-label={later} onClick={() => nudge(NUDGE_S)}>
+        +{step}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The time codes of one range, which the page owner can change, as h:mm:ss with steps of five seconds. The links
+ * of every platform move together.
+ */
 function RangeTimeForm({
   range,
-  removable,
   busy,
   send,
+  close,
 }: Readonly<{
   range: AnswerRange;
-  removable: boolean;
   busy: boolean;
-  send: (body: unknown) => Promise<void>;
+  send: (body: unknown) => Promise<boolean>;
+  close: () => void;
 }>): ReactNode {
   const link: AnswerRangeLink = range.links[0];
   const hasEnd: boolean = link.endOffsetSeconds !== null;
-  const [start, setStart] = useState<string>(String(link.offsetSeconds));
-  const [end, setEnd] = useState<string>(String(link.endOffsetSeconds ?? 0));
+  const [start, setStart] = useState<string>(clock(link.offsetSeconds));
+  const [end, setEnd] = useState<string>(clock(link.endOffsetSeconds ?? 0));
+  const [checked, setChecked] = useState<boolean>(false);
+  const startAt: number | null = parseClock(start);
+  const endAt: number | null = hasEnd ? parseClock(end) : null;
+  let problem: string = "";
+  if (startAt === null || (hasEnd && endAt === null)) problem = t("discussion.timeInvalid");
+  else if (endAt !== null && endAt < startAt) problem = t("discussion.endBeforeStart");
+  const hint: string = `answer-hint-${range.id}`;
+  const meta: string[] = streamText(range);
   return (
     <form
-      className="comment-answer-time"
-      aria-label={rangeTime(range) ?? clock(link.offsetSeconds)}
+      className="answer-edit"
+      aria-label={t("discussion.editTimeRange")}
+      noValidate
       onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        setChecked(true);
+        if (problem !== "" || startAt === null) return;
         void send({
           action: "offset",
           rangeId: range.id,
-          offsetSeconds: Number(start),
-          ...(hasEnd ? { endOffsetSeconds: Number(end) } : {}),
+          offsetSeconds: startAt,
+          ...(endAt === null ? {} : { endOffsetSeconds: endAt }),
+        }).then((saved: boolean) => {
+          if (saved) close();
         });
       }}
     >
-      <TimeCodeField label={t("discussion.answerTime")} value={start} onChange={setStart} />
-      {hasEnd && <TimeCodeField label={t("discussion.answerEndTime")} value={end} onChange={setEnd} />}
-      <button type="submit" disabled={busy}>
-        {t("common.save")}
-      </button>
-      {removable && range.endedAt !== null && (
-        <button
-          type="button"
-          className="text-button"
-          disabled={busy}
-          onClick={() => void send({ action: "unmark", rangeId: range.id })}
-        >
-          {t("discussion.removeAnswerRange")}
+      <div className="answer-edit-head">
+        <span className="answer-card-badge">
+          <Icon name="check" size={18} />
+        </span>
+        <div className="answer-card-text">
+          <strong className="answer-card-title">{t("discussion.editTimeRange")}</strong>
+          {meta.length > 0 && <span className="answer-card-meta">{meta.join(" · ")}</span>}
+        </div>
+      </div>
+      <div className="answer-edit-times">
+        <TimeCodeField
+          id={`answer-start-${range.id}`}
+          label={t("discussion.answerTime")}
+          value={start}
+          invalid={checked && startAt === null}
+          hint={hint}
+          earlier={t("discussion.startEarlier")}
+          later={t("discussion.startLater")}
+          onChange={setStart}
+        />
+        {hasEnd && (
+          <TimeCodeField
+            id={`answer-end-${range.id}`}
+            label={t("discussion.answerEndTime")}
+            value={end}
+            invalid={checked && problem !== "" && startAt !== null}
+            hint={hint}
+            earlier={t("discussion.endEarlier")}
+            later={t("discussion.endLater")}
+            onChange={setEnd}
+          />
+        )}
+      </div>
+      <p id={hint} className="answer-edit-note">
+        {t("discussion.timeHint")}
+        {startAt !== null && endAt !== null && endAt >= startAt && (
+          <> · {t("discussion.answerLength", { length: lengthText(endAt - startAt) })}</>
+        )}
+      </p>
+      <p className="answer-edit-note">
+        {t("discussion.checkMoment")}{" "}
+        {range.links.map(
+          (item: AnswerRangeLink, index: number): ReactNode => (
+            <span key={item.platform}>
+              {index > 0 && " · "}
+              <a href={watchHref(item.url) ?? undefined} target="_blank" rel="noopener noreferrer">
+                {t("discussion.platformAt", {
+                  platform: platformLabel[item.platform],
+                  time: clock(item.offsetSeconds),
+                })}
+              </a>
+            </span>
+          ),
+        )}
+        . {t("discussion.linksMoveTogether")}
+      </p>
+      <p className="form-error" role="alert">
+        {checked ? problem : ""}
+      </p>
+      <div className="answer-edit-buttons">
+        <button type="button" disabled={busy} onClick={close}>
+          {t("dialog.cancel")}
         </button>
-      )}
+        <button type="submit" className="gold" disabled={busy}>
+          {t("discussion.saveTimeRange")}
+        </button>
+      </div>
     </form>
   );
 }
@@ -208,7 +407,7 @@ export function TopicOnStreamLine({ onStream }: Readonly<{ onStream: TopicOnStre
     <div className="comment-answer topic-on-stream" data-topic-on-stream={onStream.live ? "live" : "done"}>
       {rangeLines(onStream.ranges).map(
         (line: AnswerRange[]): ReactNode => (
-          <RangeLine key={line[0].id} ranges={line} words={TOPIC_WORDS} />
+          <AnswerCard key={line[0].id} ranges={line} words={TOPIC_WORDS} />
         ),
       )}
       {onStream.answered > 0 && (
@@ -233,7 +432,9 @@ export function CommentAnswerLine({
   const [answer, setAnswer] = useState<CommentAnswer | null>(initial ?? null);
   const [busy, setBusy] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
-  async function send(body: unknown): Promise<void> {
+  // The range whose time codes the owner changes.
+  const [editing, setEditing] = useState<string | null>(null);
+  async function send(body: unknown): Promise<boolean> {
     setBusy(true);
     setError("");
     try {
@@ -243,22 +444,44 @@ export function CommentAnswerLine({
         body,
       );
       setAnswer(result.answer);
+      return true;
     } catch (error_: unknown) {
       setError(errorMessage(error_));
+      return false;
     } finally {
       setBusy(false);
     }
   }
   const ranges: readonly AnswerRange[] = answer?.ranges ?? [];
   const open: AnswerRange | undefined = ranges.find((range: AnswerRange): boolean => range.endedAt === null);
+  const actions = (range: AnswerRange): RangeActions => ({
+    busy,
+    removable: ranges.length > 1,
+    edit: range.links.length > 0 ? () => setEditing(range.id) : null,
+    again: open ? null : () => void send({ action: "start" }),
+    remove: () => void send({ action: "unmark", rangeId: range.id }),
+    unmark: () => void send({ action: "unmark" }),
+  });
   return (
     <div className="comment-answer">
-      {rangeLines(ranges).map(
-        (line: AnswerRange[]): ReactNode => (
-          <RangeLine key={line[0].id} ranges={line} words={COMMENT_WORDS} />
-        ),
-      )}
-      {owner && (
+      {rangeLines(ranges).map((line: AnswerRange[]): ReactNode => {
+        const edited: AnswerRange | undefined = owner
+          ? line.find((range: AnswerRange): boolean => range.id === editing && range.links.length > 0)
+          : undefined;
+        return edited ? (
+          <RangeTimeForm
+            // A saved time code starts the fields again.
+            key={`${edited.id}:${edited.links[0].offsetSeconds}:${edited.links[0].endOffsetSeconds}`}
+            range={edited}
+            busy={busy}
+            send={send}
+            close={() => setEditing(null)}
+          />
+        ) : (
+          <AnswerCard key={line[0].id} ranges={line} words={COMMENT_WORDS} actions={owner ? actions : undefined} />
+        );
+      })}
+      {owner && (open || !answer) && (
         <div className="comment-answer-controls">
           {open ? (
             <>
@@ -281,36 +504,15 @@ export function CommentAnswerLine({
               disabled={busy}
               onClick={() => void send({ action: "start" })}
             >
-              {t(answer ? "discussion.startReplyingAgain" : "discussion.startReplying")}
+              {t("discussion.startReplying")}
             </button>
           )}
-          {answer && !open && (
-            <button
-              type="button"
-              className="text-button"
-              disabled={busy}
-              onClick={() => void send({ action: "unmark" })}
-            >
-              {t("discussion.unmarkAnswered")}
-            </button>
-          )}
-          {ranges.map(
-            (range: AnswerRange): ReactNode =>
-              range.links.length > 0 && (
-                <RangeTimeForm
-                  // A saved time code starts the fields again.
-                  key={`${range.id}:${range.links[0].offsetSeconds}:${range.links[0].endOffsetSeconds}`}
-                  range={range}
-                  removable={ranges.length > 1}
-                  busy={busy}
-                  send={send}
-                />
-              ),
-          )}
-          <p className="form-error" role="alert">
-            {error}
-          </p>
         </div>
+      )}
+      {owner && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
       )}
     </div>
   );

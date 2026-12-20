@@ -108,18 +108,19 @@ test("the owner steps through the comments of a topic on a live stream, and each
     await expect(obsCard.locator("h1")).toHaveText("Friday questions");
     await expect(card.getByRole("button", { name: "Previous comment" })).toBeDisabled();
 
-    // Each reader sees that the topic is on stream now, with a link for each platform: YouTube, then Twitch.
+    // Each reader sees that the topic is on stream now, with a button for each platform: YouTube, then Twitch.
     const reader = await newPage(viewer, { deviceScaleFactor: shots ? 2 : 1 });
     await reader.setViewportSize({ width: 1100, height: 900 });
     await reader.goto(`/@feature_host?view=topics&entry=${TOPIC}`);
     const line = reader.locator("[data-topic-on-stream]");
     await expect(line).toHaveAttribute("data-topic-on-stream", "live");
-    await expect(line.getByRole("link", { name: "On stream now: Question night" })).toHaveAttribute(
+    await expect(line.getByRole("region", { name: "On stream now" })).toContainText("Question night");
+    await expect(line.locator("[data-answer-range]")).toHaveText(/^from 0:30:\d\d$/);
+    await expect(line.locator("a.answer-watch")).toHaveText(["YouTube", "Twitch"]);
+    await expect(line.locator("a.answer-watch").nth(0)).toHaveAttribute(
       "href",
       /^https:\/\/www\.youtube\.com\/watch\?v=topic1&t=18\d\ds$/,
     );
-    await expect(line.locator("[data-answer-range]")).toHaveText(/^from 0:30:\d\d$/);
-    await expect(line.locator(".comment-answer-links a")).toHaveText(["YouTube", "Twitch"]);
 
     // The first comment, the oldest. The studio and the overlay show the original.
     await card.getByRole("button", { name: "Next comment" }).click();
@@ -164,13 +165,13 @@ test("the owner steps through the comments of a topic on a live stream, and each
     await reader.reload();
     const firstComment = reader.locator(`#cm-${COMMENTS[0]}`);
     await expect(firstComment.locator("[data-answer-range]")).toHaveText([
-      /^0:30:\d\d–0:30:\d\d$/,
-      /^0:30:\d\d–0:30:\d\d$/,
+      /^0:30:\d\d–0:30:\d\d \(\d+ s\)$/,
+      /^0:30:\d\d–0:30:\d\d \(\d+ s\)$/,
     ]);
-    await expect(firstComment.getByRole("link", { name: /^Answered on stream: Question night/ })).toHaveCount(1);
-    await expect(
-      reader.locator(`#cm-${COMMENTS[1]}`).getByRole("link", { name: "Replying on stream now: Question night" }),
-    ).toBeVisible();
+    await expect(firstComment.getByRole("region", { name: "Answered on stream" })).toHaveCount(1);
+    await expect(reader.locator(`#cm-${COMMENTS[1]}`).getByRole("region", { name: "Replying now" })).toContainText(
+      "Question night",
+    );
     await shot(reader, "viewer-live");
 
     // The left arrow skips the first comment, which has its answer, and goes back to the topic: the comment ends, the
@@ -188,9 +189,9 @@ test("the owner steps through the comments of a topic on a live stream, and each
     await expect(obsCard).toHaveCount(0);
     await reader.reload();
     await expect(line).toHaveAttribute("data-topic-on-stream", "done");
-    await expect(line.getByRole("link", { name: /^Discussed on stream: Question night, / })).toBeVisible();
-    await expect(line.locator("[data-answer-range]")).toHaveText(/^0:30:\d\d–0:3\d:\d\d$/);
-    await expect(line.locator(".comment-answer-links a")).toHaveText(["YouTube", "Twitch"]);
+    await expect(line.getByRole("region", { name: "Discussed on stream" })).toContainText("Question night · ");
+    await expect(line.locator("[data-answer-range]")).toHaveText(/^0:30:\d\d–0:3\d:\d\d \(.+\)$/);
+    await expect(line.locator("a.answer-watch")).toHaveText(["YouTube", "Twitch"]);
     await expect(line.locator("[data-topic-answered]")).toHaveText("2 of 3 comments answered");
     await shot(reader, "viewer-after");
 
