@@ -207,8 +207,8 @@ The link to the topic board is above the list.
 
 The list **Topic** and the list of the dock leave out each topic whose comments all have an answer.
 A topic without comments stays in the list. The topic that the topic layer shows also stays.
-Turn on **Show answered topics and comments** below the list to show these topics again.
-The setting is kept in the browser, and it is off at the start.
+Select **Show answered topics and comments** below the list to show these topics again.
+The browser keeps the setting. The setting is off at the start.
 
 A topic that was on a live stream has a badge below its author.
 The badge shows **On stream now**, or **Discussed** with the date of the last time on stream.
@@ -248,7 +248,7 @@ Below the line, a box shows the text of the card between two arrow buttons:
   Past 50 comments, the comments without an answer come first.
 - The arrows skip the comments that have an answer, unless **Show answered topics and comments** is on.
   The number in **Comment 3 of 12** still counts every comment.
-  A topic whose comments all have an answer says **All comments of this topic are answered.**
+  For a topic whose comments all have an answer, the card shows a note that each comment has an answer.
 - The box has a fixed height. A long text scrolls in the box.
 - The box shows the text of the comment that the overlay shows: the original text or the translation.
 - On the overlay, the new card moves in from the side of the step.
