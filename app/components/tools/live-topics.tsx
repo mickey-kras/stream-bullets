@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { intlLocale, t, tn } from "../../i18n";
 import { onAnyOutput, type OverlayLayers } from "../../lib/overlay-layers";
 import { paths } from "../../lib/shell";
+import { setShowAnswered, unansweredTopics, useShowAnswered } from "../../lib/show-answered";
 import type { AnswerRange, OverlayData, OverlayState, TopicOnStream } from "../../types";
 import type { OverlayScene } from "../overlay/overlay-stage";
 import type { ControlAction } from "../overlay/use-overlay-state";
@@ -39,7 +40,8 @@ function onStreamBadge(onStream: TopicOnStream | undefined): string | null {
 /**
  * The newest viewer topics. "Feature on stream" shows a topic in the topic layer, at the place that the layer has on
  * the grid. The button is at the end of its row, at the width that the button of the message banner also has. While
- * a topic is on stream, the part starts with the controls of its card.
+ * a topic is on stream, the part starts with the controls of its card. Topics whose comments all have an answer stay
+ * out of the list unless "Show answered" is on, as in the topic picker of the studio; the topic of the layer stays.
  */
 export function LiveTopics({
   scene,
@@ -59,7 +61,9 @@ export function LiveTopics({
   const ref: string | null = layers.items.topic.ref;
   const onAir: boolean = onAnyOutput(layers, "topic");
   const canShow: boolean = placed(layers, "topic");
-  const topics: Topic[] = liveTopics(scene.data.topics, ref);
+  const showAnswered: boolean = useShowAnswered();
+  const all: readonly Topic[] = scene.data.topics;
+  const topics: Topic[] = liveTopics(showAnswered ? all : unansweredTopics(all, ref), ref);
   return (
     <LivePart
       name="topics"
@@ -81,7 +85,7 @@ export function LiveTopics({
       )}
       {topics.length === 0 ? (
         <p className="muted" data-live-topics-none>
-          {t("tools.live.topics.none")}
+          {t(all.length > 0 ? "overlay.allTopicsAnswered" : "tools.live.topics.none")}
         </p>
       ) : (
         <ul className="tl-list" data-live-topics>
@@ -131,6 +135,17 @@ export function LiveTopics({
             );
           })}
         </ul>
+      )}
+      {all.length > 0 && (
+        <label className="tl-show-answered">
+          <input
+            type="checkbox"
+            checked={showAnswered}
+            onChange={(event) => setShowAnswered(event.currentTarget.checked)}
+            data-live-show-answered
+          />
+          <span>{t("overlay.showAnswered")}</span>
+        </label>
       )}
       {!canShow && topics.length > 0 && <NotOnGrid layer="topic" />}
     </LivePart>

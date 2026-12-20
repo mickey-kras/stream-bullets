@@ -389,6 +389,17 @@
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
+/* "Show answered" under the list of topics. */
+.tl-show-answered {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
 .tl-row-text {
   display: grid;
   gap: 2px;

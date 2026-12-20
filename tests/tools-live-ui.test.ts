@@ -257,7 +257,7 @@ describe("viewer topics", (): void => {
       { ...topics[0], onStream: { live: false, ranges: [range(1)], answered: 3, total: 5 } },
       { ...topics[1], onStream: { live: true, ranges: [range(1), range(null)], answered: 0, total: 2 } },
       // Only a comment of the topic has a range.
-      { ...topics[2], onStream: { live: false, ranges: [], answered: 1, total: 1 } },
+      { ...topics[2], onStream: { live: false, ranges: [], answered: 1, total: 2 } },
       { ...topics[3], onStream: { live: false, ranges: [], answered: 0, total: 0 } },
       topics[4],
     ]);
@@ -265,6 +265,30 @@ describe("viewer topics", (): void => {
       (match: RegExpMatchArray): string => `${match[1]}: ${match[2]}`,
     );
     expect(badges).toEqual([`done: Discussed ${date} · 3 answered`, "live: On stream now", "done: 1 answered"]);
+  });
+
+  it("leaves out the topics whose comments all have an answer, but not the topic of the layer", (): void => {
+    const onStream = (answered: number, total: number) => ({ live: false, ranges: [], answered, total });
+    const list: OverlayData["topics"] = [
+      { ...topics[0], onStream: onStream(2, 2) },
+      { ...topics[1], onStream: onStream(1, 2) },
+      // A topic without comments has nothing answered.
+      { ...topics[2], onStream: onStream(0, 0) },
+      topics[3],
+    ];
+    const ids = (html: string): string[] =>
+      [...html.matchAll(/data-live-topic="(\w+)"/g)].map((match: RegExpMatchArray): string => match[1]);
+    expect(ids(part(stateOf(onGrid), list))).toEqual(["t2", "t3", "t4"]);
+    const layers: OverlayLayers = layersWith({ topic: { ...onGrid.items.topic, ref: "t1", enabled: false } });
+    expect(ids(part(stateOf(layers), list))).toEqual(["t1", "t2", "t3", "t4"]);
+    // "Show answered" is off at the start and brings the answered topics back.
+    expect(part(stateOf(onGrid), list)).toContain(
+      '<label class="tl-show-answered"><input type="checkbox" data-live-show-answered="true"/><span>Show answered topics and comments</span></label>',
+    );
+    const done: string = part(stateOf(onGrid), [list[0]]);
+    expect(done).toContain("All topics are answered.");
+    expect(done).toContain("data-live-show-answered");
+    expect(part(stateOf(onGrid), [])).not.toContain("data-live-show-answered");
   });
 
   it("shows a topic in the language of the owner, and links the topic board beside the title", (): void => {

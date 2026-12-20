@@ -205,6 +205,11 @@ The dock lists the six newest topics. If the topic layer shows an older topic, t
 Each row shows the author and the number of likes of the topic.
 The link to the topic board is above the list.
 
+The list **Topic** and the list of the dock leave out each topic whose comments all have an answer.
+A topic without comments stays in the list. The topic that the topic layer shows also stays.
+Select **Show answered topics and comments** below the list to show these topics again.
+The browser keeps the setting. The setting is off at the start.
+
 A topic that was on a live stream has a badge below its author.
 The badge shows **On stream now**, or **Discussed** with the date of the last time on stream.
 It also shows the number of comments with an answer, for example **3 answered**.
@@ -240,6 +245,10 @@ Below the line, a box shows the text of the card between two arrow buttons:
 - **Next comment** and **Previous comment** show the comments of the topic one at a time, the oldest first.
   **Previous comment** on the first comment shows the topic again.
   The card has the first 50 top-level comments of the topic. It does not show replies and removed comments.
+  Past 50 comments, the comments without an answer come first.
+- The arrows skip the comments that have an answer, unless **Show answered topics and comments** is on.
+  The number in **Comment 3 of 12** still counts every comment.
+  For a topic whose comments all have an answer, the card shows a note that each comment has an answer.
 - The box has a fixed height. A long text scrolls in the box.
 - The box shows the text of the comment that the overlay shows: the original text or the translation.
 - On the overlay, the new card moves in from the side of the step.
@@ -261,9 +270,20 @@ The card records the time of each reply on a live stream. The owner does not sta
   Keep **Live** open with the card on stream: at the scheduled start, the page asks the server to start the range.
   The page also asks when **Live** opens during such a stream.
 
-On the public page, a topic with such a range shows **On stream now** or **Discussed on stream**.
-The line has the time ranges and a link for each platform: YouTube, Twitch, Kick, then the other platforms.
-A second line shows how many comments have an answer, for example **3 of 12 comments answered**.
+On the public page, a topic with such a range shows a card: **On stream now** or **Discussed on stream**.
+The card has the stream, its date, and each time range with its length, for example **1:24:19–1:25:27 (1 min 8 s)**.
+It has a button for each platform: YouTube, Twitch, Kick, then the other platforms.
+A comment with an answer shows the same card: **Answered on stream** or **Replying now**.
+A line under the topic card shows how many comments have an answer, for example **3 of 12 comments answered**.
+
+The page owner has a **⋯** menu on each range of a comment that ended:
+
+- **Edit time range** opens the times in place of the card. Type them as hours, minutes and seconds, as the video
+  player shows them. The **−5 s** and **+5 s** buttons move a time by five seconds. The links of every platform move
+  together. The end must not be earlier than the start.
+- **Start replying again** starts a new range. The earlier ranges stay.
+- **Remove this time range** removes one range. It shows when the comment has more than one range.
+- **Remove the answered mark** removes every range of the comment.
 See [Replies on stream](api.md#replies-on-stream).
 
 ### Message banner

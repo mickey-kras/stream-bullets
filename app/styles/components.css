@@ -467,28 +467,48 @@ button.danger:hover { background: var(--danger-hover); border-color: var(--error
 .comment-history-button { min-height: 24px; padding: 0; font-size: 0.9375rem; font-weight: 400; }
 .comment-history { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .comment-history li { display: grid; gap: 4px; }
-.comment-answer { display: grid; gap: 4px; }
+.comment-answer { display: grid; gap: 8px; }
 .comment-answer-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
-.comment-answer-line[data-replying] { color: var(--gold); }
-.comment-answer-line[data-replying] a { color: inherit; }
-.comment-answer-watch { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.comment-answer-watch [data-answer-range] { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.comment-answer-range { padding: 1px 8px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--cream); }
-.comment-answer-links { display: inline-flex; font-size: 0.875rem; }
-.comment-answer-links a { margin-inline-start: -1px; padding: 2px 8px; border: 1px solid var(--line); color: var(--gold); text-decoration: none; }
-.comment-answer-links a:first-child { margin-inline-start: 0; border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control); }
-.comment-answer-links a:last-child { border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
-.comment-answer-links a:hover { border-color: var(--gold); }
+/* A time on stream: a card with a gold badge, the stream and the time, and a button to each platform. */
+.answer-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--field); }
+.answer-card[data-replying] { border-color: var(--gold); }
+.answer-card-badge { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(110deg, var(--gold-hi), var(--gold-lo)); color: var(--on-gold); }
+.answer-card-text { display: grid; gap: 2px; min-width: 0; }
+.answer-card-title { color: var(--cream); font-size: 0.9375rem; }
+.answer-card-meta { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
+.answer-card-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.answer-card-ranges { display: grid; grid-column: 1 / -1; gap: 8px; }
+.answer-card-ranges:empty { display: none; }
+.answer-card-range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.answer-card-range > .answer-card-time { color: var(--cream); font-size: 0.875rem; margin-inline-end: 4px; }
+.answer-watch.button-link { gap: 6px; margin: 0; padding: 0 14px; color: var(--gold); }
+.answer-watch.button-link:hover { border-color: var(--gold); }
+.answer-menu-button { display: inline-grid; place-items: center; width: 44px; min-height: 44px; margin-inline-start: auto; padding: 0; }
+.answer-menu { z-index: 40; min-width: 220px; padding: 6px; border: 1px solid var(--c-6b7b72); border-radius: var(--radius-control); background: var(--modal); box-shadow: 0 16px 40px var(--c-0009); }
+.answer-menu-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: var(--radius-control); color: var(--cream); cursor: pointer; outline: none; }
+.answer-menu-item[data-highlighted] { background: var(--btn-hover); }
+.answer-menu-item[data-danger] { color: var(--error); }
+.answer-menu-line { height: 1px; margin: 6px 0; background: var(--line); }
 /* The comment that the page owner replies to now. */
-.comment:has(.comment-answer-line[data-replying]) { box-shadow: inset 3px 0 0 var(--gold); padding-inline-start: 10px; }
-/* The time of a topic on stream, under its author: a box with the gold line of a card on stream. */
-.topic-on-stream { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); border-inline-start: 3px solid var(--gold); border-radius: var(--radius-control); }
+.comment:has(.answer-card[data-replying]) { box-shadow: inset 3px 0 0 var(--gold); padding-inline-start: 10px; }
+/* The time of a topic on stream, under its author. */
+.topic-on-stream { margin: 10px 0; }
 .comment-answer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .comment-answer-controls .text-button { min-height: 24px; padding: 0; font-size: 0.9375rem; font-weight: 400; }
-/* Each time range has its own row. */
-.comment-answer-time { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: end; gap: 8px; }
-.comment-answer-time input { width: 8rem; }
-.comment-answer-controls .form-error:empty { display: none; }
+/* The time codes of one range, in place of its card. */
+.answer-edit { display: grid; gap: 12px; padding: 12px 14px; border: 1px solid var(--gold); border-radius: var(--radius-control); background: var(--field); }
+.answer-edit-head { display: flex; align-items: center; gap: 12px; }
+.answer-edit-times { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.answer-edit-time { display: flex; align-items: end; gap: 6px; }
+.answer-edit-field { display: grid; gap: 4px; }
+.answer-edit-field label { color: var(--muted); font-size: 0.875rem; }
+.answer-edit-field input { width: 132px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: var(--radius-panel); background: var(--modal); color: var(--cream); font-variant-numeric: tabular-nums; }
+.answer-edit-field input[aria-invalid="true"] { border-color: var(--error); }
+.answer-nudge { min-height: 44px; padding: 0 10px; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+/* Above the text style of a comment. */
+.answer-edit p.answer-edit-note { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.answer-edit p.form-error { margin: 0; color: var(--error); font-size: 0.9375rem; }
+.answer-edit-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .avatar-picker > .text-button { margin: 0 0 8px; }
 .crop-layout { display: flex; align-items: center; gap: 22px; margin-top: 18px; }
 .crop-stage { position: relative; flex: 0 0 auto; width: 320px; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-control); background: var(--field); touch-action: none; cursor: grab; user-select: none; }
