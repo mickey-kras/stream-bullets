@@ -552,6 +552,92 @@ describe("the start and the end of a stream", (): void => {
   });
 });
 
+describe("the links of a live YouTube broadcast", (): void => {
+  /** The ingest object of the page, which reads the chat of the YouTube broadcast `videoId`, or of none. */
+  function ingest(videoId: () => string | null): string[] {
+    const paths: string[] = [];
+    env.CHANNEL_INGEST = {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: (url: string): Promise<Response> => {
+          paths.push(new URL(url).pathname);
+          return Promise.resolve(Response.json({ videoId: videoId() }));
+        },
+      }),
+    } as unknown as DurableObjectNamespace;
+    return paths;
+  }
+
+  /** A stream of the schedule on Twitch only, live for 30 minutes: the schedule has no YouTube address. */
+  async function seedTwitchEvent(): Promise<string> {
+    const id = crypto.randomUUID();
+    await env.DB.prepare(
+      `INSERT INTO stream_events (id,streamer_id,title,notes,starts_at,duration_min,platform,url,tz,created_at,updated_at)
+        VALUES (?,?,'Friday talk','',?,120,'twitch','https://www.twitch.tv/owner','UTC',1,1)`,
+    )
+      .bind(id, page, Date.now() - 30 * minute)
+      .run();
+    return id;
+  }
+
+  async function urls(): Promise<string[]> {
+    const { results } = await env.DB.prepare("SELECT url FROM answer_range_links ORDER BY platform").all<{
+      url: string;
+    }>();
+    return results.map((row: { url: string }): string => row.url);
+  }
+
+  it("links to the broadcast whose chat the server reads, also when the schedule has no YouTube address", async (): Promise<void> => {
+    const paths = ingest((): string => "dQw4w9WgXcQ");
+    const event = await seedTwitchEvent();
+    const session = await seedSession({ twitch: 20 * minute, youtube: 20 * minute });
+    await env.DB.prepare("UPDATE stream_sessions SET event_id=? WHERE id=?").bind(event, session).run();
+    await feature();
+    const [range] = await ranges();
+    expect(range.links.map((link: LinkRow): string => link.platform).sort()).toEqual(["twitch", "youtube"]);
+    expect(await urls()).toEqual(["https://www.twitch.tv/owner", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"]);
+    // The YouTube time code counts from the scheduled start, as for an address of the schedule.
+    const youtube = range.links.find((link: LinkRow): boolean => link.platform === "youtube");
+    expect(youtube?.offset).toBeGreaterThanOrEqual(1800);
+    expect(paths).toContain("/live-video");
+  });
+
+  it("gives a range in progress the link of a platform that the server learns of later", async (): Promise<void> => {
+    let video: string | null = null;
+    ingest((): string | null => video);
+    const event = await seedTwitchEvent();
+    const session = await seedSession({ twitch: 20 * minute, youtube: 20 * minute });
+    await env.DB.prepare("UPDATE stream_sessions SET event_id=? WHERE id=?").bind(event, session).run();
+    await feature();
+    expect((await ranges())[0].links.map((link: LinkRow): string => link.platform)).toEqual(["twitch"]);
+    video = "dQw4w9WgXcQ";
+    expect(await syncAnswerRanges(env, page, Date.now(), "stream")).toBe(true);
+    const [range, ...more] = await ranges();
+    expect(more).toEqual([]);
+    expect(range.ended_at).toBeNull();
+    expect(await urls()).toEqual(["https://www.twitch.tv/owner", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"]);
+    // The new link starts where the range started on YouTube.
+    const youtube = range.links.find((link: LinkRow): boolean => link.platform === "youtube");
+    expect(youtube?.offset).toBeGreaterThanOrEqual(1800);
+    expect(youtube?.offset).toBeLessThan(1810);
+    expect(youtube?.end).toBeNull();
+    // A second run changes nothing.
+    expect(await syncAnswerRanges(env, page, Date.now(), "stream")).toBe(false);
+  });
+
+  it("keeps the schedule address when the ingest object cannot answer", async (): Promise<void> => {
+    env.CHANNEL_INGEST = {
+      idFromName: (name: string) => name,
+      get: () => ({ fetch: (): Promise<Response> => Promise.resolve(new Response(null, { status: 500 })) }),
+    } as unknown as DurableObjectNamespace;
+    const warn = vi.spyOn(console, "warn").mockImplementation((): void => undefined);
+    await seedLiveEvent(30 * minute);
+    await feature();
+    expect(await urls()).toEqual(["https://www.youtube.com/watch?v=abc123"]);
+    expect(warn).toHaveBeenCalledWith("answer_live_read_failed", { platform: "youtube", cause: "Error" });
+  });
+});
+
 describe("the comment on the topic card", (): void => {
   it("takes only a top-level comment of the topic of the card that is not removed", async (): Promise<void> => {
     await feature();

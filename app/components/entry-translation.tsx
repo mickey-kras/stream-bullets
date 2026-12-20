@@ -109,7 +109,13 @@ export function EntryTranslationControl({ entry }: Readonly<{ entry: Entry }>): 
   const original: boolean = entry.translated === "original";
   return (
     <p className="comment-translation">
-      {!original && <TranslatedFrom from={sourceOf(entry)} />}
+      <Icon name="translate" size={16} />
+      {!original && (
+        <>
+          <TranslatedFrom from={sourceOf(entry)} />
+          <span aria-hidden="true">·</span>
+        </>
+      )}
       <button
         type="button"
         aria-pressed={original}
@@ -120,7 +126,6 @@ export function EntryTranslationControl({ entry }: Readonly<{ entry: Entry }>): 
           change({ ...state, originals });
         }}
       >
-        <Icon name="translate" size={16} />
         {original ? t("discussion.showTranslation") : t("discussion.showOriginal")}
       </button>
     </p>

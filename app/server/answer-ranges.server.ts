@@ -40,12 +40,15 @@ const openRows = z.array(
     // The end of the stream session of the range, and the scheduled end of its stream of the schedule.
     session_end: z.number().nullable(),
     event_end: z.number().nullable(),
+    // The platforms that the range has a link of, as JSON.
+    platforms: z.string(),
   }),
 );
 type OpenRow = z.infer<typeof openRows>[number];
 
 const OPEN_SQL = `SELECT r.id,r.entry_id,r.comment_id,r.started_at,r.session_id,r.event_id,s.ended_at AS session_end,
-    e.starts_at+e.duration_min*60000 AS event_end
+    e.starts_at+e.duration_min*60000 AS event_end,
+    (SELECT json_group_array(l.platform) FROM answer_range_links l WHERE l.range_id=r.id) AS platforms
   FROM answer_ranges r LEFT JOIN stream_sessions s ON s.id=r.session_id LEFT JOIN stream_events e ON e.id=r.event_id
   WHERE r.streamer_id=? AND r.source='auto' AND r.ended_at IS NULL`;
 
@@ -143,10 +146,27 @@ function startStatements(
   ];
 }
 
+// Each link of a live platform that a range of the live broadcast does not have yet: a platform that went live
+// after the start of the range, or whose address the server learned later. The time code of the start is the start
+// of the range on that platform, and 0 for a platform that went live after it.
+function linkStatements(env: AppEnv, row: OpenRow, live: LiveSource): D1PreparedStatement[] {
+  const known: string[] = z.array(z.string()).parse(JSON.parse(row.platforms));
+  return live.links
+    .filter((link: LiveLink): boolean => !known.includes(link.platform))
+    .map(
+      (link: LiveLink): D1PreparedStatement =>
+        env.DB.prepare(
+          `INSERT OR IGNORE INTO answer_range_links (range_id,platform,url,stream_started_at,offset_s)
+            SELECT ?1,?2,?3,?4,?5 WHERE EXISTS(SELECT 1 FROM answer_ranges WHERE id=?1 AND ended_at IS NULL)`,
+        ).bind(row.id, link.platform, link.url, link.startedAt, answerOffset(row.started_at, link.startedAt)),
+    );
+}
+
 /**
  * Brings the automatic ranges of a page to the state of its overlay and its stream at the time `at`. It ends each
  * range in progress that the overlay does not ask for, or all of them without a live stream, and starts each range
- * that is not in progress. A second run with the same state changes nothing. True when a range started or ended.
+ * that is not in progress. A range in progress gets a link for each live platform that it has no link of. A second
+ * run with the same state changes nothing. True when a range started, ended or got a link.
  */
 export async function syncAnswerRanges(
   env: AppEnv,
@@ -186,7 +206,12 @@ export async function syncAnswerRanges(
         .filter((range: Wanted): boolean => !current.some((row: OpenRow): boolean => same(row, range)))
         .flatMap((range: Wanted): D1PreparedStatement[] => startStatements(env, streamerId, range, at, live))
     : [];
-  const statements: D1PreparedStatement[] = [...ends, ...starts];
+  const links: D1PreparedStatement[] = live
+    ? current
+        .filter((row: OpenRow): boolean => kept.some((range: Wanted): boolean => same(row, range)))
+        .flatMap((row: OpenRow): D1PreparedStatement[] => linkStatements(env, row, live))
+    : [];
+  const statements: D1PreparedStatement[] = [...links, ...ends, ...starts];
   if (statements.length === 0) return false;
   await env.DB.batch(statements);
   return true;

@@ -115,6 +115,12 @@ export class YoutubePoller {
     return (await this.host.storage.get<YoutubeState>("youtube"))?.live ?? null;
   }
 
+  /** The video of the live broadcast that the last poll found, or null: the time ranges of a reply link to it. */
+  async liveVideoId(): Promise<string | null> {
+    const state: YoutubeState | undefined = await this.host.storage.get<YoutubeState>("youtube");
+    return state?.liveChatId ? (state.videoId ?? null) : null;
+  }
+
   /** The live chat of the broadcast that the last poll found, or null: the chatbot posts there. */
   async liveChatId(): Promise<string | null> {
     return (await this.host.storage.get<YoutubeState>("youtube"))?.liveChatId ?? null;

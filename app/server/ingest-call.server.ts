@@ -26,7 +26,8 @@ export type IngestPath =
   | "chat-bot-config"
   | "chat-moderate"
   | "chat-release"
-  | "publish";
+  | "publish"
+  | "live-video";
 
 /**
  * Calls the page's ingest object. `init` defaults to an empty POST. `characters` asks a subscribe for frames.

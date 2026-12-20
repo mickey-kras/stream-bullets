@@ -8818,7 +8818,7 @@
       "source": "app_components_comment_translation_usecommenttranslation",
       "source_file": "app/components/comment-translation.tsx",
       "source_location": "L63",
-      "target": "app_components_translated_from_translatedfrom",
+      "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
     {
@@ -8829,8 +8829,8 @@
       "relation": "calls",
       "source": "app_components_comment_translation_usecommenttranslation",
       "source_file": "app/components/comment-translation.tsx",
-      "source_location": "L65",
-      "target": "app_components_ui_icon_icon",
+      "source_location": "L66",
+      "target": "app_components_translated_from_translatedfrom",
       "weight": 1.0
     },
     {
@@ -10990,42 +10990,6 @@
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
       "source_location": "L112",
-      "target": "app_components_entry_translation_sourceof",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_entry_translation_entrytranslationcontrol",
-      "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L112",
-      "target": "app_components_translated_from_translatedfrom",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_entry_translation_entrytranslationcontrol",
-      "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L120",
-      "target": "app_components_entry_translation_change",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_entry_translation_entrytranslationcontrol",
-      "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L123",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -11037,7 +11001,43 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L124",
+      "source_location": "L115",
+      "target": "app_components_entry_translation_sourceof",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_entry_translation_entrytranslationcontrol",
+      "source_file": "app/components/entry-translation.tsx",
+      "source_location": "L115",
+      "target": "app_components_translated_from_translatedfrom",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_entry_translation_entrytranslationcontrol",
+      "source_file": "app/components/entry-translation.tsx",
+      "source_location": "L126",
+      "target": "app_components_entry_translation_change",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_entry_translation_entrytranslationcontrol",
+      "source_file": "app/components/entry-translation.tsx",
+      "source_location": "L129",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -57165,7 +57165,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L185",
+      "source_location": "L215",
       "target": "app_server_answer_live_server_livetwitch",
       "weight": 1.0
     },
@@ -57177,7 +57177,19 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L186",
+      "source_location": "L216",
+      "target": "app_server_answer_live_server_liveyoutubeurl",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L217",
       "target": "app_server_answer_live_server_liveevent",
       "weight": 1.0
     },
@@ -57189,7 +57201,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L187",
+      "source_location": "L218",
       "target": "app_server_answer_live_server_livesession_e4738c4aafab",
       "weight": 1.0
     },
@@ -57201,7 +57213,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L191",
+      "source_location": "L222",
       "target": "app_server_answer_live_server_eventurls",
       "weight": 1.0
     },
@@ -57213,7 +57225,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L192",
+      "source_location": "L225",
       "target": "app_server_answer_live_server_sessionstarts",
       "weight": 1.0
     },
@@ -57225,7 +57237,7 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livetwitch",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L87",
+      "source_location": "L89",
       "target": "app_server_channel_tokens_server_activityavailable",
       "weight": 1.0
     },
@@ -57237,8 +57249,32 @@
       "relation": "calls",
       "source": "app_server_answer_live_server_livetwitch",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L95",
+      "source_location": "L97",
       "target": "app_server_channel_providers_server_twitchlivestream",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_answer_live_server_liveyoutubeurl",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L120",
+      "target": "app_server_channel_tokens_server_activityavailable",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_answer_live_server_liveyoutubeurl",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L122",
+      "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
     {
@@ -57249,7 +57285,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_closelostranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L260",
+      "source_location": "L285",
       "target": "app_server_concurrency_maplimit",
       "weight": 1.0
     },
@@ -57261,7 +57297,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_closelostranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L262",
+      "source_location": "L287",
       "target": "app_server_answer_ranges_server_syncanswerranges",
       "weight": 1.0
     },
@@ -57273,7 +57309,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_closelostranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L263",
+      "source_location": "L288",
       "target": "app_server_overlay_server_refreshpageoverlay",
       "weight": 1.0
     },
@@ -57285,7 +57321,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_closelostranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L266",
+      "source_location": "L291",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -57297,7 +57333,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_endreason",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L83",
+      "source_location": "L86",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -57309,7 +57345,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_followanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L202",
+      "source_location": "L227",
       "target": "app_server_answer_ranges_server_syncanswerranges",
       "weight": 1.0
     },
@@ -57321,7 +57357,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_followanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L203",
+      "source_location": "L228",
       "target": "app_server_overlay_server_refreshpageoverlay",
       "weight": 1.0
     },
@@ -57333,8 +57369,20 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_followanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L205",
+      "source_location": "L230",
       "target": "app_server_http_server_logerror",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_answer_ranges_server_linkstatements",
+      "source_file": "app/server/answer-ranges.server.ts",
+      "source_location": "L161",
+      "target": "app_server_comment_answers_server_answeroffset",
       "weight": 1.0
     },
     {
@@ -57345,7 +57393,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_startstatements",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L141",
+      "source_location": "L144",
       "target": "app_server_comment_answers_server_answeroffset",
       "weight": 1.0
     },
@@ -57357,7 +57405,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_stopshownreply",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L221",
+      "source_location": "L246",
       "target": "app_server_overlay_server_getoverlaystate",
       "weight": 1.0
     },
@@ -57369,7 +57417,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_stopshownreply",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L223",
+      "source_location": "L248",
       "target": "app_server_overlay_server_updateoverlay",
       "weight": 1.0
     },
@@ -57381,7 +57429,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_stopshownreply",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L227",
+      "source_location": "L252",
       "target": "app_server_answer_ranges_server_followanswerranges",
       "weight": 1.0
     },
@@ -57393,7 +57441,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_stopshownreply",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L228",
+      "source_location": "L253",
       "target": "app_server_live_server_notifyoverlay",
       "weight": 1.0
     },
@@ -57405,7 +57453,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_syncanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L157",
+      "source_location": "L177",
       "target": "app_server_overlay_server_getoverlaystate",
       "weight": 1.0
     },
@@ -57417,7 +57465,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_syncanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L160",
+      "source_location": "L180",
       "target": "app_server_answer_ranges_server_wantedranges",
       "weight": 1.0
     },
@@ -57429,7 +57477,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_syncanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L164",
+      "source_location": "L184",
       "target": "app_server_answer_ranges_server_same",
       "weight": 1.0
     },
@@ -57441,7 +57489,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_syncanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L167",
+      "source_location": "L187",
       "target": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "weight": 1.0
     },
@@ -57453,7 +57501,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_syncanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L171",
+      "source_location": "L191",
       "target": "app_server_answer_ranges_server_samestream",
       "weight": 1.0
     },
@@ -57465,7 +57513,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_syncanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L175",
+      "source_location": "L195",
       "target": "app_server_answer_ranges_server_endreason",
       "weight": 1.0
     },
@@ -57477,7 +57525,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_syncanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L175",
+      "source_location": "L195",
       "target": "app_server_answer_ranges_server_endstatements",
       "weight": 1.0
     },
@@ -57489,8 +57537,20 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_syncanswerranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L187",
+      "source_location": "L207",
       "target": "app_server_answer_ranges_server_startstatements",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_answer_ranges_server_syncanswerranges",
+      "source_file": "app/server/answer-ranges.server.ts",
+      "source_location": "L212",
+      "target": "app_server_answer_ranges_server_linkstatements",
       "weight": 1.0
     },
     {
@@ -57501,7 +57561,7 @@
       "relation": "calls",
       "source": "app_server_answer_ranges_server_wantedranges",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L59",
+      "source_location": "L62",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -58605,7 +58665,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_accepted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L606",
+      "source_location": "L611",
       "target": "app_server_channel_ingest_channelingest_touch",
       "weight": 1.0
     },
@@ -58617,7 +58677,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_accepted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L609",
+      "source_location": "L614",
       "target": "app_server_channel_ingest_channelingest_connection",
       "weight": 1.0
     },
@@ -58629,7 +58689,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_accepted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L611",
+      "source_location": "L616",
       "target": "app_server_channel_ingest_channelingest_setstatus",
       "weight": 1.0
     },
@@ -58641,7 +58701,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_admitevents",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L616",
+      "source_location": "L621",
       "target": "app_lib_activity_feedevents",
       "weight": 1.0
     },
@@ -58653,7 +58713,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_admitevents",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L616",
+      "source_location": "L621",
       "target": "app_server_channel_ingest_channelingest_admitfeed",
       "weight": 1.0
     },
@@ -58665,7 +58725,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_admitfeed",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L628",
+      "source_location": "L633",
       "target": "app_server_channel_ingest_channelingest_known",
       "weight": 1.0
     },
@@ -58677,7 +58737,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_admitfeed",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L631",
+      "source_location": "L636",
       "target": "app_server_channel_ingest_events_bankey",
       "weight": 1.0
     },
@@ -58689,7 +58749,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_admitfeed",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L633",
+      "source_location": "L638",
       "target": "app_lib_activity_issupport",
       "weight": 1.0
     },
@@ -58701,7 +58761,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L933",
+      "source_location": "L938",
       "target": "app_server_channel_ingest_channelingest_closesockets",
       "weight": 1.0
     },
@@ -58713,7 +58773,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L933",
+      "source_location": "L938",
       "target": "app_server_channel_tokens_server_channelsoff",
       "weight": 1.0
     },
@@ -58725,7 +58785,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L934",
+      "source_location": "L939",
       "target": "app_server_channel_ingest_channelingest_prune",
       "weight": 1.0
     },
@@ -58737,7 +58797,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L935",
+      "source_location": "L940",
       "target": "app_server_channel_ingest_sql_nextexpiry",
       "weight": 1.0
     },
@@ -58749,7 +58809,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L985",
+      "source_location": "L990",
       "target": "app_server_channel_ingest_channelingest_schedulealarm",
       "weight": 1.0
     },
@@ -58761,7 +58821,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_broadcast",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L480",
+      "source_location": "L485",
       "target": "app_server_channel_ingest_channelingest_opensockets",
       "weight": 1.0
     },
@@ -58773,7 +58833,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_broadcast",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L480",
+      "source_location": "L485",
       "target": "app_server_channel_ingest_channelingest_send",
       "weight": 1.0
     },
@@ -58785,7 +58845,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_chatmoderate",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L274",
+      "source_location": "L279",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -58797,7 +58857,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_chatrelease",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L284",
+      "source_location": "L289",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -58809,7 +58869,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_chatrelease",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L292",
+      "source_location": "L297",
       "target": "app_server_channel_ingest_channelingest_broadcast",
       "weight": 1.0
     },
@@ -58821,7 +58881,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_chatrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L267",
+      "source_location": "L272",
       "target": "app_server_channel_ingest_channelingest_chatrelease",
       "weight": 1.0
     },
@@ -58833,7 +58893,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_chatrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L268",
+      "source_location": "L273",
       "target": "app_server_channel_ingest_channelingest_chatmoderate",
       "weight": 1.0
     },
@@ -58845,7 +58905,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L866",
+      "source_location": "L871",
       "target": "app_server_channel_ingest_channelingest_connection",
       "weight": 1.0
     },
@@ -58857,7 +58917,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L874",
+      "source_location": "L879",
       "target": "app_server_channel_ingest_channelingest_freshtokens",
       "weight": 1.0
     },
@@ -58869,7 +58929,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L877",
+      "source_location": "L882",
       "target": "app_server_channel_tokens_server_loadtokens",
       "weight": 1.0
     },
@@ -58881,7 +58941,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L880",
+      "source_location": "L885",
       "target": "app_server_channel_providers_server_unsubscribe",
       "weight": 1.0
     },
@@ -58893,7 +58953,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L885",
+      "source_location": "L890",
       "target": "app_server_channel_ingest_state_grantshared",
       "weight": 1.0
     },
@@ -58905,7 +58965,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L885",
+      "source_location": "L890",
       "target": "app_server_channel_providers_server_revoketoken",
       "weight": 1.0
     },
@@ -58917,32 +58977,8 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L900",
+      "source_location": "L905",
       "target": "app_server_channel_ingest_channelingest_broadcast",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_closeall",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L407",
-      "target": "app_server_channel_ingest_channelingest_closesockets",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_closeall",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L408",
-      "target": "app_server_channel_ingest_channelingest_bump",
       "weight": 1.0
     },
     {
@@ -58954,6 +58990,30 @@
       "source": "app_server_channel_ingest_channelingest_closeall",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L412",
+      "target": "app_server_channel_ingest_channelingest_closesockets",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_closeall",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L413",
+      "target": "app_server_channel_ingest_channelingest_bump",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_closeall",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L417",
       "target": "app_server_channel_ingest_channelingest_forgetconnections",
       "weight": 1.0
     },
@@ -58965,7 +59025,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_closeall",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L416",
+      "source_location": "L421",
       "target": "app_server_channel_ingest_channelingest_createtables",
       "weight": 1.0
     },
@@ -58977,7 +59037,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_closesockets",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L436",
+      "source_location": "L441",
       "target": "app_server_channel_ingest_channelingest_send",
       "weight": 1.0
     },
@@ -58989,7 +59049,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L817",
+      "source_location": "L822",
       "target": "app_server_channel_ingest_channelingest_connection",
       "weight": 1.0
     },
@@ -59001,7 +59061,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L821",
+      "source_location": "L826",
       "target": "app_server_channel_ingest_channelingest_bump",
       "weight": 1.0
     },
@@ -59013,7 +59073,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L825",
+      "source_location": "L830",
       "target": "app_server_channel_ingest_channelingest_freshtokens",
       "weight": 1.0
     },
@@ -59025,7 +59085,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L828",
+      "source_location": "L833",
       "target": "app_server_channel_ingest_channelingest_connectionstarted",
       "weight": 1.0
     },
@@ -59037,7 +59097,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L829",
+      "source_location": "L834",
       "target": "app_server_channel_ingest_channelingest_setstatus",
       "weight": 1.0
     },
@@ -59049,7 +59109,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connection",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L715",
+      "source_location": "L720",
       "target": "app_server_channel_ingest_state_readconnection",
       "weight": 1.0
     },
@@ -59061,7 +59121,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L128",
+      "source_location": "L129",
       "target": "app_server_playground_host_playgroundof",
       "weight": 1.0
     },
@@ -59073,7 +59133,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L129",
+      "source_location": "L130",
       "target": "app_server_alert_host_alertsof",
       "weight": 1.0
     },
@@ -59085,7 +59145,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L130",
+      "source_location": "L131",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions",
       "weight": 1.0
     },
@@ -59097,7 +59157,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L134",
+      "source_location": "L135",
       "target": "app_server_channel_ingest_channelingest_opensockets",
       "weight": 1.0
     },
@@ -59109,7 +59169,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L155",
+      "source_location": "L156",
       "target": "app_server_channel_ingest_channelingest_admitevents",
       "weight": 1.0
     },
@@ -59121,20 +59181,8 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L155",
+      "source_location": "L156",
       "target": "app_server_channel_ingest_channelingest_ingest",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_constructor",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L157",
-      "target": "app_server_channel_ingest_youtube_youtubepoller",
       "weight": 1.0
     },
     {
@@ -59146,7 +59194,7 @@
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L158",
-      "target": "app_server_channel_ingest_instagram_instagrampoller",
+      "target": "app_server_channel_ingest_youtube_youtubepoller",
       "weight": 1.0
     },
     {
@@ -59158,6 +59206,18 @@
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L159",
+      "target": "app_server_channel_ingest_instagram_instagrampoller",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_constructor",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L160",
       "target": "app_server_chat_bot_host_chatbothost",
       "weight": 1.0
     },
@@ -59169,7 +59229,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L178",
+      "source_location": "L179",
       "target": "app_server_session_host_sessionsof",
       "weight": 1.0
     },
@@ -59181,7 +59241,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L187",
+      "source_location": "L188",
       "target": "app_server_answer_ranges_server_followanswerranges",
       "weight": 1.0
     },
@@ -59193,7 +59253,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L189",
+      "source_location": "L190",
       "target": "app_lib_detached_detached",
       "weight": 1.0
     },
@@ -59205,7 +59265,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L192",
+      "source_location": "L193",
       "target": "app_server_channel_ingest_channelingest_createtables",
       "weight": 1.0
     },
@@ -59217,7 +59277,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_disconnectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L856",
+      "source_location": "L861",
       "target": "app_server_channel_ingest_channelingest_bump",
       "weight": 1.0
     },
@@ -59229,7 +59289,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_disconnectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L858",
+      "source_location": "L863",
       "target": "app_server_channel_ingest_channelingest_cleanupchannel",
       "weight": 1.0
     },
@@ -59241,7 +59301,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L219",
+      "source_location": "L220",
       "target": "app_server_channel_ingest_channelingest_validstream",
       "weight": 1.0
     },
@@ -59253,7 +59313,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L219",
+      "source_location": "L220",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -59265,7 +59325,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L229",
+      "source_location": "L230",
       "target": "app_server_channel_ingest_channelingest_forgetconnections",
       "weight": 1.0
     },
@@ -59277,20 +59337,8 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L232",
+      "source_location": "L233",
       "target": "app_server_channel_ingest_channelingest_closesockets",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_fetch",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L232",
-      "target": "app_server_channel_tokens_server_channelsoff",
       "weight": 1.0
     },
     {
@@ -59302,7 +59350,7 @@
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L233",
-      "target": "app_server_channel_ingest_channelingest_subscribe",
+      "target": "app_server_channel_tokens_server_channelsoff",
       "weight": 1.0
     },
     {
@@ -59314,7 +59362,7 @@
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L234",
-      "target": "app_server_channel_ingest_channelingest_testchat",
+      "target": "app_server_channel_ingest_channelingest_subscribe",
       "weight": 1.0
     },
     {
@@ -59326,7 +59374,7 @@
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L235",
-      "target": "app_server_channel_ingest_channelingest_overlaykeyrevoked",
+      "target": "app_server_channel_ingest_channelingest_testchat",
       "weight": 1.0
     },
     {
@@ -59338,7 +59386,7 @@
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L236",
-      "target": "app_server_channel_ingest_channelingest_pagestatuschanged",
+      "target": "app_server_channel_ingest_channelingest_overlaykeyrevoked",
       "weight": 1.0
     },
     {
@@ -59350,6 +59398,18 @@
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L237",
+      "target": "app_server_channel_ingest_channelingest_pagestatuschanged",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_fetch",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L238",
       "target": "app_server_channel_ingest_channelingest_closeall",
       "weight": 1.0
     },
@@ -59361,7 +59421,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L239",
+      "source_location": "L240",
       "target": "app_server_channel_ingest_channelingest_chatrequest",
       "weight": 1.0
     },
@@ -59373,7 +59433,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L241",
+      "source_location": "L242",
       "target": "app_server_channel_ingest_channelingest_hostrequest",
       "weight": 1.0
     },
@@ -59385,7 +59445,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L242",
+      "source_location": "L243",
       "target": "app_server_channel_ingest_channelingest_platformrequest",
       "weight": 1.0
     },
@@ -59397,7 +59457,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_firstsight",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L526",
+      "source_location": "L531",
       "target": "app_server_channel_ingest_channelingest_known",
       "weight": 1.0
     },
@@ -59409,7 +59469,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_firstsight",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L527",
+      "source_location": "L532",
       "target": "app_server_channel_ingest_channelingest_remember",
       "weight": 1.0
     },
@@ -59421,7 +59481,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_flagged",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L308",
+      "source_location": "L313",
       "target": "app_server_channel_ingest_channelingest_broadcast",
       "weight": 1.0
     },
@@ -59433,7 +59493,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_freshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L768",
+      "source_location": "L773",
       "target": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "weight": 1.0
     },
@@ -59445,7 +59505,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_hostrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L246",
+      "source_location": "L251",
       "target": "app_server_channel_ingest_channelingest_publish",
       "weight": 1.0
     },
@@ -59457,7 +59517,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_hostrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L247",
+      "source_location": "L252",
       "target": "app_server_channel_ingest_channelingest_tip",
       "weight": 1.0
     },
@@ -59469,7 +59529,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L655",
+      "source_location": "L660",
       "target": "app_lib_activity_isstreamsignal",
       "weight": 1.0
     },
@@ -59481,7 +59541,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L656",
+      "source_location": "L661",
       "target": "app_lib_activity_feedevents",
       "weight": 1.0
     },
@@ -59493,7 +59553,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L657",
+      "source_location": "L662",
       "target": "app_server_channel_ingest_channelingest_broadcast",
       "weight": 1.0
     },
@@ -59505,7 +59565,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L657",
+      "source_location": "L662",
       "target": "app_server_channel_ingest_channelingest_store",
       "weight": 1.0
     },
@@ -59517,7 +59577,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L657",
+      "source_location": "L662",
       "target": "app_server_channel_ingest_events_eventforbroadcast",
       "weight": 1.0
     },
@@ -59529,7 +59589,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L658",
+      "source_location": "L663",
       "target": "app_server_channel_ingest_channelingest_prune",
       "weight": 1.0
     },
@@ -59541,7 +59601,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L789",
+      "source_location": "L794",
       "target": "app_server_channel_ingest_channelingest_storedtokens",
       "weight": 1.0
     },
@@ -59553,7 +59613,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L790",
+      "source_location": "L795",
       "target": "app_server_channel_providers_server_reauthrequired",
       "weight": 1.0
     },
@@ -59565,7 +59625,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L796",
+      "source_location": "L801",
       "target": "app_server_channel_providers_server_refreshtokens",
       "weight": 1.0
     },
@@ -59577,7 +59637,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L804",
+      "source_location": "L809",
       "target": "app_server_channel_tokens_server_replacetokens",
       "weight": 1.0
     },
@@ -59589,7 +59649,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_overlaykeyrevoked",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L444",
+      "source_location": "L449",
       "target": "app_server_room_connections_outputinbody",
       "weight": 1.0
     },
@@ -59601,7 +59661,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_overlaykeyrevoked",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L445",
+      "source_location": "L450",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -59613,7 +59673,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_overlaykeyrevoked",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L447",
+      "source_location": "L452",
       "target": "app_server_room_connections_keyrevokes",
       "weight": 1.0
     },
@@ -59625,7 +59685,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_overlaykeyrevoked",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L448",
+      "source_location": "L453",
       "target": "app_server_channel_ingest_channelingest_closesockets",
       "weight": 1.0
     },
@@ -59637,32 +59697,8 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_overlaykeyrevoked",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L448",
+      "source_location": "L453",
       "target": "app_server_channel_ingest_channelingest_opensockets",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_pagestatuschanged",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L394",
-      "target": "app_server_channel_ingest_state_pagesuspended",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_pagestatuschanged",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L397",
-      "target": "app_server_channel_ingest_channelingest_bump",
       "weight": 1.0
     },
     {
@@ -59674,6 +59710,30 @@
       "source": "app_server_channel_ingest_channelingest_pagestatuschanged",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L399",
+      "target": "app_server_channel_ingest_state_pagesuspended",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_pagestatuschanged",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L402",
+      "target": "app_server_channel_ingest_channelingest_bump",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_pagestatuschanged",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L404",
       "target": "app_server_channel_ingest_channelingest_closesockets",
       "weight": 1.0
     },
@@ -59685,44 +59745,8 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_platformrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L255",
+      "source_location": "L260",
       "target": "app_server_channel_ingest_reply",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_platformrequest",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L256",
-      "target": "app_server_channel_ingest_channelingest_receive",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_platformrequest",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L257",
-      "target": "app_server_channel_ingest_channelingest_connectchannel",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_platformrequest",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L258",
-      "target": "app_server_channel_ingest_channelingest_disconnectchannel",
       "weight": 1.0
     },
     {
@@ -59734,7 +59758,7 @@
       "source": "app_server_channel_ingest_channelingest_platformrequest",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L261",
-      "target": "app_server_channel_ingest_channelingest_sessionforget",
+      "target": "app_server_channel_ingest_channelingest_receive",
       "weight": 1.0
     },
     {
@@ -59746,6 +59770,42 @@
       "source": "app_server_channel_ingest_channelingest_platformrequest",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L262",
+      "target": "app_server_channel_ingest_channelingest_connectchannel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_platformrequest",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L263",
+      "target": "app_server_channel_ingest_channelingest_disconnectchannel",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_platformrequest",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L266",
+      "target": "app_server_channel_ingest_channelingest_sessionforget",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_platformrequest",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L267",
       "target": "app_server_channel_ingest_channelingest_statuschanged",
       "weight": 1.0
     },
@@ -59757,7 +59817,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_prune",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L503",
+      "source_location": "L508",
       "target": "app_server_channel_ingest_channelingest_deleteids",
       "weight": 1.0
     },
@@ -59769,7 +59829,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_publish",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L314",
+      "source_location": "L319",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -59781,7 +59841,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_publish",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L321",
+      "source_location": "L326",
       "target": "app_server_schedule_publish_host_publishrequested",
       "weight": 1.0
     },
@@ -59793,7 +59853,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L539",
+      "source_location": "L544",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -59805,7 +59865,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L542",
+      "source_location": "L547",
       "target": "app_server_channel_ingest_channelingest_prune",
       "weight": 1.0
     },
@@ -59817,7 +59877,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L543",
+      "source_location": "L548",
       "target": "app_server_channel_ingest_channelingest_known",
       "weight": 1.0
     },
@@ -59829,7 +59889,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L549",
+      "source_location": "L554",
       "target": "app_server_channel_ingest_channelingest_admitevents",
       "weight": 1.0
     },
@@ -59841,7 +59901,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L551",
+      "source_location": "L556",
       "target": "app_lib_activity_feedevents",
       "weight": 1.0
     },
@@ -59853,7 +59913,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L551",
+      "source_location": "L556",
       "target": "app_server_alert_host_earliestat",
       "weight": 1.0
     },
@@ -59865,20 +59925,8 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L555",
+      "source_location": "L560",
       "target": "app_server_channel_ingest_channelingest_connection",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_receive",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L566",
-      "target": "app_server_channel_ingest_events_withoutsupport",
       "weight": 1.0
     },
     {
@@ -59890,19 +59938,7 @@
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L571",
-      "target": "app_server_channel_ingest_channelingest_remember",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_receive",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L572",
-      "target": "app_server_channel_ingest_channelingest_ingest",
+      "target": "app_server_channel_ingest_events_withoutsupport",
       "weight": 1.0
     },
     {
@@ -59914,6 +59950,30 @@
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L576",
+      "target": "app_server_channel_ingest_channelingest_remember",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_receive",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L577",
+      "target": "app_server_channel_ingest_channelingest_ingest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_receive",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L581",
       "target": "app_server_channel_ingest_channelingest_schedulealarm",
       "weight": 1.0
     },
@@ -59925,7 +59985,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L578",
+      "source_location": "L583",
       "target": "app_server_channel_ingest_channelingest_accepted",
       "weight": 1.0
     },
@@ -59937,7 +59997,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_remember",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L519",
+      "source_location": "L524",
       "target": "app_server_channel_ingest_channelingest_known",
       "weight": 1.0
     },
@@ -59949,7 +60009,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_sessionforget",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L329",
+      "source_location": "L334",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -59961,7 +60021,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_setstatus",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L750",
+      "source_location": "L755",
       "target": "app_server_channel_ingest_channelingest_broadcast",
       "weight": 1.0
     },
@@ -59973,7 +60033,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_snapshot",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L491",
+      "source_location": "L496",
       "target": "app_server_channel_ingest_channelingest_prune",
       "weight": 1.0
     },
@@ -59985,7 +60045,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_snapshot",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L493",
+      "source_location": "L498",
       "target": "app_server_channel_ingest_events_snapshotevents",
       "weight": 1.0
     },
@@ -59997,7 +60057,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_snapshot",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L494",
+      "source_location": "L499",
       "target": "app_server_channel_ingest_events_snapshotmessage",
       "weight": 1.0
     },
@@ -60009,7 +60069,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_statuschanged",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L909",
+      "source_location": "L914",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -60021,7 +60081,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_statuschanged",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L911",
+      "source_location": "L916",
       "target": "app_server_channel_ingest_channelingest_connection",
       "weight": 1.0
     },
@@ -60033,7 +60093,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_statuschanged",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L914",
+      "source_location": "L919",
       "target": "app_server_channel_ingest_channelingest_setstatus",
       "weight": 1.0
     },
@@ -60045,7 +60105,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_store",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L666",
+      "source_location": "L671",
       "target": "app_server_channel_ingest_channelingest_firstsight",
       "weight": 1.0
     },
@@ -60057,7 +60117,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_store",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L666",
+      "source_location": "L671",
       "target": "app_server_channel_ingest_channelingest_known",
       "weight": 1.0
     },
@@ -60069,7 +60129,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_store",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L675",
+      "source_location": "L680",
       "target": "app_lib_activity_issupport",
       "weight": 1.0
     },
@@ -60081,7 +60141,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_store",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L684",
+      "source_location": "L689",
       "target": "app_server_channel_ingest_channelingest_remember",
       "weight": 1.0
     },
@@ -60093,7 +60153,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_store",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L687",
+      "source_location": "L692",
       "target": "app_server_channel_ingest_events_bankey",
       "weight": 1.0
     },
@@ -60105,7 +60165,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_storedtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L781",
+      "source_location": "L786",
       "target": "app_server_channel_tokens_server_loadtokens",
       "weight": 1.0
     },
@@ -60117,7 +60177,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_storedtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L783",
+      "source_location": "L788",
       "target": "app_server_channel_providers_server_reauthrequired",
       "weight": 1.0
     },
@@ -60129,20 +60189,8 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L345",
+      "source_location": "L350",
       "target": "app_server_channel_ingest_reply",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_channel_ingest_channelingest_subscribe",
-      "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L346",
-      "target": "app_server_room_connections_socketkey_13dffdbb30ab",
       "weight": 1.0
     },
     {
@@ -60154,7 +60202,7 @@
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L351",
-      "target": "app_server_channel_ingest_state_pagesuspended",
+      "target": "app_server_room_connections_socketkey_13dffdbb30ab",
       "weight": 1.0
     },
     {
@@ -60166,6 +60214,18 @@
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
       "source_location": "L356",
+      "target": "app_server_channel_ingest_state_pagesuspended",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_subscribe",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L361",
       "target": "app_server_channel_ingest_channelingest_opensockets",
       "weight": 1.0
     },
@@ -60177,7 +60237,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L360",
+      "source_location": "L365",
       "target": "app_server_room_connections_keytags",
       "weight": 1.0
     },
@@ -60189,7 +60249,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L363",
+      "source_location": "L368",
       "target": "app_server_channel_ingest_channelingest_send",
       "weight": 1.0
     },
@@ -60201,7 +60261,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L363",
+      "source_location": "L368",
       "target": "app_server_channel_ingest_channelingest_snapshot",
       "weight": 1.0
     },
@@ -60213,7 +60273,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L366",
+      "source_location": "L371",
       "target": "app_server_channel_ingest_channelingest_listeningstarted",
       "weight": 1.0
     },
@@ -60225,7 +60285,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L373",
+      "source_location": "L378",
       "target": "app_server_test_environment_config_validatetestenvironment",
       "weight": 1.0
     },
@@ -60237,7 +60297,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L374",
+      "source_location": "L379",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -60249,7 +60309,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L377",
+      "source_location": "L382",
       "target": "app_lib_chat_feed_samplechatat",
       "weight": 1.0
     },
@@ -60261,7 +60321,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L377",
+      "source_location": "L382",
       "target": "app_lib_chat_feed_samplesupportat",
       "weight": 1.0
     },
@@ -60273,7 +60333,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L377",
+      "source_location": "L382",
       "target": "app_server_channel_ingest_channelingest_ingest",
       "weight": 1.0
     },
@@ -60285,7 +60345,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L378",
+      "source_location": "L383",
       "target": "app_server_channel_ingest_channelingest_schedulealarm",
       "weight": 1.0
     },
@@ -60297,7 +60357,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L591",
+      "source_location": "L596",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -60309,7 +60369,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L593",
+      "source_location": "L598",
       "target": "app_server_channel_ingest_channelingest_prune",
       "weight": 1.0
     },
@@ -60321,7 +60381,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L594",
+      "source_location": "L599",
       "target": "app_server_channel_ingest_channelingest_known",
       "weight": 1.0
     },
@@ -60333,7 +60393,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L595",
+      "source_location": "L600",
       "target": "app_server_channel_ingest_state_pagesuspended",
       "weight": 1.0
     },
@@ -60345,7 +60405,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L596",
+      "source_location": "L601",
       "target": "app_server_alert_host_earliestat",
       "weight": 1.0
     },
@@ -60357,7 +60417,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L597",
+      "source_location": "L602",
       "target": "app_server_channel_ingest_channelingest_ingest",
       "weight": 1.0
     },
@@ -60369,7 +60429,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L599",
+      "source_location": "L604",
       "target": "app_server_channel_ingest_channelingest_schedulealarm",
       "weight": 1.0
     },
@@ -60981,7 +61041,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_poll",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L126",
+      "source_location": "L132",
       "target": "app_server_channel_tokens_server_channelsoff",
       "weight": 1.0
     },
@@ -60993,7 +61053,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_poll",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L138",
+      "source_location": "L144",
       "target": "app_server_channel_ingest_youtube_superseded",
       "weight": 1.0
     },
@@ -61005,7 +61065,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_poll",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L142",
+      "source_location": "L148",
       "target": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "weight": 1.0
     },
@@ -61017,7 +61077,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_poll",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L148",
+      "source_location": "L154",
       "target": "app_server_channel_ingest_youtube_youtubepoller_pollfailed",
       "weight": 1.0
     },
@@ -61029,7 +61089,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L238",
+      "source_location": "L244",
       "target": "app_server_channel_ingest_limits_spendyoutubequota",
       "weight": 1.0
     },
@@ -61041,7 +61101,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L239",
+      "source_location": "L245",
       "target": "app_server_channel_providers_server_providererror",
       "weight": 1.0
     },
@@ -61053,7 +61113,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L244",
+      "source_location": "L250",
       "target": "app_server_channel_ingest_youtube_youtubepoller_refreshpollingtitle",
       "weight": 1.0
     },
@@ -61065,7 +61125,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L248",
+      "source_location": "L254",
       "target": "app_server_channel_providers_server_youtubelivechat",
       "weight": 1.0
     },
@@ -61077,7 +61137,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L255",
+      "source_location": "L261",
       "target": "app_server_channel_ingest_youtube_youtubepoller_livechanged",
       "weight": 1.0
     },
@@ -61089,7 +61149,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L261",
+      "source_location": "L267",
       "target": "app_server_channel_ingest_youtube_youtubepoller_webchatemojis",
       "weight": 1.0
     },
@@ -61101,7 +61161,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L262",
+      "source_location": "L268",
       "target": "app_server_channel_providers_server_youtubechatpage",
       "weight": 1.0
     },
@@ -61113,7 +61173,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L265",
+      "source_location": "L271",
       "target": "app_server_channel_support_youtubesupport",
       "weight": 1.0
     },
@@ -61125,7 +61185,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L266",
+      "source_location": "L272",
       "target": "app_server_channel_normalize_youtubeevents",
       "weight": 1.0
     },
@@ -61137,7 +61197,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L267",
+      "source_location": "L273",
       "target": "app_server_alert_host_earliestat",
       "weight": 1.0
     },
@@ -61149,7 +61209,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollfailed",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L354",
+      "source_location": "L360",
       "target": "app_lib_activity_quotaday",
       "weight": 1.0
     },
@@ -61161,7 +61221,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_refreshpollingtitle",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L326",
+      "source_location": "L332",
       "target": "app_server_channel_ingest_youtube_youtubepoller_refreshtitle",
       "weight": 1.0
     },
@@ -61173,7 +61233,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_refreshrequested",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L189",
+      "source_location": "L195",
       "target": "app_server_channel_ingest_youtube_youtubepoller_refreshtitle",
       "weight": 1.0
     },
@@ -61185,7 +61245,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_refreshtitle",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L162",
+      "source_location": "L168",
       "target": "app_server_channel_providers_server_channelidentity_572faf9c2d86",
       "weight": 1.0
     },
@@ -61197,7 +61257,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_refreshtitle",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L164",
+      "source_location": "L170",
       "target": "app_server_channel_providers_server_providererror",
       "weight": 1.0
     },
@@ -61209,7 +61269,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_refreshtitle",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L165",
+      "source_location": "L171",
       "target": "app_server_channel_ingest_limits_spendyoutubequota",
       "weight": 1.0
     },
@@ -61221,7 +61281,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_upcomingrequested",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L211",
+      "source_location": "L217",
       "target": "app_server_channel_tokens_server_channelsoff",
       "weight": 1.0
     },
@@ -61233,7 +61293,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_upcomingrequested",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L219",
+      "source_location": "L225",
       "target": "app_server_channel_schedule_read_server_twitchschedule",
       "weight": 1.0
     },
@@ -61245,7 +61305,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_upcomingrequested",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L221",
+      "source_location": "L227",
       "target": "app_server_channel_ingest_limits_spendyoutubequota",
       "weight": 1.0
     },
@@ -61257,7 +61317,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_upcomingrequested",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L222",
+      "source_location": "L228",
       "target": "app_server_channel_schedule_read_server_youtubeupcoming",
       "weight": 1.0
     },
@@ -61269,7 +61329,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_webchatemojis",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L292",
+      "source_location": "L298",
       "target": "app_server_youtube_web_chat_server_readyoutubewebchat",
       "weight": 1.0
     },
@@ -61281,7 +61341,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_webchatemojis",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L293",
+      "source_location": "L299",
       "target": "app_server_youtube_web_chat_server_openyoutubewebchat",
       "weight": 1.0
     },
@@ -61293,7 +61353,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_youtube_youtubepoller_webchatemojis",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L295",
+      "source_location": "L301",
       "target": "app_server_youtube_web_chat_server_mergeemojis",
       "weight": 1.0
     },
@@ -89385,7 +89445,43 @@
       "relation": "calls",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L559",
+      "source_location": "L591",
+      "target": "tests_answer_ranges_test_ingest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_answer_ranges_test",
+      "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L592",
+      "target": "tests_answer_ranges_test_seedtwitchevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_answer_ranges_test",
+      "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L598",
+      "target": "tests_answer_ranges_test_urls",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_answer_ranges_test",
+      "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L645",
       "target": "tests_answer_ranges_test_card",
       "weight": 1.0
     },
@@ -89397,7 +89493,7 @@
       "relation": "calls",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L654",
+      "source_location": "L740",
       "target": "tests_answer_ranges_test_answer",
       "weight": 1.0
     },
@@ -89409,7 +89505,7 @@
       "relation": "calls",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L708",
+      "source_location": "L794",
       "target": "tests_answer_ranges_test_entry",
       "weight": 1.0
     },
@@ -89421,7 +89517,7 @@
       "relation": "calls",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L774",
+      "source_location": "L860",
       "target": "tests_answer_ranges_test_data",
       "weight": 1.0
     },
@@ -89433,7 +89529,7 @@
       "relation": "calls",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L798",
+      "source_location": "L884",
       "target": "tests_answer_ranges_test_storetranslation",
       "weight": 1.0
     },
@@ -89445,7 +89541,7 @@
       "relation": "calls",
       "source": "tests_answer_ranges_test_data",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L760",
+      "source_location": "L846",
       "target": "app_server_overlay_server_getoverlaystate",
       "weight": 1.0
     },
@@ -89457,7 +89553,7 @@
       "relation": "calls",
       "source": "tests_answer_ranges_test_data",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L761",
+      "source_location": "L847",
       "target": "app_server_overlay_server_getoverlaydata",
       "weight": 1.0
     },
@@ -89493,7 +89589,7 @@
       "relation": "calls",
       "source": "tests_answer_ranges_test_storetranslation",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L768",
+      "source_location": "L854",
       "target": "app_server_translation_server_sha256",
       "weight": 1.0
     },
@@ -109778,7 +109874,7 @@
       "relation": "references",
       "source": "app_server_answer_live_server_livelink",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L17",
+      "source_location": "L19",
       "target": "app_types_streamplatform",
       "weight": 1.0
     },
@@ -109862,7 +109958,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L102",
+      "source_location": "L103",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions",
       "weight": 1.0
     },
@@ -109874,7 +109970,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L104",
+      "source_location": "L105",
       "target": "app_server_channel_ingest_youtube_youtubepoller",
       "weight": 1.0
     },
@@ -109886,7 +109982,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L106",
+      "source_location": "L107",
       "target": "app_server_channel_ingest_instagram_instagrampoller",
       "weight": 1.0
     },
@@ -109898,7 +109994,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L119",
+      "source_location": "L120",
       "target": "app_server_playground_host_playgroundhost",
       "weight": 1.0
     },
@@ -109910,7 +110006,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L120",
+      "source_location": "L121",
       "target": "app_server_alert_host_alerthost",
       "weight": 1.0
     },
@@ -109922,7 +110018,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L122",
+      "source_location": "L123",
       "target": "app_server_session_host_sessionhost",
       "weight": 1.0
     },
@@ -109934,7 +110030,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L124",
+      "source_location": "L125",
       "target": "app_server_chat_bot_host_chatbothost",
       "weight": 1.0
     },
@@ -112250,7 +112346,7 @@
       "relation": "references",
       "source": "app_server_answer_live_server_livesession",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L67",
+      "source_location": "L69",
       "target": "app_types_streamplatform",
       "weight": 1.0
     },
@@ -112262,7 +112358,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L814",
+      "source_location": "L819",
       "target": "app_lib_activity_channelstatus",
       "weight": 1.0
     },
@@ -112274,7 +112370,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L814",
+      "source_location": "L819",
       "target": "app_lib_activity_channelstatuscode",
       "weight": 1.0
     },
@@ -112286,7 +112382,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_connection",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L709",
+      "source_location": "L714",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -112298,7 +112394,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_freshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L765",
+      "source_location": "L770",
       "target": "app_server_channel_tokens_server_storedtokens",
       "weight": 1.0
     },
@@ -112310,7 +112406,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L788",
+      "source_location": "L793",
       "target": "app_server_channel_tokens_server_storedtokens",
       "weight": 1.0
     },
@@ -112322,7 +112418,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_storedtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L779",
+      "source_location": "L784",
       "target": "app_server_channel_tokens_server_storedtokens",
       "weight": 1.0
     },
@@ -112454,7 +112550,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_upcomingrequested",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L209",
+      "source_location": "L215",
       "target": "app_server_channel_schedule_read_server_importedstream",
       "weight": 1.0
     },
@@ -112466,7 +112562,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_webchatemojis",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L287",
+      "source_location": "L293",
       "target": "app_server_youtube_web_chat_server_youtubeemojis",
       "weight": 1.0
     },
@@ -156221,6 +156317,30 @@
       "relation": "imports",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L10",
+      "target": "app_server_session_host_checkpoint_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L10",
+      "target": "app_server_session_host_write_retry_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
       "source_location": "L2",
       "target": "db_enums_stream_platforms",
       "weight": 1.0
@@ -156306,19 +156426,7 @@
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
       "source_location": "L9",
-      "target": "app_server_session_host_checkpoint_ms",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_server_answer_live_server",
-      "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L9",
-      "target": "app_server_session_host_write_retry_ms",
+      "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
     {
@@ -251303,6 +251411,18 @@
       "relation": "imports_from",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L10",
+      "target": "app_server_session_host",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
       "source_location": "L2",
       "target": "db_enums",
       "weight": 1.0
@@ -251391,7 +251511,7 @@
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
       "source_location": "L9",
-      "target": "app_server_session_host",
+      "target": "app_server_ingest_call_server",
       "weight": 1.0
     },
     {
@@ -286591,7 +286711,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_accepted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L605",
+      "source_location": "L610",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286603,7 +286723,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_accepted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L605",
+      "source_location": "L610",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -286615,7 +286735,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_admitevents",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L615",
+      "source_location": "L620",
       "target": "app_lib_activity_ingestevent",
       "weight": 1.0
     },
@@ -286627,7 +286747,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_admitfeed",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L625",
+      "source_location": "L630",
       "target": "app_lib_activity_activityevent",
       "weight": 1.0
     },
@@ -286639,7 +286759,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_broadcast",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L475",
+      "source_location": "L480",
       "target": "app_lib_activity_activityevent",
       "weight": 1.0
     },
@@ -286651,7 +286771,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_bump",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L423",
+      "source_location": "L428",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286663,7 +286783,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L861",
+      "source_location": "L866",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286675,7 +286795,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L814",
+      "source_location": "L819",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286687,7 +286807,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_connection",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L709",
+      "source_location": "L714",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286699,7 +286819,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_connectionstarted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L845",
+      "source_location": "L850",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286711,7 +286831,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L126",
+      "source_location": "L127",
       "target": "app_env_appenv",
       "weight": 1.0
     },
@@ -286723,7 +286843,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_disconnectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L855",
+      "source_location": "L860",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286735,7 +286855,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_flagged",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L301",
+      "source_location": "L306",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286747,7 +286867,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_flagged",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L301",
+      "source_location": "L306",
       "target": "app_lib_chat_ai_check_aiflag",
       "weight": 1.0
     },
@@ -286759,7 +286879,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_freshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L765",
+      "source_location": "L770",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286771,7 +286891,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_freshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L765",
+      "source_location": "L770",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -286783,7 +286903,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L654",
+      "source_location": "L659",
       "target": "app_lib_activity_ingestevent",
       "weight": 1.0
     },
@@ -286795,7 +286915,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_known",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L514",
+      "source_location": "L519",
       "target": "app_server_channel_ingest_sql_idtable",
       "weight": 1.0
     },
@@ -286807,7 +286927,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L788",
+      "source_location": "L793",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286819,7 +286939,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L788",
+      "source_location": "L793",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -286831,7 +286951,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L532",
+      "source_location": "L537",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286843,7 +286963,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_remember",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L518",
+      "source_location": "L523",
       "target": "app_server_channel_ingest_sql_idtable",
       "weight": 1.0
     },
@@ -286855,7 +286975,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_sessionforget",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L325",
+      "source_location": "L330",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286867,7 +286987,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_setstatus",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L723",
+      "source_location": "L728",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286879,7 +286999,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_setstatus",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L723",
+      "source_location": "L728",
       "target": "app_lib_activity_channelstatus",
       "weight": 1.0
     },
@@ -286891,7 +287011,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_setstatus",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L723",
+      "source_location": "L728",
       "target": "app_lib_activity_channelstatuscode",
       "weight": 1.0
     },
@@ -286903,7 +287023,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_setstatus",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L723",
+      "source_location": "L728",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -286915,7 +287035,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_statuschanged",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L905",
+      "source_location": "L910",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286927,7 +287047,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_store",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L662",
+      "source_location": "L667",
       "target": "app_lib_activity_activityevent",
       "weight": 1.0
     },
@@ -286939,7 +287059,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_storedtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L779",
+      "source_location": "L784",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286951,7 +287071,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_storedtokens",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L779",
+      "source_location": "L784",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -286963,7 +287083,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_touch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L753",
+      "source_location": "L758",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -286975,7 +287095,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_channelingest_touch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L753",
+      "source_location": "L758",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -287407,7 +287527,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_livechanged",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L313",
+      "source_location": "L319",
       "target": "app_server_channel_ingest_state_youtubestate",
       "weight": 1.0
     },
@@ -287419,7 +287539,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L232",
+      "source_location": "L238",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -287431,7 +287551,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L232",
+      "source_location": "L238",
       "target": "app_server_channel_ingest_state_youtubestate",
       "weight": 1.0
     },
@@ -287443,7 +287563,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollfailed",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L339",
+      "source_location": "L345",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -287455,7 +287575,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_pollfailed",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L339",
+      "source_location": "L345",
       "target": "app_server_channel_ingest_state_youtubestate",
       "weight": 1.0
     },
@@ -287467,7 +287587,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_refreshpollingtitle",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L319",
+      "source_location": "L325",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -287479,7 +287599,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_refreshpollingtitle",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L319",
+      "source_location": "L325",
       "target": "app_server_channel_ingest_state_youtubestate",
       "weight": 1.0
     },
@@ -287491,7 +287611,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_refreshtitle",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L160",
+      "source_location": "L166",
       "target": "app_server_channel_ingest_state_connection",
       "weight": 1.0
     },
@@ -287503,7 +287623,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_upcomingrequested",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L209",
+      "source_location": "L215",
       "target": "app_lib_activity_activityplatform",
       "weight": 1.0
     },
@@ -287515,7 +287635,7 @@
       "relation": "references",
       "source": "app_server_channel_ingest_youtube_youtubepoller_webchatemojis",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L287",
+      "source_location": "L293",
       "target": "app_server_channel_ingest_state_youtubestate",
       "weight": 1.0
     },
@@ -329043,7 +329163,29 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L110",
+      "source_location": "L107",
+      "target": "app_server_answer_live_server_livevideo",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L119",
+      "target": "app_server_answer_live_server_liveyoutubeurl",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L140",
       "target": "app_server_answer_live_server_livesession_e4738c4aafab",
       "weight": 1.0
     },
@@ -329054,18 +329196,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L150",
-      "target": "app_server_answer_live_server_eventurls",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_answer_live_server",
-      "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "target": "app_server_answer_live_server_livelink",
       "weight": 1.0
     },
@@ -329076,7 +329207,18 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L163",
+      "source_location": "L180",
+      "target": "app_server_answer_live_server_eventurls",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_live_server",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L193",
       "target": "app_server_answer_live_server_sessionstarts",
       "weight": 1.0
     },
@@ -329087,7 +329229,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L183",
+      "source_location": "L213",
       "target": "app_server_answer_live_server_livesource_04fe6fb8222a",
       "weight": 1.0
     },
@@ -329098,7 +329240,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L22",
+      "source_location": "L24",
       "target": "app_server_answer_live_server_livesource",
       "weight": 1.0
     },
@@ -329109,7 +329251,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L37",
+      "source_location": "L39",
       "target": "app_server_answer_live_server_provider_start",
       "weight": 1.0
     },
@@ -329120,7 +329262,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L39",
+      "source_location": "L41",
       "target": "app_server_answer_live_server_eventrow",
       "weight": 1.0
     },
@@ -329131,7 +329273,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L46",
+      "source_location": "L48",
       "target": "app_server_answer_live_server_eventrow_8ed515da3de7",
       "weight": 1.0
     },
@@ -329142,7 +329284,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L48",
+      "source_location": "L50",
       "target": "app_server_answer_live_server_sessionrow",
       "weight": 1.0
     },
@@ -329153,7 +329295,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L60",
+      "source_location": "L62",
       "target": "app_server_answer_live_server_sourcerows",
       "weight": 1.0
     },
@@ -329164,7 +329306,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L62",
+      "source_location": "L64",
       "target": "app_server_answer_live_server_livesession",
       "weight": 1.0
     },
@@ -329175,7 +329317,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L72",
+      "source_location": "L74",
       "target": "app_server_answer_live_server_liveevent",
       "weight": 1.0
     },
@@ -329186,7 +329328,7 @@
       "relation": "contains",
       "source": "app_server_answer_live_server",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L86",
+      "source_location": "L88",
       "target": "app_server_answer_live_server_livetwitch",
       "weight": 1.0
     },
@@ -329197,7 +329339,7 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L110",
+      "source_location": "L113",
       "target": "app_server_answer_ranges_server_startstatements",
       "weight": 1.0
     },
@@ -329208,30 +329350,19 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L151",
+      "source_location": "L152",
+      "target": "app_server_answer_ranges_server_linkstatements",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_ranges_server",
+      "source_file": "app/server/answer-ranges.server.ts",
+      "source_location": "L171",
       "target": "app_server_answer_ranges_server_syncanswerranges",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_answer_ranges_server",
-      "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L200",
-      "target": "app_server_answer_ranges_server_followanswerranges",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_answer_ranges_server",
-      "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L213",
-      "target": "app_server_answer_ranges_server_stopshownreply",
       "weight": 1.0
     },
     {
@@ -329252,8 +329383,19 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L232",
-      "target": "app_server_answer_ranges_server_replyinprogress",
+      "source_location": "L225",
+      "target": "app_server_answer_ranges_server_followanswerranges",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_ranges_server",
+      "source_file": "app/server/answer-ranges.server.ts",
+      "source_location": "L238",
+      "target": "app_server_answer_ranges_server_stopshownreply",
       "weight": 1.0
     },
     {
@@ -329274,8 +329416,8 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L249",
-      "target": "app_server_answer_ranges_server_closelostranges",
+      "source_location": "L257",
+      "target": "app_server_answer_ranges_server_replyinprogress",
       "weight": 1.0
     },
     {
@@ -329296,6 +329438,17 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
+      "source_location": "L274",
+      "target": "app_server_answer_ranges_server_closelostranges",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_answer_ranges_server",
+      "source_file": "app/server/answer-ranges.server.ts",
       "source_location": "L32",
       "target": "app_server_answer_ranges_server_openrows",
       "weight": 1.0
@@ -329307,7 +329460,7 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L45",
+      "source_location": "L47",
       "target": "app_server_answer_ranges_server_openrow",
       "weight": 1.0
     },
@@ -329318,7 +329471,7 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L57",
+      "source_location": "L60",
       "target": "app_server_answer_ranges_server_wantedranges",
       "weight": 1.0
     },
@@ -329329,7 +329482,7 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L65",
+      "source_location": "L68",
       "target": "app_server_answer_ranges_server_same",
       "weight": 1.0
     },
@@ -329340,7 +329493,7 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L71",
+      "source_location": "L74",
       "target": "app_server_answer_ranges_server_samestream",
       "weight": 1.0
     },
@@ -329351,7 +329504,7 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L80",
+      "source_location": "L83",
       "target": "app_server_answer_ranges_server_endreason",
       "weight": 1.0
     },
@@ -329362,7 +329515,7 @@
       "relation": "contains",
       "source": "app_server_answer_ranges_server",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L92",
+      "source_location": "L95",
       "target": "app_server_answer_ranges_server_endstatements",
       "weight": 1.0
     },
@@ -330693,7 +330846,7 @@
       "relation": "contains",
       "source": "app_server_channel_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L91",
+      "source_location": "L92",
       "target": "app_server_channel_ingest_reply",
       "weight": 1.0
     },
@@ -330704,7 +330857,7 @@
       "relation": "contains",
       "source": "app_server_channel_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L95",
+      "source_location": "L96",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -338030,7 +338183,7 @@
       "relation": "contains",
       "source": "app_server_ingest_call_server",
       "source_file": "app/server/ingest-call.server.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -356510,6 +356663,39 @@
       "relation": "contains",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L557",
+      "target": "tests_answer_ranges_test_ingest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_answer_ranges_test",
+      "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L572",
+      "target": "tests_answer_ranges_test_seedtwitchevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_answer_ranges_test",
+      "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L583",
+      "target": "tests_answer_ranges_test_urls",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_answer_ranges_test",
+      "source_file": "tests/answer-ranges.test.ts",
       "source_location": "L59",
       "target": "tests_answer_ranges_test_call",
       "weight": 1.0
@@ -356521,7 +356707,7 @@
       "relation": "contains",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L631",
+      "source_location": "L717",
       "target": "tests_answer_ranges_test_answer",
       "weight": 1.0
     },
@@ -356532,7 +356718,7 @@
       "relation": "contains",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L699",
+      "source_location": "L785",
       "target": "tests_answer_ranges_test_entry",
       "weight": 1.0
     },
@@ -356543,7 +356729,7 @@
       "relation": "contains",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L759",
+      "source_location": "L845",
       "target": "tests_answer_ranges_test_data",
       "weight": 1.0
     },
@@ -356554,7 +356740,7 @@
       "relation": "contains",
       "source": "tests_answer_ranges_test",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L764",
+      "source_location": "L850",
       "target": "tests_answer_ranges_test_storetranslation",
       "weight": 1.0
     },
@@ -375225,7 +375411,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L126",
+      "source_location": "L127",
       "target": "app_server_channel_ingest_channelingest_constructor",
       "weight": 1.0
     },
@@ -375236,7 +375422,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L202",
+      "source_location": "L203",
       "target": "app_server_channel_ingest_channelingest_createtables",
       "weight": 1.0
     },
@@ -375247,7 +375433,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L215",
+      "source_location": "L216",
       "target": "app_server_channel_ingest_channelingest_fetch",
       "weight": 1.0
     },
@@ -375258,7 +375444,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L245",
+      "source_location": "L249",
       "target": "app_server_channel_ingest_channelingest_hostrequest",
       "weight": 1.0
     },
@@ -375269,7 +375455,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L253",
+      "source_location": "L258",
       "target": "app_server_channel_ingest_channelingest_platformrequest",
       "weight": 1.0
     },
@@ -375280,7 +375466,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L266",
+      "source_location": "L271",
       "target": "app_server_channel_ingest_channelingest_chatrequest",
       "weight": 1.0
     },
@@ -375291,7 +375477,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L272",
+      "source_location": "L277",
       "target": "app_server_channel_ingest_channelingest_chatmoderate",
       "weight": 1.0
     },
@@ -375302,7 +375488,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L282",
+      "source_location": "L287",
       "target": "app_server_channel_ingest_channelingest_chatrelease",
       "weight": 1.0
     },
@@ -375313,7 +375499,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L301",
+      "source_location": "L306",
       "target": "app_server_channel_ingest_channelingest_flagged",
       "weight": 1.0
     },
@@ -375324,7 +375510,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L312",
+      "source_location": "L317",
       "target": "app_server_channel_ingest_channelingest_publish",
       "weight": 1.0
     },
@@ -375335,7 +375521,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L325",
+      "source_location": "L330",
       "target": "app_server_channel_ingest_channelingest_sessionforget",
       "weight": 1.0
     },
@@ -375346,7 +375532,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L333",
+      "source_location": "L338",
       "target": "app_server_channel_ingest_channelingest_validstream",
       "weight": 1.0
     },
@@ -375357,7 +375543,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L344",
+      "source_location": "L349",
       "target": "app_server_channel_ingest_channelingest_subscribe",
       "weight": 1.0
     },
@@ -375368,7 +375554,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L372",
+      "source_location": "L377",
       "target": "app_server_channel_ingest_channelingest_testchat",
       "weight": 1.0
     },
@@ -375379,7 +375565,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L384",
+      "source_location": "L389",
       "target": "app_server_channel_ingest_channelingest_listeningstarted",
       "weight": 1.0
     },
@@ -375390,7 +375576,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L393",
+      "source_location": "L398",
       "target": "app_server_channel_ingest_channelingest_pagestatuschanged",
       "weight": 1.0
     },
@@ -375401,7 +375587,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L405",
+      "source_location": "L410",
       "target": "app_server_channel_ingest_channelingest_closeall",
       "weight": 1.0
     },
@@ -375412,7 +375598,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L423",
+      "source_location": "L428",
       "target": "app_server_channel_ingest_channelingest_bump",
       "weight": 1.0
     },
@@ -375423,7 +375609,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L428",
+      "source_location": "L433",
       "target": "app_server_channel_ingest_channelingest_opensockets",
       "weight": 1.0
     },
@@ -375434,7 +375620,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L434",
+      "source_location": "L439",
       "target": "app_server_channel_ingest_channelingest_closesockets",
       "weight": 1.0
     },
@@ -375445,7 +375631,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L443",
+      "source_location": "L448",
       "target": "app_server_channel_ingest_channelingest_overlaykeyrevoked",
       "weight": 1.0
     },
@@ -375456,7 +375642,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L452",
+      "source_location": "L457",
       "target": "app_server_channel_ingest_channelingest_websocketmessage",
       "weight": 1.0
     },
@@ -375467,7 +375653,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L457",
+      "source_location": "L462",
       "target": "app_server_channel_ingest_channelingest_websocketclose",
       "weight": 1.0
     },
@@ -375478,7 +375664,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L462",
+      "source_location": "L467",
       "target": "app_server_channel_ingest_channelingest_websocketerror",
       "weight": 1.0
     },
@@ -375489,7 +375675,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L467",
+      "source_location": "L472",
       "target": "app_server_channel_ingest_channelingest_send",
       "weight": 1.0
     },
@@ -375500,7 +375686,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L475",
+      "source_location": "L480",
       "target": "app_server_channel_ingest_channelingest_broadcast",
       "weight": 1.0
     },
@@ -375511,7 +375697,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L490",
+      "source_location": "L495",
       "target": "app_server_channel_ingest_channelingest_snapshot",
       "weight": 1.0
     },
@@ -375522,7 +375708,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L497",
+      "source_location": "L502",
       "target": "app_server_channel_ingest_channelingest_prune",
       "weight": 1.0
     },
@@ -375533,7 +375719,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L510",
+      "source_location": "L515",
       "target": "app_server_channel_ingest_channelingest_deleteids",
       "weight": 1.0
     },
@@ -375544,7 +375730,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L514",
+      "source_location": "L519",
       "target": "app_server_channel_ingest_channelingest_known",
       "weight": 1.0
     },
@@ -375555,7 +375741,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L518",
+      "source_location": "L523",
       "target": "app_server_channel_ingest_channelingest_remember",
       "weight": 1.0
     },
@@ -375566,7 +375752,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L525",
+      "source_location": "L530",
       "target": "app_server_channel_ingest_channelingest_firstsight",
       "weight": 1.0
     },
@@ -375577,7 +375763,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L532",
+      "source_location": "L537",
       "target": "app_server_channel_ingest_channelingest_receive",
       "weight": 1.0
     },
@@ -375588,7 +375774,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L589",
+      "source_location": "L594",
       "target": "app_server_channel_ingest_channelingest_tip",
       "weight": 1.0
     },
@@ -375599,7 +375785,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L605",
+      "source_location": "L610",
       "target": "app_server_channel_ingest_channelingest_accepted",
       "weight": 1.0
     },
@@ -375610,7 +375796,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L615",
+      "source_location": "L620",
       "target": "app_server_channel_ingest_channelingest_admitevents",
       "weight": 1.0
     },
@@ -375621,7 +375807,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L625",
+      "source_location": "L630",
       "target": "app_server_channel_ingest_channelingest_admitfeed",
       "weight": 1.0
     },
@@ -375632,7 +375818,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L654",
+      "source_location": "L659",
       "target": "app_server_channel_ingest_channelingest_ingest",
       "weight": 1.0
     },
@@ -375643,7 +375829,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L662",
+      "source_location": "L667",
       "target": "app_server_channel_ingest_channelingest_store",
       "weight": 1.0
     },
@@ -375654,7 +375840,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L697",
+      "source_location": "L702",
       "target": "app_server_channel_ingest_channelingest_forgetconnections",
       "weight": 1.0
     },
@@ -375665,7 +375851,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L709",
+      "source_location": "L714",
       "target": "app_server_channel_ingest_channelingest_connection",
       "weight": 1.0
     },
@@ -375676,7 +375862,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L723",
+      "source_location": "L728",
       "target": "app_server_channel_ingest_channelingest_setstatus",
       "weight": 1.0
     },
@@ -375687,7 +375873,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L753",
+      "source_location": "L758",
       "target": "app_server_channel_ingest_channelingest_touch",
       "weight": 1.0
     },
@@ -375698,7 +375884,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L765",
+      "source_location": "L770",
       "target": "app_server_channel_ingest_channelingest_freshtokens",
       "weight": 1.0
     },
@@ -375709,7 +375895,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L779",
+      "source_location": "L784",
       "target": "app_server_channel_ingest_channelingest_storedtokens",
       "weight": 1.0
     },
@@ -375720,7 +375906,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L788",
+      "source_location": "L793",
       "target": "app_server_channel_ingest_channelingest_loadfreshtokens",
       "weight": 1.0
     },
@@ -375731,7 +375917,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L814",
+      "source_location": "L819",
       "target": "app_server_channel_ingest_channelingest_connectchannel",
       "weight": 1.0
     },
@@ -375742,7 +375928,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L845",
+      "source_location": "L850",
       "target": "app_server_channel_ingest_channelingest_connectionstarted",
       "weight": 1.0
     },
@@ -375753,7 +375939,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L855",
+      "source_location": "L860",
       "target": "app_server_channel_ingest_channelingest_disconnectchannel",
       "weight": 1.0
     },
@@ -375764,7 +375950,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L861",
+      "source_location": "L866",
       "target": "app_server_channel_ingest_channelingest_cleanupchannel",
       "weight": 1.0
     },
@@ -375775,7 +375961,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L905",
+      "source_location": "L910",
       "target": "app_server_channel_ingest_channelingest_statuschanged",
       "weight": 1.0
     },
@@ -375786,7 +375972,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L922",
+      "source_location": "L927",
       "target": "app_server_channel_ingest_channelingest_schedulealarm",
       "weight": 1.0
     },
@@ -375797,7 +375983,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L931",
+      "source_location": "L936",
       "target": "app_server_channel_ingest_channelingest_alarm",
       "weight": 1.0
     },
@@ -376150,6 +376336,17 @@
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
       "source_location": "L119",
+      "target": "app_server_channel_ingest_youtube_youtubepoller_livevideoid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "method",
+      "source": "app_server_channel_ingest_youtube_youtubepoller",
+      "source_file": "app/server/channel-ingest-youtube.ts",
+      "source_location": "L125",
       "target": "app_server_channel_ingest_youtube_youtubepoller_livechatid",
       "weight": 1.0
     },
@@ -376160,7 +376357,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L124",
+      "source_location": "L130",
       "target": "app_server_channel_ingest_youtube_youtubepoller_poll",
       "weight": 1.0
     },
@@ -376171,7 +376368,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L160",
+      "source_location": "L166",
       "target": "app_server_channel_ingest_youtube_youtubepoller_refreshtitle",
       "weight": 1.0
     },
@@ -376182,7 +376379,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L178",
+      "source_location": "L184",
       "target": "app_server_channel_ingest_youtube_youtubepoller_refreshrequested",
       "weight": 1.0
     },
@@ -376193,7 +376390,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L209",
+      "source_location": "L215",
       "target": "app_server_channel_ingest_youtube_youtubepoller_upcomingrequested",
       "weight": 1.0
     },
@@ -376204,7 +376401,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L232",
+      "source_location": "L238",
       "target": "app_server_channel_ingest_youtube_youtubepoller_pollchat",
       "weight": 1.0
     },
@@ -376215,7 +376412,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L287",
+      "source_location": "L293",
       "target": "app_server_channel_ingest_youtube_youtubepoller_webchatemojis",
       "weight": 1.0
     },
@@ -376226,7 +376423,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L313",
+      "source_location": "L319",
       "target": "app_server_channel_ingest_youtube_youtubepoller_livechanged",
       "weight": 1.0
     },
@@ -376237,7 +376434,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L319",
+      "source_location": "L325",
       "target": "app_server_channel_ingest_youtube_youtubepoller_refreshpollingtitle",
       "weight": 1.0
     },
@@ -376248,7 +376445,7 @@
       "relation": "method",
       "source": "app_server_channel_ingest_youtube_youtubepoller",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L339",
+      "source_location": "L345",
       "target": "app_server_channel_ingest_youtube_youtubepoller_pollfailed",
       "weight": 1.0
     },
@@ -381205,7 +381402,7 @@
       "relation": "indirect_call",
       "source": "app_server_channel_ingest_channelingest_admitevents",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L616",
+      "source_location": "L621",
       "target": "app_lib_activity_isstreamsignal",
       "weight": 1.0
     },
@@ -381217,7 +381414,7 @@
       "relation": "indirect_call",
       "source": "app_server_channel_ingest_channelingest_admitfeed",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L636",
+      "source_location": "L641",
       "target": "app_lib_activity_issupport",
       "weight": 1.0
     },
@@ -383869,7 +384066,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_admitfeed",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L646",
+      "source_location": "L651",
       "target": "app_server_session_host_sessionhost_dropped",
       "weight": 1.0
     },
@@ -383881,7 +384078,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L953",
+      "source_location": "L958",
       "target": "app_server_alert_host_alerthost_alarm",
       "weight": 1.0
     },
@@ -383893,7 +384090,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L974",
+      "source_location": "L979",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_due",
       "weight": 1.0
     },
@@ -383905,7 +384102,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L979",
+      "source_location": "L984",
       "target": "app_server_playground_host_playgroundhost_alarm",
       "weight": 1.0
     },
@@ -383917,7 +384114,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L980",
+      "source_location": "L985",
       "target": "app_server_alert_host_alerthost_wake",
       "weight": 1.0
     },
@@ -383929,7 +384126,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L982",
+      "source_location": "L987",
       "target": "app_server_chat_bot_host_chatbothost_alarm",
       "weight": 1.0
     },
@@ -383941,7 +384138,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_alarm",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L984",
+      "source_location": "L989",
       "target": "app_server_session_host_sessionhost_alarm",
       "weight": 1.0
     },
@@ -383953,7 +384150,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_broadcast",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L477",
+      "source_location": "L482",
       "target": "app_server_chat_bot_host_chatbothost_screening",
       "weight": 1.0
     },
@@ -383965,7 +384162,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_broadcast",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L481",
+      "source_location": "L486",
       "target": "app_server_playground_host_playgroundhost_receive",
       "weight": 1.0
     },
@@ -383977,7 +384174,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_broadcast",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L482",
+      "source_location": "L487",
       "target": "app_server_alert_host_alerthost_receive",
       "weight": 1.0
     },
@@ -383989,7 +384186,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_broadcast",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L483",
+      "source_location": "L488",
       "target": "app_server_session_host_sessionhost_receive",
       "weight": 1.0
     },
@@ -384001,7 +384198,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_broadcast",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L484",
+      "source_location": "L489",
       "target": "app_server_chat_bot_host_chatbothost_receive",
       "weight": 1.0
     },
@@ -384013,7 +384210,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_chatmoderate",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L275",
+      "source_location": "L280",
       "target": "app_server_chat_bot_host_chatbothost_moderate",
       "weight": 1.0
     },
@@ -384025,7 +384222,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L879",
+      "source_location": "L884",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_known",
       "weight": 1.0
     },
@@ -384037,7 +384234,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L898",
+      "source_location": "L903",
       "target": "app_server_alert_host_alerthost_dropplatform",
       "weight": 1.0
     },
@@ -384049,7 +384246,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_cleanupchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L899",
+      "source_location": "L904",
       "target": "app_server_session_host_sessionhost_dropplatform",
       "weight": 1.0
     },
@@ -384061,7 +384258,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_closeall",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L406",
+      "source_location": "L411",
       "target": "app_server_playground_host_playgroundhost_wipe",
       "weight": 1.0
     },
@@ -384073,7 +384270,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_closeall",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L417",
+      "source_location": "L422",
       "target": "app_server_alert_host_alerthost_wipe",
       "weight": 1.0
     },
@@ -384085,7 +384282,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_closeall",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L418",
+      "source_location": "L423",
       "target": "app_server_session_host_sessionhost_wipe",
       "weight": 1.0
     },
@@ -384097,7 +384294,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_closeall",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L419",
+      "source_location": "L424",
       "target": "app_server_chat_bot_host_chatbothost_wipe",
       "weight": 1.0
     },
@@ -384109,7 +384306,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_closesockets",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L439",
+      "source_location": "L444",
       "target": "app_server_session_host_sessionhost_listenerschanged",
       "weight": 1.0
     },
@@ -384121,7 +384318,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L826",
+      "source_location": "L831",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_resubscribe",
       "weight": 1.0
     },
@@ -384133,7 +384330,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectionstarted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L846",
+      "source_location": "L851",
       "target": "app_server_channel_ingest_instagram_instagrampoller_start",
       "weight": 1.0
     },
@@ -384145,7 +384342,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectionstarted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L847",
+      "source_location": "L852",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_connected",
       "weight": 1.0
     },
@@ -384157,7 +384354,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_connectionstarted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L848",
+      "source_location": "L853",
       "target": "app_server_channel_ingest_youtube_youtubepoller_connected",
       "weight": 1.0
     },
@@ -384169,7 +384366,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L154",
+      "source_location": "L155",
       "target": "app_server_alert_host_alerthost_ready",
       "weight": 1.0
     },
@@ -384181,7 +384378,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L165",
+      "source_location": "L166",
       "target": "app_server_channel_ingest_youtube_youtubepoller_livechatid",
       "weight": 1.0
     },
@@ -384193,7 +384390,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L176",
+      "source_location": "L177",
       "target": "app_server_session_host_sessionhost_currentstart",
       "weight": 1.0
     },
@@ -384205,7 +384402,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L184",
+      "source_location": "L185",
       "target": "app_server_channel_ingest_youtube_youtubepoller_livenow",
       "weight": 1.0
     },
@@ -384217,7 +384414,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L193",
+      "source_location": "L194",
       "target": "app_server_alert_host_alerthost_load",
       "weight": 1.0
     },
@@ -384229,7 +384426,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L194",
+      "source_location": "L195",
       "target": "app_server_session_host_sessionhost_load",
       "weight": 1.0
     },
@@ -384241,7 +384438,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L195",
+      "source_location": "L196",
       "target": "app_server_playground_host_playgroundhost_load",
       "weight": 1.0
     },
@@ -384253,7 +384450,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_constructor",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L196",
+      "source_location": "L197",
       "target": "app_server_chat_bot_host_chatbothost_loadbudget",
       "weight": 1.0
     },
@@ -384265,7 +384462,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_disconnectchannel",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L858",
+      "source_location": "L863",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_serial",
       "weight": 1.0
     },
@@ -384277,7 +384474,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_fetch",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L238",
+      "source_location": "L239",
       "target": "app_server_channel_ingest_youtube_youtubepoller_refreshrequested",
       "weight": 1.0
     },
@@ -384289,7 +384486,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_forgetconnections",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L698",
+      "source_location": "L703",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_forget",
       "weight": 1.0
     },
@@ -384301,7 +384498,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_forgetconnections",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L702",
+      "source_location": "L707",
       "target": "app_server_chat_bot_host_chatbothost_configchanged",
       "weight": 1.0
     },
@@ -384313,7 +384510,19 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_hostrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L248",
+      "source_location": "L250",
+      "target": "app_server_channel_ingest_youtube_youtubepoller_livevideoid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_channel_ingest_channelingest_hostrequest",
+      "source_file": "app/server/channel-ingest.ts",
+      "source_location": "L253",
       "target": "app_server_alert_host_alerthost_route",
       "weight": 1.0
     },
@@ -384325,7 +384534,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_hostrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L249",
+      "source_location": "L254",
       "target": "app_server_alert_host_alerthost_goalcount",
       "weight": 1.0
     },
@@ -384337,7 +384546,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_hostrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L250",
+      "source_location": "L255",
       "target": "app_server_alert_host_alerthost_layerschanged",
       "weight": 1.0
     },
@@ -384349,7 +384558,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_hostrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L251",
+      "source_location": "L256",
       "target": "app_server_playground_host_playgroundhost_request",
       "weight": 1.0
     },
@@ -384361,7 +384570,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_ingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L655",
+      "source_location": "L660",
       "target": "app_server_session_host_sessionhost_signal",
       "weight": 1.0
     },
@@ -384373,7 +384582,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_listeningstarted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L387",
+      "source_location": "L392",
       "target": "app_server_channel_ingest_youtube_youtubepoller_listeningstarted",
       "weight": 1.0
     },
@@ -384385,7 +384594,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_listeningstarted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L388",
+      "source_location": "L393",
       "target": "app_server_channel_ingest_instagram_instagrampoller_start",
       "weight": 1.0
     },
@@ -384397,7 +384606,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_listeningstarted",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L389",
+      "source_location": "L394",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_listeningstarted",
       "weight": 1.0
     },
@@ -384409,7 +384618,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_platformrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L259",
+      "source_location": "L264",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_requested",
       "weight": 1.0
     },
@@ -384421,7 +384630,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_platformrequest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L260",
+      "source_location": "L265",
       "target": "app_server_channel_ingest_youtube_youtubepoller_upcomingrequested",
       "weight": 1.0
     },
@@ -384433,7 +384642,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L551",
+      "source_location": "L556",
       "target": "app_server_alert_host_alerthost_ready",
       "weight": 1.0
     },
@@ -384445,7 +384654,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L554",
+      "source_location": "L559",
       "target": "app_server_session_host_sessionhost_ready",
       "weight": 1.0
     },
@@ -384457,7 +384666,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L573",
+      "source_location": "L578",
       "target": "app_server_session_host_sessionhost_flush",
       "weight": 1.0
     },
@@ -384469,7 +384678,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L574",
+      "source_location": "L579",
       "target": "app_server_session_host_sessionhost_wake",
       "weight": 1.0
     },
@@ -384481,7 +384690,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L576",
+      "source_location": "L581",
       "target": "app_server_playground_host_playgroundhost_wakeat",
       "weight": 1.0
     },
@@ -384493,7 +384702,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_receive",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L577",
+      "source_location": "L582",
       "target": "app_server_alert_host_alerthost_wake",
       "weight": 1.0
     },
@@ -384505,7 +384714,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_sessionforget",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L330",
+      "source_location": "L335",
       "target": "app_server_session_host_sessionhost_forget",
       "weight": 1.0
     },
@@ -384517,7 +384726,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_statuschanged",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L915",
+      "source_location": "L920",
       "target": "app_server_channel_ingest_subscriptions_channelsubscriptions_owe",
       "weight": 1.0
     },
@@ -384529,7 +384738,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L364",
+      "source_location": "L369",
       "target": "app_server_alert_host_alerthost_opened",
       "weight": 1.0
     },
@@ -384541,7 +384750,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L365",
+      "source_location": "L370",
       "target": "app_server_playground_host_playgroundhost_open",
       "weight": 1.0
     },
@@ -384553,7 +384762,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_subscribe",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L367",
+      "source_location": "L372",
       "target": "app_server_session_host_sessionhost_listenerschanged",
       "weight": 1.0
     },
@@ -384565,7 +384774,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L376",
+      "source_location": "L381",
       "target": "app_server_alert_host_alerthost_ready",
       "weight": 1.0
     },
@@ -384577,7 +384786,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L378",
+      "source_location": "L383",
       "target": "app_server_playground_host_playgroundhost_wakeat",
       "weight": 1.0
     },
@@ -384589,7 +384798,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_testchat",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L379",
+      "source_location": "L384",
       "target": "app_server_alert_host_alerthost_wake",
       "weight": 1.0
     },
@@ -384601,7 +384810,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L596",
+      "source_location": "L601",
       "target": "app_server_alert_host_alerthost_ready",
       "weight": 1.0
     },
@@ -384613,7 +384822,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L599",
+      "source_location": "L604",
       "target": "app_server_playground_host_playgroundhost_wakeat",
       "weight": 1.0
     },
@@ -384625,7 +384834,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_tip",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L600",
+      "source_location": "L605",
       "target": "app_server_alert_host_alerthost_wake",
       "weight": 1.0
     },
@@ -384637,7 +384846,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_websocketclose",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L459",
+      "source_location": "L464",
       "target": "app_server_session_host_sessionhost_listenerschanged",
       "weight": 1.0
     },
@@ -384649,7 +384858,7 @@
       "relation": "calls",
       "source": "app_server_channel_ingest_channelingest_websocketerror",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L464",
+      "source_location": "L469",
       "target": "app_server_session_host_sessionhost_listenerschanged",
       "weight": 1.0
     },
@@ -388017,18 +388226,6 @@
       "_origin": "ast",
       "confidence": "INFERRED",
       "confidence_score": 0.95,
-      "context": "ingest",
-      "relation": "references",
-      "source": "docs_stream_reports_signals_in_the_ingest_object",
-      "source_file": "docs/stream-reports.md",
-      "source_location": "L84",
-      "target": "app_server_channel_ingest_channelingest_ingest",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
       "context": "isGameCommand",
       "relation": "references",
       "source": "docs_chat_bot_characters_game",
@@ -388436,7 +388633,7 @@
       "label": "ChannelIngest",
       "norm_label": "channelingest",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L95"
+      "source_location": "L96"
     },
     {
       "_callable": true,
@@ -396064,7 +396261,7 @@
       "label": "EventRow",
       "norm_label": "eventrow",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L46"
+      "source_location": "L48"
     },
     {
       "_callable": true,
@@ -396076,7 +396273,7 @@
       "label": "LiveLink",
       "norm_label": "livelink",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L16"
+      "source_location": "L18"
     },
     {
       "_callable": true,
@@ -396088,7 +396285,7 @@
       "label": "LiveSession",
       "norm_label": "livesession",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L62"
+      "source_location": "L64"
     },
     {
       "_callable": true,
@@ -396100,7 +396297,7 @@
       "label": "LiveSource",
       "norm_label": "livesource",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L22"
+      "source_location": "L24"
     },
     {
       "_callable": true,
@@ -396112,7 +396309,7 @@
       "label": "OpenRow",
       "norm_label": "openrow",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L45"
+      "source_location": "L47"
     },
     {
       "_callable": true,
@@ -428437,7 +428634,7 @@
       "label": "eventUrls()",
       "norm_label": "eventurls()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L150"
+      "source_location": "L180"
     },
     {
       "_callable": true,
@@ -428448,7 +428645,7 @@
       "label": "liveEvent()",
       "norm_label": "liveevent()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L72"
+      "source_location": "L74"
     },
     {
       "_callable": true,
@@ -428459,7 +428656,7 @@
       "label": "liveSession()",
       "norm_label": "livesession()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L110"
+      "source_location": "L140"
     },
     {
       "_callable": true,
@@ -428470,7 +428667,7 @@
       "label": "liveSource()",
       "norm_label": "livesource()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L183"
+      "source_location": "L213"
     },
     {
       "_callable": true,
@@ -428481,7 +428678,18 @@
       "label": "liveTwitch()",
       "norm_label": "livetwitch()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L86"
+      "source_location": "L88"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_answer_live_server_liveyoutubeurl",
+      "label": "liveYoutubeUrl()",
+      "norm_label": "liveyoutubeurl()",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L119"
     },
     {
       "_callable": true,
@@ -428492,7 +428700,7 @@
       "label": "sessionStarts()",
       "norm_label": "sessionstarts()",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L163"
+      "source_location": "L193"
     },
     {
       "_callable": true,
@@ -428503,7 +428711,7 @@
       "label": "closeLostRanges()",
       "norm_label": "closelostranges()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L249"
+      "source_location": "L274"
     },
     {
       "_callable": true,
@@ -428514,7 +428722,7 @@
       "label": "endReason()",
       "norm_label": "endreason()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L80"
+      "source_location": "L83"
     },
     {
       "_callable": true,
@@ -428525,7 +428733,7 @@
       "label": "endStatements()",
       "norm_label": "endstatements()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L92"
+      "source_location": "L95"
     },
     {
       "_callable": true,
@@ -428536,7 +428744,18 @@
       "label": "followAnswerRanges()",
       "norm_label": "followanswerranges()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L200"
+      "source_location": "L225"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_answer_ranges_server_linkstatements",
+      "label": "linkStatements()",
+      "norm_label": "linkstatements()",
+      "source_file": "app/server/answer-ranges.server.ts",
+      "source_location": "L152"
     },
     {
       "_callable": true,
@@ -428547,7 +428766,7 @@
       "label": "replyInProgress()",
       "norm_label": "replyinprogress()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L232"
+      "source_location": "L257"
     },
     {
       "_callable": true,
@@ -428558,7 +428777,7 @@
       "label": "same()",
       "norm_label": "same()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L65"
+      "source_location": "L68"
     },
     {
       "_callable": true,
@@ -428569,7 +428788,7 @@
       "label": "sameStream()",
       "norm_label": "samestream()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L71"
+      "source_location": "L74"
     },
     {
       "_callable": true,
@@ -428580,7 +428799,7 @@
       "label": "startStatements()",
       "norm_label": "startstatements()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L110"
+      "source_location": "L113"
     },
     {
       "_callable": true,
@@ -428591,7 +428810,7 @@
       "label": "stopShownReply()",
       "norm_label": "stopshownreply()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L213"
+      "source_location": "L238"
     },
     {
       "_callable": true,
@@ -428602,7 +428821,7 @@
       "label": "syncAnswerRanges()",
       "norm_label": "syncanswerranges()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L151"
+      "source_location": "L171"
     },
     {
       "_callable": true,
@@ -428613,7 +428832,7 @@
       "label": "wantedRanges()",
       "norm_label": "wantedranges()",
       "source_file": "app/server/answer-ranges.server.ts",
-      "source_location": "L57"
+      "source_location": "L60"
     },
     {
       "_callable": true,
@@ -429339,7 +429558,7 @@
       "label": ".accepted()",
       "norm_label": ".accepted()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L605"
+      "source_location": "L610"
     },
     {
       "_callable": true,
@@ -429350,7 +429569,7 @@
       "label": ".admitEvents()",
       "norm_label": ".admitevents()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L615"
+      "source_location": "L620"
     },
     {
       "_callable": true,
@@ -429361,7 +429580,7 @@
       "label": ".admitFeed()",
       "norm_label": ".admitfeed()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L625"
+      "source_location": "L630"
     },
     {
       "_callable": true,
@@ -429372,7 +429591,7 @@
       "label": ".alarm()",
       "norm_label": ".alarm()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L931"
+      "source_location": "L936"
     },
     {
       "_callable": true,
@@ -429383,7 +429602,7 @@
       "label": ".broadcast()",
       "norm_label": ".broadcast()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L475"
+      "source_location": "L480"
     },
     {
       "_callable": true,
@@ -429394,7 +429613,7 @@
       "label": ".bump()",
       "norm_label": ".bump()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L423"
+      "source_location": "L428"
     },
     {
       "_callable": true,
@@ -429405,7 +429624,7 @@
       "label": ".chatModerate()",
       "norm_label": ".chatmoderate()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L272"
+      "source_location": "L277"
     },
     {
       "_callable": true,
@@ -429416,7 +429635,7 @@
       "label": ".chatRelease()",
       "norm_label": ".chatrelease()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L282"
+      "source_location": "L287"
     },
     {
       "_callable": true,
@@ -429427,7 +429646,7 @@
       "label": ".chatRequest()",
       "norm_label": ".chatrequest()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L266"
+      "source_location": "L271"
     },
     {
       "_callable": true,
@@ -429438,7 +429657,7 @@
       "label": ".cleanupChannel()",
       "norm_label": ".cleanupchannel()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L861"
+      "source_location": "L866"
     },
     {
       "_callable": true,
@@ -429449,7 +429668,7 @@
       "label": ".closeAll()",
       "norm_label": ".closeall()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L405"
+      "source_location": "L410"
     },
     {
       "_callable": true,
@@ -429464,14 +429683,14 @@
             "callee": "close",
             "file": "app/server/channel-ingest.ts",
             "lang": "typescript",
-            "line": "L437",
+            "line": "L442",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".closesockets()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L434"
+      "source_location": "L439"
     },
     {
       "_callable": true,
@@ -429482,7 +429701,7 @@
       "label": ".connectChannel()",
       "norm_label": ".connectchannel()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L814"
+      "source_location": "L819"
     },
     {
       "_callable": true,
@@ -429493,7 +429712,7 @@
       "label": ".connection()",
       "norm_label": ".connection()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L709"
+      "source_location": "L714"
     },
     {
       "_callable": true,
@@ -429504,7 +429723,7 @@
       "label": ".connectionStarted()",
       "norm_label": ".connectionstarted()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L845"
+      "source_location": "L850"
     },
     {
       "_callable": true,
@@ -429519,28 +429738,28 @@
             "callee": "waitUntil",
             "file": "app/server/channel-ingest.ts",
             "lang": "typescript",
-            "line": "L166",
+            "line": "L167",
             "receiver_type": "DurableObjectState"
           },
           {
             "callee": "blockConcurrencyWhile",
             "file": "app/server/channel-ingest.ts",
             "lang": "typescript",
-            "line": "L190",
+            "line": "L191",
             "receiver_type": "DurableObjectState"
           },
           {
             "callee": "setWebSocketAutoResponse",
             "file": "app/server/channel-ingest.ts",
             "lang": "typescript",
-            "line": "L199",
+            "line": "L200",
             "receiver_type": "DurableObjectState"
           }
         ]
       },
       "norm_label": ".constructor()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L126"
+      "source_location": "L127"
     },
     {
       "_callable": true,
@@ -429551,7 +429770,7 @@
       "label": ".createTables()",
       "norm_label": ".createtables()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L202"
+      "source_location": "L203"
     },
     {
       "_callable": true,
@@ -429562,7 +429781,7 @@
       "label": ".deleteIds()",
       "norm_label": ".deleteids()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L510"
+      "source_location": "L515"
     },
     {
       "_callable": true,
@@ -429573,7 +429792,7 @@
       "label": ".disconnectChannel()",
       "norm_label": ".disconnectchannel()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L855"
+      "source_location": "L860"
     },
     {
       "_callable": true,
@@ -429584,7 +429803,7 @@
       "label": ".fetch()",
       "norm_label": ".fetch()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L215"
+      "source_location": "L216"
     },
     {
       "_callable": true,
@@ -429595,7 +429814,7 @@
       "label": ".firstSight()",
       "norm_label": ".firstsight()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L525"
+      "source_location": "L530"
     },
     {
       "_callable": true,
@@ -429606,7 +429825,7 @@
       "label": ".flagged()",
       "norm_label": ".flagged()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L301"
+      "source_location": "L306"
     },
     {
       "_callable": true,
@@ -429617,7 +429836,7 @@
       "label": ".forgetConnections()",
       "norm_label": ".forgetconnections()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L697"
+      "source_location": "L702"
     },
     {
       "_callable": true,
@@ -429628,7 +429847,7 @@
       "label": ".freshTokens()",
       "norm_label": ".freshtokens()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L765"
+      "source_location": "L770"
     },
     {
       "_callable": true,
@@ -429639,7 +429858,7 @@
       "label": ".hostRequest()",
       "norm_label": ".hostrequest()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L245"
+      "source_location": "L249"
     },
     {
       "_callable": true,
@@ -429650,7 +429869,7 @@
       "label": ".ingest()",
       "norm_label": ".ingest()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L654"
+      "source_location": "L659"
     },
     {
       "_callable": true,
@@ -429661,7 +429880,7 @@
       "label": ".known()",
       "norm_label": ".known()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L514"
+      "source_location": "L519"
     },
     {
       "_callable": true,
@@ -429672,7 +429891,7 @@
       "label": ".listeningStarted()",
       "norm_label": ".listeningstarted()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L384"
+      "source_location": "L389"
     },
     {
       "_callable": true,
@@ -429683,7 +429902,7 @@
       "label": ".loadFreshTokens()",
       "norm_label": ".loadfreshtokens()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L788"
+      "source_location": "L793"
     },
     {
       "_callable": true,
@@ -429694,7 +429913,7 @@
       "label": ".openSockets()",
       "norm_label": ".opensockets()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L428"
+      "source_location": "L433"
     },
     {
       "_callable": true,
@@ -429705,7 +429924,7 @@
       "label": ".overlayKeyRevoked()",
       "norm_label": ".overlaykeyrevoked()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L443"
+      "source_location": "L448"
     },
     {
       "_callable": true,
@@ -429716,7 +429935,7 @@
       "label": ".pageStatusChanged()",
       "norm_label": ".pagestatuschanged()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L393"
+      "source_location": "L398"
     },
     {
       "_callable": true,
@@ -429727,7 +429946,7 @@
       "label": ".platformRequest()",
       "norm_label": ".platformrequest()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L253"
+      "source_location": "L258"
     },
     {
       "_callable": true,
@@ -429738,7 +429957,7 @@
       "label": ".prune()",
       "norm_label": ".prune()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L497"
+      "source_location": "L502"
     },
     {
       "_callable": true,
@@ -429749,7 +429968,7 @@
       "label": ".publish()",
       "norm_label": ".publish()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L312"
+      "source_location": "L317"
     },
     {
       "_callable": true,
@@ -429760,7 +429979,7 @@
       "label": ".receive()",
       "norm_label": ".receive()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L532"
+      "source_location": "L537"
     },
     {
       "_callable": true,
@@ -429771,7 +429990,7 @@
       "label": ".remember()",
       "norm_label": ".remember()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L518"
+      "source_location": "L523"
     },
     {
       "_callable": true,
@@ -429782,7 +430001,7 @@
       "label": ".scheduleAlarm()",
       "norm_label": ".schedulealarm()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L922"
+      "source_location": "L927"
     },
     {
       "_callable": true,
@@ -429797,14 +430016,14 @@
             "callee": "send",
             "file": "app/server/channel-ingest.ts",
             "lang": "typescript",
-            "line": "L469",
+            "line": "L474",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".send()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L467"
+      "source_location": "L472"
     },
     {
       "_callable": true,
@@ -429815,7 +430034,7 @@
       "label": ".sessionForget()",
       "norm_label": ".sessionforget()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L325"
+      "source_location": "L330"
     },
     {
       "_callable": true,
@@ -429826,7 +430045,7 @@
       "label": ".setStatus()",
       "norm_label": ".setstatus()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L723"
+      "source_location": "L728"
     },
     {
       "_callable": true,
@@ -429837,7 +430056,7 @@
       "label": ".snapshot()",
       "norm_label": ".snapshot()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L490"
+      "source_location": "L495"
     },
     {
       "_callable": true,
@@ -429848,7 +430067,7 @@
       "label": ".statusChanged()",
       "norm_label": ".statuschanged()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L905"
+      "source_location": "L910"
     },
     {
       "_callable": true,
@@ -429859,7 +430078,7 @@
       "label": ".store()",
       "norm_label": ".store()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L662"
+      "source_location": "L667"
     },
     {
       "_callable": true,
@@ -429870,7 +430089,7 @@
       "label": ".storedTokens()",
       "norm_label": ".storedtokens()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L779"
+      "source_location": "L784"
     },
     {
       "_callable": true,
@@ -429881,7 +430100,7 @@
       "label": ".subscribe()",
       "norm_label": ".subscribe()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L344"
+      "source_location": "L349"
     },
     {
       "_callable": true,
@@ -429892,7 +430111,7 @@
       "label": ".testChat()",
       "norm_label": ".testchat()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L372"
+      "source_location": "L377"
     },
     {
       "_callable": true,
@@ -429903,7 +430122,7 @@
       "label": ".tip()",
       "norm_label": ".tip()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L589"
+      "source_location": "L594"
     },
     {
       "_callable": true,
@@ -429914,7 +430133,7 @@
       "label": ".touch()",
       "norm_label": ".touch()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L753"
+      "source_location": "L758"
     },
     {
       "_callable": true,
@@ -429925,7 +430144,7 @@
       "label": ".validStream()",
       "norm_label": ".validstream()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L333"
+      "source_location": "L338"
     },
     {
       "_callable": true,
@@ -429940,14 +430159,14 @@
             "callee": "close",
             "file": "app/server/channel-ingest.ts",
             "lang": "typescript",
-            "line": "L458",
+            "line": "L463",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".websocketclose()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L457"
+      "source_location": "L462"
     },
     {
       "_callable": true,
@@ -429962,14 +430181,14 @@
             "callee": "close",
             "file": "app/server/channel-ingest.ts",
             "lang": "typescript",
-            "line": "L463",
+            "line": "L468",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".websocketerror()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L462"
+      "source_location": "L467"
     },
     {
       "_callable": true,
@@ -429984,14 +430203,14 @@
             "callee": "close",
             "file": "app/server/channel-ingest.ts",
             "lang": "typescript",
-            "line": "L454",
+            "line": "L459",
             "receiver_type": "WebSocket"
           }
         ]
       },
       "norm_label": ".websocketmessage()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L452"
+      "source_location": "L457"
     },
     {
       "_callable": true,
@@ -430207,7 +430426,7 @@
       "label": "reply()",
       "norm_label": "reply()",
       "source_file": "app/server/channel-ingest.ts",
-      "source_location": "L91"
+      "source_location": "L92"
     },
     {
       "_callable": true,
@@ -430603,7 +430822,7 @@
       "label": ".liveChanged()",
       "norm_label": ".livechanged()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L313"
+      "source_location": "L319"
     },
     {
       "_callable": true,
@@ -430614,7 +430833,7 @@
       "label": ".liveChatId()",
       "norm_label": ".livechatid()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L119"
+      "source_location": "L125"
     },
     {
       "_callable": true,
@@ -430632,11 +430851,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_channel_ingest_youtube_youtubepoller_livevideoid",
+      "label": ".liveVideoId()",
+      "norm_label": ".livevideoid()",
+      "source_file": "app/server/channel-ingest-youtube.ts",
+      "source_location": "L119"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_channel_ingest_youtube_youtubepoller_poll",
       "label": ".poll()",
       "norm_label": ".poll()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L124"
+      "source_location": "L130"
     },
     {
       "_callable": true,
@@ -430647,7 +430877,7 @@
       "label": ".pollChat()",
       "norm_label": ".pollchat()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L232"
+      "source_location": "L238"
     },
     {
       "_callable": true,
@@ -430658,7 +430888,7 @@
       "label": ".pollFailed()",
       "norm_label": ".pollfailed()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L339"
+      "source_location": "L345"
     },
     {
       "_callable": true,
@@ -430669,7 +430899,7 @@
       "label": ".refreshPollingTitle()",
       "norm_label": ".refreshpollingtitle()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L319"
+      "source_location": "L325"
     },
     {
       "_callable": true,
@@ -430680,7 +430910,7 @@
       "label": ".refreshRequested()",
       "norm_label": ".refreshrequested()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L178"
+      "source_location": "L184"
     },
     {
       "_callable": true,
@@ -430691,7 +430921,7 @@
       "label": ".refreshTitle()",
       "norm_label": ".refreshtitle()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L160"
+      "source_location": "L166"
     },
     {
       "_callable": true,
@@ -430702,7 +430932,7 @@
       "label": ".upcomingRequested()",
       "norm_label": ".upcomingrequested()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L209"
+      "source_location": "L215"
     },
     {
       "_callable": true,
@@ -430713,7 +430943,7 @@
       "label": ".webChatEmojis()",
       "norm_label": ".webchatemojis()",
       "source_file": "app/server/channel-ingest-youtube.ts",
-      "source_location": "L287"
+      "source_location": "L293"
     },
     {
       "_callable": true,
@@ -435524,7 +435754,7 @@
       "label": "callIngest()",
       "norm_label": "callingest()",
       "source_file": "app/server/ingest-call.server.ts",
-      "source_location": "L35"
+      "source_location": "L36"
     },
     {
       "_callable": true,
@@ -444388,7 +444618,7 @@
       "label": "answer()",
       "norm_label": "answer()",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L631"
+      "source_location": "L717"
     },
     {
       "_callable": true,
@@ -444410,7 +444640,7 @@
       "label": "data()",
       "norm_label": "data()",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L759"
+      "source_location": "L845"
     },
     {
       "_callable": true,
@@ -444432,7 +444662,7 @@
       "label": "entry()",
       "norm_label": "entry()",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L699"
+      "source_location": "L785"
     },
     {
       "_callable": true,
@@ -444444,6 +444674,17 @@
       "norm_label": "feature()",
       "source_file": "tests/answer-ranges.test.ts",
       "source_location": "L172"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_answer_ranges_test_ingest",
+      "label": "ingest()",
+      "norm_label": "ingest()",
+      "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L557"
     },
     {
       "_callable": true,
@@ -444483,6 +444724,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_answer_ranges_test_seedtwitchevent",
+      "label": "seedTwitchEvent()",
+      "norm_label": "seedtwitchevent()",
+      "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L572"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_answer_ranges_test_show",
       "label": "show()",
       "norm_label": "show()",
@@ -444498,7 +444750,7 @@
       "label": "storeTranslation()",
       "norm_label": "storetranslation()",
       "source_file": "tests/answer-ranges.test.ts",
-      "source_location": "L764"
+      "source_location": "L850"
     },
     {
       "_callable": true,
@@ -444521,6 +444773,17 @@
       "norm_label": "ticking()",
       "source_file": "tests/answer-ranges.test.ts",
       "source_location": "L112"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_answer_ranges_test_urls",
+      "label": "urls()",
+      "norm_label": "urls()",
+      "source_file": "tests/answer-ranges.test.ts",
+      "source_location": "L583"
     },
     {
       "_callable": true,
@@ -468809,7 +469072,17 @@
       "label": "eventRow",
       "norm_label": "eventrow",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L39"
+      "source_location": "L41"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_answer_live_server_livevideo",
+      "label": "liveVideo",
+      "norm_label": "livevideo",
+      "source_file": "app/server/answer-live.server.ts",
+      "source_location": "L107"
     },
     {
       "_origin": "ast",
@@ -468819,7 +469092,7 @@
       "label": "PROVIDER_START",
       "norm_label": "provider_start",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L37"
+      "source_location": "L39"
     },
     {
       "_origin": "ast",
@@ -468829,7 +469102,7 @@
       "label": "sessionRow",
       "norm_label": "sessionrow",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L48"
+      "source_location": "L50"
     },
     {
       "_origin": "ast",
@@ -468839,7 +469112,7 @@
       "label": "sourceRows",
       "norm_label": "sourcerows",
       "source_file": "app/server/answer-live.server.ts",
-      "source_location": "L60"
+      "source_location": "L62"
     },
     {
       "_origin": "ast",
