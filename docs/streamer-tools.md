@@ -271,9 +271,9 @@ The page owner has a **⋯** menu on each range of a comment that ended:
 
 - **Edit time range** opens the times in place of the card. Type them as hours, minutes and seconds, as the video
   player shows them. The **−5 s** and **+5 s** buttons move a time by five seconds. The links of every platform move
-  together. The end can't be before the start.
+  together. The end must not be earlier than the start.
 - **Start replying again** starts a new range. The earlier ranges stay.
-- **Remove this time range**, when the comment has another range.
+- **Remove this time range** removes one range. It shows when the comment has more than one range.
 - **Remove the answered mark** removes every range of the comment.
 See [Replies on stream](api.md#replies-on-stream).
 
