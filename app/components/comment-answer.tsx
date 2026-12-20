@@ -22,7 +22,10 @@ export function parseClock(text: string): number | null {
   const match: RegExpExecArray | null = /^\s*(?:(\d+):)?(?:(\d+):)?(\d+)\s*$/.exec(text);
   if (!match) return null;
   const parts: number[] = [match[1], match[2], match[3]].filter((part) => part !== undefined).map(Number);
-  const [seconds = 0, minutes = 0, hours = 0] = parts.reverse();
+  // The last part is the seconds, then the minutes, then the hours.
+  const seconds: number = parts.at(-1) ?? 0;
+  const minutes: number = parts.at(-2) ?? 0;
+  const hours: number = parts.at(-3) ?? 0;
   if (parts.length > 1 && seconds > 59) return null;
   if (parts.length > 2 && minutes > 59) return null;
   const total: number = hours * 3600 + minutes * 60 + seconds;

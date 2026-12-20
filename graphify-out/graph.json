@@ -8049,7 +8049,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_actionsmenu",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L138",
+      "source_location": "L141",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -8061,20 +8061,8 @@
       "relation": "calls",
       "source": "app_components_comment_answer_actionsmenu",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L139",
+      "source_location": "L142",
       "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_comment_answer_answercard",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L188",
-      "target": "app_i18n_index_t",
       "weight": 1.0
     },
     {
@@ -8086,6 +8074,18 @@
       "source": "app_components_comment_answer_answercard",
       "source_file": "app/components/comment-answer.tsx",
       "source_location": "L191",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_answer_answercard",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L194",
       "target": "app_components_comment_answer_rangetime",
       "weight": 1.0
     },
@@ -8097,7 +8097,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_answercard",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L198",
+      "source_location": "L201",
       "target": "app_components_comment_answer_streamtext",
       "weight": 1.0
     },
@@ -8109,7 +8109,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_answercard",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L202",
+      "source_location": "L205",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -8121,7 +8121,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_answercard",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L220",
+      "source_location": "L223",
       "target": "app_components_comment_answer_watchlinks",
       "weight": 1.0
     },
@@ -8133,7 +8133,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_answercard",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L221",
+      "source_location": "L224",
       "target": "app_components_comment_answer_actionsmenu",
       "weight": 1.0
     },
@@ -8145,7 +8145,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L449",
+      "source_location": "L452",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -8157,7 +8157,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L461",
+      "source_location": "L464",
       "target": "app_components_comment_answer_commentanswerline_send",
       "weight": 1.0
     },
@@ -8169,7 +8169,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L467",
+      "source_location": "L470",
       "target": "app_components_comment_answer_rangelines",
       "weight": 1.0
     },
@@ -8181,7 +8181,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L472",
+      "source_location": "L475",
       "target": "app_components_comment_answer_rangetimeform",
       "weight": 1.0
     },
@@ -8193,7 +8193,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L481",
+      "source_location": "L484",
       "target": "app_components_comment_answer_answercard",
       "weight": 1.0
     },
@@ -8205,7 +8205,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L489",
+      "source_location": "L492",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -8217,7 +8217,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_commentanswerline_send",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L449",
+      "source_location": "L452",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -8229,7 +8229,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_lengthtext",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L36",
+      "source_location": "L39",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -8241,7 +8241,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_rangetime",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L48",
+      "source_location": "L51",
       "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
@@ -8253,7 +8253,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_rangetime",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L48",
+      "source_location": "L51",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -8265,20 +8265,8 @@
       "relation": "calls",
       "source": "app_components_comment_answer_rangetime",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L50",
+      "source_location": "L53",
       "target": "app_components_comment_answer_lengthtext",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_comment_answer_rangetimeform",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L298",
-      "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
     {
@@ -8290,7 +8278,7 @@
       "source": "app_components_comment_answer_rangetimeform",
       "source_file": "app/components/comment-answer.tsx",
       "source_location": "L301",
-      "target": "app_components_comment_answer_parseclock",
+      "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
     {
@@ -8302,7 +8290,7 @@
       "source": "app_components_comment_answer_rangetimeform",
       "source_file": "app/components/comment-answer.tsx",
       "source_location": "L304",
-      "target": "app_i18n_index_t",
+      "target": "app_components_comment_answer_parseclock",
       "weight": 1.0
     },
     {
@@ -8314,6 +8302,18 @@
       "source": "app_components_comment_answer_rangetimeform",
       "source_file": "app/components/comment-answer.tsx",
       "source_location": "L307",
+      "target": "app_i18n_index_t",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_answer_rangetimeform",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L310",
       "target": "app_components_comment_answer_streamtext",
       "weight": 1.0
     },
@@ -8325,7 +8325,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_rangetimeform",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L329",
+      "source_location": "L332",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -8337,7 +8337,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_rangetimeform",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L337",
+      "source_location": "L340",
       "target": "app_components_comment_answer_timecodefield",
       "weight": 1.0
     },
@@ -8349,7 +8349,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_rangetimeform",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L363",
+      "source_location": "L366",
       "target": "app_components_comment_answer_lengthtext",
       "weight": 1.0
     },
@@ -8361,7 +8361,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_rangetimeform",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L372",
+      "source_location": "L375",
       "target": "app_components_comment_answer_watchhref",
       "weight": 1.0
     },
@@ -8373,7 +8373,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_streamtext",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L92",
+      "source_location": "L95",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -8385,7 +8385,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_timecodefield",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L251",
+      "source_location": "L254",
       "target": "app_components_comment_answer_parseclock",
       "weight": 1.0
     },
@@ -8397,7 +8397,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_timecodefield",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L252",
+      "source_location": "L255",
       "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
@@ -8409,7 +8409,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_timecodefield",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L254",
+      "source_location": "L257",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -8421,7 +8421,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_topiconstreamline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L408",
+      "source_location": "L411",
       "target": "app_components_comment_answer_rangelines",
       "weight": 1.0
     },
@@ -8433,7 +8433,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_topiconstreamline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L410",
+      "source_location": "L413",
       "target": "app_components_comment_answer_answercard",
       "weight": 1.0
     },
@@ -8445,7 +8445,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_topiconstreamline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L415",
+      "source_location": "L418",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -8457,7 +8457,19 @@
       "relation": "calls",
       "source": "app_components_comment_answer_watchlinks",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L104",
+      "source_location": "L101",
+      "target": "app_components_comment_answer_clock",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_comment_answer_watchlinks",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L107",
       "target": "app_components_comment_answer_watchhref",
       "weight": 1.0
     },
@@ -8469,7 +8481,7 @@
       "relation": "calls",
       "source": "app_components_comment_answer_watchlinks",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L109",
+      "source_location": "L112",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -8481,20 +8493,8 @@
       "relation": "calls",
       "source": "app_components_comment_answer_watchlinks",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L113",
+      "source_location": "L116",
       "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_comment_answer_watchlinks",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L98",
-      "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
     {
@@ -107354,7 +107354,7 @@
       "relation": "references",
       "source": "app_components_comment_answer_rangewords",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L70",
+      "source_location": "L73",
       "target": "app_i18n_index_messageid",
       "weight": 1.0
     },
@@ -294217,7 +294217,18 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L121",
+      "source_location": "L100",
+      "target": "app_components_comment_answer_watchlinks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_comment_answer",
+      "source_file": "app/components/comment-answer.tsx",
+      "source_location": "L124",
       "target": "app_components_comment_answer_rangeactions",
       "weight": 1.0
     },
@@ -294228,7 +294239,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L134",
+      "source_location": "L137",
       "target": "app_components_comment_answer_actionsmenu",
       "weight": 1.0
     },
@@ -294239,7 +294250,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L178",
+      "source_location": "L181",
       "target": "app_components_comment_answer_answercard",
       "weight": 1.0
     },
@@ -294261,7 +294272,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L231",
+      "source_location": "L234",
       "target": "app_components_comment_answer_timecodefield",
       "weight": 1.0
     },
@@ -294272,7 +294283,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L285",
+      "source_location": "L288",
       "target": "app_components_comment_answer_rangetimeform",
       "weight": 1.0
     },
@@ -294283,7 +294294,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L33",
+      "source_location": "L36",
       "target": "app_components_comment_answer_lengthtext",
       "weight": 1.0
     },
@@ -294294,7 +294305,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L403",
+      "source_location": "L406",
       "target": "app_components_comment_answer_topiconstreamline",
       "weight": 1.0
     },
@@ -294305,7 +294316,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L427",
+      "source_location": "L430",
       "target": "app_components_comment_answer_commentanswerline",
       "weight": 1.0
     },
@@ -294316,7 +294327,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L45",
+      "source_location": "L48",
       "target": "app_components_comment_answer_rangetime",
       "weight": 1.0
     },
@@ -294327,7 +294338,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L55",
+      "source_location": "L58",
       "target": "app_components_comment_answer_rangelines",
       "weight": 1.0
     },
@@ -294338,7 +294349,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L69",
+      "source_location": "L72",
       "target": "app_components_comment_answer_rangewords",
       "weight": 1.0
     },
@@ -294349,7 +294360,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L74",
+      "source_location": "L77",
       "target": "app_components_comment_answer_comment_words",
       "weight": 1.0
     },
@@ -294360,7 +294371,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L75",
+      "source_location": "L78",
       "target": "app_components_comment_answer_topic_words",
       "weight": 1.0
     },
@@ -294371,7 +294382,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L78",
+      "source_location": "L81",
       "target": "app_components_comment_answer_watchhref",
       "weight": 1.0
     },
@@ -294382,19 +294393,8 @@
       "relation": "contains",
       "source": "app_components_comment_answer",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L88",
+      "source_location": "L91",
       "target": "app_components_comment_answer_streamtext",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_comment_answer",
-      "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L97",
-      "target": "app_components_comment_answer_watchlinks",
       "weight": 1.0
     },
     {
@@ -294404,7 +294404,7 @@
       "relation": "contains",
       "source": "app_components_comment_answer_commentanswerline",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L437",
+      "source_location": "L440",
       "target": "app_components_comment_answer_commentanswerline_send",
       "weight": 1.0
     },
@@ -389536,7 +389536,7 @@
       "label": "RangeActions",
       "norm_label": "rangeactions",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L121"
+      "source_location": "L124"
     },
     {
       "_callable": true,
@@ -389548,7 +389548,7 @@
       "label": "RangeWords",
       "norm_label": "rangewords",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L69"
+      "source_location": "L72"
     },
     {
       "_callable": true,
@@ -404490,7 +404490,7 @@
       "label": "ActionsMenu()",
       "norm_label": "actionsmenu()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L134"
+      "source_location": "L137"
     },
     {
       "_callable": true,
@@ -404501,7 +404501,7 @@
       "label": "AnswerCard()",
       "norm_label": "answercard()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L178"
+      "source_location": "L181"
     },
     {
       "_callable": true,
@@ -404523,7 +404523,7 @@
       "label": "CommentAnswerLine()",
       "norm_label": "commentanswerline()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L427"
+      "source_location": "L430"
     },
     {
       "_callable": true,
@@ -404534,7 +404534,7 @@
       "label": "send()",
       "norm_label": "send()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L437"
+      "source_location": "L440"
     },
     {
       "_callable": true,
@@ -404545,7 +404545,7 @@
       "label": "lengthText()",
       "norm_label": "lengthtext()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L33"
+      "source_location": "L36"
     },
     {
       "_callable": true,
@@ -404567,7 +404567,7 @@
       "label": "rangeLines()",
       "norm_label": "rangelines()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L55"
+      "source_location": "L58"
     },
     {
       "_callable": true,
@@ -404578,7 +404578,7 @@
       "label": "rangeTime()",
       "norm_label": "rangetime()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L45"
+      "source_location": "L48"
     },
     {
       "_callable": true,
@@ -404589,7 +404589,7 @@
       "label": "RangeTimeForm()",
       "norm_label": "rangetimeform()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L285"
+      "source_location": "L288"
     },
     {
       "_callable": true,
@@ -404600,7 +404600,7 @@
       "label": "streamText()",
       "norm_label": "streamtext()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L88"
+      "source_location": "L91"
     },
     {
       "_callable": true,
@@ -404611,7 +404611,7 @@
       "label": "TimeCodeField()",
       "norm_label": "timecodefield()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L231"
+      "source_location": "L234"
     },
     {
       "_callable": true,
@@ -404622,7 +404622,7 @@
       "label": "TopicOnStreamLine()",
       "norm_label": "topiconstreamline()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L403"
+      "source_location": "L406"
     },
     {
       "_callable": true,
@@ -404633,7 +404633,7 @@
       "label": "watchHref()",
       "norm_label": "watchhref()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L78"
+      "source_location": "L81"
     },
     {
       "_callable": true,
@@ -404644,7 +404644,7 @@
       "label": "WatchLinks()",
       "norm_label": "watchlinks()",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L97"
+      "source_location": "L100"
     },
     {
       "_callable": true,
@@ -458158,7 +458158,7 @@
       "label": "COMMENT_WORDS",
       "norm_label": "comment_words",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L74"
+      "source_location": "L77"
     },
     {
       "_origin": "ast",
@@ -458168,7 +458168,7 @@
       "label": "TOPIC_WORDS",
       "norm_label": "topic_words",
       "source_file": "app/components/comment-answer.tsx",
-      "source_location": "L75"
+      "source_location": "L78"
     },
     {
       "_origin": "ast",
