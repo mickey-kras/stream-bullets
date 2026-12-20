@@ -22,7 +22,8 @@ const CLAUDE_CLIENT_IDS: ReadonlySet<string> = new Set([
 ]);
 // The stable document, or the one of a single connection when the server does not meet the RFC 9207 requirements.
 // Codex has its documents under `codex/`, so that segment is not a connection of ChatGPT.
-const CHATGPT_CLIENT_ID: RegExp = /^https:\/\/chatgpt\.com\/oauth\/(?:(?!codex\/)[A-Za-z0-9_-]{1,128}\/)?client\.json$/u;
+const CHATGPT_CLIENT_ID: RegExp =
+  /^https:\/\/chatgpt\.com\/oauth\/(?:(?!codex\/)[A-Za-z0-9_-]{1,128}\/)?client\.json$/u;
 // The stable document of the Codex CLI, with a loopback redirect. Codex uses it because the server returns `iss`
 // (RFC 9207). Its document for one callback, `codex/<callback>/client.json`, is not accepted.
 const CODEX_CLIENT_ID: string = "https://chatgpt.com/oauth/codex/client.json";

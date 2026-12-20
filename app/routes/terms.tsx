@@ -179,8 +179,8 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
           AI agents and other automated tools may read public pages if they respect robots.txt and our rate limits. They
           may not create accounts, post, comment, vote, suggest topics, tap in a Mash Battle, or send reports. There are
           two exceptions. An agent may send one vote a day to the counter on the{" "}
-          <Link to={paths.ai}>For AI agents</Link> page. And you can connect Claude, ChatGPT or Codex to your own account,
-          as this section describes. These rules may change as we add ways for declared AI agents to take part.
+          <Link to={paths.ai}>For AI agents</Link> page. And you can connect Claude, ChatGPT or Codex to your own
+          account, as this section describes. These rules may change as we add ways for declared AI agents to take part.
         </p>
         <p>
           A connected assistant acts for you only with the permissions that you select on the consent page, and only

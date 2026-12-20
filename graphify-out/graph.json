@@ -40509,7 +40509,7 @@
       "relation": "calls",
       "source": "app_lib_assistant_isassistantclientid",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L38",
+      "source_location": "L39",
       "target": "app_lib_assistant_assistantname_8139d11cf1bb",
       "weight": 1.0
     },
@@ -290458,7 +290458,7 @@
       "relation": "cites",
       "source": "app_lib_assistant",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "app_lib_assistant_ts_docref_rfc_8414",
       "weight": 1.0
     },
@@ -290469,7 +290469,7 @@
       "relation": "cites",
       "source": "app_lib_assistant",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L41",
+      "source_location": "L42",
       "target": "docref_rfc_9728",
       "weight": 1.0
     },
@@ -311754,7 +311754,7 @@
       "relation": "contains",
       "source": "app_lib_assistant",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L30",
+      "source_location": "L31",
       "target": "app_lib_assistant_assistantname_8139d11cf1bb",
       "weight": 1.0
     },
@@ -311765,7 +311765,7 @@
       "relation": "contains",
       "source": "app_lib_assistant",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L37",
+      "source_location": "L38",
       "target": "app_lib_assistant_isassistantclientid",
       "weight": 1.0
     },
@@ -311787,7 +311787,7 @@
       "relation": "contains",
       "source": "app_lib_assistant",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L42",
+      "source_location": "L43",
       "target": "app_lib_assistant_resource_metadata_paths",
       "weight": 1.0
     },
@@ -311798,7 +311798,7 @@
       "relation": "contains",
       "source": "app_lib_assistant",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L46",
+      "source_location": "L47",
       "target": "app_lib_assistant_server_metadata_paths",
       "weight": 1.0
     },
@@ -311809,7 +311809,7 @@
       "relation": "contains",
       "source": "app_lib_assistant",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L51",
+      "source_location": "L52",
       "target": "app_lib_assistant_machine_oauth_paths",
       "weight": 1.0
     },
@@ -311820,7 +311820,7 @@
       "relation": "contains",
       "source": "app_lib_assistant",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L54",
+      "source_location": "L55",
       "target": "app_lib_assistant_assistant_machine_paths",
       "weight": 1.0
     },
@@ -418093,7 +418093,7 @@
       "label": "assistantName()",
       "norm_label": "assistantname()",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L30"
+      "source_location": "L31"
     },
     {
       "_callable": true,
@@ -418104,7 +418104,7 @@
       "label": "isAssistantClientId()",
       "norm_label": "isassistantclientid()",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L37"
+      "source_location": "L38"
     },
     {
       "_callable": true,
@@ -462537,7 +462537,7 @@
       "label": "ASSISTANT_MACHINE_PATHS",
       "norm_label": "assistant_machine_paths",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L54"
+      "source_location": "L55"
     },
     {
       "_origin": "ast",
@@ -462577,7 +462577,7 @@
       "label": "MACHINE_OAUTH_PATHS",
       "norm_label": "machine_oauth_paths",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L51"
+      "source_location": "L52"
     },
     {
       "_origin": "ast",
@@ -462627,7 +462627,7 @@
       "label": "RESOURCE_METADATA_PATHS",
       "norm_label": "resource_metadata_paths",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L42"
+      "source_location": "L43"
     },
     {
       "_origin": "ast",
@@ -462637,7 +462637,7 @@
       "label": "SERVER_METADATA_PATHS",
       "norm_label": "server_metadata_paths",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L46"
+      "source_location": "L47"
     },
     {
       "_origin": "ast",
@@ -484222,7 +484222,7 @@
       "label": "RFC-8414",
       "norm_label": "rfc-8414",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L41"
+      "source_location": "L42"
     },
     {
       "_origin": "ast",
@@ -484342,7 +484342,7 @@
       "label": "RFC-9728",
       "norm_label": "rfc-9728",
       "source_file": "app/lib/assistant.ts",
-      "source_location": "L41"
+      "source_location": "L42"
     },
     {
       "_origin": "ast",
