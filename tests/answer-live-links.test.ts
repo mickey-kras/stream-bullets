@@ -1,11 +1,19 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../app/env";
 import { syncAnswerRanges } from "../app/server/answer-ranges.server";
+import type { LiveStream } from "../app/server/channel-providers.server";
 import { apiCaller } from "./helpers/api";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
 // The links of the automatic time ranges: the address of a live YouTube broadcast, and a link that a range in
 // progress gets later. tests/answer-ranges.test.ts has the start and the end of the ranges.
+
+// The live Twitch stream that the Twitch API reports, or none.
+const twitch = vi.hoisted((): { live: LiveStream | null } => ({ live: null }));
+vi.mock("../app/server/channel-providers.server", async (original) => ({
+  ...(await original<typeof import("../app/server/channel-providers.server")>()),
+  twitchLiveStream: (): Promise<LiveStream | null> => Promise.resolve(twitch.live),
+}));
 
 const origin = "https://ranges.example.test";
 const secret = "test-only-secret-7a9c1e3b5d7f9a1c3e5b7d9f1a3c5e7b";
@@ -36,6 +44,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 beforeEach(async (): Promise<void> => {
   vi.restoreAllMocks();
+  twitch.live = null;
   env = {
     DB: database.db,
     IMAGES: database.bucket,
@@ -202,6 +211,30 @@ it("gives a range that ends with a change the link of a platform that the server
   // The link ends with the range, as the links it had.
   const youtube = range.links.find((link: LinkRow): boolean => link.platform === "youtube");
   expect(youtube?.end).toBeGreaterThanOrEqual(youtube?.offset ?? Number.POSITIVE_INFINITY);
+});
+
+it("moves a Twitch link to the channel to the VOD once Twitch has one", async (): Promise<void> => {
+  ingest((): null => null);
+  await env.DB.prepare(
+    `INSERT INTO channel_connections (id,streamer_id,platform,external_id,display_name,scopes,status,created_at,updated_at)
+      VALUES ('conn-twitch',?,'twitch','4242','Owner','',?,1,1)`,
+  )
+    .bind(page, "active")
+    .run();
+  await seedTwitchEvent();
+  await feature();
+  expect(await urls()).toEqual(["https://www.twitch.tv/owner"]);
+  // Twitch went live 78 s after the scheduled start: the time code counts from that start.
+  const startedAt = Date.now() - 30 * minute + 78_000;
+  twitch.live = { platform: "twitch", title: "Friday talk", url: "https://www.twitch.tv/videos/2956112262", startedAt };
+  expect(await syncAnswerRanges(env, page, Date.now(), "stream")).toBe(true);
+  expect(await urls()).toEqual(["https://www.twitch.tv/videos/2956112262"]);
+  const [range] = await ranges();
+  expect(range.ended_at).toBeNull();
+  expect(range.links[0].offset).toBeGreaterThanOrEqual(1720);
+  expect(range.links[0].offset).toBeLessThanOrEqual(1722);
+  // A VOD stays, and a second run changes nothing.
+  expect(await syncAnswerRanges(env, page, Date.now(), "stream")).toBe(false);
 });
 
 it("keeps the schedule address when the ingest object cannot answer", async (): Promise<void> => {
