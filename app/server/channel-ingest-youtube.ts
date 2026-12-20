@@ -115,8 +115,12 @@ export class YoutubePoller {
     return (await this.host.storage.get<YoutubeState>("youtube"))?.live ?? null;
   }
 
-  /** The video of the live broadcast that the last poll found, or null: the time ranges of a reply link to it. */
+  /**
+   * The video of the live broadcast that the last poll found, or null: the time ranges of a reply link to it. Null
+   * too while no poll reads it, as for the live state: a stopped poll never clears its last broadcast.
+   */
   async liveVideoId(): Promise<string | null> {
+    if ((await this.liveNow()) !== true) return null;
     const state: YoutubeState | undefined = await this.host.storage.get<YoutubeState>("youtube");
     return state?.liveChatId ? (state.videoId ?? null) : null;
   }
