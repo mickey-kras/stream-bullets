@@ -36705,7 +36705,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_cardcomment",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L67",
+      "source_location": "L68",
       "target": "app_components_comment_translation_usecommenttranslation",
       "weight": 1.0
     },
@@ -36717,7 +36717,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_cardcomment",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L70",
+      "source_location": "L71",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -36729,7 +36729,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_cardcomment",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L72",
+      "source_location": "L73",
       "target": "app_components_comment_markdown_commentmarkdown",
       "weight": 1.0
     },
@@ -36741,7 +36741,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_elapsed",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L21",
+      "source_location": "L22",
       "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
@@ -36753,7 +36753,43 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_livetopiccard",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L102",
+      "source_location": "L101",
+      "target": "app_lib_show_answered_useshowanswered",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topic_card_livetopiccard",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L105",
+      "target": "app_lib_show_answered_previousstep",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topic_card_livetopiccard",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L106",
+      "target": "app_lib_show_answered_nextstep",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topic_card_livetopiccard",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L108",
       "target": "app_components_tools_live_topic_card_replystate_038eb049f99e",
       "weight": 1.0
     },
@@ -36765,7 +36801,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_livetopiccard",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L107",
+      "source_location": "L113",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -36777,7 +36813,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_livetopiccard",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L119",
+      "source_location": "L125",
       "target": "app_components_tools_live_topic_card_replyline",
       "weight": 1.0
     },
@@ -36789,7 +36825,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_livetopiccard",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L132",
+      "source_location": "L138",
       "target": "app_components_tools_live_topic_card_cardcomment",
       "weight": 1.0
     },
@@ -36801,7 +36837,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_livetopiccard",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L144",
+      "source_location": "L150",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -36813,8 +36849,20 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_livetopiccard",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L179",
+      "source_location": "L185",
       "target": "app_i18n_index_getlocale",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topic_card_livetopiccard",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L198",
+      "target": "app_lib_show_answered_allanswered",
       "weight": 1.0
     },
     {
@@ -36825,7 +36873,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_rangetime",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L43",
+      "source_location": "L44",
       "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
@@ -36837,7 +36885,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_replyline",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L53",
+      "source_location": "L54",
       "target": "app_components_tools_live_topic_card_elapsed",
       "weight": 1.0
     },
@@ -36849,7 +36897,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_replyline",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L53",
+      "source_location": "L54",
       "target": "app_components_tools_live_topic_card_rangetime",
       "weight": 1.0
     },
@@ -36861,7 +36909,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_replyline",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L54",
+      "source_location": "L55",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -36873,7 +36921,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topic_card_replyline",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L59",
+      "source_location": "L60",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -36886,6 +36934,18 @@
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L101",
+      "target": "app_i18n_index_tn",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_livetopics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L105",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -36897,7 +36957,19 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L135",
+      "source_location": "L144",
+      "target": "app_lib_show_answered_setshowanswered",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_livetopics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L150",
       "target": "app_components_tools_live_part_notongrid",
       "weight": 1.0
     },
@@ -36909,7 +36981,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L60",
+      "source_location": "L62",
       "target": "app_lib_overlay_layers_onanyoutput",
       "weight": 1.0
     },
@@ -36921,7 +36993,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L61",
+      "source_location": "L63",
       "target": "app_components_tools_live_part_placed",
       "weight": 1.0
     },
@@ -36933,20 +37005,8 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L62",
-      "target": "app_components_tools_live_topics_livetopics",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_live_topics_livetopics",
-      "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L64",
-      "target": "app_components_tools_live_part_livepart",
+      "target": "app_lib_show_answered_useshowanswered",
       "weight": 1.0
     },
     {
@@ -36958,6 +37018,42 @@
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L66",
+      "target": "app_components_tools_live_topics_livetopics",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_livetopics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L66",
+      "target": "app_lib_show_answered_unansweredtopics",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_livetopics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L68",
+      "target": "app_components_tools_live_part_livepart",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_components_tools_live_topics_livetopics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L70",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -36969,7 +37065,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L74",
+      "source_location": "L78",
       "target": "app_components_tools_live_topic_card_livetopiccard",
       "weight": 1.0
     },
@@ -36981,20 +37077,8 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L91",
+      "source_location": "L95",
       "target": "app_components_tools_live_topics_onstreambadge",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_tools_live_topics_livetopics",
-      "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L97",
-      "target": "app_i18n_index_tn",
       "weight": 1.0
     },
     {
@@ -37005,7 +37089,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_onstreambadge",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L32",
+      "source_location": "L33",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -37017,7 +37101,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_onstreambadge",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L34",
+      "source_location": "L35",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -37029,7 +37113,7 @@
       "relation": "calls",
       "source": "app_components_tools_live_topics_onstreambadge",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L35",
+      "source_location": "L36",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -104457,7 +104541,19 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L526",
+      "source_location": "L273",
+      "target": "app_lib_overlay_layers_onstream",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_tools_live_ui_test",
+      "source_file": "tests/tools-live-ui.test.ts",
+      "source_location": "L550",
       "target": "tests_tools_live_ui_test_view",
       "weight": 1.0
     },
@@ -104469,7 +104565,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L545",
+      "source_location": "L569",
       "target": "tests_tools_live_ui_test_model",
       "weight": 1.0
     },
@@ -104481,7 +104577,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L592",
+      "source_location": "L616",
       "target": "tests_tools_live_ui_test_sceneof",
       "weight": 1.0
     },
@@ -104493,7 +104589,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L638",
+      "source_location": "L662",
       "target": "tests_tools_live_ui_test_supportrow",
       "weight": 1.0
     },
@@ -104505,7 +104601,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L772",
+      "source_location": "L796",
       "target": "tests_tools_live_ui_test_section",
       "weight": 1.0
     },
@@ -104553,7 +104649,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L757",
+      "source_location": "L781",
       "target": "tests_tools_live_ui_test_stateof",
       "weight": 1.0
     },
@@ -104565,7 +104661,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L761",
+      "source_location": "L785",
       "target": "tests_tools_live_ui_test_sceneof",
       "weight": 1.0
     },
@@ -104577,7 +104673,7 @@
       "relation": "calls",
       "source": "tests_tools_live_ui_test_view",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L513",
+      "source_location": "L537",
       "target": "tests_tools_live_ui_test_model",
       "weight": 1.0
     },
@@ -138774,6 +138870,18 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L10",
+      "target": "app_components_overlay_use_overlay_state_controlaction",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topic_card",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L11",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -138858,7 +138966,7 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L4",
-      "target": "app_types_answerrange",
+      "target": "app_lib_show_answered_allanswered",
       "weight": 1.0
     },
     {
@@ -138870,7 +138978,7 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L4",
-      "target": "app_types_answerrangelink",
+      "target": "app_lib_show_answered_nextstep",
       "weight": 1.0
     },
     {
@@ -138882,7 +138990,7 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L4",
-      "target": "app_types_overlaycomment",
+      "target": "app_lib_show_answered_previousstep",
       "weight": 1.0
     },
     {
@@ -138894,7 +139002,7 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L4",
-      "target": "app_types_overlaydata",
+      "target": "app_lib_show_answered_useshowanswered",
       "weight": 1.0
     },
     {
@@ -138906,7 +139014,43 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L5",
-      "target": "app_components_comment_answer_clock",
+      "target": "app_types_answerrange",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topic_card",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L5",
+      "target": "app_types_answerrangelink",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topic_card",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L5",
+      "target": "app_types_overlaycomment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topic_card",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L5",
+      "target": "app_types_overlaydata",
       "weight": 1.0
     },
     {
@@ -138918,7 +139062,7 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L6",
-      "target": "app_components_comment_markdown_commentmarkdown",
+      "target": "app_components_comment_answer_clock",
       "weight": 1.0
     },
     {
@@ -138930,7 +139074,7 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L7",
-      "target": "app_components_comment_translation_usecommenttranslation",
+      "target": "app_components_comment_markdown_commentmarkdown",
       "weight": 1.0
     },
     {
@@ -138942,7 +139086,7 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L8",
-      "target": "app_components_overlay_control_api_controlapicontext",
+      "target": "app_components_comment_translation_usecommenttranslation",
       "weight": 1.0
     },
     {
@@ -138954,7 +139098,7 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L9",
-      "target": "app_components_overlay_use_overlay_state_controlaction",
+      "target": "app_components_overlay_control_api_controlapicontext",
       "weight": 1.0
     },
     {
@@ -138966,6 +139110,42 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L10",
+      "target": "app_components_tools_live_part_livepart",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L10",
+      "target": "app_components_tools_live_part_notongrid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L10",
+      "target": "app_components_tools_live_part_placed",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L11",
       "target": "app_components_tools_live_topic_card_livetopiccard",
       "weight": 1.0
     },
@@ -139050,7 +139230,7 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L5",
-      "target": "app_types_answerrange",
+      "target": "app_lib_show_answered_setshowanswered",
       "weight": 1.0
     },
     {
@@ -139062,7 +139242,7 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L5",
-      "target": "app_types_overlaydata",
+      "target": "app_lib_show_answered_unansweredtopics",
       "weight": 1.0
     },
     {
@@ -139074,19 +139254,7 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L5",
-      "target": "app_types_overlaystate",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_live_topics",
-      "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L5",
-      "target": "app_types_topiconstream",
+      "target": "app_lib_show_answered_useshowanswered",
       "weight": 1.0
     },
     {
@@ -139098,7 +139266,43 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L6",
-      "target": "app_components_overlay_overlay_stage_overlayscene",
+      "target": "app_types_answerrange",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L6",
+      "target": "app_types_overlaydata",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L6",
+      "target": "app_types_overlaystate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L6",
+      "target": "app_types_topiconstream",
       "weight": 1.0
     },
     {
@@ -139110,7 +139314,7 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L7",
-      "target": "app_components_overlay_use_overlay_state_controlaction",
+      "target": "app_components_overlay_overlay_stage_overlayscene",
       "weight": 1.0
     },
     {
@@ -139122,43 +139326,19 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L8",
+      "target": "app_components_overlay_use_overlay_state_controlaction",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L9",
       "target": "app_components_ui_icon_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_live_topics",
-      "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L9",
-      "target": "app_components_tools_live_part_livepart",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_live_topics",
-      "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L9",
-      "target": "app_components_tools_live_part_notongrid",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "app_components_tools_live_topics",
-      "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L9",
-      "target": "app_components_tools_live_part_placed",
       "weight": 1.0
     },
     {
@@ -241750,6 +241930,19 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L10",
+      "target": "app_components_overlay_use_overlay_state",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_live_topic_card",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L11",
       "target": "app_components_ui_icon",
       "weight": 1.0
     },
@@ -241786,6 +241979,18 @@
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L4",
+      "target": "app_lib_show_answered",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_live_topic_card",
+      "source_file": "app/components/tools/live-topic-card.tsx",
+      "source_location": "L5",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -241798,7 +242003,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L5",
+      "source_location": "L6",
       "target": "app_components_comment_answer",
       "weight": 1.0
     },
@@ -241810,7 +242015,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "target": "app_components_comment_markdown",
       "weight": 1.0
     },
@@ -241822,7 +242027,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "target": "app_components_comment_translation",
       "weight": 1.0
     },
@@ -241834,21 +242039,8 @@
       "relation": "imports_from",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L8",
-      "target": "app_components_overlay_control_api",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_components_tools_live_topic_card",
-      "source_file": "app/components/tools/live-topic-card.tsx",
       "source_location": "L9",
-      "target": "app_components_overlay_use_overlay_state",
-      "type_only": true,
+      "target": "app_components_overlay_control_api",
       "weight": 1.0
     },
     {
@@ -241873,6 +242065,18 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L10",
+      "target": "app_components_tools_live_part",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L11",
       "target": "app_components_tools_live_topic_card",
       "weight": 1.0
     },
@@ -241921,6 +242125,18 @@
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L5",
+      "target": "app_lib_show_answered",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_components_tools_live_topics",
+      "source_file": "app/components/tools/live-topics.tsx",
+      "source_location": "L6",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -241933,7 +242149,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "target": "app_components_overlay_overlay_stage",
       "type_only": true,
       "weight": 1.0
@@ -241946,7 +242162,7 @@
       "relation": "imports_from",
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "target": "app_components_overlay_use_overlay_state",
       "type_only": true,
       "weight": 1.0
@@ -241959,20 +242175,8 @@
       "relation": "imports_from",
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L8",
-      "target": "app_components_ui_icon",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "app_components_tools_live_topics",
-      "source_file": "app/components/tools/live-topics.tsx",
       "source_location": "L9",
-      "target": "app_components_tools_live_part",
+      "target": "app_components_ui_icon",
       "weight": 1.0
     },
     {
@@ -307642,7 +307846,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_components_tools_live_topic_card_cardcomments",
       "weight": 1.0
     },
@@ -307653,7 +307857,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "target": "app_components_tools_live_topic_card_text_names",
       "weight": 1.0
     },
@@ -307664,7 +307868,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L20",
+      "source_location": "L21",
       "target": "app_components_tools_live_topic_card_elapsed",
       "weight": 1.0
     },
@@ -307675,7 +307879,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L26",
+      "source_location": "L27",
       "target": "app_components_tools_live_topic_card_replystate",
       "weight": 1.0
     },
@@ -307686,7 +307890,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L33",
+      "source_location": "L34",
       "target": "app_components_tools_live_topic_card_replystate_038eb049f99e",
       "weight": 1.0
     },
@@ -307697,7 +307901,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L40",
+      "source_location": "L41",
       "target": "app_components_tools_live_topic_card_rangetime",
       "weight": 1.0
     },
@@ -307708,7 +307912,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L47",
+      "source_location": "L48",
       "target": "app_components_tools_live_topic_card_replyline",
       "weight": 1.0
     },
@@ -307719,7 +307923,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L66",
+      "source_location": "L67",
       "target": "app_components_tools_live_topic_card_cardcomment",
       "weight": 1.0
     },
@@ -307730,7 +307934,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topic_card",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L84",
+      "source_location": "L86",
       "target": "app_components_tools_live_topic_card_livetopiccard",
       "weight": 1.0
     },
@@ -307741,7 +307945,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "target": "app_components_tools_live_topics_topic",
       "weight": 1.0
     },
@@ -307752,7 +307956,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L15",
+      "source_location": "L16",
       "target": "app_components_tools_live_topics_live_topics",
       "weight": 1.0
     },
@@ -307763,7 +307967,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "target": "app_components_tools_live_topics_livetopics",
       "weight": 1.0
     },
@@ -307774,7 +307978,7 @@
       "relation": "contains",
       "source": "app_components_tools_live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L28",
+      "source_location": "L29",
       "target": "app_components_tools_live_topics_onstreambadge",
       "weight": 1.0
     },
@@ -354249,7 +354453,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L280",
+      "source_location": "L289",
       "target": "docs_streamer_tools_message_banner",
       "weight": 1.0
     },
@@ -354260,7 +354464,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L314",
+      "source_location": "L323",
       "target": "docs_streamer_tools_chat",
       "weight": 1.0
     },
@@ -354271,7 +354475,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L345",
+      "source_location": "L354",
       "target": "docs_streamer_tools_support_events",
       "weight": 1.0
     },
@@ -354282,7 +354486,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L368",
+      "source_location": "L377",
       "target": "docs_streamer_tools_full_screen_chat",
       "weight": 1.0
     },
@@ -354293,7 +354497,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L403",
+      "source_location": "L412",
       "target": "docs_streamer_tools_activity",
       "weight": 1.0
     },
@@ -354304,7 +354508,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_live_studio",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L430",
+      "source_location": "L439",
       "target": "docs_streamer_tools_alert_controls",
       "weight": 1.0
     },
@@ -354337,7 +354541,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_obs_dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L484",
+      "source_location": "L493",
       "target": "docs_streamer_tools_dock_link",
       "weight": 1.0
     },
@@ -354348,7 +354552,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_obs_dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L495",
+      "source_location": "L504",
       "target": "docs_streamer_tools_what_the_dock_key_allows",
       "weight": 1.0
     },
@@ -354392,7 +354596,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L462",
+      "source_location": "L471",
       "target": "docs_streamer_tools_obs_dock",
       "weight": 1.0
     },
@@ -354414,7 +354618,7 @@
       "relation": "contains",
       "source": "docs_streamer_tools_topics_from_your_viewers",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L228",
+      "source_location": "L233",
       "target": "docs_streamer_tools_topic_card_on_stream",
       "weight": 1.0
     },
@@ -371376,7 +371580,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L494",
+      "source_location": "L518",
       "target": "tests_tools_live_ui_test_model",
       "weight": 1.0
     },
@@ -371387,7 +371591,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L510",
+      "source_location": "L534",
       "target": "tests_tools_live_ui_test_view",
       "weight": 1.0
     },
@@ -371409,7 +371613,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L622",
+      "source_location": "L646",
       "target": "tests_tools_live_ui_test_supportrow",
       "weight": 1.0
     },
@@ -371431,7 +371635,7 @@
       "relation": "contains",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L756",
+      "source_location": "L780",
       "target": "tests_tools_live_ui_test_section",
       "weight": 1.0
     },
@@ -379729,7 +379933,7 @@
       "relation": "references",
       "source": "docs_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L278",
+      "source_location": "L287",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -379740,7 +379944,7 @@
       "relation": "references",
       "source": "docs_streamer_tools",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L518",
+      "source_location": "L527",
       "target": "docs_live_room_capacity",
       "weight": 1.0
     },
@@ -382813,7 +383017,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L330",
+      "source_location": "L354",
       "target": "app_components_tools_live_message_livemessage",
       "weight": 1.0
     },
@@ -382825,7 +383029,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L554",
+      "source_location": "L578",
       "target": "app_components_tools_live_moderation_moderationbar",
       "weight": 1.0
     },
@@ -382837,7 +383041,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L612",
+      "source_location": "L636",
       "target": "app_components_tools_live_chat_livechat",
       "weight": 1.0
     },
@@ -382849,7 +383053,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L694",
+      "source_location": "L718",
       "target": "app_components_tools_live_chat_fullchatview",
       "weight": 1.0
     },
@@ -382873,7 +383077,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L312",
+      "source_location": "L336",
       "target": "app_components_tools_live_message_livemessage",
       "weight": 1.0
     },
@@ -382885,7 +383089,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L444",
+      "source_location": "L468",
       "target": "app_components_tools_live_chat_livechat",
       "weight": 1.0
     },
@@ -382909,7 +383113,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L759",
+      "source_location": "L783",
       "target": "app_components_tools_live_section_livesection",
       "weight": 1.0
     },
@@ -382921,7 +383125,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_view",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L512",
+      "source_location": "L536",
       "target": "app_components_tools_live_chat_fullchatview",
       "weight": 1.0
     },
@@ -382969,7 +383173,7 @@
       "relation": "indirect_call",
       "source": "tests_topic_card_ui_test",
       "source_file": "tests/topic-card-ui.test.ts",
-      "source_location": "L328",
+      "source_location": "L354",
       "target": "app_components_tools_live_topics_livetopics",
       "weight": 1.0
     },
@@ -382981,7 +383185,7 @@
       "relation": "indirect_call",
       "source": "tests_topic_card_ui_test",
       "source_file": "tests/topic-card-ui.test.ts",
-      "source_location": "L353",
+      "source_location": "L379",
       "target": "app_components_comment_answer_topiconstreamline",
       "weight": 1.0
     },
@@ -386857,7 +387061,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L330",
+      "source_location": "L354",
       "target": "tests_tools_live_ui_test_send",
       "weight": 1.0
     },
@@ -386881,7 +387085,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_part",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L312",
+      "source_location": "L336",
       "target": "tests_tools_live_ui_test_send",
       "weight": 1.0
     },
@@ -386905,7 +387109,7 @@
       "relation": "indirect_call",
       "source": "tests_tools_live_ui_test_section",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L762",
+      "source_location": "L786",
       "target": "tests_channels_test_channels",
       "weight": 1.0
     },
@@ -391348,7 +391552,7 @@
       "label": "CardComments",
       "norm_label": "cardcomments",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L12"
+      "source_location": "L13"
     },
     {
       "_callable": true,
@@ -391360,7 +391564,7 @@
       "label": "ReplyState",
       "norm_label": "replystate",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L26"
+      "source_location": "L27"
     },
     {
       "_callable": true,
@@ -391372,7 +391576,7 @@
       "label": "Topic",
       "norm_label": "topic",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L12"
+      "source_location": "L13"
     },
     {
       "_callable": true,
@@ -415800,7 +416004,7 @@
       "label": "CardComment()",
       "norm_label": "cardcomment()",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L66"
+      "source_location": "L67"
     },
     {
       "_callable": true,
@@ -415811,7 +416015,7 @@
       "label": "elapsed()",
       "norm_label": "elapsed()",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L20"
+      "source_location": "L21"
     },
     {
       "_callable": true,
@@ -415822,7 +416026,7 @@
       "label": "LiveTopicCard()",
       "norm_label": "livetopiccard()",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L84"
+      "source_location": "L86"
     },
     {
       "_callable": true,
@@ -415833,7 +416037,7 @@
       "label": "rangeTime()",
       "norm_label": "rangetime()",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L40"
+      "source_location": "L41"
     },
     {
       "_callable": true,
@@ -415844,7 +416048,7 @@
       "label": "ReplyLine()",
       "norm_label": "replyline()",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L47"
+      "source_location": "L48"
     },
     {
       "_callable": true,
@@ -415855,7 +416059,7 @@
       "label": "replyState()",
       "norm_label": "replystate()",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L33"
+      "source_location": "L34"
     },
     {
       "_callable": true,
@@ -415866,7 +416070,7 @@
       "label": "onStreamBadge()",
       "norm_label": "onstreambadge()",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L28"
+      "source_location": "L29"
     },
     {
       "_callable": true,
@@ -455981,7 +456185,7 @@
       "label": "model()",
       "norm_label": "model()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L494"
+      "source_location": "L518"
     },
     {
       "_callable": true,
@@ -456047,7 +456251,7 @@
       "label": "section()",
       "norm_label": "section()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L756"
+      "source_location": "L780"
     },
     {
       "_callable": true,
@@ -456080,7 +456284,7 @@
       "label": "supportRow()",
       "norm_label": "supportrow()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L622"
+      "source_location": "L646"
     },
     {
       "_callable": true,
@@ -456102,7 +456306,7 @@
       "label": "view()",
       "norm_label": "view()",
       "source_file": "tests/tools-live-ui.test.ts",
-      "source_location": "L510"
+      "source_location": "L534"
     },
     {
       "_callable": true,
@@ -460894,7 +461098,7 @@
       "label": "TEXT_NAMES",
       "norm_label": "text_names",
       "source_file": "app/components/tools/live-topic-card.tsx",
-      "source_location": "L14"
+      "source_location": "L15"
     },
     {
       "_origin": "ast",
@@ -460914,7 +461118,7 @@
       "label": "LIVE_TOPICS",
       "norm_label": "live_topics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L15"
+      "source_location": "L16"
     },
     {
       "_origin": "ast",
@@ -460924,7 +461128,7 @@
       "label": "LiveTopics",
       "norm_label": "livetopics",
       "source_file": "app/components/tools/live-topics.tsx",
-      "source_location": "L44"
+      "source_location": "L46"
     },
     {
       "_origin": "ast",
@@ -487752,7 +487956,7 @@
       "node_kind": "heading",
       "norm_label": "activity",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L403"
+      "source_location": "L412"
     },
     {
       "_origin": "ast",
@@ -487763,7 +487967,7 @@
       "node_kind": "heading",
       "norm_label": "alert controls",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L430"
+      "source_location": "L439"
     },
     {
       "_origin": "ast",
@@ -487785,7 +487989,7 @@
       "node_kind": "heading",
       "norm_label": "chat",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L314"
+      "source_location": "L323"
     },
     {
       "_origin": "ast",
@@ -487807,7 +488011,7 @@
       "node_kind": "heading",
       "norm_label": "dock link",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L484"
+      "source_location": "L493"
     },
     {
       "_origin": "ast",
@@ -487818,7 +488022,7 @@
       "node_kind": "heading",
       "norm_label": "full-screen chat",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L368"
+      "source_location": "L377"
     },
     {
       "_origin": "ast",
@@ -487851,7 +488055,7 @@
       "node_kind": "heading",
       "norm_label": "message banner",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L280"
+      "source_location": "L289"
     },
     {
       "_origin": "ast",
@@ -487862,7 +488066,7 @@
       "node_kind": "heading",
       "norm_label": "obs dock",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L462"
+      "source_location": "L471"
     },
     {
       "_origin": "ast",
@@ -487917,7 +488121,7 @@
       "node_kind": "heading",
       "norm_label": "support events",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L345"
+      "source_location": "L354"
     },
     {
       "_origin": "ast",
@@ -487939,7 +488143,7 @@
       "node_kind": "heading",
       "norm_label": "topic card on stream",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L228"
+      "source_location": "L233"
     },
     {
       "_origin": "ast",
@@ -487961,7 +488165,7 @@
       "node_kind": "heading",
       "norm_label": "what the dock key allows",
       "source_file": "docs/streamer-tools.md",
-      "source_location": "L495"
+      "source_location": "L504"
     },
     {
       "_origin": "ast",
