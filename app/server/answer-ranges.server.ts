@@ -206,10 +206,9 @@ export async function syncAnswerRanges(
         .filter((range: Wanted): boolean => !current.some((row: OpenRow): boolean => same(row, range)))
         .flatMap((range: Wanted): D1PreparedStatement[] => startStatements(env, streamerId, range, at, live))
     : [];
+  // Each range of the live broadcast gets its links first, also one that ends now: its end then sets theirs too.
   const links: D1PreparedStatement[] = live
-    ? current
-        .filter((row: OpenRow): boolean => kept.some((range: Wanted): boolean => same(row, range)))
-        .flatMap((row: OpenRow): D1PreparedStatement[] => linkStatements(env, row, live))
+    ? current.flatMap((row: OpenRow): D1PreparedStatement[] => linkStatements(env, row, live))
     : [];
   const statements: D1PreparedStatement[] = [...links, ...ends, ...starts];
   if (statements.length === 0) return false;

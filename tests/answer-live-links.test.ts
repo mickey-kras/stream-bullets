@@ -185,6 +185,25 @@ it("gives a range in progress the link of a platform that the server learns of l
   expect(await syncAnswerRanges(env, page, Date.now(), "stream")).toBe(false);
 });
 
+it("gives a range that ends with a change the link of a platform that the server learns of then", async (): Promise<void> => {
+  let video: string | null = null;
+  ingest((): string | null => video);
+  const event = await seedTwitchEvent();
+  const session = await seedSession({ twitch: 20 * minute, youtube: 20 * minute });
+  await env.DB.prepare("UPDATE stream_sessions SET event_id=? WHERE id=?").bind(event, session).run();
+  await feature();
+  video = "dQw4w9WgXcQ";
+  const body = { action: "layers", items: { topic: { enabled: false } } };
+  expect((await call("POST", "overlay", { user: "owner", body })).status).toBe(200);
+  const [range, ...more] = await ranges();
+  expect(more).toEqual([]);
+  expect(range.ended_at).not.toBeNull();
+  expect(await urls()).toEqual(["https://www.twitch.tv/owner", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"]);
+  // The link ends with the range, as the links it had.
+  const youtube = range.links.find((link: LinkRow): boolean => link.platform === "youtube");
+  expect(youtube?.end).toBeGreaterThanOrEqual(youtube?.offset ?? Number.POSITIVE_INFINITY);
+});
+
 it("keeps the schedule address when the ingest object cannot answer", async (): Promise<void> => {
   env.CHANNEL_INGEST = {
     idFromName: (name: string) => name,
