@@ -282,6 +282,32 @@ describe("the controls of the topic card in Live Studio", (): void => {
     expect(card(item({ comment: "c2" }), open, items, 42, true).match(/disabled=""/g)).toHaveLength(6);
   });
 
+  it("skips the comments with an answer, and says when all of them have one", (): void => {
+    const step = (html: string, name: string): boolean =>
+      new RegExp(`<button type="button" class="small-button" disabled="" data-card-step="${name}"`).test(html);
+    const marked: OverlayComment[] = [comment(1, { answered: true }), comment(2), comment(3, { answered: true })];
+    const list = (shown: TopicItem, all: OverlayComment[] = marked, answered: number = 2): string =>
+      renderToStaticMarkup(
+        createElement(LiveTopicCard, {
+          item: shown,
+          comments: { items: all, total: all.length, answered, reply: open },
+          now: T0,
+          busy: false,
+          run,
+        }),
+      );
+    // From the topic, "Next comment" goes to the second comment; from there no step is left.
+    expect([step(list(item()), "previous"), step(list(item()), "next")]).toEqual([true, false]);
+    const second: string = list(item({ comment: "c2" }));
+    expect(second).toContain('<strong data-card-title="true">Comment 2 of 3</strong>');
+    expect([step(second, "previous"), step(second, "next")]).toEqual([true, true]);
+    expect(second).not.toContain("data-card-all-answered");
+    const all: OverlayComment[] = [comment(1, { answered: true }), comment(2, { answered: true })];
+    const done: string = list(item(), all, 2);
+    expect(done).toContain("All comments of this topic are answered.");
+    expect(step(done, "next")).toBe(true);
+  });
+
   it("marks the text of the comment on stream, and has no steps for a topic without comments", (): void => {
     const original: string = card(item({ comment: "c1" }), open);
     expect(original).toContain('aria-pressed="true" data-card-text="original">Original</button>');
