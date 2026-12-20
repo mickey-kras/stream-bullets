@@ -122,8 +122,10 @@ interface RangeActions {
   busy: boolean;
   /** The comment has another range, so this one can go alone. */
   removable: boolean;
-  edit: () => void;
-  again: () => void;
+  /** Null: the range has no link, so it has no time code to change. */
+  edit: (() => void) | null;
+  /** Null: a reply is in progress, and the server takes one reply at a time. */
+  again: (() => void) | null;
   remove: () => void;
   unmark: () => void;
 }
@@ -139,15 +141,19 @@ function ActionsMenu({ actions }: Readonly<{ actions: RangeActions }>): ReactNod
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content className="answer-menu" align="end" sideOffset={4}>
-          <DropdownMenu.Item className="answer-menu-item" onSelect={actions.edit}>
-            <Icon name="sort-new" size={18} />
-            {t("discussion.editTimeRange")}
-          </DropdownMenu.Item>
-          <DropdownMenu.Item className="answer-menu-item" onSelect={actions.again}>
-            <Icon name="mic" size={18} />
-            {t("discussion.startReplyingAgain")}
-          </DropdownMenu.Item>
-          <DropdownMenu.Separator className="answer-menu-line" />
+          {actions.edit && (
+            <DropdownMenu.Item className="answer-menu-item" onSelect={actions.edit}>
+              <Icon name="sort-new" size={18} />
+              {t("discussion.editTimeRange")}
+            </DropdownMenu.Item>
+          )}
+          {actions.again && (
+            <DropdownMenu.Item className="answer-menu-item" onSelect={actions.again}>
+              <Icon name="mic" size={18} />
+              {t("discussion.startReplyingAgain")}
+            </DropdownMenu.Item>
+          )}
+          {(actions.edit || actions.again) && <DropdownMenu.Separator className="answer-menu-line" />}
           {actions.removable && (
             <DropdownMenu.Item className="answer-menu-item" data-danger onSelect={actions.remove}>
               <Icon name="trash" size={18} />
@@ -451,8 +457,8 @@ export function CommentAnswerLine({
   const actions = (range: AnswerRange): RangeActions => ({
     busy,
     removable: ranges.length > 1,
-    edit: () => setEditing(range.id),
-    again: () => void send({ action: "start" }),
+    edit: range.links.length > 0 ? () => setEditing(range.id) : null,
+    again: open ? null : () => void send({ action: "start" }),
     remove: () => void send({ action: "unmark", rangeId: range.id }),
     unmark: () => void send({ action: "unmark" }),
   });

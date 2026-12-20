@@ -76,6 +76,11 @@ test("the page owner replies to a comment two times during a stream, and every r
     await ownerPage.getByRole("menuitem", { name: "Start replying again" }).click();
     await expect(comment.getByRole("region", { name: "Replying now" })).toBeVisible();
     await expect(comment.getByRole("region", { name: "Answered on stream" })).toBeVisible();
+    // One reply at a time: the menu of the first range has no restart while the second one is open.
+    await actions.click();
+    await expect(ownerPage.getByRole("menuitem", { name: "Edit time range" })).toBeVisible();
+    await expect(ownerPage.getByRole("menuitem", { name: "Start replying again" })).toHaveCount(0);
+    await ownerPage.keyboard.press("Escape");
     await comment.getByRole("button", { name: "End replying" }).click();
     // The two ranges of the stream share one card, a row each.
     const ranges = comment.locator("[data-answer-range]");
