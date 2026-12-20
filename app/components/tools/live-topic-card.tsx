@@ -1,6 +1,7 @@
 import { useContext, type ReactNode } from "react";
 import { getLocale, t, type MessageId } from "../../i18n";
 import { COMMENT_TEXTS, type CommentText, type TopicItem } from "../../lib/overlay-layers";
+import { allAnswered, nextStep, previousStep, useShowAnswered } from "../../lib/show-answered";
 import type { AnswerRange, AnswerRangeLink, OverlayComment, OverlayData } from "../../types";
 import { clock } from "../comment-answer";
 import { CommentMarkdown } from "../comment-markdown";
@@ -79,7 +80,8 @@ function CardComment({ comment, canAsk }: Readonly<{ comment: OverlayComment; ca
 /**
  * The topic card on stream, for the owner: the comment that it shows, the steps through the comments of the topic,
  * the text of the comment on the overlay, and the reply. The time range of a reply starts by itself on a live
- * stream. "Stop replying" ends it while the card stays on stream.
+ * stream. "Stop replying" ends it while the card stays on stream. Without "Show answered", the steps skip the
+ * comments with an answer; the numbers count every comment.
  */
 export function LiveTopicCard({
   item,
@@ -96,8 +98,12 @@ export function LiveTopicCard({
 }>): ReactNode {
   // The dock has no session, so it cannot ask for a translation.
   const canAsk: boolean = useContext(ControlApiContext).key === null;
+  const showAnswered: boolean = useShowAnswered();
   const { items, total, reply } = comments;
   const at: number = items.findIndex((comment: OverlayComment): boolean => comment.id === item.comment);
+  // -1 has no comment before it: "Back to topic" goes there.
+  const previous: number = previousStep(items, at, showAnswered);
+  const next: number | null = nextStep(items, at, showAnswered);
   const shown: OverlayComment | undefined = items[at];
   const state: ReplyState = replyState(item, reply);
   const set = (patch: Partial<TopicItem>): void => run({ action: "layers", items: { topic: patch } });
@@ -137,8 +143,8 @@ export function LiveTopicCard({
           <button
             type="button"
             className="small-button"
-            disabled={busy || at <= 0}
-            onClick={() => step(items[at - 1])}
+            disabled={busy || previous < 0}
+            onClick={() => step(items[previous])}
             data-card-step="previous"
           >
             <Icon name="chevron-left" size={16} />
@@ -147,8 +153,8 @@ export function LiveTopicCard({
           <button
             type="button"
             className="small-button"
-            disabled={busy || at >= items.length - 1}
-            onClick={() => step(items[at + 1])}
+            disabled={busy || next === null}
+            onClick={() => step(next === null ? undefined : items[next])}
             data-card-step="next"
           >
             {t("tools.live.card.next")}
@@ -188,6 +194,11 @@ export function LiveTopicCard({
             </div>
           </fieldset>
         </div>
+      )}
+      {allAnswered(comments, showAnswered) && (
+        <p className="muted tl-note" data-card-all-answered>
+          {t("tools.live.card.allAnswered")}
+        </p>
       )}
       <p className="muted tl-note" data-card-note>
         {t(state === "notLive" ? "tools.live.card.notLiveNote" : "tools.live.card.replyNote")}
