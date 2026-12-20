@@ -1,5 +1,5 @@
 // The assistant integration (docs/assistant-integration.md): the MCP endpoint, its scopes, and the assistants that
-// may connect. Claude and ChatGPT identify with a Client ID Metadata Document (CIMD) at a fixed URL.
+// may connect. Claude, ChatGPT and Codex identify with a Client ID Metadata Document (CIMD) at a fixed URL.
 
 export const MCP_PATH: string = "/mcp";
 
@@ -14,17 +14,22 @@ export const OVERLAY_WRITE_SCOPE: string = "overlay:write";
 export const WRITE_SCOPES: readonly string[] = [DISCUSSION_WRITE_SCOPE, POLLS_WRITE_SCOPE, OVERLAY_WRITE_SCOPE];
 export const ASSISTANT_SCOPES: readonly string[] = [READ_SCOPE, ...WRITE_SCOPES, "offline_access"];
 
-export type AssistantName = "Claude" | "ChatGPT";
+export type AssistantName = "Claude" | "ChatGPT" | "Codex";
 
 const CLAUDE_CLIENT_IDS: ReadonlySet<string> = new Set([
   "https://claude.ai/oauth/mcp-oauth-client-metadata",
   "https://claude.ai/oauth/claude-code-client-metadata",
 ]);
 // The stable document, or the one of a single connection when the server does not meet the RFC 9207 requirements.
-const CHATGPT_CLIENT_ID: RegExp = /^https:\/\/chatgpt\.com\/oauth\/(?:[A-Za-z0-9_-]{1,128}\/)?client\.json$/u;
+// Codex has its documents under `codex/`, so that segment is not a connection of ChatGPT.
+const CHATGPT_CLIENT_ID: RegExp = /^https:\/\/chatgpt\.com\/oauth\/(?:(?!codex\/)[A-Za-z0-9_-]{1,128}\/)?client\.json$/u;
+// The stable document of the Codex CLI, with a loopback redirect. Codex uses it because the server returns `iss`
+// (RFC 9207). Its document for one callback, `codex/<callback>/client.json`, is not accepted.
+const CODEX_CLIENT_ID: string = "https://chatgpt.com/oauth/codex/client.json";
 
 export function assistantName(clientId: string): AssistantName | null {
   if (CLAUDE_CLIENT_IDS.has(clientId)) return "Claude";
+  if (clientId === CODEX_CLIENT_ID) return "Codex";
   if (CHATGPT_CLIENT_ID.test(clientId)) return "ChatGPT";
   return null;
 }

@@ -2,8 +2,8 @@ import { z } from "zod";
 import { assistantName, type AssistantName } from "../lib/assistant";
 import type { AppEnv } from "../env";
 
-// Grants of a streamer to Claude and ChatGPT (docs/assistant-integration.md). The OAuth provider stores the grant in
-// `oauth_consent` and its tokens in `oauth_refresh_token` and `oauth_access_token`.
+// Grants of a streamer to Claude, ChatGPT and Codex (docs/assistant-integration.md). The OAuth provider stores the
+// grant in `oauth_consent` and its tokens in `oauth_refresh_token` and `oauth_access_token`.
 
 export interface AssistantGrant {
   clientId: string;

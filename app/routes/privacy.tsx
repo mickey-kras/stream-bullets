@@ -199,10 +199,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           avatar. If the import fails, we use the default Space explorer picture.
         </p>
         <p>You can replace or remove the photo in Your profile. Later sign-ins do not replace your chosen picture.</p>
-        <h3>From an AI assistant you connect (Claude or ChatGPT)</h3>
+        <h3>From an AI assistant you connect (Claude, ChatGPT or Codex)</h3>
         <p>
-          You can connect your account to Claude (Anthropic) or ChatGPT (OpenAI) from that assistant. On our consent
-          page you see what the assistant can read, and you choose what it can do. When you connect one, we keep:
+          You can connect your account to Claude (Anthropic), or to ChatGPT or Codex (OpenAI), from that assistant. On
+          our consent page you see what the assistant can read, and you choose what it can do. When you connect one, we
+          keep:
         </p>
         <ul>
           <li>
@@ -490,12 +491,12 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             apply to it.
           </li>
           <li>
-            <strong>Anthropic</strong> (Claude) and <strong>OpenAI</strong> (ChatGPT), only if you connect them to your
-            account. When you ask your assistant for help, it gets the results of what it reads or changes: content of
-            your page, with the display names and the text of the people who posted there. It gets no email address,
-            sign-in token or overlay key. Anthropic and OpenAI are not our processors. You share this data with your own
-            assistant, and the terms and privacy policy of that provider, or of your workspace, apply to what it does
-            with the data.
+            <strong>Anthropic</strong> (Claude) and <strong>OpenAI</strong> (ChatGPT and Codex), only if you connect
+            them to your account. When you ask your assistant for help, it gets the results of what it reads or changes:
+            content of your page, with the display names and the text of the people who posted there. It gets no email
+            address, sign-in token or overlay key. Anthropic and OpenAI are not our processors. You share this data with
+            your own assistant, and the terms and privacy policy of that provider, or of your workspace, apply to what
+            it does with the data.
           </li>
           <li>
             The push service of your browser, only if you turn on browser push: Google (Chrome and browsers built on
