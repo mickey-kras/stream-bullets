@@ -242,10 +242,7 @@ export class ChannelIngest extends DurableObject<AppEnv> {
       return this.hostRequest(url.pathname, request);
     return this.platformRequest(url.pathname, platform, request);
   }
-  /**
-   * A request for the alert host or for the playground, a tip, which goes to the alerts too, a publish, or the live
-   * YouTube video for the time ranges of a reply.
-   */
+  /** A request for the alert host, the playground, a tip (to the alerts too), a publish, or the live YouTube video. */
   private async hostRequest(pathname: string, request: Request): Promise<Response> {
     if (pathname === "/live-video") return Response.json({ videoId: await this.youtube.liveVideoId() });
     if (pathname === "/publish") return this.publish(request);
