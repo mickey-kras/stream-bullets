@@ -31,14 +31,31 @@ function blockShape(blocks: readonly MarkdownBlock[]): unknown[] {
 }
 
 /**
+ * Whether the top-level blocks `to` from index `j` match the blocks `from` from index `i`. A paragraph of `from` can
+ * match several paragraphs in a row of `to` with the same marks, code and links: the model divides a long paragraph.
+ */
+function sameBlocks(from: readonly unknown[], to: readonly unknown[], i: number = 0, j: number = 0): boolean {
+  if (i === from.length) return j === to.length;
+  const block = from[i] as { paragraph?: unknown[] };
+  if (!block.paragraph) return JSON.stringify(block) === JSON.stringify(to[j]) && sameBlocks(from, to, i + 1, j + 1);
+  const shape: string = JSON.stringify(block.paragraph);
+  const parts: unknown[] = [];
+  for (let k: number = j; k < to.length; k += 1) {
+    const next = to[k] as { paragraph?: unknown[] };
+    if (!next.paragraph) return false;
+    parts.push(...next.paragraph);
+    if (JSON.stringify(parts) === shape && sameBlocks(from, to, i + 1, k + 1)) return true;
+  }
+  return false;
+}
+
+/**
  * Whether `translation` has the same structure as `source`. The comment renderer parses the two texts, so the
- * check reads each form of a mark, a code block and a link as the page shows it.
+ * check reads each form of a mark, a code block and a link as the page shows it. A paragraph of the source can be
+ * several paragraphs of the translation, but two paragraphs of the source stay two.
  */
 export function keepsStructure(source: string, translation: string): boolean {
-  return (
-    JSON.stringify(blockShape(parseCommentMarkdown(source))) ===
-    JSON.stringify(blockShape(parseCommentMarkdown(translation)))
-  );
+  return sameBlocks(blockShape(parseCommentMarkdown(source)), blockShape(parseCommentMarkdown(translation)));
 }
 
 /**
