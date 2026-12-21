@@ -684,6 +684,8 @@ For text in Latin letters, the library `eld` gives the language. When it is not 
 
 The server shows a translation only if it has the same Markdown blocks, marks, code, links and mentions as the comment.
 Lines in one paragraph can be different: the model joins lines that the author divided.
+The model can also divide a long paragraph into more paragraphs. Two paragraphs of the comment must stay two.
+
 The translation must also be in the language of the reader. The model sometimes answers in a different language.
 A line with only a link at the start or at the end of a comment does not go to the model. It stays as it is.
 
