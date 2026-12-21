@@ -469,28 +469,49 @@ button.danger:hover { background: var(--danger-hover); border-color: var(--error
 .comment-history li { display: grid; gap: 4px; }
 .comment-answer { display: grid; gap: 8px; }
 .comment-answer-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
-/* A time on stream: a card with a gold badge, the stream and the time, and a button to each platform. */
-.answer-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--field); }
-.answer-card[data-replying] { border-color: var(--gold); }
+/* A time on stream: one line for each range, with a gold check, the stream and the time, and a button to each
+   platform. A reply in progress has a gold frame. On a narrow screen the buttons wrap under the time. */
+.answer-rows { display: grid; border-block: 1px solid var(--line); container-type: inline-size; }
+.answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; font-size: 0.875rem; line-height: 20px; }
+.answer-row + .answer-row { border-top: 1px solid var(--line); }
+.answer-row[data-replying] { padding-inline: 12px 4px; border: 1px solid var(--gold); border-radius: var(--radius-control); background: var(--field); }
+.answer-row-badge { display: inline-grid; flex: none; align-self: flex-start; place-items: center; width: 20px; height: 20px; margin-block: 12px; border-radius: 50%; background: linear-gradient(110deg, var(--gold-hi), var(--gold-lo)); color: var(--on-gold); }
+.answer-row[data-replying] .answer-row-badge { width: 10px; height: 10px; margin: 17px 5px; background: var(--gold); }
+.answer-row-text { flex: 1 1 16rem; min-width: 0; padding-block: 12px; }
+.answer-row-title { margin-inline-end: 6px; color: var(--cream); font-weight: 600; white-space: nowrap; }
+.answer-row[data-replying] .answer-row-title { color: var(--gold); }
+.answer-row-meta { color: var(--muted); }
+.answer-row-meta > span { white-space: nowrap; }
+/* A stream title can be long: it wraps, and the date and time range do not. */
+.answer-row-meta > .answer-row-stream { white-space: normal; overflow-wrap: anywhere; }
+/* A line that wraps ends with the dot, and the next part starts the next line. */
+.answer-row-meta > span:not(:last-child)::after { content: "\a0· "; color: var(--muted); white-space: normal; }
+.answer-row-time { color: var(--cream); font-variant-numeric: tabular-nums; }
+.answer-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-inline-start: auto; }
+.answer-row-actions > .gold { min-height: 44px; margin-inline-end: 4px; padding: 0 14px; font-size: 0.875rem; }
+.answer-row-actions > .text-button { min-height: 44px; margin-inline-end: 8px; padding: 0; font-size: 0.875rem; font-weight: 400; }
+.answer-watch.button-link { gap: 6px; margin: 0; padding: 0 8px; border: 0; color: var(--gold); font-size: inherit; }
+.answer-watch.button-link:hover { text-decoration: underline; }
+/* A narrow column: the buttons go under the time, in line with the text, and the menu goes to the end. */
+@container (max-width: 34rem) {
+  .answer-row-actions { flex-basis: 100%; margin-block-start: -10px; padding-inline-start: 22px; }
+  .answer-row[data-replying] .answer-row-actions { padding-inline-start: 12px; }
+  .answer-row-actions > .answer-menu-button { margin-inline-start: auto; }
+}
+/* The time codes of a range that the page owner changes, in place of its row. */
 .answer-card-badge { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(110deg, var(--gold-hi), var(--gold-lo)); color: var(--on-gold); }
 .answer-card-text { display: grid; gap: 2px; min-width: 0; }
 .answer-card-title { color: var(--cream); font-size: 0.9375rem; }
 .answer-card-meta { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
-.answer-card-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.answer-card-ranges { display: grid; grid-column: 1 / -1; gap: 8px; }
-.answer-card-ranges:empty { display: none; }
-.answer-card-range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.answer-card-range > .answer-card-time { color: var(--cream); font-size: 0.875rem; margin-inline-end: 4px; }
-.answer-watch.button-link { gap: 6px; margin: 0; padding: 0 14px; color: var(--gold); }
-.answer-watch.button-link:hover { border-color: var(--gold); }
-.answer-menu-button { display: inline-grid; place-items: center; width: 44px; min-height: 44px; margin-inline-start: auto; padding: 0; }
+.answer-menu-button { display: inline-grid; place-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); }
+.answer-menu-button:hover { background: var(--btn-hover); color: var(--cream); }
 .answer-menu { z-index: 40; min-width: 220px; padding: 6px; border: 1px solid var(--c-6b7b72); border-radius: var(--radius-control); background: var(--modal); box-shadow: 0 16px 40px var(--c-0009); }
 .answer-menu-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: var(--radius-control); color: var(--cream); cursor: pointer; outline: none; }
 .answer-menu-item[data-highlighted] { background: var(--btn-hover); }
 .answer-menu-item[data-danger] { color: var(--error); }
 .answer-menu-line { height: 1px; margin: 6px 0; background: var(--line); }
 /* The comment that the page owner replies to now. */
-.comment:has(.answer-card[data-replying]) { box-shadow: inset 3px 0 0 var(--gold); padding-inline-start: 10px; }
+.comment:has(.answer-row[data-replying]) { box-shadow: inset 3px 0 0 var(--gold); padding-inline-start: 10px; }
 /* The time of a topic on stream, under its author. */
 .topic-on-stream { margin: 10px 0; }
 .comment-answer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
@@ -1625,9 +1646,12 @@ input[type="checkbox"], input[type="radio"], .modal-content .choice input { widt
 }
 .comment-meta .reported-note { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 8px; border: 1px dashed var(--line); border-radius: 999px; color: var(--muted); font: 500 .8125rem/1.4 var(--body); }
 /* The control that changes between a comment and its translation. */
-.comment-translation { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 0; color: var(--muted); font-size: .875rem; }
-.comment-translation button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; }
-.comment-translation button:hover { color: var(--gold); }
+/* A quiet note under the text: small and muted, so it does not compete with the message. The selector with p wins
+   over `.comment :is(p, li)`, which sets the font of the message. */
+.comment-translation, .comment p.comment-translation { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; margin: 2px 0 6px; color: var(--muted); font: 400 .8125rem/1.3 Figtree, Onest, sans-serif; }
+.comment-translation .icon { opacity: .8; }
+.comment-translation button { display: inline-flex; align-items: center; min-height: 24px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font: inherit; text-decoration: none; }
+.comment-translation button:hover, .comment-translation button:focus-visible { color: var(--gold); text-decoration: underline; }
 .discard-box .discard-list { margin: 4px 0 0; padding-left: 22px; list-style: disc; }
 .discard-box .discard-list li { margin: 2px 0; }
 .discard-box .modal-actions { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }

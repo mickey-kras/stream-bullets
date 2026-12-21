@@ -6,11 +6,13 @@ import type { LiveInterval } from "../lib/stream-session";
 import type { StreamPlatform } from "../types";
 import { twitchLiveStream } from "./channel-providers.server";
 import { activityAvailable } from "./channel-tokens.server";
+import { callIngest } from "./ingest-call.server";
 import { CHECKPOINT_MS, WRITE_RETRY_MS } from "./session-host";
 
 // The stream that is live on a page now, for the time ranges of a reply (app/server/comment-answers.server.ts).
 // The server knows a live platform from three sources: the connected Twitch channel, the live stream session of
-// the page, and the schedule. It reads no other platform.
+// the page, and the schedule. The address of a live YouTube stream comes from the broadcast whose chat the ingest
+// object reads, else from the schedule. It reads no other platform.
 
 /** One platform where the stream is live: its address without a time code, and the start of the stream there. */
 export interface LiveLink {
@@ -102,6 +104,34 @@ async function liveTwitch(env: AppEnv, streamerId: string): Promise<Awaited<Retu
   }
 }
 
+const liveVideo = z.object({
+  videoId: z
+    .string()
+    .regex(/^[\w-]{11}$/)
+    .nullable(),
+});
+
+/**
+ * The address of the YouTube broadcast whose live chat the ingest object of the page reads, or null. The ingest
+ * object reads its own storage: the request costs no YouTube quota. A broadcast that is not on the schedule has
+ * its address only here. A failed read counts as none, so the link falls back to the schedule.
+ */
+async function liveYoutubeUrl(env: AppEnv, streamerId: string): Promise<string | null> {
+  if (!activityAvailable(env)) return null;
+  try {
+    const response: Response = await callIngest(env, streamerId, "live-video");
+    if (!response.ok) throw new Error(`live_video_${response.status}`);
+    const { videoId } = liveVideo.parse(await response.json());
+    return videoId === null ? null : `https://www.youtube.com/watch?v=${videoId}`;
+  } catch (error: unknown) {
+    console.warn("answer_live_read_failed", {
+      platform: "youtube",
+      cause: error instanceof Error ? error.name : "unknown",
+    });
+    return null;
+  }
+}
+
 /**
  * The live stream session of the page, with its scheduled stream. The session object writes the row at each
  * checkpoint, so a row without a write for two checkpoints is not live. The row keeps each interval with an end:
@@ -181,14 +211,17 @@ function sessionStarts(
  * the session.
  */
 export async function liveSource(env: AppEnv, streamerId: string, now: number): Promise<LiveSource | null> {
-  const [twitch, scheduled, session] = await Promise.all([
+  const [twitch, youtube, scheduled, session] = await Promise.all([
     liveTwitch(env, streamerId),
+    liveYoutubeUrl(env, streamerId),
     liveEvent(env, streamerId, now),
     liveSession(env, streamerId, now),
   ]);
   const event: EventRow | null = session?.event ?? scheduled;
   if (!twitch && !session && !event) return null;
   const urls: Map<StreamPlatform, string> = event ? await eventUrls(env, event) : new Map<StreamPlatform, string>();
+  // The broadcast that is live is the address of the stream, also when the schedule has another one.
+  if (youtube !== null) urls.set("youtube", youtube);
   const since: Map<StreamPlatform, number> = sessionStarts(session, event, urls, now);
   if (twitch) {
     // Twitch gives the exact start, and the VOD when it has one.

@@ -654,7 +654,7 @@ describe("the session host", (): void => {
     expect((await only()).status).toBe("ended");
   });
 
-  it("takes the live state of YouTube for a check only while a poll can read it", async (): Promise<void> => {
+  it("takes the live state and video of YouTube only while a poll can read them", async (): Promise<void> => {
     const active: Connection = {
       id: "conn-y",
       externalId: "UC1",
@@ -669,7 +669,7 @@ describe("the session host", (): void => {
     const poller = new YoutubePoller({
       env,
       storage: {
-        get: vi.fn(<T>(): Promise<T> => Promise.resolve({ live: true } as T)),
+        get: vi.fn(<T>(): Promise<T> => Promise.resolve({ live: true, liveChatId: "chat", videoId: "abcdefghijk" } as T)),
         put: vi.fn((): Promise<void> => Promise.resolve()),
       } as unknown as Pick<DurableObjectStorage, "get" | "put">,
       streamerId: (): string => page,
@@ -684,12 +684,15 @@ describe("the session host", (): void => {
       ingest: vi.fn(),
     });
     expect(await poller.liveNow()).toBe(true);
-    // A revoked authorization stops the poll: its last live state is old.
+    expect(await poller.liveVideoId()).toBe("abcdefghijk");
+    // A revoked authorization stops the poll: its last live state and broadcast are old.
     connection = { ...active, status: "needs_reauth" };
     expect(await poller.liveNow()).toBeNull();
+    expect(await poller.liveVideoId()).toBeNull();
     connection = active;
     listening = false;
     expect(await poller.liveNow()).toBeNull();
+    expect(await poller.liveVideoId()).toBeNull();
   });
 
   it("keeps the money of the 16 currencies with the most events, and says at least for the others", async (): Promise<void> => {
