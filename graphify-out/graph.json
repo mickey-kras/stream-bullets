@@ -351581,7 +351581,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L698",
+      "source_location": "L699",
       "target": "docs_api_translation_of_new_content",
       "weight": 1.0
     },
@@ -351592,7 +351592,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L717",
+      "source_location": "L718",
       "target": "docs_api_topic_and_poll_translation",
       "weight": 1.0
     },
@@ -351614,7 +351614,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L735",
+      "source_location": "L736",
       "target": "docs_api_page_text_translation",
       "weight": 1.0
     },
@@ -351625,7 +351625,7 @@
       "relation": "contains",
       "source": "docs_api_api_reference",
       "source_file": "docs/api.md",
-      "source_location": "L757",
+      "source_location": "L758",
       "target": "docs_api_markdown_in_comments",
       "weight": 1.0
     },
@@ -388736,7 +388736,7 @@
       "relation": "references",
       "source": "docs_api_markdown_in_comments",
       "source_file": "docs/api.md",
-      "source_location": "L795",
+      "source_location": "L796",
       "target": "app_lib_comment_markdown_parsecommentmarkdown",
       "weight": 1.0
     },
@@ -485200,7 +485200,7 @@
       "node_kind": "heading",
       "norm_label": "markdown in comments",
       "source_file": "docs/api.md",
-      "source_location": "L757"
+      "source_location": "L758"
     },
     {
       "_origin": "ast",
@@ -485277,7 +485277,7 @@
       "node_kind": "heading",
       "norm_label": "page text translation",
       "source_file": "docs/api.md",
-      "source_location": "L735"
+      "source_location": "L736"
     },
     {
       "_origin": "ast",
@@ -485343,7 +485343,7 @@
       "node_kind": "heading",
       "norm_label": "topic and poll translation",
       "source_file": "docs/api.md",
-      "source_location": "L717"
+      "source_location": "L718"
     },
     {
       "_origin": "ast",
@@ -485354,7 +485354,7 @@
       "node_kind": "heading",
       "norm_label": "translation of new content",
       "source_file": "docs/api.md",
-      "source_location": "L698"
+      "source_location": "L699"
     },
     {
       "_origin": "ast",
