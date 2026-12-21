@@ -43,32 +43,21 @@ export function lengthText(seconds: number): string {
 
 /**
  * The time of a range as its first link has it: "from" the start while the owner replies, else the start and the
- * end with the length. Null: the range has no link, or it is a mark from before the end time code was kept.
+ * end, with the length apart. Null: the range has no link, or it is a mark from before the end time code was kept.
  */
-function rangeTime(range: AnswerRange): string | null {
+function rangeTime(range: AnswerRange): { time: string; length: string | null } | null {
   const link: AnswerRangeLink | undefined = range.links[0];
   if (!link) return null;
-  if (range.endedAt === null) return t("discussion.answerFrom", { time: clock(link.offsetSeconds) });
+  if (range.endedAt === null)
+    return { time: t("discussion.answerFrom", { time: clock(link.offsetSeconds) }), length: null };
   if (link.endOffsetSeconds === null) return null;
-  const length: string = lengthText(link.endOffsetSeconds - link.offsetSeconds);
-  return `${clock(link.offsetSeconds)}–${clock(link.endOffsetSeconds)} (${length})`;
+  return {
+    time: `${clock(link.offsetSeconds)}–${clock(link.endOffsetSeconds)}`,
+    length: lengthText(link.endOffsetSeconds - link.offsetSeconds),
+  };
 }
 
-/** The ranges that one card shows: a reply in progress alone, else the ranges in a row that have the same stream. */
-function rangeLines(ranges: readonly AnswerRange[]): AnswerRange[][] {
-  // The UTC day, so the server and the browser make the same lines.
-  const day = (range: AnswerRange): string =>
-    range.stream ? `${range.stream.title}\n${Math.floor(range.stream.startedAt / 86_400_000)}` : "";
-  const lines: AnswerRange[][] = [];
-  for (const range of ranges) {
-    const line: AnswerRange[] | undefined = lines.at(-1);
-    if (line && range.endedAt !== null && line[0].endedAt !== null && day(line[0]) === day(range)) line.push(range);
-    else lines.push([range]);
-  }
-  return lines;
-}
-
-/** The title of a card: for a range in progress and for a range that ended. */
+/** The title of a row: for a range in progress and for a range that ended. */
 interface RangeWords {
   now: MessageId;
   done: MessageId;
@@ -174,58 +163,57 @@ function ActionsMenu({ actions }: Readonly<{ actions: RangeActions }>): ReactNod
 }
 
 /**
- * One card: the ranges of one stream, with the stream, its date, each time range with its length, and a button to
- * that moment on each platform. One range has its time beside the stream; more ranges each have a row. `actions`:
- * the menu of the page owner for each range that ended.
+ * One line for one range: a badge, the title, the stream with its date, the time range with its length, a button
+ * to that moment on each platform, and at the end `actions`, the menu of the page owner for a range that ended, or
+ * `reply`, the buttons of a reply in progress. On a narrow screen the buttons wrap under the time.
  */
-function AnswerCard({
-  ranges,
+function AnswerRow({
+  range,
   words,
   actions,
+  reply,
 }: Readonly<{
-  ranges: readonly AnswerRange[];
+  range: AnswerRange;
   words: RangeWords;
-  actions?: (range: AnswerRange) => RangeActions;
+  actions?: RangeActions;
+  reply?: ReactNode;
 }>): ReactNode {
-  const replying: boolean = ranges[0].endedAt === null;
+  const replying: boolean = range.endedAt === null;
   const title: string = t(replying ? words.now : words.done);
-  const single: boolean = ranges.length === 1;
-  const time = (range: AnswerRange): ReactNode => {
-    const text: string | null = rangeTime(range);
-    return text === null ? null : (
-      <span className="answer-card-time" data-answer-range>
-        {text}
-      </span>
-    );
-  };
-  const meta: string[] = streamText(ranges[0]);
+  const time = rangeTime(range);
+  const meta: string[] = streamText(range);
   return (
-    <section className="answer-card" aria-label={title} data-replying={replying || undefined}>
-      <span className="answer-card-badge">
-        <Icon name={replying ? "play" : "check"} size={18} />
+    <section className="answer-row" aria-label={title} data-replying={replying || undefined}>
+      <span className="answer-row-badge" aria-hidden="true">
+        {!replying && <Icon name="check" size={14} />}
       </span>
-      <div className="answer-card-text">
-        <strong className="answer-card-title">{title}</strong>
-        {(meta.length > 0 || (single && rangeTime(ranges[0]) !== null)) && (
-          <span className="answer-card-meta">
-            {meta.join(" · ")}
-            {meta.length > 0 && single && rangeTime(ranges[0]) !== null && " · "}
-            {single && time(ranges[0])}
+      <span className="answer-row-text">
+        <strong className="answer-row-title">{title}</strong>{" "}
+        {(meta.length > 0 || time) && (
+          <span className="answer-row-meta">
+            {meta.map(
+              (part: string, index: number): ReactNode => (
+                <span key={part} className={index === 0 ? "answer-row-stream" : undefined}>
+                  {part}
+                </span>
+              ),
+            )}
+            {time && (
+              <span className="answer-row-time" data-answer-range>
+                {time.time}
+              </span>
+            )}
+            {time?.length && <span>{time.length}</span>}
           </span>
         )}
-      </div>
-      <div className="answer-card-ranges">
-        {ranges.map(
-          (range: AnswerRange): ReactNode =>
-            (range.links.length > 0 || (actions && range.endedAt !== null)) && (
-              <div className="answer-card-range" key={range.id}>
-                {!single && time(range)}
-                <WatchLinks range={range} />
-                {actions && range.endedAt !== null && <ActionsMenu actions={actions(range)} />}
-              </div>
-            ),
-        )}
-      </div>
+      </span>
+      {(range.links.length > 0 || actions || reply) && (
+        <span className="answer-row-actions">
+          <WatchLinks range={range} />
+          {actions && !replying && <ActionsMenu actions={actions} />}
+          {reply}
+        </span>
+      )}
     </section>
   );
 }
@@ -408,10 +396,14 @@ export function TopicOnStreamLine({ onStream }: Readonly<{ onStream: TopicOnStre
   if (onStream.ranges.length === 0 && onStream.answered === 0) return null;
   return (
     <div className="comment-answer topic-on-stream" data-topic-on-stream={onStream.live ? "live" : "done"}>
-      {rangeLines(onStream.ranges).map(
-        (line: AnswerRange[]): ReactNode => (
-          <AnswerCard key={line[0].id} ranges={line} words={TOPIC_WORDS} />
-        ),
+      {onStream.ranges.length > 0 && (
+        <div className="answer-rows">
+          {onStream.ranges.map(
+            (range: AnswerRange): ReactNode => (
+              <AnswerRow key={range.id} range={range} words={TOPIC_WORDS} />
+            ),
+          )}
+        </div>
       )}
       {onStream.answered > 0 && (
         <p className="comment-answer-line" data-topic-answered>
@@ -465,51 +457,54 @@ export function CommentAnswerLine({
     remove: () => void send({ action: "unmark", rangeId: range.id }),
     unmark: () => void send({ action: "unmark" }),
   });
+  // End or cancel the reply in progress, in its row.
+  const replyButtons = (range: AnswerRange): ReactNode => (
+    <>
+      <button type="button" className="gold" disabled={busy} onClick={() => void send({ action: "end" })}>
+        {t("discussion.endReplying")}
+      </button>
+      <button
+        type="button"
+        className="text-button"
+        disabled={busy}
+        onClick={() => void send({ action: "unmark", rangeId: range.id })}
+      >
+        {t("discussion.cancelReplying")}
+      </button>
+    </>
+  );
   return (
     <div className="comment-answer">
-      {rangeLines(ranges).map((line: AnswerRange[]): ReactNode => {
-        const edited: AnswerRange | undefined = owner
-          ? line.find((range: AnswerRange): boolean => range.id === editing && range.links.length > 0)
-          : undefined;
-        return edited ? (
-          <RangeTimeForm
-            // A saved time code starts the fields again.
-            key={`${edited.id}:${edited.links[0].offsetSeconds}:${edited.links[0].endOffsetSeconds}`}
-            range={edited}
-            busy={busy}
-            send={send}
-            close={() => setEditing(null)}
-          />
-        ) : (
-          <AnswerCard key={line[0].id} ranges={line} words={COMMENT_WORDS} actions={owner ? actions : undefined} />
-        );
-      })}
-      {owner && (open || !answer) && (
-        <div className="comment-answer-controls">
-          {open ? (
-            <>
-              <button type="button" className="gold" disabled={busy} onClick={() => void send({ action: "end" })}>
-                {t("discussion.endReplying")}
-              </button>
-              <button
-                type="button"
-                className="text-button"
-                disabled={busy}
-                onClick={() => void send({ action: "unmark", rangeId: open.id })}
-              >
-                {t("discussion.cancelReplying")}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="text-button"
-              disabled={busy}
-              onClick={() => void send({ action: "start" })}
-            >
-              {t("discussion.startReplying")}
-            </button>
+      {ranges.length > 0 && (
+        <div className="answer-rows">
+          {ranges.map(
+            (range: AnswerRange): ReactNode =>
+              owner && range.id === editing && range.links.length > 0 ? (
+                <RangeTimeForm
+                  // A saved time code starts the fields again.
+                  key={`${range.id}:${range.links[0].offsetSeconds}:${range.links[0].endOffsetSeconds}`}
+                  range={range}
+                  busy={busy}
+                  send={send}
+                  close={() => setEditing(null)}
+                />
+              ) : (
+                <AnswerRow
+                  key={range.id}
+                  range={range}
+                  words={COMMENT_WORDS}
+                  actions={owner ? actions(range) : undefined}
+                  reply={owner && range.endedAt === null ? replyButtons(range) : undefined}
+                />
+              ),
           )}
+        </div>
+      )}
+      {owner && !answer && (
+        <div className="comment-answer-controls">
+          <button type="button" className="text-button" disabled={busy} onClick={() => void send({ action: "start" })}>
+            {t("discussion.startReplying")}
+          </button>
         </div>
       )}
       {owner && (

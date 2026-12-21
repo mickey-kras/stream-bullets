@@ -382,9 +382,9 @@ describe("the line of a topic that was on stream", (): void => {
   it("tells that the topic is on stream now, from which time, with a button for each platform", (): void => {
     const html: string = line({ live: true, ranges: [range("r1", T0 + 2_530_000, null)], answered: 0, total: 42 });
     expect(html).toContain('class="comment-answer topic-on-stream" data-topic-on-stream="live"');
-    expect(html).toContain('<section class="answer-card" aria-label="On stream now" data-replying="true">');
+    expect(html).toContain('<section class="answer-row" aria-label="On stream now" data-replying="true">');
     expect(html).toContain(
-      `Friday stream · ${date} · <span class="answer-card-time" data-answer-range="true">from 0:42:10</span>`,
+      `<span class="answer-row-stream">Friday stream</span><span>${date}</span><span class="answer-row-time" data-answer-range="true">from 0:42:10</span></span>`,
     );
     expect(html).toContain('aria-label="Watch on YouTube from 0:42:10" data-answer-watch="youtube">');
     expect(html.indexOf('data-answer-watch="youtube"')).toBeLessThan(html.indexOf('data-answer-watch="twitch"'));
@@ -401,13 +401,13 @@ describe("the line of a topic that was on stream", (): void => {
       total: 42,
     });
     expect(html).toContain('data-topic-on-stream="done"');
-    expect(html).toContain('<section class="answer-card" aria-label="Discussed on stream">');
-    expect(html).toContain(`Friday stream · ${date} · `);
-    expect(html).toContain('data-answer-range="true">0:42:10–1:05:32 (23 min 22 s)</span>');
+    expect(html).toContain('<section class="answer-row" aria-label="Discussed on stream">');
+    expect(html).toContain(`<span class="answer-row-stream">Friday stream</span><span>${date}</span>`);
+    expect(html).toContain('data-answer-range="true">0:42:10–1:05:32</span><span>23 min 22 s</span>');
     expect(html).toContain('<p class="comment-answer-line" data-topic-answered="true">3 of 42 comments answered</p>');
   });
 
-  it("keeps the ranges of one stream in one card, and a range without a stream in its own card", (): void => {
+  it("gives each range its own line, also a range without a stream", (): void => {
     const html: string = line({
       live: false,
       ranges: [
@@ -418,12 +418,10 @@ describe("the line of a topic that was on stream", (): void => {
       answered: 1,
       total: 1,
     });
-    expect(html.match(/<section class="answer-card"/g)).toHaveLength(2);
-    expect(html.match(/Friday stream · /g)).toHaveLength(1);
-    // Each range of the stream has its own row.
-    expect(html.match(/class="answer-card-range"/g)).toHaveLength(2);
-    expect(html).toContain("0:01:00–0:02:00 (1 min 0 s)");
-    expect(html).toContain("0:03:00–0:04:00 (1 min 0 s)");
+    expect(html.match(/<section class="answer-row"/g)).toHaveLength(3);
+    expect(html.match(/<span class="answer-row-stream">Friday stream<\/span>/g)).toHaveLength(2);
+    expect(html).toContain('data-answer-range="true">0:01:00–0:02:00</span><span>1 min 0 s</span>');
+    expect(html).toContain('data-answer-range="true">0:03:00–0:04:00</span><span>1 min 0 s</span>');
     expect(html).toContain("1 of 1 comment answered");
   });
 

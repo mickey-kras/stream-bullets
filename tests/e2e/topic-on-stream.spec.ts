@@ -165,10 +165,10 @@ test("the owner steps through the comments of a topic on a live stream, and each
     await reader.reload();
     const firstComment = reader.locator(`#cm-${COMMENTS[0]}`);
     await expect(firstComment.locator("[data-answer-range]")).toHaveText([
-      /^0:30:\d\d–0:30:\d\d \(\d+ s\)$/,
-      /^0:30:\d\d–0:30:\d\d \(\d+ s\)$/,
+      /^0:30:\d\d–0:30:\d\d$/,
+      /^0:30:\d\d–0:30:\d\d$/,
     ]);
-    await expect(firstComment.getByRole("region", { name: "Answered on stream" })).toHaveCount(1);
+    await expect(firstComment.getByRole("region", { name: "Answered on stream" })).toHaveCount(2);
     await expect(reader.locator(`#cm-${COMMENTS[1]}`).getByRole("region", { name: "Replying now" })).toContainText(
       "Question night",
     );
@@ -189,8 +189,8 @@ test("the owner steps through the comments of a topic on a live stream, and each
     await expect(obsCard).toHaveCount(0);
     await reader.reload();
     await expect(line).toHaveAttribute("data-topic-on-stream", "done");
-    await expect(line.getByRole("region", { name: "Discussed on stream" })).toContainText("Question night · ");
-    await expect(line.locator("[data-answer-range]")).toHaveText(/^0:30:\d\d–0:3\d:\d\d \(.+\)$/);
+    await expect(line.getByRole("region", { name: "Discussed on stream" })).toContainText("Question night");
+    await expect(line.locator("[data-answer-range]")).toHaveText(/^0:30:\d\d–0:3\d:\d\d$/);
     await expect(line.locator("a.answer-watch")).toHaveText(["YouTube", "Twitch"]);
     await expect(line.locator("[data-topic-answered]")).toHaveText("2 of 3 comments answered");
     await shot(reader, "viewer-after");
