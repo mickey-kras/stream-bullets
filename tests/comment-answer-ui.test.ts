@@ -63,14 +63,16 @@ describe("the length of a range", (): void => {
   });
 });
 
-describe("the answer card of a comment", (): void => {
+describe("the answer rows of a comment", (): void => {
   const date: string = new Date(T0).toLocaleDateString("en-US", { dateStyle: "medium" });
 
   it("shows a reader the stream, the time range with its length, and a button for each platform", (): void => {
     const out: string = html(answer(range("r1", 5059, 5127)), false);
-    expect(out).toContain('<section class="answer-card" aria-label="Answered on stream">');
-    expect(out).toContain(`Friday&#x27;s talk · ${date} · `);
-    expect(out).toContain('data-answer-range="true">1:24:19–1:25:27 (1 min 8 s)</span>');
+    expect(out).toContain('<section class="answer-row" aria-label="Answered on stream">');
+    // One line: the stream, its date, the time range, and its length.
+    expect(out).toContain(
+      `<span class="answer-row-meta"><span>Friday&#x27;s talk</span><span>${date}</span><span class="answer-row-time" data-answer-range="true">1:24:19–1:25:27</span><span>1 min 8 s</span></span>`,
+    );
     expect(out).toContain('aria-label="Watch on YouTube from 1:24:19" data-answer-watch="youtube"');
     expect(out).toContain('aria-label="Watch on Twitch from 1:24:19" data-answer-watch="twitch"');
     expect(out).not.toContain("Answer actions");

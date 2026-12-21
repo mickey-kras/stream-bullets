@@ -69,7 +69,7 @@ test("the page owner replies to a comment two times during a stream, and every r
     await editor.getByRole("button", { name: "Save time range" }).click();
     await expect(editor).toHaveCount(0);
     await expect(watch.nth(0)).toHaveAttribute("href", "https://www.youtube.com/watch?v=answer1&t=90s");
-    await expect(comment.locator("[data-answer-range]")).toHaveText("0:01:30–0:02:30 (1 min 0 s)");
+    await expect(comment.locator("[data-answer-range]")).toHaveText("0:01:30–0:02:30");
 
     // A second reply adds a time range, and the first one stays.
     await actions.click();
@@ -82,20 +82,20 @@ test("the page owner replies to a comment two times during a stream, and every r
     await expect(ownerPage.getByRole("menuitem", { name: "Start replying again" })).toHaveCount(0);
     await ownerPage.keyboard.press("Escape");
     await comment.getByRole("button", { name: "End replying" }).click();
-    // The two ranges of the stream share one card, a row each.
+    // Each range has its own line.
     const ranges = comment.locator("[data-answer-range]");
-    await expect(ranges).toHaveText(["0:01:30–0:02:30 (1 min 0 s)", /^0:30:\d\d–0:30:\d\d \(\d+ s\)$/]);
-    await expect(comment.getByRole("region", { name: "Answered on stream" })).toHaveCount(1);
+    await expect(ranges).toHaveText(["0:01:30–0:02:30", /^0:30:\d\d–0:30:\d\d$/]);
+    await expect(comment.getByRole("region", { name: "Answered on stream" })).toHaveCount(2);
     await expect(watch).toHaveText(["YouTube", "Twitch", "YouTube", "Twitch"]);
 
     // The author of the comment sees each range with its buttons, and no control.
     const page = await newPage(viewer);
     await page.goto(`/@test_host?view=topics&entry=${entryId}`);
     const seen = page.locator(`#cm-${commentId}`);
-    await expect(seen.getByRole("region", { name: "Answered on stream" })).toBeVisible();
+    await expect(seen.getByRole("region", { name: "Answered on stream" })).toHaveCount(2);
     await expect(seen.locator("[data-answer-range]")).toHaveText([
-      "0:01:30–0:02:30 (1 min 0 s)",
-      /^0:30:\d\d–0:30:\d\d \(\d+ s\)$/,
+      "0:01:30–0:02:30",
+      /^0:30:\d\d–0:30:\d\d$/,
     ]);
     await expect(seen.locator("a.answer-watch")).toHaveText(["YouTube", "Twitch", "YouTube", "Twitch"]);
     await expect(seen.locator("a.answer-watch").nth(0)).toHaveAttribute(
@@ -118,18 +118,18 @@ test("the page owner replies to a comment two times during a stream, and every r
     await editor.getByLabel("Ends at").fill("130");
     await editor.getByRole("button", { name: "Save time range" }).click();
     // The ranges stay in the order of their replies.
-    await expect(ranges).toHaveText(["0:01:30–0:02:30 (1 min 0 s)", "0:02:00–0:02:10 (10 s)"]);
+    await expect(ranges).toHaveText(["0:01:30–0:02:30", "0:02:00–0:02:10"]);
     await expect(watch.nth(2)).toHaveAttribute("href", "https://www.youtube.com/watch?v=answer1&t=120s");
     await page.getByRole("button", { name: "Refresh comments" }).click();
     await expect(seen.locator("[data-answer-range]")).toHaveText([
-      "0:01:30–0:02:30 (1 min 0 s)",
-      "0:02:00–0:02:10 (10 s)",
+      "0:01:30–0:02:30",
+      "0:02:00–0:02:10",
     ]);
 
     // The owner removes one range, then the mark.
     await actions.nth(0).click();
     await ownerPage.getByRole("menuitem", { name: "Remove this time range" }).click();
-    await expect(ranges).toHaveText(["0:02:00–0:02:10 (10 s)"]);
+    await expect(ranges).toHaveText(["0:02:00–0:02:10"]);
     await expect(watch.nth(0)).toHaveAttribute("href", "https://www.youtube.com/watch?v=answer1&t=120s");
     await actions.click();
     await expect(ownerPage.getByRole("menuitem", { name: "Remove this time range" })).toHaveCount(0);
