@@ -29,10 +29,14 @@ describe("translation checks", (): void => {
   it("accepts a paragraph that the translation divided", (): void => {
     expect(keepsStructure("one two\n\nthree", "eins\n\nzwei\n\ndrei")).toBe(true);
     expect(keepsStructure("**one** two\n\n- three", "**eins**\n\nzwei\n\n- drei")).toBe(true);
+    expect(keepsStructure("**one**\n\ntwo `x`", "**eins**\n\nzwei\n\ndrei `x`")).toBe(true);
+    expect(keepsStructure("**one** two\n\nthree", "**eins**\n\nzwei\n\n\n\ndrei")).toBe(true);
   });
   it.each([
     ["a mark moved to the next paragraph", "**one** two\n\nthree", "eins\n\n**zwei** drei"],
     ["a list that took a paragraph", "one\n\n- two", "eins\n\n- zwei\n- drei"],
+    ["a dropped paragraph of many", "one\n\n".repeat(40), "eins\n\n".repeat(39)],
+    ["a paragraph that moved past a list", "one\n\n- two\n\nthree", "eins\n\nzwei\n\n- drei"],
   ])("refuses %s", (_name: string, source: string, translation: string): void => {
     expect(keepsStructure(source, translation)).toBe(false);
   });

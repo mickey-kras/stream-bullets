@@ -49221,7 +49221,19 @@
       "relation": "calls",
       "source": "app_lib_translation_check_keepsstructure",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L58",
+      "source_location": "L92",
+      "target": "app_lib_translation_check_sameblocks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_translation_check_keepsstructure",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L93",
       "target": "app_lib_comment_markdown_parsecommentmarkdown",
       "weight": 1.0
     },
@@ -49233,20 +49245,8 @@
       "relation": "calls",
       "source": "app_lib_translation_check_keepsstructure",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L58",
+      "source_location": "L93",
       "target": "app_lib_translation_check_blockshape",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_lib_translation_check_keepsstructure",
-      "source_file": "app/lib/translation-check.ts",
-      "source_location": "L58",
-      "target": "app_lib_translation_check_sameblocks",
       "weight": 1.0
     },
     {
@@ -49257,8 +49257,32 @@
       "relation": "calls",
       "source": "app_lib_translation_check_sameblocks",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L40",
-      "target": "app_lib_translation_check_sameblocks",
+      "source_location": "L75",
+      "target": "app_lib_translation_check_runend",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_translation_check_sameblocks",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L76",
+      "target": "app_lib_translation_check_sameparagraphs",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_lib_translation_check_sameparagraphs",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L56",
+      "target": "app_lib_translation_check_paragraphends",
       "weight": 1.0
     },
     {
@@ -326116,8 +326140,30 @@
       "relation": "contains",
       "source": "app_lib_translation_check",
       "source_file": "app/lib/translation-check.ts",
+      "source_location": "L102",
+      "target": "app_lib_translation_check_movementions",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_translation_check",
+      "source_file": "app/lib/translation-check.ts",
       "source_location": "L13",
       "target": "app_lib_translation_check_inlineshape",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_translation_check",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L130",
+      "target": "app_lib_translation_check_readanswer",
       "weight": 1.0
     },
     {
@@ -326138,8 +326184,8 @@
       "relation": "contains",
       "source": "app_lib_translation_check",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L37",
-      "target": "app_lib_translation_check_sameblocks",
+      "source_location": "L33",
+      "target": "app_lib_translation_check_blockshape_4c4cb80c9acd",
       "weight": 1.0
     },
     {
@@ -326149,8 +326195,30 @@
       "relation": "contains",
       "source": "app_lib_translation_check",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L57",
-      "target": "app_lib_translation_check_keepsstructure",
+      "source_location": "L36",
+      "target": "app_lib_translation_check_runend",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_translation_check",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L43",
+      "target": "app_lib_translation_check_paragraphends",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_translation_check",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L53",
+      "target": "app_lib_translation_check_sameparagraphs",
       "weight": 1.0
     },
     {
@@ -326171,8 +326239,8 @@
       "relation": "contains",
       "source": "app_lib_translation_check",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L65",
-      "target": "app_lib_translation_check_movementions",
+      "source_location": "L70",
+      "target": "app_lib_translation_check_sameblocks",
       "weight": 1.0
     },
     {
@@ -326182,8 +326250,8 @@
       "relation": "contains",
       "source": "app_lib_translation_check",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L93",
-      "target": "app_lib_translation_check_readanswer",
+      "source_location": "L91",
+      "target": "app_lib_translation_check_keepsstructure",
       "weight": 1.0
     },
     {
@@ -396055,6 +396123,18 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_lib_translation_check_blockshape_4c4cb80c9acd",
+      "label": "BlockShape",
+      "norm_label": "blockshape",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L33"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_lib_translation_check_mentionrange",
       "label": "MentionRange",
       "norm_label": "mentionrange",
@@ -426270,7 +426350,7 @@
       "label": "keepsStructure()",
       "norm_label": "keepsstructure()",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L57"
+      "source_location": "L91"
     },
     {
       "_callable": true,
@@ -426281,7 +426361,18 @@
       "label": "moveMentions()",
       "norm_label": "movementions()",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L65"
+      "source_location": "L102"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_translation_check_paragraphends",
+      "label": "paragraphEnds()",
+      "norm_label": "paragraphends()",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L43"
     },
     {
       "_callable": true,
@@ -426292,7 +426383,18 @@
       "label": "readAnswer()",
       "norm_label": "readanswer()",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L93"
+      "source_location": "L130"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_translation_check_runend",
+      "label": "runEnd()",
+      "norm_label": "runend()",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L36"
     },
     {
       "_callable": true,
@@ -426303,7 +426405,18 @@
       "label": "sameBlocks()",
       "norm_label": "sameblocks()",
       "source_file": "app/lib/translation-check.ts",
-      "source_location": "L37"
+      "source_location": "L70"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_translation_check_sameparagraphs",
+      "label": "sameParagraphs()",
+      "norm_label": "sameparagraphs()",
+      "source_file": "app/lib/translation-check.ts",
+      "source_location": "L53"
     },
     {
       "_callable": true,

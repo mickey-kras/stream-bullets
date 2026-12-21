@@ -30,23 +30,57 @@ function blockShape(blocks: readonly MarkdownBlock[]): unknown[] {
   });
 }
 
+type BlockShape = { paragraph?: unknown[] };
+
+/** The index after the paragraphs in a row of `blocks` from `at`. */
+function runEnd(blocks: readonly BlockShape[], at: number): number {
+  let end: number = at;
+  while (end < blocks.length && blocks[end].paragraph) end += 1;
+  return end;
+}
+
+/** The count of marks, code and links before the end of each paragraph of a run. */
+function paragraphEnds(run: readonly BlockShape[]): number[] {
+  let count: number = 0;
+  return run.map((block: BlockShape): number => (count += block.paragraph?.length ?? 0));
+}
+
 /**
- * Whether the top-level blocks `to` from index `j` match the blocks `from` from index `i`. A paragraph of `from` can
- * match several paragraphs in a row of `to` with the same marks, code and links: the model divides a long paragraph.
+ * Whether the paragraphs `to` are the paragraphs `from`, each one maybe divided into several in a row. The marks,
+ * code and links of the two runs must be the same, and each paragraph end of `from` must be a paragraph end of `to`
+ * at the same place. The earliest such end leaves the most ends for the next paragraphs, so one pass is enough.
  */
-function sameBlocks(from: readonly unknown[], to: readonly unknown[], i: number = 0, j: number = 0): boolean {
-  if (i === from.length) return j === to.length;
-  const block = from[i] as { paragraph?: unknown[] };
-  if (!block.paragraph) return JSON.stringify(block) === JSON.stringify(to[j]) && sameBlocks(from, to, i + 1, j + 1);
-  const shape: string = JSON.stringify(block.paragraph);
-  const parts: unknown[] = [];
-  for (let k: number = j; k < to.length; k += 1) {
-    const next = to[k] as { paragraph?: unknown[] };
-    if (!next.paragraph) return false;
-    parts.push(...next.paragraph);
-    if (JSON.stringify(parts) === shape && sameBlocks(from, to, i + 1, k + 1)) return true;
+function sameParagraphs(from: readonly BlockShape[], to: readonly BlockShape[]): boolean {
+  const shape = (run: readonly BlockShape[]): string => JSON.stringify(run.flatMap((block) => block.paragraph ?? []));
+  if (to.length < from.length || shape(from) !== shape(to)) return false;
+  const ends: number[] = paragraphEnds(to);
+  let k: number = -1;
+  for (const end of paragraphEnds(from).slice(0, -1)) {
+    k += 1;
+    while (k < ends.length - 1 && ends[k] !== end) k += 1;
+    if (k >= ends.length - 1) return false;
   }
-  return false;
+  return true;
+}
+
+/**
+ * Whether the blocks `to` match the blocks `from`. A paragraph of `from` can match several paragraphs in a row of
+ * `to` with the same marks, code and links: the model divides a long paragraph. Other blocks match one to one.
+ */
+function sameBlocks(from: readonly BlockShape[], to: readonly BlockShape[]): boolean {
+  let i: number = 0;
+  let j: number = 0;
+  while (i < from.length && j < to.length) {
+    if (from[i].paragraph) {
+      const [fromEnd, toEnd]: [number, number] = [runEnd(from, i), runEnd(to, j)];
+      if (!sameParagraphs(from.slice(i, fromEnd), to.slice(j, toEnd))) return false;
+      [i, j] = [fromEnd, toEnd];
+    } else {
+      if (JSON.stringify(from[i]) !== JSON.stringify(to[j])) return false;
+      [i, j] = [i + 1, j + 1];
+    }
+  }
+  return i === from.length && j === to.length;
 }
 
 /**
@@ -55,7 +89,10 @@ function sameBlocks(from: readonly unknown[], to: readonly unknown[], i: number 
  * several paragraphs of the translation, but two paragraphs of the source stay two.
  */
 export function keepsStructure(source: string, translation: string): boolean {
-  return sameBlocks(blockShape(parseCommentMarkdown(source)), blockShape(parseCommentMarkdown(translation)));
+  return sameBlocks(
+    blockShape(parseCommentMarkdown(source)) as BlockShape[],
+    blockShape(parseCommentMarkdown(translation)) as BlockShape[],
+  );
 }
 
 /**
