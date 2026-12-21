@@ -192,8 +192,10 @@ function AnswerRow({
         {(meta.length > 0 || time) && (
           <span className="answer-row-meta">
             {meta.map(
-              (part: string): ReactNode => (
-                <span key={part}>{part}</span>
+              (part: string, index: number): ReactNode => (
+                <span key={part} className={index === 0 ? "answer-row-stream" : undefined}>
+                  {part}
+                </span>
               ),
             )}
             {time && (

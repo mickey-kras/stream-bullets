@@ -71,7 +71,7 @@ describe("the answer rows of a comment", (): void => {
     expect(out).toContain('<section class="answer-row" aria-label="Answered on stream">');
     // One line: the stream, its date, the time range, and its length.
     expect(out).toContain(
-      `<span class="answer-row-meta"><span>Friday&#x27;s talk</span><span>${date}</span><span class="answer-row-time" data-answer-range="true">1:24:19–1:25:27</span><span>1 min 8 s</span></span>`,
+      `<span class="answer-row-meta"><span class="answer-row-stream">Friday&#x27;s talk</span><span>${date}</span><span class="answer-row-time" data-answer-range="true">1:24:19–1:25:27</span><span>1 min 8 s</span></span>`,
     );
     expect(out).toContain('aria-label="Watch on YouTube from 1:24:19" data-answer-watch="youtube"');
     expect(out).toContain('aria-label="Watch on Twitch from 1:24:19" data-answer-watch="twitch"');

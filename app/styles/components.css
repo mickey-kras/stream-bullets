@@ -482,6 +482,8 @@ button.danger:hover { background: var(--danger-hover); border-color: var(--error
 .answer-row[data-replying] .answer-row-title { color: var(--gold); }
 .answer-row-meta { color: var(--muted); }
 .answer-row-meta > span { white-space: nowrap; }
+/* A stream title can be long: it wraps, and the date and time range do not. */
+.answer-row-meta > .answer-row-stream { white-space: normal; overflow-wrap: anywhere; }
 /* A line that wraps ends with the dot, and the next part starts the next line. */
 .answer-row-meta > span:not(:last-child)::after { content: "\a0· "; color: var(--muted); white-space: normal; }
 .answer-row-time { color: var(--cream); font-variant-numeric: tabular-nums; }
