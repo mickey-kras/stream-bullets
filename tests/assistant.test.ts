@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../app/env";
 import { action as authAction } from "../app/routes/auth";
+import { assistantName } from "../app/lib/assistant";
 import { createAuth } from "../app/server/auth.server";
 import { mcpResponse } from "../app/server/mcp.server";
 import { getLayouts } from "../app/server/overlay-layouts.server";
@@ -12,6 +13,9 @@ const CLAUDE = "https://claude.ai/oauth/mcp-oauth-client-metadata";
 const CLAUDE_REDIRECT = "https://claude.ai/api/mcp/auth_callback";
 const CHATGPT = "https://chatgpt.com/oauth/client.json";
 const CHATGPT_REDIRECT = "https://chatgpt.com/connector_platform_oauth_redirect";
+const CODEX = "https://chatgpt.com/oauth/codex/client.json";
+// Codex listens on a random port of the loopback address.
+const CODEX_REDIRECT = "http://127.0.0.1:43123/callback";
 
 // The CIMD documents of the assistants, as they publish them. No test reaches the network.
 const metadata = vi.hoisted(
@@ -30,6 +34,17 @@ const metadata = vi.hoisted(
       client_name: "ChatGPT",
       client_uri: "https://chatgpt.com",
       redirect_uris: ["https://chatgpt.com/connector_platform_oauth_redirect"],
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+      token_endpoint_auth_method: "none",
+    },
+    // Assumed from the source of Codex: a native client with the port-less loopback callback.
+    "https://chatgpt.com/oauth/codex/client.json": {
+      client_id: "https://chatgpt.com/oauth/codex/client.json",
+      client_name: "Codex",
+      client_uri: "https://chatgpt.com",
+      application_type: "native",
+      redirect_uris: ["http://127.0.0.1/callback", "http://localhost/callback"],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: "none",
@@ -400,6 +415,33 @@ describe("connection", () => {
       topics: { id: string }[];
     };
     expect(result.topics.map((item) => item.id)).toEqual([topic]);
+  });
+
+  it("connects Codex with its stable CIMD document and a loopback redirect on any port", async () => {
+    const { location } = await authorize("owner", CODEX, CODEX_REDIRECT);
+    expect(`${location.origin}${location.pathname}`).toBe("http://127.0.0.1:43123/callback");
+    expect(location.searchParams.get("iss")).toBe(`${origin}/api/auth`);
+    const tokens: Tokens = await connect("owner", CODEX, CODEX_REDIRECT);
+    const client: Client = await mcpClient(tokens.access_token);
+    const result = (await callTool(client, "list_topics")) as { topics: { id: string }[] };
+    expect(result.topics.map((item) => item.id)).toEqual([topic]);
+    const { call } = apiCaller(() => env, origin, secret);
+    const listed = await (
+      await call("GET", "assistants", { user: "owner" })
+    ).json<{ assistants: { clientId: string; assistant: string }[] }>();
+    expect(listed.assistants.map(({ clientId, assistant }) => ({ clientId, assistant }))).toEqual([
+      { clientId: CODEX, assistant: "Codex" },
+    ]);
+  });
+
+  it("names each assistant by its exact client ID", () => {
+    expect(assistantName(CLAUDE)).toBe("Claude");
+    expect(assistantName(CHATGPT)).toBe("ChatGPT");
+    expect(assistantName("https://chatgpt.com/oauth/abc123/client.json")).toBe("ChatGPT");
+    expect(assistantName(CODEX)).toBe("Codex");
+    // The document of one Codex callback is for servers without `iss`, and this server returns it.
+    expect(assistantName("https://chatgpt.com/oauth/codex/abc123ABC_-x/client.json")).toBeNull();
+    expect(assistantName("https://chatgpt.com/oauth/codex/x/y/client.json")).toBeNull();
   });
 
   it("refuses a client that is not a supported assistant before any fetch", async () => {

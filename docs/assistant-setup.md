@@ -1,6 +1,6 @@
-# Connect Claude or ChatGPT
+# Connect Claude, ChatGPT or Codex
 
-This guide is for a streamer who wants help from Claude or ChatGPT with their StreamBullets page.
+This guide is for a streamer who wants help from Claude, ChatGPT or Codex with their StreamBullets page.
 The assistant reads your topics, comments, polls, Ideas suggestions and overlay.
 If you let it, it also publishes replies, controls polls and changes your overlay in your name.
 The design record is [Assistant integration](assistant-integration.md).
@@ -9,6 +9,8 @@ The names of menus and buttons agree with these sources, read on 2026-12-08:
 
 - Claude Help Center, [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 - OpenAI Help Center, [the page about MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+
+The Codex commands agree with the source of the Codex CLI, `codex-rs/cli/src/mcp_cmd.rs`, read on 2026-12-20.
 
 ## Before you start
 
@@ -19,6 +21,7 @@ The names of menus and buttons agree with these sources, read on 2026-12-08:
   connector.
 - ChatGPT: custom servers work only in a Business, Enterprise or Edu workspace, on the web.
   In a Business workspace, only an admin or an owner adds the server.
+- Codex: the Codex CLI on your computer. It signs in through your browser.
 
 You do not give the assistant your password or a browser cookie. You sign in to StreamBullets, and StreamBullets
 gives the assistant its own access.
@@ -46,6 +49,21 @@ Then each member connects it in **Customize > Connectors**, and does steps 6 to 
 2. Each member opens **Settings > Plugins** in ChatGPT and connects StreamBullets.
 3. If StreamBullets asks you to sign in, sign in.
 4. On the consent page, select the permissions that you want to give. Select **Allow**.
+
+## Connect Codex
+
+1. In a terminal, add the server:
+
+   ```sh
+   codex mcp add streambullets --url https://streambullets.com/mcp
+   ```
+
+   Codex finds the sign-in of StreamBullets and opens your browser.
+2. If StreamBullets asks you to sign in, sign in.
+3. On the consent page, select the permissions that you want to give. Select **Allow**.
+
+If the sign-in ends or fails, run `codex mcp login streambullets`.
+Codex keeps its tokens on your computer.
 
 ## Permissions
 
@@ -98,7 +116,7 @@ Examples of requests:
 
 On a site that names a GitHub repository for issues, the assistant can turn a bug into a GitHub issue.
 StreamBullets does not create the issue. The assistant uses its own GitHub connector, so you connect GitHub in
-Claude or ChatGPT first. StreamBullets needs no GitHub access.
+Claude, ChatGPT or Codex first. StreamBullets needs no GitHub access.
 
 1. Ask the assistant to find the bug reports in your topics, or in a comment that you name.
 2. Ask it to make a suggestion with the category bug on Ideas for StreamBullets.
@@ -126,16 +144,18 @@ Read the text of the issue before you approve it.
 ## Disconnect
 
 1. On StreamBullets, open **Your profile** in the account menu.
-2. In **Assistants**, select **Disconnect Claude** or **Disconnect ChatGPT**.
+2. In **Assistants**, select **Disconnect Claude**, **Disconnect ChatGPT** or **Disconnect Codex**.
 
 The assistant loses access at once. StreamBullets deletes the connection, its tokens and its overlay copy.
 The record of the changes of the assistant stays with your account.
 It is in the file of **account menu → Your data → Download my data**.
-Remove the connector in Claude or ChatGPT too.
+Remove the connector in Claude or ChatGPT too. In Codex, run `codex mcp remove streambullets`.
 
 ## Limits
 
 - Live help works only in an open conversation with the assistant.
 - The assistant cannot start or stop a broadcast, switch OBS scenes, or change your channel connections.
 - Claude Research can call tools without a question for each call. Disable the write tools of StreamBullets there.
+- Codex can call tools without a question for each call, depending on its approval settings, for example in
+  `codex exec`. Give Codex only the write permissions that you need.
 - ChatGPT has custom servers only in Business, Enterprise and Edu workspaces.

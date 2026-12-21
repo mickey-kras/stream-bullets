@@ -3,7 +3,7 @@
 Status: approved by the owner on 29 November 2026, with two revisions (below). Issue: #673.
 Step 1 (read tools), step 2 (reply and suggestion tools), step 3 (poll tools), step 4 (overlay tools) and step 5
 (GitHub issues) exist. The checks on the test deployment are open, so do not release them yet.
-The guide for streamers is [Connect Claude or ChatGPT](assistant-setup.md).
+The guide for streamers is [Connect Claude, ChatGPT or Codex](assistant-setup.md).
 
 The test deployment serves `/mcp`, its OAuth metadata, and `/assistants/consent`.
 Another deployment serves them only with the variable `ASSISTANTS=on`.
@@ -14,12 +14,12 @@ It gives the facts from the vendor documents, the decision, and what the build o
 
 ## Summary
 
-- One remote MCP server at `/mcp` in the application Worker. Claude and ChatGPT use the same server.
+- One remote MCP server at `/mcp` in the application Worker. Claude, ChatGPT and Codex use the same server.
 - The server serves the 2026-07-28 revision only, without sessions. It needs no Durable Object and no session store.
 - The MCP plugin of `better-auth` is the OAuth 2.1 authorization server. It uses the sessions and the D1 database of
   the application.
-- Claude and ChatGPT identify with a metadata document for their client ID (CIMD). Dynamic client registration
-  stays off.
+- Claude, ChatGPT and Codex identify with a metadata document for their client ID (CIMD). Dynamic client
+  registration stays off.
 - ChatGPT: Business, Enterprise and Edu workspaces only. No public plugin.
 - Step 1 gives read tools. Step 2 gives two write tools with the scope `discussion:write`. Step 3 gives three poll
   tools with the scope `polls:write`. Step 4 gives three overlay tools with the scope `overlay:write`.
@@ -59,7 +59,7 @@ itself, and you cannot pin its address.
 `app/server/client-metadata-fetch.server.ts` does the checks:
 
 1. Only HTTPS on the default port, without credentials, and only the hosts `claude.ai` and `chatgpt.com`.
-   `isMetadataDocumentUrlAllowed` also allows only the exact client IDs of Claude and ChatGPT.
+   `isMetadataDocumentUrlAllowed` also allows only the exact client IDs of Claude, ChatGPT and Codex.
 2. One resolution of the A and AAAA records with DNS over HTTPS.
 3. Each address must be public (`isPublicRoutableHost` of `@better-auth/core`). One special-use address refuses all.
 4. A TCP socket to the first address. The socket starts TLS with `expectedServerHostname` set to the hostname.
@@ -111,6 +111,24 @@ Checked on 21 and 29 November 2026.
 - ChatGPT asks the user to confirm a write action. It handles a tool without `readOnlyHint` as a write tool.
 - Without `offline_access`, the user must sign in again when the access token ends.
 
+### Codex
+
+Checked on 20 December 2026 in the source of Codex (`openai/codex`, commit `da12e63`,
+`codex-rs/rmcp-client/src/oauth_client_registration.rs` and `oauth_callback.rs`). OpenAI has no help page for this.
+
+- The Codex CLI connects from the computer of the streamer. `codex mcp add <name> --url <url>` starts the sign-in.
+- Codex uses a CIMD when the server metadata has `client_id_metadata_document_supported: true` and the method `none`.
+  Otherwise it uses dynamic client registration, which this server does not offer.
+- With `authorization_response_iss_parameter_supported: true`, Codex uses the stable document
+  `https://chatgpt.com/oauth/codex/client.json` and the redirect `http://127.0.0.1:<port>/callback`.
+  Without it, Codex uses `https://chatgpt.com/oauth/codex/<callback>/client.json` and `/callback/<callback>`.
+  The server returns `iss`, so it accepts only the stable document.
+- The port of the redirect changes at each sign-in. `better-auth` accepts another port for a native loopback redirect
+  (RFC 8252).
+- The pattern of the ChatGPT documents, `chatgpt.com/oauth/<connection>/client.json`, also matched the Codex document.
+  The pattern now excludes the segment `codex`, so the consent page and the profile name Codex.
+- Codex can call tools without approval, depending on its approval settings.
+
 ### MCP specification
 
 - The newest stable revision has the date 28 July 2026. It has no sessions and no `initialize` step.
@@ -139,7 +157,7 @@ The token and revocation endpoints take requests without an `Origin`, because th
    adds it in ChatGPT.
 2. The assistant opens `/api/auth/oauth2/authorize`. A streamer without a session signs in on `/sign-in` first.
 3. `/assistants/consent` names the assistant, lists what it can read, and says what it cannot do.
-   A client ID that is not Claude or ChatGPT gets no consent page.
+   A client ID that is not Claude, ChatGPT or Codex gets no consent page.
    The page has a checkbox for each write scope that the assistant asks for: `discussion:write`, `polls:write` and
    `overlay:write`.
    The checkboxes start empty. The grant has only the write scopes that the streamer selects.
@@ -320,13 +338,15 @@ These points are not in the documents or need the real clients. They must pass b
 
 - Claude connects with its CIMD through the socket transport, or Workers blocks the socket (revision 2).
 - `startTls` with `expectedServerHostname` sends the hostname as SNI and verifies the certificate for it.
-- Claude and ChatGPT each connect with 2026-07-28, or show which revision they need (revision 1).
+- Claude, ChatGPT and Codex each connect with 2026-07-28, or show which revision they need (revision 1).
 - ChatGPT uses the stable CIMD and redirect.
+- Codex connects with `https://chatgpt.com/oauth/codex/client.json`, and its document allows a loopback redirect.
+  The tests assume a native client with `http://127.0.0.1/callback`. No source shows the document.
 - A workspace of ChatGPT can add the server and use the read tools.
 - Is there a limit on the number of tools in Claude or in ChatGPT, or on the size or time of a ChatGPT tool result?
-- Claude and ChatGPT each ask for `discussion:write`, `polls:write` and `overlay:write` from `scopes_supported`.
+- Claude, ChatGPT and Codex each ask for `discussion:write`, `polls:write` and `overlay:write` from `scopes_supported`.
   Each asks the streamer before it calls a write tool, and gets a confirmation before `close_poll`.
-- Claude and ChatGPT each show the preview of an overlay tool to the streamer before the change.
+- Claude, ChatGPT and Codex each show the preview of an overlay tool to the streamer before the change.
 - With `ISSUE_REPOSITORY` set for the check, Claude and ChatGPT each find a duplicate and create an issue with their
   GitHub connector. Use a test repository.
 - The rate limit of `better-auth` allows 60 requests a minute from one address, also for `/oauth2/token`.
@@ -344,6 +364,7 @@ create issues, and the server gives public links only.
 - Claude review criteria: <https://claude.com/docs/connectors/building/review-criteria>
 - Report of `server/discover` and fallback: <https://github.com/matomo-org/plugin-McpServer/issues/91>
 - Report of the header mismatch: <https://github.com/anthropics/claude-code/issues/93290>
+- Codex OAuth client: <https://github.com/openai/codex/blob/main/codex-rs/rmcp-client/src/oauth_client_registration.rs>
 - ChatGPT help for custom servers: <https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt>
 - ChatGPT plugin authorization: <https://developers.openai.com/plugins/build/auth>
 - ChatGPT MCP Events: <https://developers.openai.com/plugins/build/mcp-events>

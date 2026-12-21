@@ -176,7 +176,7 @@ Test login requires the exact test environment, origin, secret, and database mar
 Missing or incorrect settings reject access.
 Production rejects test secrets and test login requests.
 
-The servers of Claude and ChatGPT have no access cookie. The MCP endpoint, the OAuth discovery documents, and the
+The servers of Claude and ChatGPT, and the Codex CLI, have no access cookie. The MCP endpoint, the OAuth discovery documents, and the
 token and revocation endpoints answer them without it ([assistant integration](assistant-integration.md)).
 Each of them needs a token, an authorization code, or gives nothing secret.
 Authorization and consent stay behind the cookie: sign in with a fixture account before you connect an assistant.
