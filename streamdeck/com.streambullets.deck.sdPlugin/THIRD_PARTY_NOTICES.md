@@ -4,7 +4,7 @@ The StreamBullets plugin for Stream Deck ships the following open-source package
 
 The key pictures in `imgs` and the property inspector files in `ui` carry their own license files.
 
-## @elgato/schemas 0.6.0
+## @elgato/schemas 0.7.0
 
 License: MIT
 
@@ -32,7 +32,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @elgato/streamdeck 3.0.7
+## @elgato/streamdeck 3.0.8
 
 License: MIT
 
@@ -88,7 +88,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @streamdeck/core 0.1.1
+## @streamdeck/core 0.1.2
 
 License: MIT
 
