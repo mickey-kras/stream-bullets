@@ -223,13 +223,13 @@ async function loadPage(request: Request, app: AppContext, handle: string, viewe
   // Each D1 read waits only for the reads it needs: a tab switch waits for about three round trips, not seven
   // (docs/performance.md). An open entry decides the view; the board starts with the view of the address, which a
   // link to an entry names, and loads again only when the entry is of the other kind.
-  const board = (kind: "topics" | "polls", filters: ReturnType<typeof boardFilters>) =>
-    listEntries(app.env, streamer, viewerId, { kind, cursor: null, ...filters });
+  const board = (of: View, filters: ReturnType<typeof boardFilters>) =>
+    listEntries(app.env, streamer, viewerId, { kind: of === "polls" ? "polls" : "topics", cursor: null, ...filters });
   const entryPage = async () => {
     const requested = boardFilters(url.searchParams, view, official);
     const [selected, first] = await Promise.all([
       entryId ? getEntry(app.env, entryId, viewerId) : null,
-      board(view === "polls" ? "polls" : "topics", requested),
+      board(view, requested),
     ]);
     if (entryId && selected?.streamerId !== streamer.id) throw new Response("Conversation not found.", { status: 404 });
     const entryOf: View = selected ? entryView(selected) : view;
@@ -238,7 +238,7 @@ async function loadPage(request: Request, app: AppContext, handle: string, viewe
       (entryOf === "polls") === (view === "polls") &&
       filters.sort === requested.sort &&
       filters.status === requested.status;
-    const loaded = sameBoard ? first : await board(entryOf === "polls" ? "polls" : "topics", filters);
+    const loaded = sameBoard ? first : await board(entryOf, filters);
     await attachEntryTranslations(app.env, selected ? [...loaded.entries, selected] : loaded.entries, locale, keep);
     return { selected, board: loaded, view: entryOf, ...filters };
   };
