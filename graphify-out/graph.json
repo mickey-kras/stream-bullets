@@ -5049,7 +5049,7 @@
       "relation": "calls",
       "source": "app_components_api_apierrormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L164",
+      "source_location": "L171",
       "target": "app_components_api_handlecooldownmessage",
       "weight": 1.0
     },
@@ -5061,7 +5061,7 @@
       "relation": "calls",
       "source": "app_components_api_apierrormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L165",
+      "source_location": "L172",
       "target": "app_components_api_keepsservertext",
       "weight": 1.0
     },
@@ -5073,7 +5073,7 @@
       "relation": "calls",
       "source": "app_components_api_apierrormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L167",
+      "source_location": "L174",
       "target": "app_components_api_statusmessage",
       "weight": 1.0
     },
@@ -5085,7 +5085,7 @@
       "relation": "calls",
       "source": "app_components_api_apierrormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L167",
+      "source_location": "L174",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5097,7 +5097,7 @@
       "relation": "calls",
       "source": "app_components_api_errormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L171",
+      "source_location": "L178",
       "target": "app_components_api_apierrormessage",
       "weight": 1.0
     },
@@ -5109,7 +5109,7 @@
       "relation": "calls",
       "source": "app_components_api_errormessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L172",
+      "source_location": "L179",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5121,7 +5121,7 @@
       "relation": "calls",
       "source": "app_components_api_handlecooldownmessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L143",
+      "source_location": "L150",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5133,7 +5133,7 @@
       "relation": "calls",
       "source": "app_components_api_handlecooldownmessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L144",
+      "source_location": "L151",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -5145,7 +5145,7 @@
       "relation": "calls",
       "source": "app_components_api_keepsservertext",
       "source_file": "app/components/api.ts",
-      "source_location": "L160",
+      "source_location": "L167",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -5157,7 +5157,7 @@
       "relation": "calls",
       "source": "app_components_api_postjson",
       "source_file": "app/components/api.ts",
-      "source_location": "L65",
+      "source_location": "L72",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -5181,7 +5181,7 @@
       "relation": "calls",
       "source": "app_components_api_requestjson",
       "source_file": "app/components/api.ts",
-      "source_location": "L47",
+      "source_location": "L49",
       "target": "app_lib_page_preload_forgetpreloads",
       "weight": 1.0
     },
@@ -5193,7 +5193,7 @@
       "relation": "calls",
       "source": "app_components_api_requestjson",
       "source_file": "app/components/api.ts",
-      "source_location": "L54",
+      "source_location": "L61",
       "target": "app_components_api_apierror_3ef270f09cf9",
       "weight": 1.0
     },
@@ -5205,7 +5205,7 @@
       "relation": "calls",
       "source": "app_components_api_sendjson",
       "source_file": "app/components/api.ts",
-      "source_location": "L78",
+      "source_location": "L85",
       "target": "app_components_api_requestjson",
       "weight": 1.0
     },
@@ -5217,7 +5217,7 @@
       "relation": "calls",
       "source": "app_components_api_statusmessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L150",
+      "source_location": "L157",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -5229,7 +5229,7 @@
       "relation": "calls",
       "source": "app_components_api_statusmessage",
       "source_file": "app/components/api.ts",
-      "source_location": "L152",
+      "source_location": "L159",
       "target": "app_i18n_index_getlocale",
       "weight": 1.0
     },
@@ -44517,7 +44517,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_cachedpageload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L121",
+      "source_location": "L125",
       "target": "app_lib_page_preload_pagekey",
       "weight": 1.0
     },
@@ -44529,7 +44529,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_cachedpageload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L123",
+      "source_location": "L127",
       "target": "app_lib_page_preload_ispreload",
       "weight": 1.0
     },
@@ -44541,7 +44541,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_cachedpageload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L127",
+      "source_location": "L131",
       "target": "app_lib_page_preload_load",
       "weight": 1.0
     },
@@ -44553,7 +44553,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_cachedpageload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L127",
+      "source_location": "L131",
       "target": "app_lib_page_preload_wantspreload",
       "weight": 1.0
     },
@@ -44565,7 +44565,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_cachedpageload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L136",
+      "source_location": "L140",
       "target": "app_lib_page_preload_aged",
       "weight": 1.0
     },
@@ -44577,7 +44577,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_load",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L96",
+      "source_location": "L99",
       "target": "app_lib_page_preload_prune",
       "weight": 1.0
     },
@@ -44589,7 +44589,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_pagehidden",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L171",
+      "source_location": "L182",
       "target": "app_lib_page_preload_pagekey",
       "weight": 1.0
     },
@@ -44601,7 +44601,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_pageshown",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L149",
+      "source_location": "L154",
       "target": "app_lib_page_preload_pagekey",
       "weight": 1.0
     },
@@ -44613,7 +44613,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_pageshown",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L151",
+      "source_location": "L157",
       "target": "app_lib_page_preload_forgetpreloads",
       "weight": 1.0
     },
@@ -44625,7 +44625,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_pageshown",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L164",
+      "source_location": "L175",
       "target": "app_lib_page_preload_prune",
       "weight": 1.0
     },
@@ -44637,7 +44637,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_resetpagepreloads",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L184",
+      "source_location": "L195",
       "target": "app_lib_page_preload_forgetpreloads",
       "weight": 1.0
     },
@@ -44649,7 +44649,7 @@
       "relation": "calls",
       "source": "app_lib_page_preload_wantspreload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L176",
+      "source_location": "L187",
       "target": "app_lib_page_preload_pagekey",
       "weight": 1.0
     },
@@ -294633,7 +294633,18 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L140",
+      "source_location": "L103",
+      "target": "app_components_api_codemessages",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_api",
+      "source_file": "app/components/api.ts",
+      "source_location": "L147",
       "target": "app_components_api_handlecooldownmessage",
       "weight": 1.0
     },
@@ -294644,7 +294655,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L149",
+      "source_location": "L156",
       "target": "app_components_api_statusmessage",
       "weight": 1.0
     },
@@ -294655,7 +294666,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L157",
+      "source_location": "L164",
       "target": "app_components_api_servertextcodes",
       "weight": 1.0
     },
@@ -294666,7 +294677,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L159",
+      "source_location": "L166",
       "target": "app_components_api_keepsservertext",
       "weight": 1.0
     },
@@ -294677,7 +294688,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L163",
+      "source_location": "L170",
       "target": "app_components_api_apierrormessage",
       "weight": 1.0
     },
@@ -294688,7 +294699,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L170",
+      "source_location": "L177",
       "target": "app_components_api_errormessage",
       "weight": 1.0
     },
@@ -294754,7 +294765,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L60",
+      "source_location": "L67",
       "target": "app_components_api_needsstepup",
       "weight": 1.0
     },
@@ -294765,7 +294776,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L64",
+      "source_location": "L71",
       "target": "app_components_api_postjson",
       "weight": 1.0
     },
@@ -294776,7 +294787,7 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L72",
+      "source_location": "L79",
       "target": "app_components_api_sendjson",
       "weight": 1.0
     },
@@ -294787,19 +294798,8 @@
       "relation": "contains",
       "source": "app_components_api",
       "source_file": "app/components/api.ts",
-      "source_location": "L85",
+      "source_location": "L92",
       "target": "app_components_api_statusmessages",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_api",
-      "source_file": "app/components/api.ts",
-      "source_location": "L96",
-      "target": "app_components_api_codemessages",
       "weight": 1.0
     },
     {
@@ -321000,7 +321000,7 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L101",
+      "source_location": "L104",
       "target": "app_lib_page_preload_aged",
       "weight": 1.0
     },
@@ -321011,7 +321011,7 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L116",
+      "source_location": "L120",
       "target": "app_lib_page_preload_cachedpageload",
       "weight": 1.0
     },
@@ -321033,8 +321033,8 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L148",
-      "target": "app_lib_page_preload_pageshown",
+      "source_location": "L15",
+      "target": "app_lib_page_preload_keep_ms",
       "weight": 1.0
     },
     {
@@ -321044,8 +321044,8 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L15",
-      "target": "app_lib_page_preload_keep_ms",
+      "source_location": "L153",
+      "target": "app_lib_page_preload_pageshown",
       "weight": 1.0
     },
     {
@@ -321066,7 +321066,7 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L170",
+      "source_location": "L181",
       "target": "app_lib_page_preload_pagehidden",
       "weight": 1.0
     },
@@ -321077,19 +321077,8 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L175",
+      "source_location": "L186",
       "target": "app_lib_page_preload_wantspreload",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_lib_page_preload",
-      "source_file": "app/lib/page-preload.ts",
-      "source_location": "L183",
-      "target": "app_lib_page_preload_resetpagepreloads",
       "weight": 1.0
     },
     {
@@ -321101,6 +321090,17 @@
       "source_file": "app/lib/page-preload.ts",
       "source_location": "L19",
       "target": "app_lib_page_preload_max_preloads",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_page_preload",
+      "source_file": "app/lib/page-preload.ts",
+      "source_location": "L194",
+      "target": "app_lib_page_preload_resetpagepreloads",
       "weight": 1.0
     },
     {
@@ -321176,7 +321176,18 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L48",
+      "source_location": "L43",
+      "target": "app_lib_page_preload_generations",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_lib_page_preload",
+      "source_file": "app/lib/page-preload.ts",
+      "source_location": "L50",
       "target": "app_lib_page_preload_pagekey",
       "weight": 1.0
     },
@@ -321187,7 +321198,7 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L57",
+      "source_location": "L59",
       "target": "app_lib_page_preload_preloadhref",
       "weight": 1.0
     },
@@ -321198,7 +321209,7 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L63",
+      "source_location": "L65",
       "target": "app_lib_page_preload_ispreload",
       "weight": 1.0
     },
@@ -321209,7 +321220,7 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L68",
+      "source_location": "L70",
       "target": "app_lib_page_preload_forgetpreloads",
       "weight": 1.0
     },
@@ -321220,7 +321231,7 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L73",
+      "source_location": "L75",
       "target": "app_lib_page_preload_prune",
       "weight": 1.0
     },
@@ -321231,7 +321242,7 @@
       "relation": "contains",
       "source": "app_lib_page_preload",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L78",
+      "source_location": "L80",
       "target": "app_lib_page_preload_load",
       "weight": 1.0
     },
@@ -406299,7 +406310,7 @@
       "label": "apiErrorMessage()",
       "norm_label": "apierrormessage()",
       "source_file": "app/components/api.ts",
-      "source_location": "L163"
+      "source_location": "L170"
     },
     {
       "_callable": true,
@@ -406321,7 +406332,7 @@
       "label": "errorMessage()",
       "norm_label": "errormessage()",
       "source_file": "app/components/api.ts",
-      "source_location": "L170"
+      "source_location": "L177"
     },
     {
       "_callable": true,
@@ -406332,7 +406343,7 @@
       "label": "handleCooldownMessage()",
       "norm_label": "handlecooldownmessage()",
       "source_file": "app/components/api.ts",
-      "source_location": "L140"
+      "source_location": "L147"
     },
     {
       "_callable": true,
@@ -406343,7 +406354,7 @@
       "label": "keepsServerText()",
       "norm_label": "keepsservertext()",
       "source_file": "app/components/api.ts",
-      "source_location": "L159"
+      "source_location": "L166"
     },
     {
       "_callable": true,
@@ -406354,7 +406365,7 @@
       "label": "needsStepUp()",
       "norm_label": "needsstepup()",
       "source_file": "app/components/api.ts",
-      "source_location": "L60"
+      "source_location": "L67"
     },
     {
       "_callable": true,
@@ -406365,7 +406376,7 @@
       "label": "postJson()",
       "norm_label": "postjson()",
       "source_file": "app/components/api.ts",
-      "source_location": "L64"
+      "source_location": "L71"
     },
     {
       "_callable": true,
@@ -406387,7 +406398,7 @@
       "label": "sendJson()",
       "norm_label": "sendjson()",
       "source_file": "app/components/api.ts",
-      "source_location": "L72"
+      "source_location": "L79"
     },
     {
       "_callable": true,
@@ -406398,7 +406409,7 @@
       "label": "statusMessage()",
       "norm_label": "statusmessage()",
       "source_file": "app/components/api.ts",
-      "source_location": "L149"
+      "source_location": "L156"
     },
     {
       "_callable": true,
@@ -424772,7 +424783,7 @@
       "label": "aged()",
       "norm_label": "aged()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L101"
+      "source_location": "L104"
     },
     {
       "_callable": true,
@@ -424783,7 +424794,7 @@
       "label": "cachedPageLoad()",
       "norm_label": "cachedpageload()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L116"
+      "source_location": "L120"
     },
     {
       "_callable": true,
@@ -424794,7 +424805,7 @@
       "label": "forgetPreloads()",
       "norm_label": "forgetpreloads()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L68"
+      "source_location": "L70"
     },
     {
       "_callable": true,
@@ -424805,7 +424816,7 @@
       "label": "isPreload()",
       "norm_label": "ispreload()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L63"
+      "source_location": "L65"
     },
     {
       "_callable": true,
@@ -424816,7 +424827,7 @@
       "label": "load()",
       "norm_label": "load()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L78"
+      "source_location": "L80"
     },
     {
       "_callable": true,
@@ -424827,7 +424838,7 @@
       "label": "pageHidden()",
       "norm_label": "pagehidden()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L170"
+      "source_location": "L181"
     },
     {
       "_callable": true,
@@ -424838,7 +424849,7 @@
       "label": "pageKey()",
       "norm_label": "pagekey()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L48"
+      "source_location": "L50"
     },
     {
       "_callable": true,
@@ -424849,7 +424860,7 @@
       "label": "pageShown()",
       "norm_label": "pageshown()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L148"
+      "source_location": "L153"
     },
     {
       "_callable": true,
@@ -424860,7 +424871,7 @@
       "label": "preloadHref()",
       "norm_label": "preloadhref()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L57"
+      "source_location": "L59"
     },
     {
       "_callable": true,
@@ -424871,7 +424882,7 @@
       "label": "prune()",
       "norm_label": "prune()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L73"
+      "source_location": "L75"
     },
     {
       "_callable": true,
@@ -424882,7 +424893,7 @@
       "label": "resetPagePreloads()",
       "norm_label": "resetpagepreloads()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L183"
+      "source_location": "L194"
     },
     {
       "_callable": true,
@@ -424893,7 +424904,7 @@
       "label": "wantsPreload()",
       "norm_label": "wantspreload()",
       "source_file": "app/lib/page-preload.ts",
-      "source_location": "L175"
+      "source_location": "L186"
     },
     {
       "_callable": true,
@@ -461205,7 +461216,7 @@
       "label": "codeMessages",
       "norm_label": "codemessages",
       "source_file": "app/components/api.ts",
-      "source_location": "L96"
+      "source_location": "L103"
     },
     {
       "_origin": "ast",
@@ -461225,7 +461236,7 @@
       "label": "serverTextCodes",
       "norm_label": "servertextcodes",
       "source_file": "app/components/api.ts",
-      "source_location": "L157"
+      "source_location": "L164"
     },
     {
       "_origin": "ast",
@@ -461235,7 +461246,7 @@
       "label": "statusMessages",
       "norm_label": "statusmessages",
       "source_file": "app/components/api.ts",
-      "source_location": "L85"
+      "source_location": "L92"
     },
     {
       "_origin": "ast",
@@ -468627,6 +468638,16 @@
       "norm_label": "fresh_ms",
       "source_file": "app/lib/page-preload.ts",
       "source_location": "L13"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_lib_page_preload_generations",
+      "label": "generations",
+      "norm_label": "generations",
+      "source_file": "app/lib/page-preload.ts",
+      "source_location": "L43"
     },
     {
       "_origin": "ast",
