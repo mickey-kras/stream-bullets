@@ -5,6 +5,7 @@ import { addDays, localDateOf, parseDate, weekdayOf, zonedParts, zonedTime, type
 import type { EventTopic, StreamEvent, StreamEventStatus, StreamImage, StreamLink, StreamPlatform } from "../types";
 import { assertStreamerWritable } from "./access.server";
 import { consumeMutationQuota } from "./data.server";
+import { hiddenEntry } from "./hidden-sql";
 import { HttpError } from "./http.server";
 import { refreshPageOverlay } from "./overlay.server";
 import { mapLimit } from "./concurrency";
@@ -57,7 +58,7 @@ async function topicsFor(env: AppEnv, ids: string[]): Promise<Map<string, EventT
   const map = new Map<string, EventTopic[]>(ids.map((id: string): [string, EventTopic[]] => [id, []]));
   const { results } = await env.DB.prepare(`SELECT t.event_id, e.id, e.title, e.category
     FROM stream_event_topics t JOIN entries e ON e.id=t.entry_id
-    WHERE t.event_id IN (SELECT value FROM json_each(?)) ORDER BY e.created_at`)
+    WHERE t.event_id IN (SELECT value FROM json_each(?)) AND NOT ${hiddenEntry("e")} ORDER BY e.created_at`)
     .bind(JSON.stringify(ids))
     .all<{ event_id: string; id: string; title: string; category: string }>();
   for (const row of results) map.get(row.event_id)?.push({ id: row.id, title: row.title, category: row.category });
@@ -228,7 +229,8 @@ export async function listEvents(
 // Topics the owner can link to a stream: the 30 newest.
 export async function listTopicChoices(env: AppEnv, streamerId: string): Promise<EventTopic[]> {
   const { results } = await env.DB.prepare(
-    "SELECT id, title, category FROM entries WHERE streamer_id=? AND kind='topic' ORDER BY created_at DESC, id DESC LIMIT 30",
+    `SELECT id, title, category FROM entries WHERE streamer_id=? AND kind='topic' AND NOT ${hiddenEntry()}
+      ORDER BY created_at DESC, id DESC LIMIT 30`,
   )
     .bind(streamerId)
     .all<EventTopic>();

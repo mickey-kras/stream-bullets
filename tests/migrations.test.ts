@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0074", (): void => {
+  it("covers 0006 to 0075", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -352,6 +352,7 @@ describe("migrations 0006 onwards", (): void => {
       "0072",
       "0073",
       "0074",
+      "0075",
     ]);
   });
 

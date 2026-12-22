@@ -87,7 +87,7 @@ function PageRow({
       <article className="info-card application-card page-row" aria-labelledby={headingId}>
         <div className="application-head">
           <div className="person">
-            <StreamerLogo streamer={page} className="avatar-48" />
+            <StreamerLogo streamer={page} className="avatar-40" />
             <div>
               <h2 id={headingId}>{page.name}</h2>
               <p className="muted">@{page.handle}</p>
@@ -103,27 +103,6 @@ function PageRow({
             <StatusBadge status={page.status} />
           </div>
         </div>
-        <p className="page-owner">
-          <Avatar url={page.owner.avatar} preset={page.owner.avatarPreset} className="avatar-20" />
-          {t("admin.pages.owner", { name: page.owner.name || t("admin.deletedAccount") })}
-        </p>
-        {page.owner.email && (
-          <p className="muted owner-mail">
-            <a className="text-link" href={`mailto:${page.owner.email}`}>
-              <Icon name="mail" size={16} />
-              {page.owner.email}
-            </a>
-          </p>
-        )}
-        {page.statusReason && page.status !== "active" && (
-          <p className="muted">{t("admin.pages.reason", { reason: reasonText(page.statusReason) })}</p>
-        )}
-        <p className="muted page-counts">
-          <Icon name="topics" size={16} />
-          {tn("admin.pages.topics", page.topics)} · <Icon name="polls" size={16} />
-          {tn("admin.pages.polls", page.polls)}
-        </p>
-        <History events={page.history} />
         <div className="application-actions">
           {pageActions(page.status).map((action: PageAction) => (
             <button
@@ -151,6 +130,29 @@ function PageRow({
             <Icon name="arrow-right" size={18} />
             {t("admin.pages.view")}
           </Link>
+        </div>
+        <div className="page-meta">
+          <p className="page-owner">
+            <Avatar url={page.owner.avatar} preset={page.owner.avatarPreset} className="avatar-20" />
+            {t("admin.pages.owner", { name: page.owner.name || t("admin.deletedAccount") })}
+          </p>
+          {page.owner.email && (
+            <p className="muted owner-mail">
+              <a className="text-link" href={`mailto:${page.owner.email}`}>
+                <Icon name="mail" size={16} />
+                {page.owner.email}
+              </a>
+            </p>
+          )}
+          {page.statusReason && page.status !== "active" && (
+            <p className="muted">{t("admin.pages.reason", { reason: reasonText(page.statusReason) })}</p>
+          )}
+          <p className="muted page-counts">
+            <Icon name="topics" size={16} />
+            {tn("admin.pages.topics", page.topics)} · <Icon name="polls" size={16} />
+            {tn("admin.pages.polls", page.polls)}
+          </p>
+          <History events={page.history} />
         </div>
       </article>
     </li>
@@ -212,40 +214,42 @@ export function StreamerPages({
 
   return (
     <>
-      <p>{t("admin.pages.intro")}</p>
-      <search className="search directory-search">
-        <Form method="get" action="/admin">
-          <input type="hidden" name="view" value="pages" />
-          {filter !== "all" && <input type="hidden" name="status" value={filter} />}
-          <label className="sr-only" htmlFor="page-search">
-            {t("admin.pages.search")}
-          </label>
-          <input
-            id="page-search"
-            type="search"
-            name="query"
-            maxLength={60}
-            defaultValue={query}
-            placeholder={t("admin.pages.searchPlaceholder")}
-          />
-          <span className="search-lead" aria-hidden="true">
-            <Icon name="search" size={18} />
-          </span>
-        </Form>
-      </search>
-      <nav className="tabs status-tabs level-2" aria-label={t("admin.pages.statusLabel")}>
-        {pageFilters.map((item) => (
-          <Link
-            key={item.value}
-            to={filterHref(item.value)}
-            className={item.value === filter ? "active" : ""}
-            aria-current={item.value === filter ? "page" : undefined}
-            preventScrollReset
-          >
-            {t(item.label)}
-          </Link>
-        ))}
-      </nav>
+      <p className="muted">{t("admin.pages.intro")}</p>
+      <div className="admin-toolbar">
+        <search className="search directory-search">
+          <Form method="get" action="/admin">
+            <input type="hidden" name="view" value="pages" />
+            {filter !== "all" && <input type="hidden" name="status" value={filter} />}
+            <label className="sr-only" htmlFor="page-search">
+              {t("admin.pages.search")}
+            </label>
+            <input
+              id="page-search"
+              type="search"
+              name="query"
+              maxLength={60}
+              defaultValue={query}
+              placeholder={t("admin.pages.searchPlaceholder")}
+            />
+            <span className="search-lead" aria-hidden="true">
+              <Icon name="search" size={18} />
+            </span>
+          </Form>
+        </search>
+        <nav className="tabs status-tabs level-2" aria-label={t("admin.pages.statusLabel")}>
+          {pageFilters.map((item) => (
+            <Link
+              key={item.value}
+              to={filterHref(item.value)}
+              className={item.value === filter ? "active" : ""}
+              aria-current={item.value === filter ? "page" : undefined}
+              preventScrollReset
+            >
+              {t(item.label)}
+            </Link>
+          ))}
+        </nav>
+      </div>
       <section aria-labelledby="pages-heading">
         <h2 className="sr-only" id="pages-heading">
           {t("admin.pages.heading", { filter: label })}

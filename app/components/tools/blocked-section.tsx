@@ -15,7 +15,7 @@ interface BlockPage {
 
 /**
  * The Blocked accounts section of Streamer tools (docs/moderation.md). A blocked account can read the page but cannot
- * post, comment, vote, or react on it. The owner unblocks an account here.
+ * post, comment, vote, or react on it. The owner hides or shows the posts of an account and unblocks it here.
  */
 export function BlockedSection(): ReactNode {
   const [blocks, setBlocks] = useState<PageBlock[] | null>(null);
@@ -54,6 +54,22 @@ export function BlockedSection(): ReactNode {
       setError(errorMessage(error_));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function setHidden(block: PageBlock, hidden: boolean): Promise<void> {
+    setBusy(block.userId);
+    setError("");
+    try {
+      await postJson<unknown>("/api/page-blocks", { action: "block", userId: block.userId, hide: hidden });
+      setBlocks((current) =>
+        (current ?? []).map((item: PageBlock) => (item.userId === block.userId ? { ...item, hidden } : item)),
+      );
+      toast(t(hidden ? "block.postsHidden" : "block.postsShown", { name: block.name }));
+    } catch (error_: unknown) {
+      setError(errorMessage(error_));
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -98,20 +114,34 @@ export function BlockedSection(): ReactNode {
                     {" · "}
                     {t(block.source === "report" ? "block.byAdmin" : "block.byYou")} <DateTime time={block.createdAt} />
                   </span>
+                  {block.hidden && <span className="author-badge warn">{t("block.hiddenBadge")}</span>}
                   {block.reason && <span className="blocked-reason">{block.reason}</span>}
                 </span>
               </span>
-              <button
-                type="button"
-                disabled={busy !== null}
-                aria-label={t("block.unblockLabel", { name: block.name })}
-                onClick={() => {
-                  void unblock(block);
-                }}
-              >
-                <Icon name="approve" size={18} />
-                {t("block.unblock")}
-              </button>
+              <span className="blocked-actions">
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  aria-label={t(block.hidden ? "block.showPostsLabel" : "block.hidePostsLabel", { name: block.name })}
+                  onClick={() => {
+                    void setHidden(block, !block.hidden);
+                  }}
+                >
+                  <Icon name={block.hidden ? "eye" : "eye-off"} size={18} />
+                  {t(block.hidden ? "block.showPosts" : "block.hidePosts")}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  aria-label={t("block.unblockLabel", { name: block.name })}
+                  onClick={() => {
+                    void unblock(block);
+                  }}
+                >
+                  <Icon name="approve" size={18} />
+                  {t("block.unblock")}
+                </button>
+              </span>
             </li>
           ))}
         </ul>
