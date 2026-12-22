@@ -40,6 +40,8 @@ On a phone, the layout is different. A phone is a screen with a maximum width of
   On a screen with a maximum height of 544 pixels, the line scrolls with the page.
 - The title is the name of the open section. The name of the page does not show.
 
+The title, the tabs, and each section are in one column. The column is at most 1300 pixels wide, and all parts have the same left and right edges.
+
 The page has one `h1` title at each width. The title of the browser tab is the name of the page in each section.
 
 The header of a streamer page can show a live pill. On a phone, the pill is below the name of the streamer.
@@ -57,7 +59,7 @@ The studio screen has the overlay and the controls for a stream on one page. Fro
 2. **On stream**: the studio. It has a toolbar, the row of layers, the picture, and the details panel.
 3. **Chat** and **Activity**, side by side.
 
-Each part is a panel. On a wide screen, the page is at most 1680 pixels wide.
+Each part is a panel.
 
 Each control saves with `POST /api/overlay`, or with the API of the poll for **Close voting**.
 The live room sends each change to OBS and to the other tabs of the owner at once. OBS does not load the page again.

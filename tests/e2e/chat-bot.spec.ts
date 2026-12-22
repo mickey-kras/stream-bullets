@@ -82,6 +82,16 @@ test("a change in one tab keeps the change of another tab, and the panel shows t
   try {
     const first = await newPage(owner);
     const second = await newPage(owner);
+    // The live connection can reload the page data of the second tab at any time. The reloads wait until that tab made
+    // its change, so it still shows the settings from before the change of the first tab.
+    let release = (): void => undefined;
+    const changed = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await second.route("**/tools.data?*", async (route): Promise<void> => {
+      await changed;
+      await route.continue();
+    });
     for (const page of [first, second]) await page.goto("/tools?view=channels");
     for (const page of [first, second]) await openParts(page);
     const one = first.getByRole("region", { name: "Chatbot" });
@@ -90,7 +100,10 @@ test("a change in one tab keeps the change of another tab, and the panel shows t
     await expect(one.getByText("Reconnect Kick one time to allow posting.")).toBeVisible();
     // The second tab still shows posting off. It changes only !schedule, so posting stays on.
     await expect(two.getByRole("switch", { name: "Post in Kick chat" })).not.toBeChecked();
+    const saved = second.waitForResponse("**/api/chat-bot");
     await two.getByRole("switch", { name: /!schedule/ }).uncheck();
+    expect((await saved).status()).toBe(200);
+    release();
     // Its save reloads the page data: the panel then shows the posting of the first tab.
     await expect(two.getByRole("switch", { name: "Post in Kick chat" })).toBeChecked();
     await expect(two.getByRole("switch", { name: /!schedule/ })).not.toBeChecked();

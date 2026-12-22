@@ -368,6 +368,23 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
   await close(owner);
 });
 
+test("the title and each section of Streamer tools have the same left and right edges", async ({ browser }) => {
+  const owner = await signedIn(browser, "owner", { width: 1728 });
+  const page = await newPage(owner);
+  for (const view of ["live", "channels", "review", "reports", "blocked"]) {
+    await page.goto(`/tools?view=${view}`);
+    const edges: number[][] = await page.locator("main > *").evaluateAll((parts: Element[]): number[][] =>
+      parts.map((part: Element): number[] => {
+        const { left, width } = part.getBoundingClientRect();
+        return [left, width];
+      }),
+    );
+    expect(edges.length, view).toBeGreaterThan(1);
+    for (const edge of edges) expect(edge, view).toEqual([214, 1300]);
+  }
+  await close(owner);
+});
+
 test("the old Overlay control address opens Streamer tools", async ({ browser }) => {
   const owner = await signedIn(browser, "owner");
   const page = await newPage(owner);

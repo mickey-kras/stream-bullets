@@ -145,7 +145,7 @@ export function ReviewCard({
         </div>
       ) : (
         <div className="review-actions">
-          <button type="button" className="primary" disabled={busy} onClick={() => onAction(item, "approve")}>
+          <button type="button" className="gold" disabled={busy} onClick={() => onAction(item, "approve")}>
             <Icon name="approve" size={18} />
             {t(item.care ? "review.publish" : "review.approve")}
           </button>

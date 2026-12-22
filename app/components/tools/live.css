@@ -4,8 +4,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  max-width: 1680px;
-  margin: 28px auto 0;
+  margin-top: 28px;
 }
 /* Each part is a panel, as in the design of Streamer tools (design/components/StreamerTools). The dock keeps its
    parts without a panel: it is narrow. */
