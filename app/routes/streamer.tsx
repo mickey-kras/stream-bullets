@@ -235,7 +235,9 @@ async function loadPage(request: Request, app: AppContext, handle: string, viewe
     const entryOf: View = selected ? entryView(selected) : view;
     const filters = boardFilters(url.searchParams, entryOf, official);
     const sameBoard: boolean =
-      (entryOf === "polls") === (view === "polls") && filters.sort === requested.sort && filters.status === requested.status;
+      (entryOf === "polls") === (view === "polls") &&
+      filters.sort === requested.sort &&
+      filters.status === requested.status;
     const loaded = sameBoard ? first : await board(entryOf === "polls" ? "polls" : "topics", filters);
     await attachEntryTranslations(app.env, selected ? [...loaded.entries, selected] : loaded.entries, locale, keep);
     return { selected, board: loaded, view: entryOf, ...filters };

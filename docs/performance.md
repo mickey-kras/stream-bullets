@@ -11,9 +11,10 @@ The page loader is in `app/routes/streamer.tsx`.
 Each D1 read waits only for the reads that it needs.
 
 1. The session and the streamer row load first. The other reads need the streamer.
-2. The board, the open entry, the schedule, the community cards, the support links, the admin check, and the page participation load in parallel.
-3. The entry translations start when the board and the entry are ready.
-4. The page translations start when the schedule and the cards are ready.
+2. Then the other reads load in parallel. They are the board, the open entry, the schedule, and the cards.
+   The support links, the admin check, and the page participation also load in this step.
+3. When the board and the entry are ready, the entry translations start.
+4. When the schedule and the cards are ready, the page translations start.
 
 The board loads with the view of the address.
 A link to an entry names the view of that entry, so this board is almost always correct.
@@ -27,7 +28,7 @@ The board API alone answered in about 0.12 seconds.
 ## Browser cache of page loads
 
 All responses of the site are `no-store`.
-Thus a browser prefetch is discarded, and `<Link prefetch>` does not help.
+Thus the browser discards a prefetch, and `<Link prefetch>` does not help.
 The page keeps its own short cache in memory instead: `app/lib/page-preload.ts`.
 
 | Rule | Value |
@@ -60,7 +61,7 @@ The router reloads mounted fetchers after each revalidation, and a removed fetch
 
 - The address is on the screen. This is a revalidation, for example after an action, and it reads the server.
 - The kept load failed. The navigation loads the address and shows its own result.
-- A write went through the API client (`requestJson` in `app/components/api.ts`). Each write forgets the whole cache. The cache does not keep a load that was in flight during the write.
+- The API client sent a write (`requestJson` in `app/components/api.ts`). Each write forgets the whole cache. The cache does not keep a load that was in flight during the write.
 - The viewer changed. The page forgets the cache.
 
 ### Server time
