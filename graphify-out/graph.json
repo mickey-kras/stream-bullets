@@ -10965,7 +10965,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L112",
+      "source_location": "L113",
       "target": "app_components_ui_icon_icon",
       "weight": 1.0
     },
@@ -10977,7 +10977,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L115",
+      "source_location": "L116",
       "target": "app_components_entry_translation_sourceof",
       "weight": 1.0
     },
@@ -10989,7 +10989,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L115",
+      "source_location": "L116",
       "target": "app_components_translated_from_translatedfrom",
       "weight": 1.0
     },
@@ -11001,7 +11001,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L126",
+      "source_location": "L127",
       "target": "app_components_entry_translation_change",
       "weight": 1.0
     },
@@ -11013,7 +11013,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_entrytranslationcontrol",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L129",
+      "source_location": "L130",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -11037,7 +11037,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_shownentry",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L95",
+      "source_location": "L96",
       "target": "app_components_entry_translation_known",
       "weight": 1.0
     },
@@ -11049,7 +11049,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_useentrytranslations",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L82",
+      "source_location": "L83",
       "target": "app_components_entry_translation_ask",
       "weight": 1.0
     },
@@ -11061,7 +11061,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_useentrytranslations",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L82",
+      "source_location": "L83",
       "target": "app_components_entry_translation_known",
       "weight": 1.0
     },
@@ -11073,7 +11073,7 @@
       "relation": "calls",
       "source": "app_components_entry_translation_useentrytranslations",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L90",
+      "source_location": "L91",
       "target": "app_components_entry_translation_shownentry",
       "weight": 1.0
     },
@@ -39055,21 +39055,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_translation_queue_requesttranslation",
+      "source": "app_components_translation_queue_attempt",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L54",
-      "target": "app_components_translation_queue_send",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_components_translation_queue_send",
-      "source_file": "app/components/translation-queue.ts",
-      "source_location": "L33",
+      "source_location": "L34",
       "target": "app_components_translation_queue_translationstopped",
       "weight": 1.0
     },
@@ -39079,10 +39067,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_translation_queue_send",
+      "source": "app_components_translation_queue_attempt",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L39",
-      "target": "app_components_translation_queue_retryafter",
+      "source_location": "L35",
+      "target": "app_components_translation_queue_translationoff",
       "weight": 1.0
     },
     {
@@ -39091,9 +39079,9 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_translation_queue_send",
+      "source": "app_components_translation_queue_requesttranslation",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L42",
+      "source_location": "L66",
       "target": "app_components_translation_queue_wait",
       "weight": 1.0
     },
@@ -39103,10 +39091,10 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_components_translation_queue_send",
+      "source": "app_components_translation_queue_requesttranslation",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L43",
-      "target": "app_components_translation_queue_send",
+      "source_location": "L67",
+      "target": "app_components_translation_queue_requesttranslation",
       "weight": 1.0
     },
     {
@@ -105283,6 +105271,30 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "tests_translation_queue_test",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L32",
+      "target": "tests_translation_queue_test_refused",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_translation_queue_test",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L6",
+      "target": "tests_translation_queue_test_postjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "tests_viewer_polls_test",
       "source_file": "tests/viewer-polls.test.ts",
       "source_location": "L145",
@@ -113141,6 +113153,32 @@
       "source_file": "tests/tip-webhooks.test.ts",
       "source_location": "L806",
       "target": "ref_node_fs",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "deferred": true,
+      "relation": "imports_from",
+      "source": "tests_translation_queue_test",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L16",
+      "target": "app_components_translation_queue",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "deferred": true,
+      "relation": "imports_from",
+      "source": "tests_translation_queue_test_refused",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L25",
+      "target": "app_components_api",
       "weight": 1.0
     },
     {
@@ -285064,6 +285102,18 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_translation_queue_test",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L1",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_viewer_polls_test",
       "source_file": "tests/viewer-polls.test.ts",
       "source_location": "L1",
@@ -295681,7 +295731,7 @@
       "relation": "contains",
       "source": "app_components_entry_translation",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L102",
+      "source_location": "L103",
       "target": "app_components_entry_translation_sourceof",
       "weight": 1.0
     },
@@ -295692,7 +295742,7 @@
       "relation": "contains",
       "source": "app_components_entry_translation",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L107",
+      "source_location": "L108",
       "target": "app_components_entry_translation_entrytranslationcontrol",
       "weight": 1.0
     },
@@ -295802,7 +295852,7 @@
       "relation": "contains",
       "source": "app_components_entry_translation",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L68",
+      "source_location": "L69",
       "target": "app_components_entry_translation_useentrytranslations",
       "weight": 1.0
     },
@@ -295813,7 +295863,7 @@
       "relation": "contains",
       "source": "app_components_entry_translation",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L93",
+      "source_location": "L94",
       "target": "app_components_entry_translation_shownentry",
       "weight": 1.0
     },
@@ -309101,8 +309151,8 @@
       "relation": "contains",
       "source": "app_components_translation_queue",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L13",
-      "target": "app_components_translation_queue_translationoff",
+      "source_location": "L15",
+      "target": "app_components_translation_queue_waiting",
       "weight": 1.0
     },
     {
@@ -309113,6 +309163,17 @@
       "source": "app_components_translation_queue",
       "source_file": "app/components/translation-queue.ts",
       "source_location": "L18",
+      "target": "app_components_translation_queue_translationoff",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_components_translation_queue",
+      "source_file": "app/components/translation-queue.ts",
+      "source_location": "L23",
       "target": "app_components_translation_queue_translationstopped",
       "weight": 1.0
     },
@@ -309123,7 +309184,7 @@
       "relation": "contains",
       "source": "app_components_translation_queue",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L20",
+      "source_location": "L25",
       "target": "app_components_translation_queue_wait",
       "weight": 1.0
     },
@@ -309134,8 +309195,8 @@
       "relation": "contains",
       "source": "app_components_translation_queue",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L25",
-      "target": "app_components_translation_queue_retryafter",
+      "source_location": "L30",
+      "target": "app_components_translation_queue_attempt",
       "weight": 1.0
     },
     {
@@ -309145,18 +309206,7 @@
       "relation": "contains",
       "source": "app_components_translation_queue",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L32",
-      "target": "app_components_translation_queue_send",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_translation_queue",
-      "source_file": "app/components/translation-queue.ts",
-      "source_location": "L50",
+      "source_location": "L53",
       "target": "app_components_translation_queue_requesttranslation",
       "weight": 1.0
     },
@@ -309167,19 +309217,8 @@
       "relation": "contains",
       "source": "app_components_translation_queue",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L6",
+      "source_location": "L8",
       "target": "app_components_translation_queue_retry_ms",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_components_translation_queue",
-      "source_file": "app/components/translation-queue.ts",
-      "source_location": "L9",
-      "target": "app_components_translation_queue_waiting",
       "weight": 1.0
     },
     {
@@ -372657,6 +372696,39 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "tests_translation_queue_test",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L23",
+      "target": "tests_translation_queue_test_refused",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_translation_queue_test",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L3",
+      "target": "tests_translation_queue_test_postjson",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_translation_queue_test",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L9",
+      "target": "tests_translation_queue_test_queue",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "tests_viewer_polls_test",
       "source_file": "tests/viewer-polls.test.ts",
       "source_location": "L24",
@@ -373352,6 +373424,15 @@
       "source": "tests_tip_webhooks_test",
       "source_file": "tests/tip-webhooks.test.ts",
       "target": "node_fs"
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "dynamic_import",
+      "source": "tests_translation_queue_test",
+      "source_file": "tests/translation-queue.test.ts",
+      "target": "app_components_api"
     },
     {
       "_origin": "ast",
@@ -381028,7 +381109,7 @@
       "relation": "indirect_call",
       "source": "app_components_entry_translation_useentrytranslations",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L74",
+      "source_location": "L75",
       "target": "app_components_entry_translation_subscribe",
       "weight": 1.0
     },
@@ -392251,7 +392332,7 @@
       "label": "TranslationStopped",
       "norm_label": "translationstopped",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L18"
+      "source_location": "L23"
     },
     {
       "_callable": true,
@@ -402507,6 +402588,18 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_translation_queue_test_queue",
+      "label": "Queue",
+      "norm_label": "queue",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L9"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_viewer_polls_test_listed",
       "label": "Listed",
       "norm_label": "listed",
@@ -405978,7 +406071,7 @@
       "label": "EntryTranslationControl()",
       "norm_label": "entrytranslationcontrol()",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L107"
+      "source_location": "L108"
     },
     {
       "_callable": true,
@@ -406000,7 +406093,7 @@
       "label": "shownEntry()",
       "norm_label": "shownentry()",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L93"
+      "source_location": "L94"
     },
     {
       "_callable": true,
@@ -406022,7 +406115,7 @@
       "label": "sourceOf()",
       "norm_label": "sourceof()",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L102"
+      "source_location": "L103"
     },
     {
       "_callable": true,
@@ -406044,7 +406137,7 @@
       "label": "useEntryTranslations()",
       "norm_label": "useentrytranslations()",
       "source_file": "app/components/entry-translation.tsx",
-      "source_location": "L68"
+      "source_location": "L69"
     },
     {
       "_callable": true,
@@ -417323,33 +417416,22 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_components_translation_queue_attempt",
+      "label": "attempt()",
+      "norm_label": "attempt()",
+      "source_file": "app/components/translation-queue.ts",
+      "source_location": "L30"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_components_translation_queue_requesttranslation",
       "label": "requestTranslation()",
       "norm_label": "requesttranslation()",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L50"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_components_translation_queue_retryafter",
-      "label": "retryAfter()",
-      "norm_label": "retryafter()",
-      "source_file": "app/components/translation-queue.ts",
-      "source_location": "L25"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_components_translation_queue_send",
-      "label": "send()",
-      "norm_label": "send()",
-      "source_file": "app/components/translation-queue.ts",
-      "source_location": "L32"
+      "source_location": "L53"
     },
     {
       "_callable": true,
@@ -417360,7 +417442,7 @@
       "label": "translationOff()",
       "norm_label": "translationoff()",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L13"
+      "source_location": "L18"
     },
     {
       "_callable": true,
@@ -417371,7 +417453,7 @@
       "label": "wait()",
       "norm_label": "wait()",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L20"
+      "source_location": "L25"
     },
     {
       "_callable": true,
@@ -457405,6 +457487,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_translation_queue_test_refused",
+      "label": "refused()",
+      "norm_label": "refused()",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L23"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_viewer_polls_test_allpages",
       "label": "allPages()",
       "norm_label": "allpages()",
@@ -462154,7 +462247,7 @@
       "label": "RETRY_MS",
       "norm_label": "retry_ms",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L6"
+      "source_location": "L8"
     },
     {
       "_origin": "ast",
@@ -462164,7 +462257,7 @@
       "label": "waiting",
       "norm_label": "waiting",
       "source_file": "app/components/translation-queue.ts",
-      "source_location": "L9"
+      "source_location": "L15"
     },
     {
       "_origin": "ast",
@@ -484840,6 +484933,26 @@
       "norm_label": "translation-jobs.test.ts",
       "source_file": "tests/translation-jobs.test.ts",
       "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_translation_queue_test",
+      "label": "translation-queue.test.ts",
+      "norm_label": "translation-queue.test.ts",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_translation_queue_test_postjson",
+      "label": "postJson",
+      "norm_label": "postjson",
+      "source_file": "tests/translation-queue.test.ts",
+      "source_location": "L3"
     },
     {
       "_origin": "ast",
