@@ -94989,7 +94989,7 @@
       "relation": "calls",
       "source": "tests_e2e_chat_bot_spec",
       "source_file": "tests/e2e/chat-bot.spec.ts",
-      "source_location": "L290",
+      "source_location": "L303",
       "target": "tests_e2e_chat_bot_spec_twitchchat",
       "weight": 1.0
     },
@@ -363251,7 +363251,7 @@
       "relation": "contains",
       "source": "tests_e2e_chat_bot_spec",
       "source_file": "tests/e2e/chat-bot.spec.ts",
-      "source_location": "L259",
+      "source_location": "L272",
       "target": "tests_e2e_chat_bot_spec_twitchchat",
       "weight": 1.0
     },
@@ -451177,7 +451177,7 @@
       "label": "twitchChat()",
       "norm_label": "twitchchat()",
       "source_file": "tests/e2e/chat-bot.spec.ts",
-      "source_location": "L259"
+      "source_location": "L272"
     },
     {
       "_callable": true,
@@ -482248,7 +482248,7 @@
             "callee": "send",
             "file": "tests/e2e/chat-bot.spec.ts",
             "lang": "typescript",
-            "line": "L296",
+            "line": "L309",
             "receiver_type": "WebSocketRoute"
           }
         ]
