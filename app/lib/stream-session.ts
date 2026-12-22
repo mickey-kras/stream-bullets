@@ -654,8 +654,7 @@ function scheduleLive(state: SessionState, window: ScheduleWindow | null, now: n
   }
   if (session.scheduleEndsAt === null) return;
   // The owner can end the stream early or make it longer. Another stream of the schedule ends this one now.
-  session.scheduleEndsAt =
-    window !== null && window.eventId === session.eventId ? window.endsAt : Math.min(session.scheduleEndsAt, now);
+  session.scheduleEndsAt = window?.eventId === session.eventId ? window.endsAt : Math.min(session.scheduleEndsAt, now);
 }
 
 /** R9: the answer to a check. Offline: the channel went offline at its last activity. */

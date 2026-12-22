@@ -269,11 +269,15 @@ test("Streamer tools has icon tabs below the header on a phone and text tabs on 
   await page.goto("/tools");
   await expect(page).toHaveTitle("Streamer tools · StreamBullets");
   // The tabs are one line of equal columns at the full width, directly below the site header.
-  const phone: TabBox[] = await tabs();
+  // The header sets its height again when the page starts and when the fonts are there, so wait for the final place.
+  let phone: TabBox[] = [];
+  await expect(async (): Promise<void> => {
+    phone = await tabs();
+    expect(phone[0].y).toBeCloseTo(await bottom("header.site-header"), 0);
+  }).toPass();
   expect(phone).toHaveLength(5);
   expect(phone[0].x).toBe(0);
   expect(phone[4].x + phone[4].width).toBeCloseTo(390, 0);
-  expect(phone[0].y).toBeCloseTo(await bottom("header.site-header"), 0);
   for (const tab of phone) {
     expect(tab.y).toBe(phone[0].y);
     expect(tab.width).toBeCloseTo(78, 0);
