@@ -7,6 +7,7 @@ import { Avatar } from "../ui/avatar";
 import { Icon } from "../ui/icon";
 import { useToast } from "../ui/toast";
 import { DateTime } from "../waitlist";
+import { StepHeading } from "../overlay/step-heading";
 
 interface BlockPage {
   blocks: PageBlock[];
@@ -88,8 +89,8 @@ export function BlockedSection(): ReactNode {
   }
 
   return (
-    <section className="blocked-section" aria-labelledby="blocked-heading">
-      <h2 id="blocked-heading">{t("block.listTitle")}</h2>
+    <section className="ov-step" aria-labelledby="blocked-heading">
+      <StepHeading id="blocked-heading" title={t("block.listTitle")} />
       <p className="muted">{t("block.listIntro")}</p>
       <p className="form-error" role="alert">
         {error}

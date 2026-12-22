@@ -4,6 +4,7 @@ import type { HeldPost } from "../../types";
 import { errorMessage, postJson, requestJson } from "../api";
 import { EmptyState } from "../common";
 import { useToast } from "../ui/toast";
+import { StepHeading } from "../overlay/step-heading";
 import { ReviewCard, type ReviewAction } from "./review-card";
 
 interface HeldPage {
@@ -82,8 +83,8 @@ export function ReviewSection(): ReactNode {
   }
 
   return (
-    <section className="review-section" aria-labelledby="review-heading">
-      <h2 id="review-heading">{t("review.title")}</h2>
+    <section className="ov-step tools-review" aria-labelledby="review-heading">
+      <StepHeading id="review-heading" title={t("review.title")} />
       <p className="muted">{t("review.intro")}</p>
       <p className="form-error" role="alert">
         {error}

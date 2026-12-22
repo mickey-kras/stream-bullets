@@ -577,12 +577,14 @@ The heading of the section has the ID `channels-title`. The links with the text 
 
 The cards are in one row and have the same height. On a narrow screen the row wraps. A phone shows one column.
 
-A connected card has three lines:
+A connected card has four lines:
 
-1. The platform pill is at the left. The status icon and the account name are at the right.
-2. **Reconnect** and **Disconnect** fill the line in two equal columns. They look the same on each card.
+1. The platform pill.
+2. The status icon and the account name.
+3. **Reconnect** and **Disconnect** fill the line in two equal columns. They look the same on each card.
+   If a word is too long for its column, the buttons are in two lines.
    The accessible name of each button also has the name of the platform: **Reconnect Twitch**, for example.
-3. A closed `details` element at the bottom of the card gives the data that the feed reads and the limits.
+4. A closed `details` element at the bottom of the card gives the data that the feed reads and the limits.
 
 A card without a connection has the platform pill and the **Connect** button on one line. The closed `details` element is below them.
 The `details` element of a YouTube card without a connection also has the sentence about the YouTube Terms of Service.

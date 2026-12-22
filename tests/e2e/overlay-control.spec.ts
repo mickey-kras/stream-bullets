@@ -666,14 +666,14 @@ test("Streamer tools has the studio screen with the closed OBS setup and the Cha
     expect(level(await frames())).toEqual([1, 1]);
     await more.locator("summary").click();
 
-    // With a connected channel the cards still show. The connected card has three lines.
+    // With a connected channel the cards still show. The connected card has four lines.
     await runSql("channel-flow-seed", [
       `INSERT INTO channel_connections(id,streamer_id,platform,external_id,display_name,scopes,status,status_code,created_at,updated_at,last_event_at,support_events) VALUES ('${connectionId}',(SELECT id FROM streamers WHERE handle='feature_host'),'kick','flow-kick','Flow Kick','','active',NULL,${now},${now},NULL,1);`,
     ]);
     await control.reload();
     await expect(kick).toBeVisible();
     expect(level(await frames())).toEqual([1, 1]);
-    // Line 1: the platform at the left. At the right, the status icon and the account name, on one line.
+    // Line 1: the platform. Line 2: the status icon and the account name, on one line.
     const state = kick.locator(".ch-state");
     await expect(state).toHaveText("Healthy. No chat event yet.");
     await expect(state).toHaveAttribute("title", "Healthy. No chat event yet.");
@@ -687,11 +687,11 @@ test("Streamer tools has the studio screen with the closed OBS setup and the Cha
     const pillBox = (await kick.locator(".ch-pill").boundingBox())!;
     const stateBox = (await state.boundingBox())!;
     const nameBox = (await kick.locator(".ch-account").boundingBox())!;
-    expect(Math.abs(middle(pillBox) - middle(stateBox))).toBeLessThanOrEqual(1);
+    expect(stateBox.y).toBeGreaterThanOrEqual(pillBox.y + pillBox.height);
     expect(Math.abs(middle(stateBox) - middle(nameBox))).toBeLessThanOrEqual(1);
-    expect(pillBox.x).toBeLessThan(stateBox.x);
+    expect(Math.abs(pillBox.x - stateBox.x)).toBeLessThanOrEqual(1);
     expect(stateBox.x).toBeLessThan(nameBox.x);
-    // Line 2: Reconnect and Disconnect in two equal columns that fill the card.
+    // Line 3: Reconnect and Disconnect in two equal columns that fill the card.
     const reconnect = kick.getByRole("button", { name: "Reconnect Kick", exact: true });
     const disconnect = kick.getByRole("button", { name: "Disconnect Kick", exact: true });
     await expect(reconnect).toHaveText("Reconnect");
@@ -706,10 +706,10 @@ test("Streamer tools has the studio screen with the closed OBS setup and the Cha
     expect(left.height).toBe(right.height);
     expect(left.height).toBeGreaterThanOrEqual(44);
     expect(right.x).toBeGreaterThan(left.x + left.width);
-    // The two columns start at the left edge of the first line and end at its right edge.
+    // The two columns start at the left edge of the first line and have the same space at each side.
     expect(Math.abs(left.x - pillBox.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(left.x - card.x - (card.x + card.width - right.x - right.width))).toBeLessThanOrEqual(1);
-    // Line 3: the closed notes, at the bottom of the card.
+    // Line 4: the closed notes, at the bottom of the card.
     const notes = kick.locator("details");
     await expect(notes).not.toHaveAttribute("open");
     expect((await notes.boundingBox())!.y).toBeGreaterThanOrEqual(left.y + left.height);
