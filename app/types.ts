@@ -646,6 +646,8 @@ export interface PageBlock {
   reason: string;
   source: "page" | "report";
   createdAt: number;
+  // The page hides the topics, polls, and comments of this account.
+  hidden: boolean;
 }
 
 // A post that the AI review held (docs/moderation.md#ai-review), in the review queue of the page owner. `care`: the

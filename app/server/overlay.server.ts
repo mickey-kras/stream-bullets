@@ -25,6 +25,7 @@ import { ON_STREAM_COLUMN, answerValue, onStreamValue, rangesColumn } from "./an
 import { publicAvatar } from "./data.server";
 import { HttpError } from "./http.server";
 import { notifyOverlay } from "./live.server";
+import { hiddenComment, hiddenEntry } from "./hidden-sql";
 import { byOwner, notHeld } from "./poll-sql";
 import { attachTranslations } from "./translation.server";
 import {
@@ -91,10 +92,10 @@ export async function getOverlayState(env: AppEnv, streamerId: string): Promise<
   return state;
 }
 
-/** A poll or topic of this page. A poll that moderation holds is not selectable. */
+/** A poll or topic of this page. A poll that moderation holds, or a post that the page hides, is not selectable. */
 async function checkedEntry(env: AppEnv, streamerId: string, type: "poll" | "topic", ref: string): Promise<void> {
   const topic: boolean = type === "topic";
-  const kind: string = topic ? "= 'topic'" : `!= 'topic' AND ${notHeld()}`;
+  const kind: string = topic ? `= 'topic' AND NOT ${hiddenEntry()}` : `!= 'topic' AND ${notHeld()}`;
   const found = await env.DB.prepare(`SELECT 1 FROM entries WHERE id=? AND streamer_id=? AND kind ${kind}`)
     .bind(ref, streamerId)
     .first();
@@ -108,11 +109,11 @@ async function checkedCard(env: AppEnv, streamerId: string, ref: string): Promis
   if (!found) throw new HttpError(404, "Community card not found.");
 }
 
-/** A comment that the topic card can show: a top-level comment of the topic `ref`, not removed. */
+/** A comment that the topic card can show: a top-level comment of the topic `ref`, not removed and not hidden. */
 async function checkedComment(env: AppEnv, streamerId: string, ref: string | null, comment: string): Promise<void> {
   const found = await env.DB.prepare(`SELECT 1 FROM entry_comments c JOIN entries e ON e.id=c.entry_id
       WHERE c.id=?1 AND c.entry_id=?2 AND c.parent_id IS NULL AND c.removed_at IS NULL AND e.streamer_id=?3
-        AND e.kind='topic'`)
+        AND e.kind='topic' AND NOT ${hiddenComment("c")}`)
     .bind(comment, ref, streamerId)
     .first();
   if (!found) throw new HttpError(404, "Comment not found.");
@@ -415,9 +416,10 @@ interface CommentRow {
 
 const mentionRanges = z.array(z.object({ userId: z.string(), start: z.number(), end: z.number() }));
 
-/** The top-level comments of the topic `?1` of the page `?2` that are not removed: what the topic card can show. */
+/** What the topic card can show: the top-level comments of the topic `?1` of the page `?2`, not removed or hidden. */
 const CARD_COMMENTS = `FROM entry_comments c JOIN user u ON u.id=c.author_id JOIN entries e ON e.id=c.entry_id
-  WHERE c.entry_id=?1 AND e.streamer_id=?2 AND e.kind='topic' AND c.parent_id IS NULL AND c.removed_at IS NULL`;
+  WHERE c.entry_id=?1 AND e.streamer_id=?2 AND e.kind='topic' AND c.parent_id IS NULL AND c.removed_at IS NULL
+    AND NOT ${hiddenEntry("e")} AND NOT ${hiddenComment("c")}`;
 const CARD_COMMENT_SELECT = `SELECT c.id,c.created_at,c.text,c.author_id,u.name AS author,u.image,u.avatar_preset,
   (SELECT count(*) FROM comment_likes l WHERE l.comment_id=c.id) AS likes,
   coalesce((SELECT json_group_array(json_object('userId',m.user_id,'start',m.start,'end',m.end))
@@ -529,7 +531,8 @@ export async function getOverlayData(
         COALESCE(activity.likes,0) AS likes, ${comments?.list ? ON_STREAM_COLUMN : "NULL AS on_stream"}
       FROM entries e JOIN user u ON u.id=e.author_id
       LEFT JOIN entry_activity_counts activity ON activity.entry_id=e.id
-      WHERE e.streamer_id=? AND e.kind='topic' AND (e.id IN (SELECT id FROM entries WHERE streamer_id=? AND kind='topic'
+      WHERE e.streamer_id=? AND e.kind='topic' AND NOT ${hiddenEntry("e")}
+        AND (e.id IN (SELECT id FROM entries WHERE streamer_id=? AND kind='topic' AND NOT ${hiddenEntry()}
         ORDER BY created_at DESC LIMIT ${LIST_LIMIT}) OR e.id IN (SELECT value FROM json_each(?)))
       ORDER BY e.created_at DESC`).bind(streamerId, streamerId, JSON.stringify(topicIds)),
     env.DB.prepare(

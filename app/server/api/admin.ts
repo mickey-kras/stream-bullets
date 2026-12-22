@@ -41,6 +41,7 @@ import {
   stepUpOptions,
   verifyStepUp,
 } from "../stepup.server";
+import { publishBlock } from "./page-blocks";
 import { get, parsedQuery, write, type ApiRoute } from "./router";
 
 // Step-up handlers require admin rights. Other handlers use `requireAdminSession` to enforce admin rights and
@@ -136,12 +137,14 @@ export const adminRoutes: ApiRoute[] = [
     const admin = await requireAdminSession(request, app);
     return json({ translation: await translateReport(app.env, admin.viewer.id, input, admin.viewer.keepOriginal) });
   }),
-  // POST /api/admin/streamers/:id/blocks {action: "block" | "unblock", userId, reason?} → {blocked, changed}
+  // POST /api/admin/streamers/:id/blocks {action: "block" | "unblock", userId, reason?, hide?} → {blocked, changed}
   write("POST", path(`admin/streamers/${ID}/blocks`), async ({ request, app, match }) => {
     const input = await readJson(request, blockActionSchema);
     const admin = await requireAdminSession(request, app);
     await consumeMutationQuota(app.env, admin.viewer.id);
-    return json(await adminBlock(app.env, admin, match[1], input));
+    const result = await adminBlock(app.env, admin, match[1], input);
+    if (result.changed) await publishBlock(app.env, match[1]);
+    return json(result);
   }),
   // POST /api/admin/users/:id/restriction {action: "restrict", reason, note?} | {action: "lift", note?} → {restricted}
   write("POST", path(`admin/users/(${ACCOUNT})/restriction`), async ({ request, app, match }) => {
