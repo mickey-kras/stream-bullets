@@ -770,11 +770,22 @@ test("the channel panel follows a platform that stops and works again while the 
 
     // Kick ends the access during the stream. The next read shows it, also in the Overlay section: a toast names
     // it, and the settings of the chat on stream say that no channel delivers chat, with a link to the cards.
+    // A live reload of the page data can bring the change first. Its toast would end inside the move of the clock, so
+    // the reload waits until the read showed the toast.
+    let release = (): void => undefined;
+    const shown = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await control.route("**/tools.data?*", async (route): Promise<void> => {
+      await shown;
+      await route.continue();
+    });
     await runSql("channel-live-stop", [status("needs_reauth", "authorization_revoked")]);
     const stopped = control.waitForResponse((response) => new URL(response.url()).pathname === "/api/channels");
     await control.clock.runFor(20_001);
     expect((await stopped).status()).toBe(200);
     await expect(toast).toHaveText("Kick: Access ended. Reconnect to keep receiving chat.");
+    release();
     await expect(control.locator("#sb-announce-assertive")).toHaveText(
       "Kick: Access ended. Reconnect to keep receiving chat.",
     );
