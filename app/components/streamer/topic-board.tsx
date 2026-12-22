@@ -1,4 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useLocation, useNavigation } from "react-router";
 import { ScrollArea } from "radix-ui";
 import { t, tn } from "../../i18n";
@@ -194,6 +203,7 @@ export function TopicBoard({
   emptyList,
   detail,
   onSelect,
+  preload,
   onSort,
   onSearch,
   onLoadMore,
@@ -213,6 +223,8 @@ export function TopicBoard({
   emptyList: ReactNode;
   detail: ReactNode;
   onSelect: (id: string) => void;
+  /** Handlers that preload the address of an entry before it opens. */
+  preload?: (id: string) => ComponentProps<"button">;
   onSort: (sort: SortOrder) => void;
   onSearch: (query: string) => void;
   onLoadMore: () => void;
@@ -306,6 +318,7 @@ export function TopicBoard({
                   className={`topic${official ? " idea-row" : ""} ${selected?.id === entry.id ? "selected" : ""}`}
                   aria-pressed={selected?.id === entry.id}
                   data-entry-id={entry.id}
+                  {...preload?.(entry.id)}
                   onClick={() => {
                     remember(entry.id);
                     onSelect(entry.id);

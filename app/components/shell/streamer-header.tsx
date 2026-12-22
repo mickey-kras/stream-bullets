@@ -7,6 +7,7 @@ import { Icon, type IconName } from "../ui/icon";
 import { AccountMenu } from "./account-menu";
 import { useFitHeader } from "./fit-header";
 import { HeaderLanguage } from "./header-language";
+import { preloadIntent } from "../streamer/page-preload";
 
 export type StreamerView = "topics" | "polls" | "schedule" | "about" | "community";
 
@@ -102,6 +103,7 @@ export function StreamerHeader({
             aria-label={labels[view] ?? t(viewLabel[view])}
             title={labels[view] ?? t(viewLabel[view])}
             aria-current={current === view ? "page" : undefined}
+            {...preloadIntent(tabHref(view))}
           >
             <Icon name={icons[view] ?? viewIcon[view]} size={20} />
             <span className="nav-label">{labels[view] ?? t(viewLabel[view])}</span>

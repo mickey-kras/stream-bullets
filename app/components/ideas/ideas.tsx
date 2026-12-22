@@ -6,6 +6,7 @@ import { IDEA_CATEGORIES, type IdeaCategory } from "../../lib/ideas";
 import type { Entry, EntryStatus } from "../../types";
 import { categoryIcon } from "../topic-icon";
 import { Icon, type IconName } from "../ui/icon";
+import { preloadIntent } from "../streamer/page-preload";
 
 export const statusIcons: Record<EntryStatus, IconName> = {
   review: "pending",
@@ -41,7 +42,12 @@ export function IdeaFilters({ current }: Readonly<{ current: EntryStatus | null 
   return (
     <>
       <nav className="filter-chips" aria-label={t("ideas.filterLabel")}>
-        <Link className="filter-chip" to="?view=topics" aria-current={current === null ? "true" : undefined}>
+        <Link
+          className="filter-chip"
+          to="?view=topics"
+          aria-current={current === null ? "true" : undefined}
+          {...preloadIntent("?view=topics")}
+        >
           {t("ideas.all")}
         </Link>
         {ENTRY_STATUSES.map((status: EntryStatus) => (
@@ -50,6 +56,7 @@ export function IdeaFilters({ current }: Readonly<{ current: EntryStatus | null 
             className="filter-chip"
             to={`?view=topics&status=${status}`}
             aria-current={current === status ? "true" : undefined}
+            {...preloadIntent(`?view=topics&status=${status}`)}
           >
             <Icon name={statusIcons[status]} size={16} />
             {statusLabel(status)}

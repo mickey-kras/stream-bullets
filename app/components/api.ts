@@ -1,4 +1,5 @@
 import { getLocale, intlLocale, t, type MessageId } from "../i18n";
+import { forgetPreloads } from "../lib/page-preload";
 
 // API error with a stable optional server code.
 export class ApiError extends Error {
@@ -42,11 +43,20 @@ export async function requestJson<T>(
   if (!url.startsWith("/api/")) throw new ApiError(fallback, 0, null);
   const { pathname, search } = new URL(url, "https://local.invalid");
   if (!pathname.startsWith("/api/")) throw new ApiError(fallback, 0, null);
-  const response: Response = await fetch(`/api/${pathname.slice("/api/".length)}${search}`, {
-    ...init,
-    mode: "same-origin",
-    credentials: "same-origin",
-  });
+  // A write can change any page: kept page loads are no longer current (app/lib/page-preload.ts). A preload can
+  // start while the write is in flight and read the old state, so forget again when the write ends.
+  const writes: boolean = Boolean(init?.method && !["GET", "HEAD"].includes(init.method.toUpperCase()));
+  if (writes) forgetPreloads();
+  let response: Response;
+  try {
+    response = await fetch(`/api/${pathname.slice("/api/".length)}${search}`, {
+      ...init,
+      mode: "same-origin",
+      credentials: "same-origin",
+    });
+  } finally {
+    if (writes) forgetPreloads();
+  }
   const body: unknown = await response.json().catch((): typeof NOT_JSON => NOT_JSON);
   if (!response.ok) throw apiError(response.status, body, fallback);
   if (body === NOT_JSON) throw new ApiError(fallback, response.status, null);
