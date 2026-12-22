@@ -53,7 +53,7 @@ The column `page_blocks.hidden` keeps the choice, and the API field is `hide`.
 - A hidden topic or poll does not show in the lists, in the overlay, or in the assistant tools. Its link opens the page without it.
 - A hidden comment does not show. A hidden comment with replies keeps its place, as a removed comment does, without its text and its author.
 - The comment count of a topic or a poll does not include hidden comments.
-- The notifications do not show hidden posts.
+- The notifications do not show hidden posts, or comments in a hidden topic or poll.
 - The author still sees the own posts, and can remove them.
 - The server deletes nothing. The posts show again after **Show posts** or **Unblock**.
 - The admin report card shows the reported text of a hidden post, because it keeps a snapshot.
