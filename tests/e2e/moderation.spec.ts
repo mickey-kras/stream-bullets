@@ -167,3 +167,43 @@ test("admin page pagination recovers and filtered searches preserve their query"
     await close(context);
   }
 });
+
+test("a page owner hides the posts of a blocked account and shows them again", async ({ browser }) => {
+  const title: string = `Hidden topic ${Date.now()}`;
+  const author = await signedIn(browser, "reporter", clientIp("moderation", 65));
+  const owner = await signedIn(browser, "owner", clientIp("moderation", 63));
+  const created = await author.request.post("/api/streamers/test_host", {
+    data: { action: "create", kind: "topic", title, body: "Go away.", category: "Gaming" },
+  });
+  expect(created.status()).toBe(200);
+  const { id } = z.object({ id: z.string() }).parse(await created.json());
+  const topics = async (context: BrowserContext): Promise<string[]> =>
+    boardSchema
+      .parse(await (await context.request.get("/api/streamers/test_host?kind=topics")).json())
+      .entries.map((entry) => entry.title);
+  const page = await newPage(owner);
+  try {
+    await page.goto(`/@test_host?entry=${id}`);
+    await page.getByRole("button", { name: /^Block .+ on this page$/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("checkbox", { name: /Also hide their topics, polls, and comments/ }).check();
+    await dialog.getByRole("button", { name: "Block", exact: true }).click();
+    // The open page follows without a refresh.
+    await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
+    expect(await topics(owner)).not.toContain(title);
+    expect(await topics(author)).toContain(title);
+
+    await page.goto("/tools?view=blocked");
+    const row = page.locator(".blocked-row");
+    await expect(row.getByText("Posts hidden", { exact: true })).toBeVisible();
+    await row.getByRole("button", { name: /^Show the posts of/ }).click();
+    await expect(row.getByRole("button", { name: /^Hide the posts of/ })).toBeVisible();
+    expect(await topics(owner)).toContain(title);
+    await row.getByRole("button", { name: /^Unblock/ }).click();
+    await expect(row).toHaveCount(0);
+  } finally {
+    await author.request.post("/api/streamers/test_host", { data: { action: "delete", id } });
+    await close(owner);
+    await close(author);
+  }
+});

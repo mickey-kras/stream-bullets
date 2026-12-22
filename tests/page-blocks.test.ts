@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../app/env";
 import type { PageBlock, ReportItemList } from "../app/types";
-import { mutateComment } from "../app/server/comments.server";
-import { mutateEntry } from "../app/server/data.server";
+import { getCommentThread, listComments, mutateComment } from "../app/server/comments.server";
+import { getEntry, getOverlaySnapshot, listEntries, mutateEntry } from "../app/server/data.server";
 import { createMash } from "../app/server/mash.server";
+import { getOverlayData } from "../app/server/overlay.server";
+import { listNotifications } from "../app/server/discussion-notifications.server";
 import { moderatePage } from "../app/server/moderation.server";
 import { SIDE_SQL } from "../app/server/mash-sql";
 import {
@@ -213,6 +215,107 @@ describe("page blocks", (): void => {
     const self = await call("POST", "page-blocks", { user: "owner", body: { action: "block", userId: "owner" } });
     expect(self.status).toBe(400);
     expect(await self.json()).toMatchObject({ code: "cannot_block_self" });
+  });
+});
+
+describe("hidden posts", (): void => {
+  const FAN_REPLY = "30000000-0000-4000-8000-000000000022";
+  const LONE = "30000000-0000-4000-8000-000000000023";
+  const OWNER_TOPIC = "30000000-0000-4000-8000-000000000014";
+  const TROLL_POLL = "30000000-0000-4000-8000-000000000015";
+  const query = { sort: "newest", view: "thread" } as const;
+
+  beforeEach(async (): Promise<void> => {
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO entries (id,streamer_id,author_id,kind,title,body,category,options,created_at) VALUES
+          (?1,?3,'owner','topic','Calm topic','Body','Gaming','[]',3),(?2,?3,'troll','choice','Rude poll','','','["A","B"]',3)`,
+      ).bind(OWNER_TOPIC, TROLL_POLL, PAGE),
+      env.DB.prepare("UPDATE entry_comments SET entry_id=? WHERE id=?").bind(OWNER_TOPIC, COMMENT),
+      env.DB.prepare(
+        `INSERT INTO entry_comments (id,entry_id,author_id,text,created_at,parent_id) VALUES
+          (?1,?3,'fan','A calm reply',4,?4),(?2,?3,'troll','Another rude comment',5,NULL)`,
+      ).bind(FAN_REPLY, LONE, OWNER_TOPIC, COMMENT),
+    ]);
+  });
+
+  const page = { id: PAGE, ownerId: "owner" } as Parameters<typeof listEntries>[1];
+  async function titles(viewer: string | null, kind: "topics" | "polls"): Promise<string[]> {
+    const { entries } = await listEntries(env, page, viewer, { kind });
+    return entries.map((entry) => entry.title).sort((a, b) => a.localeCompare(b));
+  }
+
+  it("hides the topics, polls and comments of a blocked account from everyone else, and shows them again", async (): Promise<void> => {
+    expect(await titles("fan", "topics")).toEqual(["Calm topic", "Offensive topic"]);
+    expect((await getEntry(env, OWNER_TOPIC, "fan"))?.comments).toBe(3);
+    // A block alone keeps the posts.
+    await ownerBlock(env, "owner", { action: "block", userId: "troll", reason: "Slurs" });
+    expect(await titles("fan", "topics")).toEqual(["Calm topic", "Offensive topic"]);
+
+    await expect(ownerBlock(env, "owner", { action: "block", userId: "troll", hide: true })).resolves.toMatchObject({
+      changed: true,
+    });
+    for (const viewer of [null, "fan", "owner"]) {
+      expect(await titles(viewer, "topics")).toEqual(["Calm topic"]);
+      expect(await titles(viewer, "polls")).toEqual(["Pick one"]);
+      expect(await getEntry(env, TOPIC, viewer)).toBeNull();
+      expect((await getEntry(env, OWNER_TOPIC, viewer))?.comments).toBe(1);
+      const { comments } = await listComments(env, OWNER_TOPIC, viewer, query);
+      // The comment with a reply keeps its place without its text or author; the one without replies is gone.
+      expect(comments).toEqual([
+        expect.objectContaining({
+          id: COMMENT,
+          removed: true,
+          text: "",
+          author: "",
+          replies: [expect.objectContaining({ id: FAN_REPLY, text: "A calm reply", parentAuthor: "" })],
+        }),
+      ]);
+      await expect(getCommentThread(env, LONE, viewer)).rejects.toMatchObject({ status: 404 });
+    }
+    // The author still sees the own posts, to remove them.
+    expect(await titles("troll", "topics")).toEqual(["Calm topic", "Offensive topic"]);
+    expect((await listComments(env, OWNER_TOPIC, "troll", query)).comments).toHaveLength(2);
+    // The other pages do not change.
+    expect(await getEntry(env, OTHER_TOPIC, "fan")).not.toBeNull();
+    // The block keeps its reason, and a repeated block without the option keeps the posts hidden.
+    await ownerBlock(env, "owner", { action: "block", userId: "troll" });
+    expect((await listPageBlocks(env, "owner")).blocks).toEqual([
+      expect.objectContaining({ userId: "troll", reason: "Slurs", hidden: true }),
+    ]);
+
+    await ownerBlock(env, "owner", { action: "block", userId: "troll", hide: false });
+    expect(await titles("fan", "topics")).toEqual(["Calm topic", "Offensive topic"]);
+    expect(await participation(env, PAGE, "troll")).toBe("blocked");
+    await adminBlock(env, admin(), PAGE, { action: "block", userId: "troll", hide: true });
+    expect(await titles("fan", "topics")).toEqual(["Calm topic"]);
+    await ownerBlock(env, "owner", { action: "unblock", userId: "troll" });
+    expect(await titles("fan", "topics")).toEqual(["Calm topic", "Offensive topic"]);
+    expect((await audit()).map((row) => row.action)).toEqual([
+      "page_block",
+      "page_block",
+      "page_block",
+      "page_block",
+      "page_unblock",
+    ]);
+  });
+
+  it("keeps hidden posts out of the overlay and the notifications", async (): Promise<void> => {
+    const now = Date.now();
+    await env.DB.prepare(
+      "INSERT INTO notifications (id,user_id,actor_id,comment_id,kind,created_at,read) VALUES ('n1','owner','troll',?,'reply',?,0)",
+    )
+      .bind(LONE, now)
+      .run();
+    const inbox = async (): Promise<number> => (await listNotifications(env, "owner")).notifications.length;
+    expect(await inbox()).toBe(1);
+    expect((await getOverlaySnapshot(env, PAGE, TROLL_POLL)).polls).toHaveLength(1);
+    await ownerBlock(env, "owner", { action: "block", userId: "troll", hide: true });
+    expect(await inbox()).toBe(0);
+    expect((await getOverlaySnapshot(env, PAGE, TROLL_POLL)).polls).toEqual([]);
+    const data = await getOverlayData(env, PAGE, [TOPIC]);
+    expect(data.topics.map((topic) => topic.title)).toEqual(["Calm topic"]);
+    expect(data.polls.map((poll) => poll.title)).toEqual(["Pick one"]);
   });
 });
 

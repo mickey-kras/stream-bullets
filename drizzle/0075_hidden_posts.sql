@@ -1,0 +1,1 @@
+ALTER TABLE `page_blocks` ADD `hidden` integer DEFAULT 0 NOT NULL;

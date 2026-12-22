@@ -89,7 +89,7 @@ describe("report card actions", (): void => {
     expect(html).toContain('aria-label="Actions on this topic or poll"');
     expect(html).toContain('aria-label="Actions on the author cris27403"');
     expect(html).toContain('aria-label="Block on this page: cris27403"');
-    expect(html).toContain('aria-label="Restrict account: cris27403"');
+    expect(html).toContain('aria-label="Suspend account: cris27403"');
     expect(html).toContain("Remove content");
     // No page action sits in an item.
     expect(html).not.toContain("Suspend page");
@@ -123,10 +123,29 @@ describe("report card actions", (): void => {
     expect(html).not.toContain("Show original");
     expect(html).toContain('href="/@cris"');
     expect(html).toContain("Blocked on this page");
-    expect(html).toContain("Account restricted");
+    expect(html).toContain("Account suspended");
     expect(html).toContain("Page owner");
     expect(html).toContain("Administrator");
     expect(html).toContain("Dismissed");
+  });
+
+  it("keeps the author actions on a resolved item, so an admin can lift them there", async (): Promise<void> => {
+    const html = await markup(
+      createElement(ItemRow, {
+        item: item({
+          status: "dismissed",
+          resolvedAt: NOW,
+          authorState: { handle: null, blocked: true, restricted: true, pageOwner: false, admin: false },
+        }),
+        handle: "misha",
+        busy: false,
+        onResolve: () => undefined,
+        onAuthor: () => undefined,
+      }),
+    );
+    expect(html).toContain('aria-label="Unblock: cris27403"');
+    expect(html).toContain('aria-label="Lift suspension: cris27403"');
+    expect(html).not.toContain("Remove content");
   });
 
   it("keeps the page actions in a separate zone that names the page", async (): Promise<void> => {
@@ -140,7 +159,9 @@ describe("report card actions", (): void => {
       newest: NOW,
       reasons: [{ reason: "harassment", count: 2 }],
     };
-    const html = await markup(createElement(ReportGroups, { filter: "open", query: "", list: { groups: [group], next: null } }));
+    const html = await markup(
+      createElement(ReportGroups, { filter: "open", query: "", list: { groups: [group], next: null } }),
+    );
     expect(html).toContain("Page: Misha MacLeod — actions on the whole page");
     expect(html).toContain("These actions change the whole page for everyone.");
     expect(html).toContain("Freeze page");
@@ -206,14 +227,25 @@ describe("report card actions", (): void => {
       page: { id: page.id, name: page.name },
     };
     const block = await markup(
-      createElement(AuthorSheet, { action: "block", target, onClose: () => undefined, onDone: () => Promise.resolve() }),
+      createElement(AuthorSheet, {
+        action: "block",
+        target,
+        onClose: () => undefined,
+        onDone: () => Promise.resolve(),
+      }),
     );
     expect(block).toContain("Block cris27403 on Misha MacLeod?");
     expect(block).toContain("Only on Misha MacLeod");
+    expect(block).toContain("Also hide their topics, polls, and comments on this page");
     const restrict = await markup(
-      createElement(AuthorSheet, { action: "restrict", target, onClose: () => undefined, onDone: () => Promise.resolve() }),
+      createElement(AuthorSheet, {
+        action: "restrict",
+        target,
+        onClose: () => undefined,
+        onDone: () => Promise.resolve(),
+      }),
     );
-    expect(restrict).toContain("Restrict the account of cris27403?");
+    expect(restrict).toContain("Suspend the account of cris27403?");
     expect(restrict).toContain("On the whole site");
     expect(restrict).toContain("Their own page and their existing posts stay as they are.");
   });

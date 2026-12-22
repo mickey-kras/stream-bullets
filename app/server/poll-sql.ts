@@ -1,3 +1,4 @@
+import { hiddenEntry } from "./hidden-sql";
 import { notFinishedBattle } from "./mash-sql";
 
 // SQL rules for polls that the list order, the overlay and the live room share. `entry` is the entries alias.
@@ -19,9 +20,12 @@ export function byOwner(entry = "entries"): string {
   return `${entry}.author_id=(SELECT o.owner_id FROM streamers o WHERE o.id=${entry}.streamer_id)`;
 }
 
-/** False while moderation holds an entry (under review) or after moderation declined it. The overlay never shows these. */
+/**
+ * False while moderation holds an entry (under review), after moderation declined it, or while the page hides its
+ * author. The overlay never shows these.
+ */
 export function notHeld(entry = "entries"): string {
-  return `(${entry}.status IS NULL OR ${entry}.status NOT IN ('review','declined'))`;
+  return `(${entry}.status IS NULL OR ${entry}.status NOT IN ('review','declined')) AND NOT ${hiddenEntry(entry)}`;
 }
 
 /** A poll that automatic overlay selection may show: the page owner wrote it and moderation does not hold it. */

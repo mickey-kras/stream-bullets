@@ -452,7 +452,9 @@ test("a viewer reports a topic and an admin removes it", async ({ browser, page,
     await resolved.getByRole("button", { name: /Show \d+ reported items?/ }).click();
     const removed = resolved.getByRole("listitem").filter({ hasText: "Limited offer, click now." });
     await expect(removed.locator(".resolved-line")).toContainText("Content removed");
-    await expect(removed.getByRole("button")).toHaveCount(0);
+    // The content actions go. The author actions stay, because a removed post can still lead to a suspension.
+    await expect(removed.getByRole("button", { name: /^(Remove content|Dismiss)/ })).toHaveCount(0);
+    await expect(removed.getByRole("button", { name: /^Suspend account/ })).toBeVisible();
   });
   await close(adminContext);
 

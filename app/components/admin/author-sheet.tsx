@@ -72,7 +72,12 @@ function request(action: AuthorAction, target: AuthorTarget, data: FormData): { 
   if (action === "block" || action === "unblock")
     return {
       url: `/api/admin/streamers/${target.page.id}/blocks`,
-      body: { action, userId: target.person.id, reason: action === "block" ? text("reason") : "" },
+      body: {
+        action,
+        userId: target.person.id,
+        reason: action === "block" ? text("reason") : "",
+        ...(data.has("hide") && { hide: true }),
+      },
     };
   const url = `/api/admin/users/${encodeURIComponent(target.person.id)}/restriction`;
   return action === "restrict"
@@ -195,10 +200,19 @@ export function AuthorSheet({
               </>
             )}
             {action === "block" && (
-              <label className="field">
-                <span className="field-label">{t("block.reason")}</span>
-                <textarea name="reason" rows={2} maxLength={500} />
-              </label>
+              <>
+                <label className="field">
+                  <span className="field-label">{t("block.reason")}</span>
+                  <textarea name="reason" rows={2} maxLength={500} />
+                </label>
+                <label className="choice">
+                  <input type="checkbox" name="hide" />
+                  <span>
+                    {t("block.hide")}
+                    <small>{t("block.hideHelp")}</small>
+                  </span>
+                </label>
+              </>
             )}
             {(action === "restrict" || action === "lift") && (
               <label className="field">

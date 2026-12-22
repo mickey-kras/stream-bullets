@@ -1,6 +1,7 @@
 import type { AppEnv } from "../env";
 import type { NotificationGroupItem, NotificationGroupKind } from "../types";
 import { isAdmin } from "./access.server";
+import { hidesAuthor } from "./hidden-sql";
 import { HttpError } from "./http.server";
 
 export const NOTIFICATION_RETENTION_MS = 90 * 86_400_000;
@@ -15,12 +16,13 @@ export function view(entryKind: string | null): string {
   return entryKind === "topic" ? "topics" : "polls";
 }
 
-// The events of group `g` that still exist, as the group recorded them when they arrived. Each takes the bind of the
-// retention cutoff: older events leave the group.
+// The events of group `g` that still exist and that the page does not hide, as the group recorded them when they
+// arrived. Each takes the bind of the retention cutoff: older events leave the group.
 const groupEntries = `ge.id IN (SELECT gm.entry_id FROM notification_group_entries gm WHERE gm.group_id=g.id
-  AND gm.created_at>=?)`;
+  AND gm.created_at>=?) AND NOT ${hidesAuthor("g.streamer_id", "ge.author_id")}`;
 const groupComments = `gc.id IN (SELECT gm.comment_id FROM notification_group_comments gm WHERE gm.group_id=g.id
-  AND gm.created_at>=?) AND gc.removed_at IS NULL`;
+  AND gm.created_at>=?) AND gc.removed_at IS NULL
+  AND NOT ${hidesAuthor("g.streamer_id", "gc.author_id")}`;
 /** Binds the retention cutoff twice. */
 export const groupCount = `CASE g.kind
   WHEN 'comment' THEN (SELECT count(*) FROM entry_comments gc WHERE ${groupComments})

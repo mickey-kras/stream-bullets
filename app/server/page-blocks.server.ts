@@ -22,6 +22,9 @@ export const blockActionSchema = z
     action: z.enum(["block", "unblock"]),
     userId,
     reason: z.string().trim().max(500, "Keep the reason to 500 characters or fewer.").default(""),
+    // For `block`: hide the posts of the account on the page, or show them again. Without it, a present block stays
+    // as it is.
+    hide: z.boolean().optional(),
   })
   .strict();
 export type BlockActionInput = z.input<typeof blockActionSchema>;
@@ -153,12 +156,16 @@ async function changeBlock(
     by: actor.admin && page.owner_id !== actor.id ? "admin" : "owner",
   };
   if (actor.stepUp) metadata.stepUp = actor.stepUp;
+  const hide: number | null = value.hide === undefined ? null : Number(value.hide);
+  if (block && value.hide !== undefined) metadata.hidden = value.hide;
   const [result] = await env.DB.batch([
     block
       ? env.DB.prepare(
-          `INSERT INTO page_blocks (streamer_id,user_id,created_at,created_by,reason,source) VALUES (?,?,?,?,?,?)
-            ON CONFLICT(streamer_id,user_id) DO NOTHING`,
-        ).bind(streamerId, value.userId, now, actor.id, value.reason, source)
+          `INSERT INTO page_blocks (streamer_id,user_id,created_at,created_by,reason,source,hidden)
+            VALUES (?1,?2,?3,?4,?5,?6,coalesce(?7,0))
+            ON CONFLICT(streamer_id,user_id) DO UPDATE SET hidden=excluded.hidden
+              WHERE ?7 IS NOT NULL AND hidden<>excluded.hidden`,
+        ).bind(streamerId, value.userId, now, actor.id, value.reason, source, hide)
       : env.DB.prepare("DELETE FROM page_blocks WHERE streamer_id=? AND user_id=?").bind(streamerId, value.userId),
     auditStatement(
       env,
@@ -174,6 +181,8 @@ async function changeBlock(
       },
       { afterChange: true },
     ),
+    // Hidden posts leave the page or come back, so readers load it again.
+    env.DB.prepare("UPDATE streamers SET revision=revision+1 WHERE id=?").bind(streamerId),
   ]);
   return { blocked: block, changed: result.meta.changes > 0 };
 }
@@ -214,7 +223,7 @@ export async function listPageBlocks(
   const after = cursor === null ? null : BLOCK_CURSOR.exec(cursor);
   if (cursor !== null && after === null) throw new HttpError(400, "Invalid cursor.");
   const { results } = await env.DB.prepare(
-    `SELECT b.user_id, b.created_at, b.reason, b.source, u.name, u.image, u.avatar_preset
+    `SELECT b.user_id, b.created_at, b.reason, b.source, b.hidden, u.name, u.image, u.avatar_preset
       FROM page_blocks b JOIN streamers s ON s.id=b.streamer_id JOIN user u ON u.id=b.user_id
       WHERE s.owner_id=?1 AND (?2 IS NULL OR b.created_at < ?2 OR (b.created_at = ?2 AND b.user_id > ?3))
       ORDER BY b.created_at DESC, b.user_id LIMIT ?4`,
@@ -225,6 +234,7 @@ export async function listPageBlocks(
       created_at: number;
       reason: string;
       source: PageBlock["source"];
+      hidden: number;
       name: string;
       image: string | null;
       avatar_preset: number | null;
@@ -238,6 +248,7 @@ export async function listPageBlocks(
       reason: row.reason,
       source: row.source,
       createdAt: row.created_at,
+      hidden: row.hidden === 1,
     }),
   );
   const last = blocks.at(-1);
