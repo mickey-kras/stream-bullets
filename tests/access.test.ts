@@ -196,7 +196,7 @@ describe("streamer applications", (): void => {
     ["control characters in notes", { links: [link], note: "Hello\u0000there" }],
     ["unknown fields", { links: [link], status: "approved" }],
   ])("rejects %s", async (_: string, input: Record<string, unknown>): Promise<void> => {
-    await expect(submit("applicant", input as Partial<ApplicationInput>)).rejects.toMatchObject({ status: 400 });
+    await expect(submit("applicant", input)).rejects.toMatchObject({ status: 400 });
     expect(await getApplication(env, "applicant")).toBeNull();
   });
 

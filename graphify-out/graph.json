@@ -48669,7 +48669,7 @@
       "relation": "calls",
       "source": "app_lib_stream_session_apply",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L682",
+      "source_location": "L681",
       "target": "app_lib_stream_session_online",
       "weight": 1.0
     },
@@ -48681,7 +48681,7 @@
       "relation": "calls",
       "source": "app_lib_stream_session_apply",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L685",
+      "source_location": "L684",
       "target": "app_lib_stream_session_offline",
       "weight": 1.0
     },
@@ -48693,7 +48693,7 @@
       "relation": "calls",
       "source": "app_lib_stream_session_apply",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L688",
+      "source_location": "L687",
       "target": "app_lib_stream_session_activity",
       "weight": 1.0
     },
@@ -48705,7 +48705,7 @@
       "relation": "calls",
       "source": "app_lib_stream_session_apply",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L691",
+      "source_location": "L690",
       "target": "app_lib_stream_session_status",
       "weight": 1.0
     },
@@ -48717,7 +48717,7 @@
       "relation": "calls",
       "source": "app_lib_stream_session_apply",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L694",
+      "source_location": "L693",
       "target": "app_lib_stream_session_schedulelive",
       "weight": 1.0
     },
@@ -48729,7 +48729,7 @@
       "relation": "calls",
       "source": "app_lib_stream_session_apply",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L697",
+      "source_location": "L696",
       "target": "app_lib_stream_session_checked",
       "weight": 1.0
     },
@@ -48813,7 +48813,7 @@
       "relation": "calls",
       "source": "app_lib_stream_session_checked",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L676",
+      "source_location": "L675",
       "target": "app_lib_stream_session_offline",
       "weight": 1.0
     },
@@ -327215,7 +327215,7 @@
       "relation": "contains",
       "source": "app_lib_stream_session",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L662",
+      "source_location": "L661",
       "target": "app_lib_stream_session_checked",
       "weight": 1.0
     },
@@ -327237,7 +327237,7 @@
       "relation": "contains",
       "source": "app_lib_stream_session",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L679",
+      "source_location": "L678",
       "target": "app_lib_stream_session_apply",
       "weight": 1.0
     },
@@ -428134,7 +428134,7 @@
       "label": "apply()",
       "norm_label": "apply()",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L679"
+      "source_location": "L678"
     },
     {
       "_callable": true,
@@ -428178,7 +428178,7 @@
       "label": "checked()",
       "norm_label": "checked()",
       "source_file": "app/lib/stream-session.ts",
-      "source_location": "L662"
+      "source_location": "L661"
     },
     {
       "_callable": true,

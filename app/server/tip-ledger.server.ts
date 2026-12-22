@@ -150,7 +150,7 @@ export async function recordTip(env: AppEnv, entry: TipEntry, now: number = Date
   )
     .bind(entry.streamerId, entry.service, entry.externalId)
     .first<LedgerRow>();
-  if (row !== null && row.delivered_at === null && now - row.created_at < TIP_SEND_WINDOW_MS)
+  if (row?.delivered_at === null && now - row.created_at < TIP_SEND_WINDOW_MS)
     await deliver(env, row.streamer_id, factsOf(row), now, "tip_send_failed");
   return "known";
 }
