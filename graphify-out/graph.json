@@ -69201,7 +69201,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_exportnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L449",
+      "source_location": "L450",
       "target": "app_server_discussion_notifications_server_preferencesfrom",
       "weight": 1.0
     },
@@ -69213,7 +69213,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_exportnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L450",
+      "source_location": "L451",
       "target": "app_server_push_server_exportpushsubscriptions",
       "weight": 1.0
     },
@@ -69225,7 +69225,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L295",
+      "source_location": "L296",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -69237,7 +69237,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L300",
+      "source_location": "L301",
       "target": "app_server_notification_groups_server_closedpollstatements",
       "weight": 1.0
     },
@@ -69249,7 +69249,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L301",
+      "source_location": "L302",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -69261,7 +69261,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L329",
+      "source_location": "L330",
       "target": "app_server_discussion_notifications_server_notificationhref",
       "weight": 1.0
     },
@@ -69273,7 +69273,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L337",
+      "source_location": "L338",
       "target": "app_server_discussion_notifications_server_preferencesfrom",
       "weight": 1.0
     },
@@ -69285,7 +69285,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L338",
+      "source_location": "L339",
       "target": "app_server_push_server_pushkey",
       "weight": 1.0
     },
@@ -69297,7 +69297,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_markallnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L375",
+      "source_location": "L376",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -69309,20 +69309,8 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_markallnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L379",
+      "source_location": "L380",
       "target": "app_server_discussion_notifications_server_heldreadstatement",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_discussion_notifications_server_marknotification",
-      "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L410",
-      "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
     {
@@ -69334,6 +69322,18 @@
       "source": "app_server_discussion_notifications_server_marknotification",
       "source_file": "app/server/discussion-notifications.server.ts",
       "source_location": "L411",
+      "target": "app_server_access_server_isadmin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_discussion_notifications_server_marknotification",
+      "source_file": "app/server/discussion-notifications.server.ts",
+      "source_location": "L412",
       "target": "app_server_discussion_notifications_server_heldreadstatement",
       "weight": 1.0
     },
@@ -69345,7 +69345,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_marknotification",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L418",
+      "source_location": "L419",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -69369,7 +69369,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_notificationhref",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L224",
+      "source_location": "L225",
       "target": "app_server_notification_groups_server_view",
       "weight": 1.0
     },
@@ -69381,7 +69381,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_notificationhref",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L233",
+      "source_location": "L234",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -69405,7 +69405,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_preferencesfrom",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L270",
+      "source_location": "L271",
       "target": "app_server_discussion_notifications_server_switches",
       "weight": 1.0
     },
@@ -69417,7 +69417,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_savenotificationpreferences",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L362",
+      "source_location": "L363",
       "target": "app_server_discussion_notifications_server_switchvalues",
       "weight": 1.0
     },
@@ -99825,7 +99825,7 @@
       "relation": "calls",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L330",
+      "source_location": "L343",
       "target": "tests_page_blocks_test_blocktroll",
       "weight": 1.0
     },
@@ -99837,7 +99837,7 @@
       "relation": "calls",
       "source": "tests_page_blocks_test_blocktroll",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L326",
+      "source_location": "L339",
       "target": "app_server_page_blocks_server_ownerblock",
       "weight": 1.0
     },
@@ -110858,7 +110858,7 @@
       "relation": "references",
       "source": "app_server_discussion_notifications_server_notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L424",
+      "source_location": "L425",
       "target": "app_types_notificationpreferences",
       "weight": 1.0
     },
@@ -110870,7 +110870,7 @@
       "relation": "references",
       "source": "app_server_discussion_notifications_server_notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L425",
+      "source_location": "L426",
       "target": "app_server_push_server_pushsubscriptionexport",
       "weight": 1.0
     },
@@ -110882,7 +110882,7 @@
       "relation": "references",
       "source": "app_server_discussion_notifications_server_notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L427",
+      "source_location": "L428",
       "target": "app_types_notificationgroupkind",
       "weight": 1.0
     },
@@ -170877,6 +170877,18 @@
       "source_file": "app/server/discussion-notifications.server.ts",
       "source_location": "L14",
       "target": "app_server_data_server_publicavatar",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_discussion_notifications_server",
+      "source_file": "app/server/discussion-notifications.server.ts",
+      "source_location": "L15",
+      "target": "app_server_hidden_sql_hiddenentry",
       "weight": 1.0
     },
     {
@@ -337722,7 +337734,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L217",
+      "source_location": "L218",
       "target": "app_server_discussion_notifications_server_official_row_id",
       "weight": 1.0
     },
@@ -337733,7 +337745,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L219",
+      "source_location": "L220",
       "target": "app_server_discussion_notifications_server_notificationhref",
       "weight": 1.0
     },
@@ -337744,7 +337756,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L237",
+      "source_location": "L238",
       "target": "app_server_discussion_notifications_server_preferences",
       "weight": 1.0
     },
@@ -337755,7 +337767,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L252",
+      "source_location": "L253",
       "target": "app_server_discussion_notifications_server_switch_columns",
       "weight": 1.0
     },
@@ -337766,7 +337778,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L253",
+      "source_location": "L254",
       "target": "app_server_discussion_notifications_server_push_columns",
       "weight": 1.0
     },
@@ -337777,7 +337789,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L254",
+      "source_location": "L255",
       "target": "app_server_discussion_notifications_server_preference_columns",
       "weight": 1.0
     },
@@ -337788,7 +337800,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L256",
+      "source_location": "L257",
       "target": "app_server_discussion_notifications_server_switches",
       "weight": 1.0
     },
@@ -337799,7 +337811,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L261",
+      "source_location": "L262",
       "target": "app_server_discussion_notifications_server_switchvalues",
       "weight": 1.0
     },
@@ -337810,7 +337822,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L268",
+      "source_location": "L269",
       "target": "app_server_discussion_notifications_server_preferencesfrom",
       "weight": 1.0
     },
@@ -337821,7 +337833,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L276",
+      "source_location": "L277",
       "target": "app_server_discussion_notifications_server_filters",
       "weight": 1.0
     },
@@ -337832,7 +337844,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L282",
+      "source_location": "L283",
       "target": "app_server_discussion_notifications_server_listnotifications",
       "weight": 1.0
     },
@@ -337854,7 +337866,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L342",
+      "source_location": "L343",
       "target": "app_server_discussion_notifications_server_savenotificationpreferences",
       "weight": 1.0
     },
@@ -337865,7 +337877,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L374",
+      "source_location": "L375",
       "target": "app_server_discussion_notifications_server_markallnotifications",
       "weight": 1.0
     },
@@ -337876,7 +337888,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L387",
+      "source_location": "L388",
       "target": "app_server_discussion_notifications_server_heldreadstatement",
       "weight": 1.0
     },
@@ -337887,7 +337899,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L405",
+      "source_location": "L406",
       "target": "app_server_discussion_notifications_server_marknotification",
       "weight": 1.0
     },
@@ -337898,7 +337910,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L423",
+      "source_location": "L424",
       "target": "app_server_discussion_notifications_server_notificationexport",
       "weight": 1.0
     },
@@ -337909,7 +337921,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L438",
+      "source_location": "L439",
       "target": "app_server_discussion_notifications_server_exportnotifications",
       "weight": 1.0
     },
@@ -368940,7 +368952,7 @@
       "relation": "contains",
       "source": "tests_page_blocks_test",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L325",
+      "source_location": "L338",
       "target": "tests_page_blocks_test_blocktroll",
       "weight": 1.0
     },
@@ -398614,7 +398626,7 @@
       "label": "NotificationExport",
       "norm_label": "notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L423"
+      "source_location": "L424"
     },
     {
       "_callable": true,
@@ -398626,7 +398638,7 @@
       "label": "Preferences",
       "norm_label": "preferences",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L237"
+      "source_location": "L238"
     },
     {
       "_callable": true,
@@ -435775,7 +435787,7 @@
       "label": "exportNotifications()",
       "norm_label": "exportnotifications()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L438"
+      "source_location": "L439"
     },
     {
       "_callable": true,
@@ -435786,7 +435798,7 @@
       "label": "heldReadStatement()",
       "norm_label": "heldreadstatement()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L387"
+      "source_location": "L388"
     },
     {
       "_callable": true,
@@ -435797,7 +435809,7 @@
       "label": "listNotifications()",
       "norm_label": "listnotifications()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L282"
+      "source_location": "L283"
     },
     {
       "_callable": true,
@@ -435808,7 +435820,7 @@
       "label": "markAllNotifications()",
       "norm_label": "markallnotifications()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L374"
+      "source_location": "L375"
     },
     {
       "_callable": true,
@@ -435819,7 +435831,7 @@
       "label": "markNotification()",
       "norm_label": "marknotification()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L405"
+      "source_location": "L406"
     },
     {
       "_callable": true,
@@ -435852,7 +435864,7 @@
       "label": "notificationHref()",
       "norm_label": "notificationhref()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L219"
+      "source_location": "L220"
     },
     {
       "_callable": true,
@@ -435874,7 +435886,7 @@
       "label": "preferencesFrom()",
       "norm_label": "preferencesfrom()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L268"
+      "source_location": "L269"
     },
     {
       "_callable": true,
@@ -435885,7 +435897,7 @@
       "label": "saveNotificationPreferences()",
       "norm_label": "savenotificationpreferences()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L342"
+      "source_location": "L343"
     },
     {
       "_callable": true,
@@ -435896,7 +435908,7 @@
       "label": "switches()",
       "norm_label": "switches()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L256"
+      "source_location": "L257"
     },
     {
       "_callable": true,
@@ -435907,7 +435919,7 @@
       "label": "switchValues()",
       "norm_label": "switchvalues()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L261"
+      "source_location": "L262"
     },
     {
       "_callable": true,
@@ -454647,7 +454659,7 @@
       "label": "blockTroll()",
       "norm_label": "blocktroll()",
       "source_file": "tests/page-blocks.test.ts",
-      "source_location": "L325"
+      "source_location": "L338"
     },
     {
       "_callable": true,
@@ -473355,7 +473367,7 @@
       "label": "FILTERS",
       "norm_label": "filters",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L276"
+      "source_location": "L277"
     },
     {
       "_origin": "ast",
@@ -473365,7 +473377,7 @@
       "label": "OFFICIAL_ROW_ID",
       "norm_label": "official_row_id",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L217"
+      "source_location": "L218"
     },
     {
       "_origin": "ast",
@@ -473375,7 +473387,7 @@
       "label": "PREFERENCE_COLUMNS",
       "norm_label": "preference_columns",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L254"
+      "source_location": "L255"
     },
     {
       "_origin": "ast",
@@ -473385,7 +473397,7 @@
       "label": "PUSH_COLUMNS",
       "norm_label": "push_columns",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L253"
+      "source_location": "L254"
     },
     {
       "_origin": "ast",
@@ -473395,7 +473407,7 @@
       "label": "SWITCH_COLUMNS",
       "norm_label": "switch_columns",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L252"
+      "source_location": "L253"
     },
     {
       "_origin": "ast",

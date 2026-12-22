@@ -347,7 +347,6 @@ input#splitter:hover, input#splitter:focus-visible { background-image:linear-gra
 .status-tabs a.active { background: linear-gradient(110deg,var(--gold-hi),var(--gold-lo)); color: var(--on-gold-2); border-color: var(--gold-lo); }
 .admin-notice { display: block; min-height: 1.45em; margin: 8px 0; color: var(--muted); font-size: 0.9375rem; }
 .application-list { list-style: none; margin: 0; padding: 0; }
-.admin-page .application-card { margin-top: 16px; }
 .application-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
 .application-who { display: grid; gap: 4px; min-width: 0; }
 .application-card h2 { margin: 0; overflow-wrap: break-word; }
