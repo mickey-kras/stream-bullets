@@ -38,7 +38,7 @@ These rules apply to a block:
 - An account cannot block itself (`cannot_block_self`).
 - Nobody can block the owner of a page on that page (`cannot_block_owner`).
 - Nobody can block an administrator (`cannot_block_admin`).
-- A block of a blocked account changes nothing, unless the request changes `hide`. The response has `changed: false`.
+- A block of a blocked account changes nothing, unless it also changes `hide`. The response has `changed: false`.
 
 The table `page_blocks` keeps one row for each page and account: the time, the account that added the block, an optional reason, and the source.
 The source is `page` (a menu on the page) or `report` (the admin report queue).
@@ -48,7 +48,7 @@ The row goes when the owner or an administrator removes the block. It also goes 
 
 A block can also hide the topics, polls, and comments of the account on that page.
 The block dialog of the page owner and of the administrator has the check box **Also hide their topics, polls, and comments on this page**.
-The column `page_blocks.hidden` keeps the choice, and the request field is `hide`.
+The column `page_blocks.hidden` keeps the choice, and the API field is `hide`.
 
 - A hidden topic or poll does not show in the lists, in the overlay, or in the assistant tools. Its link opens the page without it.
 - A hidden comment does not show. A hidden comment with replies keeps its place, as a removed comment does, without its text and its author.
