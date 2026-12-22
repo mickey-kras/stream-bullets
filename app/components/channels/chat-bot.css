@@ -9,9 +9,14 @@
   border-radius: var(--radius-panel);
   background: var(--card);
 }
-.ch-bot h3 {
-  margin: 0;
+.ch-bot > h3,
+.ch-tips > h3 {
+  color: var(--cream);
+  font: 600 1.375rem / 1.2 var(--heading);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
 }
+.ch-bot > h3,
 .ch-bot p {
   margin: 0;
   overflow-wrap: anywhere;

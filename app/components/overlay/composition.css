@@ -3,8 +3,7 @@
 
 /* ---------- Parts of Streamer tools (step-heading.tsx) ---------- */
 .ov-step {
-  max-width: 1300px;
-  margin: 28px auto 0;
+  margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
