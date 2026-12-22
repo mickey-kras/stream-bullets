@@ -12,7 +12,7 @@ import type {
 } from "../types";
 import { isAdmin } from "./access.server";
 import { publicAvatar } from "./data.server";
-import { hidesAuthor } from "./hidden-sql";
+import { hiddenEntry, hidesAuthor } from "./hidden-sql";
 import { HttpError } from "./http.server";
 import { adminReviewPath, toolsPath } from "../lib/shell";
 import { OFFICIAL_BOARD_ID } from "../lib/system";
@@ -197,6 +197,7 @@ const singles = `SELECT n.id,n.kind,1 AS count,n.comment_id,c.entry_id,e.kind AS
     JOIN entries e ON e.id=c.entry_id JOIN streamers s ON s.id=e.streamer_id JOIN user u ON u.id=n.actor_id
   WHERE n.user_id=? AND n.created_at>=? AND c.removed_at IS NULL AND ${visiblePage}
     AND NOT ${hidesAuthor("e.streamer_id", "c.author_id")}
+    AND (e.author_id=n.user_id OR NOT ${hiddenEntry("e")})
     AND (n.kind='reply' OR EXISTS(SELECT 1 FROM comment_mentions m WHERE m.comment_id=c.id AND m.user_id=n.user_id))`;
 const groups = `SELECT * FROM (SELECT g.id,g.kind,${groupCount} AS count,NULL AS comment_id,g.entry_id,e.kind AS entry_kind,
     e.title,s.handle,NULL AS actor,g.last_at AS at,g.read

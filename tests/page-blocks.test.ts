@@ -313,6 +313,19 @@ describe("hidden posts", (): void => {
     await ownerBlock(env, "owner", { action: "block", userId: "troll", hide: true });
     expect(await inbox()).toBe(0);
     expect((await getOverlaySnapshot(env, PAGE, TROLL_POLL)).polls).toEqual([]);
+    // A comment of another account in a hidden topic: only the author of the topic still gets its notification.
+    const reply = "30000000-0000-4000-8000-000000000024";
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO entry_comments (id,entry_id,author_id,text,created_at) VALUES (?,?,'fan','In a hidden topic',6)",
+      ).bind(reply, TOPIC),
+      env.DB.prepare(
+        `INSERT INTO notifications (id,user_id,actor_id,comment_id,kind,created_at,read) VALUES
+          ('n2','owner','fan',?1,'reply',?2,0),('n3','troll','fan',?1,'reply',?2,0)`,
+      ).bind(reply, now),
+    ]);
+    expect(await listNotifications(env, "owner")).toMatchObject({ notifications: [], unreadCount: 0 });
+    expect((await listNotifications(env, "troll")).notifications).toHaveLength(1);
     const data = await getOverlayData(env, PAGE, [TOPIC]);
     expect(data.topics.map((topic) => topic.title)).toEqual(["Calm topic"]);
     expect(data.polls.map((poll) => poll.title)).toEqual(["Pick one"]);
