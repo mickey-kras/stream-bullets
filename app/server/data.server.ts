@@ -39,6 +39,7 @@ import { imageStorageKey, ownedImage } from "./images.server";
 import { HANDLE_RACE, handleConflict, handleUpdate, writeStreamerEdit } from "./streamer-handle.server";
 import { ON_STREAM_COLUMN, onStreamValue } from "./answer-sql";
 import { assertBattle, MASH_COLUMN, mashValue } from "./mash-sql";
+import { hiddenEntry } from "./hidden-sql";
 import { POLL_GROUP_AFTER, POLL_GROUP_ORDER, SQL_NOW, autoPoll, groupedPolls, notHeld, openPoll } from "./poll-sql";
 import { consumeMutationQuota } from "./quota.server";
 import {
@@ -395,11 +396,14 @@ export async function setDisplayPrefs(env: AppEnv, userId: string, input: unknow
   return preferences;
 }
 
-// Triggers (0031) keep entry_activity_counts current; an entry with no counts row reads zeros.
+// Triggers (0031) keep entry_activity_counts current; an entry with no counts row reads zeros. Posts that the page
+// hides stay out, and only their author sees them. Bind the viewer four times.
 const entrySelect = `
   SELECT e.*, u.name AS author, u.image AS avatar, u.avatar_preset,
     COALESCE(activity.likes,0) AS likes, COALESCE(activity.dislikes,0) AS dislikes,
-    COALESCE(activity.comments,0) AS comments,
+    COALESCE(activity.comments,0)-(SELECT count(*) FROM page_blocks hb CROSS JOIN entry_comments hc
+      WHERE hb.streamer_id=e.streamer_id AND hb.hidden=1 AND hc.entry_id=e.id AND hc.author_id=hb.user_id
+        AND hc.removed_at IS NULL) AS comments,
     (SELECT json_group_array(json_object('choice',choice,'count',votes)) FROM entry_vote_counts vc
       WHERE vc.entry_id=e.id AND vc.votes>0) AS vote_counts,
     COALESCE((SELECT value FROM entry_reactions r WHERE r.entry_id=e.id AND r.user_id=?),0) AS reaction,
@@ -409,6 +413,7 @@ const entrySelect = `
       AND cr.reporter_id=? AND cr.status='open') AS reported,
     ${MASH_COLUMN}, ${ON_STREAM_COLUMN}
   FROM entries e JOIN user u ON u.id=e.author_id JOIN streamers o ON o.id=e.streamer_id
+    AND (NOT ${hiddenEntry("e")} OR e.author_id=?)
   LEFT JOIN entry_activity_counts activity ON activity.entry_id=e.id
 `;
 
@@ -454,7 +459,7 @@ function entryValue(row: EntryRow, viewerId: string | null = null): Entry {
 
 export async function getEntry(env: AppEnv, id: string, viewerId: string | null): Promise<Entry | null> {
   const row = await env.DB.prepare(`${entrySelect} WHERE e.id=?`)
-    .bind(viewerId ?? "", viewerId ?? "", viewerId ?? "", id)
+    .bind(viewerId ?? "", viewerId ?? "", viewerId ?? "", viewerId ?? "", id)
     .first<EntryRow>();
   return row ? entryValue(row, viewerId) : null;
 }
@@ -487,7 +492,7 @@ export async function getOverlaySnapshot(
   )`
       : "?";
   const parameters: string[] =
-    pollId === null ? ["", "", "", streamerId, streamerId, streamerId] : ["", "", "", pollId, streamerId];
+    pollId === null ? ["", "", "", "", streamerId, streamerId, streamerId] : ["", "", "", "", pollId, streamerId];
   const results = await env.DB.batch([
     env.DB.prepare("SELECT revision, status, owner_id FROM streamers WHERE id=?").bind(streamerId),
     env.DB.prepare(
@@ -594,6 +599,7 @@ export async function listEntries(
   const order: ListOrder = listOrder(query, cursor, streamer.ownerId);
   const parameters: ListValue[] = [
     ...order.before,
+    viewerId ?? "",
     viewerId ?? "",
     viewerId ?? "",
     viewerId ?? "",

@@ -19,6 +19,7 @@ export function BlockAuthorButton({
   const toast = useToast();
   const [open, setOpen] = useState<boolean>(false);
   const [reason, setReason] = useState<string>("");
+  const [hide, setHide] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
@@ -26,7 +27,12 @@ export function BlockAuthorButton({
     setPending(true);
     setError("");
     try {
-      await postJson<unknown>("/api/page-blocks", { action: "block", userId, reason: reason.trim() });
+      await postJson<unknown>("/api/page-blocks", {
+        action: "block",
+        userId,
+        reason: reason.trim(),
+        ...(hide && { hide }),
+      });
       setOpen(false);
       toast(t("block.done", { name }));
       onBlocked?.();
@@ -44,6 +50,7 @@ export function BlockAuthorButton({
         aria-label={t("block.buttonLabel", { name })}
         onClick={() => {
           setReason("");
+          setHide(false);
           setError("");
           setOpen(true);
         }}
@@ -69,6 +76,13 @@ export function BlockAuthorButton({
             onChange={(event) => setReason(event.currentTarget.value)}
           />
           <small>{t("block.reasonHelp")}</small>
+        </label>
+        <label className="choice">
+          <input type="checkbox" checked={hide} onChange={(event) => setHide(event.currentTarget.checked)} />
+          <span>
+            {t("block.hide")}
+            <small>{t("block.hideHelp")}</small>
+          </span>
         </label>
         <p role="alert" className="form-error">
           {error}

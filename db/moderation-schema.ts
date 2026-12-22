@@ -5,7 +5,8 @@ import { PAGE_BLOCK_SOURCES } from "./enums";
 import { enumCheck, streamers } from "./schema";
 
 // A block of one account on one page (docs/moderation.md). The account can read the page but cannot post, comment,
-// vote, react, or report spam there. Its content stays. The page owner or an admin adds and removes the row.
+// vote, react, or report spam there. Its content stays, and the page can hide it. The page owner or an admin adds and
+// removes the row.
 export const pageBlocks = sqliteTable(
   "page_blocks",
   {
@@ -21,6 +22,8 @@ export const pageBlocks = sqliteTable(
     reason: text("reason").notNull().default(""),
     // `page`: from a menu on the page. `report`: from the admin report queue.
     source: text("source", { enum: PAGE_BLOCK_SOURCES }).notNull(),
+    // 1: the page hides the topics, polls, and comments of the account from everyone else.
+    hidden: integer("hidden").notNull().default(0),
   },
   (table) => [
     primaryKey({ columns: [table.streamerId, table.userId] }),

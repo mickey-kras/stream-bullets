@@ -9,7 +9,8 @@ It also describes the admin report card. For page states (active, frozen, suspen
 | Report translations | `app/server/report-translation.server.ts` |
 | Report cards | `app/components/admin/report-groups.tsx`, `app/components/admin/author-sheet.tsx` |
 | Page owner controls | `app/components/block-author.tsx`, `app/components/tools/blocked-section.tsx` |
-| Tables | `db/moderation-schema.ts`. Migration `drizzle/0072_page_blocks.sql` |
+| SQL rules for hidden posts | `app/server/hidden-sql.ts` |
+| Tables | `db/moderation-schema.ts`. Migrations `drizzle/0072_page_blocks.sql` and `drizzle/0075_hidden_posts.sql` |
 | AI review of posts | `app/server/post-review.server.ts`, `app/server/held-posts.server.ts`, `app/lib/post-review.ts` |
 | Shared safety check | `app/server/safety-check.server.ts` (also used by the chat AI check) |
 | Review queue and author list | `app/components/tools/review-section.tsx`, `app/components/awaiting-review.tsx` |
@@ -24,12 +25,12 @@ A page block applies to one account on one page.
 - The blocked account cannot send reports with the reasons `harassment`, `spam`, `privacy`, or `other` about content of that page.
   It can send `illegal` reports, because Article 16 of the Digital Services Act of the EU requires a notice channel for illegal content.
 - The blocked account can delete its own topics, polls, and comments.
-- The content of the account stays on the page. The owner or an administrator can remove it.
+- The content of the account stays on the page. The owner or an administrator can [hide](#hidden-posts) or remove it.
 - A blocked account in a Mash Battle has no side. Its taps do not count.
   The live room reads the side of each player again every 5 seconds. A block during a battle stops the taps in 5 seconds or less.
 
 The page owner blocks an account from the **…** menu of a topic or a comment on the own page.
-The **Blocked accounts** section of Streamer tools (`/tools?view=blocked`) lists the blocked accounts, 100 at a time. Each row has **Unblock**, and **Load more blocked accounts** shows the next 100.
+The **Blocked accounts** section of Streamer tools (`/tools?view=blocked`) lists the blocked accounts, 100 at a time. Each row has **Hide posts** (or **Show posts**) and **Unblock**, and **Load more blocked accounts** shows the next 100.
 An administrator blocks or unblocks an author from the report card.
 
 These rules apply to a block:
@@ -37,15 +38,30 @@ These rules apply to a block:
 - An account cannot block itself (`cannot_block_self`).
 - Nobody can block the owner of a page on that page (`cannot_block_owner`).
 - Nobody can block an administrator (`cannot_block_admin`).
-- A block of a blocked account changes nothing. The response has `changed: false`.
+- A block of a blocked account changes nothing, unless the request changes `hide`. The response has `changed: false`.
 
 The table `page_blocks` keeps one row for each page and account: the time, the account that added the block, an optional reason, and the source.
 The source is `page` (a menu on the page) or `report` (the admin report queue).
 The row goes when the owner or an administrator removes the block. It also goes with the page or the account.
 
+### Hidden posts
+
+A block can also hide the topics, polls, and comments of the account on that page.
+The block dialog of the page owner and of the administrator has the check box **Also hide their topics, polls, and comments on this page**.
+The column `page_blocks.hidden` keeps the choice, and the request field is `hide`.
+
+- A hidden topic or poll does not show in the lists, in the overlay, or in the assistant tools. Its link opens the page without it.
+- A hidden comment does not show. A hidden comment with replies keeps its place, as a removed comment does, without its text and its author.
+- The comment count of a topic or a poll does not include hidden comments.
+- The notifications do not show hidden posts.
+- The author still sees the own posts, and can remove them.
+- The server deletes nothing. The posts show again after **Show posts** or **Unblock**.
+- The admin report card shows the reported text of a hidden post, because it keeps a snapshot.
+
 ## Account restrictions
 
 An administrator restricts an account on the whole site from the report card.
+The admin area names this action **Suspend account**. The account keeps read access.
 
 - The restricted account can sign in and read all pages.
 - The restricted account cannot create topics or polls, comment, vote, react, or like comments on any page. This includes the own page.
@@ -84,7 +100,7 @@ Each change writes one row to `moderation_actions` with the target kind `user` a
 | `account_restricted` | Restriction | Null |
 | `account_unrestricted` | Lift of a restriction | Null |
 
-The metadata keeps the source, the role of the actor (`owner` or `admin`), and the step-up state of an administrator.
+The metadata keeps the source, the role of the actor (`owner` or `admin`), the change of `hide`, and the step-up state of an administrator.
 A change that does nothing writes no row.
 
 ## Report card
@@ -92,8 +108,8 @@ A change that does nothing writes no row.
 The admin report card shows each reported item with its author and three groups of actions:
 
 - **Content**: **Remove content** and **Dismiss** act on the reported item.
-- **Author**: **Block on this page** (or **Unblock**) and **Restrict account** (or **Lift restriction**) act on the author.
-  The card shows author actions only on open items. It hides block actions for the page owner.
+- **Author**: **Block on this page** (or **Unblock**) and **Suspend account** (or **Lift suspension**) act on the author.
+  The card shows author actions on open and resolved items. It hides block actions for the page owner.
   It hides author actions for administrators and deleted accounts.
 - **Page**: a separate area with the title "Page: name — actions on the whole page". It holds **Dismiss all open**, **Freeze page**, and **Suspend page**.
 

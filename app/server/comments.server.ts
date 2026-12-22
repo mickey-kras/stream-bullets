@@ -23,6 +23,7 @@ import {
   getVisibleEntry,
   NothingRemoved,
 } from "./data.server";
+import { hiddenComment } from "./hidden-sql";
 import { HttpError } from "./http.server";
 import { chargeContent, chargePost, holdEdit, type Posted, type PostOptions } from "./post-review.server";
 import { followAnswerRanges } from "./answer-ranges.server";
@@ -50,20 +51,28 @@ interface CommentRow {
   likes: number;
   liked: number;
   reported: number;
+  hidden: number;
   answer: string | null;
 }
 
+// Bind the viewer three times.
 const commentColumns = `c.*,
       coalesce((SELECT json_group_array(json_object('userId',m.user_id,'start',m.start,'end',m.end))
         FROM comment_mentions m WHERE m.comment_id=c.id),'[]') AS mentions, u.name AS author, u.image AS avatar, u.avatar_preset,
       (SELECT count(*) FROM comment_likes l WHERE l.comment_id=c.id) AS likes,
       EXISTS(SELECT 1 FROM comment_likes l WHERE l.comment_id=c.id AND l.user_id=?) AS liked,
       EXISTS(SELECT 1 FROM content_reports cr WHERE cr.target_kind='comment' AND cr.target_id=c.id
-        AND cr.reporter_id=? AND cr.status='open') AS reported, ${ANSWER_COLUMN}`;
+        AND cr.reporter_id=? AND cr.status='open') AS reported,
+      (${hiddenComment("c")} AND c.author_id<>?) AS hidden, ${ANSWER_COLUMN}`;
 
-// A removed comment keeps its place in the thread but shows no author, text or likes.
+// A hidden comment (docs/moderation.md#hidden-posts) shows only to its author. With replies it keeps its place, as a
+// removed comment does. Binds the viewer.
+const listedComment = `(c.author_id=? OR NOT ${hiddenComment("c")}
+      OR EXISTS(SELECT 1 FROM entry_comments r WHERE r.parent_id=c.id))`;
+
+// A removed or hidden comment keeps its place in the thread but shows no author, text or likes.
 function commentValue(row: CommentRow): Comment {
-  const removed = row.removed_at !== null;
+  const removed = row.removed_at !== null || row.hidden === 1;
   return {
     id: row.id,
     entryId: row.entry_id,
@@ -99,7 +108,8 @@ const threadIds = `thread(root, id) AS (
       SELECT c.id, c.id FROM entry_comments c WHERE c.id IN (SELECT value FROM json_each(?))
       UNION ALL SELECT t.root, c.id FROM entry_comments c JOIN thread t ON c.parent_id=t.id
     )`;
-const replyColumns = `${commentColumns}, pu.name AS parent_author, p.removed_at IS NOT NULL AS parent_removed`;
+const replyColumns = `${commentColumns}, pu.name AS parent_author,
+    (p.removed_at IS NOT NULL OR ${hiddenComment("p")}) AS parent_removed`;
 
 function replyValue(row: ReplyRow): Comment {
   const parentAuthor = row.parent_removed === 1 ? "" : (row.parent_author ?? "");
@@ -128,7 +138,7 @@ async function replyWindows(
     WITH RECURSIVE ${threadIds}, ordered AS (
       SELECT t.root, t.id, row_number() OVER (PARTITION BY t.root ORDER BY c.created_at, c.id) AS n,
         count(*) OVER (PARTITION BY t.root) AS total
-      FROM thread t JOIN entry_comments c ON c.id=t.id WHERE t.id<>t.root
+      FROM thread t JOIN entry_comments c ON c.id=t.id WHERE t.id<>t.root AND ${listedComment}
     ), focus AS (SELECT root, n FROM ordered WHERE id=?)
     SELECT o.root, o.n, o.total, ${replyColumns}
     FROM ordered o LEFT JOIN focus f ON f.root=o.root JOIN entry_comments c ON c.id=o.id JOIN user u ON u.id=c.author_id
@@ -138,7 +148,9 @@ async function replyWindows(
   `)
     .bind(
       JSON.stringify(rootIds),
+      viewerId ?? "",
       focus ?? "",
+      viewerId ?? "",
       viewerId ?? "",
       viewerId ?? "",
       VISIBLE_REPLIES,
@@ -188,7 +200,7 @@ async function replyPage(
   const { results } = await env.DB.prepare(`
     WITH RECURSIVE ${threadIds}, ordered AS (
       SELECT t.id, row_number() OVER (ORDER BY c.created_at, c.id) AS n, count(*) OVER () AS total
-      FROM thread t JOIN entry_comments c ON c.id=t.id WHERE t.id<>t.root
+      FROM thread t JOIN entry_comments c ON c.id=t.id WHERE t.id<>t.root AND ${listedComment}
     )
     SELECT o.n, o.total, ${replyColumns} FROM ordered o JOIN entry_comments c ON c.id=o.id JOIN user u ON u.id=c.author_id
       LEFT JOIN entry_comments p ON p.id=c.parent_id LEFT JOIN user pu ON pu.id=p.author_id
@@ -197,6 +209,8 @@ async function replyPage(
   `)
     .bind(
       JSON.stringify([rootId]),
+      viewerId ?? "",
+      viewerId ?? "",
       viewerId ?? "",
       viewerId ?? "",
       ...(anchor ? [anchor.createdAt, anchor.id] : []),
@@ -228,7 +242,7 @@ export async function listComments(
   const threaded = query.view === "thread";
   const scope = threaded ? `${entryId}:thread` : entryId;
   const cursor = decodeCursor(query.cursor, scope, query.sort);
-  const parameters: (string | number)[] = [viewerId ?? "", viewerId ?? "", entryId];
+  const parameters: (string | number)[] = [viewerId ?? "", viewerId ?? "", viewerId ?? "", entryId, viewerId ?? ""];
   let where = "";
   if (cursor) {
     where = query.sort === "top" ? "WHERE (likes,created_at,id) < (?,?,?)" : "WHERE (created_at,id) < (?,?)";
@@ -237,7 +251,7 @@ export async function listComments(
   }
   const result = await env.DB.prepare(`SELECT * FROM (
     SELECT ${commentColumns}
-    FROM entry_comments c JOIN user u ON u.id=c.author_id WHERE c.entry_id=?${threaded ? " AND c.parent_id IS NULL" : ""}
+    FROM entry_comments c JOIN user u ON u.id=c.author_id WHERE c.entry_id=? AND ${listedComment}${threaded ? " AND c.parent_id IS NULL" : ""}
   ) ${where} ORDER BY ${query.sort === "top" ? "likes DESC," : ""}created_at DESC,id DESC LIMIT ${COMMENT_PAGE_SIZE + 1}`)
     .bind(...parameters)
     .all<CommentRow>();
@@ -472,9 +486,9 @@ export async function getCommentThread(
   const row = await env.DB.prepare(
     `SELECT ${commentColumns} FROM entry_comments c JOIN user u ON u.id=c.author_id WHERE c.id=?`,
   )
-    .bind(viewerId ?? "", viewerId ?? "", id)
+    .bind(viewerId ?? "", viewerId ?? "", viewerId ?? "", id)
     .first<CommentRow>();
-  if (row?.removed_at !== null || !(await getVisibleEntry(env, row.entry_id, viewerId)))
+  if (row?.removed_at !== null || row.hidden === 1 || !(await getVisibleEntry(env, row.entry_id, viewerId)))
     throw new HttpError(404, "Comment not found.");
   const root = await env.DB.prepare(`WITH RECURSIVE ancestors(id,parent_id) AS (
     SELECT id,parent_id FROM entry_comments WHERE id=?
@@ -486,7 +500,7 @@ export async function getCommentThread(
   const rootRow = await env.DB.prepare(
     `SELECT ${commentColumns} FROM entry_comments c JOIN user u ON u.id=c.author_id WHERE c.id=?`,
   )
-    .bind(viewerId ?? "", viewerId ?? "", root.id)
+    .bind(viewerId ?? "", viewerId ?? "", viewerId ?? "", root.id)
     .first<CommentRow>();
   const page = await env.DB.prepare(
     "SELECT s.handle FROM streamers s JOIN entries e ON e.streamer_id=s.id WHERE e.id=?",

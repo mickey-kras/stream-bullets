@@ -107,8 +107,9 @@ const sections = (legal: LegalDetails): readonly LegalSection[] => [
         </ul>
         <p>
           A streamer can block an account on their own page. A blocked account can still read the page, but cannot post
-          topics or polls, comment, vote, react, or report spam there. Do not use another account to get around a block.
-          A streamer cannot block an administrator.
+          topics or polls, comment, vote, react, or report spam there. The streamer can also hide the posts of a blocked
+          account on that page. Do not use another account to get around a block. A streamer cannot block an
+          administrator.
         </p>
       </>
     ),

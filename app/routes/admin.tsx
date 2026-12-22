@@ -219,7 +219,7 @@ function ApplicationCard({
   const resubmitted = application.updatedAt !== application.createdAt;
   return (
     <li>
-      <article className="info-card application-card" aria-labelledby={headingId}>
+      <article className="info-card application-card request-card" aria-labelledby={headingId}>
         <div className="application-head">
           <div className="application-who">
             <h2 id={headingId}>{application.name}</h2>
@@ -409,7 +409,7 @@ function RequestsView({
 }>): ReactNode {
   return (
     <>
-      <p>{t("admin.requests.intro")}</p>
+      <p className="muted">{t("admin.requests.intro")}</p>
       <nav className="tabs status-tabs level-2" aria-label={t("admin.requests.statusLabel")}>
         {statuses.map((item) => (
           <Link
@@ -487,7 +487,10 @@ function KeysReminder({ data }: Readonly<{ data: LoaderData }>): ReactNode {
         {t("admin.keysReminderTitle")}
       </strong>
       <p>
-        {t("admin.keysReminderBody")} <Link to="/admin?view=keys">{t("admin.keysReminderLink")}</Link>
+        {t("admin.keysReminderBody")}{" "}
+        <Link className="text-link" to="/admin?view=keys">
+          {t("admin.keysReminderLink")}
+        </Link>
       </p>
     </div>
   );
