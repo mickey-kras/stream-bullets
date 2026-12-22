@@ -57,7 +57,8 @@ function ask(entry: Entry): void {
     })
     // Without a translation, the entry stays in its original text.
     .catch((error: unknown) => {
-      if (error instanceof TranslationStopped) asked.delete(key);
+      // The page can ask again: when the entry comes back, or when the pause of the requests ends.
+      if (error instanceof TranslationStopped || translationOff()) asked.delete(key);
     });
 }
 

@@ -343,7 +343,7 @@ describe("public poll updates", (): void => {
     expect(alarm).toBe(deadline);
   });
 
-  it("bounds snapshots to fifty polls and excludes topics and other streamers", async (): Promise<void> => {
+  it("bounds snapshots to fifty polls and excludes topics, hidden posts and other streamers", async (): Promise<void> => {
     const inserts = Array.from({ length: 51 }, (_, index) =>
       database
         .prepare(
@@ -364,6 +364,17 @@ describe("public poll updates", (): void => {
           "INSERT INTO entries (id, streamer_id, title, kind, options, ends_at, revealed, created_at) VALUES (?, ?, ?, ?, ?, NULL, 0, ?)",
         )
         .bind(crypto.randomUUID(), crypto.randomUUID(), "Private scope", "choice", '["A","B"]', 100),
+    );
+    // The page hides the posts of this account (docs/moderation.md#hidden-posts).
+    inserts.push(
+      database
+        .prepare("INSERT INTO page_blocks (streamer_id, user_id, hidden) VALUES (?, 'hidden-author', 1)")
+        .bind(streamerId),
+      database
+        .prepare(
+          "INSERT INTO entries (id, streamer_id, title, kind, options, ends_at, revealed, created_at, author_id) VALUES (?, ?, ?, ?, ?, NULL, 0, ?, 'hidden-author')",
+        )
+        .bind(crypto.randomUUID(), streamerId, "Hidden poll", "choice", '["A","B"]', 200),
     );
     await database.batch(inserts);
     const { snapshot } = await connect();

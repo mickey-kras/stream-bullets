@@ -450,8 +450,8 @@ See [Moderation](moderation.md).
 | Endpoint | Body | Response |
 | --- | --- | --- |
 | `GET /api/page-blocks?cursor=` | - | `{blocks: PageBlock[], next}`. The blocked accounts of the page of the signed-in owner, the newest first, 100 on each page. Send `next` as `cursor` to get the next page. The last page has no `next` (null) |
-| `POST /api/page-blocks` | `{action: "block" \| "unblock", userId, reason?}` | `{blocked, changed}`. The owner blocks or unblocks an account on the own page |
-| `POST /api/admin/streamers/:id/blocks` | `{action: "block" \| "unblock", userId, reason?}` | `{blocked, changed}`. An administrator blocks or unblocks an account on a page |
+| `POST /api/page-blocks` | `{action: "block" \| "unblock", userId, reason?, hide?}` | `{blocked, changed}`. The owner blocks or unblocks an account on the own page. `hide` hides the posts of a blocked account on the page (`true`) or shows them again (`false`) |
+| `POST /api/admin/streamers/:id/blocks` | `{action: "block" \| "unblock", userId, reason?, hide?}` | `{blocked, changed}`. An administrator blocks or unblocks an account on a page |
 | `POST /api/admin/users/:id/restriction` | `{action: "restrict", reason, note?}` or `{action: "lift", note?}` | `{restricted}`. A repeated action returns `409` with the code `status_changed` |
 | `POST /api/admin/reports/translation` | `{targetKind, targetId, reportId?, locale}` | `{translation: {text, from?} \| null}`. The snapshot of the report `reportId` in `locale`. Without `reportId`, the newest snapshot |
 
@@ -684,6 +684,8 @@ For text in Latin letters, the library `eld` gives the language. When it is not 
 
 The server shows a translation only if it has the same Markdown blocks, marks, code, links and mentions as the comment.
 Lines in one paragraph can be different: the model joins lines that the author divided.
+The model can also divide a long paragraph into more paragraphs. Two paragraphs of the comment must stay two.
+
 The translation must also be in the language of the reader. The model sometimes answers in a different language.
 A line with only a link at the start or at the end of a comment does not go to the model. It stays as it is.
 

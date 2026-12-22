@@ -241,14 +241,24 @@ export function ItemRow({
         </span>
       </div>
       <ReportText item={item} />
-      <ReasonChips reasons={item.reasons} />
-      <p className="muted reporters">
-        {item.reports.map((report) => `${personName(report.reporter)} (${t(shortReasons[report.reason])})`).join(", ")}
-        {item.reportCount > item.reports.length &&
-          `, ${t("admin.reports.moreReporters", { count: item.reportCount - item.reports.length })}`}
-        {" · "}
-        {t("admin.reports.newest")} <DateTime time={newest} />
-      </p>
+      <div className="report-item-meta">
+        <ReasonChips reasons={item.reasons} />
+        <p className="muted reporters">
+          {item.reports
+            .map((report) => `${personName(report.reporter)} (${t(shortReasons[report.reason])})`)
+            .join(", ")}
+          {item.reportCount > item.reports.length &&
+            `, ${t("admin.reports.moreReporters", { count: item.reportCount - item.reports.length })}`}
+          {" · "}
+          {t("admin.reports.newest")} <DateTime time={newest} />
+        </p>
+        {item.entryId && handle && (
+          <Link className="text-link" to={`/@${handle}?entry=${item.entryId}`}>
+            <Icon name="external" size={16} />
+            {t("admin.reports.context")}
+          </Link>
+        )}
+      </div>
       {item.reports
         .filter((report) => report.details)
         .map((report) => (
@@ -256,12 +266,6 @@ export function ItemRow({
             {t("admin.reports.details", { name: personName(report.reporter), details: report.details })}
           </p>
         ))}
-      {item.entryId && handle && (
-        <Link className="text-link" to={`/@${handle}?entry=${item.entryId}`}>
-          <Icon name="external" size={16} />
-          {t("admin.reports.context")}
-        </Link>
-      )}
       <div className="report-item-actions">
         {item.status === "open" ? (
           <fieldset className="action-row" aria-label={t("admin.reports.itemActions", { kind })}>
@@ -292,7 +296,7 @@ export function ItemRow({
             )}
           </p>
         )}
-        {item.status === "open" && author.length > 0 && (
+        {author.length > 0 && (
           <fieldset
             className="action-row"
             aria-label={t("admin.reports.authorActions", { name: personName(item.author) })}
@@ -549,45 +553,47 @@ function GroupCard({
               {page && <p className="muted">@{page.handle}</p>}
             </div>
           </div>
+          <dl className="group-stats">
+            <div>
+              <dt>{t(filter === "open" ? "admin.reports.statOpen" : "admin.reports.statReports")}</dt>
+              <dd>{filter === "open" ? group.open : group.reports}</dd>
+            </div>
+            <div>
+              <dt>{t("admin.reports.statItems")}</dt>
+              <dd>{group.items}</dd>
+            </div>
+            <div>
+              <dt>{t("admin.reports.stat30")}</dt>
+              <dd>{group.last30Days}</dd>
+            </div>
+            <div>
+              <dt>{t("admin.reports.statNewest")}</dt>
+              <dd>
+                <DateTime time={group.newest} />
+              </dd>
+            </div>
+          </dl>
           {page && (
             <div className="mod-status">
               <StatusBadge status={page.status} />
             </div>
           )}
         </div>
-        <dl className="group-stats">
-          <div>
-            <dt>{t(filter === "open" ? "admin.reports.statOpen" : "admin.reports.statReports")}</dt>
-            <dd>{filter === "open" ? group.open : group.reports}</dd>
-          </div>
-          <div>
-            <dt>{t("admin.reports.statItems")}</dt>
-            <dd>{group.items}</dd>
-          </div>
-          <div>
-            <dt>{t("admin.reports.stat30")}</dt>
-            <dd>{group.last30Days}</dd>
-          </div>
-          <div>
-            <dt>{t("admin.reports.statNewest")}</dt>
-            <dd>
-              <DateTime time={group.newest} />
-            </dd>
-          </div>
-        </dl>
-        <ReasonChips reasons={group.reasons} />
-        <button
-          type="button"
-          className="text-button group-toggle"
-          aria-expanded={open}
-          aria-controls={detailId}
-          onClick={() => {
-            void toggle();
-          }}
-        >
-          <Icon name={open ? "chevron-up" : "chevron-down"} size={16} />
-          {open ? t("admin.reports.hideItems") : tn("admin.reports.showItems", group.items)}
-        </button>
+        <div className="group-foot">
+          <ReasonChips reasons={group.reasons} />
+          <button
+            type="button"
+            className="text-button group-toggle"
+            aria-expanded={open}
+            aria-controls={detailId}
+            onClick={() => {
+              void toggle();
+            }}
+          >
+            <Icon name={open ? "chevron-up" : "chevron-down"} size={16} />
+            {open ? t("admin.reports.hideItems") : tn("admin.reports.showItems", group.items)}
+          </button>
+        </div>
         <p className="form-error" role="alert">
           {error}
         </p>
@@ -631,8 +637,10 @@ function GroupCard({
         )}
         {(page || (group.open > 0 && filter !== "resolved")) && (
           <section className="page-zone" aria-labelledby={zoneId}>
-            <h3 id={zoneId}>{t("admin.reports.pageZoneTitle", { name })}</h3>
-            <p className="muted">{t("admin.reports.pageZoneHint")}</p>
+            <div>
+              <h3 id={zoneId}>{t("admin.reports.pageZoneTitle", { name })}</h3>
+              <p className="muted">{t("admin.reports.pageZoneHint")}</p>
+            </div>
             <div className="application-actions group-actions">
               {group.open > 0 && filter !== "resolved" && (
                 <button type="button" onClick={() => setDialog({ kind: "dismiss-all" })}>
@@ -753,40 +761,42 @@ export function ReportGroups({
 
   return (
     <>
-      <p>{t("admin.reports.intro")}</p>
-      <search className="search directory-search">
-        <Form method="get" action="/admin">
-          <input type="hidden" name="view" value="reports" />
-          {filter !== "open" && <input type="hidden" name="status" value={filter} />}
-          <label className="sr-only" htmlFor="group-search">
-            {t("admin.reports.search")}
-          </label>
-          <input
-            id="group-search"
-            type="search"
-            name="query"
-            maxLength={60}
-            defaultValue={query}
-            placeholder={t("admin.reports.searchPlaceholder")}
-          />
-          <span className="search-lead" aria-hidden="true">
-            <Icon name="search" size={18} />
-          </span>
-        </Form>
-      </search>
-      <nav className="tabs status-tabs level-2" aria-label={t("admin.reports.statusLabel")}>
-        {reportFilters.map((item) => (
-          <Link
-            key={item.value}
-            to={filterHref(item.value)}
-            className={item.value === filter ? "active" : ""}
-            aria-current={item.value === filter ? "page" : undefined}
-            preventScrollReset
-          >
-            {t(item.label)}
-          </Link>
-        ))}
-      </nav>
+      <p className="muted">{t("admin.reports.intro")}</p>
+      <div className="admin-toolbar">
+        <search className="search directory-search">
+          <Form method="get" action="/admin">
+            <input type="hidden" name="view" value="reports" />
+            {filter !== "open" && <input type="hidden" name="status" value={filter} />}
+            <label className="sr-only" htmlFor="group-search">
+              {t("admin.reports.search")}
+            </label>
+            <input
+              id="group-search"
+              type="search"
+              name="query"
+              maxLength={60}
+              defaultValue={query}
+              placeholder={t("admin.reports.searchPlaceholder")}
+            />
+            <span className="search-lead" aria-hidden="true">
+              <Icon name="search" size={18} />
+            </span>
+          </Form>
+        </search>
+        <nav className="tabs status-tabs level-2" aria-label={t("admin.reports.statusLabel")}>
+          {reportFilters.map((item) => (
+            <Link
+              key={item.value}
+              to={filterHref(item.value)}
+              className={item.value === filter ? "active" : ""}
+              aria-current={item.value === filter ? "page" : undefined}
+              preventScrollReset
+            >
+              {t(item.label)}
+            </Link>
+          ))}
+        </nav>
+      </div>
       <section aria-labelledby="reports-heading">
         <h2 className="sr-only" id="reports-heading">
           {t("admin.reports.heading", { filter: label })}
