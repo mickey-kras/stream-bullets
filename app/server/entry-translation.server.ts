@@ -169,19 +169,22 @@ export async function attachEntryTranslations(
   keep: readonly Locale[] = [],
 ): Promise<void> {
   if (entries.length === 0) return;
-  // A topic that was on stream names the stream: its title takes the stored translation of that stream.
-  await translateAnswers(
-    env,
-    entries.map((entry: Entry) => entry.onStream),
-    locale,
-    keep,
-  );
-  await loadLanguageDetector();
-  const { results } = await env.DB.prepare(
-    "SELECT entry_id, title, body, options FROM entry_translations WHERE locale=? AND entry_id IN (SELECT value FROM json_each(?))",
-  )
-    .bind(locale, JSON.stringify(entries.map((entry: Entry): string => entry.id)))
-    .all<{ entry_id: string; title: string | null; body: string | null; options: string | null }>();
+  // The three reads are independent: a page load waits for the slowest, not for their sum.
+  const [{ results }] = await Promise.all([
+    env.DB.prepare(
+      "SELECT entry_id, title, body, options FROM entry_translations WHERE locale=? AND entry_id IN (SELECT value FROM json_each(?))",
+    )
+      .bind(locale, JSON.stringify(entries.map((entry: Entry): string => entry.id)))
+      .all<{ entry_id: string; title: string | null; body: string | null; options: string | null }>(),
+    // A topic that was on stream names the stream: its title takes the stored translation of that stream.
+    translateAnswers(
+      env,
+      entries.map((entry: Entry) => entry.onStream),
+      locale,
+      keep,
+    ),
+    loadLanguageDetector(),
+  ]);
   const stored = new Map<string, EntryText | null>(
     results.map((row): [string, EntryText | null] => [
       row.entry_id,

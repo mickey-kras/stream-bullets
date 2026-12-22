@@ -75,6 +75,7 @@ const ranges = {
   "live-layers": [[87, 89]],
   "schedule-publishing": [[196, 197]],
   "post-review": [[112, 114]],
+  "page-preload": [[115, 115]],
 } as const satisfies Record<string, readonly (readonly [number, number])[]>;
 
 export type Spec = keyof typeof ranges;

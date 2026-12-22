@@ -271,6 +271,7 @@ Browser-only prototype topics and profiles never reached the server.
 - Mash taps enter durable storage before acknowledgement. Totals flush to D1 each second and recover after restart.
 - Rooms resync every 15 seconds while a Mash Battle or a timed poll runs. A quiet room resyncs every minute, so it can hibernate. Reconnect loads current state. Disconnected views refresh HTTP every 30 seconds.
 - See [live capacity](docs/live-room-capacity.md) for retry budgets and measured limits.
+- See [page speed](docs/performance.md) for the parallel page loader and the browser cache of tabs and topics.
 - HTTP limits are approximate per Cloudflare location. D1 mutation limits apply per account across targets. Neither stops coordinated multi-account abuse.
 - Pages allow 1,000 topics and polls. Discussions allow 10,000 comments. The app caps the HTTP bodies and page sizes.
 - Images accept PNG, JPEG, or WebP: at most 5 MB, 16 million pixels, and 8,192 pixels per side.

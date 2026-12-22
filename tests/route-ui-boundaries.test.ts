@@ -561,6 +561,12 @@ describe("streamer route data and visibility", (): void => {
         sort: kind === "topic" ? "top" : "newest",
       });
       expect(data.getEntry).toHaveBeenCalledWith(expect.anything(), "topic", null);
+      // The board of the address loads beside the entry; only an entry of the other kind loads its own board.
+      expect(data.listEntries).toHaveBeenCalledTimes(kind === "topic" ? 1 : 2);
+      expect(vi.mocked(data.listEntries).mock.lastCall?.[3]).toMatchObject({
+        kind: kind === "topic" ? "topics" : "polls",
+        sort: kind === "topic" ? "top" : "newest",
+      });
     },
   );
 
@@ -571,7 +577,9 @@ describe("streamer route data and visibility", (): void => {
       await expect(streamerRoute.loader(args("/@zed?entry=topic", { handle: "@zed" }))).rejects.toMatchObject({
         status: 404,
       });
-      expect(data.listEntries).not.toHaveBeenCalled();
+      // The board of the address loads beside the entry, so a page needs one read chain (docs/performance.md). The
+      // 404 discards it, and no second board loads for the kind of a missing entry.
+      expect(data.listEntries).toHaveBeenCalledTimes(1);
     },
   );
 

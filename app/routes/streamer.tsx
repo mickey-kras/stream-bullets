@@ -81,6 +81,8 @@ import type {
 } from "../types";
 import type { Route } from "./+types/streamer";
 import { detached } from "../lib/detached";
+import { cachedPageLoad, pageHidden, pageShown, PRELOAD_PARAM } from "../lib/page-preload";
+import { PagePreloads, preloadIntent } from "../components/streamer/page-preload";
 
 type View = StreamerView;
 type Dialog = "topic" | "poll" | "idea" | "event" | "card" | null;
@@ -215,43 +217,62 @@ async function loadPage(request: Request, app: AppContext, handle: string, viewe
   const owner = viewer?.id === streamer.ownerId;
   const now = Date.now();
   ownerVisit(app.env, streamer, owner, view);
+  const viewerId: string | null = viewer?.id || null;
+  const locale = requestLocale(request, viewer?.locale ?? null);
+  const keep = viewer?.keepOriginal ?? [];
+  // Each D1 read waits only for the reads it needs: a tab switch waits for about three round trips, not seven
+  // (docs/performance.md). An open entry decides the view; the board starts with the view of the address, which a
+  // link to an entry names, and loads again only when the entry is of the other kind.
+  const board = (kind: "topics" | "polls", filters: ReturnType<typeof boardFilters>) =>
+    listEntries(app.env, streamer, viewerId, { kind, cursor: null, ...filters });
+  const entryPage = async () => {
+    const requested = boardFilters(url.searchParams, view, official);
+    const [selected, first] = await Promise.all([
+      entryId ? getEntry(app.env, entryId, viewerId) : null,
+      board(view === "polls" ? "polls" : "topics", requested),
+    ]);
+    if (entryId && selected?.streamerId !== streamer.id) throw new Response("Conversation not found.", { status: 404 });
+    const entryOf: View = selected ? entryView(selected) : view;
+    const filters = boardFilters(url.searchParams, entryOf, official);
+    const sameBoard: boolean =
+      (entryOf === "polls") === (view === "polls") && filters.sort === requested.sort && filters.status === requested.status;
+    const loaded = sameBoard ? first : await board(entryOf === "polls" ? "polls" : "topics", filters);
+    await attachEntryTranslations(app.env, selected ? [...loaded.entries, selected] : loaded.entries, locale, keep);
+    return { selected, board: loaded, view: entryOf, ...filters };
+  };
+  // An open entry shows the topics or polls view: that view needs no cards and no topic choices.
+  const listed: View = entryId ? "topics" : view;
+  const pageParts = async () => {
+    const [schedule, cards, topicChoices] = await Promise.all([
+      pageSchedule(app.env, streamer, url.searchParams, now, owner),
+      listed === "community" && !official ? listCards(app.env, streamer.id) : null,
+      owner && listed === "schedule" ? listTopicChoices(app.env, streamer.id) : [],
+    ]);
+    await attachPageTranslations(
+      app.env,
+      streamer,
+      locale,
+      cards,
+      [...schedule.events, schedule.linkedEvent],
+      keep,
+      topicChoices,
+    );
+    return { schedule, cards, topicChoices };
+  };
 
-  const [selected, moderator, support, schedule, participation] = await Promise.all([
-    entryId ? getEntry(app.env, entryId, viewer?.id || null) : null,
+  const [entries, parts, moderator, support, participation] = await Promise.all([
+    entryPage(),
+    pageParts(),
     viewer ? isAdmin(app.env, viewer.id) : false,
     getSupport(app.env, streamer.id),
-    pageSchedule(app.env, streamer, url.searchParams, now, owner),
     // A blocked or restricted account reads the page without the composer (docs/moderation.md).
     viewer ? pageParticipation(app.env, streamer.id, viewer.id) : ("ok" as const),
   ]);
-  if (entryId && selected?.streamerId !== streamer.id) throw new Response("Conversation not found.", { status: 404 });
-  if (selected) view = entryView(selected);
-  const { sort, query, status } = boardFilters(url.searchParams, view, official);
-  const [board, cards, topicChoices] = await Promise.all([
-    listEntries(app.env, streamer, viewer?.id || null, {
-      kind: view === "polls" ? "polls" : "topics",
-      sort,
-      query,
-      cursor: null,
-      status,
-    }),
-    view === "community" && !official ? listCards(app.env, streamer.id) : null,
-    owner && view === "schedule" ? listTopicChoices(app.env, streamer.id) : [],
-  ]);
-  const locale = requestLocale(request, viewer?.locale ?? null);
-  const keep = viewer?.keepOriginal ?? [];
-  await attachEntryTranslations(app.env, selected ? [...board.entries, selected] : board.entries, locale, keep);
-  await attachPageTranslations(
-    app.env,
-    streamer,
-    locale,
-    cards,
-    [...schedule.events, schedule.linkedEvent],
-    keep,
-    topicChoices,
-  );
+  const { selected, board: loadedBoard, sort, query, status } = entries;
+  view = entries.view;
+  const { schedule, cards, topicChoices } = parts;
   return {
-    board,
+    board: loadedBoard,
     selected,
     viewer,
     moderator,
@@ -277,13 +298,37 @@ export const loader = withRouteErrors(async ({ request, context, params }: Loade
   const viewer = await requestViewer(request, app);
   if (viewer || app.env.APP_ENV !== "production") return loadPage(request, app, handle, viewer);
   // A signed-out visitor: the data depends only on the address and the language (app/server/anonymous-cache.server.ts).
+  // A preload (app/lib/page-preload.ts) shares the key of its address.
   const url: URL = new URL(request.url);
+  url.searchParams.delete(PRELOAD_PARAM);
   const key: string = `streamer|${url.pathname}${url.search}|${requestLocale(request, null)}`;
   const now: number = Date.now();
   const data = await cachedForAnonymous(key, now, () => loadPage(request, app, handle, null));
   // The page clocks start from these times: each visitor gets the time of its own request, on a copy.
   return { ...data, board: { ...data.board, serverNow: now }, serverNow: now };
 });
+
+// Tabs and topics open from a short browser cache that hover, focus and press fill (app/lib/page-preload.ts). A
+// preload gives its fetcher no data: only the navigation that follows reads it.
+export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return (await cachedPageLoad(request.url, serverLoader)) as Awaited<ReturnType<typeof serverLoader>>;
+}
+
+// Keep the data of the address on screen for a later visit, and refresh data that came from the cache and is no
+// longer fresh.
+function usePageCache(data: Parameters<typeof pageShown>[1], revalidate: () => Promise<void>): void {
+  const here = useLocation();
+  const href: string = `${here.pathname}${here.search}`;
+  // Only new data can be stale: a change of the discussion or dialog parameter keeps the data, and asks for nothing.
+  const seen = useRef<object | null>(null);
+  useEffect(() => {
+    const stale: boolean = pageShown(href, data);
+    if (seen.current === data) return;
+    seen.current = data;
+    if (stale) detached(revalidate());
+  }, [href, data, revalidate]);
+  useEffect(() => () => pageHidden(href), [href]);
+}
 
 function mergeLiveEntry(entry: Entry | null, snapshot: LiveSnapshot | null, revision: number): Entry | null {
   if (!entry || !snapshot || snapshot.revision < revision) return entry;
@@ -342,6 +387,7 @@ export default function StreamerPage(): ReactNode {
   const here = useLocation();
   const go = useNavigate();
   const revalidator = useRevalidator();
+  usePageCache(data, revalidator.revalidate);
   const refresh = useCallback(async (): Promise<void> => {
     try {
       await refreshData();
@@ -424,6 +470,10 @@ export default function StreamerPage(): ReactNode {
   }, [boardKey]);
 
   function navigate(next: View, entryId?: string): void {
+    setSearchParams(navigateParams(next, entryId));
+  }
+
+  function navigateParams(next: View, entryId?: string): URLSearchParams {
     const params = new URLSearchParams();
     params.set("view", next);
     if (entryId) params.set("entry", entryId);
@@ -432,17 +482,23 @@ export default function StreamerPage(): ReactNode {
       if (query) params.set("query", query);
       if (status) params.set("status", status);
     }
-    setSearchParams(params);
+    return params;
+  }
+
+  // The address of an entry opened from the list: the list filters stay.
+  function listEntryParams(next: View, entryId: string): URLSearchParams {
+    if (searchParams.has("entry")) return navigateParams(next, entryId);
+    const params = new URLSearchParams(searchParams);
+    params.set("view", next);
+    params.set("entry", entryId);
+    params.delete("intent");
+    return params;
   }
 
   // Save list history when opening an entry.
   function openFromList(next: View, entryId: string): void {
     if (searchParams.has("entry")) return navigate(next, entryId);
-    const params = new URLSearchParams(searchParams);
-    params.set("view", next);
-    params.set("entry", entryId);
-    params.delete("intent");
-    setSearchParams(params, { state: { listReturn: true } satisfies ListReturnState });
+    setSearchParams(listEntryParams(next, entryId), { state: { listReturn: true } satisfies ListReturnState });
   }
 
   /** Back to the list: the previous history entry when the list opened this detail, so filters, scroll and focus stay. */
@@ -718,6 +774,7 @@ export default function StreamerPage(): ReactNode {
           )
         }
         onSelect={(id: string) => openFromList("topics", id)}
+        preload={(id: string) => preloadIntent(`${here.pathname}?${listEntryParams("topics", id)}`)}
         onSort={(next: SortOrder) => changeBoard("sort", next)}
         onSearch={(next: string) => changeBoard("query", next)}
         onLoadMore={() => void loadMore()}
@@ -1013,6 +1070,7 @@ export default function StreamerPage(): ReactNode {
         </div>
       )}
       {renderPage()}
+      <PagePreloads />
       {fab && (
         <button type="button" className="fab gold" onClick={() => setDialog(fab.dialog)}>
           <Icon name="plus" size={20} />

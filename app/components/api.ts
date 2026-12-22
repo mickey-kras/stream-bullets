@@ -1,4 +1,5 @@
 import { getLocale, intlLocale, t, type MessageId } from "../i18n";
+import { forgetPreloads } from "../lib/page-preload";
 
 // API error with a stable optional server code.
 export class ApiError extends Error {
@@ -42,6 +43,8 @@ export async function requestJson<T>(
   if (!url.startsWith("/api/")) throw new ApiError(fallback, 0, null);
   const { pathname, search } = new URL(url, "https://local.invalid");
   if (!pathname.startsWith("/api/")) throw new ApiError(fallback, 0, null);
+  // A write can change any page: kept page loads are no longer current (app/lib/page-preload.ts).
+  if (init?.method && !["GET", "HEAD"].includes(init.method.toUpperCase())) forgetPreloads();
   const response: Response = await fetch(`/api/${pathname.slice("/api/".length)}${search}`, {
     ...init,
     mode: "same-origin",
