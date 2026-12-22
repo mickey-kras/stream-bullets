@@ -152,7 +152,7 @@ Three pages show Streamer tools:
 - Each control is a minimum of 44px high and 44px wide.
 - Corners are 4px on controls and panels. Use `radius-control` and `radius-panel`.
 - Only chips, the live pill, the countdown pill of the overlay, and avatars have a full round shape.
-- Page content is a maximum of 1250px wide.
+- Page content is a maximum of 1250px wide. Streamer tools is a maximum of 1300px wide in each section.
 - The header is sticky and a minimum of 100px high on a desktop. The footer is 52px high.
 - The topic board divides into a list of 40% and a detail of 60%. Below 700px, the two parts are in one column.
 

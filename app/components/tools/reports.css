@@ -4,9 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding-top: 16px;
+  margin-top: 28px;
 }
 /* The row of the stream picker is a container: the labels of its actions follow its width. The limits are in rem, so
    a larger text size gets the shorter labels at a larger width. */
@@ -100,9 +98,15 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+/* The line that shows while the reports load. */
+.ov-control > .report-meta {
+  margin-top: 28px;
+}
 .report-empty {
-  max-width: 1300px;
-  margin: 0 auto;
+  margin-block: 28px 0;
+  padding: 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-panel);
   color: var(--muted);
 }
 .report-part {
@@ -361,9 +365,35 @@
     break-inside: avoid;
   }
 }
-/* The naughty list: the advice of a ban is words, not a color alone. */
+/* The naughty list: a panel below the report. The advice of a ban is words, not a color alone. */
+.report-panel[data-naughty-list] {
+  margin-top: 24px;
+}
+/* A wide screen has columns, so the parts of all rows are in line: the viewer, the counts, the advice, the actions. */
+@media (min-width: 62em) {
+  .report-naughty > li {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr) auto;
+    align-items: center;
+    gap: 16px;
+  }
+  .report-naughty > li > p {
+    margin: 0;
+  }
+  .report-naughty > li > p > .report-meta {
+    display: block;
+  }
+  .report-naughty > li > :is(.tl-actions, .tl-mod-confirm) {
+    grid-column: 4;
+    justify-self: end;
+  }
+}
 .report-naughty-item p {
   margin: 0 0 0.25rem;
+}
+.report-naughty :is(select, button) {
+  min-height: 44px;
+  padding: 8px 12px;
 }
 .report-naughty-advice {
   font-weight: 700;

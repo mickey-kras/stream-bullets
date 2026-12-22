@@ -77,10 +77,12 @@ The behavior is in `docs/streamer-tools.md`, in the section Activity.
 ## Channels
 
 - The cards are in one row and have the same height.
-- A connected card has three lines:
-  1. The platform pill is at the left. The status icon and the account name are at the right, with their centers on one line.
-  2. Reconnect (`refresh`) and Disconnect (`close`) fill the line in two equal columns. They look the same on each card. The **Disconnect** button uses the `danger-*` tokens.
-  3. A closed `details` element at the bottom of the card gives what the app reads and the limits.
+- A connected card has four lines:
+  1. The platform pill.
+  2. The status icon and the account name, with their centers on one line.
+  3. Reconnect (`refresh`) and Disconnect (`close`) fill the line in two equal columns. They look the same on each card. The **Disconnect** button uses the `danger-*` tokens.
+     If a word is too long for its column, the buttons are in two lines.
+  4. A closed `details` element at the bottom of the card gives what the app reads and the limits.
 - The status is an icon with a tooltip, not a line of text.
 - A card without a connection has the platform pill and the **Connect** button on one line.
 - Alerts and goals read the support events from each connected channel. There is no switch.
