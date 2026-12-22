@@ -154,6 +154,40 @@ describe("streamer page preloads", (): void => {
     expect(wantsPreload("/@a?view=polls", clock)).toBe(true);
   });
 
+  it("does not keep a preload that starts while a write is in flight", async (): Promise<void> => {
+    let answer: (response: Response) => void = (): void => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((): Promise<Response> => new Promise((resolve) => (answer = resolve))),
+    );
+    const write = postJson("/api/streamers/a", { action: "delete" });
+    // The preload reads the server before the write commits, so its data is old.
+    await cachedPageLoad(preloadHref("/@a?view=polls"), server(page(clock)), now);
+    expect(wantsPreload("/@a?view=polls", clock)).toBe(false);
+    answer(Response.json({}));
+    await write;
+    expect(wantsPreload("/@a?view=polls", clock)).toBe(true);
+    const load = server(page(clock));
+    await cachedPageLoad("/@a?view=polls", load, now);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not keep the shown data again when only the discussion changes after a write", async (): Promise<void> => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((): Promise<Response> => Promise.resolve(Response.json({}))),
+    );
+    const before = page(clock);
+    pageShown("/@a?view=topics", before, clock);
+    await postJson("/api/streamers/a", { action: "vote" });
+    // The same loader data stays on screen while the address gains a discussion.
+    pageShown("/@a?view=topics&discussion=1", before, clock);
+    pageHidden("/@a?view=topics&discussion=1");
+    const load = server(page(clock));
+    await cachedPageLoad("/@a?view=topics", load, now);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
   it("never serves the data of another viewer", async (): Promise<void> => {
     pageShown("/@a?view=topics", page(clock, "alice"), clock);
     await cachedPageLoad(preloadHref("/@a?view=polls"), server(page(clock, "alice")), now);

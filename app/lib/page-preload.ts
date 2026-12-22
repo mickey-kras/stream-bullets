@@ -39,6 +39,8 @@ interface Kept {
 const kept = new Map<string, Kept>();
 // When each page data object arrived: the page refreshes data that is older than FRESH_MS.
 const arrivals = new WeakMap<object, number>();
+// The cache generation in which each page data object was loaded. Data from before a `forgetPreloads` is never kept.
+const generations = new WeakMap<object, number>();
 let shown: string | null = null;
 let shownViewer: string | null | undefined;
 // A load that started before `forgetPreloads` does not enter the cache when it ends.
@@ -85,6 +87,7 @@ function load<T extends TimedPageData>(key: string, run: () => Promise<T>, now: 
     (data: T): void => {
       const at: number = now();
       arrivals.set(data, at);
+      generations.set(data, started);
       if (kept.get(key) !== entry) return;
       if (started === generation) entry.at = at;
       else kept.delete(key);
@@ -106,6 +109,7 @@ function aged<T extends TimedPageData>(data: T, at: number, now: number): T {
     board: { ...data.board, serverNow: data.board.serverNow + age },
   };
   arrivals.set(copy, at);
+  generations.set(copy, generations.get(data) ?? generation);
   return copy;
 }
 
@@ -143,12 +147,17 @@ export async function cachedPageLoad<T extends TimedPageData>(
 
 /**
  * The page shows `data` at `href`. Keeps it for a later visit, and tells whether it is older than FRESH_MS and needs
- * a refresh. A new viewer forgets the cache.
+ * a refresh. A new viewer forgets the cache. Data loaded before the last write is shown but not kept again: a change
+ * of the discussion or dialog parameter keeps the same data object on screen after the write forgot it.
  */
 export function pageShown(href: string, data: TimedPageData, now: number = Date.now()): boolean {
   const key: string = pageKey(href);
   const viewer: string | null = data.viewer?.id ?? null;
-  if (shownViewer !== undefined && shownViewer !== viewer) forgetPreloads();
+  if (shownViewer !== undefined && shownViewer !== viewer) {
+    forgetPreloads();
+    // This data is the new viewer's own, so it is current.
+    generations.set(data, generation);
+  }
   shownViewer = viewer;
   shown = key;
   let at: number | undefined = arrivals.get(data);
@@ -157,8 +166,10 @@ export function pageShown(href: string, data: TimedPageData, now: number = Date.
     at = now;
     arrivals.set(data, at);
   }
+  if (!generations.has(data)) generations.set(data, generation);
   const current: Kept | undefined = kept.get(key);
-  if (!current || (current.at !== null && current.at < at)) {
+  const keepable: boolean = generations.get(data) === generation;
+  if (keepable && (!current || (current.at !== null && current.at < at))) {
     kept.delete(key);
     kept.set(key, { at, promise: Promise.resolve(data) });
     prune(now);
