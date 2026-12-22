@@ -395,7 +395,7 @@ function CharactersScreen({ layers, change }: Readonly<Pick<SettingsProps, "laye
   const orientation: Orientation = layers.orientation;
   const rect: CellRect | null = layers.cells[orientation].characters;
   const full: CellRect = fullScreen(orientation);
-  const filled: boolean = rect !== null && rect.w === full.w && rect.h === full.h;
+  const filled: boolean = rect?.w === full.w && rect.h === full.h;
   return (
     <button
       type="button"

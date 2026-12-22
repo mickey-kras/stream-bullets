@@ -151,7 +151,7 @@ export function ReportsSection(): ReactNode {
   }
 
   // A live report reads its newest checkpoint each minute. Its end updates the list too.
-  const live: boolean = detail !== null && detail.id === selected && detail.status === "live";
+  const live: boolean = detail?.id === selected && detail.status === "live";
   useEffect((): (() => void) | undefined => {
     if (!live || selected === null) return undefined;
     const timer = setInterval((): void => {
