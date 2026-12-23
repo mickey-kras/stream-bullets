@@ -56,7 +56,7 @@ The deployment job applies migrations before it deploys the Worker. Thus, the sc
    ```
 
 3. Make sure that the target version can use the current schema. Look at each new migration file. The target code must not read or write a table or column that a migration removed or renamed. The target code must not insert rows without a value for a new `NOT NULL` column that has no default. If a migration is not compatible, do not roll back. Revert the change through a PR. You can also restore D1. Refer to [Restore D1](#restore-d1).
-4. Make sure that the Durable Object classes did not change after the target commit: `exports` in `cloudflare.config.ts`, or `migrations` in `wrangler.jsonc` for an older commit. Cloudflare refuses a rollback across a Durable Object class migration.
+4. Make sure that the Durable Object classes did not change after the target commit: `exports` in `cloudflare.config.ts`, or `migrations` in `wrangler.jsonc` for a commit before it. Cloudflare refuses a rollback across a Durable Object class migration.
 5. Roll back:
 
    ```sh

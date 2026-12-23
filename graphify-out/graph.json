@@ -90885,7 +90885,7 @@
       "relation": "calls",
       "source": "tests_build_output_localworker",
       "source_file": "tests/build-output.ts",
-      "source_location": "L111",
+      "source_location": "L110",
       "target": "tests_build_output_missing",
       "weight": 1.0
     },
@@ -90897,7 +90897,7 @@
       "relation": "calls",
       "source": "tests_build_output_localworker",
       "source_file": "tests/build-output.ts",
-      "source_location": "L122",
+      "source_location": "L111",
       "target": "tests_build_output_fromoutput",
       "weight": 1.0
     },
@@ -90909,7 +90909,7 @@
       "relation": "calls",
       "source": "tests_build_output_serverbundle_583ebcab77f3",
       "source_file": "tests/build-output.ts",
-      "source_location": "L130",
+      "source_location": "L118",
       "target": "tests_build_output_missing",
       "weight": 1.0
     },
@@ -360165,7 +360165,7 @@
       "relation": "contains",
       "source": "tests_build_output",
       "source_file": "tests/build-output.ts",
-      "source_location": "L126",
+      "source_location": "L115",
       "target": "tests_build_output_serverbundle_583ebcab77f3",
       "weight": 1.0
     },
@@ -360188,17 +360188,6 @@
       "source": "tests_build_output",
       "source_file": "tests/build-output.ts",
       "source_location": "L26",
-      "target": "tests_build_output_legacyconfig",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_build_output",
-      "source_file": "tests/build-output.ts",
-      "source_location": "L27",
       "target": "tests_build_output_outputworker",
       "weight": 1.0
     },
@@ -360209,7 +360198,7 @@
       "relation": "contains",
       "source": "tests_build_output",
       "source_file": "tests/build-output.ts",
-      "source_location": "L30",
+      "source_location": "L29",
       "target": "tests_build_output_outputbinding",
       "weight": 1.0
     },
@@ -360220,7 +360209,7 @@
       "relation": "contains",
       "source": "tests_build_output",
       "source_file": "tests/build-output.ts",
-      "source_location": "L42",
+      "source_location": "L41",
       "target": "tests_build_output_outputconfig",
       "weight": 1.0
     },
@@ -360231,7 +360220,7 @@
       "relation": "contains",
       "source": "tests_build_output",
       "source_file": "tests/build-output.ts",
-      "source_location": "L52",
+      "source_location": "L51",
       "target": "tests_build_output_missing",
       "weight": 1.0
     },
@@ -360242,7 +360231,7 @@
       "relation": "contains",
       "source": "tests_build_output",
       "source_file": "tests/build-output.ts",
-      "source_location": "L57",
+      "source_location": "L56",
       "target": "tests_build_output_fromoutput",
       "weight": 1.0
     },
@@ -403985,7 +403974,7 @@
       "label": "OutputBinding",
       "norm_label": "outputbinding",
       "source_file": "tests/build-output.ts",
-      "source_location": "L30"
+      "source_location": "L29"
     },
     {
       "_callable": true,
@@ -403997,7 +403986,7 @@
       "label": "OutputConfig",
       "norm_label": "outputconfig",
       "source_file": "tests/build-output.ts",
-      "source_location": "L42"
+      "source_location": "L41"
     },
     {
       "_callable": true,
@@ -448647,7 +448636,7 @@
       "label": "fromOutput()",
       "norm_label": "fromoutput()",
       "source_file": "tests/build-output.ts",
-      "source_location": "L57"
+      "source_location": "L56"
     },
     {
       "_callable": true,
@@ -448669,7 +448658,7 @@
       "label": "missing()",
       "norm_label": "missing()",
       "source_file": "tests/build-output.ts",
-      "source_location": "L52"
+      "source_location": "L51"
     },
     {
       "_callable": true,
@@ -448680,7 +448669,7 @@
       "label": "serverBundle()",
       "norm_label": "serverbundle()",
       "source_file": "tests/build-output.ts",
-      "source_location": "L126"
+      "source_location": "L115"
     },
     {
       "_callable": true,
@@ -481283,21 +481272,11 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "tests_build_output_legacyconfig",
-      "label": "legacyConfig",
-      "norm_label": "legacyconfig",
-      "source_file": "tests/build-output.ts",
-      "source_location": "L26"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "tests_build_output_outputworker",
       "label": "outputWorker",
       "norm_label": "outputworker",
       "source_file": "tests/build-output.ts",
-      "source_location": "L27"
+      "source_location": "L26"
     },
     {
       "_origin": "ast",
