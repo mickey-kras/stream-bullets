@@ -32,7 +32,7 @@ Recovery needs site-operator access to production D1 through Cloudflare.
 2. Delete the keys and record the reset:
 
    ```sh
-   pnpm exec wrangler d1 execute DB --env production --remote --command "DELETE FROM passkey WHERE user_id='<USER_ID>'; INSERT INTO moderation_actions (id, target_kind, target_id, action, reason, actor_id, created_at) VALUES (lower(hex(randomblob(16))), 'passkey', '<USER_ID>', 'keys_reset', 'operator recovery', NULL, unixepoch()*1000);"
+   pnpm exec cf d1 query 9d80f5b9-9099-4efc-9797-c5ca1314bfbf --sql "DELETE FROM passkey WHERE user_id='<USER_ID>'; INSERT INTO moderation_actions (id, target_kind, target_id, action, reason, actor_id, created_at) VALUES (lower(hex(randomblob(16))), 'passkey', '<USER_ID>', 'keys_reset', 'operator recovery', NULL, unixepoch()*1000);"
    ```
 
 3. Ask the administrator to sign out, sign in, and register two keys within 5 minutes.

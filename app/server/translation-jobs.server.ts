@@ -7,7 +7,7 @@ import { translatePendingPages } from "./page-translation.server";
 import { inTurn } from "./sequence";
 import { DAY_STARTS_KEY, startsToday, translateComment } from "./translation.server";
 
-// The cron trigger of the translation run. See wrangler.jsonc.
+// The cron trigger of the translation run. See cloudflare.config.ts.
 export const TRANSLATION_CRON = "*/10 * * * *";
 // The items of each kind that one run translates to English. One item starts the model at most one time, and each
 // start has 5 or 6 database statements. D1 permits 1000 statements in one run of the Worker.
