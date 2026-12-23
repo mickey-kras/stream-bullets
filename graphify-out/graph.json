@@ -356679,7 +356679,7 @@
       "relation": "contains",
       "source": "docs_recovery_production_recovery",
       "source_file": "docs/recovery.md",
-      "source_location": "L119",
+      "source_location": "L125",
       "target": "docs_recovery_r2_images_after_a_d1_restore",
       "weight": 1.0
     },
@@ -356690,7 +356690,7 @@
       "relation": "contains",
       "source": "docs_recovery_production_recovery",
       "source_file": "docs/recovery.md",
-      "source_location": "L142",
+      "source_location": "L148",
       "target": "docs_recovery_durable_object_pollroom_state_after_a_d1_restore",
       "weight": 1.0
     },
@@ -356701,7 +356701,7 @@
       "relation": "contains",
       "source": "docs_recovery_production_recovery",
       "source_file": "docs/recovery.md",
-      "source_location": "L158",
+      "source_location": "L164",
       "target": "docs_recovery_checks_after_recovery",
       "weight": 1.0
     },
@@ -356756,7 +356756,7 @@
       "relation": "contains",
       "source": "docs_recovery_restore_d1",
       "source_file": "docs/recovery.md",
-      "source_location": "L105",
+      "source_location": "L111",
       "target": "docs_recovery_restore",
       "weight": 1.0
     },
@@ -356767,7 +356767,7 @@
       "relation": "contains",
       "source": "docs_recovery_restore_d1",
       "source_file": "docs/recovery.md",
-      "source_location": "L113",
+      "source_location": "L119",
       "target": "docs_recovery_after_the_restore",
       "weight": 1.0
     },
@@ -357691,7 +357691,7 @@
       "relation": "contains",
       "source": "readme_local_use",
       "source_file": "README.md",
-      "source_location": "L134",
+      "source_location": "L136",
       "target": "readme_admin_security_keys",
       "weight": 1.0
     },
@@ -357702,7 +357702,7 @@
       "relation": "contains",
       "source": "readme_quality_gates",
       "source_file": "README.md",
-      "source_location": "L379",
+      "source_location": "L381",
       "target": "readme_board_refreshes_and_public_image_cache",
       "weight": 1.0
     },
@@ -357713,7 +357713,7 @@
       "relation": "contains",
       "source": "readme_streambullets",
       "source_file": "README.md",
-      "source_location": "L166",
+      "source_location": "L168",
       "target": "readme_check_a_change",
       "weight": 1.0
     },
@@ -357735,7 +357735,7 @@
       "relation": "contains",
       "source": "readme_streambullets",
       "source_file": "README.md",
-      "source_location": "L187",
+      "source_location": "L189",
       "target": "readme_deploy_to_cloudflare",
       "weight": 1.0
     },
@@ -357746,7 +357746,7 @@
       "relation": "contains",
       "source": "readme_streambullets",
       "source_file": "README.md",
-      "source_location": "L253",
+      "source_location": "L255",
       "target": "readme_prototype_data",
       "weight": 1.0
     },
@@ -357757,7 +357757,7 @@
       "relation": "contains",
       "source": "readme_streambullets",
       "source_file": "README.md",
-      "source_location": "L259",
+      "source_location": "L261",
       "target": "readme_security_and_operating_limits",
       "weight": 1.0
     },
@@ -357768,7 +357768,7 @@
       "relation": "contains",
       "source": "readme_streambullets",
       "source_file": "README.md",
-      "source_location": "L290",
+      "source_location": "L292",
       "target": "readme_legal_pages",
       "weight": 1.0
     },
@@ -357779,7 +357779,7 @@
       "relation": "contains",
       "source": "readme_streambullets",
       "source_file": "README.md",
-      "source_location": "L303",
+      "source_location": "L305",
       "target": "readme_quality_gates",
       "weight": 1.0
     },
@@ -357790,7 +357790,7 @@
       "relation": "contains",
       "source": "readme_streambullets",
       "source_file": "README.md",
-      "source_location": "L399",
+      "source_location": "L401",
       "target": "readme_license",
       "weight": 1.0
     },
@@ -383015,7 +383015,7 @@
       "relation": "references",
       "source": "readme",
       "source_file": "README.md",
-      "source_location": "L118",
+      "source_location": "L120",
       "target": "docs_channel_connections",
       "weight": 1.0
     },
@@ -383026,7 +383026,7 @@
       "relation": "references",
       "source": "readme",
       "source_file": "README.md",
-      "source_location": "L121",
+      "source_location": "L123",
       "target": "docs_api",
       "weight": 1.0
     },
@@ -383037,7 +383037,7 @@
       "relation": "references",
       "source": "readme",
       "source_file": "README.md",
-      "source_location": "L154",
+      "source_location": "L156",
       "target": "security",
       "weight": 1.0
     },
@@ -383059,7 +383059,7 @@
       "relation": "references",
       "source": "readme",
       "source_file": "README.md",
-      "source_location": "L213",
+      "source_location": "L215",
       "target": "docs_recovery",
       "weight": 1.0
     },
@@ -383070,7 +383070,7 @@
       "relation": "references",
       "source": "readme",
       "source_file": "README.md",
-      "source_location": "L273",
+      "source_location": "L275",
       "target": "docs_live_room_capacity",
       "weight": 1.0
     },
@@ -383081,7 +383081,7 @@
       "relation": "references",
       "source": "readme",
       "source_file": "README.md",
-      "source_location": "L274",
+      "source_location": "L276",
       "target": "docs_performance",
       "weight": 1.0
     },
@@ -390525,7 +390525,7 @@
       "relation": "references",
       "source": "readme_deploy_to_cloudflare",
       "source_file": "README.md",
-      "source_location": "L247",
+      "source_location": "L249",
       "target": "app_server_channel_ingest_channelingest",
       "weight": 1.0
     },
@@ -390669,7 +390669,7 @@
       "relation": "references",
       "source": "docs_recovery_durable_object_pollroom_state_after_a_d1_restore",
       "source_file": "docs/recovery.md",
-      "source_location": "L144",
+      "source_location": "L150",
       "target": "app_server_poll_room_pollroom",
       "weight": 1.0
     },
@@ -390693,7 +390693,7 @@
       "relation": "references",
       "source": "readme_deploy_to_cloudflare",
       "source_file": "README.md",
-      "source_location": "L246",
+      "source_location": "L249",
       "target": "app_server_poll_room_pollroom",
       "weight": 1.0
     },
@@ -491394,7 +491394,7 @@
       "node_kind": "heading",
       "norm_label": "after the restore",
       "source_file": "docs/recovery.md",
-      "source_location": "L113"
+      "source_location": "L119"
     },
     {
       "_origin": "ast",
@@ -491405,7 +491405,7 @@
       "node_kind": "heading",
       "norm_label": "checks after recovery",
       "source_file": "docs/recovery.md",
-      "source_location": "L158"
+      "source_location": "L164"
     },
     {
       "_origin": "ast",
@@ -491427,7 +491427,7 @@
       "node_kind": "heading",
       "norm_label": "durable object pollroom state after a d1 restore",
       "source_file": "docs/recovery.md",
-      "source_location": "L142"
+      "source_location": "L148"
     },
     {
       "_origin": "ast",
@@ -491471,7 +491471,7 @@
       "node_kind": "heading",
       "norm_label": "r2 images after a d1 restore",
       "source_file": "docs/recovery.md",
-      "source_location": "L119"
+      "source_location": "L125"
     },
     {
       "_origin": "ast",
@@ -491482,7 +491482,7 @@
       "node_kind": "heading",
       "norm_label": "restore",
       "source_file": "docs/recovery.md",
-      "source_location": "L105"
+      "source_location": "L111"
     },
     {
       "_origin": "ast",
@@ -492472,7 +492472,7 @@
       "node_kind": "heading",
       "norm_label": "admin security keys",
       "source_file": "README.md",
-      "source_location": "L134"
+      "source_location": "L136"
     },
     {
       "_origin": "ast",
@@ -492494,7 +492494,7 @@
       "node_kind": "heading",
       "norm_label": "board refreshes and public image cache",
       "source_file": "README.md",
-      "source_location": "L379"
+      "source_location": "L381"
     },
     {
       "_origin": "ast",
@@ -492505,7 +492505,7 @@
       "node_kind": "heading",
       "norm_label": "check a change",
       "source_file": "README.md",
-      "source_location": "L166"
+      "source_location": "L168"
     },
     {
       "_origin": "ast",
@@ -492516,7 +492516,7 @@
       "node_kind": "heading",
       "norm_label": "deploy to cloudflare",
       "source_file": "README.md",
-      "source_location": "L187"
+      "source_location": "L189"
     },
     {
       "_origin": "ast",
@@ -492527,7 +492527,7 @@
       "node_kind": "heading",
       "norm_label": "legal pages",
       "source_file": "README.md",
-      "source_location": "L290"
+      "source_location": "L292"
     },
     {
       "_origin": "ast",
@@ -492538,7 +492538,7 @@
       "node_kind": "heading",
       "norm_label": "license",
       "source_file": "README.md",
-      "source_location": "L399"
+      "source_location": "L401"
     },
     {
       "_origin": "ast",
@@ -492560,7 +492560,7 @@
       "node_kind": "heading",
       "norm_label": "prototype data",
       "source_file": "README.md",
-      "source_location": "L253"
+      "source_location": "L255"
     },
     {
       "_origin": "ast",
@@ -492571,7 +492571,7 @@
       "node_kind": "heading",
       "norm_label": "quality gates",
       "source_file": "README.md",
-      "source_location": "L303"
+      "source_location": "L305"
     },
     {
       "_origin": "ast",
@@ -492582,7 +492582,7 @@
       "node_kind": "heading",
       "norm_label": "security and operating limits",
       "source_file": "README.md",
-      "source_location": "L259"
+      "source_location": "L261"
     },
     {
       "_origin": "ast",
