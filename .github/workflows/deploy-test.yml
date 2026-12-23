@@ -60,6 +60,8 @@ jobs:
       - name: Require the test access runtime
         run: test -f app/server/test-environment.server.ts
       - run: pnpm build:test
+        env:
+          DEPLOYED_COMMIT: ${{ steps.revision.outputs.sha }}
       - name: Validate isolated deployment bindings
         run: node scripts/check-test-deployment.ts
       - name: Deploy isolated Worker
@@ -70,8 +72,8 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN" || { echo '::error::Set CLOUDFLARE_API_TOKEN in the test environment.'; exit 1; }
-          pnpm exec wrangler d1 migrations apply DB --env test --remote
-          pnpm exec wrangler deploy --config build/server/wrangler.json --var "DEPLOYED_COMMIT:$REVISION" --message "test commit $REVISION"
+          pnpm exec cf d1 migrations apply e475eb5b-db31-43bd-8692-5926711e8faa --dir drizzle
+          pnpm exec cf deploy --prebuilt --no-provision --message "test commit $REVISION"
       - name: Verify deployed revision
         env:
           REVISION: ${{ steps.revision.outputs.sha }}
