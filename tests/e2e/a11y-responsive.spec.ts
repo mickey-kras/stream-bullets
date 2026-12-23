@@ -1,7 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { readdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import { Miniflare } from "miniflare";
+import { serverBundle } from "../build-output";
 import { applyMigrations, migrationFiles } from "../helpers/database";
 import { type Locator, type Page } from "@playwright/test";
 import { LOCALES } from "../../db/enums";
@@ -232,19 +231,15 @@ test.describe("configured-provider mobile dialogs", () => {
   test.setTimeout(90_000);
 
   test.beforeAll(async (): Promise<void> => {
+    const bundle = await serverBundle();
     runtime = new Miniflare({
-      modulesRoot: resolve("build/server"),
-      modules: [
-        { type: "ESModule", path: resolve("build/server/index.js") },
-        ...(await readdir("build/server/assets"))
-          .filter((file: string): boolean => file.endsWith(".js"))
-          .map((file: string) => ({ type: "ESModule" as const, path: resolve("build/server/assets", file) })),
-      ],
+      modulesRoot: bundle.root,
+      modules: bundle.modules.map((path: string) => ({ type: "ESModule" as const, path })),
       compatibilityDate: "2026-07-01",
       compatibilityFlags: ["nodejs_compat"],
       host: "127.0.0.1",
       port: 5175,
-      assets: { directory: resolve("build/client"), routerConfig: { has_user_worker: true } },
+      assets: { directory: bundle.assets, routerConfig: { has_user_worker: true } },
       bindings: {
         APP_ORIGIN: origin,
         BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),

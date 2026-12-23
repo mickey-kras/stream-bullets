@@ -90883,6 +90883,42 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "tests_build_output_localworker",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L109",
+      "target": "tests_build_output_missing",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_build_output_localworker",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L120",
+      "target": "tests_build_output_fromoutput",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_build_output_serverbundle_583ebcab77f3",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L128",
+      "target": "tests_build_output_missing",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "tests_calendar_feed_test",
       "source_file": "tests/calendar-feed.test.ts",
       "source_location": "L160",
@@ -94377,7 +94413,7 @@
       "relation": "calls",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L139",
+      "source_location": "L138",
       "target": "tests_e2e_a11y_responsive_spec_expectcontained",
       "weight": 1.0
     },
@@ -94389,7 +94425,7 @@
       "relation": "calls",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L140",
+      "source_location": "L139",
       "target": "tests_e2e_a11y_responsive_spec_expectheaderfits",
       "weight": 1.0
     },
@@ -94401,7 +94437,7 @@
       "relation": "calls",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L154",
+      "source_location": "L153",
       "target": "tests_e2e_a11y_responsive_spec_expectlabelsfit",
       "weight": 1.0
     },
@@ -94413,7 +94449,7 @@
       "relation": "calls",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L162",
+      "source_location": "L161",
       "target": "tests_e2e_a11y_responsive_spec_opencontact",
       "weight": 1.0
     },
@@ -94425,7 +94461,7 @@
       "relation": "calls",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L164",
+      "source_location": "L163",
       "target": "tests_e2e_a11y_responsive_spec_expectreachable",
       "weight": 1.0
     },
@@ -94437,7 +94473,7 @@
       "relation": "calls",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L284",
+      "source_location": "L279",
       "target": "tests_e2e_a11y_responsive_spec_expectconsentaligned",
       "weight": 1.0
     },
@@ -94449,7 +94485,7 @@
       "relation": "calls",
       "source": "tests_e2e_a11y_responsive_spec_expectheaderfits",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L50",
+      "source_location": "L49",
       "target": "tests_e2e_a11y_responsive_spec_expectlabelsfit",
       "weight": 1.0
     },
@@ -95781,7 +95817,7 @@
       "relation": "calls",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L133",
+      "source_location": "L128",
       "target": "tests_e2e_oauth_spec_signin",
       "weight": 1.0
     },
@@ -95793,7 +95829,7 @@
       "relation": "calls",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L135",
+      "source_location": "L130",
       "target": "tests_e2e_oauth_spec_expecthostcookie",
       "weight": 1.0
     },
@@ -95805,7 +95841,7 @@
       "relation": "calls",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L140",
+      "source_location": "L135",
       "target": "tests_e2e_oauth_spec_viewer",
       "weight": 1.0
     },
@@ -197767,7 +197803,31 @@
       "relation": "imports",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L5",
+      "source_location": "L3",
+      "target": "tests_build_output_serverbundle",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_a11y_responsive_spec",
+      "source_file": "tests/e2e/a11y-responsive.spec.ts",
+      "source_location": "L3",
+      "target": "tests_build_output_serverbundle_583ebcab77f3",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_a11y_responsive_spec",
+      "source_file": "tests/e2e/a11y-responsive.spec.ts",
+      "source_location": "L4",
       "target": "tests_helpers_database_applymigrations",
       "weight": 1.0
     },
@@ -197779,7 +197839,7 @@
       "relation": "imports",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L5",
+      "source_location": "L4",
       "target": "tests_helpers_database_migrationfiles",
       "weight": 1.0
     },
@@ -197791,7 +197851,7 @@
       "relation": "imports",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L7",
+      "source_location": "L6",
       "target": "db_enums_locales",
       "weight": 1.0
     },
@@ -197803,7 +197863,7 @@
       "relation": "imports",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L8",
+      "source_location": "L7",
       "target": "tests_e2e_coverage_expect",
       "weight": 1.0
     },
@@ -197815,7 +197875,7 @@
       "relation": "imports",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L8",
+      "source_location": "L7",
       "target": "tests_e2e_coverage_ts_tests_e2e_coverage_test",
       "weight": 1.0
     },
@@ -201595,7 +201655,7 @@
       "relation": "imports",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L7",
+      "source_location": "L5",
       "target": "tests_e2e_coverage_close",
       "weight": 1.0
     },
@@ -201607,7 +201667,7 @@
       "relation": "imports",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L7",
+      "source_location": "L5",
       "target": "tests_e2e_coverage_expect",
       "weight": 1.0
     },
@@ -201619,7 +201679,7 @@
       "relation": "imports",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L7",
+      "source_location": "L5",
       "target": "tests_e2e_coverage_newpage",
       "weight": 1.0
     },
@@ -201631,7 +201691,7 @@
       "relation": "imports",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L7",
+      "source_location": "L5",
       "target": "tests_e2e_coverage_ts_tests_e2e_coverage_test",
       "weight": 1.0
     },
@@ -201643,7 +201703,7 @@
       "relation": "imports",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L8",
+      "source_location": "L6",
       "target": "tests_helpers_database_applymigrations",
       "weight": 1.0
     },
@@ -201655,7 +201715,7 @@
       "relation": "imports",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L8",
+      "source_location": "L6",
       "target": "tests_helpers_database_migrationfiles",
       "weight": 1.0
     },
@@ -201667,8 +201727,32 @@
       "relation": "imports",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L9",
+      "source_location": "L7",
       "target": "tests_e2e_client_ips_clientaddress",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_oauth_spec",
+      "source_file": "tests/e2e/oauth.spec.ts",
+      "source_location": "L8",
+      "target": "tests_build_output_serverbundle",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_oauth_spec",
+      "source_file": "tests/e2e/oauth.spec.ts",
+      "source_location": "L8",
+      "target": "tests_build_output_serverbundle_583ebcab77f3",
       "weight": 1.0
     },
     {
@@ -203709,6 +203793,30 @@
       "source_file": "tests/e2e-server.ts",
       "source_location": "L6",
       "target": "app_lib_system_official_board_id",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L7",
+      "target": "tests_build_output_localworker",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L7",
+      "target": "tests_build_output_wranglerconfig",
       "weight": 1.0
     },
     {
@@ -268894,6 +269002,30 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L1",
+      "target": "ref_node_fs",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L3",
+      "target": "ref_node_path",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_calendar_feed_test",
       "source_file": "tests/calendar-feed.test.ts",
       "source_location": "L1",
@@ -272783,30 +272915,6 @@
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
       "source_location": "L2",
-      "target": "ref_node_fs",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_e2e_a11y_responsive_spec",
-      "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L3",
-      "target": "ref_node_path",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_e2e_a11y_responsive_spec",
-      "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L4",
       "target": "ref_miniflare",
       "weight": 1.0
     },
@@ -272818,7 +272926,19 @@
       "relation": "imports_from",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L5",
+      "source_location": "L3",
+      "target": "tests_build_output",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_a11y_responsive_spec",
+      "source_file": "tests/e2e/a11y-responsive.spec.ts",
+      "source_location": "L4",
       "target": "tests_helpers_database",
       "weight": 1.0
     },
@@ -272830,7 +272950,7 @@
       "relation": "imports_from",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L6",
+      "source_location": "L5",
       "target": "ref_playwright_test",
       "weight": 1.0
     },
@@ -272842,7 +272962,7 @@
       "relation": "imports_from",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L7",
+      "source_location": "L6",
       "target": "db_enums",
       "weight": 1.0
     },
@@ -272854,7 +272974,7 @@
       "relation": "imports_from",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L8",
+      "source_location": "L7",
       "target": "tests_e2e_coverage",
       "weight": 1.0
     },
@@ -274732,30 +274852,6 @@
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
       "source_location": "L3",
-      "target": "ref_node_fs",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_e2e_oauth_spec",
-      "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L4",
-      "target": "ref_node_path",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_e2e_oauth_spec",
-      "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L5",
       "target": "ref_miniflare",
       "weight": 1.0
     },
@@ -274767,7 +274863,7 @@
       "relation": "imports_from",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L6",
+      "source_location": "L4",
       "target": "ref_playwright_test",
       "type_only": true,
       "weight": 1.0
@@ -274780,7 +274876,7 @@
       "relation": "imports_from",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L7",
+      "source_location": "L5",
       "target": "tests_e2e_coverage",
       "weight": 1.0
     },
@@ -274792,7 +274888,7 @@
       "relation": "imports_from",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L8",
+      "source_location": "L6",
       "target": "tests_helpers_database",
       "weight": 1.0
     },
@@ -274804,8 +274900,20 @@
       "relation": "imports_from",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L9",
+      "source_location": "L7",
       "target": "tests_e2e_client_ips",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_oauth_spec",
+      "source_file": "tests/e2e/oauth.spec.ts",
+      "source_location": "L8",
+      "target": "tests_build_output",
       "weight": 1.0
     },
     {
@@ -275774,6 +275882,18 @@
       "source_file": "tests/e2e-server.ts",
       "source_location": "L6",
       "target": "app_lib_system",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L7",
+      "target": "tests_build_output",
       "weight": 1.0
     },
     {
@@ -360032,6 +360152,116 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L106",
+      "target": "tests_build_output_localworker",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L124",
+      "target": "tests_build_output_serverbundle_583ebcab77f3",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L19",
+      "target": "tests_build_output_serverbundle",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L26",
+      "target": "tests_build_output_legacyconfig",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L27",
+      "target": "tests_build_output_outputworker",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L30",
+      "target": "tests_build_output_outputbinding",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L42",
+      "target": "tests_build_output_outputconfig",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L52",
+      "target": "tests_build_output_missing",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L57",
+      "target": "tests_build_output_fromoutput",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_build_output",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L9",
+      "target": "tests_build_output_wranglerconfig",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "tests_calendar_feed_test",
       "source_file": "tests/calendar-feed.test.ts",
       "source_location": "L143",
@@ -362631,17 +362861,6 @@
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
       "source_location": "L10",
-      "target": "tests_e2e_a11y_responsive_spec_widths",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_a11y_responsive_spec",
-      "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L11",
       "target": "tests_e2e_a11y_responsive_spec_enlarged_widths",
       "weight": 1.0
     },
@@ -362652,7 +362871,7 @@
       "relation": "contains",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L13",
+      "source_location": "L12",
       "target": "tests_e2e_a11y_responsive_spec_expectcontained",
       "weight": 1.0
     },
@@ -362663,7 +362882,7 @@
       "relation": "contains",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L27",
+      "source_location": "L26",
       "target": "tests_e2e_a11y_responsive_spec_expectlabelsfit",
       "weight": 1.0
     },
@@ -362674,7 +362893,7 @@
       "relation": "contains",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L44",
+      "source_location": "L43",
       "target": "tests_e2e_a11y_responsive_spec_expectheaderfits",
       "weight": 1.0
     },
@@ -362685,7 +362904,7 @@
       "relation": "contains",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L63",
+      "source_location": "L62",
       "target": "tests_e2e_a11y_responsive_spec_expectconsentaligned",
       "weight": 1.0
     },
@@ -362696,7 +362915,7 @@
       "relation": "contains",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L86",
+      "source_location": "L85",
       "target": "tests_e2e_a11y_responsive_spec_expectreachable",
       "weight": 1.0
     },
@@ -362707,7 +362926,18 @@
       "relation": "contains",
       "source": "tests_e2e_a11y_responsive_spec",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L97",
+      "source_location": "L9",
+      "target": "tests_e2e_a11y_responsive_spec_widths",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_a11y_responsive_spec",
+      "source_file": "tests/e2e/a11y-responsive.spec.ts",
+      "source_location": "L96",
       "target": "tests_e2e_a11y_responsive_spec_opencontact",
       "weight": 1.0
     },
@@ -364621,7 +364851,7 @@
       "relation": "contains",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L112",
+      "source_location": "L107",
       "target": "tests_e2e_oauth_spec_expecthostcookie",
       "weight": 1.0
     },
@@ -364632,7 +364862,7 @@
       "relation": "contains",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L12",
+      "source_location": "L11",
       "target": "tests_e2e_oauth_spec_buffer",
       "weight": 1.0
     },
@@ -364643,7 +364873,7 @@
       "relation": "contains",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L121",
+      "source_location": "L116",
       "target": "tests_e2e_oauth_spec_viewer",
       "weight": 1.0
     },
@@ -364654,7 +364884,7 @@
       "relation": "contains",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L18",
+      "source_location": "L17",
       "target": "tests_e2e_oauth_spec_providerrequests",
       "weight": 1.0
     },
@@ -364665,7 +364895,7 @@
       "relation": "contains",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L19",
+      "source_location": "L18",
       "target": "tests_e2e_oauth_spec_providerresponse",
       "weight": 1.0
     },
@@ -364676,7 +364906,7 @@
       "relation": "contains",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L77",
+      "source_location": "L72",
       "target": "tests_e2e_oauth_spec_signin",
       "weight": 1.0
     },
@@ -365534,8 +365764,8 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L108",
-      "target": "tests_e2e_server_streamid",
+      "source_location": "L10",
+      "target": "tests_e2e_server_directory",
       "weight": 1.0
     },
     {
@@ -365545,7 +365775,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L115",
+      "source_location": "L103",
       "target": "tests_e2e_server_paginationstreamid",
       "weight": 1.0
     },
@@ -365556,7 +365786,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L125",
+      "source_location": "L113",
       "target": "tests_e2e_server_leavercommentid",
       "weight": 1.0
     },
@@ -365567,7 +365797,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L137",
+      "source_location": "L125",
       "target": "tests_e2e_server_frozenstreamid",
       "weight": 1.0
     },
@@ -365578,7 +365808,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L138",
+      "source_location": "L126",
       "target": "tests_e2e_server_suspendedstreamid",
       "weight": 1.0
     },
@@ -365590,116 +365820,6 @@
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
       "source_location": "L15",
-      "target": "tests_e2e_server_root",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L16",
-      "target": "tests_e2e_server_directory",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L164",
-      "target": "tests_e2e_server_featurestreamid",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L165",
-      "target": "tests_e2e_server_featuretopicid",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L166",
-      "target": "tests_e2e_server_mashpollid",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L167",
-      "target": "tests_e2e_server_seriesid",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L17",
-      "target": "tests_e2e_server_buildpath",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L18",
-      "target": "tests_e2e_server_build",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L187",
-      "target": "tests_e2e_server_seedpath",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L191",
-      "target": "tests_e2e_server_child",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_e2e_server",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L23",
       "target": "tests_e2e_server_secret",
       "weight": 1.0
     },
@@ -365710,7 +365830,51 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L24",
+      "source_location": "L152",
+      "target": "tests_e2e_server_featurestreamid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L153",
+      "target": "tests_e2e_server_featuretopicid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L154",
+      "target": "tests_e2e_server_mashpollid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L155",
+      "target": "tests_e2e_server_seriesid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L16",
       "target": "tests_e2e_server_databaseid",
       "weight": 1.0
     },
@@ -365721,7 +365885,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L25",
+      "source_location": "L17",
       "target": "tests_e2e_server_config",
       "weight": 1.0
     },
@@ -365732,7 +365896,29 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L42",
+      "source_location": "L175",
+      "target": "tests_e2e_server_seedpath",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L179",
+      "target": "tests_e2e_server_child",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L30",
       "target": "tests_e2e_server_configpath",
       "weight": 1.0
     },
@@ -365743,7 +365929,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L43",
+      "source_location": "L31",
       "target": "tests_e2e_server_statepath",
       "weight": 1.0
     },
@@ -365754,7 +365940,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L54",
+      "source_location": "L42",
       "target": "tests_e2e_server_wrangler",
       "weight": 1.0
     },
@@ -365765,7 +365951,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L55",
+      "source_location": "L43",
       "target": "tests_e2e_server_common",
       "weight": 1.0
     },
@@ -365776,7 +365962,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L56",
+      "source_location": "L44",
       "target": "tests_e2e_server_execute",
       "weight": 1.0
     },
@@ -365787,7 +365973,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L65",
+      "source_location": "L53",
       "target": "tests_e2e_server_now",
       "weight": 1.0
     },
@@ -365798,7 +365984,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L66",
+      "source_location": "L54",
       "target": "tests_e2e_server_users",
       "weight": 1.0
     },
@@ -365809,7 +365995,7 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L67",
+      "source_location": "L55",
       "target": "tests_e2e_server_statements",
       "weight": 1.0
     },
@@ -365820,8 +366006,19 @@
       "relation": "contains",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L8",
-      "target": "tests_e2e_server_buildconfig",
+      "source_location": "L9",
+      "target": "tests_e2e_server_root",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_e2e_server",
+      "source_file": "tests/e2e-server.ts",
+      "source_location": "L96",
+      "target": "tests_e2e_server_streamid",
       "weight": 1.0
     },
     {
@@ -384921,7 +385118,7 @@
       "relation": "indirect_call",
       "source": "tests_e2e_server",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L212",
+      "source_location": "L200",
       "target": "tests_channel_live_test_signal",
       "weight": 1.0
     },
@@ -389589,7 +389786,7 @@
       "relation": "indirect_call",
       "source": "tests_e2e_oauth_spec",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L67",
+      "source_location": "L62",
       "target": "tests_e2e_oauth_spec_providerresponse",
       "weight": 1.0
     },
@@ -403784,6 +403981,54 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_build_output_outputbinding",
+      "label": "OutputBinding",
+      "norm_label": "outputbinding",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L30"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_build_output_outputconfig",
+      "label": "OutputConfig",
+      "norm_label": "outputconfig",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L42"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_build_output_serverbundle",
+      "label": "ServerBundle",
+      "norm_label": "serverbundle",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L19"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_build_output_wranglerconfig",
+      "label": "WranglerConfig",
+      "norm_label": "wranglerconfig",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L9"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_channel_health_test_fakedocument",
       "label": "FakeDocument",
       "norm_label": "fakedocument",
@@ -404029,18 +404274,6 @@
       "norm_label": "brandboxes",
       "source_file": "tests/e2e/schedule.spec.ts",
       "source_location": "L147"
-    },
-    {
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "tests_e2e_server_buildconfig",
-      "label": "BuildConfig",
-      "norm_label": "buildconfig",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L8"
     },
     {
       "_callable": true,
@@ -448410,6 +448643,50 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_build_output_fromoutput",
+      "label": "fromOutput()",
+      "norm_label": "fromoutput()",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L57"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_build_output_localworker",
+      "label": "localWorker()",
+      "norm_label": "localworker()",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L106"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_build_output_missing",
+      "label": "missing()",
+      "norm_label": "missing()",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L52"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_build_output_serverbundle_583ebcab77f3",
+      "label": "serverBundle()",
+      "norm_label": "serverbundle()",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L124"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_calendar_feed_test_contentlines",
       "label": "contentLines()",
       "norm_label": "contentlines()",
@@ -450596,21 +450873,21 @@
             "callee": "evaluate",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L64",
+            "line": "L63",
             "receiver_type": "Locator"
           },
           {
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L69",
+            "line": "L68",
             "receiver_type": "Element"
           }
         ]
       },
       "norm_label": "expectconsentaligned()",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L63"
+      "source_location": "L62"
     },
     {
       "_callable": true,
@@ -450625,28 +450902,28 @@
             "callee": "count",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L14",
+            "line": "L13",
             "receiver_type": "Locator"
           },
           {
             "callee": "evaluateAll",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L15",
+            "line": "L14",
             "receiver_type": "Locator"
           },
           {
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L18",
+            "line": "L17",
             "receiver_type": "Element"
           }
         ]
       },
       "norm_label": "expectcontained()",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L13"
+      "source_location": "L12"
     },
     {
       "_callable": true,
@@ -450661,14 +450938,14 @@
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L52",
+            "line": "L51",
             "receiver_type": "Element"
           }
         ]
       },
       "norm_label": "expectheaderfits()",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L44"
+      "source_location": "L43"
     },
     {
       "_callable": true,
@@ -450683,35 +450960,35 @@
             "callee": "evaluateAll",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L28",
+            "line": "L27",
             "receiver_type": "Locator"
           },
           {
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L30",
+            "line": "L29",
             "receiver_type": "Element"
           },
           {
             "callee": "matches",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L32",
+            "line": "L31",
             "receiver_type": "Element"
           },
           {
             "callee": "closest",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L32",
+            "line": "L31",
             "receiver_type": "Element"
           }
         ]
       },
       "norm_label": "expectlabelsfit()",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L27"
+      "source_location": "L26"
     },
     {
       "_callable": true,
@@ -450726,35 +451003,35 @@
             "callee": "evaluate",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L87",
+            "line": "L86",
             "receiver_type": "Locator"
           },
           {
             "callee": "scrollIntoView",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L88",
+            "line": "L87",
             "receiver_type": "Element"
           },
           {
             "callee": "click",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L91",
+            "line": "L90",
             "receiver_type": "Locator"
           },
           {
             "callee": "boundingBox",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L92",
+            "line": "L91",
             "receiver_type": "Locator"
           }
         ]
       },
       "norm_label": "expectreachable()",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L86"
+      "source_location": "L85"
     },
     {
       "_callable": true,
@@ -450765,7 +451042,7 @@
       "label": "openContact()",
       "norm_label": "opencontact()",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L97"
+      "source_location": "L96"
     },
     {
       "_callable": true,
@@ -452226,7 +452503,7 @@
       "label": "expectHostCookie()",
       "norm_label": "expecthostcookie()",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L112"
+      "source_location": "L107"
     },
     {
       "_callable": true,
@@ -452241,14 +452518,14 @@
             "callee": "text",
             "file": "tests/e2e/oauth.spec.ts",
             "lang": "typescript",
-            "line": "L23",
+            "line": "L22",
             "receiver_type": "RuntimeRequest"
           }
         ]
       },
       "norm_label": "providerresponse()",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L19"
+      "source_location": "L18"
     },
     {
       "_callable": true,
@@ -452259,7 +452536,7 @@
       "label": "signIn()",
       "norm_label": "signin()",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L77"
+      "source_location": "L72"
     },
     {
       "_callable": true,
@@ -452270,7 +452547,7 @@
       "label": "viewer()",
       "norm_label": "viewer()",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L121"
+      "source_location": "L116"
     },
     {
       "_callable": true,
@@ -452834,7 +453111,7 @@
       "label": "execute()",
       "norm_label": "execute()",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L56"
+      "source_location": "L44"
     },
     {
       "_callable": true,
@@ -480996,6 +481273,36 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_build_output",
+      "label": "build-output.ts",
+      "norm_label": "build-output.ts",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_build_output_legacyconfig",
+      "label": "legacyConfig",
+      "norm_label": "legacyconfig",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L26"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_build_output_outputworker",
+      "label": "outputWorker",
+      "norm_label": "outputworker",
+      "source_file": "tests/build-output.ts",
+      "source_location": "L27"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_calendar_feed_test",
       "label": "calendar-feed.test.ts",
       "norm_label": "calendar-feed.test.ts",
@@ -481795,28 +482102,28 @@
             "callee": "getBoundingClientRect",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L143",
+            "line": "L142",
             "receiver_type": "HTMLElement"
           },
           {
             "callee": "evaluate",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L321",
+            "line": "L316",
             "receiver_type": "Locator"
           },
           {
             "callee": "scrollIntoView",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L322",
+            "line": "L317",
             "receiver_type": "Element"
           },
           {
             "callee": "check",
             "file": "tests/e2e/a11y-responsive.spec.ts",
             "lang": "typescript",
-            "line": "L326",
+            "line": "L321",
             "receiver_type": "Locator"
           }
         ]
@@ -481833,7 +482140,7 @@
       "label": "ENLARGED_WIDTHS",
       "norm_label": "enlarged_widths",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L11"
+      "source_location": "L10"
     },
     {
       "_origin": "ast",
@@ -481843,7 +482150,7 @@
       "label": "WIDTHS",
       "norm_label": "widths",
       "source_file": "tests/e2e/a11y-responsive.spec.ts",
-      "source_location": "L10"
+      "source_location": "L9"
     },
     {
       "_origin": "ast",
@@ -483198,7 +483505,7 @@
             "callee": "cookies",
             "file": "tests/e2e/oauth.spec.ts",
             "lang": "typescript",
-            "line": "L142",
+            "line": "L137",
             "receiver_type": "BrowserContext"
           }
         ]
@@ -483215,7 +483522,7 @@
       "label": "Buffer",
       "norm_label": "buffer",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L12"
+      "source_location": "L11"
     },
     {
       "_origin": "ast",
@@ -483225,7 +483532,7 @@
       "label": "providerRequests",
       "norm_label": "providerrequests",
       "source_file": "tests/e2e/oauth.spec.ts",
-      "source_location": "L18"
+      "source_location": "L17"
     },
     {
       "_origin": "ast",
@@ -483997,31 +484304,11 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "tests_e2e_server_build",
-      "label": "build",
-      "norm_label": "build",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L18"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "tests_e2e_server_buildpath",
-      "label": "buildPath",
-      "norm_label": "buildpath",
-      "source_file": "tests/e2e-server.ts",
-      "source_location": "L17"
-    },
-    {
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
       "id": "tests_e2e_server_child",
       "label": "child",
       "norm_label": "child",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L191"
+      "source_location": "L179"
     },
     {
       "_origin": "ast",
@@ -484031,7 +484318,7 @@
       "label": "common",
       "norm_label": "common",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L55"
+      "source_location": "L43"
     },
     {
       "_origin": "ast",
@@ -484041,7 +484328,7 @@
       "label": "config",
       "norm_label": "config",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L25"
+      "source_location": "L17"
     },
     {
       "_origin": "ast",
@@ -484051,7 +484338,7 @@
       "label": "configPath",
       "norm_label": "configpath",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L42"
+      "source_location": "L30"
     },
     {
       "_origin": "ast",
@@ -484061,7 +484348,7 @@
       "label": "databaseId",
       "norm_label": "databaseid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L24"
+      "source_location": "L16"
     },
     {
       "_origin": "ast",
@@ -484071,7 +484358,7 @@
       "label": "directory",
       "norm_label": "directory",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L16"
+      "source_location": "L10"
     },
     {
       "_origin": "ast",
@@ -484081,7 +484368,7 @@
       "label": "featureStreamId",
       "norm_label": "featurestreamid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L164"
+      "source_location": "L152"
     },
     {
       "_origin": "ast",
@@ -484091,7 +484378,7 @@
       "label": "featureTopicId",
       "norm_label": "featuretopicid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L165"
+      "source_location": "L153"
     },
     {
       "_origin": "ast",
@@ -484101,7 +484388,7 @@
       "label": "frozenStreamId",
       "norm_label": "frozenstreamid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L137"
+      "source_location": "L125"
     },
     {
       "_origin": "ast",
@@ -484111,7 +484398,7 @@
       "label": "leaverCommentId",
       "norm_label": "leavercommentid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L125"
+      "source_location": "L113"
     },
     {
       "_origin": "ast",
@@ -484121,7 +484408,7 @@
       "label": "mashPollId",
       "norm_label": "mashpollid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L166"
+      "source_location": "L154"
     },
     {
       "_origin": "ast",
@@ -484131,7 +484418,7 @@
       "label": "now",
       "norm_label": "now",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L65"
+      "source_location": "L53"
     },
     {
       "_origin": "ast",
@@ -484141,7 +484428,7 @@
       "label": "paginationStreamId",
       "norm_label": "paginationstreamid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L115"
+      "source_location": "L103"
     },
     {
       "_origin": "ast",
@@ -484151,7 +484438,7 @@
       "label": "root",
       "norm_label": "root",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L15"
+      "source_location": "L9"
     },
     {
       "_origin": "ast",
@@ -484161,7 +484448,7 @@
       "label": "secret",
       "norm_label": "secret",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L23"
+      "source_location": "L15"
     },
     {
       "_origin": "ast",
@@ -484171,7 +484458,7 @@
       "label": "seedPath",
       "norm_label": "seedpath",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L187"
+      "source_location": "L175"
     },
     {
       "_origin": "ast",
@@ -484181,7 +484468,7 @@
       "label": "seriesId",
       "norm_label": "seriesid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L167"
+      "source_location": "L155"
     },
     {
       "_origin": "ast",
@@ -484191,7 +484478,7 @@
       "label": "statements",
       "norm_label": "statements",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L67"
+      "source_location": "L55"
     },
     {
       "_origin": "ast",
@@ -484201,7 +484488,7 @@
       "label": "statePath",
       "norm_label": "statepath",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L43"
+      "source_location": "L31"
     },
     {
       "_origin": "ast",
@@ -484211,7 +484498,7 @@
       "label": "streamId",
       "norm_label": "streamid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L108"
+      "source_location": "L96"
     },
     {
       "_origin": "ast",
@@ -484221,7 +484508,7 @@
       "label": "suspendedStreamId",
       "norm_label": "suspendedstreamid",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L138"
+      "source_location": "L126"
     },
     {
       "_origin": "ast",
@@ -484231,7 +484518,7 @@
       "label": "users",
       "norm_label": "users",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L66"
+      "source_location": "L54"
     },
     {
       "_origin": "ast",
@@ -484241,7 +484528,7 @@
       "label": "wrangler",
       "norm_label": "wrangler",
       "source_file": "tests/e2e-server.ts",
-      "source_location": "L54"
+      "source_location": "L42"
     },
     {
       "_origin": "ast",
