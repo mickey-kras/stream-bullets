@@ -1,51 +1,78 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-interface DeploymentConfig {
-  name: string;
-  account_id: string;
-  workers_dev: boolean;
-  preview_urls: boolean;
-  routes: { pattern: string; custom_domain: boolean }[];
-  vars: Record<string, string>;
-  d1_databases: { binding: string; database_name: string; database_id: string }[];
-  r2_buckets: { binding: string; bucket_name: string }[];
-  durable_objects: { bindings: { name: string; class_name: string; script_name?: string }[] };
-  ratelimits: { namespace_id: string }[];
-  triggers: { crons: string[] };
-  queues: { producers: unknown[]; consumers: unknown[] };
+// `pnpm build:test` writes the Build Output Specification. These checks keep the test Worker isolated from production.
+interface Binding {
+  type: string;
+  value?: string;
+  name?: string;
+  id?: string;
+  worker?: string;
+  exportName?: string;
+  namespace?: string;
 }
 
-const config = JSON.parse(readFileSync("build/server/wrangler.json", "utf8")) as DeploymentConfig;
-assert.equal(config.name, "stream-bullets-test");
-assert.equal(config.account_id, "4c8f932bbf73d6901fbb40f559f6e1f4");
-assert.equal(config.workers_dev, false);
-assert.equal(config.preview_urls, false);
-assert.deepEqual(config.routes, [{ pattern: "test.streambullets.com", custom_domain: true }]);
-assert.deepEqual(config.vars, {
-  APP_ORIGIN: "https://test.streambullets.com",
-  APP_ENV: "test",
-  ADMIN_EMAILS: "admin@example.test",
-  TEST_DATABASE_ID: "e475eb5b-db31-43bd-8692-5926711e8faa",
-});
-assert.equal(config.d1_databases.length, 1);
-assert.equal(config.d1_databases[0].binding, "DB");
-assert.equal(config.d1_databases[0].database_name, "stream-bullets-test");
-assert.equal(config.d1_databases[0].database_id, config.vars.TEST_DATABASE_ID);
-assert.deepEqual(config.r2_buckets, [{ binding: "IMAGES", bucket_name: "stream-bullets-test-images" }]);
-// The activity feed object is optional: its binding arrives in a separate application change.
-const objects = config.durable_objects.bindings;
-assert.deepEqual(objects[0], { name: "POLL_ROOMS", class_name: "PollRoom" });
-if (objects.length > 1) assert.deepEqual(objects[1], { name: "CHANNEL_INGEST", class_name: "ChannelIngest" });
-assert.ok(objects.length <= 2, "Unexpected Durable Object binding");
-assert.equal(config.ratelimits.length, 1);
-assert.equal(config.ratelimits[0].namespace_id, "1003");
-assert.deepEqual(config.triggers.crons, []);
-// Workers AI has no stored data, so the test deployment can use the same binding name as production.
-const ai = (config as unknown as { ai?: { binding?: unknown } }).ai;
-assert.ok(ai === undefined || ai.binding === "AI", "Unexpected ai binding");
-for (const binding of ["services", "send_email", "kv_namespaces", "hyperdrive", "analytics_engine_datasets"]) {
-  const value: unknown = (config as unknown as Record<string, unknown>)[binding];
-  assert.ok(value === undefined || (Array.isArray(value) && value.length === 0), `Unexpected ${binding} binding`);
+interface DeploymentConfig {
+  name: string;
+  workersDev: boolean;
+  previewUrls: boolean;
+  domains?: string[];
+  routes?: unknown[];
+  triggers?: unknown[];
+  env: Record<string, Binding>;
+  exports?: Record<string, { type: string; storage?: string }>;
 }
-assert.deepEqual(config.queues, { producers: [], consumers: [] });
+
+const output = ".cloudflare/output/v1";
+const root = JSON.parse(readFileSync(`${output}/config.json`, "utf8")) as {
+  settings?: { accountId?: string };
+  buildContext?: { mode?: string; isPreview?: boolean };
+};
+assert.equal(root.settings?.accountId, "4c8f932bbf73d6901fbb40f559f6e1f4");
+assert.equal(root.buildContext?.mode, "test-environment");
+assert.equal(root.buildContext?.isPreview, false);
+
+const config = JSON.parse(readFileSync(`${output}/workers/default/worker.config.json`, "utf8")) as DeploymentConfig;
+assert.equal(config.name, "stream-bullets-test");
+assert.equal(config.workersDev, false);
+assert.equal(config.previewUrls, false);
+assert.deepEqual(config.domains, ["test.streambullets.com"]);
+assert.ok(config.routes === undefined || config.routes.length === 0, "Unexpected route");
+// The test Worker runs no scheduled jobs.
+assert.ok(config.triggers === undefined || config.triggers.length === 0, "Unexpected trigger");
+
+const env = config.env;
+const text = (name: string): string | undefined => (env[name]?.type === "text" ? env[name].value : undefined);
+assert.equal(text("APP_ORIGIN"), "https://test.streambullets.com");
+assert.equal(text("APP_ENV"), "test");
+assert.equal(text("ADMIN_EMAILS"), "admin@example.test");
+assert.equal(text("TEST_DATABASE_ID"), "e475eb5b-db31-43bd-8692-5926711e8faa");
+assert.match(text("DEPLOYED_COMMIT") ?? "", /^[a-f0-9]{40}$/);
+const variables = Object.entries(env)
+  .filter(([, binding]) => binding.type === "text")
+  .map(([name]) => name)
+  .sort();
+assert.deepEqual(variables, ["ADMIN_EMAILS", "APP_ENV", "APP_ORIGIN", "DEPLOYED_COMMIT", "TEST_DATABASE_ID"]);
+
+assert.deepEqual(env.DB, { type: "d1", name: "stream-bullets-test", id: text("TEST_DATABASE_ID") });
+assert.deepEqual(env.IMAGES, { type: "r2", name: "stream-bullets-test-images" });
+assert.deepEqual(env.POLL_ROOMS, { type: "durable-object", worker: "stream-bullets-test", exportName: "PollRoom" });
+assert.deepEqual(env.CHANNEL_INGEST, {
+  type: "durable-object",
+  worker: "stream-bullets-test",
+  exportName: "ChannelIngest",
+});
+assert.equal(env.REQUEST_LIMITER?.type, "rate-limit");
+assert.equal(env.REQUEST_LIMITER.namespace, "1003");
+// Workers AI has no stored data, so the test deployment can use the same binding name as production.
+assert.ok(env.AI === undefined || env.AI.type === "ai", "Unexpected ai binding");
+
+// Every other binding could reach production data or send mail, so the test Worker has none.
+const expected = new Set([...variables, "DB", "IMAGES", "POLL_ROOMS", "CHANNEL_INGEST", "REQUEST_LIMITER", "AI"]);
+for (const [name, binding] of Object.entries(env)) {
+  assert.ok(expected.has(name), `Unexpected ${binding.type} binding: ${name}`);
+}
+assert.deepEqual(config.exports, {
+  PollRoom: { type: "durable-object", storage: "sqlite" },
+  ChannelIngest: { type: "durable-object", storage: "sqlite" },
+});

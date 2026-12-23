@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, chmod, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
@@ -11,13 +11,33 @@ const replacementVersion: string = randomUUID();
 const commit: string = "a".repeat(40);
 const previousCommit: string = "b".repeat(40);
 
+/** The Build Output that `pnpm build:production` writes: the mode, the Worker name and the commit that it serves. */
+interface Build {
+  mode: string;
+  name: string;
+  commit: string;
+}
+
+async function writeBuild(directory: string, build: Build): Promise<string> {
+  const output: string = join(directory, "output");
+  await mkdir(join(output, "workers/default"), { recursive: true });
+  await writeFile(join(output, "config.json"), JSON.stringify({ buildContext: { mode: build.mode, isPreview: false } }));
+  await writeFile(
+    join(output, "workers/default/worker.config.json"),
+    JSON.stringify({ name: build.name, env: { DEPLOYED_COMMIT: { type: "text", value: build.commit } } }),
+  );
+  return output;
+}
+
 async function deploy(
   scenario: string,
   settings: Readonly<Record<string, string>> = {},
+  build: Build = { mode: "prod", name: "stream-bullets", commit },
 ): Promise<{ status: number | null; calls: string; output: string }> {
   const directory: string = await mkdtemp(join(tmpdir(), "production-deploy-"));
   try {
     const calls: string = join(directory, "calls");
+    await writeFile(calls, "");
     const deployment = (version: string): string =>
       JSON.stringify([{ created_on: "2026-11-01", versions: [{ version_id: version, percentage: 100 }] }]);
     await writeFile(
@@ -34,7 +54,7 @@ case "$*" in
     fi ;;
   *"migrations apply"*) [ "$SCENARIO" != "migration-fails" ] ;;
   *"rollback"*) [ "$SCENARIO" != "rollback-fails" ] ;;
-  *"wrangler deploy"*) [ "$SCENARIO" != "deploy-fails" ] ;;
+  *"cf deploy"*) [ "$SCENARIO" != "deploy-fails" ] ;;
 esac
 `,
     );
@@ -47,7 +67,7 @@ shopt -s extglob
 printf '%s\\n' "$*" >> "$CALLS"
 revision=$PREVIOUS_COMMIT
 if [ "$SCENARIO" = "no-revision" ]; then revision=""; fi
-if grep -q 'wrangler deploy --' "$CALLS" && [ "$SCENARIO" != "stale" ]; then revision=$COMMIT; fi
+if grep -q 'cf deploy --' "$CALLS" && [ "$SCENARIO" != "stale" ]; then revision=$COMMIT; fi
 if grep -q 'wrangler rollback' "$CALLS" && [ "$SCENARIO" != "stale-rollback" ]; then
   revision=$PREVIOUS_COMMIT
   if [ "$SCENARIO" = "no-revision" ]; then revision=""; fi
@@ -77,6 +97,7 @@ fi
         ...process.env,
         PATH: `${directory}:${process.env.PATH}`,
         CALLS: calls,
+        BUILD_OUTPUT: await writeBuild(directory, build),
         SCENARIO: scenario,
         GITHUB_SHA: commit,
         COMMIT: commit,
@@ -98,12 +119,12 @@ void describe("production deployment recovery", (): void => {
     const result = await deploy("success");
     assert.equal(result.status, 0);
     const calls: string[] = result.calls.trim().split("\n");
-    assert.ok(calls[0].includes("deployments list"));
+    assert.ok(calls[0].includes("wrangler deployments list --name stream-bullets --json"));
     assert.ok(calls[1].includes("--dump-header -"));
     assert.ok(calls[1].includes("Cache-Control: no-cache"));
     assert.ok(calls[2].includes("deployments list"));
-    assert.ok(calls[3].includes("d1 migrations apply DB --env production --remote"));
-    assert.ok(calls[4].includes(`wrangler deploy --config build/server/wrangler.json --var DEPLOYED_COMMIT:${commit}`));
+    assert.ok(calls[3].includes("cf d1 migrations apply 9d80f5b9-9099-4efc-9797-c5ca1314bfbf --dir drizzle"));
+    assert.ok(calls[4].includes(`cf deploy --prebuilt --no-provision --message commit ${commit}`));
     assert.ok(calls[5].includes("--include https://streambullets.com/"));
     assert.ok(!result.calls.includes("wrangler rollback"));
   });
@@ -155,7 +176,7 @@ void describe("production deployment recovery", (): void => {
       const result = await deploy(scenario);
       assert.notEqual(result.status, 0);
       assert.ok(!result.calls.includes("migrations apply"));
-      assert.ok(!result.calls.includes("wrangler deploy --"));
+      assert.ok(!result.calls.includes("cf deploy --"));
       assert.ok(!result.calls.includes("wrangler rollback"));
       assert.ok(result.output.includes("binary-label compatible reader"));
     }
@@ -165,7 +186,7 @@ void describe("production deployment recovery", (): void => {
     const result = await deploy("version-changed");
     assert.notEqual(result.status, 0);
     assert.ok(!result.calls.includes("migrations apply"));
-    assert.ok(!result.calls.includes("wrangler deploy --"));
+    assert.ok(!result.calls.includes("cf deploy --"));
     assert.ok(!result.calls.includes("wrangler rollback"));
     assert.ok(result.output.includes("active Worker changed"));
   });
@@ -174,7 +195,7 @@ void describe("production deployment recovery", (): void => {
     const result = await deploy("migration-fails");
     assert.notEqual(result.status, 0);
     assert.ok(result.calls.includes("migrations apply"));
-    assert.ok(!result.calls.includes("wrangler deploy --"));
+    assert.ok(!result.calls.includes("cf deploy --"));
     assert.ok(!result.calls.includes("wrangler rollback"));
   });
 
@@ -198,7 +219,7 @@ void describe("production deployment recovery", (): void => {
     const result = await deploy("no-active-version");
     assert.notEqual(result.status, 0);
     assert.ok(!result.calls.includes("migrations apply"));
-    assert.ok(!result.calls.includes("wrangler deploy --"));
+    assert.ok(!result.calls.includes("cf deploy --"));
     assert.ok(!result.calls.includes("wrangler rollback"));
   });
 
@@ -207,6 +228,19 @@ void describe("production deployment recovery", (): void => {
     assert.notEqual(result.status, 0);
     assert.ok(result.output.includes("Rollback smoke check failed"));
     assert.ok(!result.output.includes("Previous Worker restored"));
+  });
+
+  void it("refuses a build of another mode, Worker or commit before any change", async (): Promise<void> => {
+    for (const build of [
+      { mode: "test", name: "stream-bullets", commit },
+      { mode: "prod", name: "stream-bullets-test", commit },
+      { mode: "prod", name: "stream-bullets", commit: previousCommit },
+    ]) {
+      const result = await deploy("success", {}, build);
+      assert.notEqual(result.status, 0);
+      assert.equal(result.calls, "");
+      assert.ok(result.output.includes(`not the production build of ${commit}`));
+    }
   });
 
   void it("recovers when deploy fails and reports rollback failure", async (): Promise<void> => {
