@@ -90885,7 +90885,7 @@
       "relation": "calls",
       "source": "tests_build_output_localworker",
       "source_file": "tests/build-output.ts",
-      "source_location": "L109",
+      "source_location": "L111",
       "target": "tests_build_output_missing",
       "weight": 1.0
     },
@@ -90897,7 +90897,7 @@
       "relation": "calls",
       "source": "tests_build_output_localworker",
       "source_file": "tests/build-output.ts",
-      "source_location": "L120",
+      "source_location": "L122",
       "target": "tests_build_output_fromoutput",
       "weight": 1.0
     },
@@ -90909,7 +90909,7 @@
       "relation": "calls",
       "source": "tests_build_output_serverbundle_583ebcab77f3",
       "source_file": "tests/build-output.ts",
-      "source_location": "L128",
+      "source_location": "L130",
       "target": "tests_build_output_missing",
       "weight": 1.0
     },
@@ -360154,7 +360154,7 @@
       "relation": "contains",
       "source": "tests_build_output",
       "source_file": "tests/build-output.ts",
-      "source_location": "L106",
+      "source_location": "L108",
       "target": "tests_build_output_localworker",
       "weight": 1.0
     },
@@ -360165,7 +360165,7 @@
       "relation": "contains",
       "source": "tests_build_output",
       "source_file": "tests/build-output.ts",
-      "source_location": "L124",
+      "source_location": "L126",
       "target": "tests_build_output_serverbundle_583ebcab77f3",
       "weight": 1.0
     },
@@ -448658,7 +448658,7 @@
       "label": "localWorker()",
       "norm_label": "localworker()",
       "source_file": "tests/build-output.ts",
-      "source_location": "L106"
+      "source_location": "L108"
     },
     {
       "_callable": true,
@@ -448680,7 +448680,7 @@
       "label": "serverBundle()",
       "norm_label": "serverbundle()",
       "source_file": "tests/build-output.ts",
-      "source_location": "L124"
+      "source_location": "L126"
     },
     {
       "_callable": true,

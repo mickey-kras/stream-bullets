@@ -84,6 +84,8 @@ function fromOutput(output: OutputConfig): WranglerConfig {
     else if (value.type === "rate-limit" && value.namespace && value.simple)
       limits.push({ name: binding, namespace_id: value.namespace, simple: value.simple });
     else if (value.type === "ai") config.ai = { binding };
+    // The `.dev.vars` names of a developer's checkout. The browser tests set their own secrets.
+    else if (value.type === "secret") continue;
     else throw new Error(`The local Worker has a ${value.type} binding that the browser tests do not support: ${binding}`);
   }
   config.vars = vars;
