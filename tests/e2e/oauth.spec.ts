@@ -1,12 +1,11 @@
 import { Buffer as NodeBuffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
-import { readdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import { Miniflare, Response as RuntimeResponse, type Request as RuntimeRequest } from "miniflare";
 import type { BrowserContext, Page, Response } from "@playwright/test";
 import { test, expect, newPage, close } from "./coverage";
 import { applyMigrations, migrationFiles } from "../helpers/database";
 import { clientAddress } from "./client-ips";
+import { serverBundle } from "../build-output";
 
 // Workers globals declare Buffer as any; use the Node constructor type for this Node test.
 const Buffer: BufferConstructor = NodeBuffer as BufferConstructor;
@@ -40,20 +39,16 @@ async function providerResponse(request: RuntimeRequest): Promise<RuntimeRespons
 }
 
 test.beforeAll(async () => {
+  const bundle = await serverBundle();
   runtime = new Miniflare({
-    modulesRoot: resolve("build/server"),
-    modules: [
-      { type: "ESModule", path: resolve("build/server/index.js") },
-      ...(await readdir("build/server/assets"))
-        .filter((file: string): boolean => file.endsWith(".js"))
-        .map((file: string) => ({ type: "ESModule" as const, path: resolve("build/server/assets", file) })),
-    ],
+    modulesRoot: bundle.root,
+    modules: bundle.modules.map((path: string) => ({ type: "ESModule" as const, path })),
     compatibilityDate: "2026-07-01",
     compatibilityFlags: ["nodejs_compat"],
     host: "127.0.0.1",
     port: 5174,
     https: true,
-    assets: { directory: resolve("build/client"), routerConfig: { has_user_worker: true } },
+    assets: { directory: bundle.assets, routerConfig: { has_user_worker: true } },
     bindings: {
       APP_ORIGIN: origin,
       BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
