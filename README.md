@@ -224,8 +224,8 @@ For manual deployment, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` fo
    pnpm exec wrangler r2 bucket create stream-bullets-images
    ```
 
-2. Update the account, the D1 ID, the bucket, the HTTPS `APP_ORIGIN`, and the domain of the `prod` mode in `cloudflare.config.ts`,
-   and the D1 ID in `scripts/deploy-production.sh`. Keep `DB`, `IMAGES`, `POLL_ROOMS`, and `REQUEST_LIMITER` bindings.
+2. Update the `prod` mode in `cloudflare.config.ts`: the account, the D1 ID, the bucket, the HTTPS `APP_ORIGIN`, and the domain.
+   Also update the D1 ID in `scripts/deploy-production.sh` and `.github/workflows/ci.yml`. Keep `DB`, `IMAGES`, `POLL_ROOMS`, and `REQUEST_LIMITER` bindings.
 3. Register callbacks. Store secrets through Cloudflare or `pnpm exec wrangler secret put <NAME> --name stream-bullets`. Never put secrets in `vars` or browser bundles.
 4. Record a D1 bookmark of the existing database. Then migrate:
 
