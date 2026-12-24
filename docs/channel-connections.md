@@ -1268,12 +1268,12 @@ Twitch accepts only HTTPS on port 443, so local development cannot receive Twitc
 ## Turn the feature off
 
 Store `CHANNELS_OFF` as a Worker secret. Do not set it as a plain variable in the dashboard. The next
-`wrangler deploy` replaces plain variables with the ones in `wrangler.jsonc`.
+deployment replaces plain variables with the ones in `cloudflare.config.ts`.
 
 To turn ingestion off:
 
 ```sh
-printf 1 | pnpm exec wrangler secret put CHANNELS_OFF --env production
+printf 1 | pnpm exec wrangler secret put CHANNELS_OFF --name stream-bullets
 ```
 
 To check it, open a WebSocket to `/api/activity/<handle>` with the overlay URL. The server answers 503.
@@ -1296,7 +1296,7 @@ While it is off, these things occur:
 To turn ingestion on again:
 
 ```sh
-pnpm exec wrangler secret delete CHANNELS_OFF --env production
+pnpm exec wrangler secret delete CHANNELS_OFF --name stream-bullets
 ```
 
 Overlays then connect again with their backoff (see [Rules for consumers](#rules-for-consumers)).

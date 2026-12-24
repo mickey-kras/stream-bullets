@@ -599,7 +599,7 @@ node -e 'crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign
 ```
 
 The first line is the public key, the second line the private key.
-Store each one with `pnpm exec wrangler secret put <NAME> --env production`.
+Store each one with `pnpm exec wrangler secret put <NAME> --name stream-bullets`.
 A new key pair ends each subscription: each browser must turn push on again.
 The test deployment refuses to start with either key, so it sends no push.
 

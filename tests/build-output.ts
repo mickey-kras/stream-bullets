@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 
-// The browser tests run the built Worker. The Cloudflare Vite plugin 1 writes `build/server/wrangler.json`. Version 2
-// writes the Build Output Specification under `.cloudflare/output/v1`. These helpers read either layout.
+// The browser tests run the built Worker. The Cloudflare Vite plugin writes it in the Build Output Specification
+// under `.cloudflare/output/v1`.
 
 /** A Wrangler configuration for the local Worker, with absolute paths. */
 export interface WranglerConfig {
@@ -23,7 +23,6 @@ export interface ServerBundle {
   assets: string;
 }
 
-const legacyConfig: string = resolve("build/server/wrangler.json");
 const outputWorker: string = resolve(".cloudflare/output/v1/workers/default");
 
 /** A binding in the `env` of a Build Output Worker configuration. */
@@ -86,7 +85,8 @@ function fromOutput(output: OutputConfig): WranglerConfig {
     else if (value.type === "ai") config.ai = { binding };
     // The `.dev.vars` names of a developer's checkout. The browser tests set their own secrets.
     else if (value.type === "secret") continue;
-    else throw new Error(`The local Worker has a ${value.type} binding that the browser tests do not support: ${binding}`);
+    else
+      throw new Error(`The local Worker has a ${value.type} binding that the browser tests do not support: ${binding}`);
   }
   config.vars = vars;
   config.r2_buckets = r2;
@@ -106,17 +106,6 @@ function fromOutput(output: OutputConfig): WranglerConfig {
 
 /** The Wrangler configuration of the local Worker from the last build. */
 export async function localWorker(): Promise<WranglerConfig> {
-  if (existsSync(legacyConfig)) {
-    const build = JSON.parse(await readFile(legacyConfig, "utf8")) as WranglerConfig;
-    if (!build.main || !Array.isArray(build.d1_databases)) throw missing();
-    return {
-      ...build,
-      main: resolve(dirname(legacyConfig), build.main),
-      ...(build.assets
-        ? { assets: { ...build.assets, directory: resolve(dirname(legacyConfig), build.assets.directory) } }
-        : {}),
-    };
-  }
   const path: string = resolve(outputWorker, "worker.config.json");
   if (!existsSync(path)) throw missing();
   return fromOutput(JSON.parse(await readFile(path, "utf8")) as OutputConfig);
@@ -124,8 +113,7 @@ export async function localWorker(): Promise<WranglerConfig> {
 
 /** The server modules and static assets of the last build, for a Worker that a test runs in Miniflare. */
 export async function serverBundle(): Promise<ServerBundle> {
-  const legacy: boolean = existsSync(legacyConfig);
-  const root: string = legacy ? resolve("build/server") : resolve(outputWorker, "bundle");
+  const root: string = resolve(outputWorker, "bundle");
   const main: string = resolve(root, "index.js");
   if (!existsSync(main)) throw missing();
   const chunks: string[] = (await readdir(resolve(root, "assets")))
@@ -135,6 +123,6 @@ export async function serverBundle(): Promise<ServerBundle> {
     root,
     main,
     modules: [main, ...chunks],
-    assets: legacy ? resolve("build/client") : resolve(outputWorker, "assets"),
+    assets: resolve(outputWorker, "assets"),
   };
 }

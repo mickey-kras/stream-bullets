@@ -97,14 +97,16 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Open `http://localhost:5173`. The D1 ID is a local placeholder. Local state stays under `.wrangler/`.
+Open `http://localhost:5173`. The local D1 ID in `cloudflare.config.ts` names no remote database. Local state stays under
+`.cloudflare/state/`. A checkout from before `cloudflare.config.ts` kept it under `.wrangler/state/`: run `pnpm db:migrate`
+again for a new local database.
 
 Add provider credential pairs to `.dev.vars`. Incomplete pairs fail closed. No providers means public pages only.
 Each complete pair enables its sign-in button. Do not commit secrets or database exports.
 
 | Setting | Purpose |
 | --- | --- |
-| `APP_ORIGIN` | Exact origin in Wrangler configuration. HTTPS needed except on localhost. |
+| `APP_ORIGIN` | Exact origin in `cloudflare.config.ts`. HTTPS needed except on localhost. |
 | `BETTER_AUTH_SECRET` | Stable random secret, at least 32 characters. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials. |
 | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Twitch OAuth credentials. |
@@ -125,10 +127,10 @@ TikTok and Instagram placeholder addresses cannot qualify. Without administrator
 Set `ADMIN_EMAILS` locally in `.dev.vars`. Production needs a Worker secret:
 
 ```sh
-pnpm exec wrangler secret put ADMIN_EMAILS --env production
+pnpm exec wrangler secret put ADMIN_EMAILS --name stream-bullets
 ```
 
-Deployments replace dashboard plain variables with `wrangler.jsonc` values.
+Deployments replace dashboard plain variables with the values in `cloudflare.config.ts`.
 Keep real legal details out of Git, CI variables, fixtures, and build inputs. Configure them through Cloudflare before publishing policies.
 
 ### Admin security keys
@@ -186,7 +188,7 @@ Separate runtime tests cover Durable Objects outside V8 coverage in Workerd.
 
 ## Deploy to Cloudflare
 
-Production is `https://streambullets.com`. `env.production` in `wrangler.jsonc` holds its resources and domain.
+Production is `https://streambullets.com`. The `prod` mode in `cloudflare.config.ts` holds its resources and domain.
 Local configuration is separate. Cloudflare redirects `.app` and `.live`, preserving paths and query strings.
 
 Pushes to `main` trigger deployment after verification and SonarQube pass.
@@ -198,7 +200,7 @@ One-time setup:
 - Create the GitHub `production` environment, restricted to `main`. Leave reviewer approval off for automatic deployment.
 - Store `CLOUDFLARE_API_TOKEN` as an environment secret, restricted to the account and `streambullets.com` zone.
 - Grant **Workers Scripts Edit**, **D1 Edit**, **Workers R2 Storage Edit**, **Workers Routes Edit**, and **Zone Read**. Never commit the token.
-- Configure stable `BETTER_AUTH_SECRET`, provider credentials, and `ADMIN_EMAILS` as Worker secrets. Wrangler preserves them.
+- Configure stable `BETTER_AUTH_SECRET`, provider credentials, and `ADMIN_EMAILS` as Worker secrets. Deployments preserve them.
 - Make the checks mandatory and block direct pushes. See [Quality gates](#quality-gates).
 
 Deployment records a bookmark for D1 Time Travel, applies migrations, uploads Worker and assets, and checks the homepage and stylesheet.
@@ -213,7 +215,7 @@ For code rollback, revert through a PR after checking schema compatibility. Neve
 See [recovery](docs/recovery.md) for a fast code rollback with `wrangler rollback` and D1 restoration.
 The deployment summary records the D1 bookmark and commit SHA. Check the schema compatibility before rollback.
 
-For manual deployment, authenticate Wrangler:
+For manual deployment, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for `cf` and Wrangler:
 
 1. Reuse production D1 and private R2. For a new account, create replacements:
 
@@ -222,20 +224,20 @@ For manual deployment, authenticate Wrangler:
    pnpm exec wrangler r2 bucket create stream-bullets-images
    ```
 
-2. Update `env.production` account and D1 IDs, bucket, HTTPS `APP_ORIGIN`, and domain. Keep `DB`, `IMAGES`, `POLL_ROOMS`, and `REQUEST_LIMITER` bindings.
-3. Register callbacks. Store secrets through Cloudflare or `pnpm exec wrangler secret put <NAME> --env production`. Never put secrets in `vars` or browser bundles.
-4. Make a backup of existing D1. Then migrate:
+2. Update the `prod` mode in `cloudflare.config.ts`: the account, the D1 ID, the bucket, the HTTPS `APP_ORIGIN`, and the domain.
+   Also update the D1 ID in `scripts/deploy-production.sh` and `.github/workflows/ci.yml`. Keep `DB`, `IMAGES`, `POLL_ROOMS`, and `REQUEST_LIMITER` bindings.
+3. Register callbacks. Store secrets through Cloudflare or `pnpm exec wrangler secret put <NAME> --name stream-bullets`. Never put secrets in `vars` or browser bundles.
+4. Record a D1 bookmark of the existing database. Then migrate:
 
    ```sh
-   mkdir -p .wrangler/backups
-   pnpm exec wrangler d1 export DB --env production --remote --output .wrangler/backups/pre-deploy.sql
-   pnpm exec wrangler d1 migrations apply DB --env production --remote
+   pnpm exec cf d1 time-travel get-bookmark 9d80f5b9-9099-4efc-9797-c5ca1314bfbf
+   pnpm exec cf d1 migrations apply 9d80f5b9-9099-4efc-9797-c5ca1314bfbf --dir drizzle
    ```
 
 5. Run checks. Then deploy:
 
    ```sh
-   pnpm deploy
+   DEPLOYED_COMMIT="$(git rev-parse HEAD)" pnpm deploy
    ```
 
 6. Check both providers, sign-out, two-account authorization, uploads, voting, and OBS. Confirm errors expose no secrets or account data.
@@ -243,8 +245,8 @@ For manual deployment, authenticate Wrangler:
 
 Smoke checks reject missing or invalid `BETTER_AUTH_SECRET`. They do not test OAuth. A new Worker fails until this secret exists.
 
-`pnpm deploy` builds with `CLOUDFLARE_ENV=production`. Durable Object migrations `v1` (`PollRoom`) and `v2`
-(`ChannelIngest`) run during upload. Never remove a class a migration added. See
+`pnpm deploy` builds with `--mode prod` and deploys with `cf deploy`. `DEPLOYED_COMMIT` must be the full SHA of the
+commit that you deploy. `PollRoom` and `ChannelIngest` are Durable Object classes with SQLite storage. Never remove one. See
 [rollback](docs/channel-connections.md#rollback).
 
 Make a backup of D1 before later schema changes. Roll back only to compatible Worker code.
