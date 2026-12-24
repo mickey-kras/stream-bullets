@@ -8,6 +8,7 @@ import { unreadSince } from "./discussion-notifications.server";
 import { logError } from "./http.server";
 import { anyEmail, sendsEmail, stopEmailTo } from "./notification-emails.server";
 import { closedPollStatements } from "./notification-groups.server";
+import { awaitingClosedPollPush } from "./push.server";
 import { SWITCH_COLUMNS, type SwitchRow } from "./notification-switches";
 import { isPlaceholderEmail } from "./validation";
 
@@ -198,11 +199,13 @@ export async function sendEmailDigests(env: AppEnv, scheduled: number): Promise<
   if (!sendsEmail(env)) return;
   // Events between the scheduled time and this run belong to this digest.
   const now = Math.max(scheduled, Date.now());
+  // A digest adds the groups of closed polls. An account that waits for the push of one gets its digest in a later run.
   const { results: accounts } = await env.DB.prepare(`SELECT d.*,u.email,u.locale,
       d.covered_at+CASE d.daily WHEN 1 THEN ${DAY_MS} ELSE ${7 * DAY_MS} END AS due
     FROM notification_emails d JOIN user u ON u.id=d.user_id
-    WHERE ${anyEmail("d")} AND u.email_verified=1 AND due<=? AND coalesce(d.sent_at,0)<=? ORDER BY due,d.user_id LIMIT ${DIGEST_ACCOUNTS}`)
-    .bind(now + SLACK_MS, scheduled - DAY_MS)
+    WHERE ${anyEmail("d")} AND u.email_verified=1 AND due<=? AND coalesce(d.sent_at,0)<=?
+      AND (d.poll_closed=0 OR d.user_id NOT IN (${awaitingClosedPollPush(env)})) ORDER BY due,d.user_id LIMIT ${DIGEST_ACCOUNTS}`)
+    .bind(now + SLACK_MS, scheduled - DAY_MS, now)
     .all<DigestAccount>();
   let failure: unknown = null;
   for (const account of accounts) {

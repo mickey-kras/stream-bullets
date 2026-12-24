@@ -17,6 +17,7 @@ import {
 } from "../app/server/push.server";
 import type { NotificationSwitches } from "../app/types";
 import { apiCaller } from "./helpers/api";
+import { sendEmailDigests } from "../app/server/email-digest.server";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
 
 // Each push that an action starts runs after it: the tests wait for these.
@@ -148,12 +149,9 @@ beforeEach(async (): Promise<void> => {
     env.DB.prepare("DELETE FROM app_rate_limits"),
     ...["host", "fan", "other"].map(
       (id: string): D1PreparedStatement =>
-        env.DB.prepare("INSERT INTO user (id,name,email,created_at,updated_at,locale) VALUES (?,?,?,1,1,?)").bind(
-          id,
-          id,
-          `${id}@example.test`,
-          id === "fan" ? "de" : null,
-        ),
+        env.DB.prepare(
+          "INSERT INTO user (id,name,email,email_verified,created_at,updated_at,locale) VALUES (?,?,?,1,1,1,?)",
+        ).bind(id, id, `${id}@example.test`, id === "fan" ? "de" : null),
     ),
     env.DB.prepare(`INSERT INTO session (id,token,user_id,expires_at,created_at,updated_at)
       SELECT 's-'||value,value||'-session-token',value,?1,?2,?2 FROM json_each('["host","fan"]')`).bind(
@@ -306,7 +304,11 @@ describe("push delivery", (): void => {
 
   it("sends the first event of a group, and no more until the group closes", async (): Promise<void> => {
     const host = await subscribe("host");
-    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: { ...off, topics: true, comments: true } });
+    await saveNotificationPreferences(env, "host", {
+      ...on,
+      ...noEmail,
+      push: { ...off, topics: true, comments: true },
+    });
     const first = await topic("fan", "First");
     await topic("other", "Second");
     const comment = await post("fan", "One");
@@ -452,6 +454,50 @@ describe("push delivery", (): void => {
     ]);
     expect((await listNotifications(env, "host")).notifications.map((item) => item.kind)).toEqual(["poll_closed"]);
   });
+  it("holds the email digest until the push of a closed poll is sent", async (): Promise<void> => {
+    const host = await subscribe("host");
+    await saveNotificationPreferences(env, "host", {
+      ...on,
+      push: { ...off, pollClosed: true },
+      email: { ...off, pollClosed: true },
+      emailDaily: true,
+    });
+    await listNotifications(env, "host");
+    const now = Date.now() + 2 * 86_400_000;
+    // The poll ends after the push job of the run looked for closed polls.
+    await env.DB.prepare(
+      "INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at,ends_at) VALUES (?,'page','host','binary','Best map','[\"Yes\",\"No\"]',1,?)",
+    )
+      .bind(crypto.randomUUID(), now + 5)
+      .run();
+    const send = vi.fn((): Promise<EmailSendResult> => Promise.resolve({ messageId: "test" }));
+    const mail = { NOTIFY_FROM: "support@streambullets.com", NOTIFY_EMAIL: { send } as unknown as SendEmail };
+    await pushClosedPolls(env, now);
+    await sendEmailDigests({ ...env, ...mail }, now + 10);
+    expect(send).not.toHaveBeenCalled();
+    expect(sentTo()).toEqual([]);
+    await pushClosedPolls(env, now + 3_600_000);
+    await sendEmailDigests({ ...env, ...mail }, now + 3_600_000);
+    expect(sentTo()).toEqual([host.endpoint]);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not hold the email digest when the server sends no push", async (): Promise<void> => {
+    await subscribe("host");
+    await saveNotificationPreferences(env, "host", { ...on, push: on, email: on, emailDaily: true });
+    await listNotifications(env, "host");
+    const now = Date.now() + 2 * 86_400_000;
+    await env.DB.prepare(
+      "INSERT INTO entries (id,streamer_id,author_id,kind,title,options,created_at,ends_at) VALUES (?,'page','host','binary','Poll','[\"Yes\",\"No\"]',1,?)",
+    )
+      .bind(crypto.randomUUID(), now - 5)
+      .run();
+    const send = vi.fn((): Promise<EmailSendResult> => Promise.resolve({ messageId: "test" }));
+    const mail = { NOTIFY_FROM: "support@streambullets.com", NOTIFY_EMAIL: { send } as unknown as SendEmail };
+    await sendEmailDigests({ ...keyless, ...mail }, now);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it("sends no closed poll that the inbox added while the hourly run went through other accounts", async (): Promise<void> => {
     await subscribe("host");
     await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: { ...off, pollClosed: true } });
@@ -522,7 +568,9 @@ describe("notification API", (): void => {
     expect(await env.DB.prepare("SELECT count(*) AS n FROM push_subscriptions").first<number>("n")).toBe(0);
     // The preferences carry both sets of switches.
     expect((await post("host", { action: "preferences", ...on })).status).toBe(400);
-    expect((await post("host", { action: "preferences", ...on, ...noEmail, push: { ...off, polls: true } })).status).toBe(200);
+    expect(
+      (await post("host", { action: "preferences", ...on, ...noEmail, push: { ...off, polls: true } })).status,
+    ).toBe(200);
     const snapshot = await call("GET", "notifications", { user: "host" }).then((response) =>
       response.json<{ preferences: unknown; pushKey: string }>(),
     );
