@@ -25,6 +25,7 @@ export function EntryActions({
   writable,
   pending,
   onDelete,
+  onBlocked,
 }: Readonly<{
   entry: Entry;
   viewer: Viewer | null;
@@ -34,6 +35,7 @@ export function EntryActions({
   writable: boolean;
   pending: boolean;
   onDelete: () => Promise<void>;
+  onBlocked: () => void;
 }>): ReactNode {
   // Track the reported entry while selection changes without remounting.
   const [reportedId, setReportedId] = useState<string | null>(null);
@@ -48,7 +50,7 @@ export function EntryActions({
   return (
     <div className="content-actions">
       {canDelete && <DeleteButton label={t(`entry.delete.${noun}`)} onDelete={onDelete} disabled={pending} />}
-      {owner && !author && <BlockAuthorButton userId={entry.authorId} name={entry.author} />}
+      {owner && !author && <BlockAuthorButton userId={entry.authorId} name={entry.author} onBlocked={onBlocked} />}
       {!author &&
         (isReported ? (
           <span className="reported-chip">
@@ -79,6 +81,7 @@ export function EntryDetail({
   onDiscuss,
   onReact,
   onDelete,
+  onBlocked,
   onStatusSaved,
   canParticipate = true,
 }: Readonly<{
@@ -94,6 +97,7 @@ export function EntryDetail({
   onDiscuss: () => void;
   onReact: (value: -1 | 0 | 1) => void;
   onDelete: () => Promise<void>;
+  onBlocked: () => void;
 
   onStatusSaved: () => Promise<void>;
 }>): ReactNode {
@@ -130,6 +134,7 @@ export function EntryDetail({
                 writable={writable}
                 pending={pending}
                 onDelete={onDelete}
+                onBlocked={onBlocked}
               />
             </div>
           </>
@@ -163,6 +168,7 @@ export function EntryDetail({
             writable={writable}
             pending={pending}
             onDelete={onDelete}
+            onBlocked={onBlocked}
           />
         )}
       </div>
