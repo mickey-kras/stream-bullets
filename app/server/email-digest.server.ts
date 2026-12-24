@@ -120,12 +120,13 @@ function coverStatement(env: AppEnv, userId: string, from: number, to: number): 
 
 /**
  * Counts the email in the limit of 24 hours before the send. One statement checks and counts, so runs at the same time
- * share the limit. False when the limit is reached.
+ * share the limit. `sent_at` is the scheduled time of the run: a daily digest is then due exactly when its last email
+ * leaves the limit, and never replaces an email that still counts. False when the limit is reached.
  */
-async function reserveEmail(env: AppEnv, userId: string, now: number): Promise<boolean> {
+async function reserveEmail(env: AppEnv, userId: string, scheduled: number): Promise<boolean> {
   const { meta } = await env.DB.prepare(`UPDATE notification_emails SET sent_at=?1 WHERE user_id=?2
-    AND (SELECT count(*) FROM notification_emails o WHERE o.sent_at>?3 AND o.user_id<>?2)<${DIGESTS_PER_DAY}`)
-    .bind(now, userId, now - DAY_MS)
+    AND coalesce(sent_at,0)<=?3 AND (SELECT count(*) FROM notification_emails o WHERE o.sent_at>?3)<${DIGESTS_PER_DAY}`)
+    .bind(scheduled, userId, scheduled - DAY_MS)
     .run();
   return meta.changes > 0;
 }
@@ -146,7 +147,7 @@ type Outcome = "done" | "refused";
 async function sendDigest(
   env: AppEnv & { NOTIFY_EMAIL: SendEmail },
   account: DigestAccount,
-  now: number,
+  { now, scheduled }: { now: number; scheduled: number },
 ): Promise<Outcome> {
   const { user_id: userId, covered_at: since } = account;
   // The claim comes first: a run at the same time, or a stop after the send, never sends the same events twice.
@@ -157,7 +158,7 @@ async function sendDigest(
   try {
     message = await prepareDigest(env, account, now);
     if (!message) return "done";
-    reserved = await reserveEmail(env, userId, now);
+    reserved = await reserveEmail(env, userId, scheduled);
   } catch (error: unknown) {
     // No email went out: the next run tries the same events again.
     await coverStatement(env, userId, now, since).run();
@@ -200,13 +201,13 @@ export async function sendEmailDigests(env: AppEnv, scheduled: number): Promise<
   const { results: accounts } = await env.DB.prepare(`SELECT d.*,u.email,u.locale,
       d.covered_at+CASE d.daily WHEN 1 THEN ${DAY_MS} ELSE ${7 * DAY_MS} END AS due
     FROM notification_emails d JOIN user u ON u.id=d.user_id
-    WHERE ${anyEmail("d")} AND u.email_verified=1 AND due<=? ORDER BY due,d.user_id LIMIT ${DIGEST_ACCOUNTS}`)
-    .bind(now + SLACK_MS)
+    WHERE ${anyEmail("d")} AND u.email_verified=1 AND due<=? AND coalesce(d.sent_at,0)<=? ORDER BY due,d.user_id LIMIT ${DIGEST_ACCOUNTS}`)
+    .bind(now + SLACK_MS, scheduled - DAY_MS)
     .all<DigestAccount>();
   let failure: unknown = null;
   for (const account of accounts) {
     try {
-      if ((await sendDigest(env, account, now)) === "refused") break;
+      if ((await sendDigest(env, account, { now, scheduled })) === "refused") break;
     } catch (error: unknown) {
       logError("email_digest_failed", error);
       failure = error;

@@ -393,6 +393,25 @@ describe("limits and refusals", (): void => {
     expect(sent).toHaveLength(1);
   });
 
+  it("sends a daily digest again only when the last one no longer counts in the limit", async (): Promise<void> => {
+    await saveNotificationPreferences(env, "host", prefs(on, true));
+    await topic("fan", "First");
+    const now = Date.now() + 2 * DAY;
+    await sendEmailDigests(env, now);
+    expect(sent).toHaveLength(1);
+    const second = await topic("fan", "Second");
+    await env.DB.batch([
+      env.DB.prepare("UPDATE entries SET created_at=? WHERE id=?").bind(now + 5, second),
+      env.DB.prepare("UPDATE notification_group_entries SET created_at=? WHERE entry_id=?").bind(now + 5, second),
+      env.DB.prepare("UPDATE notification_groups SET last_at=?").bind(now + 5),
+    ]);
+    // Inside the slack, but the first email still counts.
+    await sendEmailDigests(env, now + DAY - 60_000);
+    expect(sent).toHaveLength(1);
+    await sendEmailDigests(env, now + DAY);
+    expect(sent).toHaveLength(2);
+  });
+
   it("shares the daily limit between runs at the same time", async (): Promise<void> => {
     const now = Date.now() + 8 * DAY;
     await fillQuota(now);
