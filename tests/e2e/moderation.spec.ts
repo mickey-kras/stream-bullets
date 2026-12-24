@@ -14,6 +14,7 @@ const boardSchema = z.object({
   streamer: z.object({ status: z.string(), statusReason: z.string().nullable() }),
   entries: z.array(z.object({ id: z.string(), kind: z.string(), title: z.string(), status: z.string().nullable() })),
 });
+const blocksSchema = z.object({ blocks: z.array(z.object({ userId: z.string() })) });
 
 async function signedIn(browser: Browser, role: string, ip: number): Promise<BrowserContext> {
   const sessions = sessionSchema.parse(JSON.parse(await readFile(".wrangler/e2e/sessions.json", "utf8")));
@@ -188,6 +189,8 @@ test("a page owner hides the posts of a blocked account and shows them again", a
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("checkbox", { name: /Also hide their topics, polls, and comments/ }).check();
     await dialog.getByRole("button", { name: "Block", exact: true }).click();
+    // The dialog closes after the server saved the block. While it is open, it hides the headings of the page.
+    await expect(dialog).toHaveCount(0);
     // The open page follows without a refresh.
     await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
     expect(await topics(owner)).not.toContain(title);
@@ -202,6 +205,11 @@ test("a page owner hides the posts of a blocked account and shows them again", a
     await row.getByRole("button", { name: /^Unblock/ }).click();
     await expect(row).toHaveCount(0);
   } finally {
+    // A failed attempt can leave the block, and then the retry cannot post.
+    const { blocks } = blocksSchema.parse(await (await owner.request.get("/api/page-blocks")).json());
+    for (const { userId } of blocks) {
+      await owner.request.post("/api/page-blocks", { data: { action: "unblock", userId } });
+    }
     await author.request.post("/api/streamers/test_host", { data: { action: "delete", id } });
     await close(owner);
     await close(author);

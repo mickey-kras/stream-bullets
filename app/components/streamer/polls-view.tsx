@@ -52,6 +52,7 @@ export interface PollsViewProps {
   onAction: (body: unknown, id: string) => void;
   onDelete: (id: string) => Promise<void>;
   onDeleteSelected: () => Promise<void>;
+  onBlocked: () => void;
   discussion: (entry: Entry) => ReactNode;
   onDiscussionFocus: (entry: Entry) => void;
 }
@@ -307,6 +308,7 @@ export function PollsView(props: Readonly<PollsViewProps>): ReactNode {
               writable={writable}
               pending={props.pending.has(selected.id)}
               onDelete={props.onDeleteSelected}
+              onBlocked={props.onBlocked}
             />
           </div>
           {props.discussion(selected)}
