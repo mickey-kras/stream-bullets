@@ -379,6 +379,20 @@ describe("limits and refusals", (): void => {
     expect(DIGEST_ACCOUNTS).toBeLessThan(DIGESTS_PER_DAY);
   });
 
+  it("tries the same events again after a database error", async (): Promise<void> => {
+    await saveNotificationPreferences(env, "host", prefs(on));
+    await topic("fan", "Kept");
+    const now = Date.now() + 8 * DAY;
+    const busy = {
+      prepare: (sql: string): D1PreparedStatement => env.DB.prepare(sql),
+      batch: (): Promise<never> => Promise.reject(new Error("database busy")),
+    } as unknown as D1Database;
+    await expect(sendEmailDigests({ ...env, DB: busy }, now)).rejects.toThrow("Email digests failed.");
+    expect(sent).toHaveLength(0);
+    await sendEmailDigests(env, now + DAY / 24);
+    expect(sent).toHaveLength(1);
+  });
+
   it("shares the daily limit between runs at the same time", async (): Promise<void> => {
     const now = Date.now() + 8 * DAY;
     await fillQuota(now);

@@ -130,6 +130,17 @@ async function reserveEmail(env: AppEnv, userId: string, now: number): Promise<b
   return meta.changes > 0;
 }
 
+/** Null when the account has no new unread notifications. */
+async function prepareDigest(env: AppEnv, account: DigestAccount, now: number): Promise<EmailMessageBuilder | null> {
+  const { user_id: userId, covered_at: since } = account;
+  if (account.poll_closed === 1) await env.DB.batch(closedPollStatements(env, userId, now));
+  const kinds = SWITCH_COLUMNS.filter((column) => account[column] === 1).map((column) => KINDS[column]);
+  const items = await unreadSince(env, userId, { from: since + 1, until: now }, kinds);
+  if (items.length === 0) return null;
+  const locale = isLocale(account.locale) ? account.locale : DEFAULT_LOCALE;
+  return withLocale(locale, () => Promise.resolve(digestMessage(env.APP_ORIGIN, account.email, account.token, items)));
+}
+
 type Outcome = "done" | "refused";
 
 async function sendDigest(
@@ -141,15 +152,18 @@ async function sendDigest(
   // The claim comes first: a run at the same time, or a stop after the send, never sends the same events twice.
   if (!(await coverStatement(env, userId, since, now).run()).meta.changes) return "done";
   if (isPlaceholderEmail(account.email)) return "done";
-  if (account.poll_closed === 1) await env.DB.batch(closedPollStatements(env, userId, now));
-  const kinds = SWITCH_COLUMNS.filter((column) => account[column] === 1).map((column) => KINDS[column]);
-  const items = await unreadSince(env, userId, { from: since + 1, until: now }, kinds);
-  if (items.length === 0) return "done";
-  const locale = isLocale(account.locale) ? account.locale : DEFAULT_LOCALE;
-  const message = await withLocale(locale, () =>
-    Promise.resolve(digestMessage(env.APP_ORIGIN, account.email, account.token, items)),
-  );
-  if (!(await reserveEmail(env, userId, now))) {
+  let message: EmailMessageBuilder | null;
+  let reserved: boolean;
+  try {
+    message = await prepareDigest(env, account, now);
+    if (!message) return "done";
+    reserved = await reserveEmail(env, userId, now);
+  } catch (error: unknown) {
+    // No email went out: the next run tries the same events again.
+    await coverStatement(env, userId, now, since).run();
+    throw error;
+  }
+  if (!reserved) {
     await coverStatement(env, userId, now, since).run();
     return "refused";
   }
