@@ -764,6 +764,7 @@ export default function StreamerPage(): ReactNode {
                 onDiscuss={() => openDiscussion(selected)}
                 onReact={(value) => act({ action: "react", id: selected.id, value }, selected.id)}
                 onDelete={removeSelected}
+                onBlocked={() => detached(refreshBoard())}
                 onStatusSaved={async () => {
                   await refresh();
                   toast(t("ideas.admin.saved"));
@@ -836,6 +837,7 @@ export default function StreamerPage(): ReactNode {
           await refresh();
         }}
         onDeleteSelected={removeSelected}
+        onBlocked={() => detached(refreshBoard())}
         discussion={renderDiscussion}
         onDiscussionFocus={openDiscussion}
       />

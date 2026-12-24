@@ -223,6 +223,7 @@ interface CommentRules {
   onReply: (comment: Comment) => void;
   onDelete: (comment: Comment) => Promise<void>;
   onReported: (id: string) => void;
+  onBlocked: () => void;
 }
 
 function CommentActions({
@@ -261,7 +262,9 @@ function CommentActions({
   // The page owner can block the author of a comment on the own page.
   const canBlock: boolean =
     viewer?.id === rules.ownerId && comment.authorId !== "" && comment.authorId !== rules.ownerId;
-  const block = canBlock && <BlockAuthorButton userId={comment.authorId} name={comment.author} />;
+  const block = canBlock && (
+    <BlockAuthorButton userId={comment.authorId} name={comment.author} onBlocked={rules.onBlocked} />
+  );
   const actions: number = [report, remove, block].filter(Boolean).length;
   return (
     <div className="comment-actions">
@@ -1022,6 +1025,7 @@ export function Discussion({
     onReply: (comment: Comment) => changeDraft({ replyId: comment.id }),
     onDelete: (comment: Comment) => run(() => postJson("/api/comments", { action: "delete", id: comment.id })),
     onReported: (id: string) => setReported((current) => new Set(current).add(id)),
+    onBlocked: onChanged,
   };
 
   const replyBox = viewer && replyTo && (
