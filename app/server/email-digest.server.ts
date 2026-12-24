@@ -50,6 +50,7 @@ interface DigestAccount extends SwitchRow {
   user_id: string;
   token: string;
   covered_at: number;
+  sent_at: number | null;
   email: string;
   locale: string | null;
 }
@@ -117,7 +118,19 @@ function coverStatement(env: AppEnv, userId: string, from: number, to: number): 
     AND ${anyEmail("notification_emails")}`).bind(to, userId, from);
 }
 
-type Outcome = "sent" | "nothing" | "refused";
+/**
+ * Counts the email in the limit of 24 hours before the send. One statement checks and counts, so runs at the same time
+ * share the limit. False when the limit is reached.
+ */
+async function reserveEmail(env: AppEnv, userId: string, now: number): Promise<boolean> {
+  const { meta } = await env.DB.prepare(`UPDATE notification_emails SET sent_at=?1 WHERE user_id=?2
+    AND (SELECT count(*) FROM notification_emails o WHERE o.sent_at>?3 AND o.user_id<>?2)<${DIGESTS_PER_DAY}`)
+    .bind(now, userId, now - DAY_MS)
+    .run();
+  return meta.changes > 0;
+}
+
+type Outcome = "done" | "refused";
 
 async function sendDigest(
   env: AppEnv & { NOTIFY_EMAIL: SendEmail },
@@ -126,22 +139,29 @@ async function sendDigest(
 ): Promise<Outcome> {
   const { user_id: userId, covered_at: since } = account;
   // The claim comes first: a run at the same time, or a stop after the send, never sends the same events twice.
-  if (!(await coverStatement(env, userId, since, now).run()).meta.changes) return "nothing";
-  if (isPlaceholderEmail(account.email)) return "nothing";
+  if (!(await coverStatement(env, userId, since, now).run()).meta.changes) return "done";
+  if (isPlaceholderEmail(account.email)) return "done";
   if (account.poll_closed === 1) await env.DB.batch(closedPollStatements(env, userId, now));
   const kinds = SWITCH_COLUMNS.filter((column) => account[column] === 1).map((column) => KINDS[column]);
-  const items = await unreadSince(env, userId, since + 1, kinds);
-  if (items.length === 0) return "nothing";
+  const items = await unreadSince(env, userId, { from: since + 1, until: now }, kinds);
+  if (items.length === 0) return "done";
   const locale = isLocale(account.locale) ? account.locale : DEFAULT_LOCALE;
   const message = await withLocale(locale, () =>
     Promise.resolve(digestMessage(env.APP_ORIGIN, account.email, account.token, items)),
   );
+  if (!(await reserveEmail(env, userId, now))) {
+    await coverStatement(env, userId, now, since).run();
+    return "refused";
+  }
   try {
     await env.NOTIFY_EMAIL.send(message);
   } catch (error: unknown) {
     const code = errorCode(error);
     // The code only: a message can name the address.
     console.error("email_digest_refused", { code });
+    await env.DB.prepare("UPDATE notification_emails SET sent_at=? WHERE user_id=?")
+      .bind(account.sent_at, userId)
+      .run();
     if (REFUSES_ALL.has(code)) {
       await coverStatement(env, userId, now, since).run();
       if (!TEMPORARY.has(code)) throw error;
@@ -149,10 +169,9 @@ async function sendDigest(
     }
     // The address bounced or its owner reported the email: more emails would harm the delivery to others.
     if (code === "E_RECIPIENT_SUPPRESSED") await stopEmailTo(env, userId);
-    return "nothing";
+    return "done";
   }
-  await env.DB.prepare("UPDATE notification_emails SET sent_at=? WHERE user_id=?").bind(now, userId).run();
-  return "sent";
+  return "done";
 }
 
 /**
@@ -164,11 +183,6 @@ export async function sendEmailDigests(env: AppEnv, scheduled: number): Promise<
   if (!sendsEmail(env)) return;
   // Events between the scheduled time and this run belong to this digest.
   const now = Math.max(scheduled, Date.now());
-  const sent = await env.DB.prepare("SELECT count(*) AS n FROM notification_emails WHERE sent_at>?")
-    .bind(now - DAY_MS)
-    .first<number>("n");
-  let left = DIGESTS_PER_DAY - (sent ?? 0);
-  if (left <= 0) return;
   const { results: accounts } = await env.DB.prepare(`SELECT d.*,u.email,u.locale,
       d.covered_at+CASE d.daily WHEN 1 THEN ${DAY_MS} ELSE ${7 * DAY_MS} END AS due
     FROM notification_emails d JOIN user u ON u.id=d.user_id
@@ -177,11 +191,8 @@ export async function sendEmailDigests(env: AppEnv, scheduled: number): Promise<
     .all<DigestAccount>();
   let failure: unknown = null;
   for (const account of accounts) {
-    if (left <= 0) return;
     try {
-      const outcome = await sendDigest(env, account, now);
-      if (outcome === "refused") return;
-      if (outcome === "sent") left -= 1;
+      if ((await sendDigest(env, account, now)) === "refused") break;
     } catch (error: unknown) {
       logError("email_digest_failed", error);
       failure = error;

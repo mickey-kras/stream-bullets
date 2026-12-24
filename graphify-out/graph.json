@@ -69753,7 +69753,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_exportnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L464",
+      "source_location": "L468",
       "target": "app_server_discussion_notifications_server_preferencesfrom",
       "weight": 1.0
     },
@@ -69765,8 +69765,20 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_exportnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L468",
+      "source_location": "L472",
       "target": "app_server_push_server_exportpushsubscriptions",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_discussion_notifications_server_groups",
+      "source_file": "app/server/discussion-notifications.server.ts",
+      "source_location": "L211",
+      "target": "app_server_notification_groups_server_groupcount",
       "weight": 1.0
     },
     {
@@ -69777,7 +69789,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L316",
+      "source_location": "L320",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -69789,7 +69801,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L321",
+      "source_location": "L325",
       "target": "app_server_notification_groups_server_closedpollstatements",
       "weight": 1.0
     },
@@ -69801,7 +69813,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L322",
+      "source_location": "L326",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -69813,7 +69825,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L340",
+      "source_location": "L344",
       "target": "app_server_notification_emails_server_emailto",
       "weight": 1.0
     },
@@ -69825,7 +69837,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L348",
+      "source_location": "L352",
       "target": "app_server_discussion_notifications_server_preferencesfrom",
       "weight": 1.0
     },
@@ -69837,7 +69849,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L349",
+      "source_location": "L353",
       "target": "app_server_push_server_pushkey",
       "weight": 1.0
     },
@@ -69849,7 +69861,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_markallnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L389",
+      "source_location": "L393",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -69861,7 +69873,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_markallnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L393",
+      "source_location": "L397",
       "target": "app_server_discussion_notifications_server_heldreadstatement",
       "weight": 1.0
     },
@@ -69873,7 +69885,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_marknotification",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L424",
+      "source_location": "L428",
       "target": "app_server_access_server_isadmin",
       "weight": 1.0
     },
@@ -69885,7 +69897,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_marknotification",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L425",
+      "source_location": "L429",
       "target": "app_server_discussion_notifications_server_heldreadstatement",
       "weight": 1.0
     },
@@ -69897,7 +69909,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_marknotification",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L432",
+      "source_location": "L436",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -69921,7 +69933,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_notificationhref",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L232",
+      "source_location": "L234",
       "target": "app_server_notification_groups_server_view",
       "weight": 1.0
     },
@@ -69933,7 +69945,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_notificationhref",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L241",
+      "source_location": "L243",
       "target": "app_lib_shell_toolspath",
       "weight": 1.0
     },
@@ -69945,7 +69957,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_notificationitem",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L271",
+      "source_location": "L273",
       "target": "app_server_discussion_notifications_server_notificationhref",
       "weight": 1.0
     },
@@ -69969,7 +69981,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_preferencesfrom",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L256",
+      "source_location": "L258",
       "target": "app_server_notification_switches_switches",
       "weight": 1.0
     },
@@ -69981,7 +69993,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_preferencesfrom",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L258",
+      "source_location": "L260",
       "target": "app_server_notification_emails_server_emailpreferences",
       "weight": 1.0
     },
@@ -69993,7 +70005,7 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_savenotificationpreferences",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L375",
+      "source_location": "L379",
       "target": "app_server_notification_switches_switchvalues",
       "weight": 1.0
     },
@@ -70005,8 +70017,20 @@
       "relation": "calls",
       "source": "app_server_discussion_notifications_server_savenotificationpreferences",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L380",
+      "source_location": "L384",
       "target": "app_server_notification_emails_server_emailpreferencesstatement",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_discussion_notifications_server_unreadsince",
+      "source_file": "app/server/discussion-notifications.server.ts",
+      "source_location": "L292",
+      "target": "app_server_discussion_notifications_server_groups",
       "weight": 1.0
     },
     {
@@ -70125,7 +70149,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_coverstatement",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L117",
+      "source_location": "L118",
       "target": "app_server_notification_emails_server_anyemail",
       "weight": 1.0
     },
@@ -70137,7 +70161,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_digestmessage",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L103",
+      "source_location": "L104",
       "target": "app_i18n_index_tn",
       "weight": 1.0
     },
@@ -70149,7 +70173,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_digestmessage",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L73",
+      "source_location": "L74",
       "target": "app_lib_notification_kinds_notificationlabel",
       "weight": 1.0
     },
@@ -70161,7 +70185,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_digestmessage",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L76",
+      "source_location": "L77",
       "target": "app_i18n_index_t",
       "weight": 1.0
     },
@@ -70173,7 +70197,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_digestmessage",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L89",
+      "source_location": "L90",
       "target": "app_i18n_index_intllocale",
       "weight": 1.0
     },
@@ -70185,7 +70209,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_digestmessage",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L91",
+      "source_location": "L92",
       "target": "app_server_email_digest_server_escapehtml",
       "weight": 1.0
     },
@@ -70197,7 +70221,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_digestmessage",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L92",
+      "source_location": "L93",
       "target": "app_server_email_digest_server_link",
       "weight": 1.0
     },
@@ -70209,7 +70233,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_link",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L62",
+      "source_location": "L63",
       "target": "app_server_email_digest_server_escapehtml",
       "weight": 1.0
     },
@@ -70221,7 +70245,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L129",
+      "source_location": "L142",
       "target": "app_server_email_digest_server_coverstatement",
       "weight": 1.0
     },
@@ -70233,7 +70257,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L130",
+      "source_location": "L143",
       "target": "app_server_validation_isplaceholderemail",
       "weight": 1.0
     },
@@ -70245,7 +70269,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L131",
+      "source_location": "L144",
       "target": "app_server_notification_groups_server_closedpollstatements",
       "weight": 1.0
     },
@@ -70257,7 +70281,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L133",
+      "source_location": "L146",
       "target": "app_server_discussion_notifications_server_unreadsince",
       "weight": 1.0
     },
@@ -70269,7 +70293,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L135",
+      "source_location": "L148",
       "target": "app_i18n_index_islocale",
       "weight": 1.0
     },
@@ -70281,7 +70305,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L136",
+      "source_location": "L149",
       "target": "app_i18n_server_withlocale",
       "weight": 1.0
     },
@@ -70293,7 +70317,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L137",
+      "source_location": "L150",
       "target": "app_server_email_digest_server_digestmessage",
       "weight": 1.0
     },
@@ -70305,7 +70329,19 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L142",
+      "source_location": "L152",
+      "target": "app_server_email_digest_server_reserveemail",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_email_digest_server_senddigest",
+      "source_file": "app/server/email-digest.server.ts",
+      "source_location": "L159",
       "target": "app_server_email_digest_server_errorcode",
       "weight": 1.0
     },
@@ -70317,7 +70353,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_senddigest",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L151",
+      "source_location": "L171",
       "target": "app_server_notification_emails_server_stopemailto",
       "weight": 1.0
     },
@@ -70329,7 +70365,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_sendemaildigests",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L164",
+      "source_location": "L183",
       "target": "app_server_notification_emails_server_sendsemail",
       "weight": 1.0
     },
@@ -70341,7 +70377,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_sendemaildigests",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L175",
+      "source_location": "L189",
       "target": "app_server_notification_emails_server_anyemail",
       "weight": 1.0
     },
@@ -70353,7 +70389,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_sendemaildigests",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L182",
+      "source_location": "L195",
       "target": "app_server_email_digest_server_senddigest",
       "weight": 1.0
     },
@@ -70365,7 +70401,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_sendemaildigests",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L186",
+      "source_location": "L197",
       "target": "app_server_http_server_logerror",
       "weight": 1.0
     },
@@ -70377,7 +70413,7 @@
       "relation": "calls",
       "source": "app_server_email_digest_server_sendemaildigests",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L188",
+      "source_location": "L199",
       "target": "app_server_email_digest_server_errorcode",
       "weight": 1.0
     },
@@ -74529,7 +74565,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_closedpollstatements",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L101",
+      "source_location": "L108",
       "target": "app_server_notification_groups_server_prunegroups",
       "weight": 1.0
     },
@@ -74541,8 +74577,32 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_commentgroupstatements",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L75",
+      "source_location": "L82",
       "target": "app_server_notification_groups_server_prunegroups",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_notification_groups_server_commentswithin",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L30",
+      "target": "app_server_hidden_sql_hidesauthor",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_notification_groups_server_entrieswithin",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L25",
+      "target": "app_server_hidden_sql_hidesauthor",
       "weight": 1.0
     },
     {
@@ -74553,7 +74613,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_entrygroupstatements",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L56",
+      "source_location": "L63",
       "target": "app_server_notification_groups_server_prunegroups",
       "weight": 1.0
     },
@@ -74563,10 +74623,22 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
-      "source": "app_server_notification_groups_server_listgroupitems",
+      "source": "app_server_notification_groups_server_groupcount",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L113",
-      "target": "app_server_access_server_isadmin",
+      "source_location": "L35",
+      "target": "app_server_notification_groups_server_commentswithin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_notification_groups_server_groupcount",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L37",
+      "target": "app_server_notification_groups_server_entrieswithin",
       "weight": 1.0
     },
     {
@@ -74578,6 +74650,18 @@
       "source": "app_server_notification_groups_server_listgroupitems",
       "source_file": "app/server/notification-groups.server.ts",
       "source_location": "L120",
+      "target": "app_server_access_server_isadmin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_notification_groups_server_listgroupitems",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L127",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -74589,7 +74673,7 @@
       "relation": "calls",
       "source": "app_server_notification_groups_server_listgroupitems",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L133",
+      "source_location": "L140",
       "target": "app_server_notification_groups_server_view",
       "weight": 1.0
     },
@@ -97461,7 +97545,7 @@
       "relation": "calls",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L124",
+      "source_location": "L128",
       "target": "tests_email_digest_test_prefs",
       "weight": 1.0
     },
@@ -97473,7 +97557,7 @@
       "relation": "calls",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L125",
+      "source_location": "L129",
       "target": "tests_email_digest_test_stored",
       "weight": 1.0
     },
@@ -97485,7 +97569,7 @@
       "relation": "calls",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L163",
+      "source_location": "L169",
       "target": "tests_email_digest_test_topic",
       "weight": 1.0
     },
@@ -97497,7 +97581,7 @@
       "relation": "calls",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L170",
+      "source_location": "L176",
       "target": "tests_email_digest_test_comment",
       "weight": 1.0
     },
@@ -97509,8 +97593,20 @@
       "relation": "calls",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L215",
+      "source_location": "L221",
       "target": "tests_email_digest_test_recipients",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L368",
+      "target": "tests_email_digest_test_fillquota",
       "weight": 1.0
     },
     {
@@ -97521,7 +97617,7 @@
       "relation": "calls",
       "source": "tests_email_digest_test_comment",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L54",
+      "source_location": "L58",
       "target": "app_server_data_server_mutateentry",
       "weight": 1.0
     },
@@ -97533,7 +97629,7 @@
       "relation": "calls",
       "source": "tests_email_digest_test_topic",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L59",
+      "source_location": "L63",
       "target": "app_server_data_server_mutateentry",
       "weight": 1.0
     },
@@ -111974,7 +112070,7 @@
       "relation": "references",
       "source": "app_server_discussion_notifications_server_notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L438",
+      "source_location": "L442",
       "target": "app_types_notificationpreferences",
       "weight": 1.0
     },
@@ -111986,7 +112082,7 @@
       "relation": "references",
       "source": "app_server_discussion_notifications_server_notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L439",
+      "source_location": "L443",
       "target": "app_server_push_server_pushsubscriptionexport",
       "weight": 1.0
     },
@@ -111998,7 +112094,7 @@
       "relation": "references",
       "source": "app_server_discussion_notifications_server_notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L441",
+      "source_location": "L445",
       "target": "app_types_notificationgroupkind",
       "weight": 1.0
     },
@@ -112118,7 +112214,7 @@
       "relation": "references",
       "source": "app_server_notification_groups_server_grouprow",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L106",
+      "source_location": "L113",
       "target": "app_types_notificationgroupkind",
       "weight": 1.0
     },
@@ -206323,7 +206419,67 @@
       "relation": "imports",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L10",
+      "source_location": "L12",
+      "target": "app_server_data_server_mutateentry",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L13",
+      "target": "app_server_email_digest_server_digest_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L13",
+      "target": "app_server_email_digest_server_digestmessage",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L13",
+      "target": "app_server_email_digest_server_digests_per_day",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L13",
+      "target": "app_server_email_digest_server_sendemaildigests",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L14",
       "target": "app_types_notificationitem",
       "weight": 1.0
     },
@@ -206335,7 +206491,7 @@
       "relation": "imports",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L10",
+      "source_location": "L14",
       "target": "app_types_notificationpreferences",
       "weight": 1.0
     },
@@ -206347,7 +206503,7 @@
       "relation": "imports",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L10",
+      "source_location": "L14",
       "target": "app_types_notificationswitches",
       "weight": 1.0
     },
@@ -206359,7 +206515,7 @@
       "relation": "imports",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L11",
+      "source_location": "L15",
       "target": "tests_helpers_api_apicaller",
       "weight": 1.0
     },
@@ -206371,7 +206527,7 @@
       "relation": "imports",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L12",
+      "source_location": "L16",
       "target": "tests_helpers_database_createtestdatabase",
       "weight": 1.0
     },
@@ -206383,7 +206539,7 @@
       "relation": "imports",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L12",
+      "source_location": "L16",
       "target": "tests_helpers_database_testdatabase",
       "weight": 1.0
     },
@@ -206433,66 +206589,6 @@
       "source_file": "tests/email-digest.test.ts",
       "source_location": "L7",
       "target": "app_server_discussion_notifications_server_savenotificationpreferences",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_email_digest_test",
-      "source_file": "tests/email-digest.test.ts",
-      "source_location": "L8",
-      "target": "app_server_data_server_mutateentry",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_email_digest_test",
-      "source_file": "tests/email-digest.test.ts",
-      "source_location": "L9",
-      "target": "app_server_email_digest_server_digest_accounts",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_email_digest_test",
-      "source_file": "tests/email-digest.test.ts",
-      "source_location": "L9",
-      "target": "app_server_email_digest_server_digestmessage",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_email_digest_test",
-      "source_file": "tests/email-digest.test.ts",
-      "source_location": "L9",
-      "target": "app_server_email_digest_server_digests_per_day",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_email_digest_test",
-      "source_file": "tests/email-digest.test.ts",
-      "source_location": "L9",
-      "target": "app_server_email_digest_server_sendemaildigests",
       "weight": 1.0
     },
     {
@@ -278338,7 +278434,31 @@
       "relation": "imports_from",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L10",
+      "source_location": "L12",
+      "target": "app_server_data_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L13",
+      "target": "app_server_email_digest_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L14",
       "target": "app_types",
       "type_only": true,
       "weight": 1.0
@@ -278351,7 +278471,7 @@
       "relation": "imports_from",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L11",
+      "source_location": "L15",
       "target": "tests_helpers_api",
       "weight": 1.0
     },
@@ -278363,7 +278483,7 @@
       "relation": "imports_from",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L12",
+      "source_location": "L16",
       "target": "tests_helpers_database",
       "weight": 1.0
     },
@@ -278438,30 +278558,6 @@
       "source_file": "tests/email-digest.test.ts",
       "source_location": "L7",
       "target": "app_server_discussion_notifications_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_email_digest_test",
-      "source_file": "tests/email-digest.test.ts",
-      "source_location": "L8",
-      "target": "app_server_data_server",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports_from",
-      "source": "tests_email_digest_test",
-      "source_file": "tests/email-digest.test.ts",
-      "source_location": "L9",
-      "target": "app_server_email_digest_server",
       "weight": 1.0
     },
     {
@@ -294761,7 +294857,7 @@
       "relation": "cites",
       "source": "app_server_email_digest_server",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L106",
+      "source_location": "L107",
       "target": "app_server_email_digest_server_ts_docref_rfc_8058",
       "weight": 1.0
     },
@@ -341478,8 +341574,8 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L225",
-      "target": "app_server_discussion_notifications_server_official_row_id",
+      "source_location": "L209",
+      "target": "app_server_discussion_notifications_server_groups",
       "weight": 1.0
     },
     {
@@ -341490,6 +341586,17 @@
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
       "source_location": "L227",
+      "target": "app_server_discussion_notifications_server_official_row_id",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_discussion_notifications_server",
+      "source_file": "app/server/discussion-notifications.server.ts",
+      "source_location": "L229",
       "target": "app_server_discussion_notifications_server_notificationhref",
       "weight": 1.0
     },
@@ -341500,7 +341607,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L245",
+      "source_location": "L247",
       "target": "app_server_discussion_notifications_server_preferences",
       "weight": 1.0
     },
@@ -341511,7 +341618,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L247",
+      "source_location": "L249",
       "target": "app_server_discussion_notifications_server_push_columns",
       "weight": 1.0
     },
@@ -341522,7 +341629,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L248",
+      "source_location": "L250",
       "target": "app_server_discussion_notifications_server_preference_columns",
       "weight": 1.0
     },
@@ -341533,7 +341640,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L251",
+      "source_location": "L253",
       "target": "app_server_discussion_notifications_server_preferencesfrom",
       "weight": 1.0
     },
@@ -341544,7 +341651,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L262",
+      "source_location": "L264",
       "target": "app_server_discussion_notifications_server_notificationitem",
       "weight": 1.0
     },
@@ -341555,7 +341662,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L282",
+      "source_location": "L284",
       "target": "app_server_discussion_notifications_server_unreadsince",
       "weight": 1.0
     },
@@ -341566,7 +341673,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L297",
+      "source_location": "L301",
       "target": "app_server_discussion_notifications_server_filters",
       "weight": 1.0
     },
@@ -341577,7 +341684,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L303",
+      "source_location": "L307",
       "target": "app_server_discussion_notifications_server_listnotifications",
       "weight": 1.0
     },
@@ -341588,7 +341695,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L354",
+      "source_location": "L358",
       "target": "app_server_discussion_notifications_server_savenotificationpreferences",
       "weight": 1.0
     },
@@ -341599,7 +341706,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L388",
+      "source_location": "L392",
       "target": "app_server_discussion_notifications_server_markallnotifications",
       "weight": 1.0
     },
@@ -341621,7 +341728,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L401",
+      "source_location": "L405",
       "target": "app_server_discussion_notifications_server_heldreadstatement",
       "weight": 1.0
     },
@@ -341632,7 +341739,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L419",
+      "source_location": "L423",
       "target": "app_server_discussion_notifications_server_marknotification",
       "weight": 1.0
     },
@@ -341643,7 +341750,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L437",
+      "source_location": "L441",
       "target": "app_server_discussion_notifications_server_notificationexport",
       "weight": 1.0
     },
@@ -341654,7 +341761,7 @@
       "relation": "contains",
       "source": "app_server_discussion_notifications_server",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L452",
+      "source_location": "L456",
       "target": "app_server_discussion_notifications_server_exportnotifications",
       "weight": 1.0
     },
@@ -341731,7 +341838,7 @@
       "relation": "contains",
       "source": "app_server_email_digest_server",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L111",
+      "source_location": "L112",
       "target": "app_server_email_digest_server_errorcode",
       "weight": 1.0
     },
@@ -341742,7 +341849,7 @@
       "relation": "contains",
       "source": "app_server_email_digest_server",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L115",
+      "source_location": "L116",
       "target": "app_server_email_digest_server_coverstatement",
       "weight": 1.0
     },
@@ -341753,7 +341860,18 @@
       "relation": "contains",
       "source": "app_server_email_digest_server",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L120",
+      "source_location": "L125",
+      "target": "app_server_email_digest_server_reserveemail",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_email_digest_server",
+      "source_file": "app/server/email-digest.server.ts",
+      "source_location": "L133",
       "target": "app_server_email_digest_server_outcome",
       "weight": 1.0
     },
@@ -341764,19 +341882,8 @@
       "relation": "contains",
       "source": "app_server_email_digest_server",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L122",
+      "source_location": "L135",
       "target": "app_server_email_digest_server_senddigest",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_email_digest_server",
-      "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L163",
-      "target": "app_server_email_digest_server_sendemaildigests",
       "weight": 1.0
     },
     {
@@ -341788,6 +341895,17 @@
       "source_file": "app/server/email-digest.server.ts",
       "source_location": "L18",
       "target": "app_server_email_digest_server_digest_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_email_digest_server",
+      "source_file": "app/server/email-digest.server.ts",
+      "source_location": "L182",
+      "target": "app_server_email_digest_server_sendemaildigests",
       "weight": 1.0
     },
     {
@@ -341852,7 +341970,7 @@
       "relation": "contains",
       "source": "app_server_email_digest_server",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L57",
+      "source_location": "L58",
       "target": "app_server_email_digest_server_escapehtml",
       "weight": 1.0
     },
@@ -341863,7 +341981,7 @@
       "relation": "contains",
       "source": "app_server_email_digest_server",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L61",
+      "source_location": "L62",
       "target": "app_server_email_digest_server_link",
       "weight": 1.0
     },
@@ -341874,7 +341992,7 @@
       "relation": "contains",
       "source": "app_server_email_digest_server",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L66",
+      "source_location": "L67",
       "target": "app_server_email_digest_server_digestmessage",
       "weight": 1.0
     },
@@ -344800,7 +344918,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L105",
+      "source_location": "L112",
       "target": "app_server_notification_groups_server_grouprow",
       "weight": 1.0
     },
@@ -344811,7 +344929,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L112",
+      "source_location": "L119",
       "target": "app_server_notification_groups_server_listgroupitems",
       "weight": 1.0
     },
@@ -344844,7 +344962,51 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L27",
+      "source_location": "L22",
+      "target": "app_server_notification_groups_server_entrieswithin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_notification_groups_server",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L26",
+      "target": "app_server_notification_groups_server_commentswithin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_notification_groups_server",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L31",
+      "target": "app_server_notification_groups_server_groupentries",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_notification_groups_server",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L32",
+      "target": "app_server_notification_groups_server_groupcomments",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_notification_groups_server",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L34",
       "target": "app_server_notification_groups_server_groupcount",
       "weight": 1.0
     },
@@ -344855,7 +345017,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L36",
+      "source_location": "L43",
       "target": "app_server_notification_groups_server_prunegroups",
       "weight": 1.0
     },
@@ -344866,7 +345028,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L43",
+      "source_location": "L50",
       "target": "app_server_notification_groups_server_entrygroupstatements",
       "weight": 1.0
     },
@@ -344877,7 +345039,7 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L61",
+      "source_location": "L68",
       "target": "app_server_notification_groups_server_commentgroupstatements",
       "weight": 1.0
     },
@@ -344899,17 +345061,6 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L88",
-      "target": "app_server_notification_groups_server_endedpoll",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_notification_groups_server",
-      "source_file": "app/server/notification-groups.server.ts",
       "source_location": "L9",
       "target": "app_server_notification_groups_server_inbox_limit",
       "weight": 1.0
@@ -344921,7 +345072,18 @@
       "relation": "contains",
       "source": "app_server_notification_groups_server",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L90",
+      "source_location": "L95",
+      "target": "app_server_notification_groups_server_endedpoll",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_notification_groups_server",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L97",
       "target": "app_server_notification_groups_server_closedpollstatements",
       "weight": 1.0
     },
@@ -369352,7 +369514,7 @@
       "relation": "contains",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L19",
+      "source_location": "L23",
       "target": "tests_email_digest_test_off",
       "weight": 1.0
     },
@@ -369363,7 +369525,7 @@
       "relation": "contains",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L27",
+      "source_location": "L31",
       "target": "tests_email_digest_test_on",
       "weight": 1.0
     },
@@ -369374,19 +369536,8 @@
       "relation": "contains",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L40",
-      "target": "tests_email_digest_test_sent",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "tests_email_digest_test",
-      "source_file": "tests/email-digest.test.ts",
-      "source_location": "L42",
-      "target": "tests_email_digest_test_refuse",
+      "source_location": "L317",
+      "target": "tests_email_digest_test_fillquota",
       "weight": 1.0
     },
     {
@@ -369397,7 +369548,7 @@
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
       "source_location": "L44",
-      "target": "tests_email_digest_test_call_context",
+      "target": "tests_email_digest_test_sent",
       "weight": 1.0
     },
     {
@@ -369408,6 +369559,28 @@
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
       "source_location": "L46",
+      "target": "tests_email_digest_test_refuse",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L48",
+      "target": "tests_email_digest_test_call_context",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_email_digest_test",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L50",
       "target": "tests_email_digest_test_prefs",
       "weight": 1.0
     },
@@ -369418,7 +369591,7 @@
       "relation": "contains",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L53",
+      "source_location": "L57",
       "target": "tests_email_digest_test_comment",
       "weight": 1.0
     },
@@ -369429,7 +369602,7 @@
       "relation": "contains",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L57",
+      "source_location": "L61",
       "target": "tests_email_digest_test_topic",
       "weight": 1.0
     },
@@ -369440,7 +369613,7 @@
       "relation": "contains",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L63",
+      "source_location": "L67",
       "target": "tests_email_digest_test_stored",
       "weight": 1.0
     },
@@ -369451,7 +369624,7 @@
       "relation": "contains",
       "source": "tests_email_digest_test",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L67",
+      "source_location": "L71",
       "target": "tests_email_digest_test_recipients",
       "weight": 1.0
     },
@@ -387090,7 +387263,7 @@
       "relation": "indirect_call",
       "source": "app_server_discussion_notifications_server_listnotifications",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L345",
+      "source_location": "L349",
       "target": "app_server_discussion_notifications_server_notificationitem",
       "weight": 1.0
     },
@@ -387102,7 +387275,7 @@
       "relation": "indirect_call",
       "source": "app_server_discussion_notifications_server_unreadsince",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L293",
+      "source_location": "L297",
       "target": "app_server_discussion_notifications_server_notificationitem",
       "weight": 1.0
     },
@@ -403137,7 +403310,7 @@
       "label": "NotificationExport",
       "norm_label": "notificationexport",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L437"
+      "source_location": "L441"
     },
     {
       "_callable": true,
@@ -403149,7 +403322,7 @@
       "label": "Preferences",
       "norm_label": "preferences",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L245"
+      "source_location": "L247"
     },
     {
       "_callable": true,
@@ -403173,7 +403346,7 @@
       "label": "Outcome",
       "norm_label": "outcome",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L120"
+      "source_location": "L133"
     },
     {
       "_callable": true,
@@ -403641,7 +403814,7 @@
       "label": "GroupRow",
       "norm_label": "grouprow",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L105"
+      "source_location": "L112"
     },
     {
       "_callable": true,
@@ -440657,7 +440830,18 @@
       "label": "exportNotifications()",
       "norm_label": "exportnotifications()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L452"
+      "source_location": "L456"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_discussion_notifications_server_groups",
+      "label": "groups()",
+      "norm_label": "groups()",
+      "source_file": "app/server/discussion-notifications.server.ts",
+      "source_location": "L209"
     },
     {
       "_callable": true,
@@ -440668,7 +440852,7 @@
       "label": "heldReadStatement()",
       "norm_label": "heldreadstatement()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L401"
+      "source_location": "L405"
     },
     {
       "_callable": true,
@@ -440679,7 +440863,7 @@
       "label": "listNotifications()",
       "norm_label": "listnotifications()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L303"
+      "source_location": "L307"
     },
     {
       "_callable": true,
@@ -440690,7 +440874,7 @@
       "label": "markAllNotifications()",
       "norm_label": "markallnotifications()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L388"
+      "source_location": "L392"
     },
     {
       "_callable": true,
@@ -440701,7 +440885,7 @@
       "label": "markNotification()",
       "norm_label": "marknotification()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L419"
+      "source_location": "L423"
     },
     {
       "_callable": true,
@@ -440734,7 +440918,7 @@
       "label": "notificationHref()",
       "norm_label": "notificationhref()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L227"
+      "source_location": "L229"
     },
     {
       "_callable": true,
@@ -440745,7 +440929,7 @@
       "label": "notificationItem()",
       "norm_label": "notificationitem()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L262"
+      "source_location": "L264"
     },
     {
       "_callable": true,
@@ -440767,7 +440951,7 @@
       "label": "preferencesFrom()",
       "norm_label": "preferencesfrom()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L251"
+      "source_location": "L253"
     },
     {
       "_callable": true,
@@ -440778,7 +440962,7 @@
       "label": "saveNotificationPreferences()",
       "norm_label": "savenotificationpreferences()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L354"
+      "source_location": "L358"
     },
     {
       "_callable": true,
@@ -440789,7 +440973,7 @@
       "label": "unreadSince()",
       "norm_label": "unreadsince()",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L282"
+      "source_location": "L284"
     },
     {
       "_callable": true,
@@ -440844,7 +441028,7 @@
       "label": "coverStatement()",
       "norm_label": "coverstatement()",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L115"
+      "source_location": "L116"
     },
     {
       "_callable": true,
@@ -440855,7 +441039,7 @@
       "label": "digestMessage()",
       "norm_label": "digestmessage()",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L66"
+      "source_location": "L67"
     },
     {
       "_callable": true,
@@ -440866,7 +441050,7 @@
       "label": "errorCode()",
       "norm_label": "errorcode()",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L111"
+      "source_location": "L112"
     },
     {
       "_callable": true,
@@ -440877,7 +441061,7 @@
       "label": "escapeHtml()",
       "norm_label": "escapehtml()",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L57"
+      "source_location": "L58"
     },
     {
       "_callable": true,
@@ -440888,7 +441072,18 @@
       "label": "link()",
       "norm_label": "link()",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L61"
+      "source_location": "L62"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_email_digest_server_reserveemail",
+      "label": "reserveEmail()",
+      "norm_label": "reserveemail()",
+      "source_file": "app/server/email-digest.server.ts",
+      "source_location": "L125"
     },
     {
       "_callable": true,
@@ -440899,7 +441094,7 @@
       "label": "sendDigest()",
       "norm_label": "senddigest()",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L122"
+      "source_location": "L135"
     },
     {
       "_callable": true,
@@ -440910,7 +441105,7 @@
       "label": "sendEmailDigests()",
       "norm_label": "sendemaildigests()",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L163"
+      "source_location": "L182"
     },
     {
       "_callable": true,
@@ -443103,7 +443298,7 @@
       "label": "closedPollStatements()",
       "norm_label": "closedpollstatements()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L90"
+      "source_location": "L97"
     },
     {
       "_callable": true,
@@ -443114,7 +443309,29 @@
       "label": "commentGroupStatements()",
       "norm_label": "commentgroupstatements()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L61"
+      "source_location": "L68"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_notification_groups_server_commentswithin",
+      "label": "commentsWithin()",
+      "norm_label": "commentswithin()",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L26"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_notification_groups_server_entrieswithin",
+      "label": "entriesWithin()",
+      "norm_label": "entrieswithin()",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L22"
     },
     {
       "_callable": true,
@@ -443125,7 +443342,18 @@
       "label": "entryGroupStatements()",
       "norm_label": "entrygroupstatements()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L43"
+      "source_location": "L50"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_notification_groups_server_groupcount",
+      "label": "groupCount()",
+      "norm_label": "groupcount()",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L34"
     },
     {
       "_callable": true,
@@ -443136,7 +443364,7 @@
       "label": "listGroupItems()",
       "norm_label": "listgroupitems()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L112"
+      "source_location": "L119"
     },
     {
       "_callable": true,
@@ -443147,7 +443375,7 @@
       "label": "pruneGroups()",
       "norm_label": "prunegroups()",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L36"
+      "source_location": "L43"
     },
     {
       "_callable": true,
@@ -456474,7 +456702,18 @@
       "label": "comment()",
       "norm_label": "comment()",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L53"
+      "source_location": "L57"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_email_digest_test_fillquota",
+      "label": "fillQuota()",
+      "norm_label": "fillquota()",
+      "source_file": "tests/email-digest.test.ts",
+      "source_location": "L317"
     },
     {
       "_callable": true,
@@ -456485,7 +456724,7 @@
       "label": "prefs()",
       "norm_label": "prefs()",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L46"
+      "source_location": "L50"
     },
     {
       "_callable": true,
@@ -456496,7 +456735,7 @@
       "label": "recipients()",
       "norm_label": "recipients()",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L67"
+      "source_location": "L71"
     },
     {
       "_callable": true,
@@ -456507,7 +456746,7 @@
       "label": "stored()",
       "norm_label": "stored()",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L63"
+      "source_location": "L67"
     },
     {
       "_callable": true,
@@ -456518,7 +456757,7 @@
       "label": "topic()",
       "norm_label": "topic()",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L57"
+      "source_location": "L61"
     },
     {
       "_callable": true,
@@ -478727,7 +478966,7 @@
       "label": "FILTERS",
       "norm_label": "filters",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L297"
+      "source_location": "L301"
     },
     {
       "_origin": "ast",
@@ -478737,7 +478976,7 @@
       "label": "OFFICIAL_ROW_ID",
       "norm_label": "official_row_id",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L225"
+      "source_location": "L227"
     },
     {
       "_origin": "ast",
@@ -478747,7 +478986,7 @@
       "label": "PREFERENCE_COLUMNS",
       "norm_label": "preference_columns",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L248"
+      "source_location": "L250"
     },
     {
       "_origin": "ast",
@@ -478757,7 +478996,7 @@
       "label": "PUSH_COLUMNS",
       "norm_label": "push_columns",
       "source_file": "app/server/discussion-notifications.server.ts",
-      "source_location": "L247"
+      "source_location": "L249"
     },
     {
       "_origin": "ast",
@@ -479657,17 +479896,27 @@
       "label": "endedPoll",
       "norm_label": "endedpoll",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L88"
+      "source_location": "L95"
     },
     {
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_server_notification_groups_server_groupcount",
-      "label": "groupCount",
-      "norm_label": "groupcount",
+      "id": "app_server_notification_groups_server_groupcomments",
+      "label": "groupComments",
+      "norm_label": "groupcomments",
       "source_file": "app/server/notification-groups.server.ts",
-      "source_location": "L27"
+      "source_location": "L32"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_notification_groups_server_groupentries",
+      "label": "groupEntries",
+      "norm_label": "groupentries",
+      "source_file": "app/server/notification-groups.server.ts",
+      "source_location": "L31"
     },
     {
       "_origin": "ast",
@@ -488389,7 +488638,7 @@
       "label": "{ call, context }",
       "norm_label": "{ call, context }",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L44"
+      "source_location": "L48"
     },
     {
       "_origin": "ast",
@@ -488399,7 +488648,7 @@
       "label": "off",
       "norm_label": "off",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L19"
+      "source_location": "L23"
     },
     {
       "_origin": "ast",
@@ -488409,7 +488658,7 @@
       "label": "on",
       "norm_label": "on",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L27"
+      "source_location": "L31"
     },
     {
       "_origin": "ast",
@@ -488419,7 +488668,7 @@
       "label": "refuse",
       "norm_label": "refuse",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L42"
+      "source_location": "L46"
     },
     {
       "_origin": "ast",
@@ -488429,7 +488678,7 @@
       "label": "sent",
       "norm_label": "sent",
       "source_file": "tests/email-digest.test.ts",
-      "source_location": "L40"
+      "source_location": "L44"
     },
     {
       "_origin": "ast",
@@ -491513,7 +491762,7 @@
       "label": "RFC-8058",
       "norm_label": "rfc-8058",
       "source_file": "app/server/email-digest.server.ts",
-      "source_location": "L106"
+      "source_location": "L107"
     },
     {
       "_origin": "ast",

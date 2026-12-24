@@ -206,7 +206,9 @@ const singles = `SELECT n.id,n.kind,1 AS count,n.comment_id,c.entry_id,e.kind AS
     AND NOT ${hidesAuthor("e.streamer_id", "c.author_id")}
     AND (e.author_id=n.user_id OR NOT ${hiddenEntry("e")})
     AND (n.kind='reply' OR EXISTS(SELECT 1 FROM comment_mentions m WHERE m.comment_id=c.id AND m.user_id=n.user_id))`;
-const groups = `SELECT * FROM (SELECT g.id,g.kind,${groupCount} AS count,NULL AS comment_id,g.entry_id,e.kind AS entry_kind,
+const groups = (
+  within?: string,
+): string => `SELECT * FROM (SELECT g.id,g.kind,${groupCount(within)} AS count,NULL AS comment_id,g.entry_id,e.kind AS entry_kind,
     e.title,s.handle,NULL AS actor,g.last_at AS at,g.read
   FROM notification_groups g JOIN streamers s ON s.id=g.streamer_id LEFT JOIN entries e ON e.id=g.entry_id
   WHERE g.user_id=? AND g.last_at>=? AND ${visiblePage}) WHERE count>0`;
@@ -219,7 +221,7 @@ const held = `SELECT lower(replace(s.id,'-','')) AS id,'held' AS kind,count(*) A
       THEN 1 ELSE 0 END AS read
   FROM held_posts h JOIN streamers s ON s.id=h.streamer_id WHERE (s.owner_id=? OR (?=1 AND s.is_official=1))
   GROUP BY s.id`;
-const inbox = `SELECT * FROM (${singles} UNION ALL ${groups} UNION ALL ${held})`;
+const inbox = `SELECT * FROM (${singles} UNION ALL ${groups()} UNION ALL ${held})`;
 
 // The held posts row of the official Ideas board: administrators review it in the admin area.
 const OFFICIAL_ROW_ID: string = OFFICIAL_BOARD_ID.replaceAll("-", "");
@@ -276,20 +278,22 @@ function notificationItem(row: InboxRow): NotificationItem {
 }
 
 /**
- * The unread notifications of these kinds with an event at or after `from`, newest first. A group counts only its
- * events since then. The rules of the inbox decide what is visible, without the rights of an administrator.
+ * The unread notifications of these kinds with an event from `from` to `until`, newest first. A group counts only its
+ * events in that time. The rules of the inbox decide what is visible, without the rights of an administrator.
  */
 export async function unreadSince(
   env: AppEnv,
   userId: string,
-  from: number,
+  { from, until }: { from: number; until: number },
   kinds: readonly NotificationKind[],
 ): Promise<NotificationItem[]> {
   const visible: (string | number)[] = [userId, from, userId, 0];
-  const { results } = await env.DB.prepare(`SELECT * FROM (${singles} UNION ALL ${groups})
-    WHERE read=0 AND kind IN (SELECT value FROM json_each(?)) ORDER BY at DESC,id DESC`)
-    .bind(...visible, from, from, ...visible, JSON.stringify(kinds))
-    .all<InboxRow>();
+  const { results } =
+    await env.DB.prepare(`SELECT * FROM (${singles} UNION ALL ${groups("gm.created_at BETWEEN ? AND ?")})
+    WHERE read=0 AND kind IN (SELECT value FROM json_each(?)) AND (kind IN ('topic','poll','comment') OR at<=?)
+    ORDER BY at DESC,id DESC`)
+      .bind(...visible, from, until, from, until, ...visible, JSON.stringify(kinds), until)
+      .all<InboxRow>();
   return results.map(notificationItem);
 }
 

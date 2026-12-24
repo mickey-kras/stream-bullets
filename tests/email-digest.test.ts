@@ -4,7 +4,11 @@ import { createRoutesStub, type ActionFunctionArgs, type LoaderFunctionArgs } fr
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import type { AppEnv } from "../app/env";
 import * as unsubscribe from "../app/routes/unsubscribe";
-import { listNotifications, markAllNotifications, saveNotificationPreferences } from "../app/server/discussion-notifications.server";
+import {
+  listNotifications,
+  markAllNotifications,
+  saveNotificationPreferences,
+} from "../app/server/discussion-notifications.server";
 import { mutateEntry } from "../app/server/data.server";
 import { DIGEST_ACCOUNTS, DIGESTS_PER_DAY, digestMessage, sendEmailDigests } from "../app/server/email-digest.server";
 import type { NotificationItem, NotificationPreferences, NotificationSwitches } from "../app/types";
@@ -142,7 +146,9 @@ describe("email preferences", (): void => {
     const body = { action: "preferences", ...prefs({ ...off, replies: true }, true) };
     expect((await call("POST", "notifications", { user: "host", body })).status).toBe(200);
     expect(await stored()).toMatchObject({ replies: 1, mentions: 0, daily: 1 });
-    expect((await call("POST", "notifications", { user: "host", body: { ...body, email: undefined } })).status).toBe(400);
+    expect((await call("POST", "notifications", { user: "host", body: { ...body, email: undefined } })).status).toBe(
+      400,
+    );
   });
 
   it("keeps the token and the covered time while email stays on, and starts again after it was off", async (): Promise<void> => {
@@ -273,15 +279,54 @@ describe("the digest", (): void => {
     expect(sent).toHaveLength(1);
   });
 
+  it("leaves events after the covered time to the next digest", async (): Promise<void> => {
+    await saveNotificationPreferences(env, "host", prefs(on));
+    await comment("fan", "In time");
+    await topic("fan", "In time");
+    await comment("fan", "In time", await comment("host", "Root"));
+    const now = Date.now() + 8 * DAY;
+    const late = [await comment("other", "Late"), await comment("other", "Late", await comment("host", "Root 2"))];
+    await env.DB.batch([
+      env.DB.prepare("UPDATE notification_group_comments SET created_at=? WHERE comment_id=?").bind(now + 5, late[0]),
+      env.DB.prepare("UPDATE notification_groups SET last_at=? WHERE kind='comment'").bind(now + 5),
+      env.DB.prepare("UPDATE notifications SET created_at=? WHERE comment_id=?").bind(now + 5, late[1]),
+    ]);
+    await sendEmailDigests(env, now);
+    expect(sent[0].subject).toBe("3 new notifications on StreamBullets");
+    await sendEmailDigests(env, now + 7 * DAY);
+    expect(sent[1].subject).toBe("2 new notifications on StreamBullets");
+    expect(sent[1].text).not.toContain("fan");
+  });
+
   it("lists ten rows and counts the rest", (): void => {
     const item = { kind: "reply", count: 1, title: "A\nB", actor: "fan", href: "/@host" } as NotificationItem;
-    const message = digestMessage(origin, "a@example.test", "t", Array.from({ length: 12 }, () => item));
+    const message = digestMessage(
+      origin,
+      "a@example.test",
+      "t",
+      Array.from({ length: 12 }, () => item),
+    );
     expect(message.html?.match(/<li>/gu)).toHaveLength(10);
     expect(message.text).toContain("More notifications: 2");
     expect(message.text).toContain("“A B”");
     expect(message.subject).toBe("12 new notifications on StreamBullets");
   });
 });
+
+// All but one digest of the daily limit went out before `now`.
+async function fillQuota(now: number): Promise<void> {
+  await env.DB.batch(
+    Array.from({ length: DIGESTS_PER_DAY - 1 }, (_, index) => [
+      env.DB.prepare("INSERT INTO user (id,name,email,created_at,updated_at) VALUES (?1,?1,?1,1,1)").bind(`u${index}`),
+      env.DB.prepare("INSERT INTO notification_emails (user_id,token,covered_at,sent_at) VALUES (?,?,?,?)").bind(
+        `u${index}`,
+        index.toString(16).padStart(64, "0"),
+        now,
+        now - 1000,
+      ),
+    ]).flat(),
+  );
+}
 
 describe("limits and refusals", (): void => {
   it("keeps the events for the next run when Cloudflare refuses each email for now", async (): Promise<void> => {
@@ -320,18 +365,7 @@ describe("limits and refusals", (): void => {
 
   it("leaves a part of the daily quota free, and takes the longest overdue accounts first", async (): Promise<void> => {
     const now = Date.now() + 8 * DAY;
-    // 149 accounts got a digest today.
-    await env.DB.batch(
-      Array.from({ length: DIGESTS_PER_DAY - 1 }, (_, index) => [
-        env.DB.prepare("INSERT INTO user (id,name,email,created_at,updated_at) VALUES (?1,?1,?1,1,1)").bind(`u${index}`),
-        env.DB.prepare("INSERT INTO notification_emails (user_id,token,covered_at,sent_at) VALUES (?,?,?,?)").bind(
-          `u${index}`,
-          index.toString(16).padStart(64, "0"),
-          now,
-          now - 1000,
-        ),
-      ]).flat(),
-    );
+    await fillQuota(now);
     await saveNotificationPreferences(env, "host", prefs(on));
     await saveNotificationPreferences(env, "fan", prefs(on));
     await comment("other", "Hi", await comment("fan", "Root"));
@@ -343,6 +377,16 @@ describe("limits and refusals", (): void => {
     await sendEmailDigests(env, now + DAY + 1);
     expect(recipients()).toEqual(["fan@example.test", "host@example.test"]);
     expect(DIGEST_ACCOUNTS).toBeLessThan(DIGESTS_PER_DAY);
+  });
+
+  it("shares the daily limit between runs at the same time", async (): Promise<void> => {
+    const now = Date.now() + 8 * DAY;
+    await fillQuota(now);
+    await saveNotificationPreferences(env, "host", prefs(on));
+    await saveNotificationPreferences(env, "fan", prefs(on));
+    await comment("other", "Hi", await comment("fan", "Root"));
+    await Promise.all([sendEmailDigests(env, now), sendEmailDigests(env, now)]);
+    expect(sent).toHaveLength(1);
   });
 });
 
