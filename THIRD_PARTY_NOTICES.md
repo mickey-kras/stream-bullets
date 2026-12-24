@@ -3514,7 +3514,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @simplewebauthn/server 14.2.0
+## @simplewebauthn/server 14.2.1
 
 License: MIT
 
