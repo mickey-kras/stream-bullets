@@ -92,6 +92,8 @@ const on: NotificationSwitches = {
   pollClosed: true,
 };
 
+const noEmail = { email: off, emailDaily: false };
+
 async function settle(): Promise<void> {
   await Promise.all(pending.splice(0));
 }
@@ -270,9 +272,9 @@ describe("push delivery", (): void => {
     const host = await subscribe("host");
     const fan = await subscribe("fan");
     await subscribe("other");
-    await saveNotificationPreferences(env, "host", { ...on, push: { ...off, replies: true } });
-    await saveNotificationPreferences(env, "fan", { ...on, push: { ...off, mentions: true } });
-    await saveNotificationPreferences(env, "other", { ...on, push: on });
+    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: { ...off, replies: true } });
+    await saveNotificationPreferences(env, "fan", { ...on, ...noEmail, push: { ...off, mentions: true } });
+    await saveNotificationPreferences(env, "other", { ...on, ...noEmail, push: on });
     const root = await post("host", "Root");
     const reply = await post("fan", "Reply", root);
     expect(sentTo()).toEqual([host.endpoint]);
@@ -304,7 +306,7 @@ describe("push delivery", (): void => {
 
   it("sends the first event of a group, and no more until the group closes", async (): Promise<void> => {
     const host = await subscribe("host");
-    await saveNotificationPreferences(env, "host", { ...on, push: { ...off, topics: true, comments: true } });
+    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: { ...off, topics: true, comments: true } });
     const first = await topic("fan", "First");
     await topic("other", "Second");
     const comment = await post("fan", "One");
@@ -336,7 +338,7 @@ describe("push delivery", (): void => {
 
   it("sends one push for a group, for the event that opened it", async (): Promise<void> => {
     const host = await subscribe("host");
-    await saveNotificationPreferences(env, "host", { ...on, push: { ...off, topics: true } });
+    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: { ...off, topics: true } });
     const add = (id: string, author: string, title: string, at: number): D1PreparedStatement[] => [
       env.DB.prepare(
         "INSERT INTO entries (id,streamer_id,author_id,kind,title,created_at) VALUES (?,'page',?,'topic',?,?)",
@@ -360,7 +362,7 @@ describe("push delivery", (): void => {
 
   it("sends nothing for a comment that was removed before its push ran", async (): Promise<void> => {
     await subscribe("host");
-    await saveNotificationPreferences(env, "host", { ...on, push: on });
+    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: on });
     const root = await post("host", "Root");
     // Without keys the actions start no push: each push below runs after the removal.
     const comments: string[] = [];
@@ -385,7 +387,7 @@ describe("push delivery", (): void => {
 
   it("forgets a browser that left its push service, and keeps one after another failure", async (): Promise<void> => {
     await subscribe("host");
-    await saveNotificationPreferences(env, "host", { ...on, push: on });
+    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: on });
     const errors = vi.spyOn(console, "error").mockImplementation((): void => {});
     try {
       status = 500;
@@ -407,7 +409,7 @@ describe("push delivery", (): void => {
 
   it("sends nothing and reads nothing without push keys", async (): Promise<void> => {
     await subscribe("host");
-    await saveNotificationPreferences(env, "host", { ...on, push: on });
+    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: on });
     const root = await post("host", "Root");
     const { id } = await mutateEntry(keyless, "fan", "page", {
       action: "comment",
@@ -425,8 +427,8 @@ describe("push delivery", (): void => {
 
   it("sends each closed poll once to an account with push of closed polls", async (): Promise<void> => {
     const host = await subscribe("host");
-    await saveNotificationPreferences(env, "host", { ...on, push: { ...off, pollClosed: true } });
-    await saveNotificationPreferences(env, "fan", { ...on, push: on });
+    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: { ...off, pollClosed: true } });
+    await saveNotificationPreferences(env, "fan", { ...on, ...noEmail, push: on });
     // The first read of the inbox records the time: polls that ended before it send nothing.
     await listNotifications(env, "host");
     await listNotifications(env, "fan");
@@ -452,7 +454,7 @@ describe("push delivery", (): void => {
   });
   it("sends no closed poll that the inbox added while the hourly run went through other accounts", async (): Promise<void> => {
     await subscribe("host");
-    await saveNotificationPreferences(env, "host", { ...on, push: { ...off, pollClosed: true } });
+    await saveNotificationPreferences(env, "host", { ...on, ...noEmail, push: { ...off, pollClosed: true } });
     await listNotifications(env, "host");
     const ended = Date.now() - 500;
     await env.DB.batch([
@@ -481,7 +483,7 @@ describe("push delivery", (): void => {
     const host = await subscribe("host");
     await subscribe("fan");
     for (const user of ["host", "fan"]) {
-      await saveNotificationPreferences(env, user, { ...on, push: { ...off, pollClosed: true } });
+      await saveNotificationPreferences(env, user, { ...on, ...noEmail, push: { ...off, pollClosed: true } });
       await listNotifications(env, user);
     }
     const now = Date.now() + 1000;
@@ -520,12 +522,12 @@ describe("notification API", (): void => {
     expect(await env.DB.prepare("SELECT count(*) AS n FROM push_subscriptions").first<number>("n")).toBe(0);
     // The preferences carry both sets of switches.
     expect((await post("host", { action: "preferences", ...on })).status).toBe(400);
-    expect((await post("host", { action: "preferences", ...on, push: { ...off, polls: true } })).status).toBe(200);
+    expect((await post("host", { action: "preferences", ...on, ...noEmail, push: { ...off, polls: true } })).status).toBe(200);
     const snapshot = await call("GET", "notifications", { user: "host" }).then((response) =>
       response.json<{ preferences: unknown; pushKey: string }>(),
     );
     expect(snapshot).toMatchObject({
-      preferences: { ...on, push: { ...off, polls: true } },
+      preferences: { ...on, ...noEmail, push: { ...off, polls: true } },
       pushKey: env.VAPID_PUBLIC_KEY,
     });
     expect((await listNotifications(env, "fan")).preferences.push).toEqual(off);

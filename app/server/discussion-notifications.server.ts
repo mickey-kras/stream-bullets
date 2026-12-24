@@ -8,7 +8,6 @@ import type {
   NotificationKind,
   NotificationPreferences,
   NotificationSnapshot,
-  NotificationSwitches,
 } from "../types";
 import { isAdmin } from "./access.server";
 import { publicAvatar } from "./data.server";
@@ -26,6 +25,14 @@ import {
   view,
   visiblePage,
 } from "./notification-groups.server";
+import {
+  EMAIL_COLUMNS,
+  emailPreferences,
+  emailPreferencesStatement,
+  emailTo,
+  type EmailPreferenceRow,
+} from "./notification-emails.server";
+import { SWITCH_COLUMNS, switches, switchValues, type SwitchRow } from "./notification-switches";
 import { exportPushSubscriptions, pushKey, type PushSubscriptionExport } from "./push.server";
 
 export { NOTIFICATION_RETENTION_MS } from "./notification-groups.server";
@@ -235,42 +242,55 @@ function notificationHref(row: InboxRow): string {
   }
 }
 
-interface Preferences {
-  replies: number;
-  mentions: number;
-  topics: number;
-  polls: number;
-  comments: number;
-  poll_closed: number;
-  push_replies: number;
-  push_mentions: number;
-  push_topics: number;
-  push_polls: number;
-  push_comments: number;
-  push_poll_closed: number;
-}
+type Preferences = SwitchRow & Record<(typeof PUSH_COLUMNS)[number], number>;
 
-const SWITCH_COLUMNS = ["replies", "mentions", "topics", "polls", "comments", "poll_closed"] as const;
 const PUSH_COLUMNS = SWITCH_COLUMNS.map((column) => `push_${column}` as const);
 const PREFERENCE_COLUMNS = [...SWITCH_COLUMNS, ...PUSH_COLUMNS].join(",");
 
-function switches(values: readonly number[]): NotificationSwitches {
-  const [replies, mentions, topics, polls, comments, pollClosed] = values.map((value: number): boolean => value === 1);
-  return { replies, mentions, topics, polls, comments, pollClosed };
-}
-
-function switchValues(value: NotificationSwitches): number[] {
-  return [value.replies, value.mentions, value.topics, value.polls, value.comments, value.pollClosed].map(
-    (on: boolean): number => (on ? 1 : 0),
-  );
-}
-
-// Without a stored row each in-app kind is on and each push kind is off.
-function preferencesFrom(row: Preferences | null | undefined): NotificationPreferences {
+// Without a stored row each in-app kind is on, and each push and email kind is off.
+function preferencesFrom(
+  row: Preferences | null | undefined,
+  email: EmailPreferenceRow | null | undefined,
+): NotificationPreferences {
   return {
     ...switches(SWITCH_COLUMNS.map((column): number => row?.[column] ?? 1)),
     push: switches(PUSH_COLUMNS.map((column): number => row?.[column] ?? 0)),
+    ...emailPreferences(email),
   };
+}
+
+function notificationItem(row: InboxRow): NotificationItem {
+  return {
+    id: row.id,
+    kind: row.kind,
+    count: row.count,
+    commentId: row.comment_id,
+    entryId: row.entry_id,
+    title: row.title,
+    handle: row.handle,
+    href: notificationHref(row),
+    actor: row.actor,
+    createdAt: row.at,
+    read: row.read === 1,
+  };
+}
+
+/**
+ * The unread notifications of these kinds with an event at or after `from`, newest first. A group counts only its
+ * events since then. The rules of the inbox decide what is visible, without the rights of an administrator.
+ */
+export async function unreadSince(
+  env: AppEnv,
+  userId: string,
+  from: number,
+  kinds: readonly NotificationKind[],
+): Promise<NotificationItem[]> {
+  const visible: (string | number)[] = [userId, from, userId, 0];
+  const { results } = await env.DB.prepare(`SELECT * FROM (${singles} UNION ALL ${groups})
+    WHERE read=0 AND kind IN (SELECT value FROM json_each(?)) ORDER BY at DESC,id DESC`)
+    .bind(...visible, from, from, ...visible, JSON.stringify(kinds))
+    .all<InboxRow>();
+  return results.map(notificationItem);
 }
 
 // The rows of each list filter: every row, the unread rows, or the single mention notifications.
@@ -304,7 +324,7 @@ export async function listNotifications(
   const visible: (string | number)[] = [viewerId, cutoff, viewerId, admin ? 1 : 0];
   // The singles, then the groups (their count binds the cutoff twice), then the held posts.
   const scope: (string | number)[] = [...visible, cutoff, cutoff, ...visible, viewerId, viewerId, admin ? 1 : 0];
-  const [page, count, preferences] = await Promise.all([
+  const [page, count, preferences, email, address] = await Promise.all([
     env.DB.prepare(`${inbox}${after} ORDER BY at DESC,id DESC LIMIT ${PAGE_SIZE + 1}`)
       .bind(...scope, ...position)
       .all<InboxRow>(),
@@ -314,29 +334,20 @@ export async function listNotifications(
     env.DB.prepare(`SELECT ${PREFERENCE_COLUMNS} FROM notification_preferences WHERE user_id=?`)
       .bind(viewerId)
       .first<Preferences>(),
+    env.DB.prepare(`SELECT ${EMAIL_COLUMNS} FROM notification_emails WHERE user_id=?`)
+      .bind(viewerId)
+      .first<EmailPreferenceRow>(),
+    emailTo(env, viewerId),
   ]);
   const rows = page.results.slice(0, PAGE_SIZE);
   const last = rows.at(-1);
   return {
-    notifications: rows.map(
-      (row: InboxRow): NotificationItem => ({
-        id: row.id,
-        kind: row.kind,
-        count: row.count,
-        commentId: row.comment_id,
-        entryId: row.entry_id,
-        title: row.title,
-        handle: row.handle,
-        href: notificationHref(row),
-        actor: row.actor,
-        createdAt: row.at,
-        read: row.read === 1,
-      }),
-    ),
+    notifications: rows.map(notificationItem),
     nextCursor: page.results.length > PAGE_SIZE && last ? `${last.at}.${last.id}` : null,
     unreadCount: count?.count ?? 0,
-    preferences: preferencesFrom(preferences),
+    preferences: preferencesFrom(preferences, email),
     pushKey: pushKey(env),
+    emailTo: address,
   };
 }
 
@@ -345,6 +356,7 @@ export async function saveNotificationPreferences(
   viewerId: string,
   preferences: NotificationPreferences,
 ): Promise<void> {
+  const now = Date.now();
   const off: NotificationGroupKind[] = (
     [
       ["topic", preferences.topics],
@@ -363,8 +375,9 @@ export async function saveNotificationPreferences(
       ...switchValues(preferences),
       ...switchValues(preferences.push),
       // Polls that ended while the switch was off send no notification.
-      Date.now(),
+      now,
     ),
+    emailPreferencesStatement(env, viewerId, preferences, now),
     env.DB.prepare(
       "UPDATE notification_groups SET closed=1 WHERE user_id=? AND closed=0 AND kind IN (SELECT value FROM json_each(?))",
     ).bind(viewerId, JSON.stringify(off)),
@@ -437,8 +450,9 @@ export interface NotificationExport {
 }
 
 export async function exportNotifications(env: AppEnv, userId: string): Promise<NotificationExport> {
-  const [preferences, items, groups] = await env.DB.batch([
+  const [preferences, email, items, groups] = await env.DB.batch([
     env.DB.prepare(`SELECT ${PREFERENCE_COLUMNS} FROM notification_preferences WHERE user_id=?`).bind(userId),
+    env.DB.prepare(`SELECT ${EMAIL_COLUMNS} FROM notification_emails WHERE user_id=?`).bind(userId),
     env.DB.prepare(
       "SELECT id,kind,comment_id,created_at,read FROM notifications WHERE user_id=? ORDER BY created_at,id",
     ).bind(userId),
@@ -447,7 +461,10 @@ export async function exportNotifications(env: AppEnv, userId: string): Promise<
     ).bind(userId),
   ]);
   return {
-    preferences: preferencesFrom(preferences.results[0] as Preferences | undefined),
+    preferences: preferencesFrom(
+      preferences.results[0] as Preferences | undefined,
+      email.results[0] as EmailPreferenceRow | undefined,
+    ),
     pushSubscriptions: await exportPushSubscriptions(env, userId),
     items: (
       items.results as { id: string; kind: "reply" | "mention"; comment_id: string; created_at: number; read: number }[]

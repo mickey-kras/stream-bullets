@@ -283,7 +283,11 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           <li>
             Browser push, only if you turn it on in a browser: the address that the push service of the browser gave it,
             the keys that encrypt each message for that browser, and when you turned it on. We keep up to five browsers
-            for each account. Your notification switches, in-app and push, are stored with your account.
+            for each account. Your notification switches, in-app, push and email, are stored with your account.
+          </li>
+          <li>
+            Notification emails, only if you turn them on: how often you want them, the time of the last one, and a
+            random code for the link that stops them.
           </li>
           <li>
             Votes on the <Link to={paths.ai}>For AI agents</Link> page: the vote, the day, and a keyed one-way hash
@@ -387,6 +391,16 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
                 </td>
               </tr>
               <tr>
+                <td>
+                  Send a weekly or daily email with your unread notifications of the kinds that you select to the
+                  verified email address of your account.
+                </td>
+                <td>
+                  Contract: you ask us to send them (Art. 6(1)(b)). Each email has a link that stops all of them without
+                  a sign-in.
+                </td>
+              </tr>
+              <tr>
                 <td>Keep the service secure: sessions, rate limits, abuse and spam prevention, and fixing errors.</td>
                 <td>Legitimate interests in a safe, working service (Art. 6(1)(f)).</td>
               </tr>
@@ -479,7 +493,10 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           <li>
             Cloudflare Email Routing forwards mail you send to {contactEmails.support} or {legal.contactEmail}. If email
             notices are turned on, Cloudflare also sends a streamer an email when an administrator freezes or suspends
-            their page.
+            their page. If you turn on notification emails, Cloudflare sends them from {contactEmails.notifications} and
+            processes your email address and the text: the names of the people who replied to you or mentioned you, and
+            the titles of topics and polls. We add no tracking pixels and no tracked links. When an email
+            bounces, or you report it as spam, Cloudflare blocks more emails to that address and we turn them off.
           </li>
           <li>
             Support links take you to the provider’s own site, such as Ko-fi or Patreon. We send them nothing. What you
@@ -569,6 +586,10 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           <strong>Browser push</strong>: a browser stays until you turn push off in it, sign out in it, or delete your
           account, or until its push service tells us that the browser left. When you turn push on in a sixth browser,
           we delete the oldest one.
+        </li>
+        <li>
+          <strong>Notification emails</strong>: we keep no copy of an email. The settings, the time of the last email and
+          the code of the stop link stay until you delete your account.
         </li>
         <li>
           <strong>AI interest votes</strong> are deleted after 30 days by the hourly task.

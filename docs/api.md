@@ -504,11 +504,11 @@ Streamer-page writes must call `assertStreamerWritable()`.
 | `GET /api/comments/:id/replies` | One of the `after`, `before` or `from` query parameters: a place `<createdAt>.<replyId>` | `{replies: Comment[], earlierReplies, laterReplies}`. Up to 50 replies of root comment `:id` after, before or from that place, oldest first. Without a parameter, the first 50. `earlierReplies` counts the replies before the first one and `laterReplies` the replies after the last one. Both are `null` for an empty page. The place stays valid after its reply goes. A reply or a hidden page gets `404`. Two parameters get `400`. |
 | `POST /api/comments/:id/translation` | `{locale, text}`. `text` is the comment text that the reader sees. The answer is `409` when the comment changed. | `{translation: {text, mentions} \| null}`. Signed-in accounts only. `null`: the comment needs no translation, or the translation failed a check. `503` when translation is off. |
 | `GET /api/entries/:id/mention-candidates` | `query`, at most 40 characters | `{users}`. At most 10 public profiles or participants in this community. Requires sign-in. |
-| `GET /api/notifications` | Optional opaque `cursor`. Optional `filter`: `all` (default), `unread` or `mentions` | `NotificationSnapshot`: at most 50 notifications and groups, the unread count, the preferences, the next cursor and `pushKey`. `unread` gives only the unread rows. `mentions` gives only the single `mention` notifications. The unread count is always the count of all rows. Another `filter` value gets `400`. `pushKey` is the public key for [browser push](#browser-push), or null when the server sends no push. Requires sign-in. |
+| `GET /api/notifications` | Optional opaque `cursor`. Optional `filter`: `all` (default), `unread` or `mentions` | `NotificationSnapshot`: at most 50 notifications and groups, the unread count, the preferences, the next cursor, `pushKey` and `emailTo`. `unread` gives only the unread rows. `mentions` gives only the single `mention` notifications. The unread count is always the count of all rows. Another `filter` value gets `400`. `pushKey` is the public key for [browser push](#browser-push), or null when the server sends no push. `emailTo` is the address of the [email digest](#email-digest), or null when the server sends no email to the account. Requires sign-in. |
 | `GET /api/notifications?group=<id>` | The ID of a group | `{items}`: at most 50 events of the group, newest first. Each item has `id`, `title`, `actor`, `href` and `createdAt`. `title` is null for a comment. A closed poll has no items. A group of another account gets `404`. |
 | `POST /api/notifications` | `{action: "read", id, read}` | `{ok: true}`. Only the recipient can change read state. The ID can be a notification or a group. |
 | `POST /api/notifications` | `{action: "readAll"}` | `{ok: true}`. Marks each notification and group of the account read. Each read group closes. |
-| `POST /api/notifications` | `{action: "preferences", replies, mentions, topics, polls, comments, pollClosed, push}` | `{ok: true}`. Saves the in-app switches for new events. `push` has the same six switches for browser push. |
+| `POST /api/notifications` | `{action: "preferences", replies, mentions, topics, polls, comments, pollClosed, push, email, emailDaily}` | `{ok: true}`. Saves the in-app switches for new events. `push` and `email` have the same six switches for browser push and for the email digest. `emailDaily` is true for a daily digest and false for a weekly one. |
 | `POST /api/notifications` | `{action: "subscribe", subscription: {endpoint, keys: {p256dh, auth}}}` | `{ok: true}`. Saves this browser for browser push. `400` for a push service that is not on the list, or a bad key. `503` when the server sends no push. |
 | `POST /api/notifications` | `{action: "unsubscribe", endpoint}` | `{ok: true}`. Removes the browser from the account. A browser of another account stays. |
 
@@ -602,6 +602,30 @@ The first line is the public key, the second line the private key.
 Store each one with `pnpm exec wrangler secret put <NAME> --name stream-bullets`.
 A new key pair ends each subscription: each browser must turn push on again.
 The test deployment refuses to start with either key, so it sends no push.
+
+#### Email digest
+
+The email digest is one email with the unread notifications since the last digest.
+Each kind has an email switch. All email switches are off until the account turns them on.
+An email switch needs the in-app switch of its kind.
+The digest is weekly. The account can change it to daily.
+No new unread notifications: no email.
+
+The first digest comes one period after the account turns on the first kind.
+A digest lists up to 10 notifications and groups. A group counts only its events since the last digest.
+It has only what the inbox of the account shows, in the language of the account.
+The hourly job sends the digests, up to 150 in 24 hours. The other accounts wait for a later run.
+Cloudflare limits the emails of a day, and the rest stays free for the notices of administrators.
+
+The email goes to the address of the account when it is verified.
+The sender is `notifications@streambullets.com`. Replies go to `support@streambullets.com`.
+Each email has a link to the settings and a link that stops all notification emails without a sign-in.
+The stop link opens `/unsubscribe/<token>`. Its button sends a `POST` to the same address.
+The one-click unsubscribe of a mail provider sends that `POST` too (RFC 8058).
+
+When Cloudflare blocks an address after a bounce or a spam report, the server turns the email switches of the account off.
+Other failures go to the log with the error code, never the address.
+The digest needs `NOTIFY_EMAIL` and `NOTIFY_FROM`. The test deployment refuses to start with either one, so it sends no email.
 
 ### Replies on stream
 

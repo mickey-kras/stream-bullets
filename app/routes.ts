@@ -7,6 +7,7 @@ export default [
   route("assistants/consent", "routes/assistant-consent.tsx"),
   route("settings", "routes/settings.tsx"),
   route("notifications", "routes/notifications.tsx"),
+  route("unsubscribe/:token", "routes/unsubscribe.tsx"),
   route("admin", "routes/admin.tsx"),
   route("tools", "routes/tools.tsx"),
   route("tools/reports/:id/print", "routes/report-print.tsx"),

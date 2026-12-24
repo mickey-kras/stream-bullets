@@ -26,7 +26,15 @@ const switches = {
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("read"), id: z.string().regex(ID), read: z.boolean() }).strict(),
   z.object({ action: z.literal("readAll") }).strict(),
-  z.object({ action: z.literal("preferences"), ...switches, push: z.object(switches).strict() }).strict(),
+  z
+    .object({
+      action: z.literal("preferences"),
+      ...switches,
+      push: z.object(switches).strict(),
+      email: z.object(switches).strict(),
+      emailDaily: z.boolean(),
+    })
+    .strict(),
   z.object({ action: z.literal("subscribe"), subscription: pushSubscriptionSchema }).strict(),
   z.object({ action: z.literal("unsubscribe"), endpoint: z.string().max(1024) }).strict(),
 ]);

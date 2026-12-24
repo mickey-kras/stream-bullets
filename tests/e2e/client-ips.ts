@@ -76,6 +76,7 @@ const ranges = {
   "schedule-publishing": [[196, 197]],
   "post-review": [[112, 114]],
   "page-preload": [[115, 115]],
+  "email-digest": [[116, 117]],
 } as const satisfies Record<string, readonly (readonly [number, number])[]>;
 
 export type Spec = keyof typeof ranges;
