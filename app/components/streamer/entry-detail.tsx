@@ -103,6 +103,18 @@ export function EntryDetail({
 }>): ReactNode {
   const idea = entry.status !== null;
   const canVote = Boolean(viewer) && writable && canParticipate && !pending;
+  const actions = (
+    <EntryActions
+      entry={entry}
+      viewer={viewer}
+      owner={owner}
+      moderator={moderator}
+      writable={writable}
+      pending={pending}
+      onDelete={onDelete}
+      onBlocked={onBlocked}
+    />
+  );
   return (
     <div className="topic-content">
       <button type="button" className="back" onClick={onBack}>
@@ -126,16 +138,7 @@ export function EntryDetail({
                 <Icon name="link" size={16} />
                 {t("entry.topicLink")}
               </Link>
-              <EntryActions
-                entry={entry}
-                viewer={viewer}
-                owner={owner}
-                moderator={moderator}
-                writable={writable}
-                pending={pending}
-                onDelete={onDelete}
-                onBlocked={onBlocked}
-              />
+              {actions}
             </div>
           </>
         )}
@@ -159,18 +162,7 @@ export function EntryDetail({
           <Icon name="comment" size={18} />
           {t("discussion.open")}
         </button>
-        {idea && (
-          <EntryActions
-            entry={entry}
-            viewer={viewer}
-            owner={owner}
-            moderator={moderator}
-            writable={writable}
-            pending={pending}
-            onDelete={onDelete}
-            onBlocked={onBlocked}
-          />
-        )}
+        {idea && actions}
       </div>
       <div className="votes">
         <VoteButtons
