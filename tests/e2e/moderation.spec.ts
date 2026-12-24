@@ -139,7 +139,10 @@ test("admin page pagination recovers and filtered searches preserve their query"
     const row = page.getByRole("article", { name: "Room 46", exact: true });
     await expect(row).toBeVisible();
     const filters = page.getByRole("navigation", { name: "Page status" });
-    await filters.getByRole("link", { name: "Suspended", exact: true }).click();
+    const suspended = filters.getByRole("link", { name: "Suspended", exact: true });
+    // The row is visible before the search. The filter links keep the query only after the search loads.
+    await expect(suspended).toHaveAttribute("href", /[?&]query=zz_room_46(?:&|$)/);
+    await suspended.click();
     await expect(page.getByLabel("Search streamer pages")).toHaveValue("zz_room_46");
     await expect(page.getByRole("heading", { name: "No suspended pages" })).toBeVisible();
     await filters.getByRole("link", { name: "Active", exact: true }).click();
