@@ -37,7 +37,7 @@
     "@lexical/rich-text": "0.54.0",
     "@lexical/selection": "0.54.0",
     "@modelcontextprotocol/server": "2.4.0",
-    "@simplewebauthn/server": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "better-auth": "1.7.31",
     "drizzle-orm": "0.45.4",
     "eld": "2.1.1",
