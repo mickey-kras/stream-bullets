@@ -609,17 +609,20 @@ The email digest is one email with the unread notifications since the last diges
 Each kind has an email switch. All email switches are off until the account turns them on.
 An email switch needs the in-app switch of its kind.
 The digest is weekly. The account can change it to daily.
+
 No new unread notifications: no email.
 
-The first digest comes one period after the account turns on the first kind.
+The first digest comes one period after the account selects the first kind.
 A digest lists up to 10 notifications and groups. A group counts only its events since the last digest.
+
 It has only what the inbox of the account shows, in the language of the account.
 The hourly job sends the digests, up to 150 in 24 hours. The other accounts wait for a later run.
 Cloudflare limits the emails of a day, and the rest stays free for the notices of administrators.
 
-The email goes to the address of the account when it is verified.
+The email goes only to a verified address of the account.
 The sender is `notifications@streambullets.com`. Replies go to `support@streambullets.com`.
 Each email has a link to the settings and a link that stops all notification emails without a sign-in.
+
 The stop link opens `/unsubscribe/<token>`. Its button sends a `POST` to the same address.
 The one-click unsubscribe of a mail provider sends that `POST` too (RFC 8058).
 

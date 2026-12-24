@@ -38,6 +38,9 @@ export * from "./channel-schema";
 export * from "./tip-schema";
 export * from "./notification-groups-schema";
 export * from "./held-posts-schema";
+import { kindSwitches } from "./notification-emails";
+
+export { notificationEmails } from "./notification-emails";
 export * from "./moderation-schema";
 export * from "./chat-violations-schema";
 
@@ -349,12 +352,7 @@ export const notificationPreferences = sqliteTable(
     userId: text("user_id")
       .primaryKey()
       .references(() => user.id, { onDelete: "cascade" }),
-    replies: integer("replies").notNull().default(1),
-    mentions: integer("mentions").notNull().default(1),
-    topics: integer("topics").notNull().default(1),
-    polls: integer("polls").notNull().default(1),
-    comments: integer("comments").notNull().default(1),
-    pollClosed: integer("poll_closed").notNull().default(1),
+    ...kindSwitches(1),
     // Polls of the account that ended up to this time have their notification. NULL: not checked yet.
     pollsCheckedAt: integer("polls_checked_at"),
     // Browser push of each kind (app/server/push.server.ts). Off until the account turns it on.
@@ -377,39 +375,6 @@ export const notificationPreferences = sqliteTable(
       sql`${table.pushReplies} IN (0,1) AND ${table.pushMentions} IN (0,1) AND ${table.pushTopics} IN (0,1)
         AND ${table.pushPolls} IN (0,1) AND ${table.pushComments} IN (0,1) AND ${table.pushPollClosed} IN (0,1)`,
     ),
-  ],
-);
-
-// The email digest of an account (app/server/email-digest.server.ts). No row or no switch: no email. The digest covers
-// the events after `covered_at`. `token` is the secret of the link that stops the email without a sign-in.
-export const notificationEmails = sqliteTable(
-  "notification_emails",
-  {
-    userId: text("user_id")
-      .primaryKey()
-      .references(() => user.id, { onDelete: "cascade" }),
-    replies: integer("replies").notNull().default(0),
-    mentions: integer("mentions").notNull().default(0),
-    topics: integer("topics").notNull().default(0),
-    polls: integer("polls").notNull().default(0),
-    comments: integer("comments").notNull().default(0),
-    pollClosed: integer("poll_closed").notNull().default(0),
-    // 1: each day. 0: each week.
-    daily: integer("daily").notNull().default(0),
-    token: text("token").notNull(),
-    coveredAt: integer("covered_at").notNull(),
-    // The time of the last email. NULL: none yet.
-    sentAt: integer("sent_at"),
-  },
-  (table) => [
-    uniqueIndex("notification_emails_token_idx").on(table.token),
-    check(
-      "notification_emails_switches_check",
-      sql`${table.replies} IN (0,1) AND ${table.mentions} IN (0,1) AND ${table.topics} IN (0,1)
-        AND ${table.polls} IN (0,1) AND ${table.comments} IN (0,1) AND ${table.pollClosed} IN (0,1)`,
-    ),
-    check("notification_emails_daily_check", sql`${table.daily} IN (0,1)`),
-    check("notification_emails_token_check", sql`length(${table.token})=64`),
   ],
 );
 

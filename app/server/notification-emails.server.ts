@@ -7,7 +7,8 @@ export type EmailPreferenceRow = SwitchRow & { daily: number };
 
 export const EMAIL_COLUMNS = [...SWITCH_COLUMNS, "daily"].join(",");
 /** True while a kind of the row `notification_emails` is on. */
-export const anyEmail = (table: string): string => `1 IN (${SWITCH_COLUMNS.map((column) => `${table}.${column}`).join(",")})`;
+export const anyEmail = (table: string): string =>
+  `1 IN (${SWITCH_COLUMNS.map((column) => `${table}.${column}`).join(",")})`;
 
 const TOKEN = /^[a-f0-9]{64}$/u;
 
@@ -59,7 +60,9 @@ export async function stopEmailTo(env: AppEnv, userId: string): Promise<void> {
 /** True for the token of the unsubscribe link of an account. */
 export async function isEmailToken(env: AppEnv, token: string): Promise<boolean> {
   if (!TOKEN.test(token)) return false;
-  return (await env.DB.prepare("SELECT 1 AS found FROM notification_emails WHERE token=?").bind(token).first()) !== null;
+  return (
+    (await env.DB.prepare("SELECT 1 AS found FROM notification_emails WHERE token=?").bind(token).first()) !== null
+  );
 }
 
 /** Turns each email kind off for the account of the token. False for an unknown token. A repeat is fine. */

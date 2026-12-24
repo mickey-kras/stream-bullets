@@ -495,8 +495,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
             notices are turned on, Cloudflare also sends a streamer an email when an administrator freezes or suspends
             their page. If you turn on notification emails, Cloudflare sends them from {contactEmails.notifications} and
             processes your email address and the text: the names of the people who replied to you or mentioned you, and
-            the titles of topics and polls. We add no tracking pixels and no tracked links. When an email
-            bounces, or you report it as spam, Cloudflare blocks more emails to that address and we turn them off.
+            the titles of topics and polls. We add no tracking pixels and no tracked links. When an email bounces, or
+            you report it as spam, Cloudflare blocks more emails to that address and we turn them off.
           </li>
           <li>
             Support links take you to the provider’s own site, such as Ko-fi or Patreon. We send them nothing. What you
@@ -588,8 +588,8 @@ const sections = (legal: ReturnType<typeof loader>): readonly LegalSection[] => 
           we delete the oldest one.
         </li>
         <li>
-          <strong>Notification emails</strong>: we keep no copy of an email. The settings, the time of the last email and
-          the code of the stop link stay until you delete your account.
+          <strong>Notification emails</strong>: we keep no copy of an email. The settings, the time of the last email
+          and the code of the stop link stay until you delete your account.
         </li>
         <li>
           <strong>AI interest votes</strong> are deleted after 30 days by the hourly task.

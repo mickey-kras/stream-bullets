@@ -119,7 +119,7 @@ Each complete pair enables its sign-in button. Do not commit secrets or database
 | `CRON_HEARTBEAT_URL` | Optional uptime-service URL. Successful hourly jobs send POST. Configure alerts for missed calls. |
 | `CHANNEL_TOKEN_KEYS`, `TWITCH_EVENTSUB_SECRET`, `KICK_CLIENT_ID`, `KICK_CLIENT_SECRET` | Worker secrets for channel connections. See [setup](docs/channel-connections.md#setup). |
 | `CHANNELS_OFF` | Optional Worker secret. `1` turns channel ingestion off. Never a dashboard variable. See [Turn the feature off](docs/channel-connections.md#turn-the-feature-off). |
-| `NOTIFY_EMAIL`, `NOTIFY_FROM` | Optional `send_email` binding and sender. Both enable selected owner notifications for page freezing, suspension, or restoration. They also send an email to an applicant at the first approval to host, and turn on the [email digest](docs/api.md#email-digest). In-app notices always appear. Sending to any address needs a Cloudflare Email Service sending domain and the Workers Paid plan. |
+| `NOTIFY_EMAIL`, `NOTIFY_FROM` | Optional `send_email` binding and sender. Both enable selected owner notifications for page freezing, suspension, or restoration. They also send an email to an applicant at the first approval to host, and enable the [email digest](docs/api.md#email-digest). In-app notices always appear. Sending to any address needs a Cloudflare Email Service sending domain and the Workers Paid plan. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Optional Worker secrets for browser push. Without both, the site offers no browser push. See [Browser push](docs/api.md#browser-push). |
 
 Administrators need a verified email in `ADMIN_EMAILS`.
