@@ -3,7 +3,10 @@ set -Eeuo pipefail
 
 : "${GITHUB_SHA:?GITHUB_SHA is required}"
 [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]] || { echo 'GITHUB_SHA must be a full commit SHA.' >&2; exit 1; }
-config=build/server/wrangler.json
+worker=stream-bullets
+database=9d80f5b9-9099-4efc-9797-c5ca1314bfbf
+# `pnpm build:production` writes the Build Output Specification here, with DEPLOYED_COMMIT set to this commit.
+output=${BUILD_OUTPUT:-.cloudflare/output/v1}
 # Each smoke check reads the page until it comes from the expected Worker version, at most this many times.
 smoke_attempts=${SMOKE_ATTEMPTS:-12}
 smoke_delay=${SMOKE_DELAY:-5}
@@ -11,7 +14,7 @@ smoke_delay=${SMOKE_DELAY:-5}
 smoke_budget=${SMOKE_BUDGET:-300}
 
 current_version() {
-  pnpm exec wrangler deployments list --config "$config" --json |
+  pnpm exec wrangler deployments list --name "$worker" --json |
     jq -er 'sort_by(.created_on) | last | .versions | if length == 1 and .[0].percentage == 100 then .[0].version_id else error("A single active version is required for rollback") end'
 }
 
@@ -20,6 +23,15 @@ current_version() {
 revision_of() {
   sed -En 's/^X-StreamBullets-Revision:[[:space:]]*([a-f0-9]{40})[[:space:]]*$/\1/Ip' <<< "$1" | tail -n 1
 }
+
+# Deploy only a production build of this commit: a wrong build would serve another revision or the test bindings.
+build_mode=$(jq -er '.buildContext.mode' "$output/config.json")
+built_worker=$(jq -er '.name' "$output/workers/default/worker.config.json")
+built_commit=$(jq -er '.env.DEPLOYED_COMMIT.value' "$output/workers/default/worker.config.json")
+if [[ "$build_mode" != prod || "$built_worker" != "$worker" || "$built_commit" != "$GITHUB_SHA" ]]; then
+  echo "::error::Build Output is not the production build of $GITHUB_SHA. Run DEPLOYED_COMMIT=$GITHUB_SHA pnpm build:production." >&2
+  exit 1
+fi
 
 previous_version=$(current_version)
 [[ "$previous_version" =~ ^[a-f0-9-]{36}$ ]] || { echo 'Invalid rollback version.' >&2; exit 1; }
@@ -40,7 +52,7 @@ if [[ "$(current_version)" != "$previous_version" ]]; then
   exit 1
 fi
 
-pnpm exec wrangler d1 migrations apply DB --env production --remote
+pnpm exec cf d1 migrations apply "$database" --dir drizzle
 
 # Both versions serve the landing page, so the content checks count only once the page comes from `expected`.
 # Each return has its status: in the ERR trap, a bare `return` would give the status from before the trap.
@@ -71,7 +83,7 @@ rollback() {
   local status=$?
   trap - ERR
   echo '::error::Deployment or smoke check failed. Restoring the previous Worker version.' >&2
-  if ! pnpm exec wrangler rollback "$previous_version" --config "$config" --yes --message "Failed smoke $GITHUB_SHA"; then
+  if ! pnpm exec wrangler rollback "$previous_version" --name "$worker" --yes --message "Failed smoke $GITHUB_SHA"; then
     echo '::error::Automatic rollback failed. Restore the Worker manually.' >&2
     exit "$status"
   fi
@@ -84,6 +96,6 @@ rollback() {
 }
 
 trap rollback ERR
-pnpm exec wrangler deploy --config "$config" --var "DEPLOYED_COMMIT:$GITHUB_SHA" --message "commit $GITHUB_SHA"
+pnpm exec cf deploy --prebuilt --no-provision --message "commit $GITHUB_SHA"
 smoke "$GITHUB_SHA"
 trap - ERR

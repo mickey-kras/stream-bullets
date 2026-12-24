@@ -23,8 +23,8 @@ Set these secrets on the Cloudflare Worker `stream-bullets-test`:
 Use the Worker's **Settings > Variables and secrets**, or Wrangler:
 
 ```sh
-pnpm exec wrangler secret put BETTER_AUTH_SECRET --env test
-pnpm exec wrangler secret put TEST_ACCESS_SECRET --env test
+pnpm exec wrangler secret put BETTER_AUTH_SECRET --name stream-bullets-test
+pnpm exec wrangler secret put TEST_ACCESS_SECRET --name stream-bullets-test
 ```
 
 Wrangler can create the Worker before its first application deployment.
@@ -54,16 +54,16 @@ Do not add it to production migrations or the production database.
 Check the marker only in the test database:
 
 ```sh
-pnpm exec wrangler d1 execute e475eb5b-db31-43bd-8692-5926711e8faa --env test --remote --command 'SELECT id FROM test_environment_identity'
+pnpm exec cf d1 query e475eb5b-db31-43bd-8692-5926711e8faa --sql 'SELECT id FROM test_environment_identity'
 ```
 
 If the marker is missing, restore it only in that test database:
 
 ```sh
-pnpm exec wrangler d1 execute e475eb5b-db31-43bd-8692-5926711e8faa --env test --remote --command "CREATE TABLE IF NOT EXISTS test_environment_identity(id TEXT PRIMARY KEY); INSERT OR IGNORE INTO test_environment_identity VALUES ('e475eb5b-db31-43bd-8692-5926711e8faa');"
+pnpm exec cf d1 query e475eb5b-db31-43bd-8692-5926711e8faa --sql "CREATE TABLE IF NOT EXISTS test_environment_identity(id TEXT PRIMARY KEY); INSERT OR IGNORE INTO test_environment_identity VALUES ('e475eb5b-db31-43bd-8692-5926711e8faa');"
 ```
 
-If the database ID changes, update the bindings and checks before use.
+If the database ID changes, update `cloudflare.config.ts`, `scripts/check-test-deployment.ts`, and the deployment workflow before use.
 
 ## Deploy a revision
 

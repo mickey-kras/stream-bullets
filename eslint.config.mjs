@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 import unicorn from 'eslint-plugin-unicorn';
 
 export default tseslint.config(
-  { ignores: ['build/**', '.react-router/**', '.wrangler/**', 'playwright-report/**', 'test-results/**', 'coverage/**'] },
+  { ignores: ['build/**', '.react-router/**', '.wrangler/**', '.cloudflare/**', 'playwright-report/**', 'test-results/**', 'coverage/**'] },
   js.configs.recommended,
   // The same rule and limit as SonarQube S3776, on the SonarQube sources only.
   {

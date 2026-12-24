@@ -1,33 +1,21 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { makeSignature } from "better-auth/crypto";
 import { OFFICIAL_BOARD_ID } from "../app/lib/system.ts";
-
-interface BuildConfig {
-  main: string;
-  assets?: { directory: string; [key: string]: unknown };
-  d1_databases: { binding: string; database_name: string; database_id?: string; migrations_dir?: string }[];
-  [key: string]: unknown;
-}
+import { localWorker, type WranglerConfig } from "./build-output.ts";
 
 const root: string = process.cwd();
 const directory: string = resolve(root, ".wrangler/e2e");
-const buildPath: string = resolve(root, "build/server/wrangler.json");
-const build: BuildConfig = JSON.parse(await readFile(buildPath, "utf8")) as BuildConfig;
-if (!build.main || !Array.isArray(build.d1_databases) || build.d1_databases.length !== 1)
-  throw new Error("Build the application before browser tests.");
+const build: WranglerConfig = await localWorker();
+if (build.d1_databases.length !== 1) throw new Error("The local Worker must have one D1 database.");
 await rm(directory, { recursive: true, force: true });
 await mkdir(directory, { recursive: true });
 const secret: string = randomBytes(32).toString("hex");
 const databaseId: string = randomUUID();
-const config: BuildConfig = {
+const config: WranglerConfig = {
   ...build,
-  main: resolve(dirname(buildPath), build.main),
-  ...(build.assets
-    ? { assets: { ...build.assets, directory: resolve(dirname(buildPath), build.assets.directory) } }
-    : {}),
   vars: {
     APP_ORIGIN: "http://localhost:5173",
     ADMIN_EMAILS: "admin@example.test keyadmin@example.test",

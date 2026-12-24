@@ -8,6 +8,7 @@ exclude:
   - npm-shrinkwrap.json
   - build
   - .wrangler
+  - .cloudflare
 
 rules:
   security/hardcoded-secret: error

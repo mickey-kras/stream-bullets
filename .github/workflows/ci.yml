@@ -113,11 +113,16 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # A deployment build bakes the commit into DEPLOYED_COMMIT.
       - run: pnpm build:production
-      - run: pnpm exec wrangler deploy --config build/server/wrangler.json --dry-run
+        env:
+          DEPLOYED_COMMIT: ${{ github.sha }}
+      - run: pnpm exec cf deploy --prebuilt --dry-run
       - run: pnpm build:test
+        env:
+          DEPLOYED_COMMIT: ${{ github.sha }}
       - run: node scripts/check-test-deployment.ts
-      - run: pnpm exec wrangler deploy --config build/server/wrangler.json --dry-run
+      - run: pnpm exec cf deploy --prebuilt --dry-run
 
   browser:
     name: Browser tests (${{ matrix.shard }}/4)
@@ -283,6 +288,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:production
+        env:
+          DEPLOYED_COMMIT: ${{ github.sha }}
       - name: Check current main revision
         id: revision
         shell: bash
@@ -300,7 +307,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: 4c8f932bbf73d6901fbb40f559f6e1f4
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo '::error::Set CLOUDFLARE_API_TOKEN in the production environment.'; exit 1; }
-          bookmark_info=$(pnpm exec wrangler d1 time-travel info DB --env production)
+          bookmark_info=$(pnpm exec cf d1 time-travel get-bookmark 9d80f5b9-9099-4efc-9797-c5ca1314bfbf)
           printf '%s\n' "$bookmark_info"
           {
             echo '### D1 Time Travel bookmark before migrations'
