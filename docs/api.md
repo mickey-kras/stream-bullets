@@ -619,6 +619,8 @@ It has only what the inbox of the account shows, in the language of the account.
 The hourly job sends the digests, up to 150 in 24 hours. The other accounts wait for a later run.
 Cloudflare limits the emails of a day, and the rest stays free for the notices of administrators.
 
+The pictures of the email have the same address for each account. They do not show who opened the email.
+
 The email goes only to a verified address of the account.
 The sender is `notifications@streambullets.com`. Replies go to `support@streambullets.com`.
 Each email has a link to the settings and a link that stops all notification emails without a sign-in.

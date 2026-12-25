@@ -1,9 +1,8 @@
 import type { AppEnv } from "../env";
-import { DEFAULT_LOCALE, intlLocale, isLocale, t, tn } from "../i18n";
+import { DEFAULT_LOCALE, isLocale } from "../i18n";
 import { withLocale } from "../i18n/server";
-import { contactEmails } from "../legal";
-import { notificationLabel } from "../lib/notification-kinds";
-import type { NotificationItem, NotificationKind } from "../types";
+import type { NotificationKind } from "../types";
+import { digestMessage } from "./digest-message.server";
 import { unreadSince } from "./discussion-notifications.server";
 import { logError } from "./http.server";
 import { anyEmail, sendsEmail, stopEmailTo } from "./notification-emails.server";
@@ -19,7 +18,6 @@ const SLACK_MS = 1_800_000;
 export const DIGEST_ACCOUNTS = 50;
 // The Cloudflare account can send 200 emails a day. The rest stays free for the notices of administrators.
 export const DIGESTS_PER_DAY = 150;
-const DIGEST_ROWS = 10;
 
 const KINDS: Readonly<Record<(typeof SWITCH_COLUMNS)[number], NotificationKind>> = {
   replies: "reply",
@@ -50,64 +48,11 @@ const TEMPORARY: ReadonlySet<string> = new Set([
 interface DigestAccount extends SwitchRow {
   user_id: string;
   token: string;
+  daily: number;
   covered_at: number;
   sent_at: number | null;
   email: string;
   locale: string | null;
-}
-
-function escapeHtml(value: string): string {
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-}
-
-function link(href: string, text: string): string {
-  return `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
-}
-
-/** The email in the current language. It names the content of others only as the inbox does: a title and a name. */
-export function digestMessage(
-  origin: string,
-  to: string,
-  token: string,
-  items: readonly NotificationItem[],
-): EmailMessageBuilder {
-  const rows = items.slice(0, DIGEST_ROWS).map((item: NotificationItem): { text: string; href: string } => ({
-    text: notificationLabel(item).replaceAll(/\s+/gu, " "),
-    href: `${origin}${item.href}`,
-  }));
-  const more = items.length > rows.length ? t("digest.more", { count: items.length - rows.length }) : null;
-  const inbox = `${origin}/notifications`;
-  const settings = `${inbox}?view=settings`;
-  const stop = `${origin}/unsubscribe/${token}`;
-  const total = items.reduce((sum: number, item: NotificationItem): number => sum + item.count, 0);
-  const text: string[] = [
-    t("digest.intro"),
-    ...rows.map((row): string => `- ${row.text}\n  ${row.href}`),
-    ...(more ? [more] : []),
-    `${t("digest.open")}: ${inbox}`,
-    t("digest.reason"),
-    `${t("digest.settings")}: ${settings}\n${t("digest.stop")}: ${stop}`,
-  ];
-  const html = `<!doctype html><html lang="${intlLocale()}"><head><meta charset="utf-8"></head>
-<body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;max-width:560px;margin:0 auto;padding:16px">
-<p>${escapeHtml(t("digest.intro"))}</p>
-<ul>${rows.map((row): string => `<li>${link(row.href, row.text)}</li>`).join("")}</ul>
-${more ? `<p>${escapeHtml(more)}</p>` : ""}
-<p>${link(inbox, t("digest.open"))}</p>
-<hr>
-<p style="font-size:14px">${escapeHtml(t("digest.reason"))}<br>
-${link(settings, t("digest.settings"))}<br>${link(stop, t("digest.stop"))}</p>
-</body></html>`;
-  return {
-    from: { email: contactEmails.notifications, name: "StreamBullets" },
-    to,
-    replyTo: contactEmails.support,
-    subject: tn("digest.subject", total),
-    text: text.join("\n\n"),
-    html,
-    // One-click unsubscribe of the mail provider (RFC 8058): it sends a POST to the link.
-    headers: { "List-Unsubscribe": `<${stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-  };
 }
 
 function errorCode(error: unknown): string {
@@ -140,7 +85,14 @@ async function prepareDigest(env: AppEnv, account: DigestAccount, now: number): 
   const items = await unreadSince(env, userId, { from: since + 1, until: now }, kinds);
   if (items.length === 0) return null;
   const locale = isLocale(account.locale) ? account.locale : DEFAULT_LOCALE;
-  return withLocale(locale, () => Promise.resolve(digestMessage(env.APP_ORIGIN, account.email, account.token, items)));
+  return withLocale(locale, () =>
+    Promise.resolve(
+      digestMessage(
+        { origin: env.APP_ORIGIN, to: account.email, token: account.token, daily: account.daily === 1 },
+        items,
+      ),
+    ),
+  );
 }
 
 type Outcome = "done" | "refused";

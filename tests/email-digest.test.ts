@@ -10,7 +10,8 @@ import {
   saveNotificationPreferences,
 } from "../app/server/discussion-notifications.server";
 import { mutateEntry } from "../app/server/data.server";
-import { DIGEST_ACCOUNTS, DIGESTS_PER_DAY, digestMessage, sendEmailDigests } from "../app/server/email-digest.server";
+import { digestMessage } from "../app/server/digest-message.server";
+import { DIGEST_ACCOUNTS, DIGESTS_PER_DAY, sendEmailDigests } from "../app/server/email-digest.server";
 import type { NotificationItem, NotificationPreferences, NotificationSwitches } from "../app/types";
 import { apiCaller } from "./helpers/api";
 import { createTestDatabase, type TestDatabase } from "./helpers/database";
@@ -36,6 +37,17 @@ const on: NotificationSwitches = {
   comments: true,
   pollClosed: true,
 };
+
+const address = { origin, to: "a@example.test", token: "t", daily: false };
+const reply = {
+  id: "n",
+  kind: "reply",
+  count: 1,
+  title: "Map",
+  actor: "fan",
+  handle: "host",
+  href: "/@host",
+} as NotificationItem;
 
 let database: TestDatabase;
 let silent: AppEnv;
@@ -299,17 +311,55 @@ describe("the digest", (): void => {
   });
 
   it("lists ten rows and counts the rest", (): void => {
-    const item = { kind: "reply", count: 1, title: "A\nB", actor: "fan", href: "/@host" } as NotificationItem;
     const message = digestMessage(
-      origin,
-      "a@example.test",
-      "t",
-      Array.from({ length: 12 }, () => item),
+      address,
+      Array.from({ length: 12 }, () => ({ ...reply, title: "A\nB" })),
     );
-    expect(message.html?.match(/<li>/gu)).toHaveLength(10);
+    expect(message.html?.match(/View reply\u00A0→/gu)).toHaveLength(10);
+    expect(message.html).toContain("More notifications: 2");
     expect(message.text).toContain("More notifications: 2");
     expect(message.text).toContain("“A B”");
     expect(message.subject).toBe("12 new notifications on StreamBullets");
+  });
+
+  it("groups the rows, leaves out an empty group, and names how often it comes", (): void => {
+    const topics = { ...reply, kind: "topic", count: 3, title: null, actor: null } as NotificationItem;
+    const both = digestMessage(address, [topics, reply]).html ?? "";
+    expect(both.indexOf("Your activity")).toBeLessThan(both.indexOf("Your page"));
+    expect(both).toContain("4 new notifications");
+    expect(both).toContain("<b>3 new topics on your page</b>");
+    expect(both).toContain("We send it once a week");
+    expect(both).toContain('href="mailto:support@streambullets.com"');
+    expect(both).toContain(`${origin}/email/logo.png`);
+    const page = digestMessage({ ...address, daily: true }, [topics, topics]).html ?? "";
+    expect(page).not.toContain("Your activity");
+    expect(page).toContain("Your daily summary");
+    expect(page).toContain("We send it once a day");
+  });
+
+  it.each([
+    [{ kind: "reply" }, "fan replied to your comment", "View reply"],
+    [{ kind: "mention" }, "fan mentioned you", "View comment"],
+    [{ kind: "topic", count: 3, title: null, actor: null }, "3 new topics on your page", "View topics"],
+    [{ kind: "poll", count: 1, title: null, actor: null }, "1 new poll on your page", "View polls"],
+    [{ kind: "comment", count: 12, actor: null }, "12 new comments", "View comments"],
+    [{ kind: "poll_closed", actor: null }, "Your poll closed", "See results"],
+  ])("makes one notification the headline: %o", (change, title, action): void => {
+    const html = digestMessage(address, [{ ...reply, ...change } as NotificationItem]).html ?? "";
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`, "u"));
+    expect(html).toContain(`>${action}</a>`);
+    expect(html).toContain("@host");
+    expect(html).not.toContain("Your activity");
+  });
+
+  it("escapes names and titles", (): void => {
+    const bad = { ...reply, actor: '<img src=x>\u0002"', title: "<script>&" };
+    for (const items of [[bad], [bad, bad]]) {
+      const html = digestMessage(address, items).html ?? "";
+      expect(html).not.toMatch(/<script|<img src=x/u);
+      expect(html).toContain("&lt;script&gt;&amp;");
+      expect(html.match(/<b>/gu)?.length).toBe(html.match(/<\/b>/gu)?.length);
+    }
   });
 });
 
