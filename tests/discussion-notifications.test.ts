@@ -54,7 +54,7 @@ async function post(authorId: string, text: string, parentId: string | null = nu
 // The reply and mention switches; the other kinds stay on.
 function switches(replies: boolean, mentions: boolean): NotificationPreferences {
   const kinds = { replies, mentions, topics: true, polls: true, comments: true, pollClosed: true };
-  return { ...kinds, push: kinds };
+  return { ...kinds, push: kinds, email: kinds, emailDaily: false };
 }
 
 async function notificationCount(): Promise<number> {
@@ -424,7 +424,7 @@ describe("grouped notifications", (): void => {
 
   it("opens no group for a kind that the account switched off", async (): Promise<void> => {
     const kinds = { replies: true, mentions: true, topics: false, polls: false, comments: false, pollClosed: false };
-    await saveNotificationPreferences(env, "host", { ...kinds, push: kinds });
+    await saveNotificationPreferences(env, "host", { ...kinds, push: kinds, email: kinds, emailDaily: false });
     await topic("fan", "Topic");
     await poll("fan", "Poll");
     await post("fan", "Comment");

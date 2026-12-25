@@ -74,8 +74,9 @@ it("renders the empty inbox as a caught-up state, without preferences until the 
     notifications: [],
     nextCursor: null,
     unreadCount: 0,
-    preferences: { ...off, push: off },
+    preferences: { ...off, push: off, email: off, emailDaily: false },
     pushKey: null,
+    emailTo: null,
   };
   const markup: string = await render(createElement(Notifications, { initial }));
   expect(markup).toContain("You&#x27;re all caught up");
@@ -96,8 +97,11 @@ it("renders the preference switches in two groups, with a description for each",
     preferences: {
       replies: true, mentions: false, topics: true, polls: false, comments: true, pollClosed: true,
       push: { ...off, replies: true },
+      email: { ...off, topics: true },
+      emailDaily: false,
     },
     pushKey: null,
+    emailTo: null,
     saveState: "saved",
     saveError: "",
     setPreference: (): void => {},
@@ -122,6 +126,17 @@ it("renders the preference switches in two groups, with a description for each",
   expect(push.match(/<input[^>]*disabled=""/gu)).toHaveLength(2);
   expect(push).toMatch(/aria-labelledby="[^"]+-polls [^"]+-push" aria-describedby="[^"]+-polls-description"/u);
   expect(push).toContain("Browser push sends a copy of each new notification");
+  expect(push).not.toContain("Email");
+
+  // With an address each kind has an email switch, and the digest has a frequency.
+  const email: string = renderToStaticMarkup(
+    createElement(NotificationSettings, { center: { ...center, emailTo: "me@example.test" } }),
+  );
+  expect(email.match(/role="switch"/gu)).toHaveLength(12);
+  expect(email).toContain("of the selected kinds to me@example.test.");
+  expect(email).toMatch(/aria-labelledby="[^"]+-topics [^"]+-email"/u);
+  expect(email.match(/type="radio"/gu)).toHaveLength(2);
+  expect(email).toMatch(/type="radio"[^>]*checked=""[^>]*\/>Weekly/u);
 });
 
 it("renders a group of each kind with its count, and a single notification with its author and topic", async () => {
@@ -139,8 +154,11 @@ it("renders a group of each kind with its count, and a single notification with 
     preferences: {
       replies: true, mentions: true, topics: true, polls: false, comments: true, pollClosed: true,
       push: { ...off, replies: true },
+      email: { ...off, topics: true },
+      emailDaily: false,
     },
     pushKey: "key",
+    emailTo: null,
   };
   const markup: string = await render(createElement(Notifications, { initial }));
   expect(markup).toContain("12 new topics on your page");

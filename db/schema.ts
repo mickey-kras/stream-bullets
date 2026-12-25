@@ -38,6 +38,9 @@ export * from "./channel-schema";
 export * from "./tip-schema";
 export * from "./notification-groups-schema";
 export * from "./held-posts-schema";
+import { kindSwitches } from "./notification-emails";
+
+export { notificationEmails } from "./notification-emails";
 export * from "./moderation-schema";
 export * from "./chat-violations-schema";
 
@@ -349,12 +352,7 @@ export const notificationPreferences = sqliteTable(
     userId: text("user_id")
       .primaryKey()
       .references(() => user.id, { onDelete: "cascade" }),
-    replies: integer("replies").notNull().default(1),
-    mentions: integer("mentions").notNull().default(1),
-    topics: integer("topics").notNull().default(1),
-    polls: integer("polls").notNull().default(1),
-    comments: integer("comments").notNull().default(1),
-    pollClosed: integer("poll_closed").notNull().default(1),
+    ...kindSwitches(1),
     // Polls of the account that ended up to this time have their notification. NULL: not checked yet.
     pollsCheckedAt: integer("polls_checked_at"),
     // Browser push of each kind (app/server/push.server.ts). Off until the account turns it on.

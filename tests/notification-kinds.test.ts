@@ -35,7 +35,8 @@ function snapshot(notifications: NotificationItem[], unreadCount: number): Notif
     notifications,
     nextCursor: null,
     unreadCount,
-    preferences: { ...on, push: { ...on, replies: false } },
+    preferences: { ...on, push: { ...on, replies: false }, email: on, emailDaily: false },
+    emailTo: null,
     pushKey: null,
   };
 }

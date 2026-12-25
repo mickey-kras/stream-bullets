@@ -192,9 +192,13 @@ export interface NotificationSwitches {
   pollClosed: boolean;
 }
 
-// The in-app switches, and the browser push switches. A push copies an in-app notification, so it needs both.
+// The in-app switches, and the switches of browser push and of the email digest. A push and an email copy in-app
+// notifications, so they need both.
 export interface NotificationPreferences extends NotificationSwitches {
   push: NotificationSwitches;
+  email: NotificationSwitches;
+  // The email digest comes each day. False: each week.
+  emailDaily: boolean;
 }
 
 export type NotificationGroupKind = (typeof NOTIFICATION_GROUP_KINDS)[number];
@@ -247,6 +251,8 @@ export interface NotificationSnapshot {
   preferences: NotificationPreferences;
   // The public key that a browser subscribes with (VAPID). Null when the server sends no browser push.
   pushKey: string | null;
+  // The address that gets the email digest. Null when the server sends no email, or the account has no verified address.
+  emailTo: string | null;
 }
 
 // The text of a comment before one edit. Only the page owner and admins can read it.
