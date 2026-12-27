@@ -2,6 +2,8 @@
 export const contactEmails = {
   support: "support@streambullets.com",
   privacy: "privacy@streambullets.com",
+  // The sender of the email digest. Replies go to support@.
+  notifications: "notifications@streambullets.com",
 } as const;
 
 // Runtime operator details keep unconfigured legal pages in draft without exposing personal data in source.

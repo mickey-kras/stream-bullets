@@ -51,7 +51,7 @@ export interface AppEnv {
   ADMIN_STEP_UP?: string;
   // Secret for daily visitor hashes. Required to enable the AI counter.
   AI_INTEREST_SALT?: string;
-  // Owner notices require this send_email binding and NOTIFY_FROM.
+  // Owner notices and the email digest require this send_email binding and NOTIFY_FROM.
   NOTIFY_EMAIL?: SendEmail;
   // Sender domain must use Cloudflare Email Routing.
   NOTIFY_FROM?: string;

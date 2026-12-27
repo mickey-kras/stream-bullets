@@ -17,17 +17,24 @@ export function view(entryKind: string | null): string {
 }
 
 // The events of group `g` that still exist and that the page does not hide, as the group recorded them when they
-// arrived. Each takes the bind of the retention cutoff: older events leave the group.
-const groupEntries = `ge.id IN (SELECT gm.entry_id FROM notification_group_entries gm WHERE gm.group_id=g.id
-  AND gm.created_at>=?) AND NOT ${hidesAuthor("g.streamer_id", "ge.author_id")}`;
-const groupComments = `gc.id IN (SELECT gm.comment_id FROM notification_group_comments gm WHERE gm.group_id=g.id
-  AND gm.created_at>=?) AND gc.removed_at IS NULL
+// arrived. `within` limits the time of an event. By default it binds the retention cutoff: older events leave the group.
+const RETAINED = "gm.created_at>=?";
+const entriesWithin = (
+  within: string,
+): string => `ge.id IN (SELECT gm.entry_id FROM notification_group_entries gm WHERE gm.group_id=g.id
+  AND ${within}) AND NOT ${hidesAuthor("g.streamer_id", "ge.author_id")}`;
+const commentsWithin = (
+  within: string,
+): string => `gc.id IN (SELECT gm.comment_id FROM notification_group_comments gm WHERE gm.group_id=g.id
+  AND ${within}) AND gc.removed_at IS NULL
   AND NOT ${hidesAuthor("g.streamer_id", "gc.author_id")}`;
-/** Binds the retention cutoff twice. */
-export const groupCount = `CASE g.kind
-  WHEN 'comment' THEN (SELECT count(*) FROM entry_comments gc WHERE ${groupComments})
+const groupEntries = entriesWithin(RETAINED);
+const groupComments = commentsWithin(RETAINED);
+/** The events of group `g`. Has the binds of `within` twice. */
+export const groupCount = (within = RETAINED): string => `CASE g.kind
+  WHEN 'comment' THEN (SELECT count(*) FROM entry_comments gc WHERE ${commentsWithin(within)})
   WHEN 'poll_closed' THEN 1
-  ELSE (SELECT count(*) FROM entries ge WHERE ${groupEntries}) END`;
+  ELSE (SELECT count(*) FROM entries ge WHERE ${entriesWithin(within)}) END`;
 
 // Adds the event to the open group of its kind and target, or opens a group.
 const openGroup = `ON CONFLICT(user_id,kind,target_id) WHERE closed=0 DO UPDATE

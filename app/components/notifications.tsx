@@ -46,7 +46,14 @@ import { Sheet } from "./ui/sheet";
 const NOTIFICATIONS_CHANGED = "notifications-changed";
 
 type PreferenceKey = keyof NotificationSwitches;
-type Channel = "app" | "push";
+// The channels that copy an in-app notification.
+type CopyChannel = "push" | "email";
+type Channel = "app" | CopyChannel;
+
+const COPY_LABELS: Readonly<Record<CopyChannel, MessageId>> = {
+  push: "notifications.push",
+  email: "notifications.email",
+};
 
 // The switches of the settings view, in two groups: the activity of the account, and events on its page.
 const PREFERENCE_GROUPS: readonly {
@@ -180,6 +187,8 @@ export interface NotificationCenter {
   preferences: NotificationPreferences | null;
   // The public key for browser push. Null when the server sends no push.
   pushKey: string | null;
+  // The address of the email digest. Null when the server sends none to this account.
+  emailTo: string | null;
   saveState: SaveState;
   saveError: string;
   selectFilter: (filter: NotificationFilter) => void;
@@ -189,6 +198,7 @@ export interface NotificationCenter {
   markAll: () => void;
   toggle: (item: NotificationItem) => void;
   setPreference: (key: PreferenceKey, value: boolean, channel: Channel) => void;
+  setEmailDaily: (daily: boolean) => void;
 }
 
 function notificationsUrl(filter: NotificationFilter, cursor: string | null): string {
@@ -203,6 +213,7 @@ interface PreferenceSaver {
   saveState: SaveState;
   saveError: string;
   setPreference: (key: PreferenceKey, value: boolean, channel: Channel) => void;
+  setEmailDaily: (daily: boolean) => void;
   // Takes the preferences of the first loaded snapshot.
   receive: (preferences: NotificationPreferences) => void;
 }
@@ -225,14 +236,24 @@ function usePreferenceSaver(initial: NotificationPreferences | null): Preference
     setPreferences(value);
   }, []);
 
-  // A push copies an in-app notification: an in-app switch that goes off takes the push switch with it.
+  // A push and an email copy an in-app notification: an in-app switch that goes off takes their switches with it.
   function setPreference(key: PreferenceKey, value: boolean, channel: Channel): void {
+    save((current) =>
+      channel === "app"
+        ? {
+            ...current,
+            [key]: value,
+            push: { ...current.push, [key]: value && current.push[key] },
+            email: { ...current.email, [key]: value && current.email[key] },
+          }
+        : { ...current, [channel]: { ...current[channel], [key]: value } },
+    );
+  }
+
+  function save(change: (current: NotificationPreferences) => NotificationPreferences): void {
     const current: NotificationPreferences | null = latest.current;
     if (!current) return;
-    const next: NotificationPreferences =
-      channel === "app"
-        ? { ...current, [key]: value, push: { ...current.push, [key]: value && current.push[key] } }
-        : { ...current, push: { ...current.push, [key]: value } };
+    const next: NotificationPreferences = change(current);
     latest.current = next;
     setPreferences(next);
     setSaveState("saving");
@@ -253,7 +274,9 @@ function usePreferenceSaver(initial: NotificationPreferences | null): Preference
     });
   }
 
-  return { preferences, saveState, saveError, setPreference, receive };
+  const setEmailDaily = (emailDaily: boolean): void => save((current) => ({ ...current, emailDaily }));
+
+  return { preferences, saveState, saveError, setPreference, setEmailDaily, receive };
 }
 
 type SetSnapshot = Dispatch<SetStateAction<NotificationSnapshot | null>>;
@@ -471,6 +494,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     saving: reads.saving,
     preferences: saver.preferences,
     pushKey: snapshot?.pushKey ?? null,
+    emailTo: snapshot?.emailTo ?? null,
     saveState: saver.saveState,
     saveError: saver.saveError,
     selectFilter,
@@ -480,6 +504,7 @@ export function useNotificationCenter(initial: NotificationSnapshot | null): Not
     markAll: reads.markAll,
     toggle,
     setPreference: saver.setPreference,
+    setEmailDaily: saver.setEmailDaily,
   };
 }
 
@@ -792,29 +817,52 @@ function PreferenceSwitch({
   );
 }
 
-/** The preference switches: in app, and browser push when the server sends it. Each change saves at once. */
+/** How often the email digest comes. */
+function EmailFrequency({
+  daily,
+  onChange,
+}: Readonly<{ daily: boolean; onChange: (daily: boolean) => void }>): ReactNode {
+  const name: string = useId();
+  return (
+    <fieldset className="notification-frequency">
+      <legend>{t("notifications.emailFrequency")}</legend>
+      {[false, true].map((value) => (
+        <label key={String(value)}>
+          <input type="radio" name={name} checked={daily === value} onChange={() => onChange(value)} />
+          {t(value ? "notifications.emailDaily" : "notifications.emailWeekly")}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+/** The preference switches: in app, and browser push and email when the server sends them. Each change saves at once. */
 export function NotificationSettings({ center }: Readonly<{ center: NotificationCenter }>): ReactNode {
   const id: string = useId();
-  const { preferences, pushKey } = center;
+  const { preferences, pushKey, emailTo } = center;
   if (!preferences) return <NotificationSkeleton />;
+  const copies: CopyChannel[] = [...(pushKey ? (["push"] as const) : []), ...(emailTo ? (["email"] as const) : [])];
   return (
     <div className="notification-settings">
       <p className="muted">{t("notifications.settings.intro")}</p>
       {pushKey && <p className="muted">{t("notifications.pushHelp")}</p>}
+      {emailTo && <p className="muted">{t("notifications.emailHelp", { email: emailTo })}</p>}
       <span hidden id={`${id}-app`}>
         {t("notifications.inApp")}
       </span>
-      {pushKey && (
-        <span hidden id={`${id}-push`}>
-          {t("notifications.push")}
+      {copies.map((channel) => (
+        <span hidden key={channel} id={`${id}-${channel}`}>
+          {t(COPY_LABELS[channel])}
         </span>
-      )}
+      ))}
       {PREFERENCE_GROUPS.map((group) => (
-        <fieldset className="notification-switches" key={group.legend}>
+        <fieldset className="notification-switches" data-channels={copies.length + 1} key={group.legend}>
           <legend>{t(group.legend)}</legend>
           <div className="notification-switch-columns" aria-hidden="true">
             <span>{t("notifications.inApp")}</span>
-            {pushKey && <span>{t("notifications.push")}</span>}
+            {copies.map((channel) => (
+              <span key={channel}>{t(COPY_LABELS[channel])}</span>
+            ))}
           </div>
           {group.items.map(([key, label, description]) => (
             <div className="notification-switch" key={key}>
@@ -833,20 +881,22 @@ export function NotificationSettings({ center }: Readonly<{ center: Notification
                   describedBy={`${id}-${key}-description`}
                   onChange={(value) => center.setPreference(key, value, "app")}
                 />
-                {pushKey && (
+                {copies.map((channel) => (
                   <PreferenceSwitch
-                    checked={preferences.push[key]}
+                    key={channel}
+                    checked={preferences[channel][key]}
                     disabled={!preferences[key]}
-                    labelledBy={`${id}-${key} ${id}-push`}
+                    labelledBy={`${id}-${key} ${id}-${channel}`}
                     describedBy={`${id}-${key}-description`}
-                    onChange={(value) => center.setPreference(key, value, "push")}
+                    onChange={(value) => center.setPreference(key, value, channel)}
                   />
-                )}
+                ))}
               </span>
             </div>
           ))}
         </fieldset>
       ))}
+      {emailTo && <EmailFrequency daily={preferences.emailDaily} onChange={center.setEmailDaily} />}
       <output className="notification-save-status" data-state={center.saveState}>
         {center.saveState === "saved" && <Icon name="check" size={16} />}
         {saveText(center)}
@@ -914,9 +964,12 @@ export function NotificationsDialog({ onClose }: Readonly<{ onClose: () => void 
 }
 
 /** The notifications page: the same panel as the dialog, with its own heading. */
-export function Notifications({ initial }: Readonly<{ initial: NotificationSnapshot }>): ReactNode {
+export function Notifications({
+  initial,
+  initialView = "list",
+}: Readonly<{ initial: NotificationSnapshot; initialView?: View }>): ReactNode {
   const center = useNotificationCenter(initial);
-  const [view, setView] = useState<View>("list");
+  const [view, setView] = useState<View>(initialView);
   const button = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useViewFocus(
