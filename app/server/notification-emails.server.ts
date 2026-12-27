@@ -7,8 +7,12 @@ export type EmailPreferenceRow = SwitchRow & { daily: number };
 
 export const EMAIL_COLUMNS = [...SWITCH_COLUMNS, "daily"].join(",");
 /** True while a kind of the row `notification_emails` is on. */
-export const anyEmail = (table: string): string =>
-  `1 IN (${SWITCH_COLUMNS.map((column) => `${table}.${column}`).join(",")})`;
+export function anyEmail(table: string): string {
+  const columns = SWITCH_COLUMNS.map((column): string => `${table}.${column}`).join(",");
+  return `1 IN (${columns})`;
+}
+
+const UPDATES = [...SWITCH_COLUMNS, "daily"].map((column): string => `${column}=excluded.${column}`).join(",");
 
 const TOKEN = /^[a-f0-9]{64}$/u;
 
@@ -46,12 +50,13 @@ export function emailPreferencesStatement(
   return env.DB.prepare(`INSERT INTO notification_emails (user_id,${EMAIL_COLUMNS},token,covered_at)
     SELECT ?1,?2,?3,?4,?5,?6,?7,?8,lower(hex(randomblob(32))),?9
       WHERE 1 IN (?2,?3,?4,?5,?6,?7) OR EXISTS(SELECT 1 FROM notification_emails WHERE user_id=?1)
-    ON CONFLICT(user_id) DO UPDATE SET ${[...SWITCH_COLUMNS, "daily"].map((column) => `${column}=excluded.${column}`).join(",")},
+    ON CONFLICT(user_id) DO UPDATE SET ${UPDATES},
       covered_at=CASE WHEN ${anyEmail("notification_emails")} THEN notification_emails.covered_at
         ELSE excluded.covered_at END`).bind(userId, ...switchValues(email), emailDaily ? 1 : 0, now);
 }
 
-const allOff = `UPDATE notification_emails SET ${SWITCH_COLUMNS.map((column) => `${column}=0`).join(",")}`;
+const OFF = SWITCH_COLUMNS.map((column): string => `${column}=0`).join(",");
+const allOff = `UPDATE notification_emails SET ${OFF}`;
 
 export async function stopEmailTo(env: AppEnv, userId: string): Promise<void> {
   await env.DB.prepare(`${allOff} WHERE user_id=?`).bind(userId).run();
