@@ -76,11 +76,13 @@ function richLabel(item: NotificationItem): string {
 
 function row(origin: string, item: NotificationItem, last: boolean): string {
   const spec = kindSpec(item.kind);
+  const style = `font-size:15px;line-height:20px;font-weight:600;color:${GOLD};text-decoration:none`;
+  const action = link(origin + item.href, `${t(spec.action)}\u00A0→`, style);
   return `<tr><td style="padding:16px 20px;${last ? "" : "border-bottom:1px solid #243c40"}"><table ${TABLE} width="100%"><tr>
 <td width="44" valign="top">${picture(origin, spec.picture, 44)}</td>
 <td valign="top" style="padding-left:16px;${BODY}"><div style="font-size:12px;line-height:16px;${spacing("1.5px")}text-transform:uppercase;color:${MUTED}">${escapeHtml(t(spec.label))}</div>
 <div style="padding-top:3px;font-size:17px;line-height:24px;color:${CREAM};word-break:break-word">${richLabel(item)}</div>
-<div style="padding-top:6px">${link(`${origin}${item.href}`, `${t(spec.action)}\u00A0→`, `font-size:15px;line-height:20px;font-weight:600;color:${GOLD};text-decoration:none`)}</div></td>
+<div style="padding-top:6px">${action}</div></td>
 </tr></table></td></tr>`;
 }
 
@@ -120,10 +122,11 @@ function singleHero(origin: string, item: NotificationItem): Hero {
 }
 
 function heroRow(hero: Hero): string {
+  const style = `display:inline-block;padding:14px 30px;${BODY}font-size:16px;line-height:20px;font-weight:700;color:#0b2228;text-decoration:none`;
   return `<tr><td align="center" class="px" style="padding:36px 32px 8px">${hero.picture}${eyebrow(hero.eyebrow)}
 <h1 class="h1" style="${HEADING}margin:0;padding-top:10px;font-size:40px;line-height:46px;font-weight:600;text-transform:uppercase;color:${GOLD};word-break:break-word">${escapeHtml(hero.title)}</h1>
 <div style="${BODY}padding:10px 0 24px;font-size:17px;line-height:25px;color:${CREAM};word-break:break-word">${escapeHtml(hero.lead)}</div>
-<table ${TABLE} align="center"><tr><td bgcolor="${GOLD}" style="border-radius:4px;background:linear-gradient(110deg,#f3ca68,#e8b44b);mso-padding-alt:14px 30px">${link(hero.href, hero.action, `display:inline-block;padding:14px 30px;${BODY}font-size:16px;line-height:20px;font-weight:700;color:#0b2228;text-decoration:none`)}</td></tr></table></td></tr>`;
+<table ${TABLE} align="center"><tr><td bgcolor="${GOLD}" style="border-radius:4px;background:linear-gradient(110deg,#f3ca68,#e8b44b);mso-padding-alt:14px 30px">${link(hero.href, hero.action, style)}</td></tr></table></td></tr>`;
 }
 
 interface Links {
@@ -136,10 +139,20 @@ function footer(origin: string, links: Links, note: string): string {
   const strong = `color:${CREAM};text-decoration:underline`;
   const quiet = `color:${MUTED};text-decoration:underline`;
   const gap = " &nbsp;&middot;&nbsp; ";
+  const legal = [
+    link(`${origin}/privacy`, t("legal.privacy"), quiet),
+    link(`${origin}/terms`, t("legal.terms"), quiet),
+    link(`mailto:${contactEmails.support}`, t("footer.contact"), quiet),
+  ].join(gap);
   return `<tr><td class="px" style="padding:36px 32px 0"><div style="border-top:1px solid #1c3438;font-size:0;line-height:0">&nbsp;</div></td></tr>
 <tr><td align="center" class="px" style="padding:20px 32px 32px;${BODY}font-size:14px;line-height:22px;color:${MUTED}">${escapeHtml(t("digest.reason"))}<br>${escapeHtml(note)}
 <div style="padding-top:14px">${link(links.settings, t("digest.settings"), strong)}${gap}${link(links.stop, t("digest.stop"), strong)}</div>
-<div style="padding-top:14px;font-size:13px">${link(`${origin}/privacy`, t("legal.privacy"), quiet)}${gap}${link(`${origin}/terms`, t("legal.terms"), quiet)}${gap}${link(`mailto:${contactEmails.support}`, t("footer.contact"), quiet)}</div></td></tr>`;
+<div style="padding-top:14px;font-size:13px">${legal}</div></td></tr>`;
+}
+
+function moreRow(inbox: string, more: string): string {
+  const style = `${BODY}font-size:15px;line-height:20px;font-weight:600;color:${GOLD};text-decoration:underline`;
+  return `<tr><td align="center" class="px" style="padding:20px 32px 0">${link(inbox, more, style)}</td></tr>`;
 }
 
 export interface DigestAddress {
@@ -198,7 +211,7 @@ export function digestMessage(
 <tr><td align="center" style="padding:28px 24px 24px;border-bottom:1px solid #1c3438"><a href="${escapeHtml(origin)}" style="${HEADING}font-size:26px;color:${CREAM};text-decoration:none"><img src="${escapeHtml(origin)}/email/logo.png" width="218" height="60" alt="StreamBullets" style="display:block;border:0"></a></td></tr>
 ${heroRow(hero)}
 ${sections}
-${more ? `<tr><td align="center" class="px" style="padding:20px 32px 0">${link(inbox, more, `${BODY}font-size:15px;line-height:20px;font-weight:600;color:${GOLD};text-decoration:underline`)}</td></tr>` : ""}
+${more ? moreRow(inbox, more) : ""}
 ${footer(origin, links, note)}
 </table></td></tr></table></body></html>`;
   return {
