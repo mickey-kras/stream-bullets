@@ -86829,7 +86829,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_checksecret",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L521",
+      "source_location": "L508",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -86841,8 +86841,8 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_communityfixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L162",
-      "target": "app_server_test_environment_server_fixtureid",
+      "source_location": "L148",
+      "target": "app_server_test_accounts_fixtureid",
       "weight": 1.0
     },
     {
@@ -86853,8 +86853,8 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_communityfixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L169",
-      "target": "app_server_test_environment_server_testaccountid",
+      "source_location": "L155",
+      "target": "app_server_test_accounts_testaccountid",
       "weight": 1.0
     },
     {
@@ -86865,7 +86865,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_communityfixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L221",
+      "source_location": "L207",
       "target": "app_server_test_environment_server_morecontent",
       "weight": 1.0
     },
@@ -86877,7 +86877,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_deletetestimages",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L379",
+      "source_location": "L365",
       "target": "app_server_concurrency_maplimit",
       "weight": 1.0
     },
@@ -86889,7 +86889,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_deletetestimages",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L382",
+      "source_location": "L368",
       "target": "app_server_images_server_deleteimageobjects",
       "weight": 1.0
     },
@@ -86901,8 +86901,8 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_morecontent",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L107",
-      "target": "app_server_test_environment_server_testaccountid",
+      "source_location": "L81",
+      "target": "app_server_test_accounts_fixtureid",
       "weight": 1.0
     },
     {
@@ -86913,8 +86913,8 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_morecontent",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L95",
-      "target": "app_server_test_environment_server_fixtureid",
+      "source_location": "L93",
+      "target": "app_server_test_accounts_testaccountid",
       "weight": 1.0
     },
     {
@@ -86925,8 +86925,8 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_notificationfixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L309",
-      "target": "app_server_test_environment_server_fixtureid",
+      "source_location": "L295",
+      "target": "app_server_test_accounts_fixtureid",
       "weight": 1.0
     },
     {
@@ -86937,7 +86937,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_notificationfixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L310",
+      "source_location": "L296",
       "target": "app_server_test_environment_server_accountname",
       "weight": 1.0
     },
@@ -86949,8 +86949,8 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_notificationfixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L318",
-      "target": "app_server_test_environment_server_testaccountid",
+      "source_location": "L304",
+      "target": "app_server_test_accounts_testaccountid",
       "weight": 1.0
     },
     {
@@ -86961,7 +86961,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_notificationfixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L338",
+      "source_location": "L324",
       "target": "app_server_test_environment_server_notificationid",
       "weight": 1.0
     },
@@ -86973,8 +86973,32 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_notificationid",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L247",
-      "target": "app_server_test_environment_server_fixtureid",
+      "source_location": "L233",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_environment_server_requiretestaccess",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L40",
+      "target": "app_server_test_environment_config_validatetestenvironment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_environment_server_requiretestaccess",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L42",
+      "target": "app_server_test_environment_server_requiretestdatabase",
       "weight": 1.0
     },
     {
@@ -86986,30 +87010,6 @@
       "source": "app_server_test_environment_server_requiretestaccess",
       "source_file": "app/server/test-environment.server.ts",
       "source_location": "L54",
-      "target": "app_server_test_environment_config_validatetestenvironment",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_test_environment_server_requiretestaccess",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L56",
-      "target": "app_server_test_environment_server_requiretestdatabase",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_test_environment_server_requiretestaccess",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L68",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -87021,7 +87021,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_requiretestaccess",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L73",
+      "source_location": "L59",
       "target": "app_server_test_environment_server_checksecret",
       "weight": 1.0
     },
@@ -87033,7 +87033,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_requiretestdatabase",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L32",
+      "source_location": "L19",
       "target": "app_server_test_environment_config_validatetestenvironment",
       "weight": 1.0
     },
@@ -87045,7 +87045,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_requiretestdatabase",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L33",
+      "source_location": "L20",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -87057,7 +87057,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_resettestrooms",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L357",
+      "source_location": "L343",
       "target": "app_server_concurrency_maplimit",
       "weight": 1.0
     },
@@ -87069,7 +87069,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_resettestrooms",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L360",
+      "source_location": "L346",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -87081,7 +87081,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_seedtestenvironment",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L387",
+      "source_location": "L373",
       "target": "app_server_test_environment_server_requiretestdatabase",
       "weight": 1.0
     },
@@ -87093,8 +87093,8 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_seedtestenvironment",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L394",
-      "target": "app_server_test_environment_server_fixtureid",
+      "source_location": "L380",
+      "target": "app_server_test_accounts_fixtureid",
       "weight": 1.0
     },
     {
@@ -87105,7 +87105,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_seedtestenvironment",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L417",
+      "source_location": "L403",
       "target": "app_server_test_environment_server_resettestrooms",
       "weight": 1.0
     },
@@ -87117,7 +87117,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_seedtestenvironment",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L418",
+      "source_location": "L404",
       "target": "app_server_test_environment_server_deletetestimages",
       "weight": 1.0
     },
@@ -87129,7 +87129,19 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_seedtestenvironment",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L449",
+      "source_location": "L435",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_environment_server_seedtestenvironment",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L435",
       "target": "app_server_test_environment_server_accountname",
       "weight": 1.0
     },
@@ -87141,19 +87153,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_seedtestenvironment",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L449",
-      "target": "app_server_test_environment_server_testaccountid",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "relation": "calls",
-      "source": "app_server_test_environment_server_seedtestenvironment",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L496",
+      "source_location": "L482",
       "target": "app_server_test_environment_server_communityfixtures",
       "weight": 1.0
     },
@@ -87165,8 +87165,20 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_seedtestenvironment",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L497",
+      "source_location": "L483",
       "target": "app_server_test_environment_server_notificationfixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_environment_server_seedtestenvironment",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L498",
+      "target": "app_server_test_scenarios_server_scenariofixtures",
       "weight": 1.0
     },
     {
@@ -87177,7 +87189,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_sendtestchat",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L369",
+      "source_location": "L355",
       "target": "app_server_channel_tokens_server_activityavailable",
       "weight": 1.0
     },
@@ -87189,7 +87201,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_sendtestchat",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L369",
+      "source_location": "L355",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -87201,7 +87213,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_sendtestchat",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L370",
+      "source_location": "L356",
       "target": "app_server_ingest_call_server_callingest",
       "weight": 1.0
     },
@@ -87213,8 +87225,8 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_sendtestchat",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L370",
-      "target": "app_server_test_environment_server_fixtureid",
+      "source_location": "L356",
+      "target": "app_server_test_accounts_fixtureid",
       "weight": 1.0
     },
     {
@@ -87225,7 +87237,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L544",
+      "source_location": "L531",
       "target": "app_server_test_environment_server_requiretestdatabase",
       "weight": 1.0
     },
@@ -87237,7 +87249,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L545",
+      "source_location": "L532",
       "target": "app_server_http_server_queryparams",
       "weight": 1.0
     },
@@ -87249,7 +87261,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L560",
+      "source_location": "L547",
       "target": "app_server_http_server_httperror",
       "weight": 1.0
     },
@@ -87261,7 +87273,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L561",
+      "source_location": "L548",
       "target": "app_server_http_server_requiresameorigin",
       "weight": 1.0
     },
@@ -87273,7 +87285,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L564",
+      "source_location": "L551",
       "target": "app_server_http_server_readbody",
       "weight": 1.0
     },
@@ -87285,7 +87297,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L571",
+      "source_location": "L558",
       "target": "app_server_test_environment_server_checksecret",
       "weight": 1.0
     },
@@ -87297,7 +87309,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L572",
+      "source_location": "L559",
       "target": "app_server_test_environment_server_accesscookie",
       "weight": 1.0
     },
@@ -87309,7 +87321,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L575",
+      "source_location": "L562",
       "target": "app_server_test_environment_server_seedtestenvironment",
       "weight": 1.0
     },
@@ -87321,7 +87333,7 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L582",
+      "source_location": "L569",
       "target": "app_server_test_environment_server_sendtestchat",
       "weight": 1.0
     },
@@ -87333,8 +87345,416 @@
       "relation": "calls",
       "source": "app_server_test_environment_server_testenvironmentresponse",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L600",
-      "target": "app_server_test_environment_server_testaccountid",
+      "source_location": "L587",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_discussionscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L102",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_discussionscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L107",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_discussionscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L99",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_ideascenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L540",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_ideascenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L541",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_ideascenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L543",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_moderationscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L261",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_moderationscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L262",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_moderationscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L266",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_pagescenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L53",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_pagescenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L53",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_platform",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L363",
+      "target": "app_server_test_scenarios_server_support",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_pollscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L154",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_pollscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L157",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_pollscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L163",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_reportscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L477",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_reportscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L483",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_reportscenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L497",
+      "target": "app_server_test_scenarios_server_sessionreport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariofixtures",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L560",
+      "target": "app_server_test_scenarios_server_pagescenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariofixtures",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L562",
+      "target": "app_server_test_scenarios_server_scenariotopic",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariofixtures",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L563",
+      "target": "app_server_test_scenarios_server_schedulescenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariofixtures",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L564",
+      "target": "app_server_test_scenarios_server_discussionscenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariofixtures",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L565",
+      "target": "app_server_test_scenarios_server_pollscenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariofixtures",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L566",
+      "target": "app_server_test_scenarios_server_moderationscenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariofixtures",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L567",
+      "target": "app_server_test_scenarios_server_reportscenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariofixtures",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L568",
+      "target": "app_server_test_scenarios_server_ideascenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariotopic",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L84",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_scenariotopic",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L87",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_schedulescenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L212",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_schedulescenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L226",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_schedulescenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L228",
+      "target": "app_lib_zoned_localdateof",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_schedulescenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L229",
+      "target": "app_lib_zoned_weekdayof",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_schedulescenarios",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L231",
+      "target": "app_lib_schedule_expandseries",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
+      "source": "app_server_test_scenarios_server_sessionreport",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L418",
+      "target": "app_server_test_scenarios_server_spread",
       "weight": 1.0
     },
     {
@@ -105955,6 +106375,18 @@
       "confidence_score": 1.0,
       "context": "call",
       "relation": "calls",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L70",
+      "target": "tests_test_scenarios_test_count",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "relation": "calls",
       "source": "tests_text_validation_test",
       "source_file": "tests/text-validation.test.ts",
       "source_location": "L18",
@@ -108938,8 +109370,20 @@
       "relation": "re_exports",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L13",
+      "source_location": "L15",
       "target": "app_server_test_environment_config",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "export",
+      "relation": "re_exports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L16",
+      "target": "app_server_test_accounts",
       "weight": 1.0
     },
     {
@@ -113436,6 +113880,30 @@
       "confidence_score": 1.0,
       "context": "field",
       "relation": "references",
+      "source": "app_server_test_environment_server_mentionfixture",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L238",
+      "target": "app_server_test_accounts_testaccount",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
+      "source": "app_server_test_environment_server_notificationfixture",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L275",
+      "target": "app_server_test_accounts_testaccount",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "relation": "references",
       "source": "app_server_tip_connections_server_staterow",
       "source_file": "app/server/tip-connections.server.ts",
       "source_location": "L65",
@@ -114820,6 +115288,30 @@
       "source_file": "app/server/session-host.ts",
       "source_location": "L378",
       "target": "app_lib_activity_activityevent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "relation": "references",
+      "source": "app_server_test_scenarios_server_sessionfixture",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L404",
+      "target": "app_lib_stream_report_platformsummary",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "relation": "references",
+      "source": "app_server_test_scenarios_server_sessionfixture",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L404",
+      "target": "app_lib_stream_session_sessionplatform",
       "weight": 1.0
     },
     {
@@ -183836,7 +184328,67 @@
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
       "source_location": "L12",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L12",
+      "target": "app_server_test_accounts_test_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L12",
+      "target": "app_server_test_accounts_testaccount",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L12",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L13",
       "target": "app_server_test_environment_config_validatetestenvironment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L14",
+      "target": "app_server_test_scenarios_server_scenariofixtures",
       "weight": 1.0
     },
     {
@@ -183957,6 +184509,222 @@
       "source_file": "app/server/test-environment.server.ts",
       "source_location": "L9",
       "target": "app_server_ingest_call_server_callingest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L1",
+      "target": "app_env_appenv",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L11",
+      "target": "app_lib_stream_session_bucket_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L11",
+      "target": "app_lib_stream_session_sessionplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L12",
+      "target": "app_lib_system_official_board_id",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L13",
+      "target": "app_lib_zoned_localdateof",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L13",
+      "target": "app_lib_zoned_weekdayof",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L14",
+      "target": "app_server_comments_server_removed_comment_text",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L15",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L15",
+      "target": "app_server_test_accounts_testaccount",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L15",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L2",
+      "target": "app_lib_activity_activityplatform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L3",
+      "target": "app_lib_schedule_expandseries",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L3",
+      "target": "app_lib_schedule_series_horizon_ms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_platformsummary",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_sessionreport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_sessionreportschema",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_sessiontimeline",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report_supportsummary",
       "weight": 1.0
     },
     {
@@ -225416,6 +226184,42 @@
       "source": "tests_test_environment_test",
       "source_file": "tests/test-environment.test.ts",
       "source_location": "L11",
+      "target": "app_server_test_accounts_test_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_environment_test",
+      "source_file": "tests/test-environment.test.ts",
+      "source_location": "L11",
+      "target": "app_server_test_accounts_testaccount",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_environment_test",
+      "source_file": "tests/test-environment.test.ts",
+      "source_location": "L11",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_environment_test",
+      "source_file": "tests/test-environment.test.ts",
+      "source_location": "L11",
       "target": "app_server_test_environment_config_test_origin",
       "weight": 1.0
     },
@@ -225453,42 +226257,6 @@
       "source_file": "tests/test-environment.test.ts",
       "source_location": "L11",
       "target": "app_server_test_environment_server_seedtestenvironment",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_test_environment_test",
-      "source_file": "tests/test-environment.test.ts",
-      "source_location": "L11",
-      "target": "app_server_test_environment_server_test_accounts",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_test_environment_test",
-      "source_file": "tests/test-environment.test.ts",
-      "source_location": "L11",
-      "target": "app_server_test_environment_server_testaccount",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "relation": "imports",
-      "source": "tests_test_environment_test",
-      "source_file": "tests/test-environment.test.ts",
-      "source_location": "L11",
-      "target": "app_server_test_environment_server_testaccountid",
       "weight": 1.0
     },
     {
@@ -225681,6 +226449,234 @@
       "source_file": "tests/test-environment.test.ts",
       "source_location": "L9",
       "target": "app_server_overlay_server_getoverlaystate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L10",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L10",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L11",
+      "target": "app_server_test_environment_config_test_origin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L11",
+      "target": "app_server_test_environment_server_seedtestenvironment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L12",
+      "target": "tests_helpers_database_createtestdatabase",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L12",
+      "target": "tests_helpers_database_testdatabase",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L2",
+      "target": "app_env_appenv",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L3",
+      "target": "app_server_community_server_listcards",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L4",
+      "target": "app_server_chat_ai_check_server_readnaughtylist",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L5",
+      "target": "app_server_held_posts_server_listheldqueue",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L5",
+      "target": "app_server_held_posts_server_resolveheld",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L6",
+      "target": "app_server_page_blocks_server_assertcanparticipate",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L6",
+      "target": "app_server_page_blocks_server_listpageblocks",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L7",
+      "target": "app_server_reports_server_listreports",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L7",
+      "target": "app_server_reports_server_resolvereport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L8",
+      "target": "app_server_schedule_server_defaultrange",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L8",
+      "target": "app_server_schedule_server_listevents",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L9",
+      "target": "app_server_stream_reports_server_liststreamreports",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L9",
+      "target": "app_server_stream_reports_server_readstreamreport",
       "weight": 1.0
     },
     {
@@ -267876,7 +268872,31 @@
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
       "source_location": "L12",
+      "target": "app_server_test_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L13",
       "target": "app_server_test_environment_config",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L14",
+      "target": "app_server_test_scenarios_server",
       "weight": 1.0
     },
     {
@@ -267974,6 +268994,116 @@
       "source_file": "app/server/test-environment.server.ts",
       "source_location": "L9",
       "target": "app_server_ingest_call_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L1",
+      "target": "app_env",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L11",
+      "target": "app_lib_stream_session",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L12",
+      "target": "app_lib_system",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L13",
+      "target": "app_lib_zoned",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L14",
+      "target": "app_server_comments_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L15",
+      "target": "app_server_test_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L2",
+      "target": "app_lib_activity",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L3",
+      "target": "app_lib_schedule",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L4",
+      "target": "app_lib_stream_report",
       "weight": 1.0
     },
     {
@@ -288166,6 +289296,151 @@
       "confidence_score": 1.0,
       "context": "import",
       "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L1",
+      "target": "ref_vitest",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L10",
+      "target": "app_server_test_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L11",
+      "target": "app_server_test_environment_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L12",
+      "target": "tests_helpers_database",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L2",
+      "target": "app_env",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L3",
+      "target": "app_server_community_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L4",
+      "target": "app_server_chat_ai_check_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L5",
+      "target": "app_server_held_posts_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L6",
+      "target": "app_server_page_blocks_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L7",
+      "target": "app_server_reports_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L8",
+      "target": "app_server_schedule_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L9",
+      "target": "app_server_stream_reports_server",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "relation": "imports_from",
       "source": "tests_text_language_test",
       "source_file": "tests/text-language.test.ts",
       "source_location": "L1",
@@ -294280,7 +295555,7 @@
       "relation": "re_exports",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L13",
+      "source_location": "L15",
       "target": "app_server_test_environment_config_test_origin",
       "weight": 1.0
     },
@@ -294292,8 +295567,44 @@
       "relation": "re_exports",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L13",
+      "source_location": "L15",
       "target": "app_server_test_environment_config_validatetestenvironment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "relation": "re_exports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L16",
+      "target": "app_server_test_accounts_test_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "relation": "re_exports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L16",
+      "target": "app_server_test_accounts_testaccount",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "relation": "re_exports",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L16",
+      "target": "app_server_test_accounts_testaccountid",
       "weight": 1.0
     },
     {
@@ -352330,6 +353641,50 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "relation": "contains",
+      "source": "app_server_test_accounts",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L14",
+      "target": "app_server_test_accounts_testaccount",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_accounts",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L16",
+      "target": "app_server_test_accounts_testaccountid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_accounts",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L2",
+      "target": "app_server_test_accounts_test_accounts",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_accounts",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L20",
+      "target": "app_server_test_accounts_fixtureid",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
       "source": "app_server_test_environment_config",
       "source_file": "app/server/test-environment-config.ts",
       "source_location": "L4",
@@ -352354,18 +353709,7 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L14",
-      "target": "app_server_test_environment_server_test_accounts",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L157",
+      "source_location": "L143",
       "target": "app_server_test_environment_server_communityfixtures",
       "weight": 1.0
     },
@@ -352376,106 +353720,7 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L245",
-      "target": "app_server_test_environment_server_accountname",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L247",
-      "target": "app_server_test_environment_server_notificationid",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L249",
-      "target": "app_server_test_environment_server_mentionfixture",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L259",
-      "target": "app_server_test_environment_server_mention_fixtures",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L26",
-      "target": "app_server_test_environment_server_testaccount",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L27",
-      "target": "app_server_test_environment_server_testaccountid",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L286",
-      "target": "app_server_test_environment_server_notificationfixture",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L295",
-      "target": "app_server_test_environment_server_notification_fixtures",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L306",
-      "target": "app_server_test_environment_server_notificationfixtures",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "relation": "contains",
-      "source": "app_server_test_environment_server",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L31",
+      "source_location": "L18",
       "target": "app_server_test_environment_server_requiretestdatabase",
       "weight": 1.0
     },
@@ -352486,8 +353731,8 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L355",
-      "target": "app_server_test_environment_server_resettestrooms",
+      "source_location": "L231",
+      "target": "app_server_test_environment_server_accountname",
       "weight": 1.0
     },
     {
@@ -352497,8 +353742,8 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L368",
-      "target": "app_server_test_environment_server_sendtestchat",
+      "source_location": "L233",
+      "target": "app_server_test_environment_server_notificationid",
       "weight": 1.0
     },
     {
@@ -352508,8 +353753,8 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L375",
-      "target": "app_server_test_environment_server_deletetestimages",
+      "source_location": "L235",
+      "target": "app_server_test_environment_server_mentionfixture",
       "weight": 1.0
     },
     {
@@ -352519,8 +353764,8 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L386",
-      "target": "app_server_test_environment_server_seedtestenvironment",
+      "source_location": "L245",
+      "target": "app_server_test_environment_server_mention_fixtures",
       "weight": 1.0
     },
     {
@@ -352530,8 +353775,8 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L43",
-      "target": "app_server_test_environment_server_fixtureid",
+      "source_location": "L272",
+      "target": "app_server_test_environment_server_notificationfixture",
       "weight": 1.0
     },
     {
@@ -352541,7 +353786,29 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L46",
+      "source_location": "L281",
+      "target": "app_server_test_environment_server_notification_fixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L292",
+      "target": "app_server_test_environment_server_notificationfixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L32",
       "target": "app_server_test_environment_server_accesscookie",
       "weight": 1.0
     },
@@ -352552,8 +353819,8 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L517",
-      "target": "app_server_test_environment_server_checksecret",
+      "source_location": "L341",
+      "target": "app_server_test_environment_server_resettestrooms",
       "weight": 1.0
     },
     {
@@ -352563,8 +353830,8 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L525",
-      "target": "app_server_test_environment_server_gate_style",
+      "source_location": "L354",
+      "target": "app_server_test_environment_server_sendtestchat",
       "weight": 1.0
     },
     {
@@ -352574,7 +353841,29 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L53",
+      "source_location": "L361",
+      "target": "app_server_test_environment_server_deletetestimages",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L372",
+      "target": "app_server_test_environment_server_seedtestenvironment",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L39",
       "target": "app_server_test_environment_server_requiretestaccess",
       "weight": 1.0
     },
@@ -352585,7 +353874,29 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L543",
+      "source_location": "L504",
+      "target": "app_server_test_environment_server_checksecret",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L512",
+      "target": "app_server_test_environment_server_gate_style",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_environment_server",
+      "source_file": "app/server/test-environment.server.ts",
+      "source_location": "L530",
       "target": "app_server_test_environment_server_testenvironmentresponse",
       "weight": 1.0
     },
@@ -352596,7 +353907,7 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L77",
+      "source_location": "L63",
       "target": "app_server_test_environment_server_markdown_comment",
       "weight": 1.0
     },
@@ -352607,8 +353918,316 @@
       "relation": "contains",
       "source": "app_server_test_environment_server",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L93",
+      "source_location": "L79",
       "target": "app_server_test_environment_server_morecontent",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L152",
+      "target": "app_server_test_scenarios_server_pollscenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L209",
+      "target": "app_server_test_scenarios_server_schedulescenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L259",
+      "target": "app_server_test_scenarios_server_moderationscenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L26",
+      "target": "app_server_test_scenarios_server_page",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L28",
+      "target": "app_server_test_scenarios_server_row",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L31",
+      "target": "app_server_test_scenarios_server_insert",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L349",
+      "target": "app_server_test_scenarios_server_support",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L357",
+      "target": "app_server_test_scenarios_server_platform",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L368",
+      "target": "app_server_test_scenarios_server_spread",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L376",
+      "target": "app_server_test_scenarios_server_full_platforms",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L39",
+      "target": "app_server_test_scenarios_server_topic",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L397",
+      "target": "app_server_test_scenarios_server_sessionfixture",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L40",
+      "target": "app_server_test_scenarios_server_answered",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L409",
+      "target": "app_server_test_scenarios_server_sessionreport",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L41",
+      "target": "app_server_test_scenarios_server_edited",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L42",
+      "target": "app_server_test_scenarios_server_removed",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L43",
+      "target": "app_server_test_scenarios_server_spam",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L44",
+      "target": "app_server_test_scenarios_server_ended_poll",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L45",
+      "target": "app_server_test_scenarios_server_live_event",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L458",
+      "target": "app_server_test_scenarios_server_reportscenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L46",
+      "target": "app_server_test_scenarios_server_past_event",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L47",
+      "target": "app_server_test_scenarios_server_series",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L51",
+      "target": "app_server_test_scenarios_server_pagescenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L530",
+      "target": "app_server_test_scenarios_server_ideas",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L537",
+      "target": "app_server_test_scenarios_server_ideascenarios",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L558",
+      "target": "app_server_test_scenarios_server_scenariofixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L83",
+      "target": "app_server_test_scenarios_server_scenariotopic",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "app_server_test_scenarios_server",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L97",
+      "target": "app_server_test_scenarios_server_discussionscenarios",
       "weight": 1.0
     },
     {
@@ -361066,7 +362685,18 @@
       "relation": "contains",
       "source": "docs_test_environment_sign_in_and_reset",
       "source_file": "docs/test-environment.md",
-      "source_location": "L132",
+      "source_location": "L124",
+      "target": "docs_test_environment_feature_fixtures",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "docs_test_environment_sign_in_and_reset",
+      "source_file": "docs/test-environment.md",
+      "source_location": "L154",
       "target": "docs_test_environment_sample_chat",
       "weight": 1.0
     },
@@ -361088,7 +362718,7 @@
       "relation": "contains",
       "source": "docs_test_environment_test_environment",
       "source_file": "docs/test-environment.md",
-      "source_location": "L155",
+      "source_location": "L177",
       "target": "docs_test_environment_authorization_checks",
       "weight": 1.0
     },
@@ -361099,7 +362729,7 @@
       "relation": "contains",
       "source": "docs_test_environment_test_environment",
       "source_file": "docs/test-environment.md",
-      "source_location": "L173",
+      "source_location": "L195",
       "target": "docs_test_environment_isolation_and_limits",
       "weight": 1.0
     },
@@ -377786,8 +379416,52 @@
       "relation": "contains",
       "source": "tests_test_environment_test",
       "source_file": "tests/test-environment.test.ts",
-      "source_location": "L539",
+      "source_location": "L541",
       "target": "tests_test_environment_test_get",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L17",
+      "target": "tests_test_scenarios_test_page",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L18",
+      "target": "tests_test_scenarios_test_owner",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L19",
+      "target": "tests_test_scenarios_test_admin",
+      "weight": 1.0
+    },
+    {
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "contains",
+      "source": "tests_test_scenarios_test",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L23",
+      "target": "tests_test_scenarios_test_count",
       "weight": 1.0
     },
     {
@@ -386885,7 +388559,7 @@
       "relation": "references",
       "source": "docs_test_environment",
       "source_file": "docs/test-environment.md",
-      "source_location": "L141",
+      "source_location": "L163",
       "target": "docs_chat_bot",
       "weight": 1.0
     },
@@ -386896,7 +388570,7 @@
       "relation": "references",
       "source": "docs_test_environment",
       "source_file": "docs/test-environment.md",
-      "source_location": "L180",
+      "source_location": "L202",
       "target": "docs_assistant_integration",
       "weight": 1.0
     },
@@ -388320,18 +389994,6 @@
       "source_file": "app/server/stream-reports.server.ts",
       "source_location": "L64",
       "target": "app_server_stream_reports_server_listitem",
-      "weight": 1.0
-    },
-    {
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "argument",
-      "relation": "indirect_call",
-      "source": "app_server_test_environment_server_seedtestenvironment",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L402",
-      "target": "app_server_test_environment_server_testaccountid",
       "weight": 1.0
     },
     {
@@ -405957,11 +407619,23 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_test_accounts_testaccount",
+      "label": "TestAccount",
+      "norm_label": "testaccount",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L14"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_test_environment_server_mentionfixture",
       "label": "MentionFixture",
       "norm_label": "mentionfixture",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L249"
+      "source_location": "L235"
     },
     {
       "_callable": true,
@@ -405973,7 +407647,7 @@
       "label": "NotificationFixture",
       "norm_label": "notificationfixture",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L286"
+      "source_location": "L272"
     },
     {
       "_callable": true,
@@ -405981,11 +407655,23 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_server_test_environment_server_testaccount",
-      "label": "TestAccount",
-      "norm_label": "testaccount",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L26"
+      "id": "app_server_test_scenarios_server_row",
+      "label": "Row",
+      "norm_label": "row",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L28"
+    },
+    {
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_sessionfixture",
+      "label": "SessionFixture",
+      "norm_label": "sessionfixture",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L397"
     },
     {
       "_callable": true,
@@ -450194,6 +451880,28 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_test_accounts_fixtureid",
+      "label": "fixtureId()",
+      "norm_label": "fixtureid()",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L20"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_accounts_testaccountid",
+      "label": "testAccountId()",
+      "norm_label": "testaccountid()",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L16"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_test_environment_config_validatetestenvironment",
       "label": "validateTestEnvironment()",
       "norm_label": "validatetestenvironment()",
@@ -450209,7 +451917,7 @@
       "label": "accessCookie()",
       "norm_label": "accesscookie()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L46"
+      "source_location": "L32"
     },
     {
       "_callable": true,
@@ -450220,7 +451928,7 @@
       "label": "accountName()",
       "norm_label": "accountname()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L245"
+      "source_location": "L231"
     },
     {
       "_callable": true,
@@ -450231,7 +451939,7 @@
       "label": "checkSecret()",
       "norm_label": "checksecret()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L517"
+      "source_location": "L504"
     },
     {
       "_callable": true,
@@ -450242,7 +451950,7 @@
       "label": "communityFixtures()",
       "norm_label": "communityfixtures()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L157"
+      "source_location": "L143"
     },
     {
       "_callable": true,
@@ -450253,18 +451961,7 @@
       "label": "deleteTestImages()",
       "norm_label": "deletetestimages()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L375"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_test_environment_server_fixtureid",
-      "label": "fixtureId()",
-      "norm_label": "fixtureid()",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L43"
+      "source_location": "L361"
     },
     {
       "_callable": true,
@@ -450275,7 +451972,7 @@
       "label": "moreContent()",
       "norm_label": "morecontent()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L93"
+      "source_location": "L79"
     },
     {
       "_callable": true,
@@ -450286,7 +451983,7 @@
       "label": "notificationFixtures()",
       "norm_label": "notificationfixtures()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L306"
+      "source_location": "L292"
     },
     {
       "_callable": true,
@@ -450297,7 +451994,7 @@
       "label": "notificationId()",
       "norm_label": "notificationid()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L247"
+      "source_location": "L233"
     },
     {
       "_callable": true,
@@ -450308,7 +452005,7 @@
       "label": "requireTestAccess()",
       "norm_label": "requiretestaccess()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L53"
+      "source_location": "L39"
     },
     {
       "_callable": true,
@@ -450319,7 +452016,7 @@
       "label": "requireTestDatabase()",
       "norm_label": "requiretestdatabase()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L31"
+      "source_location": "L18"
     },
     {
       "_callable": true,
@@ -450330,7 +452027,7 @@
       "label": "resetTestRooms()",
       "norm_label": "resettestrooms()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L355"
+      "source_location": "L341"
     },
     {
       "_callable": true,
@@ -450341,7 +452038,7 @@
       "label": "seedTestEnvironment()",
       "norm_label": "seedtestenvironment()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L386"
+      "source_location": "L372"
     },
     {
       "_callable": true,
@@ -450352,18 +452049,7 @@
       "label": "sendTestChat()",
       "norm_label": "sendtestchat()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L368"
-    },
-    {
-      "_callable": true,
-      "_origin": "ast",
-      "community": null,
-      "file_type": "code",
-      "id": "app_server_test_environment_server_testaccountid",
-      "label": "testAccountId()",
-      "norm_label": "testaccountid()",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L27"
+      "source_location": "L354"
     },
     {
       "_callable": true,
@@ -450374,7 +452060,161 @@
       "label": "testEnvironmentResponse()",
       "norm_label": "testenvironmentresponse()",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L543"
+      "source_location": "L530"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_discussionscenarios",
+      "label": "discussionScenarios()",
+      "norm_label": "discussionscenarios()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L97"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_ideascenarios",
+      "label": "ideaScenarios()",
+      "norm_label": "ideascenarios()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L537"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_insert",
+      "label": "insert()",
+      "norm_label": "insert()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L31"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_moderationscenarios",
+      "label": "moderationScenarios()",
+      "norm_label": "moderationscenarios()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L259"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_pagescenarios",
+      "label": "pageScenarios()",
+      "norm_label": "pagescenarios()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L51"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_platform",
+      "label": "platform()",
+      "norm_label": "platform()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L357"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_pollscenarios",
+      "label": "pollScenarios()",
+      "norm_label": "pollscenarios()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L152"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_reportscenarios",
+      "label": "reportScenarios()",
+      "norm_label": "reportscenarios()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L458"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_scenariofixtures",
+      "label": "scenarioFixtures()",
+      "norm_label": "scenariofixtures()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L558"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_scenariotopic",
+      "label": "scenarioTopic()",
+      "norm_label": "scenariotopic()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L83"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_schedulescenarios",
+      "label": "scheduleScenarios()",
+      "norm_label": "schedulescenarios()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L209"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_sessionreport",
+      "label": "sessionReport()",
+      "norm_label": "sessionreport()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L409"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_spread",
+      "label": "spread()",
+      "norm_label": "spread()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L368"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_support",
+      "label": "support()",
+      "norm_label": "support()",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L349"
     },
     {
       "_callable": true,
@@ -463953,14 +465793,14 @@
             "callee": "delete",
             "file": "tests/test-environment.test.ts",
             "lang": "typescript",
-            "line": "L546",
+            "line": "L548",
             "receiver_type": "R2Bucket"
           }
         ]
       },
       "norm_label": "get()",
       "source_file": "tests/test-environment.test.ts",
-      "source_location": "L539"
+      "source_location": "L541"
     },
     {
       "_callable": true,
@@ -463972,6 +465812,17 @@
       "norm_label": "request()",
       "source_file": "tests/test-environment.test.ts",
       "source_location": "L29"
+    },
+    {
+      "_callable": true,
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_test_scenarios_test_count",
+      "label": "count()",
+      "norm_label": "count()",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L23"
     },
     {
       "_callable": true,
@@ -482842,6 +484693,26 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "app_server_test_accounts",
+      "label": "test-accounts.ts",
+      "norm_label": "test-accounts.ts",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_accounts_test_accounts",
+      "label": "TEST_ACCOUNTS",
+      "norm_label": "test_accounts",
+      "source_file": "app/server/test-accounts.ts",
+      "source_location": "L2"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "app_server_test_environment_config",
       "label": "test-environment-config.ts",
       "norm_label": "test-environment-config.ts",
@@ -482876,7 +484747,7 @@
       "label": "GATE_STYLE",
       "norm_label": "gate_style",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L525"
+      "source_location": "L512"
     },
     {
       "_origin": "ast",
@@ -482886,7 +484757,7 @@
       "label": "MARKDOWN_COMMENT",
       "norm_label": "markdown_comment",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L77"
+      "source_location": "L63"
     },
     {
       "_origin": "ast",
@@ -482896,7 +484767,7 @@
       "label": "MENTION_FIXTURES",
       "norm_label": "mention_fixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L259"
+      "source_location": "L245"
     },
     {
       "_origin": "ast",
@@ -482906,17 +484777,137 @@
       "label": "NOTIFICATION_FIXTURES",
       "norm_label": "notification_fixtures",
       "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L295"
+      "source_location": "L281"
     },
     {
       "_origin": "ast",
       "community": null,
       "file_type": "code",
-      "id": "app_server_test_environment_server_test_accounts",
-      "label": "TEST_ACCOUNTS",
-      "norm_label": "test_accounts",
-      "source_file": "app/server/test-environment.server.ts",
-      "source_location": "L14"
+      "id": "app_server_test_scenarios_server",
+      "label": "test-scenarios.server.ts",
+      "norm_label": "test-scenarios.server.ts",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_answered",
+      "label": "ANSWERED",
+      "norm_label": "answered",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L40"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_edited",
+      "label": "EDITED",
+      "norm_label": "edited",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L41"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_ended_poll",
+      "label": "ENDED_POLL",
+      "norm_label": "ended_poll",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L44"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_full_platforms",
+      "label": "FULL_PLATFORMS",
+      "norm_label": "full_platforms",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L376"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_ideas",
+      "label": "IDEAS",
+      "norm_label": "ideas",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L530"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_live_event",
+      "label": "LIVE_EVENT",
+      "norm_label": "live_event",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L45"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_page",
+      "label": "PAGE",
+      "norm_label": "page",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L26"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_past_event",
+      "label": "PAST_EVENT",
+      "norm_label": "past_event",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L46"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_removed",
+      "label": "REMOVED",
+      "norm_label": "removed",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L42"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_series",
+      "label": "SERIES",
+      "norm_label": "series",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L47"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_spam",
+      "label": "SPAM",
+      "norm_label": "spam",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L43"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "app_server_test_scenarios_server_topic",
+      "label": "TOPIC",
+      "norm_label": "topic",
+      "source_file": "app/server/test-scenarios.server.ts",
+      "source_location": "L39"
     },
     {
       "_origin": "ast",
@@ -492457,6 +494448,46 @@
       "_origin": "ast",
       "community": null,
       "file_type": "code",
+      "id": "tests_test_scenarios_test",
+      "label": "test-scenarios.test.ts",
+      "norm_label": "test-scenarios.test.ts",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_test_scenarios_test_admin",
+      "label": "admin",
+      "norm_label": "admin",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L19"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_test_scenarios_test_owner",
+      "label": "owner",
+      "norm_label": "owner",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L18"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
+      "id": "tests_test_scenarios_test_page",
+      "label": "page",
+      "norm_label": "page",
+      "source_file": "tests/test-scenarios.test.ts",
+      "source_location": "L17"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "code",
       "id": "tests_text_language_test",
       "label": "text-language.test.ts",
       "norm_label": "text-language.test.ts",
@@ -497169,7 +499200,7 @@
       "node_kind": "heading",
       "norm_label": "authorization checks",
       "source_file": "docs/test-environment.md",
-      "source_location": "L155"
+      "source_location": "L177"
     },
     {
       "_origin": "ast",
@@ -497197,6 +499228,17 @@
       "_origin": "ast",
       "community": null,
       "file_type": "document",
+      "id": "docs_test_environment_feature_fixtures",
+      "label": "Feature fixtures",
+      "node_kind": "heading",
+      "norm_label": "feature fixtures",
+      "source_file": "docs/test-environment.md",
+      "source_location": "L124"
+    },
+    {
+      "_origin": "ast",
+      "community": null,
+      "file_type": "document",
       "id": "docs_test_environment_initial_setup",
       "label": "Initial setup",
       "node_kind": "heading",
@@ -497213,7 +499255,7 @@
       "node_kind": "heading",
       "norm_label": "isolation and limits",
       "source_file": "docs/test-environment.md",
-      "source_location": "L173"
+      "source_location": "L195"
     },
     {
       "_origin": "ast",
@@ -497224,7 +499266,7 @@
       "node_kind": "heading",
       "norm_label": "sample chat",
       "source_file": "docs/test-environment.md",
-      "source_location": "L132"
+      "source_location": "L154"
     },
     {
       "_origin": "ast",
