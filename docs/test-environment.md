@@ -127,13 +127,13 @@ The seed gives `test_host` data for each feature. `other_host` has none of it, s
 
 | Feature | Fixture |
 | --- | --- |
-| Schedule | A live stream, a stream with a game and a topic, a weekly series, a cancelled stream, and two past streams. One past stream has a recording. |
+| Schedule | A live stream, a stream with a game and a topic, a weekly series, a canceled stream, and two past streams. One past stream has a recording. |
 | Community and support | Three cards and two support links. |
 | Discussion | A topic with an answered question, an edited comment with likes, a removed comment with a reply, and an open question. |
 | Polls | A poll with custom labels, an ended poll without published results, and two Mash Battles: one ready to start and one finished. |
 | Content reports | Three open reports about two items, one dismissed report, and one resolved report. |
 | Review queue | A held topic, poll, Mash Battle, comment, and edit, and a comment that may need support. |
-| Blocked accounts | `rejected` is blocked on `test_host`. |
+| Blocked accounts | `rejected` cannot post on `test_host`. It can post on `other_host`. |
 | Stream reports | A report with three platforms, and a report of a stream without connected channels. |
 | Chat violations | One chatter with a ban recommendation, and one with a single violation. |
 | Ideas | One idea in each state on the official board, and one held idea for `admin`. |
