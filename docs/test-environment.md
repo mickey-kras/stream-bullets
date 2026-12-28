@@ -132,7 +132,7 @@ The seed gives `test_host` data for each feature. `other_host` has none of it, s
 | Discussion | A topic with an answered question, an edited comment with likes, a removed comment with a reply, and an open question. |
 | Polls | A poll with custom labels, an ended poll without published results, and two Mash Battles: one ready to start and one finished. |
 | Content reports | Three open reports about two items, one dismissed report, and one resolved report. |
-| Review queue | A held topic, poll, Mash Battle, comment, and edit, and a comment that may need support. |
+| Review queue | A held topic, poll, Mash Battle, comment, and edit, and a comment with a support flag. |
 | Blocked accounts | `rejected` cannot post on `test_host`. It can post on `other_host`. |
 | Stream reports | A report with three platforms, and a report of a stream without connected channels. |
 | Chat violations | One chatter with a ban recommendation, and one with a single violation. |
