@@ -77,8 +77,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
       isbot:
-        specifier: 5.2.6
-        version: 5.2.6
+        specifier: 5.2.8
+        version: 5.2.8
       lexical:
         specifier: 0.54.0
         version: 0.54.0(typescript@6.0.3)
@@ -3225,8 +3225,8 @@ packages:
     resolution: {integrity: sha512-mE00Gnza5EEB3Ds0HfMyllZzbBrmLOX3vfWoj9A9PEnTfratQ/BcaJOuMhnkhjXvb2+FkY3VuHqtAGpTPmglFQ==}
     engines: {node: '>=18'}
 
-  isbot@5.2.6:
-    resolution: {integrity: sha512-o2QvNgpEkbUBUiFaQ0rJyFV4ZArNNFalAFqbK0fKMLAs4icBnDYZQGpwF1jg4IkwlTE6DVcFSJBg9SnXS4fNWw==}
+  isbot@5.2.8:
+    resolution: {integrity: sha512-OxkunC2Zmya5ekzp7kfIw+R33Nr7FZYkOrflPJpstgqUoW4ASZzN8fZnaWlEoW08w0rVq31NApzVugmEsZjVpA==}
     engines: {node: '>=18'}
 
   isexe@2.0.0:
@@ -5997,7 +5997,7 @@ snapshots:
       dedent: 1.7.2
       es-module-lexer: 2.3.2
       exit-hook: 5.1.0
-      isbot: 5.2.6
+      isbot: 5.2.8
       jsesc: 3.1.0
       lodash: 4.18.1
       p-map: 7.1.1
@@ -7102,7 +7102,7 @@ snapshots:
 
   is-unicode-supported@2.1.0: {}
 
-  isbot@5.2.6: {}
+  isbot@5.2.8: {}
 
   isexe@2.0.0: {}
 
