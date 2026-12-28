@@ -252,6 +252,19 @@ export async function pushEntry(env: AppEnv, entryId: string): Promise<void> {
   });
 }
 
+// An account of preferences `p` with a closed poll that still needs a push. Binds the time now.
+const needsClosedPollPush = `p.poll_closed=1 AND p.push_poll_closed=1 AND p.polls_checked_at IS NOT NULL
+  AND EXISTS(SELECT 1 FROM push_subscriptions ps WHERE ps.user_id=p.user_id)
+  AND EXISTS(SELECT 1 FROM entries e WHERE ${endedPoll})`;
+
+/**
+ * The IDs of the accounts whose closed polls still need a push. Binds the time now. Other jobs must not add the closed
+ * poll groups of these accounts: a group that exists sends no push. Without push, no account needs one.
+ */
+export function awaitingClosedPollPush(env: AppEnv): string {
+  return `SELECT p.user_id FROM notification_preferences p WHERE ${pushKey(env) ? "1" : "0"}=1 AND ${needsClosedPollPush}`;
+}
+
 /**
  * Hourly: adds the closed poll groups of the accounts with push of closed polls, and pushes them. An account that
  * reads its inbox first sees the group there and gets no push for it.
@@ -259,9 +272,7 @@ export async function pushEntry(env: AppEnv, entryId: string): Promise<void> {
 export async function pushClosedPolls(env: AppEnv, now: number): Promise<void> {
   await run(env, async (): Promise<PushTarget[]> => {
     const { results: accounts } = await env.DB.prepare(`SELECT p.user_id FROM notification_preferences p
-      WHERE p.poll_closed=1 AND p.push_poll_closed=1 AND p.polls_checked_at IS NOT NULL
-        AND EXISTS(SELECT 1 FROM push_subscriptions ps WHERE ps.user_id=p.user_id)
-        AND EXISTS(SELECT 1 FROM entries e WHERE ${endedPoll}) LIMIT ${CLOSED_POLL_ACCOUNTS}`)
+      WHERE ${needsClosedPollPush} LIMIT ${CLOSED_POLL_ACCOUNTS}`)
       .bind(now)
       .all<{ user_id: string }>();
     // Each account has its own groups and check time, so the accounts run in parallel, a few at once.

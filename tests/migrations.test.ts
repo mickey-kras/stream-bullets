@@ -281,7 +281,7 @@ beforeAll(async (): Promise<void> => {
 afterAll(async (): Promise<void> => database.dispose());
 
 describe("migrations 0006 onwards", (): void => {
-  it("covers 0006 to 0075", (): void => {
+  it("covers 0006 to 0076", (): void => {
     expect(applied.map((file: string): string => file.slice(0, 4))).toEqual([
       "0006",
       "0007",
@@ -353,6 +353,7 @@ describe("migrations 0006 onwards", (): void => {
       "0073",
       "0074",
       "0075",
+      "0076",
     ]);
   });
 
@@ -655,6 +656,36 @@ describe("migrations 0006 onwards", (): void => {
       await expect(subscription("three", "https://fcm.googleapis.com/x", "short").run()).rejects.toThrow(/CHECK/u);
       await own.db.prepare("DELETE FROM user WHERE id='host'").run();
       expect(await own.db.prepare("SELECT count(*) AS n FROM push_subscriptions").first<number>("n")).toBe(0);
+    } finally {
+      await own.dispose();
+    }
+  });
+
+  it("adds the email digest settings, off, with their checks, and they go with the account (0076)", async (): Promise<void> => {
+    const own: TestDatabase = await createTestDatabase();
+    try {
+      await own.db
+        .prepare("INSERT INTO user (id,name,email,created_at,updated_at) VALUES ('a','A','a@example.test',1,1),('b','B','b@example.test',1,1)")
+        .run();
+      const add = (user: string, token: string): D1PreparedStatement =>
+        own.db.prepare("INSERT INTO notification_emails (user_id,token,covered_at) VALUES (?,?,1)").bind(user, token);
+      await add("a", "a".repeat(64)).run();
+      expect(await own.db.prepare("SELECT * FROM notification_emails").first()).toMatchObject({
+        replies: 0,
+        mentions: 0,
+        topics: 0,
+        polls: 0,
+        comments: 0,
+        poll_closed: 0,
+        daily: 0,
+        sent_at: null,
+      });
+      await expect(add("b", "a".repeat(64)).run()).rejects.toThrow(/UNIQUE/u);
+      await expect(add("b", "short").run()).rejects.toThrow(/CHECK/u);
+      for (const column of ["poll_closed", "daily"])
+        await expect(own.db.prepare(`UPDATE notification_emails SET ${column}=2`).run()).rejects.toThrow(/CHECK/u);
+      await own.db.prepare("DELETE FROM user WHERE id='a'").run();
+      expect(await own.db.prepare("SELECT count(*) AS n FROM notification_emails").first<number>("n")).toBe(0);
     } finally {
       await own.dispose();
     }

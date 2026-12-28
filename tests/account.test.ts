@@ -722,6 +722,8 @@ describe("account export", (): void => {
         comments: true,
         pollClosed: true,
         push: { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false },
+        email: { replies: false, mentions: false, topics: false, polls: false, comments: false, pollClosed: false },
+        emailDaily: false,
       },
       pushSubscriptions: [],
       items: [],
@@ -731,6 +733,9 @@ describe("account export", (): void => {
       env.DB.prepare(
         "INSERT INTO notification_preferences (user_id,replies,mentions,topics,poll_closed,push_mentions) VALUES ('leaver',0,1,0,0,1)",
       ),
+      env.DB.prepare(
+        "INSERT INTO notification_emails (user_id,replies,daily,token,covered_at) VALUES ('leaver',1,1,?,1)",
+      ).bind("ab".repeat(32)),
       // The export names the push service of a browser, not its secret address or its keys.
       env.DB.prepare(
         `INSERT INTO push_subscriptions (id,user_id,endpoint,p256dh,auth,created_at)
@@ -755,6 +760,8 @@ describe("account export", (): void => {
         comments: true,
         pollClosed: false,
         push: { replies: false, mentions: true, topics: false, polls: false, comments: false, pollClosed: false },
+        email: { replies: true, mentions: false, topics: false, polls: false, comments: false, pollClosed: false },
+        emailDaily: true,
       },
       pushSubscriptions: [{ host: "fcm.googleapis.com", createdAt: new Date(now).toISOString() }],
       groups: [
@@ -780,6 +787,7 @@ describe("account export", (): void => {
       ],
     });
     expect(JSON.stringify(data.notifications)).not.toContain("secret-token");
+    expect(JSON.stringify(data.notifications)).not.toContain("abab");
     expect(JSON.stringify(data.notifications)).not.toContain("Other replies");
     expect(JSON.stringify(data.notifications)).not.toContain("Other on leaver page");
   });

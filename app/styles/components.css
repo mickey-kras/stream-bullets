@@ -2110,6 +2110,12 @@ button.notification-link:hover, a.notification-link:hover { border: 0; backgroun
 .notification-switch-controls > label { position: relative; display: grid; place-items: center; width: 64px; min-height: 44px; margin: 0; cursor: pointer; }
 .notification-switch input[type="checkbox"][role="switch"]:disabled { cursor: not-allowed; }
 .notification-switch input:disabled + .switch-track { opacity: .45; }
+.notification-switches[data-channels="3"] :is(.notification-switch-columns, .notification-switch-controls) { gap: 4px; }
+.notification-switches[data-channels="3"] :is(.notification-switch-columns > span, .notification-switch-controls > label) { width: 56px; }
+.notification-frequency, .sheet-body .notification-frequency { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 24px; margin: 0; padding: 0; border: 0; }
+.notification-frequency legend, .sheet-body .notification-frequency legend { margin: 0 0 4px; padding: 0; color: var(--gold); font: 600 .8125rem/1.3 var(--body); letter-spacing: 2px; text-transform: uppercase; }
+.notification-frequency label, .sheet-body .notification-frequency label { display: inline-flex; justify-content: flex-start; align-items: center; width: auto; gap: 8px; min-height: 44px; margin: 0; font-weight: 400; cursor: pointer; }
+.notification-frequency input { accent-color: var(--gold); }
 .notification-push { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .notification-push output { color: var(--muted); font-size: var(--text-meta); }
 .notification-badge { display: inline-grid; place-items: center; min-width: 1.5em; min-height: 1.5em; padding: 1px 4px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-size: .75rem; font-weight: 700; line-height: 1; }

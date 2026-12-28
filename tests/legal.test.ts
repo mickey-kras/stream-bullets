@@ -46,7 +46,11 @@ describe("legal links and consent", () => {
 
   it("keeps privacy@ for the legal pages and support@ for general contact", () => {
     expect(legal.contactEmail).toBe("privacy@streambullets.com");
-    expect(contactEmails).toEqual({ support: "support@streambullets.com", privacy: "privacy@streambullets.com" });
+    expect(contactEmails).toEqual({
+      support: "support@streambullets.com",
+      privacy: "privacy@streambullets.com",
+      notifications: "notifications@streambullets.com",
+    });
   });
 
   it("marks both legal pages as drafts exactly while placeholders remain", () => {
