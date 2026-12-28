@@ -12,7 +12,7 @@
     "@elgato/streamdeck": "3.0.8"
   },
   "devDependencies": {
-    "@elgato/cli": "1.10.7",
+    "@elgato/cli": "1.10.8",
     "@rollup/plugin-commonjs": "29.1.2",
     "@rollup/plugin-node-resolve": "16.1.0",
     "@rollup/plugin-typescript": "12.4.0",
