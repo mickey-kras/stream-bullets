@@ -97,6 +97,7 @@ Choose a fixture account to create a normal application session.
 ### Discussion fixtures
 
 Each fixture community has three topics, one open poll, and one closed poll with results.
+`test_host` has more content: see [feature fixtures](#feature-fixtures).
 One topic has a thread of three comments.
 One topic has a comment with formatted text and a reply with a long link.
 The seed adds mention comments and notifications to `test_host` and `other_host`.
@@ -114,10 +115,31 @@ The author of the comment causes the notification.
 | `other_owner` | `other_host` | Mention | `owner` | Unread |
 
 One comment from `owner` in `other_host` replies to `other_viewer` and mentions `other_owner`.
+The held posts add one unread notification for `owner` and one for `admin`.
 The other accounts start with an empty inbox.
 A second seed keeps the read state that a tester changed.
 It does not restore the notifications of a comment that a tester edited or removed.
 Reset restores each fixture and clears the notification rate limits of the fixture accounts.
+
+### Feature fixtures
+
+The seed gives `test_host` data for each feature. `other_host` has none of it, so use that page to check the empty states.
+
+| Feature | Fixture |
+| --- | --- |
+| Schedule | A live stream, a stream with a game and a topic, a weekly series, a canceled stream, and two past streams. One past stream has a recording. |
+| Community and support | Three cards and two support links. |
+| Discussion | A topic with an answered question, an edited comment with likes, a removed comment with a reply, and an open question. |
+| Polls | A poll with custom labels, an ended poll without published results, and two Mash Battles: one ready to start and one finished. |
+| Content reports | Three open reports about two items, one dismissed report, and one resolved report. |
+| Review queue | A held topic, poll, Mash Battle, comment, and edit, and a comment with a support flag. |
+| Blocked accounts | `rejected` cannot post on `test_host`. It can post on `other_host`. |
+| Stream reports | A report with three platforms, and a report of a stream without connected channels. |
+| Chat violations | One chatter with a ban recommendation, and one with a single violation. |
+| Ideas | One idea in each state on the official board, and one held idea for `admin`. |
+
+The dates are relative to the time of the seed. After some days the live stream is over.
+Reset to get current dates: a second seed does not change the fixtures that exist.
 
 The secret does not change an account's permissions.
 Use separate browser contexts to test separate accounts.

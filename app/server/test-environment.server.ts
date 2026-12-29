@@ -9,24 +9,11 @@ import { HttpError, queryParams, readBody, requireSameOrigin } from "./http.serv
 import { callIngest } from "./ingest-call.server";
 import { deleteImageObjects } from "./images.server";
 
+import { fixtureId, TEST_ACCOUNTS, testAccountId, type TestAccount } from "./test-accounts";
 import { validateTestEnvironment } from "./test-environment-config";
+import { scenarioFixtures } from "./test-scenarios.server";
 export { TEST_ORIGIN, validateTestEnvironment } from "./test-environment-config";
-export const TEST_ACCOUNTS = [
-  "viewer",
-  "other_viewer",
-  "owner",
-  "other_owner",
-  "admin",
-  "pending",
-  "approved",
-  "rejected",
-  "frozen_owner",
-  "suspended_owner",
-] as const;
-export type TestAccount = (typeof TEST_ACCOUNTS)[number];
-export function testAccountId(account: TestAccount): string {
-  return `67500000-0000-4000-8000-${String(TEST_ACCOUNTS.indexOf(account) + 1).padStart(12, "0")}`;
-}
+export { TEST_ACCOUNTS, testAccountId, type TestAccount } from "./test-accounts";
 
 export async function requireTestDatabase(env: AppEnv): Promise<void> {
   validateTestEnvironment(env);
@@ -40,7 +27,6 @@ export async function requireTestDatabase(env: AppEnv): Promise<void> {
   if (identity?.id !== env.TEST_DATABASE_ID) throw new HttpError(503, "Test database identity does not match.");
 }
 
-const fixtureId = (index: number): string => `67500000-0000-4000-8001-${String(index).padStart(12, "0")}`;
 const ACCESS_COOKIE = "__Host-sb-test-access";
 
 async function accessCookie(env: AppEnv): Promise<string> {
@@ -509,6 +495,7 @@ export async function seedTestEnvironment(env: AppEnv, reset: boolean): Promise<
       now,
       "planned",
     ),
+    ...scenarioFixtures(env, now),
   );
   await env.DB.batch(statements);
   if (reset) await resetTestRooms(env, roomIds);

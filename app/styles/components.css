@@ -1211,6 +1211,8 @@ html[data-reduced="false"] .mash-countdown { --countdown-pulse: mash-count 1s ea
 .ov-message-off { display: flex; align-items: center; gap: 12px; margin: 0; padding: 20px 28px; border: 2px dashed var(--c-5b7071); border-radius: var(--radius-panel); color: var(--muted); font: 500 26px/1.2 var(--body); }
 .ov-message.style-hype { border-left-color: var(--live); background: linear-gradient(110deg, var(--c-0a2025ed), var(--live-glow)); }
 .ov-message.style-hype h1 svg { color: var(--live); }
+/* In a narrow cell the link goes below the text, so that no word breaks. */
+.ov-support h1 { flex-wrap: wrap; }
 .ov-support h1 span { color: var(--gold); }
 /* A card with a QR code (qr-code.tsx): the code sits at the start, and the text takes the rest of the width. */
 .ov-qr-row { display: flex; align-items: flex-start; gap: 28px; }

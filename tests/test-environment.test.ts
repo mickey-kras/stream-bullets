@@ -338,7 +338,7 @@ describe("synthetic fixtures", (): void => {
     const nested = await env.DB.prepare(
       "SELECT count(*) AS count FROM entry_comments WHERE parent_id IS NOT NULL",
     ).first<{ count: number }>();
-    expect(nested?.count).toBe(13);
+    expect(nested?.count).toBe(14);
   });
   it("seeds topics, an open and a closed poll, and formatted comments in each community", async (): Promise<void> => {
     const { results } = await env.DB.prepare(
@@ -354,8 +354,9 @@ describe("synthetic fixtures", (): void => {
     expect(results).toEqual(
       ["frozen_host", "other_host", "suspended_host", "test_host"].map((handle: string) => ({
         handle,
-        topics: 3,
-        open_polls: 1,
+        // `test_host` also has the feature scenarios: a topic and two Mash Battles.
+        topics: handle === "test_host" ? 4 : 3,
+        open_polls: handle === "test_host" ? 3 : 1,
         closed_polls: 1,
       })),
     );
@@ -380,12 +381,13 @@ describe("synthetic fixtures", (): void => {
       "test_host mention other viewer unread",
     ]);
     expect(await inbox("other_viewer")).toEqual(["other_host reply owner unread", "other_host mention viewer read"]);
-    expect(await inbox("owner")).toEqual(["test_host reply other viewer unread"]);
+    expect(await inbox("owner")).toEqual(["test_host reply other viewer unread", "test_host held null unread"]);
     expect(await inbox("other_owner")).toEqual([
       "other_host mention owner unread",
       "other_host reply other viewer read",
     ]);
-    for (const account of ["admin", "pending", "frozen_owner", "suspended_owner"] as const)
+    expect(await inbox("admin")).toEqual(["streambullets held null unread"]);
+    for (const account of ["pending", "frozen_owner", "suspended_owner"] as const)
       expect(await inbox(account)).toEqual([]);
     expect((await listNotifications(env, testAccountId("viewer"))).unreadCount).toBe(2);
     const { notifications } = await listNotifications(env, testAccountId("other_owner"));
@@ -416,11 +418,11 @@ describe("synthetic fixtures", (): void => {
             (await env.DB.prepare(`SELECT count(*) AS count FROM ${table}`).first<{ count: number }>())!.count,
         ),
       );
-    expect(await counts()).toEqual([23, 3, 8]);
+    expect(await counts()).toEqual([29, 3, 8]);
     const [first] = (await listNotifications(env, testAccountId("owner"))).notifications;
     await markNotification(env, testAccountId("owner"), first.id, true);
     await seedTestEnvironment(env, false);
-    expect(await counts()).toEqual([23, 3, 8]);
+    expect(await counts()).toEqual([29, 3, 8]);
     expect((await listNotifications(env, testAccountId("owner"))).notifications[0].read).toBe(true);
   });
   it("does not restore notifications for edited or removed fixture comments", async (): Promise<void> => {
@@ -451,7 +453,7 @@ describe("synthetic fixtures", (): void => {
     });
     for (const item of (await listNotifications(env, viewer)).notifications)
       await markNotification(env, viewer, item.id, true);
-    expect((await listNotifications(env, own.ownerId)).notifications).toHaveLength(2);
+    expect((await listNotifications(env, own.ownerId)).notifications).toHaveLength(3);
     expect((await listNotifications(env, testAccountId("other_viewer"))).notifications).toHaveLength(3);
     const limits = async (): Promise<number> =>
       (await env.DB.prepare("SELECT count(*) AS count FROM app_rate_limits WHERE key LIKE 'notify-%'").first<{
@@ -469,7 +471,7 @@ describe("synthetic fixtures", (): void => {
       (await env.DB.prepare("SELECT count(*) AS count FROM notifications").first<{ count: number }>())?.count,
     ).toBe(8);
     expect((await listNotifications(env, viewer)).unreadCount).toBe(2);
-    expect((await listNotifications(env, own.ownerId)).notifications).toHaveLength(1);
+    expect((await listNotifications(env, own.ownerId)).notifications).toHaveLength(2);
   });
   it("resets sessions, content, images and rooms while preserving configuration and unrelated identities", async (): Promise<void> => {
     await testEnvironmentResponse(request(), env);
