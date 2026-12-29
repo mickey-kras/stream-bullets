@@ -242,7 +242,7 @@ function scheduleScenarios(env: AppEnv, now: number): D1PreparedStatement[] {
     insert(env, "stream_series", {
       id: SERIES,
       streamer_id: PAGE,
-      written_through: starts[starts.length - 1],
+      written_through: starts.at(-1) ?? now,
       hour: rule.hour,
       minute: rule.minute,
       ...series,
